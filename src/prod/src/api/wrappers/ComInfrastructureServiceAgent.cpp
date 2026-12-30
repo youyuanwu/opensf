@@ -5,11 +5,8 @@
 
 module;
 
-#include <FabricInfrastructureService_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComAsyncOperationContext.h"
+#include "api/wrappers/ComAgentTypes.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
 #include "Common/ActivityId.h"
 #include "Common/TimeSpan.h"
@@ -295,7 +292,7 @@ public:
 
         ComPointer<ComQueryInfrastructureTaskAsyncOperation> thisCPtr(context, CLSID_ComQueryInfrastructureTaskAsyncOperation);
         
-        auto hr = thisCPtr->Result;
+        auto hr = thisCPtr->get_Result();
 
         if (SUCCEEDED(hr))
         {

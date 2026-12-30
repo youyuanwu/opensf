@@ -5,9 +5,7 @@
 
 module;
 
-#include <FabricContainerActivatorService_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComAgentTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "ServiceModel/hosting2/HostingTypes.h"

@@ -163,6 +163,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
+    "opensf.api.agents": ("/api/wrappers/ComAgentTypes.h",),
     "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
     "opensf.api.store": (),
     "opensf.api.transactions": (),
@@ -514,6 +515,11 @@ def main():
         source = Path(entry["directory"]) / entry["file"]
         if target in ("objects_ApiWrappers", "SfApiModules"):
             forbidden += ("/FabricServiceCommunication_.h", "/FabricTransport_.h")
+        if obj in sdk_imports["opensf.api.agents"]:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
+                          "/FabricContainerActivatorService_.h", "/FabricFaultAnalysisService_.h",
+                          "/FabricGatewayResourceManager_.h", "/FabricInfrastructureService_.h",
+                          "/FabricTokenValidationService_.h", "/FabricUpgradeOrchestrationService_.h")
         if obj in sdk_imports["opensf.api.clientresults"]:
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricClient.h", "/FabricClient_.h")

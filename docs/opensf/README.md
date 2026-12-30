@@ -2687,7 +2687,10 @@ to parse that constructor in the provider. It is not a public callback API.
 
 The [agent module](../../opensf/modules/api/agents.cppm) owns the shared
 system-service proxy template, six concrete proxies and five agent wrappers.
-Factories return the generated COM interfaces. The container activator agent
+Use `ComAgentTypes.h` for pointer declarations needed before the module
+declaration. The module supplies the generated interfaces, IIDs and Common
+COM helpers; keep the service SDK headers out of agents, proxies and factories.
+The container activator agent
 remains header-defined for its separate native entry point. `ApiWrappers.h`
 preserves the previous `Common` namespace visibility for legacy PCH consumers
 only; do not include it from migrated code.

@@ -12,12 +12,49 @@ module;
 #include <FabricTokenValidationService_.h>
 #include <FabricUpgradeOrchestrationService_.h>
 #include <climits>
+#include "Common/ComAsyncOperationContext.h"
 #include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComStringResult.h"
 #include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
 #include "api/definitions/InterfacePointers.h"
 
 export module opensf.api.agents;
+
+export using ::IFabricContainerActivatorService;
+export using ::IFabricContainerActivatorService2;
+export using ::IFabricContainerActivatorServiceAgent;
+export using ::IFabricContainerActivatorServiceAgent2;
+export using ::IFabricFaultAnalysisServiceAgent;
+export using ::IFabricGatewayResourceManagerAgent;
+export using ::IFabricInfrastructureServiceAgent;
+export using ::IFabricTokenValidationServiceAgent;
+export using ::IFabricUpgradeOrchestrationServiceAgent;
+export using ::IID_IFabricContainerActivatorServiceAgent;
+export using ::IID_IFabricContainerActivatorServiceAgent2;
+export using ::IID_IFabricFaultAnalysisServiceAgent;
+export using ::IID_IFabricGatewayResourceManagerAgent;
+export using ::IID_IFabricInfrastructureServiceAgent;
+export using ::IID_IFabricTokenValidationServiceAgent;
+
+using ::IFabricAsyncOperationCallback;
+using ::IFabricAsyncOperationContext;
+using ::IFabricContainerApiExecutionResult;
+using ::IFabricFaultAnalysisService;
+using ::IFabricGatewayResourceManager;
+using ::IFabricInfrastructureService;
+using ::IFabricInfrastructureTaskQueryResult;
+using ::IFabricTokenValidationService;
+using ::IFabricUpgradeOrchestrationService;
+using ::IID_IFabricAsyncOperationContext;
+using ::IID_IFabricInfrastructureTaskQueryResult;
+using ::IID_IFabricUpgradeOrchestrationServiceAgent;
+
+namespace Common
+{
+    using ::Common::ComAsyncOperationContext;
+    using ::Common::ComStringResult;
+}
 
 export namespace Api
 {

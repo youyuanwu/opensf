@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricInfrastructureService_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComAgentTypes.h"
 #include "api/definitions/IInfrastructureServiceAgentFactory.h"
 #include "api/wrappers/ComInfrastructureServiceAgentFactory.h"
 

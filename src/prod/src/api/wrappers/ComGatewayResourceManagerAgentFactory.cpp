@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricGatewayResourceManager_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComAgentTypes.h"
 #include "api/definitions/IGatewayResourceManagerAgentFactory.h"
 #include "api/wrappers/ComGatewayResourceManagerAgentFactory.h"
 
