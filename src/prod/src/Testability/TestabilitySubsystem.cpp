@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/File.h"
 #include "TestabilitySubsystem.h"
 #include "Common/ExclusiveFile.h"
 #include "TestabilityConfig.h"
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "client/ClientServerTransport/ServiceMessageTypes.h"
 #include "client/ClientServerTransport/QueryMessageTypes.h"
-#include "Common/File.h"
 #include "Common/ProcessTerminationService.h"
 #include "client/ClientServerTransport/QueryTcpMessage.h"
 
@@ -790,10 +790,8 @@ ErrorCode TestabilitySubsystem::RemoveUnreliableLeaseBehavior(
 ErrorCode TestabilitySubsystem::StopNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult &)
 {
-    UNREFERENCED_PARAMETER(queryResult);
-
     wstring instanceId;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::InstanceId, instanceId) ||
         instanceId.empty())

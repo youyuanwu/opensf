@@ -287,11 +287,11 @@ namespace Client
         DECLARE_CLIENT_TRACE( NotificationUseCached, std::wstring, Common::ActivityId)
         DECLARE_CLIENT_TRACE( NotificationPollGateway, std::wstring, Common::ActivityId)
         DECLARE_CLIENT_TRACE( RSPHasNoName, std::wstring, Common::ActivityId, Naming::ResolvedServicePartition)
-        DECLARE_CLIENT_TRACE( TrackerConstructor, std::wstring, std::wstring, std::wstring, Naming::PartitionKey, __int64);
-        DECLARE_CLIENT_TRACE( TrackerAddRequest, std::wstring, Common::ActivityId, LONGLONG, ServiceAddressTracker);
+        DECLARE_CLIENT_TRACE( TrackerConstructor, std::wstring, std::wstring, std::wstring, Naming::PartitionKey, int64);
+        DECLARE_CLIENT_TRACE( TrackerAddRequest, std::wstring, Common::ActivityId, int64, ServiceAddressTracker);
         DECLARE_CLIENT_TRACE( TrackerUpdateRSP, std::wstring, Common::ActivityId, ServiceAddressTrackerCallbacks, Naming::ResolvedServicePartition);
         DECLARE_CLIENT_TRACE( TrackerUpdateADF, std::wstring, Common::ActivityId, ServiceAddressTrackerCallbacks, Naming::AddressDetectionFailure);
-        DECLARE_CLIENT_TRACE( TrackerRemoveRequest, std::wstring, LONGLONG, ServiceAddressTracker);
+        DECLARE_CLIENT_TRACE( TrackerRemoveRequest, std::wstring, int64, ServiceAddressTracker);
         DECLARE_CLIENT_TRACE( TrackerStartPoll, std::wstring, Common::ActivityId, uint64, uint64, uint64, uint64);
         DECLARE_CLIENT_TRACE( TrackerEndPoll, std::wstring, Common::ActivityId, Common::ErrorCode);
         DECLARE_CLIENT_TRACE( TrackerDuplicateUpdate, std::wstring, Common::ActivityId, std::wstring);
@@ -299,14 +299,14 @@ namespace Client
         DECLARE_CLIENT_TRACE( TrackerRSPNotRelevant, std::wstring, Common::ActivityId, uint64, Naming::ResolvedServicePartition);
         DECLARE_CLIENT_TRACE( TrackerADFNotRelevant, std::wstring, Common::ActivityId, uint64, Naming::AddressDetectionFailure);
         DECLARE_CLIENT_TRACE( TrackerCancelAll, std::wstring, uint64);
-        DECLARE_CLIENT_TRACE( TrackerRaiseCallback, std::wstring, Common::ActivityId, LONGLONG);
-        DECLARE_CLIENT_TRACE( TrackerDestructor, __int64);
+        DECLARE_CLIENT_TRACE( TrackerRaiseCallback, std::wstring, Common::ActivityId, int64);
+        DECLARE_CLIENT_TRACE( TrackerDestructor, int64);
         DECLARE_CLIENT_TRACE( TrackerMsgSizeLimit, std::wstring, Common::ActivityId, uint64, Naming::ServiceLocationNotificationRequestData, uint64, uint64);
         DECLARE_CLIENT_TRACE( TrackerTrace, uint16, Common::Uri, Naming::PartitionKey, ServiceAddressTrackerCallbacks);
         DECLARE_CLIENT_TRACE( TrackerCallbacksWithRSPTrace, uint16, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>, Naming::ResolvedServicePartition);
         DECLARE_CLIENT_TRACE( TrackerCallbacksWithADFTrace, uint16, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>, Naming::AddressDetectionFailure);
         DECLARE_CLIENT_TRACE( TrackerCallbacksTrace, uint16, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>);
-        DECLARE_CLIENT_TRACE( HandlerIdTrace, uint16, LONGLONG);
+        DECLARE_CLIENT_TRACE( HandlerIdTrace, uint16, int64);
 
         DECLARE_CLIENT_TRACE( BeginInternalGetStoreLocations, std::wstring, Common::ActivityId, Common::Guid)
         DECLARE_CLIENT_TRACE( EndInternalGetStoreLocations, std::wstring, Common::ActivityId, Common::ErrorCode, int64)

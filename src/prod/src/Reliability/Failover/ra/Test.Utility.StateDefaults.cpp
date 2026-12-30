@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ReaderTypes.h"
+#include "Common/ByteBufferTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -87,7 +88,7 @@ namespace
             1,
             vector<ServiceLoadMetricDescription>(),
             0,
-            vector<BYTE>(),
+            Common::ByteBuffer(),
             appName,
             vector<ServiceModel::ServicePlacementPolicyDescription> (),
             activationMode,
@@ -296,7 +297,7 @@ void Default::Init()
         1,
         vector<ServiceLoadMetricDescription>(),
         0,
-        vector<BYTE>(),
+        Common::ByteBuffer(),
         L"");
 
     singleton_->sL1_FTContext_.ShortName = L"SL1";

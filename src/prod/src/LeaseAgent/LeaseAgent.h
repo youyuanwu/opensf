@@ -13,9 +13,12 @@
 #include "Common/RootedObject.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/Timer.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 #include "Transport/TcpTransportUtility.h"
-#include "Transport/TransportSecurity.h"
-#if !defined(PLATFORM_UNIX)
+#include "Transport/TransportFwd.h"
+#if defined(PLATFORM_UNIX)
+#include <sal.h>
+#else
 #include <schannel.h>
 #endif
 #include "LeaseAgentInstance.h"

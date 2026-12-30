@@ -19,14 +19,14 @@ namespace Api
         virtual Management::ClusterManager::FabricUpgradeState::Enum GetUpgradeState() = 0;
 
         virtual Common::ErrorCode GetUpgradeDomains(
-            __out std::wstring &inProgressDomain,
-            __out std::vector<std::wstring> &pendingDomains, 
-            __out std::vector<std::wstring> &completedDomains) = 0;
+            std::wstring &inProgressDomain,
+            std::vector<std::wstring> &pendingDomains,
+            std::vector<std::wstring> &completedDomains) = 0;
 
         virtual Common::ErrorCode GetChangedUpgradeDomains(
             IUpgradeProgressResultPtr const &previousProgress,
-            __out std::wstring &changedInProgressDomain,
-            __out std::vector<std::wstring> &changedCompletedDomains) = 0;
+            std::wstring &changedInProgressDomain,
+            std::vector<std::wstring> &changedCompletedDomains) = 0;
 
         virtual ServiceModel::RollingUpgradeMode::Enum GetRollingUpgradeMode() = 0;
 
@@ -59,16 +59,16 @@ namespace Api
         virtual FABRIC_UPGRADE_STATE ToPublicUpgradeState() const = 0;
 
         virtual void ToPublicUpgradeDomains(
-            __in Common::ScopedHeap &,
-            __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
+            Common::ScopedHeap &,
+            Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
 
         virtual Common::ErrorCode ToPublicChangedUpgradeDomains(
-            __in Common::ScopedHeap &, 
+            Common::ScopedHeap &,
             IUpgradeProgressResultPtr const &,
-            __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
+            Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
 
-        virtual LPCWSTR ToPublicNextUpgradeDomain() const = 0;
+        virtual wchar_t const * ToPublicNextUpgradeDomain() const = 0;
 
-        virtual void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_UPGRADE_PROGRESS &) const = 0;
+        virtual void ToPublicApi(Common::ScopedHeap &, FABRIC_UPGRADE_PROGRESS &) const = 0;
     };
 }

@@ -34,7 +34,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            __out Transport::MessageUPtr &);
+            Transport::MessageUPtr &);
 
         // Used by test code
         size_t GetTotalPendingTransportMessageCount(std::wstring const & clientId) const;
@@ -72,7 +72,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndProcessNotification(
             Common::AsyncOperationSPtr const &,
-            _Out_ Transport::MessageUPtr & );
+            Transport::MessageUPtr & );
 
         //
         // Returns true for new registrations and false if the client identity already exists
@@ -84,15 +84,15 @@ namespace Naming
         bool TryGetClientRegistration(
             Transport::ISendTarget::SPtr const &, 
             std::wstring const &clientId,
-            __out ClientIdentityHeader &);
+            ClientIdentityHeader &);
 
         bool TryRemoveClientRegistration(
             Transport::ISendTarget const&,
-            __out ClientIdentityHeader &);
+            ClientIdentityHeader &);
 
         bool TryGetSendTarget(
             ClientIdentityHeader const &,
-            __out Transport::ISendTarget::SPtr &); // TODO: returns a sptr copy, can this be optimized to return a ref?
+            Transport::ISendTarget::SPtr &); // TODO: returns a sptr copy, can this be optimized to return a ref?
 
         void NotifyClientDisconnection(ClientIdentityHeader &);
         void OnNotifyClientDisconnectionComplete(Common::AsyncOperationSPtr const &op);

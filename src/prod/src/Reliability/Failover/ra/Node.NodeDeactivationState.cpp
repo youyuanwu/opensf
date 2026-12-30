@@ -125,7 +125,7 @@ void NodeDeactivationState::StartReplicaCloseOperation(
     NodeDeactivationInfo const & activationInfo,
     Infrastructure::EntityEntryBaseList && ftsToMonitor)
 {
-    UNREFERENCED_PARAMETER(activationInfo);
+    (void)activationInfo;
 
     MultipleReplicaCloseCompletionCheckAsyncOperation::Parameters parameters;
     parameters.Clock = ra_.ClockSPtr;
@@ -179,8 +179,8 @@ void NodeDeactivationState::CancelReplicaCloseOperation(
     NodeDeactivationInfo const & activationInfo,
     Infrastructure::EntityEntryBaseList && ftsToMonitor)
 {
-    UNREFERENCED_PARAMETER(activationInfo);
-    UNREFERENCED_PARAMETER(ftsToMonitor);
+    (void)activationInfo;
+    (void)ftsToMonitor;
 
     AsyncOperationSPtr snap;
 

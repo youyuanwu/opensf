@@ -24,7 +24,7 @@ namespace Naming
         public:
             RouteAsyncOperation(
                 Transport::MessageUPtr &&, 
-                __in INamingStoreServiceRouter &,
+                INamingStoreServiceRouter &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
@@ -53,7 +53,7 @@ namespace Naming
         public:
             RouterTestHelper();
 
-            void Initialize(__in INamingStoreServiceRouter &, Federation::NodeId, Federation::NodeId);
+            void Initialize(INamingStoreServiceRouter &, Federation::NodeId, Federation::NodeId);
 
             Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const &, Transport::MessageUPtr &) const;
 

@@ -10,7 +10,6 @@
 #include <limits>
 #include <openssl/types.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"

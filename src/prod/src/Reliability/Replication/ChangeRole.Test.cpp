@@ -8,6 +8,7 @@
 #include "TransportTypes.h"
 #include "OperationTypes.h"
 #include "OperationStream.h"
+#include "Common/DateTime.h"
 
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"

@@ -76,7 +76,7 @@ namespace ServiceModelTests
 
             bytes = make_unique<ByteBuffer>(size);
 
-            DWORD bytesRead;
+            Win32ULong bytesRead;
             error = testFile.TryRead2(bytes->data(), static_cast<int>(size), bytesRead);
             expect(error.IsSuccess()) << Common::formatString("TryRead2 failed: {0}", error) << fatal;
         }

@@ -271,7 +271,7 @@ bool Service::GetAverageLoadPerPartitions(std::wstring const & metricName, Servi
 
 uint Service::GetDefaultMoveCost(ReplicaRole::Enum role) const
 {
-    UNREFERENCED_PARAMETER(role);
+    (void)role;
     return serviceDesc_.DefaultMoveCost;
 }
 

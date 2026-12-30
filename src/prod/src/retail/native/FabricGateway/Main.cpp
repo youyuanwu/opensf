@@ -3,19 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ProcessInfo.h"
+#include <cstring>
+#include <winerror.h>
 #include "Common/CommonConfig.h"
 #include "Common/AsyncOperation.h"
 #include "Common/StopwatchTime.h"
 #include "Common/RealConsole.Linux.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/StackTrace.h"
 #include "Common/FabricNodeConfig.h"
-#include "Common/Environment.h"
+#include "Common/StringCollection.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "Common/WaitHandle.h"
-#include "Common/ProcessUtility.h"
 #include "Common/ProcessTerminationService.h"
 #include "FabricGateway/FabricGateway.h"
 #include "FabricGatewayResource.h"
@@ -23,6 +21,8 @@
 #include "Transport/Throttle.h"
 #if defined(PLATFORM_UNIX)
 #include "retail/native/ShutdownSignal.h"
+#else
+#include <windows.h>
 #endif
 
 import std;
@@ -41,7 +41,7 @@ const unsigned int ExitCodeSynchronizeAccessFailed = ERROR_ACCESS_DENIED;
 GatewaySPtr gatewaySPtr;
 RealConsole console;
 
-void TraceErrorAndExitProcess(string const error, UINT exitCode)
+void TraceErrorAndExitProcess(string const error, unsigned int exitCode)
 {
     console.WriteLine(error);
 
@@ -161,7 +161,7 @@ BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
 }
 #endif
 
-int main(int argc, __in_ecount(argc) char* argv[])
+int main(int argc, char* argv[])
 {
     CommonConfig::GetConfig(); // load configuration
 
@@ -177,7 +177,7 @@ int main(int argc, __in_ecount(argc) char* argv[])
         StringCollection args;
         for (int i = 0; i < argc; i++)
         {
-            args.push_back(wstring(argv[i], argv[i] + strlen(argv[i])));
+            args.push_back(wstring(argv[i], argv[i] + std::strlen(argv[i])));
         }
         
 #if !defined(PLATFORM_UNIX)

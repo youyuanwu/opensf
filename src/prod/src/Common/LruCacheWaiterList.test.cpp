@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/LruCacheWaiterList.h"
-#include <windows.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/Atomics.h"
 #include "Common/Config.h"
@@ -137,7 +136,7 @@ namespace Common
         expect(pendingWaiters.load() == waiters.size() - 1) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
     }
 
-    void LruCacheWaiterListTest::AddAndCompleteWaiters(__in WaiterList & list, int waiterCount)
+    void LruCacheWaiterListTest::AddAndCompleteWaiters(WaiterList & list, int waiterCount)
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
@@ -172,7 +171,7 @@ namespace Common
         VerifyWaiterUseCounts(waiters);
     }
 
-    void LruCacheWaiterListTest::AddAndFailWaiters(__in WaiterList & list, int waiterCount)
+    void LruCacheWaiterListTest::AddAndFailWaiters(WaiterList & list, int waiterCount)
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
@@ -205,7 +204,7 @@ namespace Common
 
         VerifyWaiterUseCounts(waiters);
     }
-    void LruCacheWaiterListTest::AddAndTimeoutWaiters(__in WaiterList & list, int waiterCount)
+    void LruCacheWaiterListTest::AddAndTimeoutWaiters(WaiterList & list, int waiterCount)
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
@@ -243,7 +242,7 @@ namespace Common
         VerifyWaiterUseCounts(waiters);
     }
 
-    void LruCacheWaiterListTest::AddMixedWaiters(__in WaiterList & list, int waiterCount)
+    void LruCacheWaiterListTest::AddMixedWaiters(WaiterList & list, int waiterCount)
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);

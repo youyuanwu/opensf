@@ -10,6 +10,7 @@
 #include "client/HealthReportingTypes.h"
 #include "StoreTypes.h"
 #include "LoadTypes.h"
+#include "Common/JobQueueThreads.h"
 #include "Common/ThreadRandom.h"
 #include "Common/SequenceNumber.h"
 #include "ServiceModel/HealthAttributeNames.h"
@@ -288,7 +289,7 @@ void BackgroundManager::RunPeriodicTask()
     activeThreadCount_ = FailoverConfig::GetConfig().BackgroundThreadCount;
     if (activeThreadCount_ == 0)
     {
-        activeThreadCount_ = Environment::GetNumberOfProcessors();
+        activeThreadCount_ = JobQueueThreads::DefaultCount();
     }
 
     visitor_ = fm_.FailoverUnitCacheObj.CreateVisitor(true, TimeSpan::Zero, true);

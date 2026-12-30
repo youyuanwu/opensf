@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include "Common/AsyncOperationFwd.h"
+#include "Transport/ISendTarget.h"
+
+namespace Common
+{
+    class ActivityId;
+    class ComponentRoot;
+}
+
 namespace SystemServices
 {
+    class SystemServiceLocation;
+    class SystemServiceResolver;
     class ServiceDirectMessagingClient;
     typedef std::shared_ptr<ServiceDirectMessagingClient> ServiceDirectMessagingClientSPtr;
 
@@ -14,8 +27,8 @@ namespace SystemServices
     {
     public:
         static ServiceDirectMessagingClientSPtr Create(
-            __in Transport::IDatagramTransport &,
-            __in SystemServiceResolver &,
+            Transport::IDatagramTransport &,
+            SystemServiceResolver &,
             Common::ComponentRoot const &);
 
         Common::AsyncOperationSPtr BeginResolve(
@@ -27,13 +40,13 @@ namespace SystemServices
 
         Common::ErrorCode EndResolve(
             Common::AsyncOperationSPtr const &, 
-            __out SystemServiceLocation & primaryLocation,
-            __out Transport::ISendTarget::SPtr & primaryTarget);
+            SystemServiceLocation & primaryLocation,
+            Transport::ISendTarget::SPtr & primaryTarget);
 
     private:
         ServiceDirectMessagingClient(
-            __in Transport::IDatagramTransport &,
-            __in SystemServiceResolver &,
+            Transport::IDatagramTransport &,
+            SystemServiceResolver &,
             Common::ComponentRoot const &);
 
         class Impl;

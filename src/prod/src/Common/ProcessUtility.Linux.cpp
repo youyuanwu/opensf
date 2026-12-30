@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <windows.h>
+#include <winerror.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Handle.h"
@@ -27,29 +27,29 @@ using namespace std;
 using namespace Common;
 
 ErrorCode ProcessUtility::OpenProcess(
-    DWORD dwDesiredAccess,
-    BOOL bInheritHandle,
-    DWORD dwProcessId,
-    __out Common::HandleUPtr & processHandle,
-    __out DWORD & osErrorCode)
+    Win32ULong dwDesiredAccess,
+    int bInheritHandle,
+    Win32ULong dwProcessId,
+    Common::HandleUPtr & processHandle,
+    Win32ULong & osErrorCode)
 {
     if (dwProcessId == 0 || !std::in_range<pid_t>(dwProcessId))
     {
         osErrorCode = ERROR_INVALID_PARAMETER;
         return ErrorCodeValue::OperationFailed;
     }
-    processHandle = make_unique<Handle>(reinterpret_cast<HANDLE>(static_cast<uintptr_t>(dwProcessId)));
+    processHandle = make_unique<Handle>(reinterpret_cast<NativeHandle>(static_cast<uintptr_t>(dwProcessId)));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ProcessUtility::CreateProcess(
+ErrorCode ProcessUtility::CreateProcessW(
     wstring const & commandLine,
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
-    DWORD dwCreationFlags,
-    __out HandleUPtr & processHandle,
-    __out HandleUPtr & threadHandle,
+    Win32ULong dwCreationFlags,
+    HandleUPtr & processHandle,
+    HandleUPtr & threadHandle,
     pid_t & processId)
 {
     processId = 0;
@@ -110,7 +110,7 @@ ErrorCode ProcessUtility::CreateProcess(
     posix_spawn_file_actions_destroy(&actions);
     if (error != 0) return ErrorCode::FromErrno(error);
 
-    auto handle = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(child));
+    auto handle = reinterpret_cast<NativeHandle>(static_cast<uintptr_t>(child));
     try
     {
         processHandle = make_unique<Handle>(handle);
@@ -161,7 +161,7 @@ ErrorCode ProcessUtility::GetStatusOutput(string const & cmdline, vector<string>
     return ErrorCode(ErrorCodeValue::Enum(status));
 }
 
-ErrorCode ProcessUtility::TryTerminateProcess(HANDLE processHandle, UINT exitCode)
+ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, uint exitCode)
 {
     auto pid = reinterpret_cast<uintptr_t>(processHandle);
     // A Linux process handle is a PID, never a descriptor or a process group.

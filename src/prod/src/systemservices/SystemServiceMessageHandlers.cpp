@@ -39,7 +39,7 @@ void SystemServiceMessageHandlers<TMessageHandler>::RemoveHandler(SystemServiceL
 }
 
 template <class TMessageHandler>
-TMessageHandler SystemServiceMessageHandlers<TMessageHandler>::GetHandler(__in Transport::MessageUPtr & message)
+TMessageHandler SystemServiceMessageHandlers<TMessageHandler>::GetHandler(Transport::MessageUPtr & message)
 {
     AcquireReadLock lock(handlersLock_);
 

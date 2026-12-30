@@ -1,4 +1,5 @@
 #include "Management/ClusterManager/ImageBuilderProcesses.h"
+#include "Common/ProcessUtility.h"
 #include "Common/ProcessWait.h"
 #include <cerrno>
 #include <signal.h>
@@ -20,11 +21,11 @@ namespace
         pid_t pid = 0;
         ProcessWaitSPtr wait;
 
-        std::future<std::pair<ErrorCode, DWORD>> Wait(TimeSpan timeout = TimeSpan::FromSeconds(5))
+        std::future<std::pair<ErrorCode, Win32ULong>> Wait(TimeSpan timeout = TimeSpan::FromSeconds(5))
         {
-            auto done = std::make_shared<std::promise<std::pair<ErrorCode, DWORD>>>();
+            auto done = std::make_shared<std::promise<std::pair<ErrorCode, Win32ULong>>>();
             wait = ProcessWait::CreateAndStart(Handle(*process, Handle::DUPLICATE()), pid,
-                [done](pid_t, ErrorCode const & error, DWORD status) { done->set_value({error, status}); },
+                [done](pid_t, ErrorCode const & error, Win32ULong status) { done->set_value({error, status}); },
                 timeout);
             return done->get_future();
         }
@@ -38,7 +39,8 @@ namespace
             Child child;
             constexpr wchar_t block[] = L"IB_TEST=two words\0";
             std::vector<wchar_t> env(std::begin(block), std::end(block));
-            auto command = LR"("/bin/sh" -c "test \"$IB_TEST\" = \"two words\" && test \"$1\" = '/workingDir:two words'" ib /workingDir:"two words")";
+            auto command = ProcessUtility::GetCommandLine(
+                L"/bin/sh", LR"(-c "test \"$IB_TEST\" = \"two words\" && test \"$1\" = '/workingDir:two words'" ib /workingDir:"two words")");
             expect(processes.Start(command, env, child.process, child.pid).IsError(ErrorCodeValue::ObjectClosed));
             processes.Enable();
             expect(!processes.Start(L"/no/such/imagebuilder", env, child.process, child.pid).IsSuccess());

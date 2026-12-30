@@ -4,11 +4,22 @@
 // ------------------------------------------------------------
 
 #include "Common/JobQueueConfigSettingsHolder.h"
-#include <windows.h>
-#include "Common/Environment.h"
+#include "Common/JobQueueThreads.h"
+#include "Common/ProcessInfo.h"
 
-using namespace std;
+import opensf.os.system;
+
 using namespace Common;
+
+int JobQueueThreads::DefaultCount() noexcept
+{
+    return static_cast<int>(opensf::os::processor_count());
+}
+
+int JobQueueThreads::CurrentId() noexcept
+{
+    return static_cast<int>(ProcessInfo::CurrentThreadId());
+}
 
 JobQueueConfigSettingsHolder::JobQueueConfigSettingsHolder()
 {
@@ -18,20 +29,17 @@ JobQueueConfigSettingsHolder::~JobQueueConfigSettingsHolder()
 {
 }
 
-JobQueueConfigSettingsHolder::JobQueueConfigSettingsHolder(JobQueueConfigSettingsHolder && other)
+JobQueueConfigSettingsHolder::JobQueueConfigSettingsHolder(JobQueueConfigSettingsHolder &&)
 {
-    UNREFERENCED_PARAMETER(other);
 }
 
-JobQueueConfigSettingsHolder & JobQueueConfigSettingsHolder::operator=(JobQueueConfigSettingsHolder && other)
+JobQueueConfigSettingsHolder & JobQueueConfigSettingsHolder::operator=(JobQueueConfigSettingsHolder &&)
 {
-    UNREFERENCED_PARAMETER(other);
     return *this;
 }
-
 
 int JobQueueConfigSettingsHolder::get_MaxThreadCount() const
 {
     int value = this->MaxThreadCountValue;
-    return value == 0 ? static_cast<int>(Environment::GetNumberOfProcessors()) : value;
+    return value == 0 ? JobQueueThreads::DefaultCount() : value;
 }

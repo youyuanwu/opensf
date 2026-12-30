@@ -6,6 +6,7 @@
 #include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/LTFrameHeader.h"
 #include "Transport/LTReceiveBuffer.h"
 

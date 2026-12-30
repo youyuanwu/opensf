@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include "Common/RwLock.h"
+#include "Common/StopwatchTime.h"
+
+#if defined(PLATFORM_UNIX)
+#pragma push_macro("CopyFile")
+#undef CopyFile
+#endif
+
 namespace Management
 {
     namespace FileStoreService
@@ -15,14 +23,14 @@ namespace Management
         // Function that get access tokens that are not in the map,
         // and saves them both in the tokens list and the map.
         using GetAccessTokensCallback = std::function<Common::ErrorCode(
-            __inout AccessTokensCollection & tokenMap,
-            __inout AccessTokensList & tokens)>;
+            AccessTokensCollection & tokenMap,
+            AccessTokensList & tokens)>;
 
         class ImpersonatedSMBCopyContext
             : private Common::TextTraceComponent<Common::TraceTaskCodes::FileStoreService>
         {
         public:
-            static Common::ErrorCode Create(__inout ImpersonatedSMBCopyContextSPtr & smbCopyContext);
+            static Common::ErrorCode Create(ImpersonatedSMBCopyContextSPtr & smbCopyContext);
 
             static bool IsRetryableError(Common::ErrorCode const & error);
 
@@ -32,9 +40,16 @@ namespace Management
                 AccessTokensCollection && accessTokens,
                 GetAccessTokensCallback getAccessTokensCallback);
 
-            Common::ErrorCode CopyFile(
+            Common::ErrorCode CopyFileW(
                 std::wstring const & sourcePath,
                 std::wstring const & destinationPath);
+
+#if defined(PLATFORM_UNIX)
+            Common::ErrorCode CopyFile(std::wstring const & sourcePath, std::wstring const & destinationPath)
+            {
+                return CopyFileW(sourcePath, destinationPath);
+            }
+#endif
 
         private:
             // Impersonate access tokens from the specified list
@@ -62,3 +77,7 @@ namespace Management
         };
     }
 }
+
+#if defined(PLATFORM_UNIX)
+#pragma pop_macro("CopyFile")
+#endif

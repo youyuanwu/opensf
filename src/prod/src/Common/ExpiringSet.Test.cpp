@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ExpiringSet.h"
-#include <windows.h>
 
 #include <memory>
 #include "Common/TimeSpan.h"

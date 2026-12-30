@@ -1,7 +1,6 @@
 #pragma once
 
 #include "FabricClientTypes.h"
-#include "Common/File.h"
 #include "FabricClientImpl.ClientAsyncOperationBase.h"
 #include "FabricClientImpl.ForwardToServiceAsyncOperation.h"
 #include "FabricClientImpl.RequestReplyAsyncOperation.h"

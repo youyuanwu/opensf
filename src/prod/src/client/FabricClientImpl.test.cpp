@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FabricClientTypes.h"
 #include <FabricClient.h>
+#include "FabricClientTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/Directory.h"
 #include "Common/File.h"

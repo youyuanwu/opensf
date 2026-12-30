@@ -6,12 +6,13 @@
 #include "Common/FileChangeMonitor.h"
 #include "Common/WaitHandle.h"
 #include <ktl.h>
-#include <windows.h>
+#include "Common/Atomics.h"
 #include "Common/CommonConfig.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -47,7 +48,7 @@ protected:
     wstring ReadFromFile(wstring const & filepath);
     void WriteToFile(wstring const & filepath, wstring const & filetext);
     void TouchFile(wstring const &, int round);
-    void VerifyNotificationCount(LONG expectedNotificationCount, TimeSpan waitTimeMax);
+    void VerifyNotificationCount(int32 expectedNotificationCount, TimeSpan waitTimeMax);
     
     vector<TestContextSPtr> contexts_;
 
@@ -107,7 +108,7 @@ void Cases::FileChangeMonitorTest1()
     KFinally([this] { expect(CleanupTestCase()) << fatal; });
 
     TouchFile(testFilePath_, 1);
-    this->VerifyNotificationCount(1l, TimeSpan::FromSeconds(30));
+    this->VerifyNotificationCount(1, TimeSpan::FromSeconds(30));
 
     Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
@@ -171,7 +172,7 @@ bool FileChangeMonitorTest::SetupTestCase(int count)
     for (int i = 0; i < count; ++i)
     {
         TestContextSPtr context = make_shared<TestContext>();
-        context->changeNotificationCount_.store(0l);
+        context->changeNotificationCount_.store(0);
         context->changeMonitor_ = FileChangeMonitor2::Create(testFilePath_);
         error = context->changeMonitor_->Open([context](FileChangeMonitor2SPtr const & monitor){ context->OnChange(monitor);} );
 
@@ -283,7 +284,7 @@ void FileChangeMonitorTest::TouchFile(wstring const & filePath, int round)
             context->changeNotificationCount_.load());
     }
 }
-void FileChangeMonitorTest::VerifyNotificationCount(LONG expectedNotificationCount, TimeSpan waitTimeMax)
+void FileChangeMonitorTest::VerifyNotificationCount(int32 expectedNotificationCount, TimeSpan waitTimeMax)
 {
     TimeSpan waitTime = TimeSpan::Zero;
     TimeSpan retryDelay = TimeSpan::FromMilliseconds(300);
@@ -292,7 +293,7 @@ void FileChangeMonitorTest::VerifyNotificationCount(LONG expectedNotificationCou
     {
         for(;;)
         {
-            LONG currentNotificationCount = context->changeNotificationCount_.load();
+            auto const currentNotificationCount = context->changeNotificationCount_.load();
 			Trace.WriteInfo(
 				TraceType,
 				"currentNotificationCount = {0}, expected = {1}",

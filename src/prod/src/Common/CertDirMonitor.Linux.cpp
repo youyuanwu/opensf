@@ -157,7 +157,7 @@ ErrorCode CertDirMonitor::StartWatch(const string &srcPath, const string &destPa
         auto search = File::Search(srcPath_ + L"/*." + CertFileExtsW[i]);
         while ((search->MoveNext()).IsSuccess())
         {
-            wstring filename((wchar_t *)(search->GetCurrent().cFileName));
+            auto const filename = search->GetCurrentPath();
 
             //skip copying when dest file exists with same content
             string srcFilePath = StringUtility::Utf16ToUtf8(Path::Combine(srcPath_, filename));

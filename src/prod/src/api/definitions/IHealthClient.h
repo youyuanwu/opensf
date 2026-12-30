@@ -23,7 +23,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetClusterHealth(
             Common::AsyncOperationSPtr const & operation,
-            __inout ServiceModel::ClusterHealth & clusterHealth) = 0;
+            ServiceModel::ClusterHealth & clusterHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetNodeHealth(
             ServiceModel::NodeHealthQueryDescription const & queryDescription,
@@ -32,7 +32,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetNodeHealth(
             Common::AsyncOperationSPtr const & operation,
-            __inout ServiceModel::NodeHealth & nodeHealth) = 0;
+            ServiceModel::NodeHealth & nodeHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetApplicationHealth(
             ServiceModel::ApplicationHealthQueryDescription const & queryDescription,
@@ -41,7 +41,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetApplicationHealth(
             Common::AsyncOperationSPtr const & operation,
-            __inout ServiceModel::ApplicationHealth & applicationHealth) = 0;
+            ServiceModel::ApplicationHealth & applicationHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetServiceHealth(
             ServiceModel::ServiceHealthQueryDescription const & queryDescription,
@@ -50,7 +50,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetServiceHealth(
             Common::AsyncOperationSPtr const & operation,
-            __inout ServiceModel::ServiceHealth & serviceHealth) = 0;
+            ServiceModel::ServiceHealth & serviceHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetPartitionHealth(
             ServiceModel::PartitionHealthQueryDescription const & queryDescription, 
@@ -59,7 +59,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetPartitionHealth(
             Common::AsyncOperationSPtr const &operation,
-            __inout ServiceModel::PartitionHealth & partitionHealth) = 0;
+            ServiceModel::PartitionHealth & partitionHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetReplicaHealth(
             ServiceModel::ReplicaHealthQueryDescription const & queryDescription,
@@ -68,7 +68,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetReplicaHealth(
             Common::AsyncOperationSPtr const &operation,
-            __inout ServiceModel::ReplicaHealth & replicaHealth) = 0;
+            ServiceModel::ReplicaHealth & replicaHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetDeployedApplicationHealth(
             ServiceModel::DeployedApplicationHealthQueryDescription const & queryDescription,
@@ -77,7 +77,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetDeployedApplicationHealth(
             Common::AsyncOperationSPtr const &operation,
-            __inout ServiceModel::DeployedApplicationHealth & deployedApplicationHealth) = 0;
+            ServiceModel::DeployedApplicationHealth & deployedApplicationHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetDeployedServicePackageHealth(
             ServiceModel::DeployedServicePackageHealthQueryDescription const & queryDescription,
@@ -86,7 +86,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetDeployedServicePackageHealth(
             Common::AsyncOperationSPtr const &operation,
-            __inout ServiceModel::DeployedServicePackageHealth & deployedServicePackageHealth) = 0;
+            ServiceModel::DeployedServicePackageHealth & deployedServicePackageHealth) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetClusterHealthChunk(
             ServiceModel::ClusterHealthChunkQueryDescription && queryDescription,
@@ -95,7 +95,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetClusterHealthChunk(
             Common::AsyncOperationSPtr const & operation,
-            __inout ServiceModel::ClusterHealthChunk & clusterHealthChunk) = 0;
+            ServiceModel::ClusterHealthChunk & clusterHealthChunk) = 0;
                 
         // Internal HealthClient methods
         virtual Common::ErrorCode InternalReportHealth(
@@ -114,7 +114,7 @@ namespace Api
         virtual Common::ErrorCode HealthGetProgress(
             std::wstring const & sourceId, 
             FABRIC_HEALTH_REPORT_KIND kind, 
-            __inout FABRIC_SEQUENCE_NUMBER & progress) = 0;
+            FABRIC_SEQUENCE_NUMBER & progress) = 0;
         virtual Common::ErrorCode HealthSkipSequence(
             std::wstring const & sourceId, 
             FABRIC_HEALTH_REPORT_KIND kind, 

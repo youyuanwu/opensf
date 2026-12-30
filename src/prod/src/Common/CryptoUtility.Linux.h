@@ -5,14 +5,17 @@
 
 #pragma once
 
-#include <utility>
-#include "Common/CryptoUtility.Linux.h"
+#include <algorithm>
+#include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 #include <openssl/pkcs7.h>
 #include <openssl/x509.h>
-#include "Common/CryptoUtility.h"
+#include "Common/ByteBufferTypes.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SecurityConfig.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/ThumbprintSet.h"
@@ -20,6 +23,8 @@
 #include "Common/Types.h"
 namespace Common
 {
+    class DateTime;
+
     struct PKCS7_Deleter
     {
         void operator()(PKCS7* pkcs7) const
@@ -99,7 +104,7 @@ namespace Common
         // PKCS7 
         ErrorCode Pkcs7Encrypt(std::vector<PCCertContext> const& recipientCertificates, ByteBuffer const& plainTextBuffer, std::wstring & cipherTextBase64) const;
         ErrorCode Pkcs7Decrypt(std::wstring const & cipherTextBase64, std::wstring const & certPath, ByteBuffer& decryptedTextBuffer) const;
-        ErrorCode Pkcs7Sign(X509Context const & cert, BYTE const* input, size_t inputLen, ByteBuffer & output) const;
+        ErrorCode Pkcs7Sign(X509Context const & cert, unsigned char const* input, size_t inputLen, ByteBuffer & output) const;
 
         // Hashing
         // LINUXTODO support hash algorithm parameter
@@ -112,7 +117,7 @@ namespace Common
 
         static const int AUTHTYPE_CLIENT = 1;
         static const int AUTHTYPE_SERVER = 2;
-        int CertCheckEnhancedKeyUsage(std::wstring const & traceId, X509* certContext, LPCSTR usageIdentifier) const;
+        int CertCheckEnhancedKeyUsage(std::wstring const & traceId, X509* certContext, char const * usageIdentifier) const;
 
         using CertChainErrors = std::vector<std::pair<uint/* cert chain error */, uint/* depth */>>;
 

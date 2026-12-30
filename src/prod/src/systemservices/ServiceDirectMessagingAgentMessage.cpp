@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceDirectMessagingAgentMessage.h"
+#include "DirectMessagingFailureBody.h"
 #include "ServiceMessageTypes.h"
 
 import std;
@@ -19,7 +21,21 @@ GlobalWString ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction =
 
 GlobalWString ServiceDirectMessagingAgentMessage::DirectMessagingAction = make_global<wstring>(L"DirectMessaging");
 
-void ServiceDirectMessagingAgentMessage::WrapServiceRequest(__inout Message & message, SystemServiceLocation const & primaryLocation)
+MessageUPtr ServiceDirectMessagingAgentMessage::CreateFailureMessage(ErrorCode const & error, ActivityId const & activityId)
+{
+    auto message = make_unique<Message>(DirectMessagingFailureBody(error));
+    message->Headers.Add(ActorHeader(Actor::DirectMessagingAgent));
+    message->Headers.Add(ActionHeader(DirectMessagingFailureAction));
+
+    if (activityId.Guid != Guid::Empty())
+    {
+        message->Headers.Add(FabricActivityHeader(activityId));
+    }
+
+    return message;
+}
+
+void ServiceDirectMessagingAgentMessage::WrapServiceRequest(Message & message, SystemServiceLocation const & primaryLocation)
 {
     message.Headers.Replace(ServiceDirectMessagingHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::DirectMessagingAgent));
@@ -27,7 +43,7 @@ void ServiceDirectMessagingAgentMessage::WrapServiceRequest(__inout Message & me
     message.Headers.Replace(primaryLocation.CreateFilterHeader());
 }
 
-void ServiceDirectMessagingAgentMessage::WrapServiceRequest(__inout Client::ClientServerRequestMessage & message, SystemServiceLocation const & primaryLocation)
+void ServiceDirectMessagingAgentMessage::WrapServiceRequest(Client::ClientServerRequestMessage & message, SystemServiceLocation const & primaryLocation)
 {
     message.Headers.Replace(ServiceDirectMessagingHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::DirectMessagingAgent));
@@ -35,7 +51,7 @@ void ServiceDirectMessagingAgentMessage::WrapServiceRequest(__inout Client::Clie
     message.Headers.Replace(primaryLocation.CreateFilterHeader());
 }
 
-ErrorCode ServiceDirectMessagingAgentMessage::UnwrapFromTransport(__inout Message & message)
+ErrorCode ServiceDirectMessagingAgentMessage::UnwrapFromTransport(Message & message)
 {
     ServiceDirectMessagingHeader dmHeader;
     if (!message.Headers.TryReadFirst(dmHeader))
@@ -61,7 +77,7 @@ ErrorCode ServiceDirectMessagingAgentMessage::UnwrapFromTransport(__inout Messag
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(__inout Message & message)
+ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(Message & message)
 {
     if (message.Action == ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction)
     {
@@ -79,7 +95,7 @@ ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(__inout Message
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(__inout Client::ClientServerReplyMessage & message)
+ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(Client::ClientServerReplyMessage & message)
 {
     if (message.Action == ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction)
     {

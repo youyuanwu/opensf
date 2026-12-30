@@ -7,7 +7,6 @@
 #include <cstring>
 #include <netinet/in.h>
 #include <sys/socket.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/IntegerTypes.h"
@@ -18,11 +17,10 @@ import opensf.common.formatting;
 
 namespace Common 
 {
-    in_addr Ipv4PrefixAssembler(UCHAR s0, UCHAR s1 = 0)
+    in_addr Ipv4PrefixAssembler(unsigned char s0, unsigned char s1 = 0)
     {
-        in_addr ipv4Prefix;
-        ((UCHAR*)&ipv4Prefix)[0] = s0;
-        ((UCHAR*)&ipv4Prefix)[1] = s1;
+        in_addr ipv4Prefix{};
+        ipv4Prefix.s_addr = htonl((uint32{s0} << 24) | (uint32{s1} << 16));
         return ipv4Prefix;
     }
 
@@ -108,7 +106,7 @@ namespace Common
         else
         {
 
-            return TRUE == IN6_IS_ADDR_LINKLOCAL( & as_sockaddr_in6()->sin6_addr );
+            return IN6_IS_ADDR_LINKLOCAL(&as_sockaddr_in6()->sin6_addr);
         }
     }
 
@@ -130,7 +128,7 @@ namespace Common
         else
         {
 
-            return TRUE == IN6_IS_ADDR_SITELOCAL( & as_sockaddr_in6()->sin6_addr );
+            return IN6_IS_ADDR_SITELOCAL(&as_sockaddr_in6()->sin6_addr);
         }
     }
 

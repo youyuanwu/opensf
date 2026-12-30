@@ -5,11 +5,11 @@
 
 #pragma once
 
-#include <windows.h>
 #include "Common/ActivityId.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricNodeConfig.h"
+#include "Common/IntegerTypes.h"
 #include "Common/NamingUri.h"
 #include "ServiceModel/reliability/failover/FaultType.h"
 #include "api/definitions/InterfacePointers.h"
@@ -65,7 +65,7 @@ namespace ClientTest
         Common::AsyncOperationSPtr BeginInternalCreateService(
             Naming::PartitionedServiceDescriptor const &,
             ServiceModel::ServicePackageVersion const&,
-            ULONGLONG packageInstance,
+            uint64 packageInstance,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent);
@@ -107,7 +107,7 @@ namespace ClientTest
 
         Common::ErrorCode EndInternalDeleteService(
             Common::AsyncOperationSPtr const &operation,
-            __inout bool & nameDeleted);
+            bool & nameDeleted);
 
         Common::AsyncOperationSPtr BeginGetServiceDescription(
             Common::NamingUri const &name,
@@ -117,7 +117,7 @@ namespace ClientTest
 
         Common::ErrorCode EndGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            __inout Naming::PartitionedServiceDescriptor &description);
+            Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginGetCachedServiceDescription(
             Common::NamingUri const &name,
@@ -127,7 +127,7 @@ namespace ClientTest
 
         Common::ErrorCode EndGetCachedServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            __inout Naming::PartitionedServiceDescriptor &description);
+            Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginInternalGetServiceDescription(
             Common::NamingUri  const &name,
@@ -138,7 +138,7 @@ namespace ClientTest
 
         Common::ErrorCode EndInternalGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            __inout Naming::PartitionedServiceDescriptor &description);
+            Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginResolveServicePartition(
             Common::NamingUri const &serviceName,
@@ -157,10 +157,10 @@ namespace ClientTest
 
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            __inout Api::IResolvedServicePartitionResultPtr &result);
+            Api::IResolvedServicePartitionResultPtr &result);
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            __inout Naming::ResolvedServicePartitionSPtr &result);
+            Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginResolveSystemServicePartition(
             Common::NamingUri const & serviceName,
@@ -171,7 +171,7 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndResolveSystemServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            __inout Naming::ResolvedServicePartitionSPtr &result);
+            Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginPrefixResolveServicePartition(
             Common::NamingUri const & serviceName,
@@ -183,16 +183,16 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndPrefixResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::ResolvedServicePartitionSPtr & result);
+            Naming::ResolvedServicePartitionSPtr & result);
 
         Common::ErrorCode RegisterServicePartitionResolutionChangeHandler(
             Common::NamingUri const &name,
             Naming::PartitionKey const &key,
             Api::ServicePartitionResolutionChangeCallback const &handler,
-            __inout LONGLONG * callbackHandle);
+            int64 * callbackHandle);
 
         Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
-            LONGLONG callbackHandle);
+            int64 callbackHandle);
 
         Common::AsyncOperationSPtr BeginGetServiceManifest(
             std::wstring const& applicationTypeName,
@@ -204,7 +204,7 @@ namespace ClientTest
 
         Common::ErrorCode EndGetServiceManifest(
             Common::AsyncOperationSPtr const &,
-            __inout std::wstring &serviceManifest);
+            std::wstring &serviceManifest);
 
         Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
@@ -225,7 +225,7 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const & operation,
-            __out uint64 & filterId);
+            uint64 & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
             uint64 filterId,
@@ -272,7 +272,7 @@ namespace ClientTest
         Common::ErrorCode EndPrefixResolveServicePartitionInternal(
             Common::AsyncOperationSPtr const & operation,
             bool suppressSuccessLogs,
-            __inout Naming::ResolvedServicePartitionSPtr & result);
+            Naming::ResolvedServicePartitionSPtr & result);
 
     private:
         Common::FabricNodeConfigSPtr config_;

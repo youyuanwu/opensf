@@ -32,8 +32,8 @@ namespace Reliability
 
             Common::ErrorCode DeserializeLfum(
                 std::vector<Storage::Api::Row> & rows,
-                __out Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
-                __out Infrastructure::EntityEntryBaseList & entries);
+                Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
+                Infrastructure::EntityEntryBaseList & entries);
 
 
             ReconfigurationAgent & ra_;

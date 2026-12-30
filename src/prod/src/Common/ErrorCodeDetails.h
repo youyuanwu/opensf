@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricSerializationHelper.h"

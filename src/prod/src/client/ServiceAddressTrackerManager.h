@@ -25,7 +25,7 @@ namespace Client
         DENY_COPY(ServiceAddressTrackerManager);
 
     public:
-        explicit ServiceAddressTrackerManager(__in FabricClientImpl & client);
+        explicit ServiceAddressTrackerManager(FabricClientImpl & client);
 
         ~ServiceAddressTrackerManager();
 
@@ -38,9 +38,9 @@ namespace Client
             Api::ServicePartitionResolutionChangeCallback const &handler,
             Common::NamingUri const& name,
             Naming::PartitionKey const& partitionKey,
-            __out LONGLONG & handlerId);
+            int64 & handlerId);
 
-        bool RemoveTracker(LONGLONG handlerId);
+        bool RemoveTracker(int64 handlerId);
 
         void CancelPendingRequests();
 
@@ -69,7 +69,7 @@ namespace Client
         void AddRequestDataCallerHoldsLock(
             ServiceAddressTrackerSPtr const & tracker,
             Transport::FabricActivityHeader const & activityHeader,
-            __in std::vector<ServiceAddressTrackerPollRequests> & batchedPollRequests);
+            std::vector<ServiceAddressTrackerPollRequests> & batchedPollRequests);
 
         // Shows whether a poll operation is in progress
         bool hasPendingRequest_;

@@ -8,7 +8,6 @@
 #include <span>
 #include <string>
 #include <string_view>
-#include <windows.h>
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
 #include "Common/LogLevel.h"
@@ -82,7 +81,7 @@ namespace Common
 	{
 		wstring parsed_typeText;
 		auto parseHResult = StringUtility::LpcwstrToWstring(typeText, false, parsed_typeText);
-		if (FAILED(parseHResult))
+		if (parseHResult < 0)
 		{
 			return;
 		}
@@ -90,15 +89,12 @@ namespace Common
 		// TODO: Is there a better way to convert TextA. Can we pass that
 		// to the Trace apis ?
 		std::wstring textW = Common::StringUtility::ToWString(textA);
-		LPCWSTR text = textW.c_str();
-
 		std::wstring parsed_text;
+		auto parseHResult2 = StringUtility::LpcwstrToWstring(
+			textW.c_str(), false, ParameterValidator::MinStringSize, CommonConfig::GetConfig().MaxLongStringSize, parsed_text);
+		if (parseHResult2 < 0)
 		{
-			auto parseHResult2 = StringUtility::LpcwstrToWstring(text, false, Common::ParameterValidator::MinStringSize, CommonConfig::GetConfig().MaxLongStringSize, parsed_text); \
-				if (FAILED(parseHResult2))
-				{
-					return;
-				}
+			return;
 		}
 
 		LogLevel::Enum logLevel = (LogLevel::Enum)(level);

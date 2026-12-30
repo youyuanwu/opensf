@@ -8,7 +8,6 @@
 #include "ProcessFabricProvisionContextAsyncOperation.h"
 #include "ClusterBaselineAsyncOperation.h"
 #include "ServiceModel/StorageTypes.h"
-#include "Common/AccessToken.h"
 #include "ServiceModel/SecurityPrincipalAccountType.h"
 
 #include "../ImageStore/IImageStore.h"

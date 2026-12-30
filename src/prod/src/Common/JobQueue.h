@@ -12,19 +12,18 @@
 #include <utility>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/CommonEventSource.h"
 #include "Common/ComponentRoot.h"
-#include "Common/Environment.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueDequePolicyHelper.h"
 #include "Common/JobQueuePerfCounters.h"
-#include "Common/ProcessUtility.h"
+#include "Common/JobQueueThreads.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
+#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeoutHelper.h"
 #include "Common/TimeSpan.h"
@@ -60,7 +59,7 @@ namespace Common
 
             if (maxThreads_ == 0)
             {
-                maxThreads_ = Environment::GetNumberOfProcessors();
+                maxThreads_ = JobQueueThreads::DefaultCount();
             }
 
             Trace.WriteInfo("JobQueue", name_, "Queue created MaxThreads {0}", maxThreads_);
@@ -401,7 +400,7 @@ namespace Common
 
         void Process()
         {
-            int crtThread = ProcessUtility::GetThreadId();
+            int const crtThread = JobQueueThreads::CurrentId();
 
             if (traceProcessingThreads_)
             {
@@ -554,11 +553,6 @@ namespace Common
                 {
                     item.SynchronizedProcess(root);
                 }
-                __if_not_exists(J::SynchronizedProcess)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(root);
-                }
             }
 
             static void Close(J & item, R & root)
@@ -567,11 +561,6 @@ namespace Common
                 {
                     item.Close(root);
                 }
-                __if_not_exists(J::Close)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(root);
-                }
             }
 
             static void UpdatePerfCounter(J &item, JobQueuePerfCounters &perfCounter)
@@ -579,11 +568,6 @@ namespace Common
                 __if_exists(J::UpdatePerfCounter)
                 {
                     item.UpdatePerfCounter(perfCounter);
-                }
-                __if_not_exists(J::UpdatePerfCounter)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(perfCounter);
                 }
             }
         };
@@ -602,11 +586,6 @@ namespace Common
                 {
                     item->SynchronizedProcess(root);
                 }
-                __if_not_exists(JU::SynchronizedProcess)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(root);
-                }
             }
 
             static void Close(std::unique_ptr<JU> & item, R & root)
@@ -615,11 +594,6 @@ namespace Common
                 {
                     item->Close(root);
                 }
-                __if_not_exists(JU::Close)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(root);
-                }
             }
 
             static void UpdatePerfCounter(std::unique_ptr<JU> &item, JobQueuePerfCounters &perfCounter)
@@ -627,11 +601,6 @@ namespace Common
                 __if_exists(JU::UpdatePerfCounter)
                 {
                     item->UpdatePerfCounter(perfCounter);
-                }
-                __if_not_exists(JU::UpdatePerfCounter)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(perfCounter);
                 }
             }
         };
@@ -650,11 +619,6 @@ namespace Common
                 {
                     item->SynchronizedProcess(root);
                 }
-                __if_not_exists(JU::SynchronizedProcess)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(root);
-                }
             }
 
             static void Close(std::shared_ptr<JU> & item, R & root)
@@ -663,11 +627,6 @@ namespace Common
                 {
                     item->Close(root);
                 }
-                __if_not_exists(JU::Close)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(root);
-                }
             }
 
             static void UpdatePerfCounter(std::shared_ptr<JU> &item, JobQueuePerfCounters &perfCounter)
@@ -675,11 +634,6 @@ namespace Common
                 __if_exists(JU::UpdatePerfCounter)
                 {
                     item->UpdatePerfCounter(perfCounter);
-                }
-                __if_not_exists(JU::UpdatePerfCounter)
-                {
-                    UNREFERENCED_PARAMETER(item);
-                    UNREFERENCED_PARAMETER(perfCounter);
                 }
             }
         };

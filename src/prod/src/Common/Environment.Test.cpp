@@ -14,6 +14,13 @@
 #include "fabriccommon_.h"
 #include "fabricruntime_.h"
 #include "fabricclient_.h"
+#else
+#include "Common/Directory.h"
+#include "Common/FabricConstants.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/RegistryKey.h"
 #endif
 
 import boost.ut;
@@ -138,15 +145,34 @@ namespace Common
             expect(Environment::GetNumberOfProcessors() == std::max(1u, std::thread::hardware_concurrency()));
         };
         "EnvironmentTestSuite/LastRebootTimeTest"_test = [] { Cases().LastRebootTimeTest(); };
+        "EnvironmentTestSuite/EnvironmentBlockRoundTrip"_test = []
+        {
+            EnvironmentMap source{{L"EMPTY", L""}, {L"KEY", L"a=b"}, {L"NAME", L"\u4e2d\U0001f680"}};
+            vector<wchar_t> block;
+            Environment::ToEnvironmentBlock(source, block);
+            EnvironmentMap result;
+            Environment::FromEnvironmentBlock(block.data(), result);
+            expect(result == source) << fatal;
+
+            wchar_t special[] = L"=C:=ignored\0invalid\0KEY=first\0key=second\0";
+            Environment::FromEnvironmentBlock(special, result);
+            expect(result.size() == 1 && result.at(L"KEY") == L"first") << fatal;
+        };
         "EnvironmentTestSuite/NativeExpansion"_test = []
         {
             wstring key = L"OPENSF_TEST_EXPANSION";
             wstring value = L"long value with spaces \u4e2d\U0001f680";
             expect(Environment::SetEnvironmentVariable(key, value)) << fatal;
+            wstring appended = L"prefix/";
+            Environment::GetEnvironmentVariableW(key, appended, NOCLEAR());
+            expect(appended == L"prefix/" + value);
+            expect(Environment::GetEnvironmentVariable(key) == value);
             wstring expanded = L"start/%OPENSF_TEST_EXPANSION%/end";
             expect(Environment::Expand(expanded, expanded).IsSuccess()) << fatal;
             expect(expanded == L"start/" + value + L"/end");
             expect(Environment::SetEnvironmentVariable(key, L"")) << fatal;
+            Environment::GetEnvironmentVariable(key, appended, L"fallback");
+            expect(appended == L"fallback");
 #if defined(PLATFORM_UNIX)
             expect(Environment::Expand(L"a%OPENSF_TEST_EXPANSION%b") == L"ab");
             expect(Environment::Expand(L"a%missing") == L"amissing");
@@ -160,6 +186,41 @@ namespace Common
 #if !defined(PLATFORM_UNIX)
         "EnvironmentTestSuite/ToEnvironmentBlockTest"_test = [] { Cases().ToEnvironmentBlockTest(); };
         "EnvironmentTestSuite/FileVersionTest"_test = [] { Cases().FileVersionTest(); };
+#else
+        "EnvironmentTestSuite/FileBackedNumericSettings"_test = []
+        {
+            auto const id = Guid::NewGuid().ToString();
+            auto const folder = Path::Combine(Directory::GetCurrentDirectory(), id);
+            expect(Directory::Create2(folder).IsSuccess()) << fatal;
+            struct RestoreSettings
+            {
+                wstring const & folder;
+                wstring etc = *FabricConstants::FabricEtcConfigPath;
+                wstring registry = *FabricConstants::FabricRegistryKeyPath;
+                wstring variable = *FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable;
+                ~RestoreSettings()
+                {
+                    FabricConstants::FabricEtcConfigPath->swap(etc);
+                    FabricConstants::FabricRegistryKeyPath->swap(registry);
+                    FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable->swap(variable);
+                    expect(Directory::Delete(folder, true).IsSuccess());
+                }
+            } restore{folder};
+            *FabricConstants::FabricEtcConfigPath = folder;
+            *FabricConstants::FabricRegistryKeyPath = folder;
+            *FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable = id;
+
+            RegistryKey key(folder, false);
+            expect(key.SetValue(L"Count", 12345u)) << fatal;
+            Win32ULong count = 0;
+            expect(key.GetValue(L"Count", count) && count == 12345u);
+
+            expect(key.SetValue(*FabricConstants::EnableCircularTraceSessionRegKeyName, wstring(L"0x10\n"))) << fatal;
+            unsigned char enabled = 0;
+            expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && enabled == 1);
+            expect(FabricEnvironment::SetEnableCircularTraceSession(0, nullptr).IsSuccess());
+            expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && enabled == 0);
+        };
 #endif
     };
     }

@@ -15,6 +15,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/File.Linux.h"
 #include "Common/StringLiteral.h"
 
 import std;

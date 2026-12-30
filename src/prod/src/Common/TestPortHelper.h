@@ -7,9 +7,9 @@
 
 #include <map>
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 
 namespace Common
@@ -17,15 +17,15 @@ namespace Common
     class TestPortHelper
     {
     public:
-        typedef std::map<USHORT/*port*/, int/*owner process id*/> PortMap;
+        typedef std::map<uint16/*port*/, int/*owner process id*/> PortMap;
 
-        static void GetPorts(USHORT numberOfPorts, USHORT & startPort);
-        static USHORT GetNextLeasePort();
+        static void GetPorts(uint16 numberOfPorts, uint16 & startPort);
+        static uint16 GetNextLeasePort();
         static PortMap GetPortsInUse();
-        static ErrorCode GetTcpPortOwnerInfo(USHORT port, _Out_ std::wstring & ownerInfo);
-        static ErrorCode GetTcp6PortOwnerInfo(USHORT port, _Out_ std::wstring & ownerInfo);
-        static ErrorCode GetTcpPortOwnerInfo(USHORT port, _Out_ std::string & ownerInfo);
-        static std::string GetTcpPortOwnerInfo(USHORT port);
+        static ErrorCode GetTcpPortOwnerInfo(uint16 port, std::wstring & ownerInfo);
+        static ErrorCode GetTcp6PortOwnerInfo(uint16 port, std::wstring & ownerInfo);
+        static ErrorCode GetTcpPortOwnerInfo(uint16 port, std::string & ownerInfo);
+        static std::string GetTcpPortOwnerInfo(uint16 port);
         static std::string GetNetStatTcp();
 
     private:
@@ -33,15 +33,15 @@ namespace Common
 
         static Common::GlobalWString EnvVarName_WinFabTestPorts;
 
-        static const USHORT DefaultStartPort;
-        static const USHORT DefaultEndPort;
-        static const USHORT DefaultEndLeasePort;
+        static const uint16 DefaultStartPort;
+        static const uint16 DefaultEndPort;
+        static const uint16 DefaultEndLeasePort;
 
-        static USHORT startPort_;
-        static USHORT endPort_;
-        static USHORT endLeasePort_;
-        static USHORT currentIndex_;
-        static USHORT leaseIndex_;
+        static uint16 startPort_;
+        static uint16 endPort_;
+        static uint16 endLeasePort_;
+        static uint16 currentIndex_;
+        static uint16 leaseIndex_;
 
         static ExclusiveLock portLock_;
     };

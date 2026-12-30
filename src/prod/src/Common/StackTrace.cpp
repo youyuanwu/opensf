@@ -5,6 +5,8 @@
 
 #include "stdafx.h"
 #include "Common/StackTrace.h"
+#include "Common/RwLock.h"
+#include "Common/TextWriter.h"
 #include <dbghelp.h>
 
 using namespace Common;

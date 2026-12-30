@@ -50,8 +50,10 @@ namespace Common
     {
         auto path = fprefix + Guid::NewGuid().ToString();
         File file;
+        expect(!file.IsValid()) << fatal;
         expect(!file.TryOpen(path, FileMode::Open).IsSuccess()) << fatal;
         expect(file.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
+        expect(file.IsValid()) << fatal;
         file.Write("abcd", 4);
         expect(!file.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
         expect(file.TryOpen(path, FileMode::OpenOrCreate, FileAccess::ReadWrite).IsSuccess()) << fatal;
@@ -60,9 +62,13 @@ namespace Common
         expect(file.Seek(-1, SeekOrigin::End) == 3) << fatal;
         char last{};
         expect(file.TryRead(&last, 1) == 1 && last == 'd') << fatal;
+        expect(file.ReadByte() == -1) << fatal;
+        expect(file.Seek(0, SeekOrigin::Begin) == 0) << fatal;
+        expect(file.ReadByte() == 'a') << fatal;
         expect(file.TryOpen(path, FileMode::Truncate, FileAccess::Write).IsSuccess()) << fatal;
         expect(file.size() == 0) << fatal;
         file.Close();
+        expect(!file.IsValid()) << fatal;
         expect(File::Delete2(path).IsSuccess()) << fatal;
     }
 

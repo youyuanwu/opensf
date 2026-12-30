@@ -25,7 +25,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportStartTaskSuccess(
             std::wstring const &taskId,
-            ULONGLONG instanceId,
+            uint64 instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout, 
             Common::AsyncCallback const & callback,
@@ -35,7 +35,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportFinishTaskSuccess(
             std::wstring const &taskId,
-            ULONGLONG instanceId,
+            uint64 instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout, 
             Common::AsyncCallback const & callback,
@@ -45,7 +45,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportTaskFailure(
             std::wstring const &taskId,
-            ULONGLONG instanceId,
+            uint64 instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout, 
             Common::AsyncCallback const & callback,

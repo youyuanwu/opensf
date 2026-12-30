@@ -7,37 +7,19 @@
 
 #include <memory>
 #include <string>
-#include <windows.h>
+#include "Common/FileRecordsFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/SeekOrigin.h"
 #include "Common/macro.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
 
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wignored-attributes"
-#endif
-#include "FabricTypes_.h"
-#ifdef __clang__
-#pragma clang diagnostic pop
-#endif
+#include "Common/Win32Types.h"
+#include "ServiceModel/InternalFabricTypes.h"
 
 #if defined(PLATFORM_UNIX)
-#include <FileRecords.h>
-extern "C" HANDLE CreateFileW(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
-extern "C" BOOL MoveFileExW(LPCWSTR, LPCWSTR, DWORD);
-extern "C" BOOL GetFileSizeEx(HANDLE, PLARGE_INTEGER);
-extern "C" BOOL SetFilePointerEx(HANDLE, LARGE_INTEGER, PLARGE_INTEGER, DWORD);
-extern "C" BOOL ReadFile(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
-extern "C" BOOL WriteFile(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED);
-extern "C" DWORD GetFileAttributesW(LPCWSTR);
-extern "C" BOOL GetFileAttributesExW(LPCWSTR, GET_FILEEX_INFO_LEVELS, LPVOID);
-extern "C" BOOL SetFileAttributesW(LPCWSTR, DWORD);
-extern DWORD FileGetLastErrorFromErrno(void);
-extern DWORD DirGetLastErrorFromErrno();
-extern std::string FileNormalizePath(LPCWSTR pathW);
-extern bool GlobMatch(const char *str, const char *pat);
+#pragma push_macro("GetTempFileName")
+#undef GetTempFileName
 #endif
 
 namespace Common
@@ -141,12 +123,16 @@ namespace Common
         File& operator = (const File&) = delete;
 
     public:
-
+#if defined(PLATFORM_UNIX)
+        using NativeHandle = void *;
+#else
+        using NativeHandle = ::HANDLE;
+#endif
         File();
 
         File(File &&);
 
-        explicit File(::HANDLE handle);
+        explicit File(NativeHandle handle);
 
         File& operator = (File &&);
 
@@ -155,7 +141,7 @@ namespace Common
             FABRIC_FILE_MODE fileMode, 
             FABRIC_FILE_ACCESS fileAccess, 
             FABRIC_FILE_SHARE fileShare,
-            ::HANDLE * fileHandle);
+            NativeHandle * fileHandle);
 
         ErrorCode Open(
             std::wstring const & fname,
@@ -163,7 +149,7 @@ namespace Common
             FABRIC_FILE_ACCESS fileAccess,
             FABRIC_FILE_SHARE fileShare,
             FABRIC_FILE_ATTRIBUTES fileAttributes,
-            ::HANDLE * fileHandle);
+            NativeHandle * fileHandle);
 
         ErrorCode TryOpen(
             std::wstring const & fname, 
@@ -172,41 +158,52 @@ namespace Common
             FileShare::Enum share = FileShare::None,
             FileAttributes::Enum attributes = FileAttributes::None);
 
-        ErrorCode TryRead2(__out_bcount_part(count, bytesRead) void* buffer, int count, DWORD &bytesRead);
-        ErrorCode TryWrite2(__in_bcount(count) const void* buffer, int count, DWORD & bytesWritten);
-
         __declspec(property(get=get_FileName)) std::wstring const & FileName;
         std::wstring const & get_FileName() const { return fileName_; }
 
         void Close();
         ErrorCode Close2();
         void GetWriteTime(FILETIME & fileWriteTime);
+#if defined(PLATFORM_UNIX)
+        ErrorCode TryRead2(void * buffer, int count, Win32ULong & bytesRead);
+        ErrorCode TryWrite2(void const * buffer, int count, Win32ULong & bytesWritten);
+        virtual int TryRead(void * buffer, int count);
+        virtual int TryWrite(void const * buffer, int count);
+#else
+        ErrorCode TryRead2(__out_bcount_part(count, bytesRead) void* buffer, int count, DWORD &bytesRead);
+        ErrorCode TryWrite2(__in_bcount(count) const void* buffer, int count, DWORD & bytesWritten);
         virtual int TryRead(__out_bcount_part(count, return) void* buffer, int count); 
         virtual int TryWrite(__in_bcount(count) const void* buffer, int count);        
+#endif
 
+#if defined(PLATFORM_UNIX)
+        void Read(void * buffer, int count)
+#else
         void Read(__out_bcount_full(count) void* buffer, int count)
+#endif
         {
             int read = TryRead(buffer, count);
             if (read != count)
                 THROW_LAST_ERROR("unexpected number of bytes read");
         }
 
+#if defined(PLATFORM_UNIX)
+        void Write(void const * buffer, int count)
+#else
         void Write(__in_bcount(count) const void* buffer, int count)
+#endif
         {
             int written = TryWrite(buffer, count);
             if (written != count)
                 THROW_LAST_ERROR("unexpected number of bytes written");
         }
 
-        bool IsValid() const 
-        {
-            return INVALID_HANDLE_VALUE != handle_;
-        }
+        bool IsValid() const;
 
         virtual int64 size() const; // todo, check if this needs to be virtual
-        virtual bool TryGetSize(__out int64 & size) const; // todo, check if this needs to be virtual
-        virtual ErrorCode GetSize(_Out_ int64 & size) const;
-        static ErrorCode GetSize(std::wstring const &, _Out_ int64 & size);
+        virtual bool TryGetSize(int64 & size) const; // todo, check if this needs to be virtual
+        virtual ErrorCode GetSize(int64 & size) const;
+        static ErrorCode GetSize(std::wstring const &, int64 & size);
 #if !defined(PLATFORM_UNIX)
         virtual void resize(int64 position);
 #endif
@@ -232,16 +229,7 @@ namespace Common
             //DTOR_END
         }
 
-        int ReadByte() 
-        {
-            byte b;
-            ::DWORD bytesRead;
-            CHK_WBOOL(::ReadFile(handle_, &b, 1, &bytesRead, nullptr));
-            if (bytesRead == 1)
-                return b;
-            else 
-                return -1;
-        }
+        int ReadByte();
 
         // The following three functions are used by ut only and 
         // does not seem to belong to a File class at all
@@ -252,9 +240,12 @@ namespace Common
         //// SIN: refactor until you don't need this method
         // ISSUE:2006/07/25-jonfisch  I needed this for MiniDumpWriteDump and didn't feel like 
         // writing wrappers, so sue me :).
-        ::HANDLE GetHandle() { return handle_; }
+        NativeHandle GetHandle() { return handle_; }
 
-        static std::wstring GetTempFileName(std::wstring const& path = L"");
+        static std::wstring GetTempFileNameW(std::wstring const& path = L"");
+#if defined(PLATFORM_UNIX)
+        static std::wstring GetTempFileName(std::wstring const & path = L"") { return GetTempFileNameW(path); }
+#endif
 
         static ErrorCode Copy(
             const std::wstring& sourceFileName,
@@ -293,7 +284,7 @@ namespace Common
 
         static ErrorCode Echo(const std::wstring & src, const std::wstring & dest, Common::TimeSpan const timeout = TimeSpan::Zero);
 
-        static ErrorCode GetLastWriteTime(std::wstring const & path, __out DateTime & lastWriteTime);
+        static ErrorCode GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime);
 
         static bool Exists(const std::wstring& path);
 
@@ -314,7 +305,7 @@ namespace Common
         public:
             virtual ErrorCode MoveNext() = 0;
             virtual WIN32_FIND_DATA const & GetCurrent() = 0;
-            virtual DWORD GetCurrentAttributes() = 0;
+            virtual Win32ULong GetCurrentAttributes() = 0;
             virtual std::wstring GetCurrentPath() = 0;
         };
 
@@ -324,7 +315,7 @@ namespace Common
         class FileFind;
 
         std::wstring fileName_;
-        ::HANDLE handle_;
+        NativeHandle handle_;
         bool isHandleOwned_;
     };
 
@@ -340,8 +331,12 @@ namespace Common
         ~temporary_file();
 
     private:
-        HANDLE file_handle_;
+        File::NativeHandle file_handle_;
         std::wstring const & file_name_;
     };
 
 } // end namespace Common
+
+#if defined(PLATFORM_UNIX)
+#pragma pop_macro("GetTempFileName")
+#endif

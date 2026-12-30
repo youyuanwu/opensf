@@ -26,7 +26,7 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
     wstring const & applicationName,
     wstring const & serviceManifestName,
-    __out DeployedServiceReplicaQueryResult & replicaQueryResult)
+    DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     ErrorCode error;
     ExecuteUnderReadLock<FailoverUnit>(
@@ -43,11 +43,11 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
     wstring const & serviceManifestName,
     int64 const & replicaId,
-    __out wstring & runtimeId,
-    __out FailoverUnitDescription & failoverUnitDescription,
-    __out ReplicaDescription & replicaDescription,
-    __out wstring & hostId,
-    __out DeployedServiceReplicaQueryResult & replicaQueryResult)
+    wstring & runtimeId,
+    FailoverUnitDescription & failoverUnitDescription,
+    ReplicaDescription & replicaDescription,
+    wstring & hostId,
+    DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     ErrorCode error;
     ExecuteUnderReadLock<FailoverUnit>(
@@ -94,7 +94,7 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
     ReadOnlyLockedFailoverUnitPtr & lock,
     wstring const & applicationName,
     wstring const & serviceManifestName,
-    __out DeployedServiceReplicaQueryResult & replicaQueryResult)
+    DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     if (!lock)
     {
@@ -140,7 +140,7 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
 
     std::shared_ptr<wstring> servicePackageActivationIdSPtr;
     wstring codePackageName = L"";
-    DWORD hostProcessId = 0;
+    uint32 hostProcessId = 0;
     if (lock->ServiceTypeRegistration != nullptr)
     {
         servicePackageActivationIdSPtr = make_shared<wstring>(lock->ServiceTypeRegistration->ServicePackagePublicActivationId);
@@ -249,7 +249,7 @@ AsyncOperationSPtr DeployedServiceReplicaUtility::BeginGetReplicaDetailQuery(
 
 ErrorCode DeployedServiceReplicaUtility::EndGetReplicaDetailQuery(
     AsyncOperationSPtr const & asyncOperation,
-    __out ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult)
+    ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult)
 {
     auto hostQueryAsyncOp = static_pointer_cast<HostQueryAsyncOperation>(asyncOperation);
 

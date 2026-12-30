@@ -5,7 +5,6 @@
 
 #include "Common/CommonName.h"
 #include <wincrypt.h>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
@@ -22,7 +21,6 @@ CommonName::CommonName(wstring const & name) : name_(name)
     Initialize();
 }
 
-_Use_decl_annotations_
 ErrorCode CommonName::Create(std::wstring const & name, SPtr & result)
 {
     result = make_shared<CommonName>(name);

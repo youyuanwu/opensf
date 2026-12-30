@@ -62,7 +62,7 @@ namespace Client
         virtual void SetNotificationHandler(Transport::DuplexRequestReply::NotificationHandler const &, bool) = 0;
         virtual void RemoveNotificationHandler() = 0;
 
-        virtual void SetClaimsRetrievalHandler(Transport::TransportSecurity::ClaimsRetrievalHandler const &) = 0;
+        virtual void SetClaimsRetrievalHandler(Transport::ClaimsRetrievalHandler const &) = 0;
         virtual void RemoveClaimsRetrievalHandler() = 0;
     };
 

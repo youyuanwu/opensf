@@ -59,6 +59,6 @@ bool FileWriter::IsValid()
 
 void FileWriter::WriteUnicodeBOM()
 {
-    byte unicodeBOM[3] = { 0xEF, 0xBB, 0xBF }; 
-    file_.Write((const void*)&unicodeBOM, sizeof(unicodeBOM)); 
+    unsigned char const unicodeBOM[] = { 0xEF, 0xBB, 0xBF };
+    file_.Write(unicodeBOM, sizeof(unicodeBOM));
 }

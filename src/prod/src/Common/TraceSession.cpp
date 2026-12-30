@@ -6,7 +6,6 @@
 #include "Common/TraceSession.h"
 #include <cstdlib>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/ContainerEnvironment.h"
 #include "Common/DiagnosticsConfig.h"
 #include "Common/ErrorCode.h"
@@ -291,7 +290,7 @@ namespace Common
 
     ErrorCode TraceSession::StopTraceSessions()
     {
-        HRESULT hr = E_FAIL;
+        SfResult hr = HResultValues::OperationFailed;
 #ifndef PLATFORM_UNIX
         for (auto it = dataCollectorSets.begin(); it != dataCollectorSets.end(); ++it)
         {
@@ -305,12 +304,11 @@ namespace Common
         string stopTraceSessionCmd = "lttng stop";
         if (0 != system(stopTraceSessionCmd.c_str()))
         {
-            hr = E_FAIL;
             WriteError(TraceType, "Unable to stop trace sessions: ErrorCode={0}", ErrorCode::FromHResult(hr));
         }
         else
         {
-            hr = S_OK;
+            hr = HResultValues::Success;
             WriteNoise(TraceType, "Trace sessions stopped successfully");
         }
 #endif
@@ -448,7 +446,7 @@ namespace Common
     */
     ErrorCode TraceSession::StartTraceSessions()
     {
-        HRESULT allSuccessful = ERROR_SUCCESS;
+        SfResult allSuccessful = HResultValues::Success;
 #ifndef PLATFORM_UNIX
         // Before adding the ACLs, create folders for each trace session producing ETLs.
         // If we don't create them explicitly, the PLA API will create them for us when we 
@@ -499,7 +497,7 @@ namespace Common
             allSuccessful = StartLinuxTraceSessions(linuxTraceDiskBufferSizeInMB, false); 
         }
 
-        if (!SUCCEEDED(allSuccessful))
+        if (allSuccessful < 0)
         {
             WriteError(TraceType, "Unable to start trace session status: {0}", allSuccessful);
         }
@@ -636,7 +634,7 @@ namespace Common
     }
 #else
     
-    HRESULT TraceSession::StartLinuxTraceSessions(int linuxTraceDiskBufferSizeInMB, bool keepExistingSFSession)
+    SfResult TraceSession::StartLinuxTraceSessions(int linuxTraceDiskBufferSizeInMB, bool keepExistingSFSession)
     {
         wstring fabricCodePathW, fabricLogRootW;
         auto error = FabricEnvironment::GetFabricCodePath(fabricCodePathW);
@@ -678,22 +676,22 @@ namespace Common
         
         if (0 != system(startTraceSessionCmd.c_str()))
         {
-            WriteError(TraceType, "Unable to start trace sessions: ErrorCode={0}", ErrorCode::FromHResult(E_FAIL));
-            return E_FAIL;
+            WriteError(TraceType, "Unable to start trace sessions: ErrorCode={0}", ErrorCode::FromHResult(HResultValues::OperationFailed));
+            return HResultValues::OperationFailed;
         }
         else
         {
             WriteNoise(TraceType, "Trace sessions successfully started");
-            return ERROR_SUCCESS;
+            return HResultValues::Success;
         }
     }
 #endif
 
-    HRESULT TraceSession::TraceResult(
+    SfResult TraceSession::TraceResult(
         wstring const & method,
-        HRESULT hr)
+        SfResult hr)
     {
-        if (ERROR_SUCCESS != hr)
+        if (HResultValues::Success != hr)
         {
             WriteInfo(
                 TraceType,

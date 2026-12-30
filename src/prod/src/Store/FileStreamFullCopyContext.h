@@ -22,7 +22,7 @@ namespace Store
         Common::ErrorCode ReadNextFileStreamChunk(
             bool isFirstChunk, 
             size_t targetCopyOperationSize,
-            __out std::unique_ptr<FileStreamCopyOperationData> &);
+            std::unique_ptr<FileStreamCopyOperationData> &);
 
     private:
         std::wstring traceId_;

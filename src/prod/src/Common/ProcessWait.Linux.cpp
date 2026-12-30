@@ -11,7 +11,6 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"

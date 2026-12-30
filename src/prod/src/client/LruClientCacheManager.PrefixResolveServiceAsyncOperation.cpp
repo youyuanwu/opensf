@@ -20,7 +20,7 @@ using namespace ClientServerTransport;
 StringLiteral const TraceComponent("CacheManager.PrefixResolveServiceAsyncOperation");
 
 LruClientCacheManager::PrefixResolveServiceAsyncOperation::PrefixResolveServiceAsyncOperation(
-    __in LruClientCacheManager & owner,
+    LruClientCacheManager & owner,
     NamingUri const & name,
     ServiceResolutionRequestData const & request,
     ResolvedServicePartitionMetadataSPtr const & previousRspMetadata,
@@ -45,8 +45,8 @@ LruClientCacheManager::PrefixResolveServiceAsyncOperation::PrefixResolveServiceA
 
 ErrorCode LruClientCacheManager::PrefixResolveServiceAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    __out ResolvedServicePartitionSPtr & result,
-    __out Common::ActivityId & activityId)
+    ResolvedServicePartitionSPtr & result,
+    Common::ActivityId & activityId)
 {
     auto casted = AsyncOperation::End<PrefixResolveServiceAsyncOperation>(operation);
 
@@ -93,8 +93,8 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::GetPrefixCachedP
 
 ErrorCode LruClientCacheManager::PrefixResolveServiceAsyncOperation::EndGetCachedPsd(
     AsyncOperationSPtr const & operation,
-    __out bool & isFirstWaiter,
-    __out LruClientCacheEntrySPtr & cacheEntry)
+    bool & isFirstWaiter,
+    LruClientCacheEntrySPtr & cacheEntry)
 {
     return prefixCache_.EndTryGet(operation, isFirstWaiter, cacheEntry);
 }
@@ -119,7 +119,7 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::OnPsdCacheMiss(A
 }
 
 void LruClientCacheManager::PrefixResolveServiceAsyncOperation::ProcessReply(
-    __in ErrorCode & error,
+    ErrorCode & error,
     ClientServerReplyMessageUPtr && reply,
     LruClientCacheEntrySPtr const & existingCacheEntry,
     AsyncOperationSPtr const & thisSPtr)

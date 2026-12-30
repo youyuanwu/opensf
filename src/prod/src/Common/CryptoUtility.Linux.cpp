@@ -34,7 +34,6 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <wincrypt.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/CryptoUtility.h"
@@ -1280,7 +1279,7 @@ ErrorCode LinuxCryptUtil::GetOpensslErr(uint64 err) const
     return ErrorCode(ErrorCodeValue::OperationFailed, wformatString("openssl:{0}", errStr));
 }
 
-ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, BYTE const* input, size_t inputLen, ByteBuffer & output) const
+ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, unsigned char const* input, size_t inputLen, ByteBuffer & output) const
 {
     PrivKeyContext privKey;
     auto error = ReadPrivateKey(cert, privKey);
@@ -1679,7 +1678,7 @@ void LinuxCryptUtil::LogInfo(std::string const& functionName, std::string const&
         message);
 }
 
-int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, LPCSTR usageIdentifier) const
+int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, char const * usageIdentifier) const
 {
     int authType = 0;
     char* clientIdentifier[] = {szOID_PKIX_KP_CLIENT_AUTH, "clientAuth", "TLS Web Client Authentication"};
@@ -2024,7 +2023,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     return ErrorCodeValue::CertificateNotMatched;
 }
 
-void LinuxCryptUtil::ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, DWORD crlCheckingFlag)
+void LinuxCryptUtil::ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, uint crlCheckingFlag)
 {
     if (!CrlOfflineErrCache::CrlCheckingEnabled(crlCheckingFlag))
     {

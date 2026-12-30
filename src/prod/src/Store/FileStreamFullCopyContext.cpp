@@ -41,7 +41,7 @@ FileStreamFullCopyContext::FileStreamFullCopyContext(
 ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
     bool isFirstChunk, 
     size_t targetCopyOperationSize,
-    __out unique_ptr<FileStreamCopyOperationData> & result)
+    unique_ptr<FileStreamCopyOperationData> & result)
 {
     result = nullptr;
 
@@ -70,9 +70,8 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
         return error;
     }
 
-    vector<::byte> buffer;
-    buffer.resize(targetCopyOperationSize);
-    DWORD bytesRead = 0;
+    ByteBuffer buffer(targetCopyOperationSize);
+    Win32ULong bytesRead = 0;
 
     auto error = file_.TryRead2(buffer.data(), static_cast<int>(buffer.size()), bytesRead);
 

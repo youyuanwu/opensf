@@ -6,14 +6,15 @@
 #include "Common/Directory.h"
 #include <stddef.h>
 #include <sys/types.h>
-#include <windows.h>
 #include "Common/Config.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
+#include "Common/Win32Types.h"
 
 #if defined(PLATFORM_UNIX)
+#include "Common/File.Linux.h"
 #include <sys/stat.h>
 #endif
 
@@ -140,8 +141,8 @@ namespace Common
         vector<::byte> buffer;
         buffer.resize(bufferSize);
 
-        DWORD bytesRead = 0;
-        DWORD totalBytesRead = 0;
+        Win32ULong bytesRead = 0;
+        Win32ULong totalBytesRead = 0;
 
         do
         {
@@ -154,7 +155,7 @@ namespace Common
 
                 Trace.WriteInfo("ArchiveTest", "Read {0} bytes: total={1}", bytesRead, totalBytesRead);
 
-                DWORD bytesWritten;
+                Win32ULong bytesWritten;
                 error = destFile.TryWrite2(buffer.data(), bytesRead, bytesWritten);
                 expect(error.IsSuccess() && bytesWritten == bytesRead) << Common::formatString("{0}", wformatString("TryRead2 failed: {0} read={1} written={2}", error, bytesRead, bytesWritten).c_str()) << fatal;
             }

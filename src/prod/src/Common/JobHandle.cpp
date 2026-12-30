@@ -11,7 +11,7 @@
 using namespace std;
 using namespace Common;
 
-JobHandle::JobHandle(HANDLE hValue, bool autoTerminate)
+JobHandle::JobHandle(NativeHandle hValue, bool autoTerminate)
     : HandleBase(hValue), autoTerminate_(autoTerminate)
 {
 }
@@ -21,7 +21,7 @@ JobHandle::~JobHandle()
     Cleanup(Value, autoTerminate_);
 }
 
-JobHandleSPtr JobHandle::CreateSPtr(HANDLE hValue, bool autoTerminate)
+JobHandleSPtr JobHandle::CreateSPtr(NativeHandle hValue, bool autoTerminate)
 {
     try
     {
@@ -34,7 +34,7 @@ JobHandleSPtr JobHandle::CreateSPtr(HANDLE hValue, bool autoTerminate)
     }
 }
 
-JobHandleUPtr JobHandle::CreateUPtr(HANDLE hValue, bool autoTerminate)
+JobHandleUPtr JobHandle::CreateUPtr(NativeHandle hValue, bool autoTerminate)
 {
     try
     {
@@ -47,7 +47,7 @@ JobHandleUPtr JobHandle::CreateUPtr(HANDLE hValue, bool autoTerminate)
     }
 }
 
-void JobHandle::Cleanup(HANDLE hValue, bool autoTerminate)
+void JobHandle::Cleanup(NativeHandle hValue, bool autoTerminate)
 {
 #if !defined(PLATFORM_UNIX)
     if (autoTerminate)

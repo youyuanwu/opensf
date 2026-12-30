@@ -10,13 +10,12 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #if !defined(PLATFORM_UNIX)
+#include <windows.h>
 #include <wincrypt.h>
 #endif
-#include "Common/ByteBuffer.h"
+#include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -28,6 +27,8 @@
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Types.h"
+#include "Common/Win32Types.h"
+#include "Common/X509Default.h"
 #include "Common/X509FindValue.h"
 #include "Common/X509Identity.h"
 #include "Common/X509StoreLocation.h"
@@ -36,13 +37,6 @@ namespace Common
 {
     class DateTime;
 
-    struct X509Default
-    {
-        static X509StoreLocation::Enum StoreLocation();
-        static enum FABRIC_X509_STORE_LOCATION StoreLocation_Public();
-        static std::wstring const & StoreName();
-    };
-
     class CryptoUtility : TextTraceComponent<TraceTaskCodes::Common>
     {
     public:
@@ -50,53 +44,53 @@ namespace Common
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::shared_ptr<X509FindValue> const & findValue,
-            _Out_ CertContextUPtr & certContext);
+            CertContextUPtr & certContext);
 
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
-            DWORD storeOpenFlag,
+            Win32ULong storeOpenFlag,
             std::shared_ptr<X509FindValue> const & findValue,
-            _Out_ CertContextUPtr & certContext);
+            CertContextUPtr & certContext);
 
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::shared_ptr<X509FindValue> const & findValue,
-            _Out_ CertContexts & certContexts);
+            CertContexts & certContexts);
 
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
-            DWORD storeOpenFlag,
+            Win32ULong storeOpenFlag,
             std::shared_ptr<X509FindValue> const & findValue,
-            _Out_ CertContexts & certContexts);
+            CertContexts & certContexts);
 
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::wstring const & findType,
             std::wstring const & findValue,
-            _Out_ CertContextUPtr & certContext);
+            CertContextUPtr & certContext);
 
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::wstring const & findType,
             std::wstring const & findValue,
-            _Out_ CertContexts & certContexts);
+            CertContexts & certContexts);
 
         static ErrorCode GetCertificate(
             std::wstring const & certFilePath,
-            _Out_ CertContextUPtr & certContext);
+            CertContextUPtr & certContext);
 
         static ErrorCode GetCertificateChain(
             PCCertContext certContext,
-            _Out_ CertChainContextUPtr & certChain);
+            CertChainContextUPtr & certChain);
 
         static ErrorCode GetCertificateIssuerPubKey(
             PCCertContext certContext,
-            _Out_ X509Identity::SPtr & issuerPubKey);
+            X509Identity::SPtr & issuerPubKey);
 
         static bool IsCertificateSelfSigned(PCCERT_CHAIN_CONTEXT certChain);
 
@@ -107,35 +101,35 @@ namespace Common
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::shared_ptr<X509FindValue> const & findValue,
-            _Out_ Common::DateTime & expiration);
+            Common::DateTime & expiration);
 
         static Common::ErrorCode GetCertificateExpiration(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::wstring const & findType,
             std::wstring const & findValue,
-            _Out_ Common::DateTime & expiration);
+            Common::DateTime & expiration);
 
         static Common::ErrorCode GetCertificateExpiration(
             CertContextUPtr const & cert,
-            _Out_ Common::DateTime & expiration);
+            Common::DateTime & expiration);
 
         static Common::ErrorCode GetCertificateCommonName(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::shared_ptr<X509FindValue> const & findValue,
-            _Out_ std::wstring & commonName);
+            std::wstring & commonName);
 
         static Common::ErrorCode GetCertificateCommonName(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
             std::wstring const & findType,
             std::wstring const & findValue,
-            _Out_ std::wstring & commonName);
+            std::wstring & commonName);
 
         static Common::ErrorCode GetCertificateCommonName(
             PCCertContext certContext,
-            _Out_ std::wstring & commonName);
+            std::wstring & commonName);
 
         static Common::ErrorCode GetCertificatePrivateKeyFileName(
             X509StoreLocation::Enum certificateStoreLocation,
@@ -157,17 +151,17 @@ namespace Common
 
         static Common::ErrorCode CryptoUtility::GenerateExportableKey(
             std::wstring const & keyContainerName,
-            _Out_ SecureString & key);
+            SecureString & key);
 
         static Common::ErrorCode CryptoUtility::GenerateExportableKey(
             std::wstring const & keyContainerName,
             bool fMachineKeyset,
-            _Out_ SecureString & key);
+            SecureString & key);
 
         static Common::ErrorCode CryptoUtility::CreateCertFromKey(
             ByteBuffer const & buffer,
             std::wstring const & key,
-            _Out_ Common::CertContextUPtr & cert);
+            Common::CertContextUPtr & cert);
 
         static Common::ErrorCode CryptoUtility::ImportCertKey(
             std::wstring const& keyContainerName,
@@ -176,29 +170,29 @@ namespace Common
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
             std::wstring const & keyContainerName,
-            _Out_ Common::CertContextUPtr & cert);
+            Common::CertContextUPtr & cert);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
             std::wstring const & keyContainerName,
             bool fMachineKeyset,
-            _Out_ Common::CertContextUPtr & cert);
+            Common::CertContextUPtr & cert);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
-            _Out_ Common::CertContextUPtr & cert);
+            Common::CertContextUPtr & cert);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
             Common::DateTime expiration,
-            _Out_ Common::CertContextUPtr & cert);
+            Common::CertContextUPtr & cert);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
             const std::vector<std::wstring> *subjectAltNames,
             DateTime expiration,
             std::wstring const & keyContainerName,
-            _Out_ CertContextUPtr & cert);
+            CertContextUPtr & cert);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
@@ -206,13 +200,13 @@ namespace Common
             DateTime expiration,
             std::wstring const & keyContainerName,
             bool fMachineKeyset,
-            _Out_ CertContextUPtr & cert);
+            CertContextUPtr & cert);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
             Common::DateTime expiration,
             std::wstring const & keyContainerName,
-            _Out_ Common::CertContextUPtr & cert);
+            Common::CertContextUPtr & cert);
 
         static Common::ErrorCode InstallCertificate(
             CertContextUPtr & certContext,
@@ -230,54 +224,63 @@ namespace Common
             std::wstring const & certThumbPrint,
             std::wstring const & certStoreName,
             X509StoreLocation::Enum certStoreLocation,
-            _In_opt_ LPCSTR algorithmOid,
-            _Out_ std::wstring & encryptedText);
+#if !defined(PLATFORM_UNIX)
+            _In_opt_
+#endif
+            char const * algorithmOid,
+            std::wstring & encryptedText);
 
         static Common::ErrorCode EncryptText(
             std::wstring const & plainText,
             std::wstring const & certFilePath,
-            _In_opt_ LPCSTR algorithmOid,
-            _Out_ std::wstring & encryptedText);
+#if !defined(PLATFORM_UNIX)
+            _In_opt_
+#endif
+            char const * algorithmOid,
+            std::wstring & encryptedText);
 
         static Common::ErrorCode EncryptText(
             std::wstring const & plainText,
             PCCertContext certContext,
-            _In_opt_ LPCSTR algorithmOid,
-            _Out_ std::wstring & encryptedText);
+#if !defined(PLATFORM_UNIX)
+            _In_opt_
+#endif
+            char const * algorithmOid,
+            std::wstring & encryptedText);
 
         static Common::ErrorCode DecryptText(
             std::wstring const & encryptedText,
-            _Out_ SecureString & decryptedText);
+            SecureString & decryptedText);
 
         static Common::ErrorCode DecryptText(
             std::wstring const & encryptedText,
             X509StoreLocation::Enum certStoreLocation,
-            _Out_ SecureString & decryptedText);
+            SecureString & decryptedText);
 
         static Common::ErrorCode SignMessage(
-            BYTE const* inputBuffer,
+            unsigned char const* inputBuffer,
             size_t inputSize,
             char const* algOID,
             CertContextUPtr const & certContext,
-            _Out_ ByteBuffer & signedMessage);
+            ByteBuffer & signedMessage);
 
         static Common::ErrorCode SignMessage(
             std::wstring const & message,
             CertContextUPtr const & certContext,
-            _Out_ ByteBuffer & signedMessage);
+            ByteBuffer & signedMessage);
 
         #if !defined(PLATFORM_UNIX)
         static Common::ErrorCode VerifyEmbeddedSignature(std::wstring const & fileName);
         #endif
 
         static Common::ErrorCode CreateAndACLPasswordFile(std::wstring const & passwordFilePath, SecureString & password, std::vector<std::wstring> const & machineAccountNamesForACL);
-        static Common::ErrorCode GenerateRandomString(_Out_ SecureString & password);
+        static Common::ErrorCode GenerateRandomString(SecureString & password);
         static void Base64StringToBytes(std::wstring const & encryptedValue, ByteBuffer & buffer);
-        static std::wstring BytesToBase64String(BYTE const* bytesToEncode, unsigned int length);
+        static std::wstring BytesToBase64String(unsigned char const* bytesToEncode, unsigned int length);
         static std::wstring CertToBase64String(CertContextUPtr const & cert);
 
     private:
-        static bool IsBase64(WCHAR c);
+        static bool IsBase64(wchar_t c);
         static Common::ErrorCode GetKnownFolderName(int csidl, std::wstring const & relativePath, std::wstring & folderName);
 
         #if !defined(PLATFORM_UNIX)
@@ -301,8 +304,8 @@ namespace Common
         static ErrorCode GetAllCertificates(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
-            DWORD storeOpenFlag,
-            _Out_ std::vector<std::string> & certFiles);
+            Win32ULong storeOpenFlag,
+            std::vector<std::string> & certFiles);
 
         static bool IsMatch(
             PCCertContext pcertContext,

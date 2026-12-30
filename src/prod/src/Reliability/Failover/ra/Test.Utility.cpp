@@ -24,8 +24,8 @@ using namespace ReliabilityUnitTest;
 
 void ReliabilityUnitTest::BusyWaitUntil(
     std::function<bool ()> processor, 
-    DWORD pollTimeoutInMs, 
-    DWORD waitTimeoutInMs)
+    uint32 pollTimeoutInMs,
+    uint32 waitTimeoutInMs)
 {
     DateTime start = DateTime::Now();
 

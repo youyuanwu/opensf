@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
 #include <FabricTypes.h>
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -56,7 +55,7 @@ namespace Store
     public:
 
         GetRepairActionOnOpenAsyncOperation(
-            __in EseReplicatedStoreRepairPolicy & owner,
+            EseReplicatedStoreRepairPolicy & owner,
             RepairDescription const & description,
             TimeSpan const & timeout,
             AsyncCallback const & callback,
@@ -78,7 +77,7 @@ namespace Store
             this->Evaluate(thisSPtr);
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, __out RepairAction::Enum & result)
+        static ErrorCode End(AsyncOperationSPtr const & operation, RepairAction::Enum & result)
         {
             auto casted = AsyncOperation::End<GetRepairActionOnOpenAsyncOperation>(operation);
 
@@ -360,7 +359,7 @@ namespace Store
     //
 
     EseReplicatedStoreRepairPolicy::EseReplicatedStoreRepairPolicy(
-        __in IQueryClientPtr & queryClientPtr,
+        IQueryClientPtr & queryClientPtr,
         NamingUri const & serviceName,
         bool allowRepairUpToQuorum,
         PartitionedReplicaTraceComponent const & traceComponent)
@@ -376,7 +375,7 @@ namespace Store
         NamingUri const & serviceName,
         bool allowRepairUpToQuorum,
         PartitionedReplicaTraceComponent const & traceComponent,
-        __out shared_ptr<IRepairPolicy> & result)
+        shared_ptr<IRepairPolicy> & result)
     {
         IQueryClientPtr queryClientPtr;
         auto error = clientFactoryPtr->CreateQueryClient(queryClientPtr);
@@ -396,8 +395,8 @@ namespace Store
     AsyncOperationSPtr EseReplicatedStoreRepairPolicy::BeginGetRepairActionOnOpen(
         RepairDescription const & description,
         TimeSpan const & timeout,
-        __in AsyncCallback const & callback,
-        __in AsyncOperationSPtr const & parent)
+        AsyncCallback const & callback,
+        AsyncOperationSPtr const & parent)
     {
         return AsyncOperation::CreateAndStart<GetRepairActionOnOpenAsyncOperation>(
             *this,
@@ -408,8 +407,8 @@ namespace Store
     }
 
     ErrorCode EseReplicatedStoreRepairPolicy::EndGetRepairActionOnOpen(
-        __in AsyncOperationSPtr const & operation,
-        __out RepairAction::Enum & result)
+        AsyncOperationSPtr const & operation,
+        RepairAction::Enum & result)
     {
         return GetRepairActionOnOpenAsyncOperation::End(operation, result);
     }

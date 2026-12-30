@@ -18,7 +18,7 @@ namespace Client
 
     public:
         CacheAsyncOperationBase(
-            __in LruClientCacheManager &,
+            LruClientCacheManager &,
             Common::NamingUri const &,
             Transport::FabricActivityHeader &&,
             Common::TimeSpan const,
@@ -26,7 +26,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
 
         CacheAsyncOperationBase(
-            __in LruClientCacheManager &,
+            LruClientCacheManager &,
             Common::NamingUri const &,
             Transport::FabricActivityHeader const &,
             Common::TimeSpan const,
@@ -78,8 +78,8 @@ namespace Client
         //
         virtual Common::ErrorCode EndGetCachedPsd(
             Common::AsyncOperationSPtr const &,
-            __out bool & isFirstWaiter,
-            __out LruClientCacheEntrySPtr &);
+            bool & isFirstWaiter,
+            LruClientCacheEntrySPtr &);
 
         // Overridden by PrefixResolveServiceAsyncOperation
         //

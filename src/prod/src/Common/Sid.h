@@ -8,17 +8,18 @@
 #include <memory>
 #include <string>
 #include <vector>
+#if defined(PLATFORM_UNIX)
 #include <winnt.h>
-#include "Common/ByteBuffer.h"
+#else
+#include <windows.h>
+#endif
+#include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
+#include "Common/SecurityFwd.h"
 #include "Common/macro.h"
 
 namespace Common
 {
-    class Sid;
-    typedef std::shared_ptr<Sid> SidSPtr;
-    typedef std::unique_ptr<Sid> SidUPtr;
-
     class Sid
     {
         DENY_COPY(Sid)
@@ -35,16 +36,16 @@ namespace Common
         SID_IDENTIFIER_AUTHORITY GetAuthority() const;
         UCHAR GetSubAuthorityCount() const;
         DWORD GetSubAuthority(DWORD subAuthority) const;
-        Common::ErrorCode GetAllowDacl(__out std::wstring & allowDacl) const;
-        Common::ErrorCode ToString(__out std::wstring & stringSid) const;
+        Common::ErrorCode GetAllowDacl(std::wstring & allowDacl) const;
+        Common::ErrorCode ToString(std::wstring & stringSid) const;
 
         bool IsLocalSystem() const;
         bool IsNetworkService() const;
         bool IsAnonymous() const;
 
         static bool IsValid(PSID pSid);
-        static Common::ErrorCode LookupAccount(PSID pSid, __out std::wstring & domainName, __out std::wstring & userName);
-        static Common::ErrorCode ToString(PSID pSid, __out std::wstring & stringSid);
+        static Common::ErrorCode LookupAccount(PSID pSid, std::wstring & domainName, std::wstring & userName);
+        static Common::ErrorCode ToString(PSID pSid, std::wstring & stringSid);
 
     private:
         PSID const pSid_;
@@ -58,33 +59,33 @@ namespace Common
         BufferedSid(Common::ByteBuffer && buffer);
         virtual ~BufferedSid();
 
-        static Common::ErrorCode CreateUPtr(__in PSID pSid, __out SidUPtr & sid);
-        static Common::ErrorCode CreateSPtr(__in PSID pSid, __out SidSPtr & sid);
+        static Common::ErrorCode CreateUPtr(PSID pSid, SidUPtr & sid);
+        static Common::ErrorCode CreateSPtr(PSID pSid, SidSPtr & sid);
 
-        static Common::ErrorCode CreateUPtrFromStringSid(std::wstring const & stringSid, __out SidUPtr & sid);
-        static Common::ErrorCode CreateSPtrFromStringSid(std::wstring const & stringSid, __out SidSPtr & sid);
+        static Common::ErrorCode CreateUPtrFromStringSid(std::wstring const & stringSid, SidUPtr & sid);
+        static Common::ErrorCode CreateSPtrFromStringSid(std::wstring const & stringSid, SidSPtr & sid);
 
-        static Common::ErrorCode CreateUPtr(std::wstring const & accountName, __out SidUPtr & sid);
-        static Common::ErrorCode CreateSPtr(std::wstring const & accountName, __out SidSPtr & sid);
+        static Common::ErrorCode CreateUPtr(std::wstring const & accountName, SidUPtr & sid);
+        static Common::ErrorCode CreateSPtr(std::wstring const & accountName, SidSPtr & sid);
 
 #if defined(PLATFORM_UNIX)
-        static Common::ErrorCode CreateGroupSPtr(std::wstring const & accountName, __out SidSPtr & sid);
+        static Common::ErrorCode CreateGroupSPtr(std::wstring const & accountName, SidSPtr & sid);
 #endif
 
-        static Common::ErrorCode CreateUPtr(WELL_KNOWN_SID_TYPE wellKnownSid, __out SidUPtr & sid);
-        static Common::ErrorCode CreateSPtr(WELL_KNOWN_SID_TYPE wellKnownSid, __out SidSPtr & sid);
+        static Common::ErrorCode CreateUPtr(WELL_KNOWN_SID_TYPE wellKnownSid, SidUPtr & sid);
+        static Common::ErrorCode CreateSPtr(WELL_KNOWN_SID_TYPE wellKnownSid, SidSPtr & sid);
         
-        static Common::ErrorCode CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority, __out SidUPtr & sid);
-        static Common::ErrorCode CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority, __out SidSPtr & sid);
+        static Common::ErrorCode CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority, SidUPtr & sid);
+        static Common::ErrorCode CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority, SidSPtr & sid);
 
-        static Common::ErrorCode GetCurrentUserSid(__out SidUPtr & sid);
+        static Common::ErrorCode GetCurrentUserSid(SidUPtr & sid);
 
-        static Common::ErrorCode Create(std::wstring const & accountName, __inout Common::ByteBuffer & buffer);
+        static Common::ErrorCode Create(std::wstring const & accountName, Common::ByteBuffer & buffer);
 
     private:
-        static Common::ErrorCode Create(__in PSID pSid, __inout Common::ByteBuffer & buffer);
-        static Common::ErrorCode Create(WELL_KNOWN_SID_TYPE wellKnownSid,  __inout Common::ByteBuffer & buffer);
-        static Common::ErrorCode Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority,  __inout Common::ByteBuffer & buffer);
+        static Common::ErrorCode Create(PSID pSid, Common::ByteBuffer & buffer);
+        static Common::ErrorCode Create(WELL_KNOWN_SID_TYPE wellKnownSid,  Common::ByteBuffer & buffer);
+        static Common::ErrorCode Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority,  Common::ByteBuffer & buffer);
 
         static PSID GetPSID(Common::ByteBuffer const & buffer);
 

@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/FileConfigStore.h"
-#include <sal.h>
 #include <stddef.h>
 #include "Common/ConfigEventSource.h"
-#include "Common/Environment.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 #include "Common/StringCollection.h"
@@ -120,7 +118,6 @@ namespace
 
 namespace Common
 {
-    using Common::Environment;
     using Common::File;
     using Common::Path;
     using Common::TimeSpan;
@@ -307,7 +304,7 @@ namespace Common
     std::wstring FileConfigStore::ReadString(
         wstring const & section, 
         wstring const & key,
-        __out bool & isEncrypted) const
+        bool & isEncrypted) const
     {
         isEncrypted = false;
 

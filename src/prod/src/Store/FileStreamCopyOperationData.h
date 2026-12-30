@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ByteBufferTypes.h"
+
 namespace Store
 {
     class FileStreamCopyOperationData : public Serialization::FabricSerializable
@@ -19,7 +21,7 @@ namespace Store
 
         FileStreamCopyOperationData(
             bool isFirstChunk,
-            std::vector<byte> && data,
+            Common::ByteBuffer && data,
             bool isLastChunk)
             : isFirstChunk_(isFirstChunk)
             , data_(std::move(data))
@@ -33,7 +35,7 @@ namespace Store
         __declspec(property(get=get_IsLastChunk)) bool IsLastChunk;
         bool get_IsLastChunk() const { return isLastChunk_; }
 
-        Common::ErrorCode TakeData(__out std::vector<byte> & data)
+        Common::ErrorCode TakeData(Common::ByteBuffer & data)
         {
             data = std::move(data_);
             return Common::ErrorCodeValue::Success;
@@ -43,7 +45,7 @@ namespace Store
 
     private:
         bool isFirstChunk_;
-        std::vector<byte> data_;
+        Common::ByteBuffer data_;
         bool isLastChunk_;
     };
 }

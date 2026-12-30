@@ -6,12 +6,13 @@
 #include <FabricTypes.h>
 #include "Common/ErrorCode.h"
 #include <stddef.h>
-#include <windows.h>
+#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 #include "Common/Bique.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/Serialization.h"
 #include "Common/StringLiteral.h"
@@ -159,7 +160,7 @@ namespace Common
 
     void Cases::ThreadErrorMessageTest()
     {
-        LONG threadCount = 200;
+        int32 threadCount = 200;
 
         int minSleep = 0;
         int maxSleep = 50;
@@ -171,7 +172,7 @@ namespace Common
 
         for (auto ix=0; ix<threadCount; ++ix)
         {
-            LONG index = ix;
+            int32 index = ix;
             Threadpool::Post([&, index]()
             {
                 auto inData = wformatString("error message {0}", index);

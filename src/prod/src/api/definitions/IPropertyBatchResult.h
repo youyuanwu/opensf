@@ -12,12 +12,12 @@ namespace Api
     public:
         virtual ~IPropertyBatchResult() {};
 
-        virtual ULONG GetFailedOperationIndexInRequest() = 0;
+        virtual Common::Win32ULong GetFailedOperationIndexInRequest() = 0;
 
         virtual Common::ErrorCode GetError() = 0;
 
         virtual Common::ErrorCode GetProperty(
-            __in ULONG operationIndexInRequest, 
-            __out Naming::NamePropertyResult &) = 0;
+            Common::Win32ULong operationIndexInRequest,
+            Naming::NamePropertyResult &) = 0;
     };
 }

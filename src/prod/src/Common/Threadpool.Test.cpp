@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Threadpool.h"
-#include <windows.h>
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"

@@ -109,8 +109,10 @@ surrounding ASCII spaces and a leading `+`. Integer base detection accepts
 `0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
 in seconds (`1.5`, not `1.5s`).
 
-Keep `Config`, `ComponentConfig`, `ConfigStore` and the entry templates
-free of SDK headers on Linux. `ComProxyConfigStore.cpp` owns default COM
+Keep `Config`, `ComponentConfig`, `ConfigStore`, the entry templates and
+their file monitoring code free of SDK headers on Linux. `FileChangeMonitor2`
+monitors modifications by default; pass `true` for delete and move notifications
+as well. `ComProxyConfigStore.cpp` owns default COM
 store creation, and `FabricVersionInstance.cpp` owns its `Config::TryParse`
 specialization. `X509StoreLocation` imports the public Fabric enum without
 `wincrypt.h`. Its native system store flags differ from the public enum;
@@ -119,7 +121,12 @@ use `FromPublic` and `ToPublic` for conversion.
 `SecurityConfig` uses native X.509 identities. Keep certificate-store
 lookup in `SecurityConfig.Certificates.cpp` and use `CertificateTypes.h`
 for borrowed certificate pointers. On Linux these point to OpenSSL `X509`
-objects, not Windows certificate contexts. `X509FindType` also has distinct
+objects, not Windows certificate contexts. Use `Common/X509Default.h` for
+store defaults without importing the certificate utilities. On Linux,
+`CryptoUtility.Linux.h` declares the OpenSSL helpers independently of
+`CryptoUtility.h`. Include both only when using both interfaces. The Linux
+`wincrypt.h` supplies SDK records and constants, not `windows.h` or SAL.
+`X509FindType` also has distinct
 native and public values. The [thumbprint blob](../../opensf/include/opensf/crypto_blob.h)
 borrows its bytes from the owning `Thumbprint`; copies and moves must
 rebind the pointer to the destination's storage.
@@ -531,6 +538,13 @@ Keep the focused connection, buffer and
 security declarations separate; packet framing does not require the socket
 implementation or the full security context.
 
+Use [ClaimsHandlers.h](../../src/prod/src/Transport/ClaimsHandlers.h)
+for the datagram claims callbacks. `IDatagramTransport` only needs forward
+declarations of `TransportSecurity` and `SecuritySettings`. Include their
+definitions where code constructs or accesses them, not in shared transport
+bundles. `check_modules.py` checks the datagram interface, client transports,
+replication demuxer and failover messages for these transitive dependencies.
+
 For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
@@ -839,7 +853,14 @@ move its include out of `Common.h` and into its actual callers, as for
 `Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
 
 Use `Common/EnvironmentMap.h` for the case-insensitive environment map
-without pulling in the environment APIs and text tracing. Use
+without pulling in the environment APIs and text tracing. `Common/Environment.h`
+does not require SDK headers on Linux. Its unsuffixed variable lookup, update
+and expansion methods forward to the existing `W` entry points. Read SF
+environment blocks as NUL-separated UTF-16 strings, not with the host
+library's `wcslen`. `FabricEnvironment.h`, `RegistryKey.h` and `TraceSession.h`
+also work without SDK headers on Linux. For file-backed numeric settings,
+convert SF strings to UTF-8 before calling the C library. `RegistryKey` reads
+decimal values; `FabricEnvironment` detects the base from the prefix. Use
 `Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
 without the rest of `Common/Utility.h`.
 
@@ -1091,6 +1112,10 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
 
+`Common/StackTrace.h` needs only `<string>` on Linux. It keeps `CONTEXT`
+opaque for compatibility. Capture frames through `opensf.os.diagnostics`
+and resolve them in `StackTrace.Linux.cpp`, not in callers.
+
 After a failed SF file or Lease call, use `opensf::os::last_error()` for
 the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
 `windows_error` category. `windows_error_code(value)` wraps a saved value.
@@ -1181,8 +1206,21 @@ consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime.
-Keep `windows.h` independent of file and process records. Only Common's
-`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`,
+`check_modules.py` rejects `windows.h` outside RPC consumers, the public
+lease API and the listed COM and file/path adapters. This includes transitive
+dependencies and every compilation of shared test sources. For SDK error
+constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
+for KTL status conversions.
+
+Keep `windows.h` independent of file and process records. `Common/Path.h`,
+`Common/Directory.h` and `Common/File.h` work without SDK headers in the
+native build. Both the unsuffixed and `W`-suffixed directory and temporary
+path calls use the existing Unicode entry points. Keep raw Linux file calls
+and complete file records in [File.Linux.h](../../src/prod/src/Common/File.Linux.h)
+and its adapters. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
+accessing the find record. `File::NativeHandle` preserves the opaque handle
+type; constructing a `File` from an existing handle borrows it.
+Use `Common::FileMode`,
 `FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
 for file operations. File access, sharing and attribute flags use the
 `FABRIC_FILE_*` encodings rather than WinBase macros. Use `KIoBufferElement::PageAccess`
@@ -1199,8 +1237,11 @@ Winsock startup declarations in Windows branches. The Linux XML reader
 creates its libxml memory stream through `XmlLiteWriterOutputStream`, not
 through a shell API.
 
-Limit `winnt.h` to security descriptors, SIDs and access rights at the
-security, lease and process boundaries. `Common/ThreadpoolWork.h` declares
+Use `Common/SecurityFwd.h` for shared token and SID pointers. Include
+`Common/AccessToken.h` where token operations are called and `Common/Sid.h`
+where the SID records are needed. The Linux `winnt.h` uses `FabricAbi.h`
+directly. Limit it to security, lease and process access records.
+`Common/ThreadpoolWork.h` declares
 the opaque work handles used by the Linux callback adapter. For bitwise
 operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's
 namespace with `Common/EnumFlags.h`, as in the repair task types.
@@ -1215,9 +1256,12 @@ it and `DetachHandle()` transfers ownership. Common's native I/O views
 use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
-The SDK [socket address record](../../opensf/compat/sdk/SocketRecords.h)
-contains a borrowed pointer, not wire data. Keep it at the endpoint
-boundary. Lease encodes its UTF-16 endpoint address followed
+The Linux endpoint, socket, IP prefix, IP utility and test port headers
+do not require SDK headers. `Endpoint.h` forward-declares `SOCKET_ADDRESS`;
+only `Endpoint.cpp` and its test include the complete
+[SDK record](../../opensf/compat/sdk/SocketRecords.h). The constructor
+copies the address from the borrowed pointer. Lease declares its own ABI
+records using `FabricAbi.h` and encodes its UTF-16 endpoint address followed
 by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
@@ -1592,13 +1636,21 @@ before destroying or replacing it.
 stacks across copies and moves, reset and cancellation races, and independent
 timer expiration while another hook is blocked.
 
+`Common::NativeHandle` is an opaque pointer on Linux and `HANDLE` on
+Windows. `Handle`, `ProcessHandle`, `JobHandle`, `TokenHandle`, `ProcessWait`
+and `ProcessUtility` can be included without `windows.h` on Linux. The
+unsuffixed `CreateProcess` and `GetCommandLine` methods forward to the
+existing `W` entry points.
+
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment
 block to `posix_spawn` without a shell. An empty block means an empty child
 environment. `ProcessWait` handles child exits. Use
 `ProcessTerminationService::ExitWithCode` for a requested process exit so
-concurrent callers do not run exit handlers twice. `ProcessUtility::GetThreadId`
-supplies native thread IDs for traces, lock diagnostics and thread-error messages.
+concurrent callers do not run exit handlers twice. For identity alone, use
+`ProcessInfo::CurrentProcessId()` and `ProcessInfo::CurrentThreadId()` from
+[ProcessInfo.h](../../src/prod/src/Common/ProcessInfo.h). They return SF's
+32-bit IDs without including process launch or wait declarations.
 FabricGateway follows the node's `ShutdownSignal` pattern: signal handlers
 only post a semaphore and the main thread closes the gateway. FabricCSS,
 FabricRM and FileStoreService share a platform-selected `SfServiceHost`
@@ -1625,6 +1677,13 @@ that need reusable work handles. KTL posts directly to its own pool without
 Win32 work handles. Its system and dedicated I/O workers use `thread_local`
 state for nested work. Detaching a system worker requeues pending local work
 before the caller can block.
+
+Keep `JobQueue`, `BatchJobQueue` and `AsyncWorkJobQueue` independent of
+`Environment.h` and `ProcessUtility.h`. The compiled
+[queue thread helpers](../../src/prod/src/Common/JobQueueThreads.h) use
+`opensf.os.system` for the processor count when the configured thread limit
+is zero and `opensf.os.process` for the thread ID in queue traces. The
+processor count is not the worker pool size.
 
 Each dedicated KTL pool owns a queue of work items, I/O completions and
 worker-stop messages. Workers drain nested work before taking the next
@@ -2724,6 +2783,12 @@ in-process gateway.
 Native `SystemServices`, `FileStoreService`, `ImageStore`, `ImageStore.Test`,
 `RepairManager`, `NetworkInventoryManager`, `ResourceManager`,
 `CentralSecretService` and `DnsService` scan for modules target-wide.
+Keep `windows.h` out of `SystemServices`. Only the routing agent and
+resolver implementations need Federation's lease ABI headers. The direct
+messaging client uses `SystemServiceResolver.h` without the federation
+implementation. Keep `DirectMessagingFailureBody` and `ErrorCodeDetails`
+in `ServiceDirectMessagingAgentMessage.cpp`, not in `ServiceMessageTypes.h`.
+
 Use `Management/Common/ServiceReplicaTypes.h` for stateful replicas and
 `ServiceFactoryTypes.h` for the COM runtime and local client factory.
 Keep factory dependencies out of record and request headers.
@@ -3013,6 +3078,9 @@ verification and entity templates before import. For tests needing concrete type
 templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
+`RA.Test` must remain SDK-header-free, including its storage fixtures.
+Keep `ProcessRunner` with the Windows-only performance tests. Entity lock
+diagnostics and the test state reader need only `Common::ProcessInfo`.
 
 Native `objects_LoadBalancingCommon` scans all seven sources without a PCH.
 Use `opensf.loadbalancing.config` for PLB settings and constants, and
@@ -3049,7 +3117,8 @@ intact. `GetPLBTrace()` returns the existing process-wide PLB trace; use
 the instance's trace for master and CRM-specific events. Only the health
 reporting implementation needs `client/HealthReportingTypes.h`.
 
-Native `LoadBalancing.Test` scans all 19 sources without a PCH. Use
+Native `LoadBalancing.Test` scans all 19 sources without a PCH. The load
+balancing libraries, module providers and tests must remain SDK-header-free. Use
 `TestUtility.h` for description builders and query helpers, `TestFM.h` for
 the mock Failover Manager and `PLBConfigScope.h` for scoped PLB settings.
 Import `opensf.failover.config` when a test adjusts failover settings.
@@ -3115,6 +3184,8 @@ owns all 31 registrations.
 without either concrete engine. For TStore adapters use `TSComponentTypes.h`
 for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
 `TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
+These three bundles work without SDK headers. Use `Common::SfStatus` for
+NT status values, `Common::SfResult` for HRESULTs and `int64` for LSNs.
 `TSReplicaTypes.h` adds the state provider and change handler interfaces;
 `TSLocalStoreTypes.h` supplies the node logger and local store declarations.
 Use `FabricAsyncContextBase.h` and `KUnknown.h` directly for the async

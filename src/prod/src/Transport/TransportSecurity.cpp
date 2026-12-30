@@ -8,7 +8,7 @@
 #include "Common/Stopwatch.h"
 #include "ServiceModel/transport/ServicePrincipalName.h"
 #include "Transport/TransportSecurity.Linux.h"
-#include "Transport/TransportFwd.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityCredentials.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"

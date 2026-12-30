@@ -1034,7 +1034,7 @@ void PlacementAndLoadBalancing::DeleteApplication(std::wstring const& applicatio
     // Unreferenced for now, added for consistency with UpdateApplication API.
     // This parameter is set to true when FM needs to force deletion of application when creation needs to be revered.
     // In that case, DeleteApplication must not fail because application will not be present in FM/CM.
-    UNREFERENCED_PARAMETER(forceUpdate);
+    (void)forceUpdate;
 
     if (IsDisposed())
     {
@@ -1455,8 +1455,8 @@ int PlacementAndLoadBalancing::CompareNodeForPromotion(wstring const& serviceNam
     }
     else
     {
-        UNREFERENCED_PARAMETER(serviceName);
-        UNREFERENCED_PARAMETER(fuId);
+        (void)serviceName;
+        (void)fuId;
 
         if (node1 < node2)
         {

@@ -18,12 +18,12 @@ namespace SystemServices
 
         static ServiceRoutingAgentProxyUPtr Create(
             Federation::NodeInstance const &,
-            __in Transport::IpcClient &,
+            Transport::IpcClient &,
             Common::ComponentRoot const &);
 
         static ServiceRoutingAgentProxySPtr CreateShared(
             Federation::NodeInstance const &,
-            __in Transport::IpcClient &,
+            Transport::IpcClient &,
             Common::ComponentRoot const &);
 
         __declspec(property(get=get_NodeInstance)) Federation::NodeInstance const & NodeInstance;
@@ -39,7 +39,7 @@ namespace SystemServices
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndSendRequest(
             Common::AsyncOperationSPtr const &, 
-            __out Transport::MessageUPtr &);
+            Transport::MessageUPtr &);
 
         void SendIpcReply(Transport::MessageUPtr &&, Transport::IpcReceiverContext const &);
         void OnIpcFailure(Common::ErrorCode const &, Transport::IpcReceiverContext const &);
@@ -53,7 +53,7 @@ namespace SystemServices
     private:
         ServiceRoutingAgentProxy(
             Federation::NodeInstance const &,
-            __in Transport::IpcClient &,
+            Transport::IpcClient &,
             Common::ComponentRoot const &);
 
         class Impl;

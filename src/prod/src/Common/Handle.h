@@ -6,7 +6,7 @@
 #pragma once
 
 #include <memory>
-#include <windows.h>
+#include "Common/NativeHandle.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextTraceWriter.h"
@@ -25,7 +25,7 @@ namespace Common
     public:
             struct DUPLICATE{};
 
-            explicit Handle(HANDLE hValue) : hValue_(hValue) { }
+            explicit Handle(NativeHandle hValue) : hValue_(hValue) { }
 
             explicit Handle(Handle && other) : hValue_(other.hValue_) 
             {
@@ -59,7 +59,7 @@ namespace Common
                 }
             }
 
-            Handle(HANDLE hValue, DUPLICATE)
+            Handle(NativeHandle hValue, DUPLICATE)
                 : hValue_(nullptr)
             {
                 if (hValue)
@@ -103,13 +103,13 @@ namespace Common
 #endif
             }
         
-            __declspec(property(get=get_Value)) HANDLE Value;
-            HANDLE get_Value() const { return hValue_; }
+            __declspec(property(get=get_Value)) NativeHandle Value;
+            NativeHandle get_Value() const { return hValue_; }
 
             void clear_Value() { hValue_ = nullptr; }
 
         private:
-            HANDLE hValue_;
+            NativeHandle hValue_;
     };
 
     typedef std::unique_ptr<Handle> HandleUPtr;

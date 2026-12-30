@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/CachedFile.h"
-#include <windows.h>
 #include "Common/CommonConfig.h"
 #include "Common/Directory.h"
 #include "Common/ErrorCode.h"
@@ -15,6 +14,7 @@
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
+#include "Common/Win32Types.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -133,7 +133,7 @@ bool CachedFileTest::SetupTestCase()
     CachedFileTest::WriteToFile(filePath, TestFileContents);
 
     error = CachedFile::Create(filePath,
-            [] (__in wstring const & filePath, __out wstring & content)
+            [] (wstring const & filePath, wstring & content)
         {
             ErrorCode error(ErrorCodeValue::Success);
             File file;
@@ -146,7 +146,7 @@ bool CachedFileTest::SetupTestCase()
     
             int fileSize = static_cast<int>(file.size());
             vector<wchar_t> buffer(fileSize);
-            DWORD bytesRead;
+            Win32ULong bytesRead;
             error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), fileSize, bytesRead);
 
             file.Close();

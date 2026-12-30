@@ -144,7 +144,7 @@ void MonitoredConfigSettingsConfigStore::Initialize()
     }
 }
 
-ErrorCode MonitoredConfigSettingsConfigStore::LoadConfigSettings_WithRetry(__out ConfigSettings & settings)
+ErrorCode MonitoredConfigSettingsConfigStore::LoadConfigSettings_WithRetry(ConfigSettings & settings)
 {
     ErrorCode lastError = ErrorCode(ErrorCodeValue::OperationFailed);
 

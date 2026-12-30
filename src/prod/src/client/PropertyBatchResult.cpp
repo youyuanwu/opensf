@@ -30,7 +30,7 @@ PropertyBatchResult::PropertyBatchResult(NamePropertyOperationBatchResult &&resu
     {
         NamePropertyResult & propertyResult = const_cast<NamePropertyResult &>(*iter);
 
-        ULONG index = propertyResult.Metadata.OperationIndex;
+        Common::Win32ULong index = propertyResult.Metadata.OperationIndex;
 
         FabricClientImpl::WriteNoise(
             Constants::FabricClientSource,
@@ -46,7 +46,7 @@ PropertyBatchResult::PropertyBatchResult(NamePropertyOperationBatchResult &&resu
     {
         NamePropertyMetadataResult & propertyMetadata = const_cast<NamePropertyMetadataResult &>(*iter);
 
-        ULONG index = propertyMetadata.OperationIndex;
+        Common::Win32ULong index = propertyMetadata.OperationIndex;
         ByteBuffer bytes;
 
         FabricClientImpl::WriteNoise(
@@ -59,7 +59,7 @@ PropertyBatchResult::PropertyBatchResult(NamePropertyOperationBatchResult &&resu
     }    
 }
 
-ULONG PropertyBatchResult::GetFailedOperationIndexInRequest()
+Common::Win32ULong PropertyBatchResult::GetFailedOperationIndexInRequest()
 {
     return failedOperationIndex_;
 }
@@ -69,7 +69,7 @@ ErrorCode PropertyBatchResult::GetError()
     return error_;
 }
 
-ErrorCode PropertyBatchResult::GetProperty(__in ULONG operationIndexInRequest, __out NamePropertyResult &result)
+ErrorCode PropertyBatchResult::GetProperty(Common::Win32ULong operationIndexInRequest, NamePropertyResult &result)
 {
     auto it = properties_.find(operationIndexInRequest);
     if (it != properties_.end())

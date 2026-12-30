@@ -9,6 +9,7 @@ module;
 #include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
 #include "Transport/DatagramTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/Constants.h"
 #include "Transport/Message.h"
 
@@ -78,10 +79,10 @@ namespace Transport
         void DisableListenInstanceMessage() override {}
 
         void SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&) override { };
-        void SetClaimsRetrievalHandler(TransportSecurity::ClaimsRetrievalHandler const &) override { };
+        void SetClaimsRetrievalHandler(ClaimsRetrievalHandler const &) override { };
         void RemoveClaimsRetrievalHandler() override { }
 
-        void SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler) override;
+        void SetClaimsHandler(ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
         void SetMaxIncomingFrameSize(uint32) override {}
@@ -549,7 +550,7 @@ void MemoryTransport::AllowThrottleReplyMessage()
 {
 }
 
-void MemoryTransport::SetClaimsHandler(TransportSecurity::ClaimsHandler const &)
+void MemoryTransport::SetClaimsHandler(ClaimsHandler const &)
 {
 }
 

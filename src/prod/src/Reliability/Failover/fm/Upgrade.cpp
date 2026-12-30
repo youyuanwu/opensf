@@ -496,7 +496,7 @@ AsyncOperationSPtr TrySetPendingTraits<FabricUpgradeSpecification>::BeginTrySetP
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
 {
-    UNREFERENCED_PARAMETER(description);
+    (void)description;
 
     return fm.NodeCacheObj.BeginSetPendingFabricUpgrade(
         nodeInfo,

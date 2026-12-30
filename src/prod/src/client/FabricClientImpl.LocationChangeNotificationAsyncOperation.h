@@ -13,20 +13,20 @@ namespace Client
 
     public:
         LocationChangeNotificationAsyncOperation(
-            __in FabricClientImpl & client,
+            FabricClientImpl & client,
             std::vector<Naming::ServiceLocationNotificationRequestData> && requests,
             Transport::FabricActivityHeader && activityHeader,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent,
-            __in_opt Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
+            Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & operation,
-            __out std::vector<Naming::ResolvedServicePartitionSPtr> & partitions, 
-            __out std::vector<Naming::AddressDetectionFailureSPtr> & failures,
-            __out bool & updateNonProcessedRequest,
-            __out std::unique_ptr<Naming::NameRangeTuple> & firstNonProcessedRequest,
-            __out Transport::FabricActivityHeader & activityHeader);
+            std::vector<Naming::ResolvedServicePartitionSPtr> & partitions,
+            std::vector<Naming::AddressDetectionFailureSPtr> & failures,
+            bool & updateNonProcessedRequest,
+            std::unique_ptr<Naming::NameRangeTuple> & firstNonProcessedRequest,
+            Transport::FabricActivityHeader & activityHeader);
 
     protected:
         void OnStartOperation(Common::AsyncOperationSPtr const & thisSPtr);
@@ -47,7 +47,7 @@ namespace Client
         bool TryAddToReply(
             Naming::ResolvedServicePartitionSPtr && entry,
             Naming::ServiceLocationNotificationRequestData const & request,
-            __in std::vector<Naming::ResolvedServicePartitionSPtr> & partitions);
+            std::vector<Naming::ResolvedServicePartitionSPtr> & partitions);
     
         FabricClientInternalSettingsHolder settingsHolder_;
         std::vector<Naming::ServiceLocationNotificationRequestData> requests_;

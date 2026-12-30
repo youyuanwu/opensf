@@ -7,6 +7,10 @@
 #if !defined(_LEASELISTENENDPOINT_H_)
 #define _LEASELISTENENDPOINT_H_
 
+#if defined(PLATFORM_UNIX)
+#include <FabricAbi.h>
+#endif
+
 #define SHA1_LENGTH 20
 
 // DNS allows up to 255 UTF8 characters, we need to allow 255 UTF16 characters locally

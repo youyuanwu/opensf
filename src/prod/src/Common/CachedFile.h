@@ -7,7 +7,6 @@
 
 #include <memory>
 #include <string>
-#include <sal.h>
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
@@ -20,7 +19,7 @@ namespace Common
     typedef std::shared_ptr<CachedFile> CachedFileSPtr;
     typedef std::weak_ptr<CachedFile> CachedFileWPtr;
 
-    typedef ErrorCode (*CachedFileReadCallback)(__in std::wstring const & filePath, __out std::wstring & content);
+    typedef ErrorCode (*CachedFileReadCallback)(std::wstring const & filePath, std::wstring & content);
 
     class CachedFile: 
         protected TextTraceComponent<TraceTaskCodes::Common>,
@@ -30,9 +29,9 @@ namespace Common
         DENY_COPY(CachedFile)
 
     public:
-        static Common::ErrorCode Create(__in std::wstring const & filePath, __in CachedFileReadCallback const & readCallback, __out CachedFileSPtr & cachedFileSPtr);
+        static Common::ErrorCode Create(std::wstring const & filePath, CachedFileReadCallback const & readCallback, CachedFileSPtr & cachedFileSPtr);
 
-        Common::ErrorCode ReadFileContent(__out std::wstring & content);
+        Common::ErrorCode ReadFileContent(std::wstring & content);
 
         virtual ~CachedFile(void);
 

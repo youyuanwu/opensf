@@ -8,7 +8,7 @@
 namespace Store
 {
     typedef Data::TStore::IStore<KString::SPtr, KBuffer::SPtr> IKvs; 
-    typedef Data::KeyValuePair<LONG64, KBuffer::SPtr> IKvsGetEntry;
+    typedef Data::KeyValuePair<int64, KBuffer::SPtr> IKvsGetEntry;
     typedef Data::IEnumerator<KString::SPtr> IKvsEnumerator; 
 
     class TSEnumerationBase

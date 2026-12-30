@@ -6,12 +6,11 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
-#include "Common/TextWriter.h"
-#include "Common/RwLock.h"
 
 #if defined(PLATFORM_UNIX)
 typedef struct _CONTEXT CONTEXT;
+#else
+#include <windows.h>
 #endif
 
 namespace Common

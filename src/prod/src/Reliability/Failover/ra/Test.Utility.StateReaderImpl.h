@@ -174,9 +174,9 @@ namespace Reliability
                 };
 
                 template<>
-                struct ReaderImpl < ULONG >
+                struct ReaderImpl < uint32 >
                 {
-                    static bool Read(std::wstring const & value, ReadOption::Enum e, ReadContext const & c, ULONG & rv)
+                    static bool Read(std::wstring const & value, ReadOption::Enum e, ReadContext const & c, uint32 & rv)
                     {
                         int64 temp = 0;
                         bool parsed = ReaderImpl<int64>::Read(value, e, c, temp);
@@ -185,7 +185,7 @@ namespace Reliability
                             return parsed;
                         }
 
-                        rv = static_cast<ULONG>(temp);
+                        rv = static_cast<uint32>(temp);
                         return true;
                     }
                 };
@@ -1045,15 +1045,15 @@ namespace Reliability
                         ErrorLogger errLogger(L"ServiceModel::RolloutVersion", value);
                         Reader reader(value, context);
 
-                        ULONG major, minor;
+                        uint32 major, minor;
 
-                        if (!reader.Read<ULONG>(L'.', major))
+                        if (!reader.Read<uint32>(L'.', major))
                         {
                             errLogger.Log(L"Major");
                             return false;
                         }
 
-                        if (!reader.Read<ULONG>(L' ', minor))
+                        if (!reader.Read<uint32>(L' ', minor))
                         {
                             errLogger.Log(L"Minor");
                             return false;
@@ -1178,21 +1178,21 @@ namespace Reliability
                         ErrorLogger errLogger(L"FabricVersion", value);
                         Reader reader(value, context);
 
-                        ULONG major, minor, hotfix;
+                        uint32 major, minor, hotfix;
 
-                        if (!reader.Read<ULONG>(L'.', major))
+                        if (!reader.Read<uint32>(L'.', major))
                         {
                             errLogger.Log(L"Major");
                             return false;
                         }
 
-                        if (!reader.Read<ULONG>(L'.', minor))
+                        if (!reader.Read<uint32>(L'.', minor))
                         {
                             errLogger.Log(L"minor");
                             return false;
                         }
 
-                        if (!reader.Read<ULONG>(L':', hotfix))
+                        if (!reader.Read<uint32>(L':', hotfix))
                         {
                             errLogger.Log(L"hotfix");
                             return false;
@@ -3507,9 +3507,9 @@ namespace Reliability
                     static void ReadLSNInformation(
                         Reader & reader,
                         ErrorLogger & errLogger,
-                        __out int64 & firstAcknowledgedLSN,
-                        __out int64 & lastAcknowledegedLSN,
-                        __out Reliability::ReplicaDeactivationInfo & replicaDeactivationInfo)
+                        int64 & firstAcknowledgedLSN,
+                        int64 & lastAcknowledegedLSN,
+                        Reliability::ReplicaDeactivationInfo & replicaDeactivationInfo)
                     {
                         firstAcknowledgedLSN = FABRIC_INVALID_SEQUENCE_NUMBER;
                         lastAcknowledegedLSN = FABRIC_INVALID_SEQUENCE_NUMBER;

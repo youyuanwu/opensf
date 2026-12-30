@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ThreadErrorMessages.h"
-#include "Common/ProcessUtility.h"
+#include "Common/ProcessInfo.h"
 
 #include <string>
 #include "Common/RwLock.h"
@@ -27,7 +27,7 @@ ThreadErrorMessages::ThreadErrorMessages()
 
 Win32ULong ThreadErrorMessages::SetMessage(wstring const & msg)
 {
-    auto tid = ProcessUtility::GetThreadId();
+    auto tid = ProcessInfo::CurrentThreadId();
 
     AcquireWriteLock lock(lock_);
 
@@ -38,7 +38,7 @@ Win32ULong ThreadErrorMessages::SetMessage(wstring const & msg)
 
 wstring ThreadErrorMessages::GetMessage()
 {
-    auto tid = ProcessUtility::GetThreadId();
+    auto tid = ProcessInfo::CurrentThreadId();
 
     AcquireReadLock lock(lock_);
 

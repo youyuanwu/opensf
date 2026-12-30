@@ -20,14 +20,14 @@ namespace Client
     StringLiteral const TraceComponent("FabricClientImpl");
 
     FabricClientImpl::GetServiceDescriptionAsyncOperation::GetServiceDescriptionAsyncOperation(
-        __in FabricClientImpl &client,
+        FabricClientImpl &client,
         NamingUri const &associatedName,
         bool fetchCached,
-        __in FabricActivityHeader && activityHeader,
+        FabricActivityHeader && activityHeader,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent,
-        __in_opt ErrorCode && passThroughError)
+        ErrorCode && passThroughError)
         : ClientAsyncOperationBase(client, move(activityHeader), move(passThroughError), timeout, callback, parent)
         , associatedName_(associatedName)
         , fetchCached_(fetchCached)
@@ -95,7 +95,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::GetServiceDescriptionAsyncOperation::EndGetServiceDescription(
         AsyncOperationSPtr const & asyncOperation,
-        __out Naming::PartitionedServiceDescriptor &result)
+        Naming::PartitionedServiceDescriptor &result)
     {
         auto operation = AsyncOperation::End<GetServiceDescriptionAsyncOperation>(asyncOperation);
         auto error = operation->Error;
@@ -143,7 +143,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::GetServiceDescriptionAsyncOperation::EndGetServiceGroupDescription(
         AsyncOperationSPtr const & asyncOperation,
-        __out ServiceGroupDescriptor &result)
+        ServiceGroupDescriptor &result)
     {
         auto operation = AsyncOperation::End<GetServiceDescriptionAsyncOperation>(asyncOperation);
         auto error = operation->Error;

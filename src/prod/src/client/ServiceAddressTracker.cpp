@@ -18,7 +18,7 @@ using namespace Api;
 namespace Client
 {
     ServiceAddressTracker::ServiceAddressTracker(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & name,
         PartitionKey const & partitionKey,
         NamingUri && requestDataName)
@@ -38,18 +38,18 @@ namespace Client
             name_.Name,
             requestDataName_.Name,
             partitionKey_,
-            (__int64)(static_cast<void*>(this)));
+            reinterpret_cast<int64>(this));
     }
 
     ServiceAddressTracker::~ServiceAddressTracker()
     {
-        client_.Trace.TrackerDestructor((__int64)(static_cast<void*>(this)));
+        client_.Trace.TrackerDestructor(reinterpret_cast<int64>(this));
     }
 
     ErrorCode ServiceAddressTracker::AddRequest(
         Api::ServicePartitionResolutionChangeCallback const& handler,
         FabricActivityHeader const & activityHeader,
-        __out LONGLONG & handlerId)
+        int64 & handlerId)
     {
         handlerId = -1;
         bool raiseCallbacks = false;
@@ -87,7 +87,7 @@ namespace Client
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    bool ServiceAddressTracker::TryRemoveRequest(LONGLONG handlerId)
+    bool ServiceAddressTracker::TryRemoveRequest(int64 handlerId)
     {
         AcquireWriteLock acquire(lock_);
         if (requests_.TryRemove(handlerId))
@@ -397,7 +397,7 @@ namespace Client
         }
     }
 
-    void ServiceAddressTracker::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceAddressTracker::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "Tracker(" << name_;
         w << ", pk='" << partitionKey_ << "'";

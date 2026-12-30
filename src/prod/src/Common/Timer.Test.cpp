@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Timer.h"
-#include <windows.h>
 #include "Common/Atomics.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
@@ -82,14 +81,14 @@ namespace Common
         callbackCompleted.WaitOne();
         Trace.WriteInfo(TraceType, "callbackCompleted.WaitOne() returned");
         timer.reset();
-        LONG refCount = timer.use_count();
+        auto const refCount = timer.use_count();
         Trace.WriteNoise(TraceType, "timer refCount = {0}", refCount);
         expect(refCount <= 1) << fatal;
     }
 
     void TestRecurringNoConcurrency()
     {
-        const LONG total = 10;
+        const int32 total = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
@@ -117,7 +116,7 @@ namespace Common
 
     void TestRecurringNoConcurrencyCancelInCallback()
     {
-        const LONG total = 10;
+        const int32 total = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
@@ -148,7 +147,7 @@ namespace Common
 
     void TestRecurringWithConcurrency()
     {
-        const LONG teamSize = 10;
+        const int32 teamSize = 10;
         shared_ptr<RwLock> lock = make_shared<RwLock>();
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
@@ -217,7 +216,7 @@ namespace Common
 
     void TestRecurringWithConcurrencyCancelInCallback()
     {
-        const LONG teamSize = 10;
+        const int32 teamSize = 10;
         shared_ptr<RwLock> lock = make_shared<RwLock>();
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
@@ -548,7 +547,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const LONG totalExpected = 10;
+        const int32 totalExpected = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
@@ -582,7 +581,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const LONG totalExpected = 10;
+        const int32 totalExpected = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(

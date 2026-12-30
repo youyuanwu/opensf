@@ -2,7 +2,6 @@
 
 #include "ClientRequestTypes.h"
 #include "Common/CompletedAsyncOperation.h"
-#include "Common/AccessToken.h"
 #include "Common/Socket.h"
 #include "Common/IpUtility.h"
 #include "Common/ContainerEnvironment.h"

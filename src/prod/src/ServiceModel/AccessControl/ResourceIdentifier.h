@@ -14,8 +14,8 @@ namespace AccessControl
     public:
         typedef std::shared_ptr<ResourceIdentifier> SPtr;
 
-        static Common::ErrorCode FromPublic(const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource, _Out_ SPtr & result);
-        virtual void ToPublic(Common::ScopedHeap & heap, _Out_ FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const = 0;
+        static Common::ErrorCode FromPublic(const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource, SPtr & result);
+        virtual void ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const = 0;
 
         Common::ErrorCode Status() const;
 
@@ -41,9 +41,9 @@ namespace AccessControl
 public: \
     void ToPublic( \
         Common::ScopedHeap & heap, \
-        _Out_ FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const override; \
+        FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const override; \
     ResourceType::Enum Type() const override; \
-    Common::SfStatus GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
+    Common::SfStatus GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static ResourceType::Enum type_ = TypeEnum;
 

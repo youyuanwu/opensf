@@ -94,6 +94,7 @@ set( LINUX_SOURCES
   ../Guid.cpp
   ../IpAddressPrefix.cpp
   ../IpUtility.cpp
+  ../JobQueueConfigSettingsHolder.cpp
   ../JobQueuePerfCounters.cpp
   ../JobQueueConfigSettingsHolder.cpp
   ../JobQueueDequePolicyHelper.cpp

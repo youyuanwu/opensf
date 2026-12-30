@@ -6,7 +6,6 @@
 #include "Common/FabricSerializationHelper.h"
 #include <FabricSerializable.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -17,6 +16,7 @@
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
+#include "Common/Win32Types.h"
 
 import std;
 import boost.ut;
@@ -59,7 +59,7 @@ using std::unique_ptr;
         wstring name_;
         Guid guid_;
         vector<byte> bytes_;
-        ULONG64 checksum_;
+        uint64 checksum_;
         wstring id_;
 
         FABRIC_FIELDS_05(name_, guid_, bytes_, checksum_, id_);
@@ -92,7 +92,7 @@ using std::unique_ptr;
 
     namespace TestFlags2
     {
-        enum Enum : ULONG
+        enum Enum : Win32ULong
         {
             Test1 = 1,
             TestMax = 0xFFFFFFFF,
@@ -325,7 +325,7 @@ using std::unique_ptr;
     typedef map<wstring, wstring> MapWString;
 
     template <class T, class TestObjV2>
-    void SerializeFromTruncated(TestObjV1<T> const &,  __out TestObjV2 &);
+    void SerializeFromTruncated(TestObjV1<T> const &, TestObjV2 &);
 
     // Helper macros
 
@@ -342,25 +342,25 @@ using std::unique_ptr;
 #define VersionCompatibilityTest(TEST_TYPE, TEST_OBJV2, ...) \
     { \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, bool, true, false, false) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, CHAR, 'a', 'b', 'c') \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, UCHAR, 'a', 'b', 'c') \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, SHORT, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, USHORT, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, char, 'a', 'b', 'c') \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, unsigned char, 'a', 'b', 'c') \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, int16, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, uint16, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, int, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, uint, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, LONG, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, ULONG, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, LONG64, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, ULONG64, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32Long, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32ULong, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, int64, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, uint64, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, GUID, Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID()) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, DOUBLE, 11.1, 22.2, 33.3) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, double, 11.1, 22.2, 33.3) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, Test::Enum, Test::Enum::First, Test::Enum::Second, Test::Enum::Third) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, wstring, L"first", L"second", L"third") \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, USER_TYPE_UINT64, USER_TYPE_UINT64(11), USER_TYPE_UINT64(22), USER_TYPE_UINT64(33)) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<LONG>, \
-            MakeVector<LONG>( VAR_ARGS(11, 12)), \
-            MakeVector<LONG>( VAR_ARGS(22, 23)), \
-            MakeVector<LONG>( VAR_ARGS(33, 34))) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<Win32Long>, \
+            MakeVector<Win32Long>( VAR_ARGS(11, 12)), \
+            MakeVector<Win32Long>( VAR_ARGS(22, 23)), \
+            MakeVector<Win32Long>( VAR_ARGS(33, 34))) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<byte>, \
             MakeVector<byte>( VAR_ARGS(11, 12)), \
             MakeVector<byte>( VAR_ARGS(22, 23)), \
@@ -452,7 +452,7 @@ using std::unique_ptr;
     }
 
     template <class T, typename TestObjV2>
-    void SerializeFromTruncated(TestObjV1<T> const & objTruncated,  __out TestObjV2 & objResult)
+    void SerializeFromTruncated(TestObjV1<T> const & objTruncated, TestObjV2 & objResult)
     {
         vector<byte> buffer;
         expect(FabricSerializer::Serialize(&objTruncated, buffer).IsSuccess()) << fatal;
@@ -677,7 +677,7 @@ using std::unique_ptr;
     //void TestFabricSerializationHelper::LargeMessageTest()
     void Cases::LargeMessageTest()
     {
-        for (ULONG k = 0; k < 1000; ++k)
+        for (Win32ULong k = 0; k < 1000; ++k)
         {
             Random random;
 

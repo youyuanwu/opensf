@@ -11,7 +11,6 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
-#include <sal.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationWorkJobItem.h"
@@ -26,9 +25,10 @@
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueConfigSettingsHolder.h"
 #include "Common/JobQueueDequePolicyHelper.h"
-#include "Common/ProcessUtility.h"
+#include "Common/JobQueueThreads.h"
 #include "Common/RwLock.h"
 #include "Common/StopwatchTime.h"
+#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 
 namespace Common
@@ -183,7 +183,7 @@ namespace Common
         void Process(ComponentRootSPtr const & root)
         {
             ASSERT_IFNOT(root, "{0}: ProcessJob: root should be set inside Process(): {1}", name_, *this);
-            int crtThread = ProcessUtility::GetThreadId();
+            int const crtThread = JobQueueThreads::CurrentId();
 
             if (settingsHolder_->TraceProcessingThreads)
             {
@@ -301,13 +301,13 @@ namespace Common
         }
 
         void Test_GetStatistics(
-            __out int & maxThreads,
-            __out int & maxQueueSize,
-            __out int & maxParallelPendingCount,
-            __out int & activeThreads,
-            __out size_t & itemCount,
-            __out size_t & asyncReadyItemCount,
-            __out size_t & pendingProcessItemCount) const
+            int & maxThreads,
+            int & maxQueueSize,
+            int & maxParallelPendingCount,
+            int & activeThreads,
+            size_t & itemCount,
+            size_t & asyncReadyItemCount,
+            size_t & pendingProcessItemCount) const
         {
             AcquireExclusiveLock grab(lock_);
             maxThreads = settingsHolder_->MaxThreadCount;
@@ -407,7 +407,7 @@ namespace Common
             return std::move(asyncReadyItem);
         }
 
-        bool TryGetItemToExecuteCallerHoldsLock(__inout uint64 & sequenceNumber)
+        bool TryGetItemToExecuteCallerHoldsLock(uint64 & sequenceNumber)
         {
             if (items_.empty())
             {

@@ -12,17 +12,17 @@ namespace Store
     public:
         Common::ErrorCode CreateLocalStore(
             StoreFactoryParameters const &,
-            __out ILocalStoreSPtr &) override;
+            ILocalStoreSPtr &) override;
 
         Common::ErrorCode CreateLocalStore(
             StoreFactoryParameters const &,
-            __out ILocalStoreSPtr &,
-            __out ServiceModel::HealthReport &) override;
+            ILocalStoreSPtr &,
+            ServiceModel::HealthReport &) override;
 
     private:
 
-        Common::ErrorCode CreateEseLocalStore(StoreFactoryParameters const &, __out ILocalStoreSPtr &);
-        void CreateTSLocalStore(StoreFactoryParameters const &, __out ILocalStoreSPtr &);
+        Common::ErrorCode CreateEseLocalStore(StoreFactoryParameters const &, ILocalStoreSPtr &);
+        void CreateTSLocalStore(StoreFactoryParameters const &, ILocalStoreSPtr &);
 
         Common::ErrorCode HandleEseMigration(StoreFactoryParameters const &);
         Common::ErrorCode HandleTStoreMigration(StoreFactoryParameters const &);
@@ -38,8 +38,8 @@ namespace Store
 
         void CreateHealthReportAttributes(
             StoreFactoryParameters const &, 
-            __out ServiceModel::EntityHealthInformationSPtr &,
-            __out ServiceModel::AttributeList &);
+            ServiceModel::EntityHealthInformationSPtr &,
+            ServiceModel::AttributeList &);
 
         ServiceModel::HealthReport CreateHealthReport(
             StoreFactoryParameters const &, 

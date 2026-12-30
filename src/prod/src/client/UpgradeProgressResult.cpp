@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
 #include "Common/ComponentRoot.h"
 #include "api/definitions/InterfacePointers.h"
 #include "ClientPointers.h"
@@ -43,9 +42,9 @@ FabricUpgradeState::Enum UpgradeProgressResult::GetUpgradeState()
 }
 
 ErrorCode UpgradeProgressResult::GetUpgradeDomains(
-    __out wstring &inProgressDomain,
-    __out vector<wstring> &pendingDomains, 
-    __out vector<wstring> &completedDomains)
+    wstring &inProgressDomain,
+    vector<wstring> &pendingDomains,
+    vector<wstring> &completedDomains)
 {
     inProgressDomain = upgradeDescription_.InProgressUpgradeDomain;
     pendingDomains = upgradeDescription_.PendingUpgradeDomains;
@@ -55,8 +54,8 @@ ErrorCode UpgradeProgressResult::GetUpgradeDomains(
 
 ErrorCode UpgradeProgressResult::GetChangedUpgradeDomains(
     IUpgradeProgressResultPtr const &previousProgress,
-    __out wstring &changedInProgressDomain,
-    __out vector<wstring> &changedCompletedDomains)
+    wstring &changedInProgressDomain,
+    vector<wstring> &changedCompletedDomains)
 {
     wstring prevInProgress;
     vector<wstring> prevPending;
@@ -140,16 +139,16 @@ FABRIC_UPGRADE_STATE UpgradeProgressResult::ToPublicUpgradeState() const
 }
 
 void UpgradeProgressResult::ToPublicUpgradeDomains(
-    __in Common::ScopedHeap & heap,
-    __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    Common::ScopedHeap & heap,
+    Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     upgradeDescription_.ToPublicUpgradeDomains(heap, result);
 }
 
 Common::ErrorCode UpgradeProgressResult::ToPublicChangedUpgradeDomains(
-    __in Common::ScopedHeap & heap, 
+    Common::ScopedHeap & heap,
     IUpgradeProgressResultPtr const & previousProgress,
-    __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     wstring prevInProgress;
     vector<wstring> prevPending;
@@ -166,14 +165,14 @@ Common::ErrorCode UpgradeProgressResult::ToPublicChangedUpgradeDomains(
         result);
 }
 
-LPCWSTR UpgradeProgressResult::ToPublicNextUpgradeDomain() const
+wchar_t const * UpgradeProgressResult::ToPublicNextUpgradeDomain() const
 {
     return upgradeDescription_.ToPublicNextUpgradeDomain();
 }
 
 void UpgradeProgressResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_UPGRADE_PROGRESS & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_UPGRADE_PROGRESS & result) const
 {
     return upgradeDescription_.ToPublicApi(heap, result);
 }

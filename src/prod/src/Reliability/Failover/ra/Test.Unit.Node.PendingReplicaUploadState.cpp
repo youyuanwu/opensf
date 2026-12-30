@@ -51,10 +51,10 @@ protected:
         {
         case 2:
             rv.push_back(entity2_);
-            __fallthrough;
+            [[fallthrough]];
         case 1:
             rv.push_back(entity1_);
-            __fallthrough;
+            [[fallthrough]];
         case 0:
             break;
         default:

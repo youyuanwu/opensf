@@ -8,6 +8,7 @@
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/Constants.h"
 #include "Transport/IConnection.h"

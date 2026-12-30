@@ -1,5 +1,6 @@
 module;
 
+#include <windows.h>
 #include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/Path.h"

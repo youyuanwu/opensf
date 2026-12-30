@@ -6,6 +6,7 @@
 #include "Transport/ComponentImports.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportConfig.h"
+#include "Transport/TransportSecurity.h"
 #include "TestCommon.h"
 
 import boost.ut;

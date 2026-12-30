@@ -50,7 +50,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndCreateOrUpdateApplicationResource(
             Common::AsyncOperationSPtr const &,
-            __out ServiceModel::ModelV2::ApplicationDescription & description) = 0;
+            ServiceModel::ModelV2::ApplicationDescription & description) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetApplicationResourceList(
             ServiceModel::ApplicationQueryDescription && applicationQueryDescription,
@@ -107,7 +107,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetContainerCodePackageLogs(
             Common::AsyncOperationSPtr const & operation,
-            __inout std::wstring &containerInfo) = 0;
+            std::wstring &containerInfo) = 0;
 
     };
 }

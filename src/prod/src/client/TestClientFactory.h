@@ -20,38 +20,38 @@ namespace ClientTest
         virtual ~TestClientFactory() {};
 
         static Common::ErrorCode CreateLocalClientFactory(
-            __in Common::FabricNodeConfigSPtr const&,
-            __out Api::IClientFactoryPtr &clientFactorPtr);
+            Common::FabricNodeConfigSPtr const&,
+            Api::IClientFactoryPtr &clientFactorPtr);
 
-        Common::ErrorCode CreateQueryClient(__out Api::IQueryClientPtr &);
-        Common::ErrorCode CreateSettingsClient(__out Api::IClientSettingsPtr &);
-        Common::ErrorCode CreateServiceManagementClient(__out Api::IServiceManagementClientPtr &);
-        Common::ErrorCode CreateApplicationManagementClient(__out Api::IApplicationManagementClientPtr &);
-        Common::ErrorCode CreateClusterManagementClient(__out Api::IClusterManagementClientPtr& );
-        Common::ErrorCode CreateAccessControlClient(_Out_ Api::IAccessControlClientPtr &) override;
-        Common::ErrorCode CreateHealthClient(__out Api::IHealthClientPtr &);
-        Common::ErrorCode CreatePropertyManagementClient(__out Api::IPropertyManagementClientPtr &);
-        Common::ErrorCode CreateServiceGroupManagementClient(__out Api::IServiceGroupManagementClientPtr &);
-        Common::ErrorCode CreateInfrastructureServiceClient(__out Api::IInfrastructureServiceClientPtr &);
-        Common::ErrorCode CreateInternalInfrastructureServiceClient(__out Api::IInternalInfrastructureServiceClientPtr &);
-        Common::ErrorCode CreateTestManagementClient(__out Api::ITestManagementClientPtr &);
-        Common::ErrorCode CreateTestManagementClientInternal(__out Api::ITestManagementClientInternalPtr &);
-		Common::ErrorCode CreateFaultManagementClient(__out Api::IFaultManagementClientPtr &);
-        Common::ErrorCode CreateFileStoreServiceClient(__out Api::IFileStoreServiceClientPtr &);
-        Common::ErrorCode CreateInternalFileStoreServiceClient(__out Api::IInternalFileStoreServiceClientPtr &);
-        Common::ErrorCode CreateImageStoreClient(__out Api::IImageStoreClientPtr &);
-        Common::ErrorCode CreateTestClient(__out Api::ITestClientPtr &);
-        Common::ErrorCode CreateInternalTokenValidationServiceClient(__out Api::IInternalTokenValidationServiceClientPtr &);
-        Common::ErrorCode CreateRepairManagementClient(__out Api::IRepairManagementClientPtr &);
-        Common::ErrorCode CreateComposeManagementClient(__out Api::IComposeManagementClientPtr &);
-        Common::ErrorCode CreateSecretStoreClient(__out Api::ISecretStoreClientPtr &);
-        Common::ErrorCode CreateResourceManagerClient(__out Api::IResourceManagerClientPtr &);
-        Common::ErrorCode CreateResourceManagementClient(__out Api::IResourceManagementClientPtr &);
-        Common::ErrorCode CreateNetworkManagementClient(__out Api::INetworkManagementClientPtr &);
-        Common::ErrorCode CreateGatewayResourceManagerClient(__out Api::IGatewayResourceManagerClientPtr &);
+        Common::ErrorCode CreateQueryClient(Api::IQueryClientPtr &);
+        Common::ErrorCode CreateSettingsClient(Api::IClientSettingsPtr &);
+        Common::ErrorCode CreateServiceManagementClient(Api::IServiceManagementClientPtr &);
+        Common::ErrorCode CreateApplicationManagementClient(Api::IApplicationManagementClientPtr &);
+        Common::ErrorCode CreateClusterManagementClient(Api::IClusterManagementClientPtr& );
+        Common::ErrorCode CreateAccessControlClient(Api::IAccessControlClientPtr &) override;
+        Common::ErrorCode CreateHealthClient(Api::IHealthClientPtr &);
+        Common::ErrorCode CreatePropertyManagementClient(Api::IPropertyManagementClientPtr &);
+        Common::ErrorCode CreateServiceGroupManagementClient(Api::IServiceGroupManagementClientPtr &);
+        Common::ErrorCode CreateInfrastructureServiceClient(Api::IInfrastructureServiceClientPtr &);
+        Common::ErrorCode CreateInternalInfrastructureServiceClient(Api::IInternalInfrastructureServiceClientPtr &);
+        Common::ErrorCode CreateTestManagementClient(Api::ITestManagementClientPtr &);
+        Common::ErrorCode CreateTestManagementClientInternal(Api::ITestManagementClientInternalPtr &);
+		Common::ErrorCode CreateFaultManagementClient(Api::IFaultManagementClientPtr &);
+        Common::ErrorCode CreateFileStoreServiceClient(Api::IFileStoreServiceClientPtr &);
+        Common::ErrorCode CreateInternalFileStoreServiceClient(Api::IInternalFileStoreServiceClientPtr &);
+        Common::ErrorCode CreateImageStoreClient(Api::IImageStoreClientPtr &);
+        Common::ErrorCode CreateTestClient(Api::ITestClientPtr &);
+        Common::ErrorCode CreateInternalTokenValidationServiceClient(Api::IInternalTokenValidationServiceClientPtr &);
+        Common::ErrorCode CreateRepairManagementClient(Api::IRepairManagementClientPtr &);
+        Common::ErrorCode CreateComposeManagementClient(Api::IComposeManagementClientPtr &);
+        Common::ErrorCode CreateSecretStoreClient(Api::ISecretStoreClientPtr &);
+        Common::ErrorCode CreateResourceManagerClient(Api::IResourceManagerClientPtr &);
+        Common::ErrorCode CreateResourceManagementClient(Api::IResourceManagementClientPtr &);
+        Common::ErrorCode CreateNetworkManagementClient(Api::INetworkManagementClientPtr &);
+        Common::ErrorCode CreateGatewayResourceManagerClient(Api::IGatewayResourceManagerClientPtr &);
 
     private:
-        TestClientFactory(__in Common::FabricNodeConfigSPtr config);
+        TestClientFactory(Common::FabricNodeConfigSPtr config);
 
         Common::FabricNodeConfigSPtr config_;
         std::shared_ptr<MockFabricClientImpl> clientSPtr_;

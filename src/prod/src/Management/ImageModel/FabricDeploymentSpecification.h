@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <string>
 
 namespace Management
 {
@@ -77,14 +79,14 @@ namespace Management
             std::wstring const & get_LogRoot() const { return logRoot_; }
             void set_LogRoot(std::wstring const & value) { logRoot_.assign(value); }
 
-            _declspec(property(get=get_EnableCircularTraceSession, put=set_EnableCircularTraceSession)) BOOLEAN & EnableCircularTraceSession;
-            BOOLEAN const & get_EnableCircularTraceSession() const { return enableCircularTraceSession_; }
-            void set_EnableCircularTraceSession(BOOLEAN const & value) { enableCircularTraceSession_ = value; }
+            _declspec(property(get=get_EnableCircularTraceSession, put=set_EnableCircularTraceSession)) unsigned char & EnableCircularTraceSession;
+            unsigned char const & get_EnableCircularTraceSession() const { return enableCircularTraceSession_; }
+            void set_EnableCircularTraceSession(unsigned char const & value) { enableCircularTraceSession_ = value; }
 
         private:
             std::wstring dataRoot_;
             std::wstring logRoot_;
-            BOOLEAN enableCircularTraceSession_;
+            unsigned char enableCircularTraceSession_;
         };
     }
 }

@@ -9,7 +9,6 @@
 #include <map>
 #include <utility>
 #include <vector>
-#include <sal.h>
 #include <stddef.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -43,9 +42,9 @@ namespace Common
 
         std::vector<std::pair<TKey, TValue>> RemoveIf(std::function<bool(std::pair<TKey, TValue> const&)> const & predicate);
 
-        bool TryGet(TKey const & key, __out TValue & value);
+        bool TryGet(TKey const & key, TValue & value);
 
-        bool TryGetAndRemove(TKey const & key, __out TValue & value);
+        bool TryGetAndRemove(TKey const & key, TValue & value);
 
         void Clear();
 
@@ -146,7 +145,7 @@ namespace Common
     }
 
     template <class TKey, class TValue>
-    bool SynchronizedMap<TKey, TValue>::TryGet(TKey const & key, __out TValue & value)
+    bool SynchronizedMap<TKey, TValue>::TryGet(TKey const & key, TValue & value)
     {
         Common::AcquireReadLock lock(this->mapLock_);
 
@@ -162,7 +161,7 @@ namespace Common
     }
 
     template <class TKey, class TValue>
-    bool SynchronizedMap<TKey, TValue>::TryGetAndRemove(TKey const & key, __out TValue & value)
+    bool SynchronizedMap<TKey, TValue>::TryGetAndRemove(TKey const & key, TValue & value)
     {
         Common::AcquireWriteLock lock(this->mapLock_);
 

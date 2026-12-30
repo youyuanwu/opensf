@@ -9,6 +9,7 @@
 #include <userenv.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
+#include "Common/Sid.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"

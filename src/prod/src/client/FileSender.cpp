@@ -21,7 +21,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("FileSender");
 StringLiteral const RetryChunkSendTimerTag("FileSender.RetryChunkTimer");
 StringLiteral const FileChunkBatchSendTimerTag("FileSender.FileChunkBatchSendTimer");
-static constexpr DWORD WaitAbandoned = 0x00000080;
+static constexpr uint32 WaitAbandoned = 0x00000080;
 
 template <class R>
 class FileChunkJobQueue : public Common::CommonJobQueue<R>
@@ -60,7 +60,7 @@ public:
 
     virtual void Process(FileSender & fileSender)
     {
-        UNREFERENCED_PARAMETER(fileSender);
+        (void)fileSender;
         callback_();
     }
 
@@ -259,7 +259,7 @@ private:
         bool isLast = false;
         while (!completedOrCanceled_.load() && !isLast)
         {
-            DWORD bytesRead;
+            Win32ULong bytesRead;
 
             int bufferSize = static_cast<int>(maxAllowedBytes);
             if (remainingBytesToSend <= numeric_limits<int>::max())
@@ -271,7 +271,7 @@ private:
                 }
             }
 
-            shared_ptr<vector<BYTE>> buffer = make_shared<vector<BYTE>>(bufferSize);
+            shared_ptr<ByteBuffer> buffer = make_shared<ByteBuffer>(bufferSize);
             error = file.TryRead2(buffer->data(), bufferSize, bytesRead);
             if (!error.IsSuccess())
             {
@@ -321,7 +321,7 @@ private:
         operationCompleted_.WaitOne();
     }
 
-    ErrorCode UploadBytes(shared_ptr<vector<BYTE>> const & buffer, uint64 const sequenceNumber, bool const isLast)
+    ErrorCode UploadBytes(shared_ptr<ByteBuffer> const & buffer, uint64 const sequenceNumber, bool const isLast)
     {
         ErrorCode error;
         do
@@ -622,9 +622,9 @@ public:
             }
         }
 
-        ErrorCode ReadFileChunk(int bufferSize, shared_ptr<vector<BYTE>> buffer)
+        ErrorCode ReadFileChunk(int bufferSize, shared_ptr<ByteBuffer> buffer)
         {
-            DWORD bytesRead = 0;
+            Win32ULong bytesRead = 0;
 
             auto filesize = static_cast<uint64>(sendChunkBasedAsyncOperation_->fileSize_);
             if (filesize != 0 && startPosition_ >= filesize)
@@ -679,7 +679,7 @@ public:
 
             int bufferSize = sendChunkBasedAsyncOperation_->GetChunkSize(sequenceNumber_);
 
-            fileChunkBuffer_ = make_shared<vector<BYTE>>(bufferSize);
+            fileChunkBuffer_ = make_shared<ByteBuffer>(bufferSize);
             auto error = ReadFileChunk(bufferSize, fileChunkBuffer_);
             if (!error.IsSuccess() && !operationCompletedOrCanceled_.load())
             {
@@ -870,7 +870,7 @@ public:
         SendChunkBasedAsyncOperation *sendChunkBasedAsyncOperation_; // This doesn't allocate/own memory
         TimerSPtr resendChunkTimer_; // Resend timer for chunk that was unable to send due to Transport queue full
         ExclusiveLock resendChunkTimerlock_; // lock for the resend timer
-        shared_ptr<vector<BYTE>> fileChunkBuffer_; // file content
+        shared_ptr<ByteBuffer> fileChunkBuffer_; // file content
         Common::atomic_long retryCount_;
         bool cleanupDone_; // protected by lock_
         ExclusiveLock lock_;
@@ -1848,7 +1848,7 @@ private:
         }
     }
 
-    uint64 GetStartAndEndPosition(uint64 chunkSize, uint64 sequenceId, __out uint64 &startPosition, __out uint64 & endPosition)
+    uint64 GetStartAndEndPosition(uint64 chunkSize, uint64 sequenceId, uint64 &startPosition, uint64 & endPosition)
     {
         if (fileSize_ != 0)
         {
@@ -2233,7 +2233,7 @@ Common::AsyncOperationSPtr FileSender::BeginSendFileToGateway(
     }
 }
 
-ErrorCode FileSender::EndSendFileToGateway(Common::AsyncOperationSPtr const &operation, Guid const & operationId, __out bool &isUsingChunkBasedUpload)
+ErrorCode FileSender::EndSendFileToGateway(Common::AsyncOperationSPtr const &operation, Guid const & operationId, bool &isUsingChunkBasedUpload)
 {
     isUsingChunkBasedUpload = UseChunkBasedUpload;
     if (!usingFileChunkUploads_.TryGetAndRemove(operationId, isUsingChunkBasedUpload))

@@ -71,8 +71,8 @@ ErrorCode LocalStorageInitializer::LoadLFUM()
 
 ErrorCode LocalStorageInitializer::DeserializeLfum(
     vector<Storage::Api::Row> & rows,
-    __out Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
-    __out Infrastructure::EntityEntryBaseList & entries)
+    Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
+    Infrastructure::EntityEntryBaseList & entries)
 {
     // TODO: Can we parallelize this to use all cores
     LocalFailoverUnitMap::InMemoryState innerState;
@@ -126,7 +126,7 @@ bool LocalStorageInitializer::UpdateStateOnLFUMLoadProcessor(
     Infrastructure::HandlerParameters & handlerParameters, 
     JobItemContextBase & context) const
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
     
     auto & ft = handlerParameters.FailoverUnit;
     handlerParameters.AssertHasWork();

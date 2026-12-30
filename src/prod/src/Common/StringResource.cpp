@@ -5,7 +5,6 @@
 
 #include "Common/StringResource.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/CommonConfig.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"

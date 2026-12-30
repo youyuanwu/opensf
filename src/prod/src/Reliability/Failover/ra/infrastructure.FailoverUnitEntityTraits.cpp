@@ -117,7 +117,7 @@ void EntityTraits<FailoverUnit>::AssertInvariants(
     FailoverUnit const & ft,
     Infrastructure::EntityExecutionContext & context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
     ft.AssertInvariants();
 }
 

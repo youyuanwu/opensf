@@ -34,6 +34,10 @@ SDK_INTERNAL_TYPES_ONLY_TARGETS = {
     "objects_ReliableConcurrentQueue", "objects_ReliableCollectionProviders",
 }
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS | SDK_INTERNAL_TYPES_ONLY_TARGETS
+SDK_HEADER_FREE_CONSUMERS = {
+    "RA.Test", "objects_LoadBalancingCommon", "objects_LoadBalancing",
+    "SfLoadBalancingModules", "LoadBalancing.Test",
+}
 STATE_MANAGER_CORE_TARGETS = {"objects_statemanager_native", "objects_statemanager_metadata"}
 LOGGING_CORE_TARGETS = {"objects_LoggingReplicatorNative", "objects_LoggingReplicatorLog"}
 STORAGE_ADAPTERS = {
@@ -173,7 +177,60 @@ NATIVE_VALUES = (
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
-SDK_HEADER_FREE_OBJECTS = (
+DATAGRAM_INTERFACE_OBJECTS = (
+    "/IDatagramTransport.cpp.o", "/UnreliableTransport.cpp.o",
+    "/ClientServerTcpTransport.cpp.o", "/ClientServerPassThroughTransport.cpp.o",
+    "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
+)
+LINUX_CERTIFICATE_OBJECTS = (
+    "/SubjectName.cpp.o", "/Thumbprint.cpp.o", "/objects_Common.dir/__/Types.cpp.o",
+    "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
+)
+SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
+    "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
+    "/KtlProxyAsyncOperation.cpp.o", "/KtlProxyAsyncOperation.Test.cpp.o", "/CertDirMonitor.Test.cpp.o",
+    "/AsyncExclusiveLock.test.cpp.o", "/ExpiringSet.Test.cpp.o", "/IntrusiveList.Test.cpp.o",
+    "/LruCache.test.cpp.o", "/LruCacheWaiterList.test.cpp.o", "/ReaderQueue.Test.cpp.o",
+    "/Threadpool.Test.cpp.o", "/Timer.Test.cpp.o", "/FabricSerializationHelper.test.cpp.o",
+    "/MockFabricClientImpl.cpp.o", "/TestClientFactory.cpp.o", "/CopyType.cpp.o",
+    "/EseReplicatedStoreRepairPolicy.cpp.o", "/TSComponent.cpp.o", "/TSEnumerationBase.cpp.o",
+    "/TSEnumeration.cpp.o", "/TSTransaction.cpp.o",
+    "/SecurityPrincipalHelper.cpp.o", "/FabricClientImpl.cpp.o",
+    "/ApplicationUpgradeProgressResult.cpp.o", "/UpgradeProgressResult.cpp.o",
+    "/AzureImageStore.cpp.o", "/FileImageStore.cpp.o", "/ImageStoreAccessDescription.cpp.o",
+    "/NativeImageStoreProgressState.cpp.o", "/ImageStoreUtility.cpp.o", "/ImageStoreUtility.Test.cpp.o",
+    "/AccountHelper.cpp.o", "/AccountHelper.Test.cpp.o", "/SecurityConfig.Certificates.cpp.o",
+    "/CentralSecretServiceConfig.cpp.o", "/servicemodel/manifest.cppm.o",
+    "/FabricEnvironment.cpp.o", "/TraceEvent.cpp.o", "/TraceSession.cpp.o",
+    "/WinFabLayoutSpecification.cpp.o", "/WinFabRunLayoutSpecification.cpp.o",
+    "/StackTrace.Linux.cpp.o", "/StackTrace.Test.cpp.o", "/componentroot.cpp.o",
+    "/ProcessHandle.cpp.o", "/JobHandle.cpp.o", "/TokenHandle.cpp.o", "/ImpersonationContext.cpp.o",
+    "/ProcessWait.Linux.cpp.o", "/ImageBuilderProcesses.cpp.o", "/ImageBuilderProcesses.Linux.cpp.o",
+    "/ImageBuilderProcesses.Linux.Test.cpp.o",
+    "/ErrorCodeDetails.cpp.o",
+    "/FileChangeMonitor.Linux.cpp.o", "/FileChangeMonitor.Test.cpp.o",
+    "/CachedFile.cpp.o", "/CachedFile.Test.cpp.o", "/MonitoredConfigSettingsConfigStore.cpp.o",
+    "/UnreliableTransportHelper.cpp.o", "/servicemodel/deployment.cppm.o",
+    "/Socket.cpp.o", "/IpAddressPrefix.cpp.o", "/IpUtility.Test.cpp.o",
+    "/gateway/FabricGateway.Test.cpp.o",
+    "/Environment.cpp.o", "/Environment.Linux.cpp.o", "/Environment.Test.cpp.o",
+    "/ContainerEnvironment.cpp.o", "/FileConfigStore.cpp.o", "/FileReaderWriterLock.Linux.cpp.o",
+    "/EventLoop.cpp.o", "/MutexHandle.cpp.o", "/NamingUri.Test.cpp.o",
+    "/RouterTestHelper.cpp.o", "/EseStoreTestHelper.cpp.o", "/servicemodel/hosting.cppm.o",
+    "/FileWriter.cpp.o", "/CertDirMonitor.Linux.cpp.o", "/TraceManifestGenerator.cpp.o",
+    "/File.test.cpp.o", "/FileLock.Test.cpp.o", "/LongPath.Test.cpp.o", "/TextTraceWriter.Test.cpp.o",
+    "/FabricClientImpl.CreateContainerAppAsyncOperation.cpp.o", "/FileStreamFullCopyContext.cpp.o",
+    "/FileSender.cpp.o", "/FileReceiver.cpp.o", "/FileTransferClient.cpp.o", "/FileTransferGateway.cpp.o",
+    "/StorageFile.cpp.o",
+    "/Path.Test.cpp.o", "/FileLock.Linux.cpp.o", "/CabOperations.cpp.o", "/Storage.LocalStoreAdapter.cpp.o",
+    "/BuildLayoutSpecification.cpp.o", "/StoreLayoutSpecification.cpp.o", "/RunLayoutSpecification.cpp.o",
+    "/FabricDeploymentSpecification.cpp.o", "/ImageModelUtility.cpp.o",
+    "/servicemodel/configstores.cppm.o", "/servicemodel/upgrades.cppm.o",
+    "/ProcessInfo.cpp.o", "/RwLock.cpp.o", "/ThreadErrorMessages.cpp.o", "/CodePackageIdentifier.cpp.o",
+    "/JobQueueConfigSettingsHolder.cpp.o", "/JobQueue.Test.cpp.o", "/AsyncWorkJobQueue.Test.cpp.o",
+    "/FabricClientImpl.ClientAsyncOperationBase.cpp.o", "/ServiceAddressTracker.cpp.o",
+    "/LruClientCacheManager.cpp.o", "/IpcHealthReportingClient.cpp.o",
     "/servicemodel/naming.cppm.o", "/servicemodel/failover.cppm.o", "/servicemodel/queryresults.cppm.o",
     "/servicemodel/management.cppm.o", "/RepairTask.cpp.o", "/Serializer.Test.cpp.o",
     "/StateMachine.cpp.o", "/StateMachine.Test.cpp.o", "/AsyncOperationWorkJobItem.cpp.o",
@@ -202,7 +259,7 @@ SDK_HEADER_FREE_OBJECTS = (
     "/VersionRange.cpp.o", "/VersionRangeCollection.cpp.o", "/MigrationInitData.cpp.o",
     "/servicemodel/faultanalysis.cppm.o", "/servicemodel/chaos.cppm.o",
     "/servicemodel/health.cppm.o", "/servicemodel/query.cppm.o", "/servicemodel/modelv2.cppm.o",
-    "/common/json.cppm.o", "/ExtractedEndpointList.cpp.o", "/BackupRestoreData.cpp.o",
+    "/common/json.cppm.o", "/BackupRestoreData.cpp.o",
     "/NamingUri.cpp.o", "/Uri.Parser.cpp.o", "/naming/broadcast.cppm.o", "/naming/hierarchy.cppm.o",
     "/FabricCodeVersion.cpp.o", "/FabricConfigVersion.cpp.o", "/FabricVersion.cpp.o",
     "/FabricVersionInstance.cpp.o", "/CallSystemServiceResult.cpp.o",
@@ -227,15 +284,27 @@ SDK_HEADER_FREE_OBJECTS = (
     "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
     "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
 )
+WINDOWS_ADAPTERS = (
+    "/Common/Path.cpp", "/Common/File.cpp", "/Common/Directory.cpp", "/opensf/modules/data/paths.cppm",
+    "/Common/ComUnknownBase.cpp", "/Common/ComXmlFileStream.cpp", "/Common/ComUnknownBase.Test.cpp",
+    "/Common/MovePointer.test.cpp", "/opensf/tests/common/CommonPrimitives.Test.cpp",
+    "/opensf/modules/com.cppm", "/opensf/modules/imagemodel.cppm",
+)
+FILE_ADAPTERS = (
+    "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
+    "/Common/ComXmlFileStream.cpp", "/Common/RealConsole.Linux.cpp",
+)
 XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
     "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
     "/Common/XmlLiteReader.Linux.cpp", "/Common/XmlLiteWriter.Linux.cpp",
 )
-WINCRYPT_ADAPTERS = (
-    "/opensf/modules/servicemodel/security.cppm", "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp",
-    "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Linux.cpp", "/Common/CryptoUtility.Test.cpp",
+WINCRYPT_RECORD_ADAPTERS = (
+    "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp", "/Common/CryptoUtility.Linux.cpp",
     "/Common/X509FindSubjectAltName.cpp", "/Common/X509FindValue.cpp",
+)
+WINCRYPT_ADAPTERS = WINCRYPT_RECORD_ADAPTERS + (
+    "/opensf/modules/servicemodel/security.cppm", "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Test.cpp",
 )
 
 
@@ -286,16 +355,16 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
-            target, forbidden = objects[obj]
+            target, source, forbidden = objects[obj]
+            if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
+                lease_api = (target in ("objects_Lease", "objects_LeaseAgent", "Lease.Test")
+                             and "/Lease/inc/public/leaselayerpublic.h" in record)
+                if not lease_api and not source.endswith(WINDOWS_ADAPTERS):
+                    yield f"{obj}: windows.h outside RPC, lease, COM and file/path adapters"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
-            if "/compat/sdk/FileRecords.h" in record and not any(
-                    path.endswith(("/Common/File.h", "/Common/Directory.h")) for path in dependencies):
-                yield f"{obj}: file records outside Common file and directory APIs"
-            if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
-                yield f"{obj}: SDK socket address record outside Common endpoint interop"
             if "/compat/sdk/winnt.h" in record and not any(
-                    path.endswith(("/Common/Sid.h", "/Common/SecurityUtility.h", "/Lease/linux/leaselayerio.h",
+                    path.endswith(("/Common/Sid.h", "/Lease/linux/leaselayerio.h",
                                    "/Common/ProcessWait.Test.cpp")) for path in dependencies):
                 yield f"{obj}: winnt.h outside security, lease and process access records"
             if "/compat/sdk/rpc.h" in record and not any(
@@ -309,7 +378,10 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
-                               or obj.endswith(SDK_HEADER_FREE_OBJECTS))
+                               or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target in SDK_HEADER_FREE_CONSUMERS)
+            if target == "objects_SystemServices":
+                # Only the routing agent and resolver use Federation's lease ABI.
+                sdk_header_free = not obj.endswith(("/ServiceRoutingAgent.cpp.o", "/SystemServiceResolver.cpp.o"))
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -372,19 +444,62 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
-        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
-                "/servicemodel/events.cppm"):
+        if target in ("objects_FailoverRA", "RA.Test"):
+            forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
+        if (target in ("objects_ImageStore", "ImageStore.Test", "objects_FileStoreService", "objects_Client")
+                or source.as_posix().endswith(("/node/services.cppm", "/ClusterBaselineAsyncOperation.cpp"))):
+            forbidden += ("/Common/SecurityDescriptor.h", "/Common/ProfileHandle.h")
+            if not source.as_posix().endswith("/FileStoreService/Utility.cpp"):
+                forbidden += ("/Common/Sid.h", "/compat/sdk/winnt.h")
+            if not source.as_posix().endswith((
+                    "/ImageStore/FileImageStore.cpp", "/ImageStore/ImageStoreAccessDescription.cpp",
+                    "/ImageStore/ImageStoreFactory.cpp", "/FileStoreService/ImpersonatedSMBCopyContext.cpp",
+                    "/FileStoreService/Utility.cpp")):
+                forbidden += ("/Common/AccessToken.h",)
+        if target == "objects_SystemServices":
             forbidden += ("/compat/sdk/windows.h",)
+            if source.name != "ServiceDirectMessagingAgentMessage.cpp":
+                forbidden += ("/Common/ErrorCodeDetails.h", "/systemservices/DirectMessagingFailureBody.h")
+        if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
+            forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
+        if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
+            forbidden += ("/Common/CryptoUtility.h",)
+        if obj.endswith("/servicemodel/manifest.cppm.o"):
+            forbidden += ("/Common/CryptoUtility.h", "/Common/CryptoUtility.Linux.h")
+        if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):
+            forbidden += ("/Transport/TransportSecurity.h",)
+        if source.name in ("JobQueue.Test.cpp", "AsyncWorkJobQueue.Test.cpp", "JobQueueConfigSettingsHolder.cpp",
+                           "ComProxyFabricTransportMessageHandler.cpp"):
+            forbidden += ("/Common/ProcessUtility.h", "/Common/Environment.h")
+        if source.name in ("ComPointer.Test.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
+                ("/servicemodel/events.cppm", "/testability/TestabilitySubsystem.Test.cpp")):
+            forbidden += ("/compat/sdk/windows.h",)
+        if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
+            forbidden += ("/compat/sdk/SocketRecords.h",)
+        if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp",
+                                       "/Common/Sid.Linux.cpp", "/Common/AccessToken.cpp", "/Common/SecurityUtility.cpp",
+                                       "/Common/SecurityPrincipalHelper.Linux.cpp", "/Common/ProcessWait.Test.cpp",
+                                       "/Common/CryptoUtility.cpp", "/ImageStore/IImageStore.cpp", "/ImageStore/FileImageStore.Test.cpp",
+                                       "/Common/RegistryKeyLinux.cpp",
+                                       "/Common/Throw.cpp", "/retail/native/FabricGateway/Main.cpp",
+                                       "/Common/ProcessUtility.Linux.cpp", "/DnsService/src/Utility.cpp")):
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
+        if target == "Lease.Test":
+            forbidden += ("/Common/Endpoint.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
             if target != "opensf_common_json_interfaces_module":
                 forbidden += ("/Common/JsonInterface.h",)
         if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
             forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+        if not source.as_posix().endswith(FILE_ADAPTERS):
+            forbidden += ("/Common/File.Linux.h", "/compat/sdk/FileRecords.h")
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
         if not source.as_posix().endswith(WINCRYPT_ADAPTERS):
             forbidden += ("/wincrypt.h",)
+        elif source.as_posix().endswith(WINCRYPT_RECORD_ADAPTERS):
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
             errors.append(f"{obj}: unexpected storage adapter; compile native sources without SDK headers")
@@ -432,11 +547,8 @@ def main():
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
-        if target == "objects_DnsService":
-            if source.parent.name in ("DnsParser", "Transport"):
-                forbidden += ("/SocketRecords.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h")
-            elif source.name in ("wire.cppm", "DnsResolveOp.cpp"):
-                forbidden += ("/SocketRecords.h",)
+        if target == "objects_DnsService" and source.parent.name in ("DnsParser", "Transport"):
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",
@@ -457,7 +569,7 @@ def main():
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in sdk_imports[name]:
                     forbidden += wrappers
-        objects[obj] = (target, forbidden)
+        objects[obj] = (target, source.as_posix(), forbidden)
 
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")

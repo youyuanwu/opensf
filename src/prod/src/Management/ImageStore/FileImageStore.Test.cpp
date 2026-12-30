@@ -8,6 +8,7 @@
 #include "ImageStoreTypes.h"
 #include "Common/Config.h"
 #include "Common/WaitHandle.h"
+#include <winerror.h>
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #include <unistd.h>
@@ -153,7 +154,7 @@ void FileImageStoreTests::DeleteFile(wstring const & fileName)
         return;
     }
 
-    ::SetFileAttributes(fileName.c_str(), Common::FileAttributes::Normal);
+    File::SetAttributes(fileName, Common::FileAttributes::Normal);
 
     auto error = File::Delete2(fileName);
     Trace.WriteInfo(TraceTag,
@@ -724,15 +725,15 @@ void Cases::TestEchoReDownload()
     InitializeTest();
     wstring storeFilePath = Path::Combine(*StoreDir, *File1);
     GenerateFile(storeFilePath);
-    ::SetFileAttributes(storeFilePath.c_str(), Common::FileAttributes::ReadOnly);
+    File::SetAttributes(storeFilePath, Common::FileAttributes::ReadOnly);
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
     expect(imageStoreUPtr->DownloadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
     expect(File::Exists(*File1)) << fatal;
     expect(imageStoreUPtr->DownloadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
     expect(File::Exists(*File1)) << fatal;
-    ::SetFileAttributes((*File1).c_str(), Common::FileAttributes::Normal);
-    ::SetFileAttributes(storeFilePath.c_str(), Common::FileAttributes::Normal);
+    File::SetAttributes(*File1, Common::FileAttributes::Normal);
+    File::SetAttributes(storeFilePath, Common::FileAttributes::Normal);
 }
 
 void Cases::TestEchoReUpload()
@@ -740,24 +741,24 @@ void Cases::TestEchoReUpload()
     InitializeTest();
     wstring storeFilePath = Path::Combine(*StoreDir, *File1);
     GenerateFile(*File1);
-    ::SetFileAttributes((*File1).c_str(), Common::FileAttributes::ReadOnly);
+    File::SetAttributes(*File1, Common::FileAttributes::ReadOnly);
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
     expect(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
     expect(File::Exists(storeFilePath)) << fatal;
     expect(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
     expect(File::Exists(storeFilePath)) << fatal;
-    ::SetFileAttributes((*File1).c_str(), Common::FileAttributes::Normal);
-    ::SetFileAttributes(storeFilePath.c_str(), Common::FileAttributes::Normal);
+    File::SetAttributes(*File1, Common::FileAttributes::Normal);
+    File::SetAttributes(storeFilePath, Common::FileAttributes::Normal);
 }
 
 void Cases::TestParallelUploads()
 {
     InitializeTest();
     GenerateLargeFile(*File1);
-    ::SetFileAttributes((*File1).c_str(), Common::FileAttributes::ReadOnly);
+    File::SetAttributes(*File1, Common::FileAttributes::ReadOnly);
     GenerateLargeFile(*File2);
-    ::SetFileAttributes((*File2).c_str(), Common::FileAttributes::ReadOnly);
+    File::SetAttributes(*File2, Common::FileAttributes::ReadOnly);
     Common::AutoResetEvent eventToSet;
     bool otherThreadUploadSucceeded = false;
     bool thisThreadUploadSucceeded = false;
@@ -785,16 +786,16 @@ void Cases::TestParallelUploads()
     expect(File::Exists(storeFilePath)) << fatal;
     expect(imageStoreUPtr->UploadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
     expect(File::Exists(storeFilePath)) << fatal;
-    ::SetFileAttributes(File2->c_str(), Common::FileAttributes::Normal);
-    ::SetFileAttributes(File1->c_str(), Common::FileAttributes::Normal);
-    ::SetFileAttributes(storeFilePath.c_str(), Common::FileAttributes::Normal);
+    File::SetAttributes(*File2, Common::FileAttributes::Normal);
+    File::SetAttributes(*File1, Common::FileAttributes::Normal);
+    File::SetAttributes(storeFilePath, Common::FileAttributes::Normal);
 }
 
 void Cases::TestParallelUploadsAndDownloads()
 {
     InitializeTest();
     GenerateLargeFile(*File1);
-    ::SetFileAttributes((*File1).c_str(), Common::FileAttributes::ReadOnly);
+    File::SetAttributes(*File1, Common::FileAttributes::ReadOnly);
     
     Common::AutoResetEvent eventToSet;
     Common::AutoResetEvent startParallelDownload;
@@ -828,9 +829,9 @@ void Cases::TestParallelUploadsAndDownloads()
 
     wstring storeFilePath = Path::Combine(*StoreDir, *File1);
 
-    ::SetFileAttributes(File1->c_str(), Common::FileAttributes::Normal);
-    ::SetFileAttributes(File2->c_str(), Common::FileAttributes::Normal);
-    ::SetFileAttributes(storeFilePath.c_str(), Common::FileAttributes::Normal);
+    File::SetAttributes(*File1, Common::FileAttributes::Normal);
+    File::SetAttributes(*File2, Common::FileAttributes::Normal);
+    File::SetAttributes(storeFilePath, Common::FileAttributes::Normal);
 }
 
 void Cases::TestParallelDownloadArchive()
@@ -851,7 +852,7 @@ void Cases::TestParallelDownloadArchive()
         auto srcFile = Path::Combine(srcDir, wformatString("{0}{1}", fileNamePrefix, ix));
 
         GenerateFile(srcFile);
-        ::SetFileAttributes(srcFile.c_str(), Common::FileAttributes::ReadOnly);
+        File::SetAttributes(srcFile, Common::FileAttributes::ReadOnly);
     }
 
     auto srcZip = ImageModelUtility::GetSubPackageArchiveFileName(srcDir);

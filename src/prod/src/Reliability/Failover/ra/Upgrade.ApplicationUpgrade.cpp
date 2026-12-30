@@ -148,7 +148,7 @@ UpgradeStateDescription const & ApplicationUpgrade::GetStateDescription(UpgradeS
 
 RollbackSnapshotUPtr ApplicationUpgrade::CreateRollbackSnapshot(UpgradeStateName::Enum state) const
 {
-    UNREFERENCED_PARAMETER(state);
+    (void)state;
     return RollbackSnapshotUPtr();
 }
 

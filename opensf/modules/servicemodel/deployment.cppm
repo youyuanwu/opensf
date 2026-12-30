@@ -8,6 +8,7 @@ module;
 #include "Common/FileChangeMonitor.h"
 #include "Common/FabricVersion.h"
 #include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/transport/ProtectionLevel.h"
 #include "Transport/IpcTypes.h"
 #include "Management/ImageModel/RunLayoutSpecification.h"
 #include "Management/ImageModel/StoreLayoutSpecification.h"

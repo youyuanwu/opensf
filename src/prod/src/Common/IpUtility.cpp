@@ -7,7 +7,7 @@
 #include <netinet/in.h>
 #include <stddef.h>
 #include <sys/socket.h>
-#include <windows.h>
+#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -27,7 +27,7 @@ using namespace std;
 using namespace Common;
 
 ErrorCode IpUtility::GetDnsServers(
-    __out std::vector<std::wstring> & list
+    std::vector<std::wstring> & list
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -80,7 +80,7 @@ ErrorCode IpUtility::GetDnsServers(
 }
 
 ErrorCode IpUtility::GetDnsServersPerAdapter(
-    __out std::map<std::wstring, std::vector<std::wstring>> & map
+    std::map<std::wstring, std::vector<std::wstring>> & map
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -130,7 +130,7 @@ ErrorCode IpUtility::GetDnsServersPerAdapter(
 }
 
 ErrorCode IpUtility::GetIpAddressesPerAdapter(
-    __out std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
+    std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
     bool byFriendlyName
     )
 {
@@ -214,9 +214,9 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
 }
 
 ErrorCode IpUtility::GetIpAddressOnAdapter(
-    __in std::wstring adapterName,
+    std::wstring adapterName,
     decltype(sockaddr::sa_family) addressFamily,
-    __out std::wstring & ipAddress
+    std::wstring & ipAddress
    )
 {
     std::map<std::wstring, std::vector<IPPrefix>> adapterIpAddressMap;
@@ -246,8 +246,8 @@ ErrorCode IpUtility::GetIpAddressOnAdapter(
 }
 
 ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
-    __in std::wstring input,
-    __out std::wstring& output
+    std::wstring input,
+    std::wstring& output
     )
 {
     Common::Endpoint inputEp;
@@ -285,7 +285,7 @@ ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
 }
 
 ErrorCode IpUtility::GetGatewaysPerAdapter(
-    __out map<wstring, vector<wstring>> &map
+    map<wstring, vector<wstring>> &map
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -341,7 +341,7 @@ ErrorCode IpUtility::GetGatewaysPerAdapter(
 
 ErrorCode IpUtility::GetFirstNonLoopbackAddress(
     std::map<std::wstring, std::vector<Common::IPPrefix>> addressesPerAdapter,
-    __out wstring & nonLoopbackIp)
+    wstring & nonLoopbackIp)
 {
     std::wregex loopbackaddrIPv4(L"(127.0.0.)(.*)", std::regex::ECMAScript);
     std::wregex loopbackaddrIPv6(L"(0000:0000:0000:0000:0000:0000:0000)(.*)", std::regex::ECMAScript);

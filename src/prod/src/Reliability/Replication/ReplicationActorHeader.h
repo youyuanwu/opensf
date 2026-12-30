@@ -24,7 +24,7 @@ namespace Reliability
             __declspec(property(get=get_Actor)) ReplicationEndpointId const & Actor;
             ReplicationEndpointId const & get_Actor() const { return actor_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const 
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("{0}", actor_);
             }

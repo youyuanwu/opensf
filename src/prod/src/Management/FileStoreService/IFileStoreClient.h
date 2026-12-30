@@ -58,23 +58,23 @@ namespace Management
                 Common::AsyncOperationSPtr const &parent) = 0;
             virtual Common::ErrorCode EndCheckExistence(
                 Common::AsyncOperationSPtr const &operation,
-                __out bool & result) = 0;
+                bool & result) = 0;
 
             virtual Common::AsyncOperationSPtr BeginList(
                 std::wstring const & storeRelativePath,
                 std::wstring const & continuationToken,
-                BOOLEAN const & shouldIncludeDetails,
-                BOOLEAN const & isRecursive,
+                unsigned char const & shouldIncludeDetails,
+                unsigned char const & isRecursive,
                 bool isPaging,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const &callback,
                 Common::AsyncOperationSPtr const &parent) = 0;
             virtual Common::ErrorCode EndList(
                 Common::AsyncOperationSPtr const &operation,
-                __out StoreFileInfoMap & availableFiles,
-                __out std::vector<StoreFolderInfo> & availableFolders,
-                __out std::vector<std::wstring> & availableShares,
-                __out std::wstring & continuationToken) = 0;
+                StoreFileInfoMap & availableFiles,
+                std::vector<StoreFolderInfo> & availableFolders,
+                std::vector<std::wstring> & availableShares,
+                std::wstring & continuationToken) = 0;
 
             virtual Common::AsyncOperationSPtr BeginDelete(
                 std::wstring const & storeRelativePath,
@@ -92,7 +92,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent) = 0;
             virtual Common::ErrorCode EndListUploadSession(
                 Common::AsyncOperationSPtr const & operation,
-                __out UploadSession & uploadSession) = 0;
+                UploadSession & uploadSession) = 0;
 
             virtual Common::AsyncOperationSPtr BeginCreateUploadSession(
                 std::wstring const & storeRelativePath,
@@ -116,8 +116,8 @@ namespace Management
                 Common::AsyncOperationSPtr const & operation) = 0;
 
             virtual Common::AsyncOperationSPtr BeginUploadChunkContent(
-                __inout Transport::MessageUPtr &chunkContentMessage,
-                __inout Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
+                Transport::MessageUPtr &chunkContentMessage,
+                Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent) = 0;

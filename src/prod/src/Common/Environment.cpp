@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Environment.h"
-#include <cwchar>
-#include <stddef.h>
 
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
@@ -31,7 +29,7 @@ namespace Common
 
     wstring const Environment::NewLine = L"\r\n";
 
-    void Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue, NOCLEAR)
+    void Environment::GetEnvironmentVariableW(wstring const & name, wstring& outValue, NOCLEAR)
     {
         auto value = opensf::os::getenv(StringUtility::Utf16ToUtf8(name));
         if (!value) THROW_SYSTEM_ERROR(value.error(), "GetEnvironmentVariable");
@@ -40,36 +38,36 @@ namespace Common
         outValue += StringUtility::Utf8ToUtf16(*value);
     }
 
-    bool Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue, NOTHROW)
+    bool Environment::GetEnvironmentVariableW(wstring const & name, wstring& outValue, NOTHROW)
     {
         auto value = opensf::os::getenv(StringUtility::Utf16ToUtf8(name));
         outValue = value ? StringUtility::Utf8ToUtf16(*value) : wstring();
         return !outValue.empty();
     }
 
-    void Environment::GetEnvironmentVariable(
+    void Environment::GetEnvironmentVariableW(
         wstring const & name, wstring& outValue, wstring const & defaultValue)
     {
-        if (!GetEnvironmentVariable(name, outValue, NOTHROW()))
+        if (!GetEnvironmentVariableW(name, outValue, NOTHROW()))
         {
             outValue.assign( defaultValue );
         }
     }
 
-    void Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue)
+    void Environment::GetEnvironmentVariableW(wstring const & name, wstring& outValue)
     {
         outValue.clear();
-        GetEnvironmentVariable(name, outValue, NOCLEAR());
+        GetEnvironmentVariableW(name, outValue, NOCLEAR());
     }
 
-    wstring Environment::GetEnvironmentVariable ( wstring const & name )
+    wstring Environment::GetEnvironmentVariableW(wstring const & name)
     {
         wstring variable;
-        GetEnvironmentVariable( name, variable, NOCLEAR() );
+        GetEnvironmentVariableW(name, variable, NOCLEAR());
         return variable;
     }
 
-    bool Environment::SetEnvironmentVariable(wstring const & name, wstring const& value)
+    bool Environment::SetEnvironmentVariableW(wstring const & name, wstring const& value)
     {
         auto key = StringUtility::Utf16ToUtf8(name);
         return value.empty() ? !opensf::os::unsetenv(key)
@@ -92,7 +90,7 @@ namespace Common
 
     void Environment::GetUserName(wstring & buffer)
     {
-        if (GetEnvironmentVariable(L"USERNAME", buffer, NOTHROW())) return;
+        if (GetEnvironmentVariableW(L"USERNAME", buffer, NOTHROW())) return;
         auto user = opensf::os::current_user();
         if (!user) throw std::system_error(user.error());
         StringUtility::Utf8ToUtf16(user->name, buffer);
@@ -120,10 +118,10 @@ namespace Common
 
     void Environment::GetExecutableFileName(wstring & buffer)
     {
-        GetModuleFileName(NULL, buffer);
+        GetModuleFileName(nullptr, buffer);
     }
 
-    void Environment::GetModuleFileName(HMODULE module, wstring & buffer)
+    void Environment::GetModuleFileName(ModuleHandle module, wstring & buffer)
     {
         auto error = GetModuleFileName2(module, buffer);
         if (!error.IsSuccess()) THROW(WinError(error.ToHResult()), "GetModuleFileName");
@@ -138,22 +136,22 @@ namespace Common
 
     // returns total available memory on the machine in bytes
     // for both Windows and Linux
-    Common::ErrorCode Environment::GetAvailableMemoryInBytes(__out DWORDLONG& memoryInMB)
+    Common::ErrorCode Environment::GetAvailableMemoryInBytes(uint64 & memoryInBytes)
     {
         auto memory = opensf::os::physical_memory();
         if (!memory) return ErrorCode::FromWin32Error(memory.error().value());
-        memoryInMB = *memory;
+        memoryInBytes = *memory;
         return ErrorCodeValue::Success;
     }
 
     // returns the number of processors
     // for both Windows and Linux
-    DWORD Environment::GetNumberOfProcessors()
+    Win32ULong Environment::GetNumberOfProcessors()
     {
         return opensf::os::processor_count();
     }
 
-    ErrorCode Environment::Expand(wstring const & str, __out wstring & expandedStr)
+    ErrorCode Environment::Expand(wstring const & str, wstring & expandedStr)
     {
         if (str.length() == 0) { return ErrorCode(ErrorCodeValue::Success); }
 
@@ -178,12 +176,12 @@ namespace Common
         return expandedStr;
     }
 
-    bool Environment::ExpandEnvironmentStrings(wstring const & str, __out wstring & expandedStr)
+    bool Environment::ExpandEnvironmentStringsW(wstring const & str, wstring & expandedStr)
     {
         return Environment::Expand(str, expandedStr).IsSuccess();
     }
 
-    bool Environment::GetEnvironmentMap(__out EnvironmentMap & envMap)
+    bool Environment::GetEnvironmentMap(EnvironmentMap & envMap)
     {
         auto snapshot = opensf::os::environment();
         if (!snapshot) return false;
@@ -192,38 +190,28 @@ namespace Common
         return true;
     }
 
-    void Environment::FromEnvironmentBlock(
-        LPVOID envBlock,
-        __out EnvironmentMap & envMap)
+    void Environment::FromEnvironmentBlock(void * envBlock, EnvironmentMap & envMap)
     {
         envMap.clear();
-        LPWSTR lpszVariable = (LPWSTR) envBlock;
-
-        while (*lpszVariable)
+        auto current = static_cast<wchar_t const *>(envBlock);
+        while (*current)
         {
-            // ignore the variables that starts with '='
-            if (*lpszVariable == L'=')
+            // SF blocks are UTF-16, not the host C library's wide strings.
+            auto const begin = current;
+            while (*current) ++current;
+            wstring_view variable(begin, current - begin);
+            ++current;
+            auto const pos = variable.find(L'=');
+            if (pos != 0 && pos != wstring_view::npos)
             {
-                lpszVariable += wcslen(lpszVariable) + 1;
-                continue;
+                envMap.emplace(variable.substr(0, pos), variable.substr(pos + 1));
             }
-
-            wstring variable(lpszVariable);
-            size_t pos = variable.find(L'=');
-            if (pos != string::npos)
-            {
-                wstring key = variable.substr(0, pos);
-                wstring value = variable.substr(pos + 1);
-                envMap.insert(make_pair(key, value));
-            }
-
-            lpszVariable += wcslen(lpszVariable) + 1;
         }
     }
 
     void Environment::ToEnvironmentBlock(
         Common::EnvironmentMap const & envMap,
-        __out vector<wchar_t> & envBlock)
+        vector<wchar_t> & envBlock)
     {
         envBlock.resize(0);
 
@@ -268,7 +256,7 @@ namespace Common
         return result;
     }
 
-    ErrorCode Environment::GetCurrentModuleFileName2(__out wstring & moduleFileName)
+    ErrorCode Environment::GetCurrentModuleFileName2(wstring & moduleFileName)
     {
         auto path = opensf::os::module_path();
         if (!path) return GetModuleFileName2(nullptr, moduleFileName);
@@ -279,7 +267,7 @@ namespace Common
 
     EnvironmentVariable & EnvironmentVariable::operator = (const std::wstring & newValue)
     {
-        Environment::SetEnvironmentVariable(name, newValue);
+        Environment::SetEnvironmentVariableW(name, newValue);
         currentValue = newValue;
 
         return *this;

@@ -899,14 +899,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_ = make_shared<TestFM>();
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBThrottling::TestSetup()
     {
         fm_->Load();
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBThrottling::ClassCleanup()
@@ -916,7 +916,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Dispose PLB
         fm_->PLBTestHelper.Dispose();
 
-        return TRUE;
+        return true;
     }
 
     void TestPLBThrottling::DomainsTestHelper(bool isFD)

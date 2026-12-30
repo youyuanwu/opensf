@@ -51,7 +51,7 @@ protected:
         bool applyCompression,
         wstring const & sfpkgName,
         ErrorCode const & expectedError,
-        __out wstring & sfpkgFilePath);
+        wstring & sfpkgFilePath);
 
     void ExpandSfpkgWithValidation(
         wstring const & sfpkgFilePath,
@@ -256,7 +256,7 @@ void ImageStoreUtilityTests::GenerateSfpkgWithValidation(
     bool applyCompression,
     wstring const & sfpkgName,
     ErrorCode const & expectedError,
-    __out wstring & sfpkgFilePath)
+    wstring & sfpkgFilePath)
 {
     wstring expectedSfpkgName = sfpkgName.empty() ? Path::GetFileName(appPackageRootDirectory) : sfpkgName;
     Path::ChangeExtension(expectedSfpkgName, L".sfpkg");

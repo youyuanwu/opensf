@@ -9,6 +9,7 @@
 #include "TestServiceModelServiceNameArray.h"
 
 #include "Common/Config.h"
+#include "Common/Environment.h"
 #include "Common/Random.h"
 
 import std;

@@ -278,7 +278,7 @@ Common::ErrorCode ServiceTypeRegistrationWrapper::TryGetAndAddServiceTypeRegistr
     Hosting::HostingAdapter & hosting,
     Infrastructure::StateMachineActionQueue & queue,
     FailoverConfig const & config,
-    __out std::pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr> & healthReportInformation)
+    std::pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr> & healthReportInformation)
 {
      TESTASSERT_IF(retryableErrorState_.CurrentState == RetryableErrorStateName::None, "retryableErrorState_ must have retryable error state here.");
 

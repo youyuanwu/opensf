@@ -8,8 +8,11 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <vector>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#include <wincrypt.h>
+#endif
+#include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/X509FindType.h"
@@ -27,7 +30,7 @@ namespace Common
     public:
         typedef std::shared_ptr<SubjectName> SPtr;
     
-        static ErrorCode Create(std::wstring const & name, _Out_ SPtr & result);
+        static ErrorCode Create(std::wstring const & name, SPtr & result);
 
         SubjectName(std::wstring const & name);
 
@@ -50,6 +53,6 @@ namespace Common
 #else
         CERT_NAME_BLOB nameBlob_;
 #endif
-        std::vector<BYTE> nameBuffer_;
+        ByteBuffer nameBuffer_;
     };
 }

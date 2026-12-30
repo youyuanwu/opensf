@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ImageStoreTypes.h"
+#include "Common/AccessToken.h"
 
 import std;
 import opensf.common.tracing;
@@ -35,7 +36,7 @@ ErrorCode ImageStoreAccessDescription::Create(
     AccessTokenSPtr const & imageStoreAccessToken,
     wstring const & localCache,
     wstring const & localRoot,
-    __out ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription)
+    ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription)
 {
     ASSERT_IF(!imageStoreAccessToken, "imageStoreAccessToken should not be null");
 
@@ -86,8 +87,8 @@ ErrorCode ImageStoreAccessDescription::Create(
 ErrorCode ImageStoreAccessDescription::CheckAccess(
     std::wstring const & path,
     AccessTokenSPtr const & accessToken,
-    DWORD const accessMask,
-    __out bool & hasAccess)
+    Common::Win32ULong const accessMask,
+    bool & hasAccess)
 {
 #if !defined(PLATFORM_UNIX)
     wstring tempFileName = Path::Combine(path, File::GetTempFileNameW());

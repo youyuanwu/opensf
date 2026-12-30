@@ -17,13 +17,13 @@ namespace Client
     using namespace ClientServerTransport;
 
     FabricClientImpl::ForwardToServiceAsyncOperation::ForwardToServiceAsyncOperation(
-        __in FabricClientImpl & client,
-        __in_opt ClientServerRequestMessageUPtr && message,
+        FabricClientImpl & client,
+        ClientServerRequestMessageUPtr && message,
         NamingUri const & name,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent,
-        __in_opt ErrorCode && passThroughError)
+        ErrorCode && passThroughError)
         : ClientAsyncOperationBase(
             client,
             message ? FabricActivityHeader(message->ActivityId) : FabricActivityHeader(Guid::Empty()),
@@ -64,18 +64,18 @@ namespace Client
         TryComplete(operation->Parent, error);
     }
 
-    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, __out ClientServerReplyMessageUPtr & reply, __out Common::ActivityId & activityId)
+    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply, Common::ActivityId & activityId)
     {
         return ForwardToServiceAsyncOperation::InternalEnd(operation, reply, activityId);
     }
 
-    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, __out ClientServerReplyMessageUPtr & reply)
+    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply)
     {
         Common::ActivityId activityId;
         return ForwardToServiceAsyncOperation::InternalEnd(operation, reply, activityId);
     }
 
-    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::InternalEnd(AsyncOperationSPtr const & operation, __out ClientServerReplyMessageUPtr & reply, __out Common::ActivityId & activityId)
+    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::InternalEnd(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply, Common::ActivityId & activityId)
     {
         auto casted = AsyncOperation::End<ForwardToServiceAsyncOperation>(operation);
         reply.swap(casted->reply_);

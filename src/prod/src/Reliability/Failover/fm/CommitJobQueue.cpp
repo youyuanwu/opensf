@@ -30,12 +30,12 @@ CommitJobItem::~CommitJobItem()
 
 void CommitJobItem::SynchronizedProcess(FailoverManager & fm)
 {
-    UNREFERENCED_PARAMETER(fm);
+    (void)fm;
 }
 
 void CommitJobItem::Close(FailoverManager & fm)
 {
-    UNREFERENCED_PARAMETER(fm);
+    (void)fm;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -151,7 +151,7 @@ CreateServiceCommitJobItem::CreateServiceCommitJobItem(
 
 bool CreateServiceCommitJobItem::ProcessJob(FailoverManager & fm)
 {
-    UNREFERENCED_PARAMETER(fm);
+    (void)fm;
 
     auto createServiceAsyncOperation = AsyncOperation::Get<ServiceCache::CreateServiceAsyncOperation>(operation_);
 

@@ -56,7 +56,7 @@ bool DeactivateNodesContext::IsReplicaSetCheckNeeded() const
 
 bool DeactivateNodesContext::IsReplicaWaitNeeded(Replica const& replica) const
 {
-    UNREFERENCED_PARAMETER(replica);
+    (void)replica;
 
     return false;
 }

@@ -6,6 +6,9 @@
 #include "Common/Endpoint.h"
 #include <netinet/in.h>
 #include <sys/socket.h>
+#if defined(PLATFORM_UNIX)
+#include <SocketRecords.h>
+#endif
 #include <winerror.h>
 #include "Common/IpAddressPrefix.h"
 #include "Common/Socket.h"
@@ -178,7 +181,12 @@ static void ConstConstructors()
     Endpoint endpoint(*reinterpret_cast<sockaddr const *>(&linkLocal));
     expect(endpoint.EqualAddress(Endpoint(L"fe80::"))) << fatal;
     SOCKET_ADDRESS record{reinterpret_cast<sockaddr *>(&linkLocal), sizeof(linkLocal)};
-    expect(Endpoint(record) == endpoint) << fatal;
+    linkLocal.sin6_port = htons(65535);
+    linkLocal.sin6_scope_id = 0xffffffffu;
+    Endpoint copy(record);
+    linkLocal = {};
+    expect(copy.EqualAddress(endpoint)) << fatal;
+    expect(copy.Port == 65535 && copy.ScopeId == 0xffffffffu) << fatal;
     sockaddr unspecified{};
     expect(Endpoint(unspecified) == Endpoint()) << fatal;
 }
@@ -188,6 +196,9 @@ static void AddressConversion()
     Endpoint ep(L"192.0.2.1", 0x1234);
     expect(ep.as_sockaddr_in()->sin_addr.s_addr == htonl(0xc0000201)) << fatal;
     expect(ep.as_sockaddr_in()->sin_port == htons(0x1234)) << fatal;
+    wchar_t ip[INET_ADDRSTRLEN];
+    ep.GetIpString(ip, INET_ADDRSTRLEN);
+    expect(wstring_view(ip) == L"192.0.2.1") << fatal;
 
     expect(Endpoint::TryParse(L"fe80::1", ep).IsSuccess()) << fatal;
     ep.ScopeId = 7;
@@ -295,7 +306,6 @@ static void SmokeTest()
 
 }
 
-#ifndef PLATFORM_UNIX
 static void SockaddrConstructor()
 {
     sockaddr_in6 in6Addr = { AF_INET6,
@@ -314,15 +324,18 @@ static void SockaddrConstructor()
     0xb6 },
     13 };
     Endpoint e( * reinterpret_cast<sockaddr*>( &in6Addr ) );
+#ifndef PLATFORM_UNIX
     expect(e.EqualAddress( Endpoint( L"fe80::d0:b7ff:fe82:42b6%13",
         3343 ) )) << fatal;
+#else
+    expect(e.EqualAddress(Endpoint(L"fe80::d0:b7ff:fe82:42b6"))) << fatal;
+#endif
     expect(e.Port == 3343) << fatal;
     expect(e.ScopeId == 13) << fatal;
     expect(e.IsLinkLocal()) << fatal;
     expect(e.IsIPV6()) << fatal;
     expect(e.AddressLength == sizeof( sockaddr_in6 )) << fatal;
 };
-#endif
 
 static const boost::ut::suite<"EndpointTests"> tests = []
 {
@@ -340,9 +353,7 @@ static const boost::ut::suite<"EndpointTests"> tests = []
     "EndpointTests/TunnelPrefixes"_test = TunnelPrefixes;
     "EndpointTests/SocketOwnership"_test = SocketOwnership;
     "EndpointTests/SmokeTest"_test = SmokeTest;
-#ifndef PLATFORM_UNIX
     "EndpointTests/SockaddrConstructor"_test = SockaddrConstructor;
-#endif
 };
 }
 

@@ -9,7 +9,9 @@
 #include <stddef.h>
 #include <sys/socket.h>
 #include <sys/types.h>
-#include <windows.h>
+#if defined(PLATFORM_UNIX)
+#include <SocketRecords.h>
+#endif
 #include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
@@ -154,7 +156,7 @@ namespace Common
         // Set the port
         //
         argument_in_range(port, 0, 0xFFFF);
-        Port = static_cast<::u_short>( port );
+        Port = static_cast<uint16>(port);
     }
 
     Endpoint::Endpoint(AddressInfo const & addrInfo)
@@ -208,7 +210,7 @@ namespace Common
         CHK_WSA(::getsockname(socket.GetHandle(), as_sockaddr(), &size));
     }
 
-    _Use_decl_annotations_ ErrorCode Endpoint::GetSockName(Socket const & socket, Endpoint & localEndpoint)
+    ErrorCode Endpoint::GetSockName(Socket const & socket, Endpoint & localEndpoint)
     {
         socklen_t size = static_cast<socklen_t>(sizeof(localEndpoint.address));
         if (::getsockname(socket.GetHandle(), localEndpoint.as_sockaddr(), &size) != 0)
@@ -246,13 +248,22 @@ namespace Common
         return ScopeLevel::Global;
     }
 
-    _Use_decl_annotations_ void Endpoint::GetIpString(WCHAR * ipString, socklen_t size) const
-    {
 #ifdef PLATFORM_UNIX
+    void Endpoint::GetIpString(wchar_t * ipString, socklen_t size) const
+    {
         wstring buffer;
         GetIpString(buffer);
-        memcpy(ipString, buffer.c_str(), (buffer.size() + 1) * sizeof(WCHAR));
+        Invariant(size > buffer.size());
+        memcpy(ipString, buffer.c_str(), (buffer.size() + 1) * sizeof(wchar_t));
+    }
+
+    void Endpoint::GetIpString(std::wstring & ipString) const
+    {
+        StringUtility::Utf8ToUtf16(IpAddress(*this).to_string(), ipString);
+    }
 #else
+    _Use_decl_annotations_ void Endpoint::GetIpString(WCHAR * ipString, socklen_t size) const
+    {
         if (IsIPv4())
         {
             Invariant(size >= INET_ADDRSTRLEN);
@@ -263,19 +274,15 @@ namespace Common
         Invariant(IsIPv6());
         Invariant(size >= INET6_ADDRSTRLEN);
         RtlIpv6AddressToString(&as_sockaddr_in6()->sin6_addr, ipString);
-#endif
     }
 
-    _Use_decl_annotations_ void Endpoint::GetIpString(std::wstring & ipString) const
+    void Endpoint::GetIpString(std::wstring & ipString) const
     {
-#ifdef PLATFORM_UNIX
-        StringUtility::Utf8ToUtf16(IpAddress(*this).to_string(), ipString);
-#else 
         WCHAR buffer[INET6_ADDRSTRLEN];
         GetIpString(buffer);
         ipString = std::wstring(buffer);
-#endif
     }
+#endif
 
     std::wstring Endpoint::GetIpString() const
     {

@@ -54,7 +54,7 @@ FindServiceTypeRegistrationErrorCode HostingAdapter::FindServiceTypeRegistration
     bool isNewReplica,
     Reliability::FailoverUnitId const & ftId,
     Reliability::ServiceDescription const & description,
-    __out Hosting2::ServiceTypeRegistrationSPtr & registration)
+    Hosting2::ServiceTypeRegistrationSPtr & registration)
 {
     auto error = ra_.GetServiceTypeRegistration(ftId, description, registration);
 

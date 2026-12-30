@@ -6,7 +6,6 @@
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/NtStatusInterop.h"
 #include <ktl.h>
-#include <windows.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/Threadpool.h"
@@ -36,11 +35,8 @@ namespace Common
         }
     }
 
-    void KtlProxyAsyncOperation::OnKtlOperationCompleted(__in KAsyncContextBase *const parent, __in KAsyncContextBase &context)
+    void KtlProxyAsyncOperation::OnKtlOperationCompleted(KAsyncContextBase *const, KAsyncContextBase &)
     {
-        UNREFERENCED_PARAMETER(parent);
-        UNREFERENCED_PARAMETER(context);
-        
         //
         // KTL operations are completed on KTL worker thread and User callback 
         // has to be invoked on the System threadpool thread.

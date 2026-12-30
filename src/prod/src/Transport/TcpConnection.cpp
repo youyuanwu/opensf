@@ -14,6 +14,7 @@
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/ClaimsMessage.h"
 #include "Transport/FabricActivityHeader.h"

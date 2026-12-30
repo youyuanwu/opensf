@@ -8,10 +8,10 @@
 #include <map>
 #include <string>
 #include <vector>
-#include <windows.h>
 #if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
 #else
+#include <windows.h>
 #include <winsock2.h>
 #include <ws2def.h>
 #endif
@@ -23,36 +23,36 @@ namespace Common
     namespace IpUtility
     {
         ErrorCode GetDnsServers(
-            __out std::vector<std::wstring> & list
+            std::vector<std::wstring> & list
             );
 
         ErrorCode GetDnsServersPerAdapter(
-            __out std::map<std::wstring, std::vector<std::wstring>> & map
+            std::map<std::wstring, std::vector<std::wstring>> & map
             );
 
         ErrorCode GetIpAddressesPerAdapter(
-            __out std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
-            bool byFriendlyName = FALSE
+            std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
+            bool byFriendlyName = false
             );
 
         ErrorCode GetIpAddressOnAdapter(
-            __in std::wstring adapterName,
+            std::wstring adapterName,
             decltype(sockaddr::sa_family) addressFamily,
-            __out std::wstring & ipAddress
+            std::wstring & ipAddress
         );
 
         ErrorCode GetAdapterAddressOnTheSameNetwork(
-            __in std::wstring input,
-            __out std::wstring& output
+            std::wstring input,
+            std::wstring& output
             );
 
         ErrorCode GetGatewaysPerAdapter(
-            __out std::map<std::wstring, std::vector<std::wstring>> &map
+            std::map<std::wstring, std::vector<std::wstring>> &map
             );
 
         ErrorCode GetFirstNonLoopbackAddress(
             std::map<std::wstring, std::vector<Common::IPPrefix>> addressesPerAdapter,
-            __out std::wstring &nonLoopbackIp
+            std::wstring &nonLoopbackIp
             );
     }
 }

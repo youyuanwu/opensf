@@ -62,7 +62,7 @@ void UpdateServiceContext::Merge(BackgroundThreadContext const& context)
 
 void UpdateServiceContext::Process(FailoverManager const& fm, FailoverUnit const& failoverUnit)
 {
-    UNREFERENCED_PARAMETER(fm);
+    (void)fm;
 
     if (failoverUnit.ServiceInfoObj->Name == serviceInfo_->Name)
     {
@@ -90,7 +90,7 @@ bool UpdateServiceContext::ReadyToComplete()
 
 void UpdateServiceContext::Complete(FailoverManager & fm, bool isContextCompleted, bool isEnumerationAborted)
 {
-    UNREFERENCED_PARAMETER(isEnumerationAborted);
+    (void)isEnumerationAborted;
 
     fm.WriteInfo(
         Constants::ServiceSource, serviceInfo_->Name,

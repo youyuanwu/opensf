@@ -1024,7 +1024,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
 
 ErrorCode FMQueryHelper::GetServiceGroupsMembersList(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(activityId);
+    (void)activityId;
 
     wstring desiredAppName;
     bool appFilter = queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, desiredAppName);
@@ -1523,8 +1523,8 @@ ErrorCode FMQueryHelper::GetReplicaListByServiceNames(QueryArgumentMap const & q
 
 ErrorCode FMQueryHelper::GetClusterLoadInformation(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(activityId);
-    UNREFERENCED_PARAMETER(queryArgs);
+    (void)activityId;
+    (void)queryArgs;
 
     ClusterLoadInformationQueryResult plbQueryResult;
 

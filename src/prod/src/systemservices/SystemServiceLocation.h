@@ -7,6 +7,8 @@
 
 namespace SystemServices
 {
+    class SystemServiceFilterHeader;
+
     class SystemServiceLocation :
         public Common::TextTraceComponent<Common::TraceTaskCodes::SystemServices>
     {
@@ -30,7 +32,7 @@ namespace SystemServices
             ::FABRIC_REPLICA_ID,
             int64 replicaInstance,
             std::wstring const & hostAddress,
-            __out SystemServiceLocation &);
+            SystemServiceLocation &);
 
         __declspec(property(get=get_NodeInstance)) Federation::NodeInstance const & NodeInstance;
         __declspec(property(get=get_PartitionId)) Common::Guid PartitionId;
@@ -56,12 +58,12 @@ namespace SystemServices
 
         static bool TryParse(
             std::wstring const & serviceLocation, 
-            __out SystemServiceLocation &);
+            SystemServiceLocation &);
 
         static bool TryParse(
             std::wstring const & serviceLocation, 
             bool isFabSrvService,
-            __out SystemServiceLocation &);
+            SystemServiceLocation &);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);

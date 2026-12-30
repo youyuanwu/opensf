@@ -84,6 +84,23 @@ namespace Common
     static const boost::ut::suite<"ProcessInfoTest"> tests = []
     {
         using boost::ut::operator""_test;
+        "ProcessInfoTest/CurrentIds"_test = []
+        {
+            auto const processId = ProcessInfo::CurrentProcessId();
+            auto const threadId = ProcessInfo::CurrentThreadId();
+            expect(processId == static_cast<uint32>(getpid()));
+            expect(threadId == static_cast<uint32>(gettid()));
+
+            uint32 workerProcessId = 0;
+            uint32 workerThreadId = 0;
+            std::thread worker([&] {
+                workerProcessId = ProcessInfo::CurrentProcessId();
+                workerThreadId = ProcessInfo::CurrentThreadId();
+            });
+            worker.join();
+            expect(workerProcessId == processId);
+            expect(workerThreadId != 0 && workerThreadId != threadId);
+        };
         "ProcessInfoTest/Basic"_test = Basic;
     };
     }

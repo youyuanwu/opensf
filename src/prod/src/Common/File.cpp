@@ -48,6 +48,7 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 #if defined(PLATFORM_UNIX)
+#include "Common/File.Linux.h"
 #include <libgen.h>
 #include <sys/stat.h>
 #include <linux/limits.h>
@@ -923,7 +924,7 @@ namespace Common
         other.isHandleOwned_ = false;
     }
 
-    File::File(::HANDLE handle)
+    File::File(NativeHandle handle)
         : fileName_()
         , handle_(CHK_HANDLE_VALID(handle))
         // handle resource is owned by caller
@@ -996,6 +997,11 @@ namespace Common
         return ErrorCode::FromWin32Error(win32Error);
     }
 
+    bool File::IsValid() const
+    {
+        return INVALID_HANDLE_VALUE != handle_;
+    }
+
     void File::Close()
     {
         if (INVALID_HANDLE_VALUE != handle_)
@@ -1060,6 +1066,14 @@ namespace Common
             fileAttributes.ftLastWriteTime.dwLowDateTime,
             lastWriteTime);
         return ErrorCodeValue::Success;
+    }
+
+    int File::ReadByte()
+    {
+        unsigned char value;
+        DWORD bytesRead;
+        CHK_WBOOL(::ReadFile(handle_, &value, 1, &bytesRead, nullptr));
+        return bytesRead == 1 ? value : -1;
     }
 
     int File::TryRead(__out_bcount_part(count, return) void* buffer, int count)
@@ -2204,7 +2218,7 @@ namespace Common
     }
 
 
-    std::wstring File::GetTempFileName(std::wstring const& path)
+    std::wstring File::GetTempFileNameW(std::wstring const& path)
     {
         std::wstring tempFileName;
         StringWriter writer(tempFileName);

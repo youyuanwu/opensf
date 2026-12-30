@@ -5878,14 +5878,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         upgradingFlag_.SetUpgrading(true);
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBAppGroups::TestSetup()
     {
         fm_->Load();
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBAppGroups::ClassCleanup()
@@ -5895,6 +5895,6 @@ namespace PlacementAndLoadBalancingUnitTest
         // Dispose PLB
         fm_->PLBTestHelper.Dispose();
 
-        return TRUE;
+        return true;
     }
 }

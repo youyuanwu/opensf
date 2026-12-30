@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FileClientTypes.h"
+#include "Common/AccessToken.h"
 
 import std;
 import opensf.common.tracing;
@@ -27,7 +28,7 @@ ImpersonatedSMBCopyContext::ImpersonatedSMBCopyContext(
     traceId_ = wformatString("{0}", static_cast<void*>(this));
 }
 
-ErrorCode ImpersonatedSMBCopyContext::Create(__inout ImpersonatedSMBCopyContextSPtr & smbCopyContext)
+ErrorCode ImpersonatedSMBCopyContext::Create(ImpersonatedSMBCopyContextSPtr & smbCopyContext)
 {
     GetAccessTokensCallback failureCallback = NULL;
 
@@ -53,7 +54,7 @@ ErrorCode ImpersonatedSMBCopyContext::Create(__inout ImpersonatedSMBCopyContextS
 
     if (setFailureCallback)
     {
-        failureCallback = [](__inout AccessTokensCollection & tokenMap, __inout AccessTokensList & tokens)
+        failureCallback = [](AccessTokensCollection & tokenMap, AccessTokensList & tokens)
         {
             return Utility::GetAccessTokens(tokenMap, tokens);
         };
@@ -70,7 +71,7 @@ ErrorCode ImpersonatedSMBCopyContext::Create(__inout ImpersonatedSMBCopyContextS
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ImpersonatedSMBCopyContext::CopyFile(std::wstring const & sourcePath, std::wstring const & destinationPath)
+ErrorCode ImpersonatedSMBCopyContext::CopyFileW(std::wstring const & sourcePath, std::wstring const & destinationPath)
 {
     StopwatchTime lastRefreshTime;
 

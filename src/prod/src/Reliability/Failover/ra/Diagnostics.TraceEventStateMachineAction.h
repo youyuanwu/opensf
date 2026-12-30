@@ -33,8 +33,8 @@ namespace Reliability
                     Infrastructure::EntityEntryBaseSPtr const & entity,
                     ReconfigurationAgent & reconfigurationAgent)
                 {
-                    UNREFERENCED_PARAMETER(activityId);
-                    UNREFERENCED_PARAMETER(entity);
+                    (void)activityId;
+                    (void)entity;
                     reconfigurationAgent.EventWriter.Trace(move(eventData_));
                 }
 

@@ -7,6 +7,7 @@
 #include "Transport/ComponentImports.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportSecurity.Linux.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityCredentials.h"
 #include "Transport/TransportConfig.h"
 #include "Transport/TcpFrameHeader.h"

@@ -43,17 +43,17 @@ namespace Store
         //
         
         virtual Common::AsyncOperationSPtr BeginCommit(
-            __in Common::TimeSpan const timeout,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & state) override;
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & state) override;
 
         virtual Common::ErrorCode EndCommit(
-            __in Common::AsyncOperationSPtr const & operation,
-            __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber) override;
+            Common::AsyncOperationSPtr const & operation,
+            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber) override;
 
         virtual Common::ErrorCode Commit(
-            __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
-            __in Common::TimeSpan const timeout = Common::TimeSpan::MaxValue) override;
+            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
+            Common::TimeSpan const timeout = Common::TimeSpan::MaxValue) override;
 
         virtual void Rollback() override;
 
@@ -71,7 +71,7 @@ namespace Store
         class CommitAsyncOperation;
 
         ktl::Awaitable<Common::ErrorCode> CommitAsync(Common::TimeSpan const);
-        Common::ErrorCode GetCommitLsn(__out FABRIC_SEQUENCE_NUMBER & lsn);
+        Common::ErrorCode GetCommitLsn(FABRIC_SEQUENCE_NUMBER & lsn);
 
         TxnReplicator::Transaction::SPtr innerTx_;
         IKvsTransaction::SPtr storeTx_;

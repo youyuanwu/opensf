@@ -20,12 +20,12 @@ namespace Client
     StringLiteral const TraceComponent("FabricClient.ServiceLocationNotification");
 
     FabricClientImpl::LocationChangeNotificationAsyncOperation::LocationChangeNotificationAsyncOperation(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         vector<ServiceLocationNotificationRequestData> && requests,
         FabricActivityHeader && activityHeader,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent,
-        __in_opt ErrorCode && passThroughError)
+        ErrorCode && passThroughError)
       : ClientAsyncOperationBase(client, move(activityHeader), move(passThroughError), TimeSpan::MaxValue, callback, parent)
       , settingsHolder_(client)
       , requests_(std::move(requests))
@@ -39,11 +39,11 @@ namespace Client
 
     ErrorCode FabricClientImpl::LocationChangeNotificationAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out vector<ResolvedServicePartitionSPtr> & partitions,
-        __out vector<AddressDetectionFailureSPtr> & failures,
-        __out bool & updateNonProcessedRequest,
-        __out std::unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
-        __out FabricActivityHeader & activityHeader)
+        vector<ResolvedServicePartitionSPtr> & partitions,
+        vector<AddressDetectionFailureSPtr> & failures,
+        bool & updateNonProcessedRequest,
+        std::unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
+        FabricActivityHeader & activityHeader)
     {
         auto casted = AsyncOperation::End<FabricClientImpl::LocationChangeNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -271,7 +271,7 @@ namespace Client
     bool FabricClientImpl::LocationChangeNotificationAsyncOperation::TryAddToReply(
         ResolvedServicePartitionSPtr && entry,
         ServiceLocationNotificationRequestData const & request,
-        __in vector<ResolvedServicePartitionSPtr> & partitions)
+        vector<ResolvedServicePartitionSPtr> & partitions)
     {
         if (!ShouldAddEntry(entry, request))
         {

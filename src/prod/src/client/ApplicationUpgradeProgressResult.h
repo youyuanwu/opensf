@@ -15,7 +15,7 @@ namespace Client
 
     public:
         ApplicationUpgradeProgressResult(
-            __in Management::ClusterManager::ApplicationUpgradeStatusDescription &&desc);
+            Management::ClusterManager::ApplicationUpgradeStatusDescription &&desc);
 
         Common::NamingUri const& GetApplicationName();
 
@@ -26,14 +26,14 @@ namespace Client
         Management::ClusterManager::ApplicationUpgradeState::Enum GetUpgradeState();
 
         Common::ErrorCode GetUpgradeDomains(
-            __out std::wstring &inProgressDomain,
-            __out std::vector<std::wstring> &pendingDomains, 
-            __out std::vector<std::wstring> &completedDomains);
+            std::wstring &inProgressDomain,
+            std::vector<std::wstring> &pendingDomains,
+            std::vector<std::wstring> &completedDomains);
 
         Common::ErrorCode GetChangedUpgradeDomains(
             Api::IApplicationUpgradeProgressResultPtr const &previousProgress,
-            __out std::wstring &changedInProgressDomain,
-            __out std::vector<std::wstring> &changedCompletedDomains);
+            std::wstring &changedInProgressDomain,
+            std::vector<std::wstring> &changedCompletedDomains);
 
         ServiceModel::RollingUpgradeMode::Enum GetRollingUpgradeMode();
 
@@ -68,17 +68,17 @@ namespace Client
         FABRIC_APPLICATION_UPGRADE_STATE ToPublicUpgradeState() const;
 
         void ToPublicUpgradeDomains(
-            __in Common::ScopedHeap &,
-            __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+            Common::ScopedHeap &,
+            Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
         Common::ErrorCode ToPublicChangedUpgradeDomains(
-            __in Common::ScopedHeap &, 
+            Common::ScopedHeap &,
             Api::IApplicationUpgradeProgressResultPtr const &,
-            __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+            Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
-        LPCWSTR ToPublicNextUpgradeDomain() const;
+        wchar_t const * ToPublicNextUpgradeDomain() const;
 
-        void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_APPLICATION_UPGRADE_PROGRESS &) const;
+        void ToPublicApi(Common::ScopedHeap &, FABRIC_APPLICATION_UPGRADE_PROGRESS &) const;
 
     private:
         Management::ClusterManager::ApplicationUpgradeStatusDescription upgradeDescription_;

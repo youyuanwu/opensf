@@ -76,7 +76,7 @@ KString::SPtr TSEnumeration::OnGetCurrentKey()
     return innerEnum_->Current();
 }
 
-ErrorCode TSEnumeration::CurrentOperationLSN(__inout _int64 & lsn)
+ErrorCode TSEnumeration::CurrentOperationLSN(int64 & lsn)
 {
     IKvsGetEntry currentEntry;
     auto error = this->InnerGetCurrentEntry(currentEntry);
@@ -95,7 +95,7 @@ ErrorCode TSEnumeration::CurrentOperationLSN(__inout _int64 & lsn)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentLastModifiedFILETIME(__inout FILETIME & filetime)
+ErrorCode TSEnumeration::CurrentLastModifiedFILETIME(FILETIME & filetime)
 {
     // TODO: Used by Naming service
     //
@@ -105,7 +105,7 @@ ErrorCode TSEnumeration::CurrentLastModifiedFILETIME(__inout FILETIME & filetime
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentLastModifiedOnPrimaryFILETIME(__inout FILETIME & filetime)
+ErrorCode TSEnumeration::CurrentLastModifiedOnPrimaryFILETIME(FILETIME & filetime)
 {
     // TODO: Used by managed KVS
     //
@@ -115,21 +115,21 @@ ErrorCode TSEnumeration::CurrentLastModifiedOnPrimaryFILETIME(__inout FILETIME &
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentType(__inout std::wstring & type)
+ErrorCode TSEnumeration::CurrentType(std::wstring & type)
 {
     type = this->GetCurrentType();
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentKey(__inout std::wstring & key)
+ErrorCode TSEnumeration::CurrentKey(std::wstring & key)
 {
     key = this->GetCurrentKey();
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentValue(__inout std::vector<::byte> & value)
+ErrorCode TSEnumeration::CurrentValue(std::vector<::byte> & value)
 {
     value.clear();
 
@@ -150,7 +150,7 @@ ErrorCode TSEnumeration::CurrentValue(__inout std::vector<::byte> & value)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentValueSize(__inout size_t & size)
+ErrorCode TSEnumeration::CurrentValueSize(size_t & size)
 {
     IKvsGetEntry currentEntry;
     auto error = this->InnerGetCurrentEntry(currentEntry);
@@ -161,7 +161,7 @@ ErrorCode TSEnumeration::CurrentValueSize(__inout size_t & size)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::InnerGetCurrentEntry(__out IKvsGetEntry & currentEntry)
+ErrorCode TSEnumeration::InnerGetCurrentEntry(IKvsGetEntry & currentEntry)
 {
     KString::SPtr currentKey;
     TRY_CATCH_VOID( currentKey = innerEnum_->Current() );

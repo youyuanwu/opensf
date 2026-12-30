@@ -11,28 +11,28 @@ namespace Client
     {
     public:
         RequestReplyAsyncOperation(
-            __in FabricClientImpl & client,
-            __in Common::NamingUri const& associatedName,
-            __in ClientServerRequestMessageUPtr && message,
-            __in Common::TimeSpan timeout,
-            __in Common::AsyncCallback const& callback,
-            __in Common::AsyncOperationSPtr const& parent,
-            __in_opt Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
+            FabricClientImpl & client,
+            Common::NamingUri const& associatedName,
+            ClientServerRequestMessageUPtr && message,
+            Common::TimeSpan timeout,
+            Common::AsyncCallback const& callback,
+            Common::AsyncOperationSPtr const& parent,
+            Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ClientServerReplyMessageUPtr & reply);
+            ClientServerReplyMessageUPtr & reply);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ClientServerReplyMessageUPtr & reply,
-            __out Common::ActivityId & activityId);
+            ClientServerReplyMessageUPtr & reply,
+            Common::ActivityId & activityId);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ClientServerReplyMessageUPtr & reply,
-            __out Common::NamingUri & associatedName,
-            __out Transport::FabricActivityHeader & activityHeader);
+            ClientServerReplyMessageUPtr & reply,
+            Common::NamingUri & associatedName,
+            Transport::FabricActivityHeader & activityHeader);
 
     protected:
         virtual void OnStartOperation(Common::AsyncOperationSPtr const & thisSPtr);

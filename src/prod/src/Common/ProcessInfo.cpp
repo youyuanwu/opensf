@@ -14,6 +14,7 @@
 import std;
 import opensf.common.formatting;
 import opensf.os.error;
+import opensf.os.process;
 
 using namespace Common;
 using namespace std;
@@ -50,6 +51,16 @@ namespace
         for (int i = 0; i < 3; ++i) ReadNumber(fields);
         return {vm, rss, ReadNumber(fields)};
     }
+}
+
+uint32 ProcessInfo::CurrentProcessId() noexcept
+{
+    return opensf::os::process_id();
+}
+
+uint32 ProcessInfo::CurrentThreadId() noexcept
+{
+    return static_cast<uint32>(opensf::os::thread_id());
 }
 
 ProcessInfo* ProcessInfo::GetSingleton()

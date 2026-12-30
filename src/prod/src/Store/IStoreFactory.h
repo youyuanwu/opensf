@@ -12,12 +12,12 @@ namespace Store
     public:
         virtual Common::ErrorCode CreateLocalStore(
             StoreFactoryParameters const &,
-            __out ILocalStoreSPtr &) = 0;
+            ILocalStoreSPtr &) = 0;
 
         virtual Common::ErrorCode CreateLocalStore(
             StoreFactoryParameters const &,
-            __out ILocalStoreSPtr &,
-            __out ServiceModel::HealthReport &) = 0;
+            ILocalStoreSPtr &,
+            ServiceModel::HealthReport &) = 0;
 
         virtual ~IStoreFactory() {}
     };

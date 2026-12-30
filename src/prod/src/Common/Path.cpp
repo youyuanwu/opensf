@@ -453,7 +453,7 @@ namespace Common
         return StringUtility::AreEqualCaseInsensitive(extension, *SfpkgExtension);
     }
 
-    void Path::AddSfpkgExtension(__inout std::wstring & path)
+    void Path::AddSfpkgExtension(std::wstring & path)
     {
         Path::ChangeExtension(path, *SfpkgExtension);
     }
@@ -552,7 +552,7 @@ namespace Common
     //std::wstring Path::GetTempFileName();
     //bool Path::HasExtension(std::wstring const & path);
 
-    ErrorCode Path::GetTempPath(std::wstring & tempPath)
+    ErrorCode Path::GetTempPathW(std::wstring & tempPath)
     {
         DWORD maxSize = MAX_PATH + 1;
         std::vector<wchar_t> tempPathBuffer(maxSize);
@@ -631,14 +631,14 @@ namespace Common
         return ntFilePath;
     }
 
-    std::wstring Path::GetModuleLocation(HMODULE hModule)
+    std::wstring Path::GetModuleLocation(ModuleHandle hModule)
     {
         std::wstring buffer;
         Environment::GetModuleFileName(hModule, buffer);
         return buffer;
     }
 
-    std::wstring Path::GetFilePathInModuleLocation(HMODULE hModule, std::wstring const& filename)
+    std::wstring Path::GetFilePathInModuleLocation(ModuleHandle hModule, std::wstring const& filename)
     {
         std::wstring moduleFilePath = Path::GetModuleLocation(hModule);
         std::wstring containingFolderPath = Path::GetDirectoryName(moduleFilePath);

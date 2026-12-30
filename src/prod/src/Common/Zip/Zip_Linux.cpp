@@ -12,7 +12,6 @@
 #include <minizip/unzip.h>
 #include <minizip/zip.h>
 #include <stddef.h>
-#include <windows.h>
 #include <zlib.h>
 #include "Common/DateTime.h"
 #include "Common/Directory.h"

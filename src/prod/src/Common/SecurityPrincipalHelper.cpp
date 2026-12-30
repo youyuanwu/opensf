@@ -16,7 +16,7 @@ using namespace Common;
 
 StringLiteral const TraceSecurityPrincipalHelper("SecurityPrincipalHelper");
 
-ErrorCode SecurityPrincipalHelper::AcquireMutex(wstring const & mutexName, __out MutexHandleUPtr & mutex)
+ErrorCode SecurityPrincipalHelper::AcquireMutex(wstring const & mutexName, MutexHandleUPtr & mutex)
 {
     mutex = MutexHandle::CreateUPtr(mutexName);
     WriteNoise(TraceSecurityPrincipalHelper, "{0}: Wait for mutex", mutexName);
@@ -40,7 +40,7 @@ wstring SecurityPrincipalHelper::GetMembershipString(vector<wstring> const & mem
     return result;
 }
 
-ErrorCode SecurityPrincipalHelper::GetMembers(wstring const & accountName, __out vector<wstring> & members)
+ErrorCode SecurityPrincipalHelper::GetMembers(wstring const & accountName, vector<wstring> & members)
 {
     auto result = opensf::os::group_members(LookupName(accountName));
     if (!result)
@@ -54,7 +54,7 @@ ErrorCode SecurityPrincipalHelper::GetMembers(wstring const & accountName, __out
     return ErrorCodeValue::Success;
 }
 
-ErrorCode SecurityPrincipalHelper::GetMembership(wstring const & accountName, __out vector<wstring> & memberOf)
+ErrorCode SecurityPrincipalHelper::GetMembership(wstring const & accountName, vector<wstring> & memberOf)
 {
     auto result = opensf::os::user_groups(LookupName(accountName));
     if (!result)
@@ -68,7 +68,7 @@ ErrorCode SecurityPrincipalHelper::GetMembership(wstring const & accountName, __
     return ErrorCodeValue::Success;
 }
 
-ErrorCode SecurityPrincipalHelper::GetUserComment(wstring const & accountName, __out wstring & comment)
+ErrorCode SecurityPrincipalHelper::GetUserComment(wstring const & accountName, wstring & comment)
 {
     auto result = opensf::os::user_comment(LookupName(accountName));
     if (!result)

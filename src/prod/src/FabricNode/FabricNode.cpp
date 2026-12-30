@@ -14,6 +14,7 @@
 #include "Hosting2/HostingConfig.h"
 #include "Naming/INamingMessageProcessor.h"
 #include "Naming/IGateway.h"
+#include "Transport/TransportSecurity.h"
 #include "Common/CryptoUtility.h"
 #include "Common/FabricConstants.h"
 #include "Reliability/Failover/common/FailoverConfigTypes.h"

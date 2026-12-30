@@ -13,6 +13,7 @@
 #include "Naming/EntreeServiceToProxyIpcChannel.h"
 #include "Naming/IGatewayManager.h"
 #include "Naming/TestGatewayManager.h"
+#include "systemservices/ServiceDirectMessagingAgentMessage.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -38,6 +39,24 @@ int main()
 {
     using namespace boost::ut;
     using namespace FabricGatewayTests;
+
+    "DirectMessagingFailurePreservesErrorAndOptionalActivity"_test = []
+    {
+        using SystemServices::ServiceDirectMessagingAgentMessage;
+        ErrorCode const error(ErrorCodeValue::ServiceTooBusy, L"Busy \U0001F680");
+        for (auto const & activity : {ActivityId::Empty, ActivityId(Guid::NewGuid())})
+        {
+            auto reply = ServiceDirectMessagingAgentMessage::CreateFailureMessage(error, activity);
+            expect(reply->Actor == Actor::DirectMessagingAgent);
+            FabricActivityHeader header;
+            expect(reply->Headers.TryReadFirst(header) == !activity.IsEmpty) << fatal;
+            if (!activity.IsEmpty) expect(header.ActivityId == activity);
+
+            auto restored = ServiceDirectMessagingAgentMessage::UnwrapServiceReply(*reply);
+            expect(restored.IsError(ErrorCodeValue::ServiceTooBusy));
+            expect(restored.Message == error.Message);
+        }
+    };
 
     "RejectHttpBeforeConnectingToNaming"_test = []
     {
@@ -71,7 +90,7 @@ int main()
         auto const timeout = TimeSpan::FromSeconds(10);
         auto root = std::make_shared<ComponentRoot>();
         auto config = std::make_shared<FabricNodeConfig>();
-        USHORT port;
+        uint16 port;
         TestPortHelper::GetPorts(1, port);
         auto const address = wformatString("127.0.0.1:{0}", port);
         config->ClientConnectionAddress = address;

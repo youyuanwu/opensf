@@ -14,8 +14,8 @@
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ComponentRoot.h"
-#include "Common/Environment.h"
 #include "Common/IntegerTypes.h"
+#include "Common/JobQueueThreads.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
@@ -44,7 +44,7 @@ namespace Common
 
             if (maxThreads_ == 0)
             {
-                maxThreads_ = Environment::GetNumberOfProcessors();
+                maxThreads_ = JobQueueThreads::DefaultCount();
             }
 
             Trace.WriteInfo("BatchJobQueue", name_, "BatchJobQueue created MaxThreads {0}", maxThreads_);

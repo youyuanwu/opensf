@@ -6,8 +6,8 @@
 #pragma once
 
 #include <memory>
-#include <windows.h>
 #include "Common/HandleBase.h"
+#include "Common/NativeHandle.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -16,20 +16,20 @@ namespace Common
     typedef std::unique_ptr<ProcessHandle> ProcessHandleUPtr;
     typedef std::shared_ptr<ProcessHandle> ProcessHandleSPtr;
 
-    class ProcessHandle : public HandleBase<HANDLE>
+    class ProcessHandle : public HandleBase<NativeHandle>
     {
         DENY_COPY(ProcessHandle)
 
     public:
-        explicit ProcessHandle(HANDLE hValue, bool autoTerminate);
+        explicit ProcessHandle(NativeHandle hValue, bool autoTerminate);
         virtual ~ProcessHandle();
 
         __declspec(property(get=get_AutoTerminate)) bool const & AutoTerminate;
         bool const & get_AutoTerminate() const { return this->autoTerminate_; }
 
-        static ProcessHandleSPtr CreateSPtr(HANDLE hValue, bool autoTerminate = false);
-        static ProcessHandleUPtr CreateUPtr(HANDLE hValue, bool autoTerminate = false);
-        static void Cleanup(HANDLE hValue, bool autoTerminate);
+        static ProcessHandleSPtr CreateSPtr(NativeHandle hValue, bool autoTerminate = false);
+        static ProcessHandleUPtr CreateUPtr(NativeHandle hValue, bool autoTerminate = false);
+        static void Cleanup(NativeHandle hValue, bool autoTerminate);
 
     private:
         bool autoTerminate_;

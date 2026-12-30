@@ -19,6 +19,9 @@ namespace Common
         ProcessInfo();
         ~ProcessInfo();
 
+        static uint32 CurrentProcessId() noexcept;
+        static uint32 CurrentThreadId() noexcept;
+
         void RefreshAll();
 
         size_t RefreshDataSize();

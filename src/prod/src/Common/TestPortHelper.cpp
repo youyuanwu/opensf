@@ -6,7 +6,7 @@
 #include "Common/TestPortHelper.h"
 #include <netinet/in.h>
 #include <stddef.h>
-#include <windows.h>
+#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/Environment.h"
@@ -145,7 +145,7 @@ ErrorCode GetTcpPortOwnerInfoImpl(
     ownerInfo.clear();
 
     ULONG buffSize = 0;
-    DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, FALSE);
+    DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
     if (getSizeErr != ERROR_INSUFFICIENT_BUFFER)
     {
         Trace.WriteWarning(
@@ -161,7 +161,7 @@ ErrorCode GetTcpPortOwnerInfoImpl(
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);
-        DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, FALSE);
+        DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
         if (getTableErr == NO_ERROR) break;
 
         if ((getTableErr == ERROR_INSUFFICIENT_BUFFER) && (i < GetTcpTableRetryLimit)) continue;
@@ -207,7 +207,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     TestPortHelper::PortMap portsInUse;
 
     ULONG buffSize = 0;
-    DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, FALSE);
+    DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
     if (getSizeErr != ERROR_INSUFFICIENT_BUFFER)
     {
         Trace.WriteWarning(
@@ -223,7 +223,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);
-        DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, FALSE);
+        DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
         if (getTableErr == NO_ERROR) break;
 
         if ((getTableErr == ERROR_INSUFFICIENT_BUFFER) && (i < GetTcpTableRetryLimit)) continue;
@@ -338,13 +338,13 @@ static vector<string> ReadProcLines(string const & path)
 }
 
 template <typename TTcpTable, typename TTcpRow>
-ULONG WINAPI GetTcpTableImpl(
-    _In_ string const & procFile,
-    _Out_ TTcpTable * TcpTable,
-    _Inout_ PULONG SizePointer,
-    _In_ BOOL Order)
+ULONG GetTcpTableImpl(
+    string const & procFile,
+    TTcpTable * TcpTable,
+    PULONG SizePointer,
+    BOOL Order)
 {
-    Invariant(Order == FALSE);
+    Invariant(!Order);
 
     if (!SizePointer)
     {
@@ -383,19 +383,12 @@ ULONG WINAPI GetTcpTableImpl(
     return NO_ERROR;
 }
 
-//LINUXTODO consider moving the following two APIs to pal_missing.cpp
-ULONG WINAPI GetTcpTable2(
-_Out_ PMIB_TCPTABLE2 TcpTable,
-_Inout_ PULONG SizePointer,
-_In_ BOOL Order)
+ULONG GetTcpTable2(PMIB_TCPTABLE2 TcpTable, PULONG SizePointer, BOOL Order)
 {
     return GetTcpTableImpl<MIB_TCPTABLE2, MIB_TCPROW2>("/proc/net/tcp", TcpTable, SizePointer, Order);
 }
 
-ULONG WINAPI GetTcp6Table2(
-_Out_ PMIB_TCP6TABLE2 TcpTable,
-_Inout_ PULONG SizePointer,
-_In_ BOOL Order)
+ULONG GetTcp6Table2(PMIB_TCP6TABLE2 TcpTable, PULONG SizePointer, BOOL Order)
 {
     return GetTcpTableImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>("/proc/net/tcp6", TcpTable, SizePointer, Order);
 }
@@ -414,7 +407,7 @@ string TestPortHelper::GetTcpPortOwnerInfo(USHORT port)
     return owner;
 }
 
-_Use_decl_annotations_ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(USHORT port, string & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, string & ownerInfo)
 {
     ownerInfo.clear();
 
@@ -439,12 +432,12 @@ _Use_decl_annotations_ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(USHORT port
 
 #else
 
-_Use_decl_annotations_ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(USHORT port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCPTABLE2, MIB_TCPROW2>(::GetTcpTable2, port, ownerInfo);
 }
 
-_Use_decl_annotations_ ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(USHORT port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(uint16 port, wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>(::GetTcp6Table2, port, ownerInfo);
 }

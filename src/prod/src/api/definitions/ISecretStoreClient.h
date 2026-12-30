@@ -20,7 +20,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetSecrets(
             Common::AsyncOperationSPtr const &,
-            __out Management::CentralSecretService::SecretsDescription & result) = 0;
+            Management::CentralSecretService::SecretsDescription & result) = 0;
 
 #pragma endregion
 
@@ -33,7 +33,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndSetSecrets(
             Common::AsyncOperationSPtr const &,
-            __out Management::CentralSecretService::SecretsDescription & result) = 0;
+            Management::CentralSecretService::SecretsDescription & result) = 0;
 
 #pragma endregion
 
@@ -46,7 +46,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndRemoveSecrets(
             Common::AsyncOperationSPtr const &,
-            __out Management::CentralSecretService::SecretReferencesDescription & result) = 0;
+            Management::CentralSecretService::SecretReferencesDescription & result) = 0;
 
 #pragma endregion
 
@@ -59,7 +59,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetSecretVersions(
             Common::AsyncOperationSPtr const &,
-            __out Management::CentralSecretService::SecretReferencesDescription & result) = 0;
+            Management::CentralSecretService::SecretReferencesDescription & result) = 0;
 
 #pragma endregion
     };

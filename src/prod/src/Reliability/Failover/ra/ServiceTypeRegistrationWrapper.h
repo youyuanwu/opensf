@@ -69,7 +69,7 @@ namespace Reliability
                 Hosting::HostingAdapter & hosting,
                 Infrastructure::StateMachineActionQueue & queue,
                 FailoverConfig const & config,
-                __out std::pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr> & healthReportInformation);
+                std::pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr> & healthReportInformation);
 
             void Start(Reliability::ReconfigurationAgentComponent::ReplicaStates::Enum replicaState);
 

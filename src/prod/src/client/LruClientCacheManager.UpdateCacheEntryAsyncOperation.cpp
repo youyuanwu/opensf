@@ -19,7 +19,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("CacheManager.UpdateCacheEntryAsyncOperation");
 
 LruClientCacheManager::UpdateCacheEntryAsyncOperation::UpdateCacheEntryAsyncOperation(
-    __in LruClientCacheManager & owner,
+    LruClientCacheManager & owner,
     NamingUri const & name,
     ResolvedServicePartitionSPtr const & rsp,
     FabricActivityHeader const & activityHeader,

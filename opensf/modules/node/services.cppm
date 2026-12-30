@@ -6,7 +6,7 @@ module;
 #include "Common/ConfigSettings.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/ProcessTerminationService.h"
-#include "Common/AccessToken.h"
+#include "Common/SecurityFwd.h"
 #include "Common/Path.h"
 #include "Common/RootedObjectHolderT.h"
 #include "Common/JobQueue.h"

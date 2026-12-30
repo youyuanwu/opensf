@@ -5,6 +5,7 @@
 
 #include "TestReplicatorTypes.h"
 #include "TransportTypes.h"
+#include "Common/DateTime.h"
 #include "Common/TestPortHelper.h"
 #include "Common/Timer.h"
 #include "OperationStream.h"

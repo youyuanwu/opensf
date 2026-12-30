@@ -8,11 +8,23 @@
 #include <string>
 #include <vector>
 #include <sys/types.h>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
 #include "Common/ErrorCode.h"
 #include "Common/Handle.h"
+#include "Common/IntegerTypes.h"
+#include "Common/NativeHandle.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
+
+#if defined(PLATFORM_UNIX)
+#pragma push_macro("CreateProcess")
+#pragma push_macro("GetCommandLine")
+#undef CreateProcess
+#undef GetCommandLine
+#endif
 
 namespace Common
 {
@@ -22,39 +34,60 @@ namespace Common
     {
     public:
         static Common::ErrorCode OpenProcess(
-            DWORD dwDesiredAccess,
-            BOOL bInheritHandle,
-            DWORD dwProcessId,
-            __out Common::HandleUPtr & processHandle,
-            __out DWORD & osErrorCode);
+            Win32ULong dwDesiredAccess,
+            int bInheritHandle,
+            Win32ULong dwProcessId,
+            Common::HandleUPtr & processHandle,
+            Win32ULong & osErrorCode);
 
         static Common::ErrorCode OpenProcess(
-            DWORD dwDesiredAccess,
-            BOOL bInheritHandle,
-            DWORD dwProcessId,
-            __out Common::HandleUPtr & processHandle);
+            Win32ULong dwDesiredAccess,
+            int bInheritHandle,
+            Win32ULong dwProcessId,
+            Common::HandleUPtr & processHandle);
 
-        static Common::ErrorCode CreateProcess(
+        static Common::ErrorCode CreateProcessW(
             std::wstring const & commandLine,
             std::wstring const & workingDirectory,
             std::vector<wchar_t> & environmentBlock,
-            DWORD dwCreationFlags,
-            __out Common::HandleUPtr & processHandle,
-            __out Common::HandleUPtr & threadHandle,
+            Win32ULong dwCreationFlags,
+            Common::HandleUPtr & processHandle,
+            Common::HandleUPtr & threadHandle,
             pid_t & processId);
 
-        static Common::ErrorCode CreateProcess(
+        static Common::ErrorCode CreateProcessW(
             std::wstring const & commandLine,
             std::wstring const & workingDirectory,
             std::vector<wchar_t> & environmentBlock,
-            DWORD dwCreationFlags,
-            __out Common::HandleUPtr & processHandle,
-            __out Common::HandleUPtr & threadHandle);
+            Win32ULong dwCreationFlags,
+            Common::HandleUPtr & processHandle,
+            Common::HandleUPtr & threadHandle);
 
         static pid_t GetProcessId();
-        static DWORD GetThreadId();
+        static Win32ULong GetThreadId();
 
 #if defined(PLATFORM_UNIX)
+        static Common::ErrorCode CreateProcess(
+            std::wstring const & commandLine, std::wstring const & workingDirectory,
+            std::vector<wchar_t> & environmentBlock, Win32ULong flags,
+            HandleUPtr & process, HandleUPtr & thread, pid_t & pid)
+        {
+            return CreateProcessW(commandLine, workingDirectory, environmentBlock, flags, process, thread, pid);
+        }
+
+        static Common::ErrorCode CreateProcess(
+            std::wstring const & commandLine, std::wstring const & workingDirectory,
+            std::vector<wchar_t> & environmentBlock, Win32ULong flags,
+            HandleUPtr & process, HandleUPtr & thread)
+        {
+            return CreateProcessW(commandLine, workingDirectory, environmentBlock, flags, process, thread);
+        }
+
+        static std::wstring GetCommandLine(std::wstring const & exePath, std::wstring const & arguments)
+        {
+            return GetCommandLineW(exePath, arguments);
+        }
+
         static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::string & output);
         static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::vector<std::string> & outputLines);
 #else
@@ -79,16 +112,16 @@ namespace Common
         // resort to clean up the process 
         static void TerminateProcess(
             Common::HandleUPtr const & processHandle);
-        static void TerminateProcess(HANDLE processHandle);
-        static Common::ErrorCode TryTerminateProcess(HANDLE processHandle, UINT exitCode);
+        static void TerminateProcess(NativeHandle processHandle);
+        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, uint exitCode);
         
-        static constexpr DWORD CreateUnicodeEnvironment = 0x00000400;
-        static constexpr DWORD CreateNoWindow = 0x08000000;
-        static DWORD CreationFlags_SuspendedProcessWithJobBreakaway;
-        static DWORD CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;
+        static constexpr Win32ULong CreateUnicodeEnvironment = 0x00000400;
+        static constexpr Win32ULong CreateNoWindow = 0x08000000;
+        static Win32ULong CreationFlags_SuspendedProcessWithJobBreakaway;
+        static Win32ULong CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;
 
         static Common::ErrorCode ParseCommandLine(std::wstring const & commandLine, std::wstring & exePath, std::wstring & arguments);
-        static std::wstring GetCommandLine(std::wstring const & exePath, std::wstring const & arguments);
+        static std::wstring GetCommandLineW(std::wstring const & exePath, std::wstring const & arguments);
 
 #if !defined(PLATFORM_UNIX)
         static Common::ErrorCode GetProcessExitCode(
@@ -108,7 +141,7 @@ namespace Common
 
         // creates default environment block that can be used by FabricNode to fork child processes
         // the environment block contains information about the default configuration store loaded by FabricNode
-        static Common::ErrorCode CreateDefaultEnvironmentBlock(__out std::vector<wchar_t> & envBlock);
+        static Common::ErrorCode CreateDefaultEnvironmentBlock(std::vector<wchar_t> & envBlock);
 
 #if !defined(PLATFORM_UNIX)
     private:
@@ -123,3 +156,8 @@ namespace Common
 #endif
     };
 }
+
+#if defined(PLATFORM_UNIX)
+#pragma pop_macro("GetCommandLine")
+#pragma pop_macro("CreateProcess")
+#endif

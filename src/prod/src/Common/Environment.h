@@ -7,15 +7,29 @@
 
 #include <string>
 #include <vector>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/OperationFlags.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
+
+#if defined(PLATFORM_UNIX)
+// Keep the same overloads visible with or without the SDK's Unicode aliases.
+#pragma push_macro("GetEnvironmentVariable")
+#pragma push_macro("SetEnvironmentVariable")
+#pragma push_macro("ExpandEnvironmentStrings")
+#undef GetEnvironmentVariable
+#undef SetEnvironmentVariable
+#undef ExpandEnvironmentStrings
+#endif
 
 namespace Common
 {
@@ -23,32 +37,52 @@ namespace Common
         Common::TextTraceComponent<Common::TraceTaskCodes::Common>
     {
     public:
+#if defined(PLATFORM_UNIX)
+        using ModuleHandle = void *;
+#else
+        using ModuleHandle = HMODULE;
+#endif
 
         static std::wstring const NewLine;
 
-        //
-        // Get the environment variable
-        //
-        static void GetEnvironmentVariable( std::wstring const & name,
-                                            std::wstring& outValue,
-                                            NOCLEAR );
-        static bool GetEnvironmentVariable( std::wstring const & name,
-                                            std::wstring& outValue,
-                                            NOTHROW );
-        static void GetEnvironmentVariable( std::wstring const & name,
-                                            std::wstring& outValue );
+        static void GetEnvironmentVariableW(std::wstring const & name, std::wstring & outValue, NOCLEAR);
+        static bool GetEnvironmentVariableW(std::wstring const & name, std::wstring & outValue, NOTHROW);
+        static void GetEnvironmentVariableW(std::wstring const & name, std::wstring & outValue);
+        static void GetEnvironmentVariableW(std::wstring const & name, std::wstring & outValue, std::wstring const & defaultValue);
+        static std::wstring GetEnvironmentVariableW(std::wstring const & name);
+        static bool SetEnvironmentVariableW(std::wstring const & name, std::wstring const & value);
+        static bool ExpandEnvironmentStringsW(std::wstring const & str, std::wstring & expandedStr);
 
-        static void GetEnvironmentVariable( std::wstring const & name,
-                                            std::wstring& outValue,
-                                            std::wstring const & defaultValue );
-
-        //
-        // A GetEnvironmentVariable that conforms to the newer cxl way of doing things
-        //
-        static std::wstring GetEnvironmentVariable ( std::wstring const & name );
-
-
-        static bool SetEnvironmentVariable(std::wstring const & name, std::wstring const& value);
+#if defined(PLATFORM_UNIX)
+        static void GetEnvironmentVariable(std::wstring const & name, std::wstring & value, NOCLEAR flag)
+        {
+            GetEnvironmentVariableW(name, value, flag);
+        }
+        static bool GetEnvironmentVariable(std::wstring const & name, std::wstring & value, NOTHROW flag)
+        {
+            return GetEnvironmentVariableW(name, value, flag);
+        }
+        static void GetEnvironmentVariable(std::wstring const & name, std::wstring & value)
+        {
+            GetEnvironmentVariableW(name, value);
+        }
+        static void GetEnvironmentVariable(std::wstring const & name, std::wstring & value, std::wstring const & defaultValue)
+        {
+            GetEnvironmentVariableW(name, value, defaultValue);
+        }
+        static std::wstring GetEnvironmentVariable(std::wstring const & name)
+        {
+            return GetEnvironmentVariableW(name);
+        }
+        static bool SetEnvironmentVariable(std::wstring const & name, std::wstring const & value)
+        {
+            return SetEnvironmentVariableW(name, value);
+        }
+        static bool ExpandEnvironmentStrings(std::wstring const & str, std::wstring & expandedStr)
+        {
+            return ExpandEnvironmentStringsW(str, expandedStr);
+        }
+#endif
 
         static std::wstring GetMachineName() { std::wstring result; GetMachineName(result); return result; }
         static void GetMachineName( std::wstring& buffer);
@@ -61,18 +95,17 @@ namespace Common
         static std::wstring GetExecutablePath();
         static void GetCurrentModuleFileName(std::wstring & buffer);
         static std::wstring GetCurrentModuleFileName() {std::wstring result; GetCurrentModuleFileName(result); return result;}
-        static void GetModuleFileName(HMODULE module, std::wstring & buffer);
-        static DWORD GetNumberOfProcessors();
-        static Common::ErrorCode Environment::GetAvailableMemoryInBytes(__out DWORDLONG& memoryInMB);
+        static void GetModuleFileName(ModuleHandle module, std::wstring & buffer);
+        static Win32ULong GetNumberOfProcessors();
+        static Common::ErrorCode GetAvailableMemoryInBytes(uint64 & memoryInBytes);
 
-        static Common::ErrorCode GetCurrentModuleFileName2(__out std::wstring & moduleFileName);
-        static Common::ErrorCode GetModuleFileName2(HMODULE module, __out std::wstring & moduleFileName);
+        static Common::ErrorCode GetCurrentModuleFileName2(std::wstring & moduleFileName);
+        static Common::ErrorCode GetModuleFileName2(ModuleHandle module, std::wstring & moduleFileName);
         static Common::DateTime GetLastRebootTime();
 
-        static bool ExpandEnvironmentStrings(std::wstring const & str, __out std::wstring & expandedStr);
-        static Common::ErrorCode Expand(std::wstring const & str, __out std::wstring & expandedStr);
+        static Common::ErrorCode Expand(std::wstring const & str, std::wstring & expandedStr);
         static std::wstring Expand(std::wstring const & str);
-        static bool GetEnvironmentMap(__out EnvironmentMap & envMap);
+        static bool GetEnvironmentMap(EnvironmentMap & envMap);
 
 #if !defined(PLATFORM_UNIX)
         static DWORD_PTR GetActiveProcessorsMask();
@@ -81,8 +114,8 @@ namespace Common
         static Common::ErrorCode GetCurrentModuleFileVersion2(__out std::wstring & fileVersion);
         static Common::ErrorCode GetEnvironmentMap(HANDLE userTokenHandle, bool inherit, __out EnvironmentMap & envMap);
 #endif
-        static void ToEnvironmentBlock(EnvironmentMap const & envMap, __out std::vector<wchar_t> & envBlock);
-        static void FromEnvironmentBlock(LPVOID envBlock, __out EnvironmentMap & envMap);
+        static void ToEnvironmentBlock(EnvironmentMap const & envMap, std::vector<wchar_t> & envBlock);
+        static void FromEnvironmentBlock(void * envBlock, EnvironmentMap & envMap);
         static std::wstring ToString(EnvironmentMap const & envMap);
 
         static std::string GetHomeFolder();
@@ -102,7 +135,7 @@ namespace Common
             
             this->name = name;
             
-            Environment::GetEnvironmentVariable( name, currentValue, NOTHROW() );
+            Environment::GetEnvironmentVariableW(name, currentValue, NOTHROW());
 
             if ( currentValue.empty() && !defaultValue.empty() )
             {
@@ -136,3 +169,9 @@ namespace Common
     }; // EnvironmentVariable
 
 };
+
+#if defined(PLATFORM_UNIX)
+#pragma pop_macro("ExpandEnvironmentStrings")
+#pragma pop_macro("SetEnvironmentVariable")
+#pragma pop_macro("GetEnvironmentVariable")
+#endif

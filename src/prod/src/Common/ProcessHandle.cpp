@@ -6,7 +6,6 @@
 #include "Common/ProcessHandle.h"
 #include "Common/ProcessUtility.h"
 #include <memory>
-#include <windows.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/HandleBase.h"
 #include "Common/Utility.h"
@@ -14,7 +13,7 @@
 using namespace std;
 using namespace Common;
 
-ProcessHandle::ProcessHandle(HANDLE hValue, bool autoTerminate)
+ProcessHandle::ProcessHandle(NativeHandle hValue, bool autoTerminate)
     : HandleBase(hValue), autoTerminate_(autoTerminate)
 {
 }
@@ -24,7 +23,7 @@ ProcessHandle::~ProcessHandle()
     Cleanup(Value, autoTerminate_);
 }
 
-ProcessHandleSPtr ProcessHandle::CreateSPtr(HANDLE hValue, bool autoTerminate)
+ProcessHandleSPtr ProcessHandle::CreateSPtr(NativeHandle hValue, bool autoTerminate)
 {
     try
     {
@@ -37,7 +36,7 @@ ProcessHandleSPtr ProcessHandle::CreateSPtr(HANDLE hValue, bool autoTerminate)
     }
 }
 
-ProcessHandleUPtr ProcessHandle::CreateUPtr(HANDLE hValue, bool autoTerminate)
+ProcessHandleUPtr ProcessHandle::CreateUPtr(NativeHandle hValue, bool autoTerminate)
 {
     try
     {
@@ -50,7 +49,7 @@ ProcessHandleUPtr ProcessHandle::CreateUPtr(HANDLE hValue, bool autoTerminate)
     }
 }
 
-void ProcessHandle::Cleanup(HANDLE hValue, bool autoTerminate)
+void ProcessHandle::Cleanup(NativeHandle hValue, bool autoTerminate)
 {
     if (autoTerminate)
     {

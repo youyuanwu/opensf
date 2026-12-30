@@ -48,8 +48,8 @@ private:
     unique_ptr<RetryTimer> timer_;
 };
 
-DWORD ShortTimerDurationInMs = 10;
-DWORD MiddleTimerDurationInMs = 100;
+uint32 ShortTimerDurationInMs = 10;
+uint32 MiddleTimerDurationInMs = 100;
 
 class TestRetryTimer
 {
@@ -59,7 +59,7 @@ protected:
     ~TestRetryTimer() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    unique_ptr<TimerHolder> CreateTimerHolderEx(DWORD intervalInMs, RetryTimer::RetryTimerCallback const & callback)
+    unique_ptr<TimerHolder> CreateTimerHolderEx(uint32 intervalInMs, RetryTimer::RetryTimerCallback const & callback)
     {
         testContext_->Config.FMMessageRetryInterval = TimeSpan::FromMilliseconds(intervalInMs);
         auto timer = make_unique<RetryTimer>(
@@ -72,7 +72,7 @@ protected:
         return make_unique<TimerHolder>(move(timer));
     }
 
-    unique_ptr<TimerHolder> CreateTimerHolder(DWORD intervalInMs, std::function<void ()> const & callback)
+    unique_ptr<TimerHolder> CreateTimerHolder(uint32 intervalInMs, std::function<void ()> const & callback)
     {
         return CreateTimerHolderEx(intervalInMs, [=] (wstring const&, ReconfigurationAgent&) { callback(); });
     }

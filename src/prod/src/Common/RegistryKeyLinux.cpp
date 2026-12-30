@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/RegistryKey.h"
-#include <cwchar>
+#include <cstdlib>
 #include <ktl.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
@@ -17,8 +17,7 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Path.h"
-#include "windows.h"
-#include <string.h>
+#include <winerror.h>
 
 import std;
 import opensf.common.strings;
@@ -55,7 +54,7 @@ ErrorCode SetEtcConfigValue(const wstring & name, const wstring & value)
 	return ErrorCodeValue::Success;
 }
 
-ErrorCode GetEtcConfigValue(const wstring & name, __out wstring & value)
+ErrorCode GetEtcConfigValue(const wstring & name, wstring & value)
 {
 	wstring pathToConfigSetting = Path::Combine(FabricConstants::FabricRegistryKeyPath, name);
 	if (!File::Exists(pathToConfigSetting))
@@ -127,26 +126,26 @@ RegistryKey::RegistryKey(wstring const & name, bool const readOnly, bool const o
     existed_ = openExisting == true;
 }
 
-RegistryKey::RegistryKey(wstring const & name, LPCWSTR machineName, bool const readOnly, bool const openExisting)
+RegistryKey::RegistryKey(wstring const & name, wchar_t const * machineName, bool const readOnly, bool const openExisting)
 {
 	Assert::CodingError("Getting registry configuration from remote not supported in linux.");
 }
 
-bool RegistryKey::SetValue(wstring const & name, DWORD value)
+bool RegistryKey::SetValue(wstring const & name, Win32ULong value)
 {
-	wstring valuestr = std::to_wstring(static_cast<LONGLONG>(value));
+	wstring valuestr = wformatString("{0}", value);
 	ErrorCode err = SetEtcConfigValue(name, valuestr);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
 	return IsValid;
 }
 
 bool RegistryKey::SetValue(wstring const & name, wstring const & value, bool typeRegSZ)
 {
   // TODO Option for REG_EXPAND_SZ is to be added. Bug 9012047
-  UNREFERENCED_PARAMETER(typeRegSZ);
+  (void)typeRegSZ;
   
 	ErrorCode err = SetEtcConfigValue(name, value);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
     return  IsValid;
 }
 
@@ -171,36 +170,35 @@ bool RegistryKey::SetValue(wstring const & name, vector<wstring> const & value)
     registryValue[index++] = L'\0';
 	wstring valuestr(registryValue.begin(), registryValue.end());
 	ErrorCode err = SetEtcConfigValue(name, valuestr);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
     return IsValid;
 }
 
-bool RegistryKey::GetValue(wstring const & name, DWORD & value)
+bool RegistryKey::GetValue(wstring const & name, Win32ULong & value)
 {
-    DWORD size = sizeof(DWORD);
 	wstring valuestr;
 	ErrorCode err = GetEtcConfigValue(name, valuestr);
-	error_ = static_cast<DWORD>(err.ReadValue());
-	wchar_t *end;
-	value = wcstol(valuestr.c_str(), &end, 10);
+	error_ = static_cast<Win32ULong>(err.ReadValue());
+	auto text = StringUtility::Utf16ToUtf8(valuestr);
+	value = static_cast<Win32ULong>(std::strtol(text.c_str(), nullptr, 10));
     return  IsValid;
 }
 
 bool RegistryKey::GetValue(wstring const & name, wstring & value)
 {
 	ErrorCode err = GetEtcConfigValue(name,value);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
     return IsValid;
 }
 
 bool RegistryKey::GetValue(wstring const & name, wstring & value, bool expandEnvironmentStrings)
 {
-	DWORD size = MAX_VALUE_NAME;
+	Win32ULong size = MAX_VALUE_NAME;
 	wstring val;
 	val.resize(static_cast<size_t>(size) / sizeof(wchar_t)+1);
 
 	ErrorCode err = GetEtcConfigValue(name, val);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
 
 	val.resize(size / sizeof(wchar_t)-1);
 
@@ -224,7 +222,7 @@ bool RegistryKey::GetValue(wstring const & name, vector<wstring> & value)
 {
 	wstring valuestr;
 	ErrorCode err = GetEtcConfigValue(name, valuestr);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
 
     vector<wstring> tempValue;
     size_t index = 0;
@@ -243,7 +241,7 @@ bool RegistryKey::GetValue(wstring const & name, vector<wstring> & value)
 bool RegistryKey::DeleteValue(wstring const & name)
 {
 	ErrorCode err = DeleteEtcConfigValue(name);
-	error_ = static_cast<DWORD>(err.ReadValue());
+	error_ = static_cast<Win32ULong>(err.ReadValue());
     return IsValid || error_ == ERROR_FILE_NOT_FOUND;
 }
 

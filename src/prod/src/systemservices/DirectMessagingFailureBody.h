@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ErrorCodeDetails.h"
+
 namespace SystemServices
 {
     class DirectMessagingFailureBody : public Serialization::FabricSerializable

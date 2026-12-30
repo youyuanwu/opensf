@@ -20,7 +20,7 @@ using namespace ClientServerTransport;
 StringLiteral const TraceComponent("CacheManager.ResolveServiceAsyncOperation");
 
 LruClientCacheManager::ResolveServiceAsyncOperation::ResolveServiceAsyncOperation(
-    __in LruClientCacheManager & owner,
+    LruClientCacheManager & owner,
     NamingUri const & name,
     ServiceResolutionRequestData const & request,
     ResolvedServicePartitionMetadataSPtr const & previousRspMetadata,
@@ -37,8 +37,8 @@ LruClientCacheManager::ResolveServiceAsyncOperation::ResolveServiceAsyncOperatio
 
 ErrorCode LruClientCacheManager::ResolveServiceAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    __out ResolvedServicePartitionSPtr & result,
-    __out Common::ActivityId & activityId)
+    ResolvedServicePartitionSPtr & result,
+    Common::ActivityId & activityId)
 {
     auto casted = AsyncOperation::End<ResolveServiceAsyncOperation>(operation);
 
@@ -223,7 +223,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::OnRequestComplete(
 // Overridden in LruClientCacheManager.PrefixResolveServiceAsyncOperation
 //
 void LruClientCacheManager::ResolveServiceAsyncOperation::ProcessReply(
-    __in ErrorCode & error,
+    ErrorCode & error,
     ClientServerReplyMessageUPtr && reply,
     LruClientCacheEntrySPtr const & cacheEntry,
     AsyncOperationSPtr const & thisSPtr)
@@ -313,7 +313,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::ProcessCachedRsp(
     }
     else
     {
-        LONG result;
+        Common::Win32Long result;
         auto error = rsp->CompareVersion(*previousRspMetadata_, result);
         
         // Break RSP invalidation loop

@@ -10,6 +10,8 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <HandleValues.h>
+#include <winerror.h>
 #include <winnt.h>
 #include "Common/Atomics.h"
 #include "Common/CommonConfig.h"
@@ -162,7 +164,7 @@ namespace Common
         pid_t peer;
         expect(read(ready[0], &peer, sizeof(peer)) == sizeof(peer)) << fatal;
         HandleUPtr handle;
-        expect(ProcessUtility::OpenProcess(SYNCHRONIZE, FALSE, peer, handle).IsSuccess()) << fatal;
+        expect(ProcessUtility::OpenProcess(SYNCHRONIZE, false, peer, handle).IsSuccess()) << fatal;
         auto exited = make_shared<AutoResetEvent>();
         auto result = make_shared<ErrorCode>();
         auto callback = [exited, result](pid_t, ErrorCode const & error, DWORD)
