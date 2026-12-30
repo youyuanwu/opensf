@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         ResolveSystemServiceGatewayAsyncOperation(
-            __in GatewayProperties &,
+            GatewayProperties &,
             Transport::MessageUPtr &&,
             Common::TimeSpan,
             Common::AsyncCallback const &, 

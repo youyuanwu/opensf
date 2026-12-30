@@ -2734,6 +2734,9 @@ for name records, pending parents and property keys.
 
 `objects_EntreeService` owns the other 76 gateway sources and
 `opensf.naming.broadcast` for broadcast request entries and vectors.
+`GatewayTypes.h` and the gateway request handlers do not need `FabricClient.h`.
+`NamingPointers.h` forward-declares the resolution change handler. Keep the
+generated client definitions in adapters that use the COM interfaces.
 For nested gateway handlers, import
 [`opensf.naming.gateway`](../../opensf/modules/naming/gateway.cppm) before
 including the individual operation header. It supplies the request bases,

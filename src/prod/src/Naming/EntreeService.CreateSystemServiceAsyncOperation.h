@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         CreateSystemServiceAsyncOperation(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Transport::MessageUPtr && request,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,

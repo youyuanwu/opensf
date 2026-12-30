@@ -17,7 +17,7 @@ namespace Naming
     using namespace Query;
 
      EntreeService::QueryRequestOperation::QueryRequestOperation(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

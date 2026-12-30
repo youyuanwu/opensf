@@ -500,6 +500,9 @@ def main():
             forbidden += ("/compat/sdk/windows.h",)
             if source.name != "ServiceDirectMessagingAgentMessage.cpp":
                 forbidden += ("/Common/ErrorCodeDetails.h", "/systemservices/DirectMessagingFailureBody.h")
+        if target == "objects_EntreeService" or (target == "Naming.Test" and source.name in (
+                "Caching.test.cpp", "ServiceNotificationManager.test.cpp")):
+            forbidden += ("/compat/sdk/rpc.h", "/FabricClient.h", "/FabricClient_.h")
         if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if obj.endswith(LINUX_CERTIFICATE_OBJECTS):

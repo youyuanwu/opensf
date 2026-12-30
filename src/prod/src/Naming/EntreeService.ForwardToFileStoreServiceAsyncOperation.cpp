@@ -32,7 +32,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.ForwardToFileStoreServiceAsyncOperation");
 
     EntreeService::ForwardToFileStoreServiceAsyncOperation::ForwardToFileStoreServiceAsyncOperation(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -163,7 +163,7 @@ namespace Naming
                 return;
             }        
 
-            vector<BYTE> serializedData = batchResult.Properties.front().Bytes;
+            ByteBuffer serializedData = batchResult.Properties.front().Bytes;
             Management::FileStoreService::FileStorePartitionInfo info;
             error = FabricSerializer::Deserialize(info, serializedData);
             ASSERT_IFNOT(error.IsSuccess(), "Deserization of ReplicaInfo object should succeed. Error:{0}", error);

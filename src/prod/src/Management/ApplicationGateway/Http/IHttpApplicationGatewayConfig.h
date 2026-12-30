@@ -36,7 +36,7 @@ namespace HttpApplicationGateway
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-        Common::ErrorCode TryParse(std::wstring const & stringInput, _Out_ Enum & certValidationPolicy);
+        Common::ErrorCode TryParse(std::wstring const & stringInput, Enum & certValidationPolicy);
     }
 
     class IHttpApplicationGatewayConfig

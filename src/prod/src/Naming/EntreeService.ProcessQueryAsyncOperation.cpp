@@ -21,7 +21,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessQueryAsyncOperation");
 
     EntreeService::ProcessQueryAsyncOperation::ProcessQueryAsyncOperation(
-        __in EntreeService & owner,
+        EntreeService & owner,
         Query::QueryNames::Enum queryName,
         ServiceModel::QueryArgumentMap const & queryArgs,
         ActivityId const & activityId,
@@ -38,7 +38,7 @@ namespace Naming
 
     ErrorCode EntreeService::ProcessQueryAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out MessageUPtr &reply)
+        MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
         if (casted->reply_)

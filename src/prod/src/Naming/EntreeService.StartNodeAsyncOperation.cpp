@@ -45,10 +45,10 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.StartNode");
     
     const std::wstring EntreeService::StartNodeAsyncOperation::TraceId = L"StartNode";
-    const UINT StartNodeExitCode = (UINT)(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
+    const unsigned int StartNodeExitCode = static_cast<unsigned int>(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
         
     EntreeService::StartNodeAsyncOperation::StartNodeAsyncOperation(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         Transport::MessageUPtr && receivedMessage,
         Common::TimeSpan timeout,
         Common::AsyncCallback const & callback, 

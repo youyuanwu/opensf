@@ -15,13 +15,13 @@ namespace Naming
     public:
         GatewayProperties(
             Federation::NodeInstance const &,
-            __in Federation::IRouter &,
-            __in Reliability::ServiceAdminClient &,
-            __in Reliability::ServiceResolver &,
-            __in Query::QueryGateway &,
+            Federation::IRouter &,
+            Reliability::ServiceAdminClient &,
+            Reliability::ServiceResolver &,
+            Query::QueryGateway &,
             SystemServices::SystemServiceResolverSPtr const &,
-            __in Naming::ServiceNotificationManager &,
-            __in IGateway &,
+            Naming::ServiceNotificationManager &,
+            IGateway &,
             GatewayEventSource const &,
             Common::FabricNodeConfigSPtr const&,
             Transport::SecuritySettings const &,
@@ -99,7 +99,7 @@ namespace Naming
         __declspec(property(get=get_NodeConfig)) Common::FabricNodeConfigSPtr const &NodeConfigSPtr;
         Common::FabricNodeConfigSPtr const & get_NodeConfig() const { return nodeConfig_; }
 
-        bool TryGetTvsCuid(__out Common::Guid &);
+        bool TryGetTvsCuid(Common::Guid &);
         void SetTvsCuid(Common::Guid const &);
 
     private:

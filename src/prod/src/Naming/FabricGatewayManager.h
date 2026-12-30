@@ -44,8 +44,8 @@ namespace Naming
         void SettingsUpdateHandler(std::weak_ptr<FabricGatewayManager> const &);
         Common::ErrorCode OnSettingsUpdated();
         Common::ErrorCode GetServerCertThumbprint_CallerHoldingWLock(
-            _In_opt_ Common::Thumbprint const * loadedCredThumbprint,
-            _Out_ Common::Thumbprint & serverCertThumbprint);
+            Common::Thumbprint const * loadedCredThumbprint,
+            Common::Thumbprint & serverCertThumbprint);
 
         Common::ErrorCode ActivateOnSettingsUpdate_CallerHoldingWLock();
 
@@ -58,7 +58,7 @@ namespace Naming
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
-        Common::ErrorCode GetHostedServiceParameters_CallerHoldingWLock(__out Hosting2::HostedServiceParameters &);
+        Common::ErrorCode GetHostedServiceParameters_CallerHoldingWLock(Hosting2::HostedServiceParameters &);
 
         Common::FabricNodeConfigSPtr nodeConfig_;
         Common::EventHandler handler_;

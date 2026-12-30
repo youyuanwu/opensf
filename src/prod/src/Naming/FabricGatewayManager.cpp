@@ -220,7 +220,7 @@ void FabricGatewayManager::SettingsUpdateHandler(weak_ptr<FabricGatewayManager> 
     }
 }
 
-_Use_decl_annotations_ ErrorCode FabricGatewayManager::GetServerCertThumbprint_CallerHoldingWLock(
+ErrorCode FabricGatewayManager::GetServerCertThumbprint_CallerHoldingWLock(
     Thumbprint const* loadedCredThumbprint,
     Thumbprint & serverCertThumbprint)
 {
@@ -377,7 +377,7 @@ void FabricGatewayManager::CertMonitorCallback()
     ActivateOnSettingsUpdate_CallerHoldingWLock();
 }
 
-ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(__out HostedServiceParameters &params)
+ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(HostedServiceParameters &params)
 {
     ErrorCode error;
     bool runAsEnabled = false;
@@ -430,7 +430,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(__
         return error;
     }
 
-    UINT port = 0;
+    unsigned int port = 0;
     wstring protocol;
 
     //LINUXTODO
@@ -444,7 +444,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(__
             hostString,
             portString);
 
-        if (!error.IsSuccess() || !StringUtility::TryFromWString<UINT>(portString, port))
+        if (!error.IsSuccess() || !StringUtility::TryFromWString<unsigned int>(portString, port))
         {
             WriteError(
                 TraceType_FabricGatewayManager,

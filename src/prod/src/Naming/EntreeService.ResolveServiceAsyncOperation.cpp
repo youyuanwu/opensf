@@ -23,7 +23,7 @@ namespace Naming
     StringLiteral const TraceComponent("ResolveService");
 
     EntreeService::ResolveServiceAsyncOperation::ResolveServiceAsyncOperation(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

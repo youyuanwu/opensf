@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         GetApplicationNameAsyncOperation(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             ServiceModel::QueryArgumentMap const & queryArgs,
             Common::ActivityId const & activityId,
             Common::TimeSpan timeout,
