@@ -5,11 +5,7 @@
 
 #pragma once
 
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
-#else
-#include <FabricTypes.h>
-#endif
 
 namespace Common
 {

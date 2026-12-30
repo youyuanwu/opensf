@@ -9,11 +9,7 @@
 #include <type_traits>
 #include <utility>
 #include <Unknwn.h>
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include <winerror.h>
-#else
-#include <windows.h>
-#endif
 
 namespace opensf
 {

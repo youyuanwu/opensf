@@ -11,12 +11,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
-#else
-#include <FabricTypes.h>
-#include <windows.h>
-#endif
 #include "Common/Config.h"
 #include "Common/ConfigEntry.h"
 #include "Common/ConfigEntryUpgradePolicy.h"

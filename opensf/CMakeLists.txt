@@ -1,29 +1,4 @@
-add_library(opensf_com INTERFACE)
-add_library(opensf::com ALIAS opensf_com)
-target_compile_features(opensf_com INTERFACE cxx_std_20)
-target_include_directories(opensf_com INTERFACE
-    "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/compat/sdk")
-
 find_package(stdexec 0.11 CONFIG REQUIRED)
-
-add_library(opensf_async INTERFACE)
-add_library(opensf::async ALIAS opensf_async)
-target_include_directories(opensf_async INTERFACE "${PROJECT_SOURCE_DIR}/src/prebuilt/sdk")
-target_link_libraries(opensf_async INTERFACE opensf::com STDEXEC::stdexec Threads::Threads)
-
-add_library(opensf_net INTERFACE)
-add_library(opensf::net ALIAS opensf_net)
-target_link_libraries(opensf_net INTERFACE opensf::async STDEXEC::asioexec)
-
-add_library(opensf_client INTERFACE)
-add_library(opensf::client ALIAS opensf_client)
-target_link_libraries(opensf_client INTERFACE opensf::async FabricClient)
-
-add_library(opensf_runtime INTERFACE)
-add_library(opensf::runtime ALIAS opensf_runtime)
-target_include_directories(opensf_runtime INTERFACE "${PROJECT_SOURCE_DIR}/src/prebuilt/internal")
-target_link_libraries(opensf_runtime INTERFACE opensf::async FabricRuntimeShared PkgConfig::ICU_UC)
 
 function(opensf_sdk_module name)
     string(REPLACE "." "/" path "${name}")
@@ -56,7 +31,10 @@ set_property(TARGET OpenSFTimerService PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_property(TARGET OpenSFTimerService PROPERTY OPENSF_EAGER_TEMPLATES ON)
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
 add_subdirectory(os)
-opensf_sdk_module(com opensf::com)
+opensf_sdk_module(com)
+target_include_directories(opensf_com_module INTERFACE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/compat/sdk")
 opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
 include(cmake/FabricTypes.cmake)
@@ -76,10 +54,10 @@ target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWO
 target_link_libraries(SfComponentModules PRIVATE opensf::asio_module opensf::common_json_interfaces_module)
 opensf_import_fabric_types(SfComponentModules)
 
-opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
-opensf_sdk_module(client opensf::client opensf::async_module)
-opensf_sdk_module(runtime opensf::runtime opensf::async_module)
-opensf_sdk_module(net opensf::net opensf::asio_module opensf::stdexec_module)
+opensf_sdk_module(async opensf::com_module opensf::stdexec_module opensf::fabriccommon_module Threads::Threads)
+opensf_sdk_module(client opensf::async_module opensf::fabricclient_module FabricClient)
+opensf_sdk_module(runtime opensf::async_module opensf::fabricruntime_module FabricRuntimeShared PkgConfig::ICU_UC)
+opensf_sdk_module(net opensf::asio_module opensf::stdexec_module STDEXEC::asioexec Threads::Threads)
 
 add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
 set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")

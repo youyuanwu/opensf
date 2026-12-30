@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 #include <sal.h>
 #include <Unknwn.h>
 import opensf.fabricservicecommunication.internal;
-#else
-#include <FabricServiceCommunication_.h>
-#endif
 #include "Communication/TcpServiceCommunication/FactoryTypes.h"
 #include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
 #include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"

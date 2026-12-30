@@ -11,11 +11,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes.internal;
-#else
-#include "ServiceModel/InternalFabricTypes.h"
-#endif
 
 namespace ServiceModel
 {

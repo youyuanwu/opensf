@@ -16,20 +16,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
 import opensf.win32types;
-#else
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wignored-attributes"
-#endif
-#include <FabricTypes.h>
-#include <xmllite.h>
-#ifdef __clang__
-#pragma clang diagnostic pop
-#endif
-#endif
 #include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"

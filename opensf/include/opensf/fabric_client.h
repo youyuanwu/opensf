@@ -3,11 +3,7 @@
 #include <chrono>
 #include <span>
 #include <opensf/async_com.h>
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 import opensf.fabricclient;
-#else
-#include <FabricClient.h>
-#endif
 
 namespace opensf
 {

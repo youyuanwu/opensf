@@ -6,11 +6,7 @@
 #include <utility>
 #include <opensf/async_com.h>
 #include <opensf/stateful_service.h>
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 import opensf.fabricruntime.internal;
-#else
-#include <FabricRuntime_.h>
-#endif
 
 namespace opensf
 {

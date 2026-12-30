@@ -877,9 +877,9 @@ overlay in the build tree. `midl-FabricRuntime.h` links to the original, while `
 imports the compiled module and supplies legacy macros. This also redirects
 includes inside global module fragments. `check_modules.py` rejects COM
 overlay headers in native `.cpp` dependencies, including transitive includes.
-In shared COM headers, use `OPENSF_IMPORT_FABRIC_TYPES` to select the module
-import and keep the SDK include for non-module builds. Enable module scanning
-even for sources that import only through a header.
+Shared COM headers import their SDK modules unconditionally. Enable module
+scanning even for sources that import only through a header. The C IID
+definitions still use the original MIDL headers.
 
 For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
 `opensf.fabrictypes` for the SDK result structures. The heap header does
@@ -1268,9 +1268,8 @@ constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
 for KTL status conversions.
 
 `Common/ComContracts.h` imports `opensf.fabriccommon` for async callbacks,
-contexts and string results on native targets. Only the configuration, error
-and string-map adapters need `Common/InternalComContracts.h`. The headers
-retain their SDK includes for callers outside these module-enabled targets.
+contexts and string results. Only the configuration, error and string-map
+adapters need `Common/InternalComContracts.h`.
 
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
@@ -1894,7 +1893,8 @@ stage system application packages or start a daemon.
 
 ## Use the OpenSF SDK as C++23 modules
 
-The native build provides module targets alongside the C++20 header targets.
+The OpenSF SDK requires C++23 modules. Its implementation headers are not
+a separate header-only API.
 Enable scanning on the consuming target and link only the layers it uses:
 
 ```cmake
@@ -1935,17 +1935,20 @@ types used by header-based callers without importing PAL macros. Use
 `opensf.fabrictypes.internal` only for code that needs the internal SDK.
 See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
 
-## Author COM objects in C++20
+## Author COM objects with C++23 modules
 
-The header-only [OpenSF COM helpers](../../opensf/include/opensf/com.h)
-use SF's `IUnknown` ABI and Clang's `__uuidof` support. In the native build,
-link `opensf::com` for the headers. The helpers themselves do not require
+The [OpenSF COM helpers](../../opensf/modules/com.cppm)
+use SF's `IUnknown` ABI and Clang's `__uuidof` support. Link
+`opensf::com_module` and, for this example, `opensf::fabriccommon_module`.
+The helpers themselves do not require
 linking SF Common, Boost, WIL or WinRT. Link the relevant Fabric library when
 calling its APIs.
 
 ```cpp
-#include <opensf/com.h>
-#include <FabricCommon.h>
+#include <Unknwn.h>
+
+import opensf.com;
+import opensf.fabriccommon;
 
 struct Greeting final : opensf::implements<IFabricStringResult>
 {
@@ -1983,13 +1986,14 @@ ctest --preset linux-dev -R '^OpenSF\.(AsyncCom|AsyncContext|Com)\.Test$' --outp
 
 ## Adapt COM Begin/End operations to senders
 
-Link `opensf::async` for [async_com](../../opensf/include/opensf/async_com.h)
-and [NVIDIA stdexec](https://github.com/NVIDIA/stdexec). The COM helpers
+Link `opensf::async_module` for [async_com](../../opensf/include/opensf/async_com.h)
+and [NVIDIA stdexec](https://github.com/NVIDIA/stdexec). Link
+`opensf::fabricclient_module` for the query interfaces. The COM helpers
 alone do not depend on stdexec. For example, given a connected query client:
 
 ```cpp
-#include <opensf/async_com.h>
-#include <FabricClient.h>
+import opensf.async;
+import opensf.fabricclient;
 
 auto get_nodes(opensf::com_ptr<IFabricQueryClient> client)
 {
@@ -2007,8 +2011,8 @@ auto get_nodes(opensf::com_ptr<IFabricQueryClient> client)
 }
 ```
 
-Use `auto nodes = co_await get_nodes(client);` inside an `exec::task`
-(`<exec/task.hpp>`), or `auto [nodes] = stdexec::sync_wait(get_nodes(client)).value();`
+Use `auto nodes = co_await get_nodes(client);` inside an `exec::task`,
+or `auto [nodes] = stdexec::sync_wait(get_nodes(client)).value();`
 at a synchronous boundary. `sync_wait` returns an empty optional on stop.
 The sender does not select a scheduler: continuations can run on an SF
 worker, so avoid blocking them and transfer work explicitly when needed.
@@ -2028,11 +2032,12 @@ worker, so avoid blocking them and transfer work explicitly when needed.
 
 ## Author services with coroutines
 
-Link `opensf::runtime` and implement an ordinary C++ class. The SDK supplies
+Link `opensf::runtime_module` and implement an ordinary C++ class. The SDK supplies
 the SF factory, service COM interfaces and Begin/End methods. For example:
 
 ```cpp
-#include <opensf/fabric_runtime.h>
+import std;
+import opensf.runtime;
 
 struct Worker
 {
@@ -2091,13 +2096,14 @@ stop; it does not discard work that ignores cancellation. Stopped maps to
 
 ## Consume FabricRuntime operations
 
-Link `opensf::runtime` for the [runtime senders](../../opensf/include/opensf/fabric_runtime.h)
+Link `opensf::runtime_module` for the [runtime senders](../../opensf/include/opensf/fabric_runtime.h)
 and the native `FabricRuntime` shared library. For example, a service host can
 create the runtime and register a factory in one coroutine:
 
 ```cpp
-#include <exec/task.hpp>
-#include <opensf/fabric_runtime.h>
+import std;
+import opensf.fabricruntime;
+import opensf.runtime;
 
 exec::task<opensf::runtime> start(opensf::com_ptr<IFabricStatelessServiceFactory> factory)
 {
@@ -2120,8 +2126,8 @@ Explicit durations must be nonnegative and less than `INFINITE`.
 
 ### Key-value store transactions
 
-Include [key_value_store.h](../../opensf/include/opensf/key_value_store.h)
-for store operations and `opensf::transaction`. The [Counter host](../../opensf/samples/CounterService/main.cpp)
+Import `opensf.runtime` for [store operations](../../opensf/include/opensf/key_value_store.h)
+and `opensf::transaction`. The [Counter host](../../opensf/samples/CounterService/main.cpp)
 creates a transaction per request. For example, to write a nonempty
 `std::span<std::byte const>` named `bytes`:
 
@@ -2152,8 +2158,7 @@ ctest --preset linux-dev -R '^OpenSF\.Runtime\.Test$'
 
 ## Use standalone Asio with stdexec
 
-Link `opensf::net_module` for standalone Asio and `STDEXEC::asioexec`
-(`opensf::net` for C++20 header consumers). Use
+Link `opensf::net_module` for standalone Asio and `STDEXEC::asioexec`. Use
 `exec::asio::use_sender` as the completion token to await network I/O and
 OpenSF COM senders in the same `exec::task`:
 
@@ -2180,15 +2185,15 @@ cmake --build --preset linux-dev --target OpenSF.Net.Test
 ctest --preset linux-dev -R '^OpenSF\.Net\.Test$'
 ```
 
-## Query nodes with the C++20 client
+## Query nodes with the C++23 client
 
-Link `opensf::client` for [fabric_client](../../opensf/include/opensf/fabric_client.h),
+Link `opensf::client_module` for [fabric_client](../../opensf/include/opensf/fabric_client.h),
 the async helpers and the native `FabricClient` shared library. The wrapper
 provides the node query above as a lazy sender:
 
 ```cpp
-#include <exec/task.hpp>
-#include <opensf/fabric_client.h>
+import std;
+import opensf.client;
 
 exec::task<std::size_t> count_nodes(opensf::fabric_client client)
 {
@@ -2967,11 +2972,9 @@ Despite the suite name, these tests do not boot a FabricNode.
 
 ## Service groups
 
-`objects_ServiceGroup` and `ServiceGroup.Test` set `OPENSF_IMPORT_SERVICE_GROUP`
-to import `opensf.fabricruntime.internal` through `ServiceGroup.Public.h`.
+`ServiceGroup.Public.h` imports `opensf.fabricruntime.internal` directly.
 The runtime module needs neither FabricClient nor KTL.
-External users of `ServiceGroup.InternalPublic.h` retain
-the SDK header path and the same factory declaration and class IDs.
+`ServiceGroup.InternalPublic.h` provides the factory declaration and class IDs.
 
 `ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
 sources and direct counter headers for performance registrations.

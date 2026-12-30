@@ -27,7 +27,6 @@ function(opensf_import_fabric_types target)
         target_include_directories(${target} BEFORE PRIVATE
             "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_BINARY_DIR}/opensf/sdk-imports>")
     endif()
-    target_compile_definitions(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:OPENSF_IMPORT_FABRIC_TYPES>")
     set_property(TARGET ${target} PROPERTY CXX_SCAN_FOR_MODULES ON)
 endfunction()
 

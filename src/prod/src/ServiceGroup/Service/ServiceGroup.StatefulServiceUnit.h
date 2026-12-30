@@ -6,9 +6,6 @@
 #pragma once
 
 #include "ServiceGroup.AsyncOperations.h"
-#ifndef OPENSF_IMPORT_SERVICE_GROUP
-#include "FabricRuntime_.h"
-#endif
 #include "Reliability/Replication/IOperationDataFactory.h"
 
 #include "ServiceGroup.OperationDataFactory.h"

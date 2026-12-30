@@ -1,11 +1,7 @@
 #pragma once
 
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include "Common/ComContracts.h"
 import opensf.fabricruntime.internal;
-#else
-#include <FabricRuntime_.h>
-#endif
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ComStringResult.h"
 #include "Common/FabricComponent.h"

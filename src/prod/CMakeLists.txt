@@ -477,7 +477,7 @@ if(BUILD_SF_NATIVE)
             target_link_libraries(${target} PRIVATE opensf::fabriccommon_internal_module)
         endforeach()
         foreach(target IN ITEMS ServiceGroup.Test objects_data_testcommon objects_txnreplicator_testcommon
-                txnreplicator.test tstore.test OpenSF.Runtime.Test)
+                txnreplicator.test tstore.test)
             target_link_libraries(${target} PRIVATE opensf::fabricruntime_internal_module)
         endforeach()
         target_link_libraries(Client.Test PRIVATE opensf::fabricclient_internal_module
@@ -504,8 +504,7 @@ if(BUILD_SF_NATIVE)
             opensf_configure_fabric_targets("${dir}")
         endif()
     endforeach()
-    foreach(target IN ITEMS SfServiceHost objects_kcomadapter objects_TestHooks
-            opensf_async_module opensf_client_module opensf_runtime_module sfctl EchoService CounterService)
+    foreach(target IN ITEMS SfServiceHost objects_kcomadapter objects_TestHooks sfctl EchoService CounterService)
         opensf_import_fabric_types(${target})
     endforeach()
     if(BUILD_TESTING)

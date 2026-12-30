@@ -8,12 +8,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 #include <FabricAbi.h>
 #include <sal.h>
-#else
-#include <windows.h>
-#endif
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"

@@ -2,12 +2,8 @@
 
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include "ServiceModel/InternalFabricTypes.h"
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include "Common/ComContracts.h"
 import opensf.fabricruntime;
-#else
-#include <FabricRuntime.h>
-#endif
 #include "Common/ComponentConfig.h"
 #include "Common/Path.h"
 #include "ServiceModel/hosting2/HostingTypes.h"

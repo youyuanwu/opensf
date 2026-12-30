@@ -6,12 +6,7 @@
 #pragma once
 
 #include "Common/EnumTrace.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
-#else
-#include "Common/HResultValues.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#endif
 
 namespace Common
 {

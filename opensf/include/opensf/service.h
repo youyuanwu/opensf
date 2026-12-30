@@ -7,11 +7,7 @@
 #include <exec/task.hpp>
 #include <unicode/ustring.h>
 #include <opensf/async_context.h>
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 import opensf.fabricruntime;
-#else
-#include <FabricRuntime.h>
-#endif
 
 namespace opensf
 {

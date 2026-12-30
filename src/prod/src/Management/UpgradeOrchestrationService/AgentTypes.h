@@ -1,11 +1,7 @@
 #pragma once
 
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include "Common/ComContracts.h"
 import opensf.fabricupgradeorchestrationservice.internal;
-#else
-#include <FabricUpgradeOrchestrationService_.h>
-#endif
 #include "Management/Common/ServiceAgentTypes.h"
 #include "ServiceModel/ManagementTypes.h"
 #include "client/ClientServerTransport/SystemMessageTypes.h"

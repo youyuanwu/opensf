@@ -15,9 +15,6 @@
 #include "Common/FabricSerializer.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
-#ifndef OPENSF_IMPORT_SERVICE_GROUP
-#include "FabricRuntime_.h"
-#endif
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ServiceGroup.Serialization.h"

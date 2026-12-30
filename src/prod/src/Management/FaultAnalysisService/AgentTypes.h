@@ -1,11 +1,7 @@
 #pragma once
 
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include "Common/ComContracts.h"
 import opensf.fabricfaultanalysisservice.internal;
-#else
-#include <FabricFaultAnalysisService_.h>
-#endif
 #include "Management/Common/ServiceAgentTypes.h"
 #include "query/HandlerTypes.h"
 #include "client/ClientServerTransport/FaultMessageTypes.h"

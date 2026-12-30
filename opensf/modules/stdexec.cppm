@@ -8,7 +8,6 @@ module;
 
 export module opensf.stdexec;
 
-// Keep the SDK's sender and task types identical to the header-only API.
 export namespace stdexec
 {
     using ::stdexec::completion_signatures;

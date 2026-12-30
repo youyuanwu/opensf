@@ -21,9 +21,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
-#endif
 
 using namespace std;
 using namespace Common;
