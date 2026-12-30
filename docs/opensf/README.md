@@ -3089,7 +3089,16 @@ The [RA interfaces](../../opensf/modules/failover/ra) share scheduling,
 retry, lifecycle, diagnostics and storage contracts with the tests. The
 agent and proxy implementations have separate private interfaces. The
 proxy COM operations and action compatibility table are private to their
-module fragments. Keep event registration in `Infrastructure.EventSource.cpp`
+module fragments. Only [opensf.failover.ra.contracts](../../opensf/modules/failover/ra/contracts.cppm)
+includes the generated public and internal runtime headers in `objects_FailoverRA`.
+It owns the COM proxy and partition declarations and parses templates eagerly.
+Keep KTL-dependent replica data and the nested async operations in
+`opensf.failover.ra.com`, which re-exports the contracts. `ProxyTypes.h`
+imports the contracts through `ComProxyTypes.h` without the async operations.
+`Common/ComProxyAsyncOperation.h` needs only forward declarations of the
+Fabric callback and context; its implementation includes `FabricCommon.h`.
+
+Keep event registration in `Infrastructure.EventSource.cpp`
 and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
 `FailoverUnitType`, which is persisted in the local failover unit map.
 

@@ -7,6 +7,7 @@
 #include <FabricRuntime_.h>
 #include "TransactionTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComUnknownBase.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/JobQueue.h"

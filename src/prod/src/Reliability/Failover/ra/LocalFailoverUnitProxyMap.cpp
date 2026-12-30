@@ -329,7 +329,7 @@ void LocalFailoverUnitProxyMap::CleanupCallback()
 
 void LocalFailoverUnitProxyMap::WriteTo(TextWriter& writer, FormatOptions const &options) const
 {
-    UNREFERENCED_PARAMETER(options);
+    (void)options;
 
     {
         writer.WriteLine("{0} {1} {2} {3}", 

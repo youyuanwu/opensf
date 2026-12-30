@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include "Common/ComProxyAsyncOperation.h"
+#include <winerror.h>
+#include "Common/AsyncOperation.h"
+#include "Common/ComPointer.h"
 #include "Common/ParameterValidator.h"
 
 import std;
@@ -40,11 +41,11 @@ HRESULT ComProxyReplicator::OpenAsyncOperation::EndComAsyncOperation(IFabricAsyn
     return hr;
 }
 
-ErrorCode ComProxyReplicator::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation,  __out std::wstring & replicationEndpoint)
+ErrorCode ComProxyReplicator::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint)
 {
     auto thisPtr = AsyncOperation::End<ComProxyReplicator::OpenAsyncOperation>(asyncOperation);
 
     replicationEndpoint = thisPtr->replicationEndpoint_;
 
-    return thisPtr->Error;
+    return thisPtr->get_Error();
 }

@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ScopedHeap.h"
+#include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Reliability/Failover/common/ReplicaRole.h"
 
 import std;
@@ -51,5 +51,5 @@ HRESULT ComProxyReplicator::BuildIdleReplicaAsyncOperation::EndComAsyncOperation
 ErrorCode ComProxyReplicator::BuildIdleReplicaAsyncOperation::End(AsyncOperationSPtr const & asyncOperation)
 {
     auto thisPtr = AsyncOperation::End<BuildIdleReplicaAsyncOperation>(asyncOperation);
-    return thisPtr->Error;
+    return thisPtr->get_Error();
 }

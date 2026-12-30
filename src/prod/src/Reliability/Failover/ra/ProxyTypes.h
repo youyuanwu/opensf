@@ -1,7 +1,6 @@
 #pragma once
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ActivityDescription.h"
 #include "Common/AsyncFabricComponent.h"
 #include "Common/ComUnknownBase.h"
@@ -22,8 +21,10 @@
 #include "Transport/MessageTypes.h"
 #include "client/ClientPointers.h"
 #include "data/txnreplicator/TransactionalReplicatorPointers.h"
-#include "Hosting2/IApplicationHost.h"
 #include "OperationManagerTypes.h"
+
+#include "ComProxyTypes.h"
+#include "Hosting2/IApplicationHost.h"
 
 namespace Common { template<typename T, typename R> class JobQueue; }
 namespace Transport
@@ -55,17 +56,10 @@ namespace Reliability
 #include "ProxyId.h"
 #include "IReconfigurationAgentProxy.h"
 #include "ReconfigurationAgentProxy.h"
-#include "ComProxyReplicator.h"
-#include "ComProxyStatefulService.h"
-#include "ComProxyStatelessService.h"
 #include "AccessStatus.h"
 #include "AccessStatusType.h"
 #include "ReadWriteStatusValue.h"
 #include "ReadWriteStatusState.h"
-#include "ComServicePartitionInfo.h"
-#include "ComServicePartitionBase.h"
-#include "ComStatelessServicePartition.h"
-#include "ComStatefulServicePartition.h"
 #include "CatchupType.h"
 #include "CatchupResult.h"
 #include "UpdateConfigurationReason.h"

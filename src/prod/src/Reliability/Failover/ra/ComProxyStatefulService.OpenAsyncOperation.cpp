@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include "Common/ComProxyAsyncOperation.h"
+#include <winerror.h>
+#include "Common/AsyncOperation.h"
 
 import std;
 import opensf.failover.ra.com;
@@ -31,14 +31,14 @@ HRESULT ComProxyStatefulService::OpenAsyncOperation::EndComAsyncOperation(IFabri
     return hr;
 }
 
-ErrorCode ComProxyStatefulService::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, __out ComProxyReplicatorUPtr & replication)
+ErrorCode ComProxyStatefulService::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, ComProxyReplicatorUPtr & replication)
 {
     auto thisPtr = AsyncOperation::End<ComProxyStatefulService::OpenAsyncOperation>(asyncOperation);
 
-    if(thisPtr->Error.IsSuccess())
+    if(thisPtr->get_Error().IsSuccess())
     {
         replication = std::make_unique<ComProxyReplicator>(thisPtr->replicator_);
     }
 
-    return thisPtr->Error;
+    return thisPtr->get_Error();
 }

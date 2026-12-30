@@ -165,6 +165,7 @@ SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h
 SDK_IMPORTS = {
     "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
+    "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
@@ -505,6 +506,14 @@ def main():
             forbidden += ("/FabricClient_.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if target in ("objects_FailoverRA", "RA.Test"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
+        if target == "objects_FailoverRA":
+            if source.as_posix().endswith("/failover/ra/contracts.cppm"):
+                forbidden += ("/ktl.h", "/Failover/ra/ProxyTypes.h")
+            else:
+                forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
+                              "/FabricRuntime.h", "/FabricRuntime_.h")
+            if not source.as_posix().endswith("/failover/ra/com.cppm"):
+                forbidden += ("/Common/ComProxyAsyncOperation.h",)
         if (target in ("objects_ImageStore", "ImageStore.Test", "objects_FileStoreService", "objects_Client")
                 or source.as_posix().endswith(("/node/services.cppm", "/ClusterBaselineAsyncOperation.cpp"))):
             forbidden += ("/Common/SecurityDescriptor.h", "/Common/ProfileHandle.h")

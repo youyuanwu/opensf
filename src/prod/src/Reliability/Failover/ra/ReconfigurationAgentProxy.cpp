@@ -58,7 +58,7 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginOpen(
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
+    (void)timeout;
 
     wstring nodeIdString, hostIdString, nodeName;
     uint64 nodeInstanceId = 0;
@@ -129,7 +129,7 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginClose(
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
+    (void)timeout;
 
     return AsyncOperation::CreateAndStart<CloseAsyncOperation>(*this, callback, parent);
 }
@@ -195,7 +195,7 @@ void ReconfigurationAgentProxy::ProcessIpcMessage(
     Transport::MessageUPtr && message, 
     Transport::IpcReceiverContextUPtr && receiverContext)
 {  
-    UNREFERENCED_PARAMETER(receiverContext);
+    (void)receiverContext;
 
     RAPEventSource::Events->ProxyMessageReceived(id_, message->Action, wformatString(message->MessageId));
 
@@ -1697,8 +1697,8 @@ void ReconfigurationAgentProxy::RemoveFailoverUnitProxy(FailoverUnitProxySPtr co
 
 void ReconfigurationAgentProxy::FinishMessageProcessing(FailoverUnitProxyContext<ProxyRequestMessageBody> & context, Common::ErrorCode errorCode, Transport::MessageUPtr && reply)
 {
-    UNREFERENCED_PARAMETER(context);
-    UNREFERENCED_PARAMETER(errorCode);
+    (void)context;
+    (void)errorCode;
 
     SendReplyAndTrace(move(reply));
 }

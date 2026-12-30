@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComProxyAsyncOperation.h"
+#include <winerror.h>
+#include "Common/AsyncOperation.h"
+#include "Common/ComPointer.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.failover.ra.com;
@@ -27,7 +28,7 @@ AsyncOperationSPtr ComProxyReplicator::BeginOpen(
     return AsyncOperation::CreateAndStart<OpenAsyncOperation>(*this, callback, parent);
 }
 
-ErrorCode ComProxyReplicator::EndOpen(AsyncOperationSPtr const & asyncOperation,  __out wstring & replicationEndpoint)
+ErrorCode ComProxyReplicator::EndOpen(AsyncOperationSPtr const & asyncOperation, wstring & replicationEndpoint)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OpenAsyncOperation::End(asyncOperation, replicationEndpoint);
@@ -75,7 +76,7 @@ ErrorCode ComProxyReplicator::EndClose(AsyncOperationSPtr const & asyncOperation
     return CloseAsyncOperation::End(asyncOperation);
 }
 
-ErrorCode ComProxyReplicator::GetStatus(__out FABRIC_SEQUENCE_NUMBER & firstLsn, __out FABRIC_SEQUENCE_NUMBER & lastLsn)
+ErrorCode ComProxyReplicator::GetStatus(FABRIC_SEQUENCE_NUMBER & firstLsn, FABRIC_SEQUENCE_NUMBER & lastLsn)
 {
     HRESULT hr = replicator_->GetCurrentProgress(&lastLsn);
 
@@ -153,7 +154,7 @@ AsyncOperationSPtr ComProxyReplicator::BeginOnDataLoss(
     return AsyncOperation::CreateAndStart<OnDataLossAsyncOperation>(*this, callback, parent);
 }
 
-ErrorCode ComProxyReplicator::EndOnDataLoss(AsyncOperationSPtr const & asyncOperation, __out bool & isStateChanged)
+ErrorCode ComProxyReplicator::EndOnDataLoss(AsyncOperationSPtr const & asyncOperation, bool & isStateChanged)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
@@ -161,7 +162,7 @@ ErrorCode ComProxyReplicator::EndOnDataLoss(AsyncOperationSPtr const & asyncOper
 
 // IFabricInternalReplicator
 
-ErrorCode ComProxyReplicator::GetReplicatorQueryResult(__out ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+ErrorCode ComProxyReplicator::GetReplicatorQueryResult(ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     HRESULT hr = E_NOTIMPL;
     

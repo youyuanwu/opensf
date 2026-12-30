@@ -48,7 +48,7 @@ Common::ErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAs
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAsyncOperation::DoReplicatorGetQuery(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;

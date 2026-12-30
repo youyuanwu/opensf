@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include <winerror.h>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ComPointer.h"
 #include "Common/ComUtility.h"
 #include "Common/Guid.h"
@@ -15,6 +15,7 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.failover.ra.contracts;
 import opensf.failover.ra.events;
 import opensf.failover.ra.partitions;
 
@@ -174,10 +175,10 @@ ErrorCode ComStatefulServicePartition::Test_IsLeaseExpired(bool & isLeaseExpired
 }
 
 HRESULT ComStatefulServicePartition::CreateReplicator(
-    __in ::IFabricStateProvider *stateProvider,
-    __in_opt ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-    __out ::IFabricReplicator **replicator,
-    __out ::IFabricStateReplicator **stateReplicator)
+    ::IFabricStateProvider *stateProvider,
+    ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+    ::IFabricReplicator **replicator,
+    ::IFabricStateReplicator **stateReplicator)
 {  
     FailoverUnitProxySPtr failoverUnitProxySPtr;
     HRESULT hr = PrepareToCreateReplicator(failoverUnitProxySPtr);
@@ -203,7 +204,7 @@ HRESULT ComStatefulServicePartition::CreateReplicator(
     if(FAILED(hr))
     {
         RAPEventSource::Events->SFPartitionFailedToCreateReplicator(
-            static_cast<_int64>(replicaId_),
+            static_cast<int64>(replicaId_),
             hr);
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -364,13 +365,13 @@ HRESULT ComStatefulServicePartition::ReportMoveCost(FABRIC_MOVE_COST moveCost)
 }
 
 HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
-    __in ::IFabricStateProvider2Factory * factory,
-    __in ::IFabricDataLossHandler * dataLossHandler,
-    __in_opt ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-    __in_opt ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-    __out ::IFabricPrimaryReplicator ** primaryReplicator,
-    __out void ** transactionalReplicator)
+    ::IFabricStateProvider2Factory * factory,
+    ::IFabricDataLossHandler * dataLossHandler,
+    ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+    ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    ::IFabricPrimaryReplicator ** primaryReplicator,
+    void ** transactionalReplicator)
 {
     FailoverUnitProxySPtr failoverUnitProxySPtr;
     Common::ComPointer<IFabricCodePackageActivationContext> activationContext;
@@ -413,7 +414,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
     if (FAILED(hr))
     {
         RAPEventSource::Events->SFPartitionFailedToCreateReplicator(
-            static_cast<_int64>(replicaId_),
+            static_cast<int64>(replicaId_),
             hr);
     }
 
@@ -421,14 +422,14 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
 }
 
 HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
-    __in ::IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
-    __in ::IFabricStateProvider2Factory * factory,
-    __in ::IFabricDataLossHandler * dataLossHandler,
-    __in_opt ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-    __in_opt ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings, 
-    __out ::IFabricPrimaryReplicator ** primaryReplicator,
-    __out void ** transactionalReplicator)
+    ::IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
+    ::IFabricStateProvider2Factory * factory,
+    ::IFabricDataLossHandler * dataLossHandler,
+    ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+    ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    ::IFabricPrimaryReplicator ** primaryReplicator,
+    void ** transactionalReplicator)
 {
     if (!runtimeConfigurations)
     {
@@ -463,7 +464,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
     if (FAILED(hr))
     {
         RAPEventSource::Events->SFPartitionFailedToCreateReplicator(
-            static_cast<_int64>(replicaId_),
+            static_cast<int64>(replicaId_),
             hr);
     }
 
@@ -471,12 +472,12 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
 }
 
 HRESULT ComStatefulServicePartition::GetKtlSystem(
-    __out void** ktlSystem)
+    void** ktlSystem)
 {
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (!failoverUnitProxySPtr)
     {
-        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<_int64>(replicaId_));
+        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<int64>(replicaId_));
         return ComUtility::OnPublicApiReturn(ErrorCode(ErrorCodeValue::ObjectClosed));
     }
 
@@ -528,21 +529,21 @@ FABRIC_SERVICE_PARTITION_ACCESS_STATUS ComStatefulServicePartition::GetWriteStat
     return rv;
 }
 
-HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(__out FailoverUnitProxySPtr & failoverUnitProxySPtr)
+HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(FailoverUnitProxySPtr & failoverUnitProxySPtr)
 {
-    RAPEventSource::Events->SFPartitionCreatingReplicator(static_cast<_int64>(replicaId_));
+    RAPEventSource::Events->SFPartitionCreatingReplicator(static_cast<int64>(replicaId_));
     AcquireWriteLock grab(lock_);
 
     if (!isValidPartition_)
     {
-        RAPEventSource::Events->SFPartitionInvalidReplica(static_cast<_int64>(replicaId_));
+        RAPEventSource::Events->SFPartitionInvalidReplica(static_cast<int64>(replicaId_));
         return ErrorCode(ErrorCodeValue::ObjectClosed).ToHResult();
     }
 
     if (createReplicatorAlreadyCalled_ || isServiceOpened_)
     {
         RAPEventSource::Events->SFPartitionReplicaAlreadyOpen(
-            static_cast<_int64>(replicaId_),
+            static_cast<int64>(replicaId_),
             isServiceOpened_,
             createReplicatorAlreadyCalled_);
         return ErrorCode(ErrorCodeValue::InvalidState).ToHResult();
@@ -554,7 +555,7 @@ HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(__out FailoverUni
 
     if (!failoverUnitProxySPtr)
     {
-        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<_int64>(replicaId_));
+        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<int64>(replicaId_));
         return ErrorCode(ErrorCodeValue::ObjectClosed).ToHResult();
     }
 
