@@ -5,6 +5,9 @@
 
 #pragma once 
 
+#include "Common/FabricSerialization.h"
+#include "Common/SizeEstimatorHelper.h"
+
 namespace ServiceModel
 {
     class ServicePartitionInformation

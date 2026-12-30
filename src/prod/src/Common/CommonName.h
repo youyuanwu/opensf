@@ -10,7 +10,7 @@
 #if !defined(PLATFORM_UNIX)
 #include <windows.h>
 #endif
-#include <wincrypt.h>
+import opensf.win32.certificates;
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/X509FindType.h"
@@ -34,7 +34,7 @@ namespace Common
 
         X509FindType::Enum Type() const override;
         void const * Value() const override;
-        DWORD Flag() const override;
+        Win32ULong Flag() const override;
         bool PrimaryValueEqualsTo(CommonName const & other) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;

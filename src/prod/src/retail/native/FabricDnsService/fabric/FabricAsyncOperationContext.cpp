@@ -10,9 +10,9 @@ using namespace DNS;
 
 /*static*/
 void FabricAsyncOperationContext::Create(
-    __out FabricAsyncOperationContext::SPtr& spContext,
-    __in KAllocator& allocator,
-    __in IFabricAsyncOperationCallback* pCallback
+    FabricAsyncOperationContext::SPtr& spContext,
+    KAllocator& allocator,
+    IFabricAsyncOperationCallback* pCallback
     )
 {
     spContext = _new(TAG, allocator) FabricAsyncOperationContext(pCallback);
@@ -20,7 +20,7 @@ void FabricAsyncOperationContext::Create(
 }
 
 FabricAsyncOperationContext::FabricAsyncOperationContext(
-    __in IFabricAsyncOperationCallback* pCallback
+    IFabricAsyncOperationCallback* pCallback
     ) : _spCallback(pCallback),
     _fIsCompleted(false),
     _fCompletedSync(false)
@@ -32,7 +32,7 @@ FabricAsyncOperationContext::~FabricAsyncOperationContext()
 }
 
 HRESULT FabricAsyncOperationContext::get_Callback(
-    __out IFabricAsyncOperationCallback **callback
+    IFabricAsyncOperationCallback **callback
     )
 {
     ComPointer<IFabricAsyncOperationCallback> spCallback = _spCallback;

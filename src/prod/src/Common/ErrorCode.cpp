@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/ErrorCode.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon.internal;
 #include "Common/NtStatusInterop.h"
 #include "Common/ProcessInfo.h"
-#include "Common/InternalComContracts.h"
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonEventSource.h"
-#include "Common/ComPointer.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
@@ -154,12 +154,12 @@ bool ErrorCode::IsError(ErrorCodeValue::Enum value) const
 
 bool ErrorCode::IsWin32Error(DWORD win32Error) const
 {
-    return ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_WIN32(win32Error));
+    return ReadValue() == static_cast<ErrorCodeValue::Enum>(opensf::win32::FromWin32(win32Error));
 }
 
 bool Common::NtStatusInterop::Matches(ErrorCode const & error, Status status)
 {
-    return error.ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_NT(status));
+    return error.ReadValue() == static_cast<ErrorCodeValue::Enum>(opensf::win32::FromNt(status));
 }
 
 void ErrorCode::SetThreadErrorMessage() const
@@ -264,7 +264,7 @@ SfResult ErrorCode::ToHResult() const
 
 Common::NtStatusInterop::Status Common::NtStatusInterop::FromErrorCode(ErrorCode const & error)
 {
-    return error.ToHResult() & ~FACILITY_NT_BIT;
+    return error.ToHResult() & ~opensf::win32::NtFacilityBit;
 }
 
 ErrorCode ErrorCode::FromHResult(SfResult hr)
@@ -306,12 +306,12 @@ ErrorCode ErrorCode::FromWin32Error()
 
 ErrorCode ErrorCode::FromWin32Error(DWORD win32Error)
 {
-    return FromHResult(HRESULT_FROM_WIN32(win32Error));
+    return FromHResult(opensf::win32::FromWin32(win32Error));
 }
 
 ErrorCode Common::NtStatusInterop::ToErrorCode(Status status)
 {
-    return ErrorCode::FromHResult(HRESULT_FROM_NT(status));
+    return ErrorCode::FromHResult(opensf::win32::FromNt(status));
 }
 
 ErrorCode ErrorCode::FromErrno()
@@ -322,12 +322,12 @@ ErrorCode ErrorCode::FromErrno()
 ErrorCode ErrorCode::FromErrno(int error)
 {
     // Preserve SF's historical HRESULT encoding for raw errno values.
-    return FromHResult(HRESULT_FROM_WIN32(error));
+    return FromHResult(opensf::win32::FromWin32(error));
 }
 
 bool ErrorCode::IsErrno(int error) const
 {
-    return ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_WIN32(error));
+    return ReadValue() == static_cast<ErrorCodeValue::Enum>(opensf::win32::FromWin32(error));
 }
 
 ErrorCode ErrorCode::TraceReturn(

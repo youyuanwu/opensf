@@ -34,40 +34,40 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
         virtual void OnBeforeStateChange(
-            __in LPCWSTR fromState,
-            __in LPCWSTR toState
+            LPCWSTR fromState,
+            LPCWSTR toState
         ) override;
 
     public:
-        typedef KDelegate<void(__in_opt IDnsMessage*, __in_opt PVOID)> DnsResolveFqdnOpCallback;
+        typedef KDelegate<void(IDnsMessage*, PVOID)> DnsResolveFqdnOpCallback;
 
     public:
         static void Create(
-            __out DnsResolveFqdnOp::SPtr& spResolveOp,
-            __in KAllocator& allocator,
-            __in IDnsTracer& tracer,
-            __in INetIoManager& netIoManager,
-            __in IDnsParser& dnsParser,
-            __in INetworkParams& networkParams,
-            __in const DnsServiceParams& params
+            DnsResolveFqdnOp::SPtr& spResolveOp,
+            KAllocator& allocator,
+            IDnsTracer& tracer,
+            INetIoManager& netIoManager,
+            IDnsParser& dnsParser,
+            INetworkParams& networkParams,
+            const DnsServiceParams& params
         );
 
     private:
         DnsResolveFqdnOp(
-            __in IDnsTracer& tracer,
-            __in INetIoManager& netIoManager,
-            __in IDnsParser& dnsParser,
-            __in INetworkParams& networkParams,
-            __in const DnsServiceParams& params
+            IDnsTracer& tracer,
+            INetIoManager& netIoManager,
+            IDnsParser& dnsParser,
+            INetworkParams& networkParams,
+            const DnsServiceParams& params
         );
 
     public:
         void StartResolve(
-            __in_opt KAsyncContextBase* const parent,
-            __in KStringView& activityId,
-            __in KString& strQuestion,
-            __in DnsResolveFqdnOpCallback resolveCallback,
-            __in_opt PVOID context
+            KAsyncContextBase* const parent,
+            KStringView& activityId,
+            KString& strQuestion,
+            DnsResolveFqdnOpCallback resolveCallback,
+            PVOID context
         );
 
     private:
@@ -81,9 +81,9 @@ namespace DNS
 
     private:
         void OnDnsRemoteQueryCompleted(
-            __in KBuffer& buffer,
-            __in ULONG numberOfBytesInBuffer,
-            __in_opt PVOID context
+            KBuffer& buffer,
+            ULONG numberOfBytesInBuffer,
+            PVOID context
         );
 
     private:

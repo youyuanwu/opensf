@@ -6,7 +6,7 @@
 #pragma once 
 
 #include "Common/EnumTrace.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 
 namespace ServiceModel
 {

@@ -6,7 +6,6 @@
 #pragma once
 
 #include <vector>
-#include "Common/ComUnknownBase.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Guid.h"
 #include "Common/TextTraceWriter.h"
@@ -52,17 +51,17 @@ namespace ServiceGroup
         //
         // IFabricOperationData methods.
         //
-        STDMETHOD(GetData)(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER ** buffers);
+        STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER ** buffers);
         
         //
         // Initialization for this operation data.
         //
         STDMETHOD(FinalConstruct)(
-            __in FABRIC_OPERATION_TYPE operationType, 
-            __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, 
-            __in IFabricOperationData* operationData,
-            __in const Common::Guid& partitionId,
-            __in BOOLEAN emptyOperationIgnored
+            FABRIC_OPERATION_TYPE operationType,
+            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            IFabricOperationData* operationData,
+            const Common::Guid& partitionId,
+            BOOLEAN emptyOperationIgnored
             );
        //
        // Additional methods.
@@ -109,13 +108,13 @@ namespace ServiceGroup
         // IFabricOperation methods.
         //
         const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE get_Metadata(void);
-        STDMETHOD(GetData)(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER** buffers);
+        STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers);
         STDMETHOD(Acknowledge)(void);
         
         //
         // Initialization/Cleanup for this operation.
         //
-        STDMETHOD(FinalConstruct)(__in FABRIC_OPERATION_TYPE operationType, __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, __in IFabricOperation* operation);
+        STDMETHOD(FinalConstruct)(FABRIC_OPERATION_TYPE operationType, FABRIC_ATOMIC_GROUP_ID atomicGroupId, IFabricOperation* operation);
     
     protected:
         IFabricOperation* innerOperation_;

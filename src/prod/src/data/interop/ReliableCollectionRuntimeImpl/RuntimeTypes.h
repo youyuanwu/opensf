@@ -2,7 +2,7 @@
 
 #include "RuntimeApiTypes.h"
 #include "ProviderTypes.h"
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 #include "data/utilities/LockTypes.h"
 #include "data/utilities/StatusConverter.h"
 #include "Common/StringUtility.h"

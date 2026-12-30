@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComponentConfigMacros.h"
+#include "Common/Global.h"
 
 import opensf.hosting.config;
 

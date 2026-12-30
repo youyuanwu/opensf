@@ -10,7 +10,7 @@
 #include "Transport/TransportSecurity.Linux.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/SecurityCredentials.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
 #include "Transport/MessageHeaders.h"
 #include "Transport/TcpTransportUtility.h"

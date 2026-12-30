@@ -24,13 +24,13 @@ namespace Reliability
                 BaseOperation)
 
         public:
-            explicit OpenOperation(__in Replicator & replicator);
+            explicit OpenOperation(Replicator & replicator);
 
             virtual ~OpenOperation() { }
 
             static HRESULT End(
-                __in IFabricAsyncOperationContext *context, 
-                __out IFabricStringResult **replicationEndpoint);
+                IFabricAsyncOperationContext *context,
+                IFabricStringResult **replicationEndpoint);
 
         protected:
 

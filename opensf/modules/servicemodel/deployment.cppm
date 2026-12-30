@@ -7,7 +7,7 @@ module;
 #include "Common/Path.h"
 #include "Common/FileChangeMonitor.h"
 #include "Common/FabricVersion.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "ServiceModel/transport/ProtectionLevel.h"
 #include "Transport/IpcTypes.h"
 #include "Management/ImageModel/RunLayoutSpecification.h"
@@ -36,7 +36,7 @@ module;
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurement.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/HealthReportSendOptions.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurementRequest.h"
@@ -313,6 +313,7 @@ export namespace ServiceModel::GrantAccessType
 {
     using ::ServiceModel::GrantAccessType::Enum;
     using enum ::ServiceModel::GrantAccessType::Enum;
+    using ::ServiceModel::GrantAccessType::WriteToTextWriter;
 }
 
 export namespace ServiceModel::HostIsolationMode

@@ -41,7 +41,7 @@ namespace Reliability
             Common::AsyncOperationSPtr BeginOpen(
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
-            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation, __out std::wstring & replicationEndpoint);
+            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint);
 
             Common::AsyncOperationSPtr BeginChangeRole(
                 ::FABRIC_EPOCH const & epoch,
@@ -63,7 +63,7 @@ namespace Reliability
 
             void Abort();
 
-            Common::ErrorCode GetStatus(__out FABRIC_SEQUENCE_NUMBER & firstLsn, __out FABRIC_SEQUENCE_NUMBER & lastLsn);
+            Common::ErrorCode GetStatus(FABRIC_SEQUENCE_NUMBER & firstLsn, FABRIC_SEQUENCE_NUMBER & lastLsn);
 
             // IFabricPrimaryReplicator
 
@@ -89,13 +89,13 @@ namespace Reliability
             Common::AsyncOperationSPtr BeginOnDataLoss(
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
-            Common::ErrorCode EndOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation, __out bool & isStateChanged);
+            Common::ErrorCode EndOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation, bool & isStateChanged);
 
             Common::ErrorCode RemoveIdleReplica(FABRIC_REPLICA_ID replicaId);
 
             // IFabricInternalReplicator
 
-            Common::ErrorCode GetReplicatorQueryResult(__out ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+            Common::ErrorCode GetReplicatorQueryResult(ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
         private:
             template<typename T>

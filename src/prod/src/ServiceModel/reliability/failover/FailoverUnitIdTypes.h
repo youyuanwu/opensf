@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
 #include "ServiceModel/Constants.h"

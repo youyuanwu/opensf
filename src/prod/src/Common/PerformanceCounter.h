@@ -9,16 +9,12 @@
 #include <string>
 #include <utility>
 #include <stddef.h>
-#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/IntegerTypes.h"
-#endif
 
 namespace Common
 {
-#ifndef OPENSF_IMPORT_COMPONENTS
 	using PerformanceCounterValue = int64;
 	using PerformanceCounterId = uint32;
-#endif
 
 #define BEGIN_COUNTER_SET_DEFINITION(id, name, description, instanceType) \
 public: \

@@ -6,9 +6,6 @@
 #pragma once
 
 #include <queue>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/TextTraceWriter.h"
-#endif
 #include "Transport/Message.h"
 #include "Transport/ReceiverContext.h"
 #include "ServiceMethodCallDispatcher.h"

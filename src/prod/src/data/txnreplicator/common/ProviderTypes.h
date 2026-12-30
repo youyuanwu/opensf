@@ -1,10 +1,6 @@
 #pragma once
 
-#ifdef OPENSF_IMPORT_FABRIC_TYPES
 import opensf.fabrictypes.internal;
-#else
-#include "ServiceModel/InternalFabricTypes.h"
-#endif
 #include "data/utilities/CollectionTypes.h"
 #include "data/utilities/PartitionedReplicaId.h"
 #include "data/utilities/IStatefulPartition.h"

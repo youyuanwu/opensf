@@ -1,9 +1,9 @@
 #include "Common/NtStatusInterop.h"
 #include "Common/ServicePlacementPolicyHelper.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.common.error;
 import opensf.common.formatting;
 

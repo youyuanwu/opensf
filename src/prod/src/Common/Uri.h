@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"

@@ -18,8 +18,8 @@ using namespace Management::FaultAnalysisService;
 StringLiteral const TraceComponent("FaultAnalysisServiceAgentQueryMessageHandler");
 
 FaultAnalysisServiceAgentQueryMessageHandler::FaultAnalysisServiceAgentQueryMessageHandler(
-    __in FaultAnalysisServiceAgent & owner,
-    __in QueryMessageHandlerUPtr & queryMessageHandler,
+    FaultAnalysisServiceAgent & owner,
+    QueryMessageHandlerUPtr & queryMessageHandler,
     MessageUPtr && request,
     IpcReceiverContextUPtr && requestContext,
     TimeSpan const timeout,
@@ -42,7 +42,7 @@ AsyncOperationSPtr FaultAnalysisServiceAgentQueryMessageHandler::BeginAcceptRequ
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
+    (void)clientRequest;
     return queryMessageHandler_->BeginProcessQueryMessage(Request, timespan, callback, parent);
 }
 

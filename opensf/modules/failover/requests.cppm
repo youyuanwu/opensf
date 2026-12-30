@@ -7,7 +7,7 @@ module;
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TimeSpan.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Transport/TransportFwd.h"
 
 namespace Common { class Uri; }

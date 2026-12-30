@@ -1,6 +1,6 @@
 #pragma once
 
-#include <FabricFaultAnalysisService_.h>
+import opensf.fabricfaultanalysisservice.internal;
 #include "Management/Common/ServiceAgentTypes.h"
 #include "query/HandlerTypes.h"
 #include "client/ClientServerTransport/FaultMessageTypes.h"

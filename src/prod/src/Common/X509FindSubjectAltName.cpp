@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/X509FindSubjectAltName.h"
+import opensf.win32.scalars;
+import opensf.win32.certificates;
 #include "Common/NtStatusInterop.h"
 #include <cstring>
 #include <KtlStatus.h>
-#include <wincrypt.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
@@ -59,7 +60,7 @@ ErrorCode X509FindSubjectAltName::Create(CERT_ALT_NAME_ENTRY const & certAltName
 ErrorCode X509FindSubjectAltName::Initialize(CERT_ALT_NAME_ENTRY const & certAltName)
 {
     certAltName_.dwAltNameChoice = certAltName.dwAltNameChoice;
-    if (certAltName_.dwAltNameChoice != CERT_ALT_NAME_DNS_NAME)
+    if (certAltName_.dwAltNameChoice != opensf::win32::DnsName)
         return Common::NtStatusInterop::ToErrorCode(ktl::status::not_supported);
 
     wstring dnsName(certAltName.pwszDNSName);
@@ -107,7 +108,7 @@ void const * X509FindSubjectAltName::Value() const
 void X509FindSubjectAltName::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     // The output must be parsable by X509FindValue::Create()
-    w << szOID_SUBJECT_ALT_NAME2 << L':' << certAltName_.dwAltNameChoice << L'=' << certAltName_.pwszDNSName;
+    w << opensf::win32::SubjectAltNameOid << L':' << certAltName_.dwAltNameChoice << L'=' << certAltName_.pwszDNSName;
 }
 
 void X509FindSubjectAltName::OnWriteTo(TextWriter & w, FormatOptions const & f) const
@@ -122,7 +123,7 @@ bool X509FindSubjectAltName::EqualsTo(X509FindValue const & other) const
 
     switch (certAltName_.dwAltNameChoice)
     {
-    case CERT_ALT_NAME_DNS_NAME:
+    case opensf::win32::DnsName:
         return StringUtility::AreEqualCaseInsensitive(
             certAltName_.pwszDNSName,
             ((X509FindSubjectAltName const &)other).certAltName_.pwszDNSName);
@@ -143,7 +144,7 @@ void* X509FindSubjectAltName::PrimaryValueToPublicPtr(Common::ScopedHeap & heap)
     std::copy(nameBuffer_.begin(), nameBuffer_.end(), bufferRPtr.GetRawArray());
 
     ReferencePointer<CERT_ALT_NAME_ENTRY> certAltNameRPtr = heap.AddItem<CERT_ALT_NAME_ENTRY>();
-    Invariant(certAltName_.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME);
+    Invariant(certAltName_.dwAltNameChoice == opensf::win32::DnsName);
     certAltNameRPtr->dwAltNameChoice = certAltName_.dwAltNameChoice;
     certAltNameRPtr->pwszDNSName = (LPWSTR)bufferRPtr.GetRawArray();
 

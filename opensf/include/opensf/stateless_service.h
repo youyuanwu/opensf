@@ -22,19 +22,19 @@ namespace opensf
         public:
             using service_adapter<IFabricStatelessServiceInstance, Service, Scheduler>::service_adapter;
 
-            HRESULT STDMETHODCALLTYPE BeginOpen(IFabricStatelessServicePartition * partition,
+            HRESULT __cdecl BeginOpen(IFabricStatelessServicePartition * partition,
                 IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) noexcept override
             {
-                if (!context) { return E_POINTER; }
+                if (!context) { return Common::HResultValues::ArgumentNull; }
                 *context = nullptr;
-                if (!partition) { return E_POINTER; }
+                if (!partition) { return Common::HResultValues::ArgumentNull; }
                 stateless_partition retained;
                 retained.copy_from(partition);
                 return begin_async<std::string, open_operation>(this->scheduler_,
                     [this, retained] { return this->service_.open(retained); }, callback, context, this);
             }
 
-            HRESULT STDMETHODCALLTYPE EndOpen(IFabricAsyncOperationContext * context,
+            HRESULT __cdecl EndOpen(IFabricAsyncOperationContext * context,
                 IFabricStringResult ** address) noexcept override
             {
                 return end_address<open_operation>(context, address, this);
@@ -49,7 +49,7 @@ namespace opensf
             using factory_adapter<IFabricStatelessServiceFactory,
                 stateless_adapter<Service, Scheduler>, Scheduler, Create>::factory_adapter;
 
-            HRESULT STDMETHODCALLTYPE CreateInstance(LPCWSTR type, FABRIC_URI name, ULONG size, ::byte const * data,
+            HRESULT __cdecl CreateInstance(LPCWSTR type, FABRIC_URI name, ULONG size, ::byte const * data,
                 FABRIC_PARTITION_ID partition, FABRIC_INSTANCE_ID id, IFabricStatelessServiceInstance ** result) noexcept override
             {
                 return this->create(type, name, size, data, partition, id, result);

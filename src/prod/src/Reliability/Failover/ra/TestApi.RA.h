@@ -22,7 +22,7 @@ namespace ReliabilityTestApi
 {
     namespace ReconfigurationAgentComponentTestApi
     {
-        Common::ErrorCode IsLeaseExpired(Common::ComPointer<IFabricStatefulServicePartition> const& partition, __out bool & isLeaseExpired);
+        Common::ErrorCode IsLeaseExpired(Common::ComPointer<IFabricStatefulServicePartition> const& partition, bool & isLeaseExpired);
 
         class ReconfigurationAgentTestHelper
         {

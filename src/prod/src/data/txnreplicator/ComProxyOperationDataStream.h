@@ -19,20 +19,20 @@ namespace TxnReplicator
     public:
 
         static NTSTATUS Create(
-            __in Data::Utilities::PartitionedReplicaId const & traceId,
-            __in Common::ComPointer<IFabricOperationDataStream> comOperationDataStream,
-            __in KAllocator & allocator,
-            __out ComProxyOperationDataStream::SPtr & comProxyOperationDataStream) noexcept;
+            Data::Utilities::PartitionedReplicaId const & traceId,
+            Common::ComPointer<IFabricOperationDataStream> comOperationDataStream,
+            KAllocator & allocator,
+            ComProxyOperationDataStream::SPtr & comProxyOperationDataStream) noexcept;
 
         ktl::Awaitable<NTSTATUS> GetNextAsync(
-            __in ktl::CancellationToken const & cancellationToken,
-            __out Data::Utilities::OperationData::CSPtr & result) noexcept override;
+            ktl::CancellationToken const & cancellationToken,
+            Data::Utilities::OperationData::CSPtr & result) noexcept override;
 
     private:
 
         ComProxyOperationDataStream(
-            __in Data::Utilities::PartitionedReplicaId const & traceId,
-            __in Common::ComPointer<IFabricOperationDataStream> comOperationStream);
+            Data::Utilities::PartitionedReplicaId const & traceId,
+            Common::ComPointer<IFabricOperationDataStream> comOperationStream);
 
         class AsyncGetNextContextBase : 
             public Ktl::Com::FabricAsyncContextBase
@@ -51,13 +51,13 @@ namespace TxnReplicator
 
         public:
 
-            ktl::Awaitable<NTSTATUS> GetNextAsync(__out Data::Utilities::OperationData::CSPtr & operationData) noexcept;
+            ktl::Awaitable<NTSTATUS> GetNextAsync(Data::Utilities::OperationData::CSPtr & operationData) noexcept;
             
             Data::Utilities::OperationData::CSPtr GetResult() noexcept;
 
         protected:
 
-            HRESULT OnEnd(__in IFabricAsyncOperationContext & context) noexcept;
+            HRESULT OnEnd(IFabricAsyncOperationContext & context) noexcept;
 
         private:
             

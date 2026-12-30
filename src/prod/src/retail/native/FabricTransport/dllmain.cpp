@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTransport_.h>
+import opensf.fabrictransport.internal;
 #include "Communication/TcpServiceCommunication/FactoryTypes.h"
 #include "api/wrappers/ComFabricTransportClientFactory.h"
 #include "api/wrappers/ComFabricTransportListenerFactory.h"
@@ -17,13 +17,13 @@
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricTransportListener(
-    /* [in] */ __RPC__in REFIID interfaceId,
-    /* [in] */ __RPC__in  FABRIC_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in FABRIC_TRANSPORT_LISTEN_ADDRESS *address,
-    /* [in] */ __RPC__in  IFabricTransportMessageHandler *clientRequestHandler,
-    /* [in] */ __RPC__in IFabricTransportConnectionHandler *clientConnectionHandler,
-    /* [in] */ __RPC__in  IFabricTransportMessageDisposer *diposeProcessor,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricTransportListener ** listener)
+    /* [in] */ REFIID interfaceId,
+    /* [in] */ FABRIC_TRANSPORT_SETTINGS *settings,
+    /* [in] */ FABRIC_TRANSPORT_LISTEN_ADDRESS *address,
+    /* [in] */ IFabricTransportMessageHandler *clientRequestHandler,
+    /* [in] */ IFabricTransportConnectionHandler *clientConnectionHandler,
+    /* [in] */ IFabricTransportMessageDisposer *diposeProcessor,
+    /* [out, retval] */ IFabricTransportListener ** listener)
 {
     auto &providerFactory = Communication::TcpServiceCommunication::ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
 
@@ -34,13 +34,13 @@
 
 
 HRESULT CreateFabricTransportClient(
-    /* [in] */ __RPC__in REFIID interfaceId,
-    /* [in] */ __RPC__in FABRIC_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in LPCWSTR connectionAddress,
-    /* [in] */ __RPC__in IFabricTransportCallbackMessageHandler *notificationHandler,
-    /* [in] */ __RPC__in IFabricTransportClientEventHandler *connectionEventHandler,
-    /* [in] */ __RPC__in  IFabricTransportMessageDisposer *messageDisposer,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricTransportClient **client)
+    /* [in] */ REFIID interfaceId,
+    /* [in] */ FABRIC_TRANSPORT_SETTINGS *settings,
+    /* [in] */ LPCWSTR connectionAddress,
+    /* [in] */ IFabricTransportCallbackMessageHandler *notificationHandler,
+    /* [in] */ IFabricTransportClientEventHandler *connectionEventHandler,
+    /* [in] */ IFabricTransportMessageDisposer *messageDisposer,
+    /* [out, retval] */ IFabricTransportClient **client)
 {
 
     auto &comFactory = Api::ComFabricTransportClientFactory::GetComFabricTransportClientFactory(messageDisposer);

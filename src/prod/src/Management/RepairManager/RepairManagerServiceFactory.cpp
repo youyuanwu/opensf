@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
 #include "RepairReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 #include "../../../test/TestHooks/EnvironmentVariables.h"
 
 import std;
+import opensf.fabricruntime;
 import opensf.common.tracing;
 
 using namespace std;
@@ -305,7 +305,7 @@ ErrorCode RepairManagerServiceFactory::CreateReplica(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    __out IStatefulServiceReplicaPtr & serviceReplica)
+    IStatefulServiceReplicaPtr & serviceReplica)
 {
     ASSERT_IF(
         serviceType != ServiceModel::ServiceTypeIdentifier::RepairManagerServiceTypeId->ServiceTypeName,

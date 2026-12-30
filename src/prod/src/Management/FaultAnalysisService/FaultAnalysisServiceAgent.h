@@ -22,7 +22,7 @@ namespace Management
         public:
             virtual ~FaultAnalysisServiceAgent();
 
-            static Common::ErrorCode Create(__out std::shared_ptr<FaultAnalysisServiceAgent> & result);
+            static Common::ErrorCode Create(std::shared_ptr<FaultAnalysisServiceAgent> & result);
 
             __declspec(property(get=get_TraceId)) std::wstring const & TraceId;
             std::wstring const & get_TraceId() const { return NodeTraceComponent::TraceId; }
@@ -33,7 +33,7 @@ namespace Management
                 ::FABRIC_PARTITION_ID,
                 ::FABRIC_REPLICA_ID,
                 Api::IFaultAnalysisServicePtr const &,
-                __out std::wstring & serviceAddress);
+                std::wstring & serviceAddress);
 
             virtual void UnregisterFaultAnalysisService(
                 ::FABRIC_PARTITION_ID,
@@ -43,7 +43,7 @@ namespace Management
                 Query::QueryNames::Enum queryName,
                 ServiceModel::QueryArgumentMap const & queryArgs,
                 Common::ActivityId const & activityId,
-                __out Transport::MessageUPtr & reply);
+                Transport::MessageUPtr & reply);
 
             Common::TimeSpan GetRandomizedOperationRetryDelay(Common::ErrorCode const &) const;
 
@@ -85,7 +85,7 @@ namespace Management
             class StartNodeTransitionAsyncOperation;
             class GetNodeTransitionProgressAsyncOperation;
 
-            FaultAnalysisServiceAgent(Federation::NodeInstance const &, __in Transport::IpcClient &, Common::ComPointer<IFabricRuntime> const &);
+            FaultAnalysisServiceAgent(Federation::NodeInstance const &, Transport::IpcClient &, Common::ComPointer<IFabricRuntime> const &);
 
             Common::ErrorCode Initialize();
 
@@ -102,7 +102,7 @@ namespace Management
                 Transport::MessageUPtr & reply);
 
             void ReplaceServiceLocation(SystemServices::SystemServiceLocation const & location);
-            void DispatchMessage(Api::IFaultAnalysisServicePtr const &, __in Transport::MessageUPtr &, __in Transport::IpcReceiverContextUPtr &);
+            void DispatchMessage(Api::IFaultAnalysisServicePtr const &, Transport::MessageUPtr &, Transport::IpcReceiverContextUPtr &);
             void OnDispatchMessageComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
             void OnDispatchMessageComplete2(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);

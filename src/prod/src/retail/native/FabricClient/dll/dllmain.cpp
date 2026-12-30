@@ -5,16 +5,16 @@
 
 #include "api/wrappers/FabricClientTypes.h"
 #include "Naming/GatewayClientTypes.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/Environment.h"
+#include "Common/ScopedHeap.h"
 #include "ServiceModel/FabricClientSettings.h"
 #include "ServiceModel/UpgradeTypes.h"
 #include "api/wrappers/ComClientSettingsResult.h"
 #include "api/wrappers/ComGetRollingUpgradeMonitoringPolicyResult.h"
 
 import std;
+import opensf.win32.scalars;
 import opensf.fabricclient.callbacks;
 
 using namespace Api;
@@ -32,9 +32,9 @@ using namespace Transport;
 // 
 /* [entry] */ HRESULT FabricCreateClient( 
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ __RPC__in_ecount_full(connectionStringsSize) const LPCWSTR *connectionStrings,
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();    
 
@@ -56,8 +56,8 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient( 
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -78,10 +78,10 @@ using namespace Transport;
 
 /* [entry] */ HRESULT FabricCreateClient2( 
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ __RPC__in_ecount_full(connectionStringsSize) const LPCWSTR *connectionStrings,
-	/* [in] */ __RPC__in_opt IFabricServiceNotificationEventHandler *notificationEventHandler,
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();    
 
@@ -105,9 +105,9 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient2( 
-	/* [in] */ __RPC__in_opt IFabricServiceNotificationEventHandler *notificationEventHandler,
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -133,11 +133,11 @@ using namespace Transport;
 
 /* [entry] */ HRESULT FabricCreateClient3( 
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ __RPC__in_ecount_full(connectionStringsSize) const LPCWSTR *connectionStrings,
-	/* [in] */ __RPC__in_opt IFabricServiceNotificationEventHandler *notificationEventHandler,
-	/* [in] */ __RPC__in_opt IFabricClientConnectionEventHandler *connectionEventHandler,
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+	/* [in] */ IFabricClientConnectionEventHandler *connectionEventHandler,
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();    
 
@@ -161,10 +161,10 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient3( 
-	/* [in] */ __RPC__in_opt IFabricServiceNotificationEventHandler *notificationEventHandler,
-	/* [in] */ __RPC__in_opt IFabricClientConnectionEventHandler *connectionEventHandler,
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+	/* [in] */ IFabricClientConnectionEventHandler *connectionEventHandler,
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -189,11 +189,11 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient4(
-    /* [in] */ __RPC__in_opt IFabricServiceNotificationEventHandler *notificationEventHandler,
-    /* [in] */ __RPC__in_opt IFabricClientConnectionEventHandler *connectionEventHandler,
+    /* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+    /* [in] */ IFabricClientConnectionEventHandler *connectionEventHandler,
     /* [in] */ FABRIC_CLIENT_ROLE clientRole,
-    /* [in] */ __RPC__in REFIID iid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricClient)
+    /* [in] */ REFIID iid,
+    /* [retval][out] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -224,7 +224,7 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT GetFabricClientDefaultSettings( 
-    /* [retval][out] */ __RPC__deref_out_opt IFabricClientSettingsResult **result)
+    /* [retval][out] */ IFabricClientSettingsResult **result)
 {
     if (result == NULL)
     {
@@ -241,7 +241,7 @@ using namespace Transport;
 
 #if !defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricGetClientDllVersion( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **clientDllVersion)
+    /* [out] */ IFabricStringResult **clientDllVersion)
 {
     DllConfig::GetConfig();
 
@@ -260,7 +260,7 @@ using namespace Transport;
 #endif
 
 /* [entry] */ HRESULT FabricGetDefaultRollingUpgradeMonitoringPolicy(
-    /* [retval][out] */ __RPC__deref_out_opt IFabricGetRollingUpgradeMonitoringPolicyResult **result)
+    /* [retval][out] */ IFabricGetRollingUpgradeMonitoringPolicyResult **result)
 {
     if (result == NULL)
     {

@@ -14,7 +14,6 @@ include_directories("../pch")
 add_library(objects_kcomadapter OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
-    target_compile_definitions(objects_kcomadapter PRIVATE OPENSF_IMPORT_STORAGE_OPERATIONS)
     set_target_properties(objects_kcomadapter PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
 else()

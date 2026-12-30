@@ -8,16 +8,9 @@
 #include <functional>
 #include <map>
 #include <typeinfo>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/TextTraceComponent.h"
-#include "Common/TraceTaskCodes.h"
-#endif
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeaders.h"
 #include "Transport/ConstCharPtrLess.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/transport/RoleMask.h"
-#endif
 
 namespace AccessControl { class FabricAcl; }
 

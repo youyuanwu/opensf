@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComPointer.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.failover.ra.com;
 

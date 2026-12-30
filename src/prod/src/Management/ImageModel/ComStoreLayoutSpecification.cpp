@@ -5,12 +5,11 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
+import opensf.fabrictypes.internal;
 import opensf.fabriccommon.internal;
 
 import std;
@@ -145,7 +144,7 @@ HRESULT Management::ImageModel::CreateStoreLayoutSpecification(
     /* [retval][out] */ void **storeLayoutSpecification)
 {
     ComPointer<ComStoreLayoutSpecification> comStoreLayoutSpecificationCPtr = make_com<ComStoreLayoutSpecification>();
-    return comStoreLayoutSpecificationCPtr->QueryInterface(riid, (LPVOID*)storeLayoutSpecification);
+    return comStoreLayoutSpecificationCPtr->QueryInterface(riid, storeLayoutSpecification);
 }
 
 ComStoreLayoutSpecification::ComStoreLayoutSpecification()

@@ -7,7 +7,7 @@
 
 #include <string>
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 
 namespace Common
 {

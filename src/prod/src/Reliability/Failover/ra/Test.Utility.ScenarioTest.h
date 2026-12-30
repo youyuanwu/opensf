@@ -98,10 +98,10 @@ namespace Reliability
                     auto entry = GetLFUMEntry(ftShortName);
                     Verify::IsTrue(entry != nullptr, L"Entry cannot be null");
 
-                    StateMachineActionQueue queue;
-                    LockedFailoverUnitPtr ft(entry->Test_CreateLock());
+                    Infrastructure::StateMachineActionQueue queue;
+                    Infrastructure::LockedFailoverUnitPtr ft(entry->Test_CreateLock());
 
-                    HandlerParameters parameters("a", ft, RA, queue, nullptr, L"A");
+                    Infrastructure::HandlerParameters parameters("a", ft, RA, queue, nullptr, L"A");
 
                     bool rv = handler(parameters, context);
                     Verify::IsTrue(!rv, L"Expected handler to return false");
@@ -149,7 +149,7 @@ namespace Reliability
                         ftShortName,
                         [&context, &handler](Infrastructure::LockedFailoverUnitPtr & ft, Infrastructure::StateMachineActionQueue & queue, ReconfigurationAgent & ra)
                         {
-                            HandlerParameters parameters("a", ft, ra, queue, nullptr, DefaultActivityId);
+                            Infrastructure::HandlerParameters parameters("a", ft, ra, queue, nullptr, DefaultActivityId);
                             handler(parameters, context);
                         },
                         callEnableUpdate);

@@ -21,7 +21,7 @@ namespace Api
 
         virtual Common::ErrorCode EndCreateOrUpdateGatewayResource(
             Common::AsyncOperationSPtr const &,
-            __out IFabricStringResult ** resourceDescription) = 0;
+            IFabricStringResult ** resourceDescription) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetGatewayResourceList(
             std::wstring const & queryDescription,
@@ -31,7 +31,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetGatewayResourceList(
             Common::AsyncOperationSPtr const &,
-            __out IFabricStringListResult ** queryResult) = 0;
+            IFabricStringListResult ** queryResult) = 0;
 
 
         virtual Common::AsyncOperationSPtr BeginDeleteGatewayResource(

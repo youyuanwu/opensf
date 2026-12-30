@@ -5,15 +5,15 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "api/definitions/IStorePostBackupHandler.h"
 
 module opensf.api.store;
 
 import std;
+import opensf.fabrictypes;
 import opensf.api.proxies;
 
 namespace Api

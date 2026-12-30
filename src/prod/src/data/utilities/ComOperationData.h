@@ -28,17 +28,17 @@ namespace Data
         public:
 
             static NTSTATUS Create(
-                __in OperationData const & innerOperationData,
-                __in KAllocator & allocator,
-                __out Common::ComPointer<IFabricOperationData> & object);
+                OperationData const & innerOperationData,
+                KAllocator & allocator,
+                Common::ComPointer<IFabricOperationData> & object);
 
             STDMETHOD_(HRESULT, GetData)(
-                __out ULONG *count,
-                __out const FABRIC_OPERATION_DATA_BUFFER **buffers) override;
+                ULONG *count,
+                const FABRIC_OPERATION_DATA_BUFFER **buffers) override;
 
         private:
 
-            ComOperationData(__in OperationData const & innerOperationData);
+            ComOperationData(OperationData const & innerOperationData);
 
             OperationData::CSPtr innerOperationData_;
             KArray<FABRIC_OPERATION_DATA_BUFFER> buffersArray_;

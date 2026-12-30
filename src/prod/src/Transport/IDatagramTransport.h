@@ -8,11 +8,6 @@
 #include "Transport/ISendTarget.h"
 #include "Transport/Actor.h"
 #include "Transport/ClaimsHandlers.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/EventArgs.h"
-#include "Common/Event.h"
-#include "Common/SystemHealthReportCode.h"
-#endif
 
 namespace Common { class EventLoopPool; }
 

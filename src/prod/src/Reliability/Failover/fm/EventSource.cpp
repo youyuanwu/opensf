@@ -1,6 +1,6 @@
 #include "Common/TraceCorrelatedEvent.h"
 #include "Common/TraceEventWriter.h"
-#include "Transport/MessageId.h"
+#include "Transport/MessageIdTypes.h"
 #include "FailoverUnitTypes.h"
 #include "ServiceModel/naming/NamingTypes.h"
 #include "Reliability/Failover/common/ReplicaListMessageBody.h"

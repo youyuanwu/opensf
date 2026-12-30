@@ -6,10 +6,6 @@
 #pragma once
 
 #include "Transport/Message.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/AsyncOperation.h"
-#include "ServiceModel/federation/NodeId.h"
-#endif
 
 namespace Naming
 {

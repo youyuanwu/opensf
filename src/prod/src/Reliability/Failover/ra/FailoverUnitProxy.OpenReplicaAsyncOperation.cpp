@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/ComBaseImports.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
-#include "Common/ComPointer.h"
 #include "Reliability/Failover/common/ReplicaRole.h"
 #include "ProxyMessageStage.h"
 #include "FailoverUnitProxyStates.h"
 #include "ReplicaOpenMode.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.contracts;
 import opensf.failover.ra.proxy;

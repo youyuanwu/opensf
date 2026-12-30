@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComponentImports.h"
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Common/XmlException.h"
 
-import opensf.common.components;
 import boost.ut;
 import opensf.hosting.addresses;
 import opensf.hosting.nat;

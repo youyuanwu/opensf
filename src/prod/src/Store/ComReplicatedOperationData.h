@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "serialization/inc/Serialization.h"
+
 namespace Store
 {
     class ComReplicatedOperationData : 
@@ -28,7 +30,7 @@ namespace Store
         __declspec(property(get=get_BufferCount)) size_t BufferCount;
         size_t get_BufferCount() { return buffers_.size(); }
 
-        HRESULT STDMETHODCALLTYPE GetData(__out ULONG * count, __out FABRIC_OPERATION_DATA_BUFFER const ** buffers);
+        HRESULT STDMETHODCALLTYPE GetData(ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers);
     private:
         void InitBuffers();
         

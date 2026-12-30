@@ -13,6 +13,7 @@ target_link_libraries(Federation.Test PRIVATE opensf::os_module)
 target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/StoreMerge.Test.cpp ktl/BufferOperations.Test.cpp
     ktl/ProviderMetadata.Test.cpp)
 target_link_libraries(tstore.test PRIVATE ReliableCollectionRuntimeImpl)
+opensf_eager_sources(ktl/BufferOperations.Test.cpp ktl/ProviderMetadata.Test.cpp)
 target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/LogRecords.Test.cpp
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
@@ -37,12 +38,13 @@ function(add_opensf_test name timeout)
     set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
 endfunction()
 
-add_opensf_test(Synchronization 30 Threads::Threads)
-add_opensf_test(Com 60 opensf::com_module FabricUUID)
-add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID)
-add_opensf_test(AsyncContext 30 opensf::async_module)
-add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11)
-add_opensf_test(Runtime 60 opensf::runtime)
+add_opensf_test(Synchronization 30 Threads::Threads opensf::win32_scalars_module)
+add_opensf_test(Com 60 opensf::com_module FabricUUID opensf::win32_scalars_module)
+add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID opensf::win32_scalars_module opensf::win32_errors_module)
+add_opensf_test(AsyncContext 30 opensf::async_module opensf::win32_scalars_module)
+add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11 opensf::win32_scalars_module opensf::win32_errors_module)
+add_opensf_test(Runtime 60 opensf::runtime_module opensf::win32_scalars_module opensf::win32_errors_module)
+target_sources(OpenSF.Runtime.Test PRIVATE common/StatelessFactory.Test.cpp)
 add_opensf_test(Net 15 OpenSFTcpServer)
 add_opensf_test(Os 15 opensf::os_module)
 add_opensf_test(Utf16 15 opensf::utf16)
@@ -101,12 +103,12 @@ foreach(name IN ITEMS OpenSsl TextTraceWriter)
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 endforeach()
 add_sf_test(OpenSF.SerializationFields.Test CUSTOM_MAIN serialization/SerializationFields.Test.cpp
-    serialization/ImportedFields.cpp
+    serialization/HeaderFields.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/ServiceModel/test/ServiceModel.Test.exe.cfg")
-opensf_import_serialization(serialization/ImportedFields.cpp)
+opensf_eager_sources(serialization/SerializationFields.Test.cpp)
 add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
-target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules)
+target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules opensf::common_com_module)
 add_sf_test(OpenSF.TcpLoopback.Test CUSTOM_MAIN transport/TcpLoopback.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Transport/test/Transport.Test.exe.cfg")
 add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsystem.Test.cpp
@@ -116,7 +118,7 @@ add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsys
 add_sf_test(FederationLoopback.Test CUSTOM_MAIN federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
 target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
-target_compile_options(FederationLoopback.Test PRIVATE -fno-delayed-template-parsing)
+set_property(TARGET FederationLoopback.Test PROPERTY OPENSF_EAGER_TEMPLATES ON)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 
 add_sf_test(FabricGateway.Test CUSTOM_MAIN gateway/FabricGateway.Test.cpp

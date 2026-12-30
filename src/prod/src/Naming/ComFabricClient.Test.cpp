@@ -13,6 +13,7 @@
 #include "ServiceModel/naming/NamingTypes.h"
 
 import boost.ut;
+import opensf.win32.scalars;
 import opensf.common.tracing;
 
 using boost::ut::expect;
@@ -81,8 +82,8 @@ namespace Naming
     // the internal type object is checked in the Client implementation.
     //
     void ExpectGatewayNotReachable(
-        __in ComPointer<IFabricServiceManagementClient> & client,
-        __in FABRIC_SERVICE_DESCRIPTION & service)
+        ComPointer<IFabricServiceManagementClient> & client,
+        FABRIC_SERVICE_DESCRIPTION & service)
     {
         ComPointer<ComTestCallback> callback; callback.SetNoAddRef(new ComTestCallback());
         ComPointer<IFabricAsyncOperationContext> context;
@@ -100,8 +101,8 @@ namespace Naming
     }
 
     void ExpectInvalidArg(
-        __in ComPointer<IFabricServiceManagementClient> & client,
-        __in FABRIC_SERVICE_DESCRIPTION & service)
+        ComPointer<IFabricServiceManagementClient> & client,
+        FABRIC_SERVICE_DESCRIPTION & service)
     {
         ComPointer<ComTestCallback> callback; callback.SetNoAddRef(new ComTestCallback());
         ComPointer<IFabricAsyncOperationContext> context;
@@ -281,7 +282,7 @@ namespace Naming
         stateful.Correlations = NULL;
         stateful.MetricCount = 0;
         stateful.Metrics = NULL;
-        stateful.HasPersistedState = TRUE;
+        stateful.HasPersistedState = true;
 
         partition.PartitionCount = 3;
         partition.LowKey = 0;
@@ -472,7 +473,7 @@ namespace Naming
         stateful.Correlations = NULL;
         stateful.MetricCount = 0;
         stateful.Metrics = NULL;
-        stateful.HasPersistedState = TRUE;
+        stateful.HasPersistedState = true;
 
         {
             Trace.WriteInfo("ComFabricClientTestSource", "At least one partition name must be defined: test should fail");
@@ -774,7 +775,7 @@ namespace Naming
         invalidName = L"fabric://EnumerateProperties";
         ExpectInvalidNameUriError([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
             {
-                return propertyClient->BeginEnumerateProperties(invalidName.c_str(), FALSE, NULL, timeout, callback, context);
+                return propertyClient->BeginEnumerateProperties(invalidName.c_str(), false, NULL, timeout, callback, context);
             });
 
         // ---------------------------------------------------------------------
@@ -809,7 +810,7 @@ namespace Naming
         stateful.Correlations = NULL;
         stateful.MetricCount = 0;
         stateful.Metrics = NULL;
-        stateful.HasPersistedState = TRUE;
+        stateful.HasPersistedState = true;
         
         ExpectInvalidNameUriError([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
             {

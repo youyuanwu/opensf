@@ -5,9 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ComponentRoot.h"
-#endif
 #include "Transport/RequestReply.h"
 #include "Transport/TransportFwd.h"
 #include "api/definitions/InterfacePointers.h"

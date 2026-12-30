@@ -40,7 +40,7 @@ class FaultAnalysisServiceAgent::DispatchMessageAsyncOperationBase
 public:
     DispatchMessageAsyncOperationBase(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -62,7 +62,7 @@ public:
     __declspec(property(get = get_Request)) Message & Request;
     Message & get_Request() { return *request_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out MessageUPtr & reply, __out IpcReceiverContextUPtr & receiverContext)
+    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply, IpcReceiverContextUPtr & receiverContext)
     {
         auto casted = AsyncOperation::End<DispatchMessageAsyncOperationBase>(operation);
 
@@ -101,7 +101,7 @@ protected:
 		this->OnDispatchComplete(operation, true);
 	}
 
-	virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+	virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
 	{
 		wstring result;
 
@@ -141,7 +141,7 @@ class FaultAnalysisServiceAgent::InvokeDataLossAsyncOperation : public DispatchM
 public:
     InvokeDataLossAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -186,7 +186,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         Trace.WriteInfo(TraceComponent, "Inside EndDispatch of InvokeDataLoss in Agent");
         auto error = this->Service.EndStartPartitionDataLoss(operation);
@@ -206,7 +206,7 @@ class FaultAnalysisServiceAgent::CancelTestCommandAsyncOperation : public Dispat
 public:
     CancelTestCommandAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -226,7 +226,7 @@ protected:
         {
             FABRIC_CANCEL_TEST_COMMAND_DESCRIPTION publicDescription = {0};
             publicDescription.OperationId = body.Description.get_OperationId().AsGUID();
-            publicDescription.Force = body.Description.get_Force() ? TRUE : FALSE;
+            publicDescription.Force = body.Description.get_Force();
 
             auto operation = this->Service.BeginCancelTestCommand(
                 &publicDescription,
@@ -242,7 +242,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         auto error = this->Service.EndCancelTestCommand(operation);
 
@@ -261,7 +261,7 @@ class FaultAnalysisServiceAgent::StartNodeTransitionAsyncOperation : public Disp
 public:
     StartNodeTransitionAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -311,7 +311,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         auto error = this->Service.EndStartNodeTransition(operation);
 
@@ -329,7 +329,7 @@ class FaultAnalysisServiceAgent::GetInvokeDataLossProgressAsyncOperation : publi
 public:
     GetInvokeDataLossProgressAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -362,7 +362,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndGetPartitionDataLossProgress(operation, &progressResult_);
 
@@ -400,7 +400,7 @@ class FaultAnalysisServiceAgent::InvokeQuorumLossAsyncOperation : public Dispatc
 public:
     InvokeQuorumLossAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -445,7 +445,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndStartPartitionQuorumLoss(operation);
 
@@ -463,7 +463,7 @@ class FaultAnalysisServiceAgent::GetInvokeQuorumLossProgressAsyncOperation : pub
 public:
     GetInvokeQuorumLossProgressAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -496,7 +496,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndGetPartitionQuorumLossProgress(operation, &progressResult_);
 
@@ -532,7 +532,7 @@ class FaultAnalysisServiceAgent::RestartPartitionAsyncOperation : public Dispatc
 public:
     RestartPartitionAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -577,7 +577,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndStartPartitionRestart(operation);
 
@@ -595,7 +595,7 @@ class FaultAnalysisServiceAgent::GetRestartPartitionProgressAsyncOperation : pub
 public:
     GetRestartPartitionProgressAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -628,7 +628,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndGetPartitionRestartProgress(operation, &progressResult_);
 
@@ -665,7 +665,7 @@ class FaultAnalysisServiceAgent::GetNodeTransitionProgressAsyncOperation : publi
 public:
     GetNodeTransitionProgressAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -702,7 +702,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -764,7 +764,7 @@ class FaultAnalysisServiceAgent::StartChaosAsyncOperation : public DispatchMessa
 public:
     StartChaosAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -810,7 +810,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         auto error = this->Service.EndStartChaos(operation);
 
@@ -828,7 +828,7 @@ class FaultAnalysisServiceAgent::StopChaosAsyncOperation : public DispatchMessag
 public:
     StopChaosAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -850,7 +850,7 @@ protected:
         this->OnDispatchComplete(operation, true);
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         auto error = this->Service.EndStopChaos(operation);
 
@@ -868,7 +868,7 @@ class FaultAnalysisServiceAgent::GetChaosReportAsyncOperation : public DispatchM
 public:
     GetChaosReportAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IFaultAnalysisService & service,
+        IFaultAnalysisService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -904,7 +904,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndGetChaosReport(operation, &reportResult_);
 
@@ -943,7 +943,7 @@ protected:
 
 FaultAnalysisServiceAgent::FaultAnalysisServiceAgent(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComPointer<IFabricRuntime> const & runtimeCPtr)
     : IFaultAnalysisServiceAgent()
     , ComponentRoot()
@@ -966,7 +966,7 @@ FaultAnalysisServiceAgent::~FaultAnalysisServiceAgent()
     WriteInfo(TraceComponent, "{0} ~dtor", this->TraceId);
 }
 
-ErrorCode FaultAnalysisServiceAgent::Create(__out shared_ptr<FaultAnalysisServiceAgent> & result)
+ErrorCode FaultAnalysisServiceAgent::Create(shared_ptr<FaultAnalysisServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -1036,7 +1036,7 @@ void FaultAnalysisServiceAgent::RegisterFaultAnalysisService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     IFaultAnalysisServicePtr const & rootedService,
-    __out wstring & serviceAddress)
+    wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -1055,7 +1055,7 @@ void FaultAnalysisServiceAgent::RegisterFaultAnalysisService(
     {
      return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
     },
-     [this](Common::AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+     [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
      return this->EndProcessQuery(operation, reply);
     });
@@ -1236,7 +1236,7 @@ AsyncOperationSPtr FaultAnalysisServiceAgent::BeginGetStoppedNodeList(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(activityId);
+    (void)activityId;
 
     return (*servicePtr_.get()).BeginGetStoppedNodeList(
         //        &commandListDescription,
@@ -1283,8 +1283,8 @@ ErrorCode FaultAnalysisServiceAgent::EndGetStoppedNodeList(
 
 void FaultAnalysisServiceAgent::DispatchMessage(
     IFaultAnalysisServicePtr const & servicePtr,
-    __in Transport::MessageUPtr & message,
-    __in Transport::IpcReceiverContextUPtr & receiverContext)
+    Transport::MessageUPtr & message,
+    Transport::IpcReceiverContextUPtr & receiverContext)
 {
      if (message->Actor == Actor::FAS)
      {

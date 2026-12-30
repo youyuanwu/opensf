@@ -2,8 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+import opensf.fabricruntime.internal;
 #include "Management/CentralSecretService/SecretReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 #include "Hosting2/ApplicationHostContainer.h"
@@ -22,7 +21,7 @@ using namespace Management::CentralSecretService;
 StringLiteral const TraceComponent("CentralSecretServiceMain");
 
 #if !defined(PLATFORM_UNIX)
-void WaitForDebugger(int argc, __in_ecount(argc) wchar_t* argv[])
+void WaitForDebugger(int argc, wchar_t* argv[])
 {
     bool waitForDebugger = false;
 
@@ -47,7 +46,7 @@ void WaitForDebugger(int argc, __in_ecount(argc) wchar_t* argv[])
     }
 }
 
-int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
+int __cdecl wmain(int argc, wchar_t* argv[])
 #else
 int main(int argc, char* argv[])
 #endif

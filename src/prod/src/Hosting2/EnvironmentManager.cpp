@@ -7,9 +7,9 @@
 #include "ServiceModel/NetworkTypeEnum.h"
 #include "ServiceModel/NetworkTypeNames.h"
 #include <sys/socket.h>
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/EndpointProviderTypes.h"
 #include "Hosting2/EndpointCertificateBinding.h"
 #include "Hosting2/PrincipalsProviderContext.h"

@@ -1,5 +1,9 @@
 #pragma once
 
+#include <ktl.h>
+#include <map>
+#include <set>
+#include <unordered_set>
 #include "AllocationTags.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "../../../test/TestHooks/TestHookContext.h"

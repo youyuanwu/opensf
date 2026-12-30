@@ -1,14 +1,14 @@
 #pragma once
 
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 #include "StoreInterfaceTypes.h"
 #include "TSSettingsTypes.h"
 #include "TSTransactionTypes.h"
-#include <sal.h>
-#include "Common/ComPointer.h"
 import opensf.fabrictypes.internal;
 import opensf.fabricruntime.internal;
 #include <FabricAsyncContextBase.h>
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 #include "api/definitions/IDataLossHandler.h"
 #include "data/utilities/IStatefulPartition.h"
 

@@ -12,14 +12,14 @@ namespace Store
         DENY_COPY(HealthTracker);
 
     private:
-        HealthTracker(__in ReplicatedStore &, Common::ComPointer<IFabricStatefulServicePartition3> &&);
+        HealthTracker(ReplicatedStore &, Common::ComPointer<IFabricStatefulServicePartition3> &&);
 
     public:
 
         static Common::ErrorCode Create(
-            __in ReplicatedStore &,
+            ReplicatedStore &,
             Common::ComPointer<IFabricStatefulServicePartition> const &,
-            __out std::shared_ptr<HealthTracker> &);
+            std::shared_ptr<HealthTracker> &);
 
         void OnSlowCommit();
         Common::TimeSpan ComputeRefreshTime(Common::TimeSpan const threshold);
@@ -27,7 +27,7 @@ namespace Store
         void ReportErrorDetails(Common::ErrorCode const &);
         void ReportHealth(Common::SystemHealthReportCode::Enum, std::wstring const & description, Common::TimeSpan const ttl);
 
-        virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
     private:
         void InitializeTimestamps(int targetCountThreshold);
@@ -35,8 +35,8 @@ namespace Store
             Common::SystemHealthReportCode::Enum, 
             std::wstring const & description, 
             Common::TimeSpan const ttl,
-            __in Common::ScopedHeap &,
-            __out FABRIC_HEALTH_INFORMATION const **);
+            Common::ScopedHeap &,
+            FABRIC_HEALTH_INFORMATION const **);
 
         Common::SystemHealthReportCode::Enum ToHealthReportCode(Common::ErrorCode const &);
 

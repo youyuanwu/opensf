@@ -19,7 +19,7 @@ namespace
             expect(KtlSystem::Initialize(false, &system) == STATUS_SUCCESS) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto & allocator = system->NonPagedAllocator();
-            StateProvider_Info info{StateProvider_Info_V1_Size, StateProvider_Kind_ConcurrentQueue, L"key-\u03bb"};
+            StateProvider_Info info{opensf::data::StateProviderInfoV1Size, StateProvider_Kind_ConcurrentQueue, L"key-\u03bb"};
             StateProviderInfo::SPtr provider;
             expect(StateProviderInfo::FromPublicApi(allocator, L"CSHARP", info, provider) == STATUS_SUCCESS) << fatal;
             KString::SPtr encoded;

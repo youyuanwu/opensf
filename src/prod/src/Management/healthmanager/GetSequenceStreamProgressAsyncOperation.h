@@ -15,7 +15,7 @@ namespace Management
         {
         public:
             GetSequenceStreamProgressAsyncOperation(
-                __in EntityCacheManager & entityManager,
+                EntityCacheManager & entityManager,
                 Store::PartitionedReplicaId const & partitionedReplicaId,
                 Common::ActivityId const & activityId,
                 Transport::MessageUPtr && request,

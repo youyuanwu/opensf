@@ -1,6 +1,6 @@
 module;
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"

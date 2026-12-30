@@ -26,8 +26,8 @@ ComOperationStream::ComOperationStream(
 }
 
 HRESULT ComOperationStream::BeginGetOperation(
-    /* [in] */ __in IFabricAsyncOperationCallback *callback,
-    /* [out, retval] */ __out IFabricAsyncOperationContext ** context)
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [out, retval] */ IFabricAsyncOperationContext ** context)
 {
     if (callback == NULL || context == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -46,15 +46,15 @@ HRESULT ComOperationStream::BeginGetOperation(
 }
 
 HRESULT ComOperationStream::EndGetOperation(
-    /* [in] */ __in IFabricAsyncOperationContext *context,
-    /* [out, retval] */ __out IFabricOperation ** operation)
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [out, retval] */ IFabricOperation ** operation)
 {
     return ComUtility::OnPublicApiReturn(GetOperationOperation::End(context, operation));
 }
 
 HRESULT ComOperationStream::BeginGetBatchOperation(
-    /* [in] */ __in IFabricAsyncOperationCallback * callback,
-    /* [out, retval] */ __out IFabricAsyncOperationContext ** context)
+    /* [in] */ IFabricAsyncOperationCallback * callback,
+    /* [out, retval] */ IFabricAsyncOperationContext ** context)
 {
     (void)callback;
     (void)context;
@@ -62,8 +62,8 @@ HRESULT ComOperationStream::BeginGetBatchOperation(
 }
 
 HRESULT ComOperationStream::EndGetBatchOperation(
-    /* [in] */ __in IFabricAsyncOperationContext * context,
-    /* [out, retval] */ __out IFabricBatchOperation ** batchOperation)
+    /* [in] */ IFabricAsyncOperationContext * context,
+    /* [out, retval] */ IFabricBatchOperation ** batchOperation)
 {
     (void)context;
     (void)batchOperation;
@@ -71,7 +71,7 @@ HRESULT ComOperationStream::EndGetBatchOperation(
 }
 
 HRESULT ComOperationStream::ReportFault(
-    /* [in] */ __in FABRIC_FAULT_TYPE faultType)
+    /* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     if (faultType != FABRIC_FAULT_TYPE_TRANSIENT &&
         faultType != FABRIC_FAULT_TYPE_PERMANENT)

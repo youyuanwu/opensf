@@ -3,14 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabrictypes.internal;
 import opensf.fabricruntime.internal;
 #include "TransactionTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/JobQueue.h"
@@ -38,6 +34,7 @@ import opensf.fabricruntime.internal;
 #include "RepairPolicy/RepairDescription.h"
 #include "RepairPolicy/IRepairPolicy.h"
 #include "RepairPolicy/EseReplicatedStoreRepairPolicy.h"
+#include "Common/KtlFabricSerializer.h"
 #include "DataSerializer.h"
 #include "StoreData.h"
 #include "LocalStoreIncrementalBackupData.h"
@@ -94,7 +91,7 @@ namespace Store
     {
     public:
         OpenRepairAsyncOperation(
-            __in ReplicatedStore & owner,
+            ReplicatedStore & owner,
             ErrorCode const & error,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
@@ -457,14 +454,14 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::CreateTransaction(
-        __out TransactionSPtr & transactionSPtr)
+        TransactionSPtr & transactionSPtr)
     {
         return this->CreateTransaction(ActivityId(), transactionSPtr);
     }
 
     ErrorCode ReplicatedStore::CreateTransaction(
         ActivityId const & activityId,
-        __out TransactionSPtr & transactionSPtr)
+        TransactionSPtr & transactionSPtr)
     {
         return this->CreateTransaction(activityId, TransactionSettings(), transactionSPtr);
     }
@@ -472,7 +469,7 @@ namespace Store
     ErrorCode ReplicatedStore::CreateTransaction(
         ActivityId const & activityId,
         TransactionSettings const & settings,
-        __out TransactionSPtr & transactionSPtr)
+        TransactionSPtr & transactionSPtr)
     {
         transactionSPtr.reset();
 
@@ -594,14 +591,14 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::CreateSimpleTransaction(
-        __out IStoreBase::TransactionSPtr & transactionSPtr)
+        IStoreBase::TransactionSPtr & transactionSPtr)
     {
         return this->CreateSimpleTransaction(ActivityId(Guid::NewGuid()), transactionSPtr);
     }
 
     ErrorCode ReplicatedStore::CreateSimpleTransaction(
         ActivityId const & activityId,
-        __out IStoreBase::TransactionSPtr & txSPtr)
+        IStoreBase::TransactionSPtr & txSPtr)
     {
         if (settings_.CommitBatchingPeriod <= 0)
         {
@@ -654,7 +651,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::AttachOrCreateSimpleTransactionGroup(
         ActivityId const & activityId,
-        __out TransactionBaseSPtr & simpleTxSPtr)
+        TransactionBaseSPtr & simpleTxSPtr)
     {
         simpleTxSPtr.reset();
         auto now = DateTime::Now();
@@ -730,10 +727,10 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::CreateEnumerationByTypeAndKey(
-        __in IStoreBase::TransactionSPtr const & txSPtr,
-        __in std::wstring const & type,
-        __in std::wstring const & keyStart,
-        __out IStoreBase::EnumerationSPtr & enumerationSPtr)
+        IStoreBase::TransactionSPtr const & txSPtr,
+        std::wstring const & type,
+        std::wstring const & keyStart,
+        IStoreBase::EnumerationSPtr & enumerationSPtr)
     {
         auto error = this->CheckReadAccess(txSPtr, type);
 
@@ -743,10 +740,10 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::InternalCreateEnumerationByTypeAndKey(
-        __in IStoreBase::TransactionSPtr const & txSPtr,
-        __in std::wstring const & type,
-        __in std::wstring const & keyStart,
-        __out IStoreBase::EnumerationSPtr & enumerationSPtr)
+        IStoreBase::TransactionSPtr const & txSPtr,
+        std::wstring const & type,
+        std::wstring const & keyStart,
+        IStoreBase::EnumerationSPtr & enumerationSPtr)
     {
         ErrorCode error;
 
@@ -802,11 +799,11 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::InternalReadExact(
-        __in TransactionSPtr const & tx,
-        __in std::wstring const & type,
-        __in std::wstring const & key,
-        __out std::vector<byte> & value,
-        __out int64 & operationLsn)
+        TransactionSPtr const & tx,
+        std::wstring const & type,
+        std::wstring const & key,
+        std::vector<byte> & value,
+        int64 & operationLsn)
     {
         EnumerationSPtr enumSPtr;
         auto error = this->InternalCreateEnumerationByTypeAndKey(tx, type, key, enumSPtr);
@@ -844,7 +841,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        __in void const * value,
+        void const * value,
         size_t valueSizeInBytes)
     {
         auto error = this->CheckWriteAccess(txSPtr, type);
@@ -858,7 +855,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        __in void const * value,
+        void const * value,
         size_t valueSizeInBytes)
     {
         ReplicatedStore::TransactionBase & castedTx = CastTransaction<ReplicatedStore::TransactionBase>(txSPtr);
@@ -950,7 +947,7 @@ namespace Store
         std::wstring const & key,
         int64 checkSequenceNumber,
         std::wstring const & newKey,
-        __in_opt void const * newValue,
+        void const * newValue,
         size_t valueSizeInBytes)
     {
         auto error = this->CheckWriteAccess(txSPtr, type);
@@ -966,7 +963,7 @@ namespace Store
         std::wstring const & key,
         int64 checkSequenceNumber,
         std::wstring const & newKey,
-        __in_opt void const * newValue,
+        void const * newValue,
         size_t valueSizeInBytes)
     {
         ReplicatedStore::TransactionBase & castedTx = CastTransaction<ReplicatedStore::TransactionBase>(txSPtr);
@@ -1135,7 +1132,7 @@ namespace Store
         return error;
     }
 
-    void ReplicatedStore::OnWriteError(__in ReplicatedStore::TransactionBase & castedTx, Common::ErrorCode const & error)
+    void ReplicatedStore::OnWriteError(ReplicatedStore::TransactionBase & castedTx, Common::ErrorCode const & error)
     {
         castedTx.OperationFailed(error);
 
@@ -1178,10 +1175,10 @@ namespace Store
     // ***************************************
 
     AsyncOperationSPtr ReplicatedStore::BeginOpen(
-        __in FABRIC_REPLICA_OPEN_MODE openMode,
-        __in ComPointer<IFabricStatefulServicePartition> const & partition, 
-        __in AsyncCallback const & callback,
-        __in AsyncOperationSPtr const & parent)
+        FABRIC_REPLICA_OPEN_MODE openMode,
+        ComPointer<IFabricStatefulServicePartition> const & partition,
+        AsyncCallback const & callback,
+        AsyncOperationSPtr const & parent)
     {
         ASSERT_IF(openMode == FABRIC_REPLICA_OPEN_MODE_INVALID, "Invalid openMode at {0}", this->TraceId);
         partitionCPtr_ = partition;
@@ -1270,8 +1267,8 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::EndOpen(
-        __in AsyncOperationSPtr const & operation,
-        __out ComPointer<IFabricReplicator> & replicator)
+        AsyncOperationSPtr const & operation,
+        ComPointer<IFabricReplicator> & replicator)
     {
         ErrorCode error = OpenAsyncOperation::End(operation);
 
@@ -1299,9 +1296,9 @@ namespace Store
     }
 
     AsyncOperationSPtr ReplicatedStore::BeginChangeRole(
-        __in ::FABRIC_REPLICA_ROLE newRole,
-        __in AsyncCallback const & callback,
-        __in AsyncOperationSPtr const & parent)
+        ::FABRIC_REPLICA_ROLE newRole,
+        AsyncCallback const & callback,
+        AsyncOperationSPtr const & parent)
     {
         auto outerOperation = AsyncOperation::CreateAndStart<ChangeRoleAsyncOperation>(newRole, callback, parent);
 
@@ -1326,8 +1323,8 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::EndChangeRole(
-        __in AsyncOperationSPtr const & operation,
-        __out wstring & serviceLocation)
+        AsyncOperationSPtr const & operation,
+        wstring & serviceLocation)
     {
         ::FABRIC_REPLICA_ROLE newRole;
         ErrorCode error = ChangeRoleAsyncOperation::End(operation, newRole);
@@ -1343,8 +1340,8 @@ namespace Store
     }
 
     AsyncOperationSPtr ReplicatedStore::BeginClose(
-        __in AsyncCallback const & callback,
-        __in AsyncOperationSPtr const & parent)
+        AsyncCallback const & callback,
+        AsyncOperationSPtr const & parent)
     {
         auto outerOperation = AsyncOperation::CreateAndStart<CloseAsyncOperation>(callback, parent);
 
@@ -1358,7 +1355,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::EndClose(
-        __in AsyncOperationSPtr const & operation)
+        AsyncOperationSPtr const & operation)
     {
         auto error1 = CloseAsyncOperation::End(operation);
 
@@ -1507,7 +1504,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::GetLastCommittedSequenceNumber( 
-        __out FABRIC_SEQUENCE_NUMBER & sequenceNumber)
+        FABRIC_SEQUENCE_NUMBER & sequenceNumber)
     {
         TransactionSPtr txSPtr;
         auto error = this->CreateLocalStoreTransaction(txSPtr);
@@ -1520,7 +1517,7 @@ namespace Store
         return error;
     }
 
-    ErrorCode ReplicatedStore::InnerGetCurrentProgress(TransactionSPtr const & txSPtr, __out ::FABRIC_SEQUENCE_NUMBER & operationLSN)
+    ErrorCode ReplicatedStore::InnerGetCurrentProgress(TransactionSPtr const & txSPtr, ::FABRIC_SEQUENCE_NUMBER & operationLSN)
     {
         ErrorCode error = this->LocalStore->GetLastChangeOperationLSN(
             txSPtr,
@@ -1610,7 +1607,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::EndOnDataLoss(
         AsyncOperationSPtr const & asyncOperation,
-        __out bool & isStateChanged)
+        bool & isStateChanged)
     {
         auto error = OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
         if (error.IsSuccess() && (storeEventHandler_.get() != NULL))
@@ -1624,7 +1621,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::GetCopyContext(
-        __out ComPointer<IFabricOperationDataStream> & copyContextStream)
+        ComPointer<IFabricOperationDataStream> & copyContextStream)
     {
         TransactionSPtr txSPtr;
         auto error = this->CreateLocalStoreTransaction(txSPtr);
@@ -1763,7 +1760,7 @@ namespace Store
         ILocalStoreUPtr const & localStoreOverride,
         DataSerializerUPtr const & dataSerializerOverride,
         FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-        __out vector<ProgressVectorEntry> & result)
+        vector<ProgressVectorEntry> & result)
     {
         auto const & localStoreToUse = localStoreOverride ? localStoreOverride : this->LocalStore;
         auto const & dataSerializerToUse = dataSerializerOverride ? dataSerializerOverride : dataSerializerUPtr_;
@@ -1812,7 +1809,7 @@ namespace Store
         return error;
     }
 
-    ErrorCode ReplicatedStore::GetCurrentEpoch(__out FABRIC_EPOCH & epoch) const
+    ErrorCode ReplicatedStore::GetCurrentEpoch(FABRIC_EPOCH & epoch) const
     {
         epoch = this->GetCachedCurrentEpoch();
 
@@ -1936,7 +1933,7 @@ namespace Store
     ErrorCode ReplicatedStore::InnerGetCurrentEpoch(
         TransactionSPtr const & txSPtr, 
         unique_ptr<Store::DataSerializer> const & dataSerializer,
-        __out FABRIC_EPOCH & epoch) const
+        FABRIC_EPOCH & epoch) const
     {
         CurrentEpochData epochData;
         auto error = dataSerializer->TryReadData(
@@ -1999,7 +1996,7 @@ namespace Store
         targetCopyOperationSize_ = size;
     }
 
-    ErrorCode ReplicatedStore::Test_ValidateAndMergeBackupChain(wstring const & restoreDir, __out wstring & mergedRestoreDir)
+    ErrorCode ReplicatedStore::Test_ValidateAndMergeBackupChain(wstring const & restoreDir, wstring & mergedRestoreDir)
     {
         return this->ValidateAndMergeBackupChain(restoreDir, mergedRestoreDir);
     }
@@ -2156,7 +2153,7 @@ namespace Store
         return error;
     }
 
-    void ReplicatedStore::Test_TryFaultStreamAndStopSecondaryPump(__in FABRIC_FAULT_TYPE faultType)
+    void ReplicatedStore::Test_TryFaultStreamAndStopSecondaryPump(FABRIC_FAULT_TYPE faultType)
     {
         if (!this->EnableStreamFaultsAndEOSOperationAck)
         {
@@ -2169,7 +2166,7 @@ namespace Store
         }
     }
 
-    ErrorCode ReplicatedStore::CreateLocalStoreTransaction(__out TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::CreateLocalStoreTransaction(TransactionSPtr & txSPtr)
     {
         AcquireReadLock lock(dropLocalStoreLock_);
 
@@ -2186,7 +2183,7 @@ namespace Store
         return this->LocalStore->CreateTransaction(txSPtr);
     }
 
-    ErrorCode ReplicatedStore::CreateLocalStoreTransaction(ILocalStoreUPtr const & localStore, __out TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::CreateLocalStoreTransaction(ILocalStoreUPtr const & localStore, TransactionSPtr & txSPtr)
     {
         AcquireReadLock lock(dropLocalStoreLock_);
 
@@ -2629,7 +2626,7 @@ namespace Store
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode ReplicatedStore::GetLocalStoreForFullCopy(__out ILocalStoreUPtr & copyStore)
+    ErrorCode ReplicatedStore::GetLocalStoreForFullCopy(ILocalStoreUPtr & copyStore)
     {
         return this->GetLocalStoreForCopy(
             copyStore,
@@ -2637,7 +2634,7 @@ namespace Store
             [this]{ return this->CreateFullCopyLocalStore(); });
     }
 
-    ErrorCode ReplicatedStore::GetLocalStoreForPartialCopy(__out ILocalStoreUPtr & copyStore)
+    ErrorCode ReplicatedStore::GetLocalStoreForPartialCopy(ILocalStoreUPtr & copyStore)
     {
         return this->GetLocalStoreForCopy(
             copyStore,
@@ -2646,7 +2643,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::GetLocalStoreForCopy(
-        __out ILocalStoreUPtr & copyStore, 
+        ILocalStoreUPtr & copyStore,
         wstring const & copyTag,
         function<ILocalStoreUPtr(void)> const & createStoreFunc)
     {
@@ -3053,7 +3050,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::FinishPartialCopy(
-        __in SecondaryPump & secondaryPump,
+        SecondaryPump & secondaryPump,
         ILocalStoreUPtr && copyStore)
     {
         if (!copyStore)
@@ -3462,8 +3459,8 @@ namespace Store
     }
 
     bool ReplicatedStore::TryAcquireActiveBackupState(
-        __in StoreBackupRequester::Enum backupRequester,
-        __out ScopedActiveBackupStateSPtr & scopedBackupState)
+        StoreBackupRequester::Enum backupRequester,
+        ScopedActiveBackupStateSPtr & scopedBackupState)
     {
         return ScopedActiveBackupState::TryAcquire(storeBackupState_, backupRequester, scopedBackupState);
     }
@@ -3496,8 +3493,8 @@ namespace Store
     ErrorCode ReplicatedStore::BackupLocalImpl(
         wstring const & dir, 
         StoreBackupOption::Enum backupOption,
-        __out Guid & backupChainFullBackupGuid,
-        __out ULONG & backupIndex)
+        Guid & backupChainFullBackupGuid,
+        ULONG & backupIndex)
     {
         AcquireReadLock lock(dropLocalStoreLock_);
 
@@ -3788,7 +3785,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::GetQueryStatus(
-        __out Api::IStatefulServiceReplicaStatusResultPtr & result)
+        Api::IStatefulServiceReplicaStatusResultPtr & result)
     {
         size_t estimatedRowCount = 0;
         size_t estimatedDbSize = 0;
@@ -3969,7 +3966,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::EndBackupLocal(
-        __in AsyncOperationSPtr const & operation)
+        AsyncOperationSPtr const & operation)
     {
         auto error = BackupAsyncOperation::End(operation);
 
@@ -4149,7 +4146,7 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::EndRestoreLocal(
-        __in AsyncOperationSPtr const & operation)
+        AsyncOperationSPtr const & operation)
     {
         return RestoreAsyncOperation::End(operation);
     }
@@ -4159,7 +4156,7 @@ namespace Store
         return this->SetIncrementalBackupState(false, Guid::Empty(), 0);
     }
 
-	ErrorCode ReplicatedStore::DisableIncrementalBackup(__in TransactionSPtr & txSPtr)
+	ErrorCode ReplicatedStore::DisableIncrementalBackup(TransactionSPtr & txSPtr)
 	{
 		return this->SetIncrementalBackupState(txSPtr, false, Guid::Empty(), 0);
 	}
@@ -4187,7 +4184,7 @@ namespace Store
 	}
 
     ErrorCode ReplicatedStore::SetIncrementalBackupState(
-		__in TransactionSPtr & txSPtr, 
+		TransactionSPtr & txSPtr,
 		bool allow, 
 		Guid const & backupChainGuid, 
 		ULONG const & prevBackupIndex)
@@ -4274,10 +4271,10 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::GetIncrementalBackupState(
-        __in TransactionSPtr & txSPtr, 
-        __out bool & allowed,
-        __out Guid & backupChainFullBackupGuid,
-        __out ULONG & prevBackupIndex)
+        TransactionSPtr & txSPtr,
+        bool & allowed,
+        Guid & backupChainFullBackupGuid,
+        ULONG & prevBackupIndex)
     {
         allowed = false;
         backupChainFullBackupGuid = Guid::Empty();
@@ -4427,7 +4424,7 @@ namespace Store
         wstring const & key,
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
         size_t tombstoneIndex,
-        __out bool & shouldCountTombstone)
+        bool & shouldCountTombstone)
     {
         if (!settings_.EnableTombstoneCleanup2)
         {
@@ -4458,7 +4455,7 @@ namespace Store
         wstring const & type, 
         wstring const & key, 
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
-        __out bool & countTombstone)
+        bool & countTombstone)
     {
         wstring unusedKey;
         return UpdateTombstone1(txSPtr, type, key, operationLsn, countTombstone, unusedKey);
@@ -4469,8 +4466,8 @@ namespace Store
         wstring const & type, 
         wstring const & key, 
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
-        __out bool & countTombstone,
-        __out wstring & tombstoneKey)
+        bool & countTombstone,
+        wstring & tombstoneKey)
     {
         countTombstone = false;
 
@@ -4600,7 +4597,7 @@ namespace Store
         wstring const & key, 
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
         size_t index,
-        __out wstring & tombstoneKey)
+        wstring & tombstoneKey)
     {
         // LNK2001: unresolved external symbol for get_Type() override without pointer
         //
@@ -4921,8 +4918,8 @@ namespace Store
     ErrorCode ReplicatedStore::CleanupTombstones1(
         TransactionSPtr const & txSPtr, 
         EnumerationSPtr const & enumSPtr,
-        __out size_t & removedCount,
-        __out FABRIC_SEQUENCE_NUMBER & lastRemovedLsn)
+        size_t & removedCount,
+        FABRIC_SEQUENCE_NUMBER & lastRemovedLsn)
     {
         ErrorCode error;
         vector<TombstoneTuple> tombstones;
@@ -5062,8 +5059,8 @@ namespace Store
     ErrorCode ReplicatedStore::CleanupTombstones2(
         TransactionSPtr const & txSPtr, 
         EnumerationSPtr const & enumSPtr,
-        __out size_t & removedCount,
-        __out FABRIC_SEQUENCE_NUMBER & lastRemovedLsn)
+        size_t & removedCount,
+        FABRIC_SEQUENCE_NUMBER & lastRemovedLsn)
     {
         ErrorCode error;
         auto cleanupTarget = tombstoneCount_.load() / 2;
@@ -5134,12 +5131,12 @@ namespace Store
         return error;
     }
 
-    ErrorCode ReplicatedStore::GetTombstoneLowWatermark(__out TombstoneLowWatermarkData & result)
+    ErrorCode ReplicatedStore::GetTombstoneLowWatermark(TombstoneLowWatermarkData & result)
     {
         return this->GetTombstoneLowWatermark(nullptr, result);
     }
 
-    ErrorCode ReplicatedStore::GetTombstoneLowWatermark(TransactionSPtr const & inTxSPtr, __out TombstoneLowWatermarkData & result)
+    ErrorCode ReplicatedStore::GetTombstoneLowWatermark(TransactionSPtr const & inTxSPtr, TombstoneLowWatermarkData & result)
     {
         TransactionSPtr txSPtr = inTxSPtr;
 
@@ -5172,7 +5169,7 @@ namespace Store
         TransactionSPtr const & txSPtr, 
         wstring const & type, 
         wstring const & key,
-        __out ::FABRIC_SEQUENCE_NUMBER & operationLSN)
+        ::FABRIC_SEQUENCE_NUMBER & operationLSN)
     {
         auto error = this->LocalStore->GetOperationLSN(txSPtr, type, key, operationLSN);
 
@@ -5584,7 +5581,7 @@ namespace Store
                 }
             } while (!error.IsSuccess() && --retryCount > 0);
 
-            if (error.IsWin32Error(ERROR_SHARING_VIOLATION) || error.IsError(ErrorCodeValue::SharingAccessLockViolation))
+            if (error.IsWin32Error(opensf::win32::SharingViolation) || error.IsError(ErrorCodeValue::SharingAccessLockViolation))
             {
                 // A long-running file stream full copy for the same replica may have 
                 // temporary database files locked for backup or archival. Since reporting 
@@ -5884,7 +5881,7 @@ namespace Store
         return tombstoneKey;
     }
 
-    bool ReplicatedStore::TryParseTombstoneKey1(wstring const & tombstone, __out wstring & dataType, __out wstring & dataKey)
+    bool ReplicatedStore::TryParseTombstoneKey1(wstring const & tombstone, wstring & dataType, wstring & dataKey)
     {
         auto ix = tombstone.find(*Constants::TombstoneKeyDoubleDelimiter, 0);
 
@@ -5957,7 +5954,7 @@ namespace Store
         }
     }
 
-    void ReplicatedStore::TryFaultStreamAndStopSecondaryPump(ErrorCode const &, __in FABRIC_FAULT_TYPE faultType)
+    void ReplicatedStore::TryFaultStreamAndStopSecondaryPump(ErrorCode const &, FABRIC_FAULT_TYPE faultType)
     {
         shared_ptr<SecondaryPump> snap;
         {
@@ -6198,7 +6195,7 @@ namespace Store
 			std::move(backupFiles));
 
         KBuffer::SPtr bufferSPtr;
-        error = FabricSerializer::Serialize(&restoreData, bufferSPtr);
+        error = KtlFabricSerializer::Serialize(&restoreData, bufferSPtr);
 
         if (!error.IsSuccess())
         {
@@ -6254,11 +6251,11 @@ namespace Store
         return error;
     }
 
-	void ReplicatedStore::GetBackupFiles(__in wstring const & dir, __out unordered_set<wstring> & backupFiles)
+	void ReplicatedStore::GetBackupFiles(wstring const & dir, unordered_set<wstring> & backupFiles)
 	{
 		// Number of backup files is not expected to be large so this should be fine for now.
 		// For large number of backup files it would be preferable to have Directory::.GetFiles()
-		// to take in __out param by reference and provide files as different container types or 
+		// to take in param by reference and provide files as different container types or
 		// even better a Directory::EnumerateFiles() function.
 		auto files = Directory::GetFiles(dir, L"*", true, false);
 
@@ -6269,7 +6266,7 @@ namespace Store
 		}
 	}
 
-    ErrorCode ReplicatedStore::ValidateAndMergeBackupChain(wstring const & restoreDir, __out wstring & mergedRestoreDir)
+    ErrorCode ReplicatedStore::ValidateAndMergeBackupChain(wstring const & restoreDir, wstring & mergedRestoreDir)
     {
         mergedRestoreDir = restoreDir;
 
@@ -6299,8 +6296,8 @@ namespace Store
     }
 
     ErrorCode ReplicatedStore::ValidateBackupChain(
-        __in wstring const & restoreDir,
-        __out map<ULONG, wstring> & backupChainOrderedDirList)
+        wstring const & restoreDir,
+        map<ULONG, wstring> & backupChainOrderedDirList)
     {
         auto backupChainGuid = Guid::Empty();
         auto subdirs = Directory::GetSubDirectories(restoreDir, L"*", true, true);
@@ -6395,7 +6392,7 @@ namespace Store
         return ErrorCodeValue::Success;
     }
 
-	ErrorCode ReplicatedStore::ValidateBackupInfo(__in std::wstring const & dataFileName, __in BackupRestoreData const & restoreData)
+	ErrorCode ReplicatedStore::ValidateBackupInfo(std::wstring const & dataFileName, BackupRestoreData const & restoreData)
 	{
 		bool isValid = true;
 		wstring errMsg;
@@ -6450,7 +6447,7 @@ namespace Store
 		return ErrorCode::Success();
 	}
 
-	ErrorCode ReplicatedStore::ValidateBackupFiles(__in std::wstring const & restoreDir, __in BackupRestoreData const & restoreData)
+	ErrorCode ReplicatedStore::ValidateBackupFiles(std::wstring const & restoreDir, BackupRestoreData const & restoreData)
 	{
 		unordered_set<wstring> backupFiles;
 		this->GetBackupFiles(restoreDir, backupFiles);
@@ -6502,7 +6499,7 @@ namespace Store
     ErrorCode ReplicatedStore::ReadAndValidateRestoreData(
         wstring const & dataFileName,
         bool validateBackupInfo,
-        __out BackupRestoreData & restoreData)
+        BackupRestoreData & restoreData)
     {
         if (!File::Exists(dataFileName))
         {
@@ -6602,7 +6599,7 @@ namespace Store
         return error;
     }
 
-    ErrorCode ReplicatedStore::GetCurrentPartitionInfo(__out ServiceModel::ServicePartitionInformation & result)
+    ErrorCode ReplicatedStore::GetCurrentPartitionInfo(ServiceModel::ServicePartitionInformation & result)
     {
         FABRIC_SERVICE_PARTITION_INFORMATION const * buffer;
         auto hr = partitionCPtr_->GetPartitionInfo(&buffer);
@@ -6634,7 +6631,7 @@ namespace Store
         return error;
     }
     
-    ErrorCode ReplicatedStore::GetCurrentStoreTime(__out int64 & currentStoreTime)
+    ErrorCode ReplicatedStore::GetCurrentStoreTime(int64 & currentStoreTime)
     {
         auto error = this->CheckReadAccess(nullptr, L"");
 

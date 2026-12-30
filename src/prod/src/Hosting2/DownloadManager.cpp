@@ -11,7 +11,7 @@
 #include "Hosting2/OperationStatusMap.h"
 #include "Hosting2/PendingOperationMap.h"
 #include "Hosting2/ImageCacheManager.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/ApplicationPrincipalTypes.h"
 #include "Hosting2/SecurityPrincipalInformation.h"
 #include "Hosting2/PrincipalsProviderContext.h"

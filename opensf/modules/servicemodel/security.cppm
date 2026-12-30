@@ -1,22 +1,23 @@
 module;
 
 #include <memory>
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 using std::make_unique;
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
-#include <wincrypt.h>
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
+import opensf.win32.certificates;
+import opensf.fabricruntime.internal;
 #include "Common/CommonEventSource.h"
 #include "Common/CryptoUtility.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
+import opensf.fabrictypes.internal;
+#include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Sid.h"
 #include "Common/SecurityConfig.h"
@@ -24,6 +25,7 @@ using std::make_unique;
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/Claim.h"
 #include "ServiceModel/transport/SecuritySettings.h"
+#include "Common/ComBaseImports.h"
 #include "ServiceModel/transport/ComSecurityCredentialsResult.h"
 #include "ServiceModel/transport/ClaimsRetrievalMetadata.h"
 #include "ServiceModel/AccessControl/ResourceType.h"
@@ -53,7 +55,7 @@ export using ::CERT_ALT_NAME_ENTRY;
 
 export namespace opensf::abi
 {
-    inline constexpr auto DnsAltName = CERT_ALT_NAME_DNS_NAME;
+    inline constexpr auto DnsAltName = opensf::win32::DnsName;
 }
 
 export namespace Common
@@ -83,6 +85,7 @@ export namespace Common
         using ::Common::X509FindType::Enum;
         using ::Common::X509FindType::FindByThumbprint;
         using ::Common::X509FindType::ToPublic;
+        using ::Common::X509FindType::WriteToTextWriter;
     }
 
     namespace X509StoreLocation

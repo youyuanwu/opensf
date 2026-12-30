@@ -5,11 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Management/ImageModel/WinFabRunLayoutSpecification.h"
-#include "Management/ImageModel/WinFabLayoutSpecification.h"
-#endif
-
 namespace Management::ImageStore { class IImageStore; }
 namespace ServiceModel
 {

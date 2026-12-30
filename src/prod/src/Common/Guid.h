@@ -9,13 +9,7 @@
 #include <string>
 #include <stddef.h>
 #include <vector>
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.win32types;
-#else
-#include <guiddef.h>
-#include <ifdef.h>
-#include <rpcndr.h>
-#endif
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 

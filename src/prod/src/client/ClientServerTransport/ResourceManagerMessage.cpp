@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "SystemMessageTypes.h"
+import opensf.servicemodel.naming;
+import opensf.servicemodel.management;
+#include "SystemMessageDeclarations.h"
 
 import std;
 import opensf.common.tracing;

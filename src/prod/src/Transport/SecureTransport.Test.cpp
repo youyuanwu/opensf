@@ -9,7 +9,7 @@
 #include "Transport/ConnectionTypes.h"
 #include "Transport/Demuxer.h"
 #include "Transport/TcpTransportTypes.h"
-#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/SecurityUtil.h"

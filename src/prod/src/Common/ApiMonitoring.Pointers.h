@@ -9,7 +9,7 @@
 #include <memory>
 #include <utility>
 #include <vector>
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 
 namespace Common
 {

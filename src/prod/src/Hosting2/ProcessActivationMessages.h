@@ -1,10 +1,5 @@
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/GrantAccessType.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
-#endif
 #include "Hosting2/HostingPointers.h"
 #include "Hosting2/CertificateAccessDescription.h"
 #include "Hosting2/EndpointCertificateBinding.h"

@@ -24,7 +24,8 @@ add_library(${lib_ImageModel} STATIC $<TARGET_OBJECTS:objects_ImageModel>)
 if(BUILD_SF_NATIVE)
     add_library(SfImageModelModules OBJECT)
     set_property(TARGET SfImageModelModules objects_ImageModel PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_compile_options(SfImageModelModules PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfImageModelModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
+    target_link_libraries(SfImageModelModules PRIVATE opensf::win32_scalars_module)
     target_sources(SfImageModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel.cppm")
@@ -34,7 +35,6 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/names.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_ImageModel PROPERTY CXX_SCAN_FOR_MODULES ON)
-    target_compile_definitions(objects_ImageModel PRIVATE OPENSF_IMPORT_COMMON_CONTRACTS)
     target_link_libraries(objects_ImageModel PRIVATE SfImageModelModules)
     target_link_libraries(${lib_ImageModel} PUBLIC SfImageModelModules PRIVATE opensf::fabriccommon_internal_module)
 else()

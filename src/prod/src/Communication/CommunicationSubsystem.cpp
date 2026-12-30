@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricClient.h>
 #include "ServiceModel/ReplicationConfigTypes.h"
 #include "CommunicationSubsystem.h"
 #include "Constants.h"
@@ -12,7 +11,7 @@
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "systemservices/ResolverTypes.h"
-#include "Naming/INamingMessageProcessor.h"
+#include "Naming/MessageProcessorTypes.h"
 #include "Naming/IGateway.h"
 #include "Naming/NamingPointers.h"
 #include "Naming/Constants.h"
@@ -21,6 +20,7 @@
 #include "systemservices/ServiceRoutingAgent.h"
 
 import std;
+import opensf.fabricclient;
 import opensf.common.tracing;
 
 using namespace std;
@@ -34,10 +34,10 @@ class CommunicationSubsystem::Impl : public Common::RootedObject
 {
 public:
     Impl(
-        __in Reliability::IReliabilitySubsystem &,
-        __in IHostingSubsystem &,
-        __in IRuntimeSharingHelper &,
-        __in Transport::IpcServer &,
+        Reliability::IReliabilitySubsystem &,
+        IHostingSubsystem &,
+        IRuntimeSharingHelper &,
+        Transport::IpcServer &,
         std::wstring const & entreeServiceListenAddress,
         std::wstring const & replicatorAddress,
         Transport::SecuritySettings const& clusterSecuritySettings,
@@ -195,10 +195,10 @@ private:
 };
 
 CommunicationSubsystem::Impl::Impl(
-    __in IReliabilitySubsystem & reliability,
-    __in IHostingSubsystem & hosting,
-    __in IRuntimeSharingHelper & runtime,
-    __in Transport::IpcServer & ipcServer,
+    IReliabilitySubsystem & reliability,
+    IHostingSubsystem & hosting,
+    IRuntimeSharingHelper & runtime,
+    Transport::IpcServer & ipcServer,
     wstring const & listenAddress,
     std::wstring const & replicatorAddress,
     Transport::SecuritySettings const& clusterSecuritySettings,
@@ -352,10 +352,10 @@ ErrorCode CommunicationSubsystem::Impl::SetNamingGatewaySecurity(Transport::Secu
 //
 
 CommunicationSubsystem::CommunicationSubsystem(
-    __in IReliabilitySubsystem & reliability,
-    __in IHostingSubsystem & hosting,
-    __in IRuntimeSharingHelper & runtime,
-    __in Transport::IpcServer & ipcServer,
+    IReliabilitySubsystem & reliability,
+    IHostingSubsystem & hosting,
+    IRuntimeSharingHelper & runtime,
+    Transport::IpcServer & ipcServer,
     wstring const & entreeServiceListenAddress,
     std::wstring const & replicatorAddress,
     Transport::SecuritySettings const& clusterSecuritySettings,

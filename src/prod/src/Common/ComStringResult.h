@@ -8,7 +8,7 @@
 #include <string>
 #include "Common/ComContracts.h"
 #include <Unknwn.h>
-#include "Common/ComUnknownBase.h"
+#include "Common/ComUnknownBaseDeclaration.h"
 #include "Common/ComUtility.h"
 #include "Common/macro.h"
 #include "Common/ReferenceArray.h"

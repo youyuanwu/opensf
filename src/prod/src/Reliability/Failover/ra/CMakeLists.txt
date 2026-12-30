@@ -193,7 +193,7 @@ add_library(objects_FailoverRA OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     add_library(SfRAModules OBJECT)
     set_property(TARGET SfRAModules PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_compile_options(SfRAModules PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfRAModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
     set(ra_modules "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra")
     target_sources(SfRAModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"

@@ -1,10 +1,9 @@
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabricruntime.internal;
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
 #include "Common/Guid.h"
 #include "Common/ScopedHeap.h"
 

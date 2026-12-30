@@ -223,8 +223,8 @@ namespace FailoverManagerUnitTest
         Common::ComponentRoot const & root,
         const wstring storeType)
     {
-        UNREFERENCED_PARAMETER(ownerId);
-        UNREFERENCED_PARAMETER(shouldPass);
+        (void)ownerId;
+        (void)shouldPass;
 
 
         if (storeType == L"ESENT")

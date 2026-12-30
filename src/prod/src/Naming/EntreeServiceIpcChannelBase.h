@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TextTraceWriter.h"
+
 namespace Naming
 {
     class EntreeServiceIpcChannelBase
@@ -68,17 +70,17 @@ namespace Naming
                     if (iter == owner_.handlerMap_.end())
                     {
                         WriteWarning(
-                            TraceType,
+                            "EntreeServiceIpcChannelBase",
                             "Unknown actor {0}",
                             message_->Actor);
-                        TryComplete(thisSPtr, ErrorCodeValue::InvalidMessage);
+                        TryComplete(thisSPtr, Common::ErrorCodeValue::InvalidMessage);
                         return;
                     }
 
                     handler_ = iter->second;
                 }
 
-                message_->Headers.Replace(TimeoutHeader(RemainingTime));
+                message_->Headers.Replace(Transport::TimeoutHeader(RemainingTime));
                 auto operation = handler_.first(
                     message_,
                     RemainingTime,
@@ -120,7 +122,7 @@ namespace Naming
                 return;
             }
 
-            auto casted = AsyncOperation::End<ProcessIpcRequestAsyncOperation<T>>(operation);
+            auto casted = Common::AsyncOperation::End<ProcessIpcRequestAsyncOperation<T>>(operation);
             if (!casted->Error.IsSuccess())
             {
                 OnIpcFailure(casted->Error, casted->ReceiverContext);

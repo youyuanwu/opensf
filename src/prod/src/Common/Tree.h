@@ -251,7 +251,7 @@ namespace Common
         }
 
         Tree(Tree const& other)
-            : root_(other.root_ == nullptr ? nullptr : make_unique<Node>(*(other.root_)))
+            : root_(other.root_ == nullptr ? nullptr : std::make_unique<Node>(*(other.root_)))
         {
         }
 

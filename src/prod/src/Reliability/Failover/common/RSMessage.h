@@ -5,6 +5,8 @@
 
 #pragma once
 #include <memory>
+#include "Transport/DatagramTypes.h"
+#include "Transport/UnreliableTransport.h"
 
 namespace Reliability
 {

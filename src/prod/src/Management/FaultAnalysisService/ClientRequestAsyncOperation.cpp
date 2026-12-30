@@ -21,7 +21,7 @@ using namespace Management::FaultAnalysisService;
 StringLiteral const TraceComponent("ClientRequestAsyncOperation");
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    __in FaultAnalysisServiceAgent & owner,
+    FaultAnalysisServiceAgent & owner,
     Common::ActivityId const &,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -38,7 +38,7 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
 }
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    __in FaultAnalysisServiceAgent & owner,
+    FaultAnalysisServiceAgent & owner,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
     TimeSpan const timeout,
@@ -56,7 +56,7 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
 }
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    __in FaultAnalysisServiceAgent & owner,
+    FaultAnalysisServiceAgent & owner,
     ErrorCode const & error,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
@@ -139,8 +139,8 @@ void ClientRequestAsyncOperation::OnAcceptRequestComplete(AsyncOperationSPtr con
 
 ErrorCode ClientRequestAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    __out MessageUPtr & reply,
-    __out IpcReceiverContextUPtr & receiverContext)
+    MessageUPtr & reply,
+    IpcReceiverContextUPtr & receiverContext)
 {
     auto casted = AsyncOperation::End<ClientRequestAsyncOperation>(asyncOperation);
 
@@ -165,7 +165,7 @@ ErrorCode ClientRequestAsyncOperation::End(
 
 void ClientRequestAsyncOperation::OnTimeout(AsyncOperationSPtr const & thisSPtr)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     this->CancelRetryTimer();
 }
@@ -202,8 +202,8 @@ AsyncOperationSPtr ClientRequestAsyncOperation::BeginAcceptRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)clientRequest;
+    (void)timeout;
 
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(error_, callback, root);
 }

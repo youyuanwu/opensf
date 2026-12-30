@@ -5,13 +5,8 @@
 
 #include "Common/ComXmlFileStream.h"
 #include <ktl.h>
-#include <objidl.h>
 #include <stddef.h>
 #include <unistd.h>
-#include <windows.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
@@ -35,7 +30,7 @@ ComXmlFileStream::ComXmlFileStream(HANDLE hFile)
 
 ComXmlFileStream::~ComXmlFileStream()
 {
-    if (hFile_ != INVALID_HANDLE_VALUE)
+    if (hFile_ != opensf::win32::InvalidHandleValue)
     {
 #if !defined(PLATFORM_UNIX)
         ::CloseHandle(hFile_);
@@ -48,7 +43,7 @@ ComXmlFileStream::~ComXmlFileStream()
 Common::ErrorCode ComXmlFileStream::Open(
     std::wstring fileName, 
     bool fWrite, 
-    __out ComPointer<IStream> & xmlFileStream)
+    ComPointer<IStream> & xmlFileStream)
 {
     HANDLE hFile = ::CreateFileW(
         fileName.c_str(), 
@@ -58,7 +53,7 @@ Common::ErrorCode ComXmlFileStream::Open(
         fWrite ? FileMode::Create : FileMode::Open, Common::FileAttributes::Normal,
         NULL);
 
-    if (hFile == INVALID_HANDLE_VALUE)
+    if (hFile == opensf::win32::InvalidHandleValue)
     {
         WriteWarning(
             TraceType_XmlFileStream,
@@ -101,7 +96,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Read(void* pv, ULONG cb, ULONG* pcbR
             "ReadFile failed {0}",
             error);
 
-        return ComUtility::OnPublicApiReturn(HRESULT_FROM_WIN32(error));
+        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
     }
 }
 
@@ -120,7 +115,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const* pv, ULONG cb, ULON
             "WriteFile failed {0}",
             error);
 
-        return ComUtility::OnPublicApiReturn(HRESULT_FROM_WIN32(error));
+        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
     }
 }
 
@@ -143,7 +138,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(
         dwMoveMethod = SeekOrigin::End;
         break;
     default:   
-        return ComUtility::OnPublicApiReturn(STG_E_INVALIDFUNCTION);
+        return ComUtility::OnPublicApiReturn(opensf::win32::InvalidFunction);
         break;
     }
 
@@ -156,7 +151,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(
             "SetFilePointerEx failed {0}",
             error);
 
-        return ComUtility::OnPublicApiReturn(HRESULT_FROM_WIN32(error));
+        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
     }
     else
     {
@@ -174,7 +169,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG* pStatstg, DWORD )
             "GetFileSizeEx failed {0}",
             error);
 
-        return ComUtility::OnPublicApiReturn(HRESULT_FROM_WIN32(error));
+        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
     }
     else
     {

@@ -6,10 +6,7 @@
 #pragma once
 
 #include <KComAdapter.h>
-#ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
-import opensf.fabrictypes.internal;
 import opensf.fabricruntime.internal;
-#endif
 #include "ProviderTestTypes.h"
 #include "TestAsyncOnDataLossContext.h"
 #include "TestComProxyDataLossHandler.h"

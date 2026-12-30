@@ -31,37 +31,37 @@ FabricAsyncServiceBase::OnServiceReuse()
 }
 
 BOOLEAN 
-FabricAsyncServiceBase::CompleteOpen(__in HRESULT Hr)
+FabricAsyncServiceBase::CompleteOpen(HRESULT Hr)
 {
     return __super::CompleteOpen((SUCCEEDED(Hr) ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL), &Hr);
 }
 
 BOOLEAN 
-FabricAsyncServiceBase::CompleteOpen(__in ErrorCode Ec)
+FabricAsyncServiceBase::CompleteOpen(ErrorCode Ec)
 {
     return CompleteOpen(Ec.ToHResult());
 }
 
 BOOLEAN 
-FabricAsyncServiceBase::CompleteOpen(__in Common::ErrorCodeValue::Enum Ec)
+FabricAsyncServiceBase::CompleteOpen(Common::ErrorCodeValue::Enum Ec)
 {
     return CompleteOpen(ErrorCode(Ec));
 }
 
 BOOLEAN 
-FabricAsyncServiceBase::CompleteClose(__in HRESULT Hr)
+FabricAsyncServiceBase::CompleteClose(HRESULT Hr)
 {
     return __super::CompleteClose((SUCCEEDED(Hr) ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL), &Hr);
 }
 
 BOOLEAN 
-FabricAsyncServiceBase::CompleteClose(__in ErrorCode Ec)
+FabricAsyncServiceBase::CompleteClose(ErrorCode Ec)
 {
     return CompleteClose(Ec.ToHResult());
 }
 
 BOOLEAN 
-FabricAsyncServiceBase::CompleteClose(__in Common::ErrorCodeValue::Enum Ec)
+FabricAsyncServiceBase::CompleteClose(Common::ErrorCodeValue::Enum Ec)
 {
     return CompleteClose(ErrorCode(Ec));
 }
@@ -93,7 +93,7 @@ ServiceOpenCloseAdapter::ServiceOpenCloseAdapter()
 {
 }
 
-ServiceOpenCloseAdapter::ServiceOpenCloseAdapter(__in KAsyncServiceBase& Service)
+ServiceOpenCloseAdapter::ServiceOpenCloseAdapter(KAsyncServiceBase& Service)
     :   _Service(&Service)
 {
 }
@@ -104,9 +104,9 @@ ServiceOpenCloseAdapter::~ServiceOpenCloseAdapter()
 
 NTSTATUS 
 ServiceOpenCloseAdapter::Create(
-    __in KAllocator& Allocator, 
-    __in KAsyncServiceBase& Service, 
-    __out ServiceOpenCloseAdapter::SPtr& Adapter)
+    KAllocator& Allocator,
+    KAsyncServiceBase& Service,
+    ServiceOpenCloseAdapter::SPtr& Adapter)
 {
     Adapter = _new(COMMON_ALLOCATION_TAG, Allocator) ServiceOpenCloseAdapter(Service);
     if (!Adapter)
@@ -132,9 +132,9 @@ ServiceOpenCloseAdapter::Cancel()
 
 VOID 
 ServiceOpenCloseAdapter::OnOperationCompleted(
-    __in KAsyncContextBase *const Parent,
-    __in KAsyncServiceBase& Service,
-    __in NTSTATUS OpStatus)
+    KAsyncContextBase *const Parent,
+    KAsyncServiceBase& Service,
+    NTSTATUS OpStatus)
 {
     (void)Parent;
     (void)Service;

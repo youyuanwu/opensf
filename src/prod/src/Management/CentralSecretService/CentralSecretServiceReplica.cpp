@@ -27,9 +27,9 @@ StringLiteral const TraceComponent("CentralSecretServiceReplica");
 
 template <class TAsyncOperation>
 AsyncOperationSPtr CreateHandler(
-    __in CentralSecretServiceReplica & replica,
-    __in MessageUPtr request,
-    __in IpcReceiverContextUPtr requestContext,
+    CentralSecretServiceReplica & replica,
+    MessageUPtr request,
+    IpcReceiverContextUPtr requestContext,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -46,16 +46,16 @@ AsyncOperationSPtr CreateHandler(
 
 ErrorCode CompleteHandler(
     AsyncOperationSPtr const & operationSPtr,
-    __out MessageUPtr & replyMsgUPtr,
-    __out IpcReceiverContextUPtr & receiverContextUPtr)
+    MessageUPtr & replyMsgUPtr,
+    IpcReceiverContextUPtr & receiverContextUPtr)
 {
     return ClientRequestAsyncOperation::End(operationSPtr, replyMsgUPtr, receiverContextUPtr);
 }
 
 AsyncOperationSPtr CreateResourceManagerHandler(
-    __in CentralSecretServiceReplica & replica,
-    __in MessageUPtr request,
-    __in IpcReceiverContextUPtr requestContext,
+    CentralSecretServiceReplica & replica,
+    MessageUPtr request,
+    IpcReceiverContextUPtr requestContext,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -70,8 +70,8 @@ AsyncOperationSPtr CreateResourceManagerHandler(
 
 ErrorCode CompleteResourceManagerHandler(
     AsyncOperationSPtr const & operationSPtr,
-    __out MessageUPtr & replyMsgUPtr,
-    __out IpcReceiverContextUPtr & receiverContextUPtr)
+    MessageUPtr & replyMsgUPtr,
+    IpcReceiverContextUPtr & receiverContextUPtr)
 {
     return IpcReplicaActivityAsyncOperation::End(operationSPtr, replyMsgUPtr, receiverContextUPtr);
 }
@@ -88,7 +88,7 @@ CentralSecretServiceReplica::CentralSecretServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID const & replicaId,
     wstring const & serviceName,
-    __in ServiceRoutingAgentProxy & routingAgentProxy,
+    ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     Federation::NodeInstance const & nodeInstance)
     : KeyValueStoreReplica(partitionId, replicaId)
@@ -170,7 +170,7 @@ ErrorCode CentralSecretServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceP
     return ErrorCode::Success();
 }
 
-ErrorCode CentralSecretServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, __out wstring & serviceLocation)
+ErrorCode CentralSecretServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
 {
     WriteInfo(
         TraceComponent,
@@ -345,9 +345,9 @@ void CentralSecretServiceReplica::OnProcessMessageComplete(
 }
 
 ErrorCode CentralSecretServiceReplica::QuerySecretResourceMetadata(
-    __in wstring const & resourceName,
-    __in Common::ActivityId const & activityId,
-    __out ResourceMetadata & metadata)
+    wstring const & resourceName,
+    Common::ActivityId const & activityId,
+    ResourceMetadata & metadata)
 {
     (void)activityId;
 

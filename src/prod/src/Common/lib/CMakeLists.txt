@@ -252,40 +252,70 @@ endif()
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
     find_package(magic_enum CONFIG REQUIRED)
-    set_source_files_properties(
-        ../AssertWF.cpp ../ComAsyncOperationContext.cpp ../ComAsyncOperationWaiter.cpp
-        ../ComCompletedAsyncOperationContext.cpp ../ComConfigStore.cpp ../ComProxyAsyncOperation.cpp
-        ../ComProxyConfigStore.cpp ../ComStringResult.cpp ../ComUtility.cpp ../ErrorCode.cpp ../ProcessUtility.cpp
-        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
-    target_link_libraries(${lib_Common} PRIVATE opensf::fabriccommon_internal_module)
+    target_link_libraries(${lib_Common} PRIVATE opensf::fabriccommon_internal_module opensf::common_com_module)
     add_library(SfFormatting OBJECT)
     target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
-    # KTL still requires delayed parsing; its modules instantiate the exported operations.
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/error.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/tracing.cppm")
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
+        PROPERTIES COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES ${eager_modules}
-            "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
-    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module opensf::asio_module)
+        FILES ${eager_modules})
+    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::common_com_module opensf::os_module opensf::asio_module)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting PRIVATE opensf::asio_module)
-    opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
+    opensf_eager_sources(
+        ../ActivityId.cpp
+        ../ActivityDescription.cpp
+        ../ApiEventSource.cpp
+        ../ApiMonitoring.ApiNameDescription.cpp
+        ../ApiMonitoring.MonitoringComponent.cpp
+        ../AssertWF.cpp
+        ../ComAsyncOperationContext.cpp
+        ../ComAsyncOperationWaiter.cpp
+        ../ComCompletedAsyncOperationContext.cpp
+        ../ComConfigStore.cpp
+        ../ComProxyAsyncOperation.cpp
+        ../ComProxyConfigStore.cpp
+        ../ComProxyXmlLiteReader.cpp
+        ../ComProxyXmlLiteWriter.cpp
+        ../ComStringResult.cpp
+        ../ComXmlFileStream.cpp
+        ../CryptoBitBlob.cpp
+        ../ErrorCode.cpp
+        ../FabricCodeVersion.cpp
+        ../FabricConfigVersion.cpp
+        ../FabricVersion.cpp
+        ../FabricVersionConstants.cpp
+        ../FabricVersionInstance.cpp
+        ../JsonBackend.cpp
+        ../NamingUri.cpp
+        ../Operators.cpp
+        ../ProcessUtility.cpp
+        ../Uri.cpp
+        ../Uri.Parser.cpp
+        ../UriBuilder.cpp
+        ../VersionRange.cpp
+        ../VersionRangeCollection.cpp
+        ../XmlLiteReader.Linux.cpp
+        ../XmlLiteWriter.Linux.cpp
+        ../XmlReader.cpp
+        ../XmlWriter.cpp)
     set_source_files_properties(
         ${common_os_sources}
         ../AccountHelper.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp
-        ../ApiMonitoring.ApiNameDescription.cpp
         ../ApiMonitoring.InterfaceName.cpp
-        ../AssertWF.cpp
         ../AsyncFabricComponent.cpp
         ../AsyncOperation.cpp
         ../AsyncOperationState.cpp
@@ -297,13 +327,8 @@ if(BUILD_SF_NATIVE)
         ../CabOperations.cpp
         ../CachedFile.cpp
         ../CertDirMonitor.Linux.cpp
-        ../ComAsyncOperationContext.cpp
-        ../ComConfigStore.cpp
-        ../ComProxyConfigStore.cpp
-        ../ComProxyXmlLiteReader.cpp
-        ../ComProxyXmlLiteWriter.cpp
+        ../ComUnknownBase.cpp
         ../ComUtility.cpp
-        ../ComXmlFileStream.cpp
         ../CommonName.cpp
         ../Config.cpp
         ../ConfigEntryBase.cpp
@@ -318,7 +343,6 @@ if(BUILD_SF_NATIVE)
         ../ConfigSettingsOverride.cpp
         ../ConfigStore.cpp
         ../ContainerEnvironment.cpp
-        ../CryptoBitBlob.cpp
         ../CryptoUtility.Linux.cpp
         ../CryptoUtility.cpp
         ../DateTime.cpp
@@ -326,22 +350,17 @@ if(BUILD_SF_NATIVE)
         ../Directory.cpp
         ../Endpoint.cpp
         ../Environment.cpp
-        ../ErrorCode.cpp
         ../ErrorCodeValue.cpp
         ../EventLoop.cpp
         ../Expression.cpp
         ../ExtendedEventMetadata.cpp
-        ../FabricCodeVersion.cpp
         ../FabricComponent.cpp
         ../FabricComponentState.cpp
-        ../FabricConfigVersion.cpp
         ../FabricConstants.cpp
         ../FabricEnvironment.cpp
         ../FabricNodeConfig.cpp
         ../FabricSerializer.cpp
         ../FabricSignal.cpp
-        ../FabricVersion.cpp
-        ../FabricVersionInstance.cpp
         ../FailPointList.cpp
         ../File.cpp
         ../FileChangeMonitor.Linux.cpp
@@ -353,15 +372,12 @@ if(BUILD_SF_NATIVE)
         ../IpAddressPrefix.cpp
         ../IpUtility.cpp
         ../JobQueuePerfCounters.cpp
-        ../JsonBackend.cpp
         ../LargeInteger.cpp
         ../LinkableAsyncOperation.cpp
         ../LinuxPackageManagerType.cpp
         ../LogLevel.cpp
         ../MonitoredConfigSettingsConfigStore.cpp
         ../MutexHandle.cpp
-        ../NamingUri.cpp
-        ../Operators.cpp
         ../ParameterValidator.cpp
         ../Parse.cpp
         ../Path.cpp
@@ -369,7 +385,6 @@ if(BUILD_SF_NATIVE)
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
         ../ProcessInfo.cpp
-        ../ProcessUtility.cpp
         ../ProcessWait.Linux.cpp
         ../RealConsole.Linux.cpp
         ../RegistryKeyLinux.cpp
@@ -409,11 +424,7 @@ if(BUILD_SF_NATIVE)
         ../TraceSession.cpp
         ../TraceTextFileSink.cpp
         ../Types.cpp
-        ../Uri.Parser.cpp
-        ../Uri.cpp
         ../VariableArgument.cpp
-        ../VersionRange.cpp
-        ../VersionRangeCollection.cpp
         ../WaitHandle.cpp
         ../X509FindSubjectAltName.cpp
         ../X509FindType.cpp
@@ -421,8 +432,6 @@ if(BUILD_SF_NATIVE)
         ../X509Identity.cpp
         ../X509PubKey.cpp
         ../X509StoreLocation.cpp
-        ../XmlReader.cpp
-        ../XmlWriter.cpp
         ../Zip/Zip_Linux.cpp
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)

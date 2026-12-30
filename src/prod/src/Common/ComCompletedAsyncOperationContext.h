@@ -12,7 +12,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComUnknownBaseDeclaration.h"
 #include "Common/ComAsyncOperationContext.h"
 
 namespace Common

@@ -7,9 +7,6 @@
 
 #include <Unknwn.h>
 
-#ifndef __ISequentialStream_INTERFACE_DEFINED__
-#define __ISequentialStream_INTERFACE_DEFINED__
-
 // 0c733a30-2a1c-11ce-ade5-00aa0044773d
 extern "C" const IID IID_ISequentialStream;
 
@@ -27,11 +24,6 @@ struct ISequentialStream : public IUnknown
         /* [out] */ ULONG *pcbWritten) = 0;
 };
 
-#endif // __ISequentialStream_INTERFACE_DEFINED__
-
-#ifndef __IStream_INTERFACE_DEFINED__
-#define __IStream_INTERFACE_DEFINED__
-
 typedef struct tagSTATSTG
 {
     LPOLESTR pwcsName;
@@ -46,14 +38,6 @@ typedef struct tagSTATSTG
     DWORD grfStateBits;
     DWORD reserved;
 } STATSTG;
-
-typedef enum tagSTGTY
-{
-    STGTY_STORAGE = 1,
-    STGTY_STREAM = 2,
-    STGTY_LOCKBYTES = 3,
-    STGTY_PROPERTY = 4
-} STGTY;
 
 typedef enum tagSTREAM_SEEK
 {
@@ -112,13 +96,8 @@ struct IStream : public ISequentialStream
         /* [out] */ IStream * *ppstm) = 0;
 };
 
-#endif // __IStream_INTERFACE_DEFINED__
-
 /* interface IMalloc */
 /* [uuid][object][local] */
-
-// 0000001d-0000-0000-C000-000000000046
-extern "C" const IID IID_IMalloc;
 
 struct IMalloc : public IUnknown
 {
@@ -140,25 +119,3 @@ struct IMalloc : public IUnknown
 
     virtual void STDMETHODCALLTYPE HeapMinimize(void) = 0;
 };
-
-typedef /* [unique] */ IMalloc *LPMALLOC;
-
-typedef enum _APTTYPEQUALIFIER
-{
-    APTTYPEQUALIFIER_NONE = 0,
-    APTTYPEQUALIFIER_IMPLICIT_MTA = 1,
-    APTTYPEQUALIFIER_NA_ON_MTA = 2,
-    APTTYPEQUALIFIER_NA_ON_STA = 3,
-    APTTYPEQUALIFIER_NA_ON_IMPLICIT_MTA = 4,
-    APTTYPEQUALIFIER_NA_ON_MAINSTA = 5,
-    APTTYPEQUALIFIER_APPLICATION_STA = 6
-} APTTYPEQUALIFIER;
-
-typedef enum _APTTYPE
-{
-    APTTYPE_CURRENT = -1,
-    APTTYPE_STA = 0,
-    APTTYPE_MTA = 1,
-    APTTYPE_NA = 2,
-    APTTYPE_MAINSTA = 3
-} APTTYPE;

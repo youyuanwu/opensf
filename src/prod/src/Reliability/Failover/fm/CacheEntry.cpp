@@ -244,12 +244,6 @@ template class Reliability::FailoverManagerComponent::LockedCacheEntry<FailoverM
 template class Reliability::FailoverManagerComponent::LockedCacheEntry<ServiceType>;
 template class Reliability::FailoverManagerComponent::LockedCacheEntry<ApplicationInfo>;
 
-template class Reliability::FailoverManagerComponent::CacheEntry<Management::NetworkInventoryManager::NetworkManager>;
-template class Reliability::FailoverManagerComponent::LockedCacheEntry<Management::NetworkInventoryManager::NetworkManager>;
-
-template class Reliability::FailoverManagerComponent::CacheEntry<Management::NetworkInventoryManager::NIMNetworkMACAddressPoolStoreData>;
-template class Reliability::FailoverManagerComponent::LockedCacheEntry<Management::NetworkInventoryManager::NIMNetworkMACAddressPoolStoreData>;
-
 template <>
 struct NotFoundErrorCodeTraits<Management::NetworkInventoryManager::NetworkManager>
 {
@@ -267,3 +261,9 @@ struct NotFoundErrorCodeTraits<Management::NetworkInventoryManager::NIMNetworkMA
         return Common::ErrorCodeValue::NodeNotFound;
     }
 };
+
+template class Reliability::FailoverManagerComponent::CacheEntry<Management::NetworkInventoryManager::NetworkManager>;
+template class Reliability::FailoverManagerComponent::LockedCacheEntry<Management::NetworkInventoryManager::NetworkManager>;
+
+template class Reliability::FailoverManagerComponent::CacheEntry<Management::NetworkInventoryManager::NIMNetworkMACAddressPoolStoreData>;
+template class Reliability::FailoverManagerComponent::LockedCacheEntry<Management::NetworkInventoryManager::NIMNetworkMACAddressPoolStoreData>;

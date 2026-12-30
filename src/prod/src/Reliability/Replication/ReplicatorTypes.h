@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Win32Types.h"

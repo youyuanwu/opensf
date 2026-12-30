@@ -39,7 +39,7 @@ class UpgradeOrchestrationServiceAgent::DispatchMessageAsyncOperationBase
 public:
     DispatchMessageAsyncOperationBase(
         Federation::NodeInstance const & nodeInstance,
-        __in IUpgradeOrchestrationService & service,
+        IUpgradeOrchestrationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -61,7 +61,7 @@ public:
     __declspec(property(get = get_Request)) Message & Request;
     Message & get_Request() { return *request_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out MessageUPtr & reply, __out IpcReceiverContextUPtr & receiverContext)
+    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply, IpcReceiverContextUPtr & receiverContext)
     {
         auto casted = AsyncOperation::End<DispatchMessageAsyncOperationBase>(operation);
 
@@ -100,7 +100,7 @@ protected:
         this->OnDispatchComplete(operation, true);
     }
 
-    virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         wstring result;
 
@@ -140,7 +140,7 @@ class UpgradeOrchestrationServiceAgent::StartClusterConfigurationUpgradeOperatio
 public:
     StartClusterConfigurationUpgradeOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IUpgradeOrchestrationService & service,
+        IUpgradeOrchestrationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -176,7 +176,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         Trace.WriteInfo(TraceComponent, "Inside EndDispatch of StartUpgrade in Agent");
         auto error = this->Service.EndUpgradeConfiguration(operation);
@@ -196,7 +196,7 @@ class UpgradeOrchestrationServiceAgent::GetClusterConfigurationUpgradeStatusOper
 public:
     GetClusterConfigurationUpgradeStatusOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IUpgradeOrchestrationService & service,
+        IUpgradeOrchestrationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -218,7 +218,7 @@ protected:
         this->OnDispatchComplete(operation, true);
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndGetClusterConfigurationUpgradeStatus(operation, &progressResult_);
 
@@ -256,7 +256,7 @@ class UpgradeOrchestrationServiceAgent::GetClusterConfigurationOperation : publi
 public:
     GetClusterConfigurationOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IUpgradeOrchestrationService & service,
+        IUpgradeOrchestrationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -291,7 +291,7 @@ protected:
         this->OnDispatchComplete(operation, true);
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->Service.EndGetClusterConfiguration(operation, &clusterConfiguration_);
 
@@ -315,7 +315,7 @@ class UpgradeOrchestrationServiceAgent::GetUpgradesPendingApprovalOperation : pu
 public:
     GetUpgradesPendingApprovalOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IUpgradeOrchestrationService & service,
+        IUpgradeOrchestrationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -337,7 +337,7 @@ protected:
         this->OnDispatchComplete(operation, true);
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         Trace.WriteInfo(TraceComponent, "Inside EndDispatch of GetUpgradesPendingApproval in Agent");
         auto error = this->Service.EndGetUpgradesPendingApproval(operation);
@@ -357,7 +357,7 @@ class UpgradeOrchestrationServiceAgent::StartApprovedUpgradesOperation : public 
 public:
     StartApprovedUpgradesOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IUpgradeOrchestrationService & service,
+        IUpgradeOrchestrationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -379,7 +379,7 @@ protected:
         this->OnDispatchComplete(operation, true);
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         Trace.WriteInfo(TraceComponent, "Inside EndDispatch of StartApprovedUpgrades in Agent");
         auto error = this->Service.EndStartApprovedUpgrades(operation);
@@ -400,7 +400,7 @@ protected:
 
 UpgradeOrchestrationServiceAgent::UpgradeOrchestrationServiceAgent(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComPointer<IFabricRuntime> const & runtimeCPtr)
     : IUpgradeOrchestrationServiceAgent()
     , ComponentRoot()
@@ -422,7 +422,7 @@ UpgradeOrchestrationServiceAgent::~UpgradeOrchestrationServiceAgent()
     WriteInfo(TraceComponent, "{0} ~dtor", this->TraceId);
 }
 
-ErrorCode UpgradeOrchestrationServiceAgent::Create(__out shared_ptr<UpgradeOrchestrationServiceAgent> & result)
+ErrorCode UpgradeOrchestrationServiceAgent::Create(shared_ptr<UpgradeOrchestrationServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -488,7 +488,7 @@ void UpgradeOrchestrationServiceAgent::RegisterUpgradeOrchestrationService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     IUpgradeOrchestrationServicePtr const & rootedService,
-    __out wstring & serviceAddress)
+    wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -583,8 +583,8 @@ TimeSpan UpgradeOrchestrationServiceAgent::GetRandomizedOperationRetryDelay(Erro
 
 void UpgradeOrchestrationServiceAgent::DispatchMessage(
     IUpgradeOrchestrationServicePtr const & servicePtr,
-    __in Transport::MessageUPtr & message,
-    __in Transport::IpcReceiverContextUPtr & receiverContext)
+    Transport::MessageUPtr & message,
+    Transport::IpcReceiverContextUPtr & receiverContext)
 {
      if (message->Actor == Actor::UOS)
      {

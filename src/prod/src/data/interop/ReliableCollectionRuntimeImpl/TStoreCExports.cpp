@@ -15,7 +15,7 @@ using namespace Data::Utilities;
 using Data::Utilities::IAsyncEnumerator;
 
 extern "C" void Store_Release(
-    __in StateProviderHandle stateProviderHandle)
+    StateProviderHandle stateProviderHandle)
 {
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStateProvider2::SPtr stateProviderSPtr;
@@ -23,7 +23,7 @@ extern "C" void Store_Release(
 }
 
 extern "C" void Store_AddRef(
-    __in StateProviderHandle stateProviderHandle)
+    StateProviderHandle stateProviderHandle)
 {
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStateProvider2::SPtr stateProviderSPtr(stateProvider);
@@ -382,26 +382,26 @@ ktl::Task StoreContainsKeyAsyncInternal(
 }
 
 extern "C" HRESULT Store_ConditionalGetAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR key,
-    __in int64_t timeout,
-    __in Store_LockMode lockMode,
-    __out size_t* objectHandle,
-    __out Buffer* value,
-    __out int64_t* versionSequenceNumber,
-    __out CancellationTokenSourceHandle* cts,
-    __out BOOL* found,
-    __in fnNotifyGetAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR key,
+    int64_t timeout,
+    Store_LockMode lockMode,
+    size_t* objectHandle,
+    Buffer* value,
+    int64_t* versionSequenceNumber,
+    CancellationTokenSourceHandle* cts,
+    BOOL* found,
+    fnNotifyGetAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreConditionalGetAsyncInternal(
         store,
@@ -423,24 +423,24 @@ extern "C" HRESULT Store_ConditionalGetAsync(
 }
 
 extern "C" HRESULT Store_AddAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR key,
-    __in size_t objectHandle,
-    __in void* bytes,
-    __in uint32_t bytesLength,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR key,
+    size_t objectHandle,
+    void* bytes,
+    uint32_t bytesLength,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreAddAsyncInternal(
         store,
@@ -453,25 +453,25 @@ extern "C" HRESULT Store_AddAsync(
 }
 
 extern "C" HRESULT Store_ConditionalUpdateAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR key,
-    __in size_t objectHandle,
-    __in void* bytes,
-    __in uint32_t bytesLength,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in int64_t conditionalVersion,
-    __out BOOL* updated,
-    __in fnNotifyUpdateAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR key,
+    size_t objectHandle,
+    void* bytes,
+    uint32_t bytesLength,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    int64_t conditionalVersion,
+    BOOL* updated,
+    fnNotifyUpdateAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreConditionalUpdateAsyncInternal(
         store,
@@ -485,22 +485,22 @@ extern "C" HRESULT Store_ConditionalUpdateAsync(
 }
 
 extern "C" HRESULT Store_ConditionalRemoveAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR key,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in int64_t conditionalVersion,
-    __out BOOL* removed,
-    __in fnNotifyRemoveAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR key,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    int64_t conditionalVersion,
+    BOOL* removed,
+    fnNotifyRemoveAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreConditionalRemoveAsyncInternal(
         store,
@@ -514,14 +514,14 @@ extern "C" HRESULT Store_ConditionalRemoveAsync(
 }
 
 extern "C" HRESULT Store_GetCount(
-    __in StateProviderHandle stateProviderHandle,
-    __out int64_t* count)
+    StateProviderHandle stateProviderHandle,
+    int64_t* count)
 {
     NTSTATUS status = STATUS_SUCCESS;
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     EXCEPTION_TO_STATUS(*count = store->Count, status);
 
@@ -531,15 +531,15 @@ extern "C" HRESULT Store_GetCount(
 
 
 extern "C" HRESULT Store_SetNotifyStoreChangeCallback(
-    __in StateProviderHandle stateProviderHandle, 
-    __in fnNotifyStoreChangeCallback callback, 
-    __in fnCleanupContextCallback cleanupCallback, 
-    __in void *ctx)
+    StateProviderHandle stateProviderHandle,
+    fnNotifyStoreChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void *ctx)
 {
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     if (callback == nullptr)
     {
@@ -559,28 +559,28 @@ extern "C" HRESULT Store_SetNotifyStoreChangeCallback(
 }
 
 extern "C" HRESULT Store_SetNotifyStoreChangeCallbackMask(
-    __in StateProviderHandle stateProviderHandle,
-    __in NotifyStoreChangeCallbackMask mask)
+    StateProviderHandle stateProviderHandle,
+    NotifyStoreChangeCallbackMask mask)
 {
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
    
     store->DictionaryChangeHandlerMask = (TStore::DictionaryChangeEventMask::Enum) mask;
     return S_OK;
 }
 
 ktl::Task StoreCreateKeyEnumeratorAsyncInternal(
-    __in IStore<KString::SPtr, KBuffer::SPtr>* store,
-    __in Transaction* txn,
-    __in LPCWSTR firstKey,
-    __in LPCWSTR lastKey,
-    __in fnNotifyCreateKeyEnumeratorAsyncCompletion callback,
-    __in void* ctx,
-    __out NTSTATUS& status,
-    __out BOOL& synchronousComplete, 
-    __out Data::IEnumerator<KString::SPtr>::SPtr& enumerator)
+    IStore<KString::SPtr, KBuffer::SPtr>* store,
+    Transaction* txn,
+    LPCWSTR firstKey,
+    LPCWSTR lastKey,
+    fnNotifyCreateKeyEnumeratorAsyncCompletion callback,
+    void* ctx,
+    NTSTATUS& status,
+    BOOL& synchronousComplete,
+    Data::IEnumerator<KString::SPtr>::SPtr& enumerator)
 {
     KString::SPtr kstringFirstKey;
     KString::SPtr kstringLastKey;
@@ -631,14 +631,14 @@ ktl::Task StoreCreateKeyEnumeratorAsyncInternal(
 }
 
 extern "C" HRESULT Store_CreateKeyEnumeratorAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR firstKey,
-    __in LPCWSTR lastKey,
-    __out StoreKeyEnumeratorHandle* enumerator,
-    __in fnNotifyCreateKeyEnumeratorAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR firstKey,
+    LPCWSTR lastKey,
+    StoreKeyEnumeratorHandle* enumerator,
+    fnNotifyCreateKeyEnumeratorAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     Data::IEnumerator<KString::SPtr>::SPtr retval;
@@ -646,7 +646,7 @@ extern "C" HRESULT Store_CreateKeyEnumeratorAsync(
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreCreateKeyEnumeratorAsyncInternal(
         store,
@@ -659,15 +659,15 @@ extern "C" HRESULT Store_CreateKeyEnumeratorAsync(
 }
 
 ktl::Task StoreCreateEnumeratorAsyncInternal(
-    __in IStore<KString::SPtr, KBuffer::SPtr>* store,
-    __in Transaction* txn,
-    __in LPCWSTR firstKey,
-    __in LPCWSTR lastKey,
-    __in fnNotifyCreateEnumeratorAsyncCompletion callback,
-    __in void* ctx,
-    __out NTSTATUS& status,
-    __out BOOL& synchronousComplete,
-    __out IAsyncEnumerator<Data::KeyValuePair<KString::SPtr, Data::KeyValuePair<LONG64, KBuffer::SPtr>>>::SPtr& retval)
+    IStore<KString::SPtr, KBuffer::SPtr>* store,
+    Transaction* txn,
+    LPCWSTR firstKey,
+    LPCWSTR lastKey,
+    fnNotifyCreateEnumeratorAsyncCompletion callback,
+    void* ctx,
+    NTSTATUS& status,
+    BOOL& synchronousComplete,
+    IAsyncEnumerator<Data::KeyValuePair<KString::SPtr, Data::KeyValuePair<LONG64, KBuffer::SPtr>>>::SPtr& retval)
 {
     KString::SPtr kstringFirstKey;
     KString::SPtr kstringLastKey;
@@ -702,12 +702,12 @@ ktl::Task StoreCreateEnumeratorAsyncInternal(
 }
 
 extern "C" HRESULT Store_CreateEnumeratorAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __out StoreKeyValueAsyncEnumeratorHandle* enumerator,
-    __in fnNotifyCreateEnumeratorAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    StoreKeyValueAsyncEnumeratorHandle* enumerator,
+    fnNotifyCreateEnumeratorAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     IAsyncEnumerator<Data::KeyValuePair<KString::SPtr, Data::KeyValuePair<LONG64, KBuffer::SPtr>>>::SPtr retval;
@@ -715,7 +715,7 @@ extern "C" HRESULT Store_CreateEnumeratorAsync(
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreCreateEnumeratorAsyncInternal(
         store, (Transaction*)txn, nullptr, nullptr,
@@ -727,14 +727,14 @@ extern "C" HRESULT Store_CreateEnumeratorAsync(
 }
 
 extern "C" HRESULT Store_CreateRangedEnumeratorAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR firstKey,
-    __in LPCWSTR lastKey,
-    __out StoreKeyValueAsyncEnumeratorHandle* enumerator,
-    __in fnNotifyCreateEnumeratorAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR firstKey,
+    LPCWSTR lastKey,
+    StoreKeyValueAsyncEnumeratorHandle* enumerator,
+    fnNotifyCreateEnumeratorAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     IAsyncEnumerator<Data::KeyValuePair<KString::SPtr, Data::KeyValuePair<LONG64, KBuffer::SPtr>>>::SPtr retval;
@@ -742,7 +742,7 @@ extern "C" HRESULT Store_CreateRangedEnumeratorAsync(
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreCreateEnumeratorAsyncInternal(
         store, (Transaction*)txn, firstKey, lastKey,
@@ -754,23 +754,23 @@ extern "C" HRESULT Store_CreateRangedEnumeratorAsync(
 }
 
 extern "C" HRESULT Store_ContainsKeyAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in LPCWSTR key,
-    __in int64_t timeout,
-    __in Store_LockMode lockMode,
-    __out CancellationTokenSourceHandle* cts,
-    __out BOOL* found,
-    __in fnNotifyRemoveAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    LPCWSTR key,
+    int64_t timeout,
+    Store_LockMode lockMode,
+    CancellationTokenSourceHandle* cts,
+    BOOL* found,
+    fnNotifyRemoveAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStore<KString::SPtr, KBuffer::SPtr>* store = dynamic_cast<IStore<KString::SPtr, KBuffer::SPtr>*>(stateProvider);
     if (store == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     StoreContainsKeyAsyncInternal(
         store,

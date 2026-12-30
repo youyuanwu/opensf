@@ -3,6 +3,7 @@
 
 import boost.ut;
 import opensf.common.error;
+import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
@@ -40,6 +41,23 @@ namespace
                 auto error = report(TimeSpan::FromSeconds(seconds)).ToCommonPublicApi(heap, output);
                 expect(static_cast<unsigned>(error.ToHResult()) == 0x80070216u);
             }
+        };
+
+        "HealthAdapters/JsonPreservesSdkEnumNameAndSequenceNumber"_test = []
+        {
+            constexpr auto flags = JsonSerializerFlags::EnumInStringFormat;
+            constexpr auto sequence = 9007199254740993LL;
+            HealthInformation report(L"source", L"property", TimeSpan::FromSeconds(60),
+                FABRIC_HEALTH_STATE_WARNING, L"description", sequence, DateTime::Zero, false);
+            std::wstring json;
+            expect(opensf::serialize_json(report, json, flags).IsSuccess()) << fatal;
+            expect(json.find(L"\"HealthState\":\"Warning\"") != std::wstring::npos);
+            expect(json.find(L"\"SequenceNumber\":\"9007199254740993\"") != std::wstring::npos);
+
+            HealthInformation restored;
+            expect(opensf::deserialize_json(restored, json, flags).IsSuccess()) << fatal;
+            expect(restored.State == FABRIC_HEALTH_STATE_WARNING);
+            expect(restored.SequenceNumber == sequence);
         };
 
         "HealthAdapters/ChunkQueryRejectsDuplicateNodes"_test = []

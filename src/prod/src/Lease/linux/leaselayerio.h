@@ -8,8 +8,9 @@
 #if !defined(_LEASELAYERIO_H_)
 #define _LEASELAYERIO_H_
 
-#include <winnt.h>
-#include "leaselayerinc.h"
+import opensf.lease.api;
+import opensf.win32.records;
+import opensf.win32.security;
 
 
 #define KSPIN_LOCK Common::RwLock
@@ -40,106 +41,106 @@
 // Lease Agent IOCTL control codes.
 //
 #define IOCTL_LEASING_CREATE_LEASE_AGENT \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x0, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x0, METHOD_BUFFERED, opensf::win32::FileReadData | opensf::win32::FileWriteData)
 #define IOCTL_LEASING_CLOSE_LEASE_AGENT    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x1, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x1, METHOD_BUFFERED, opensf::win32::FileWriteData)
 #define IOCTL_LEASING_BLOCK_LEASE_AGENT \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x99, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x99, METHOD_BUFFERED, opensf::win32::FileReadData | opensf::win32::FileWriteData)
 //
 // Register Application IOCTL control codes.
 //
 #define IOCTL_CREATE_LEASING_APPLICATION    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x2, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x2, METHOD_BUFFERED, opensf::win32::FileReadData | opensf::win32::FileWriteData)
 #define IOCTL_REGISTER_LEASING_APPLICATION    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x3, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x3, METHOD_BUFFERED, opensf::win32::FileReadData | opensf::win32::FileWriteData)
 #define IOCTL_UNREGISTER_LEASING_APPLICATION    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x4, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x4, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Lease IOCTL control codes.
 //
 #define IOCTL_ESTABLISH_LEASE    \
-        CTL_CODE(IOCTL_LEASING_BASE, 0x6, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)
+        CTL_CODE(IOCTL_LEASING_BASE, 0x6, METHOD_BUFFERED, opensf::win32::FileReadData | opensf::win32::FileWriteData)
 #define IOCTL_TERMINATE_LEASE    \
-        CTL_CODE(IOCTL_LEASING_BASE, 0x7, METHOD_BUFFERED, FILE_WRITE_DATA)
+        CTL_CODE(IOCTL_LEASING_BASE, 0x7, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Get remote application expired IOCTL control code.
 //
 #define IOCTL_GET_LEASING_APPLICATION_EXPIRATION_TIME    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x8, METHOD_BUFFERED, FILE_READ_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x8, METHOD_BUFFERED, opensf::win32::FileReadData)
 
 //
 // Arbitration result IOCTL control code.
 //
 #define IOCTL_ARBITRATION_RESULT    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x9, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x9, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Set global lease expiration time IOCTL control code.
 //
 #define IOCTL_SET_GLOBAL_LEASE_EXPIRATION_TIME    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x10, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x10, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Remote Cert Verify result IOCTL control code.
 //
 #define IOCTL_REMOTE_CERT_VERIFY_RESULT    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x11, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x11, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Update certificate IOCTL control code.
 //
 #define IOCTL_UPDATE_CERTIFICATE    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x12, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x12, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Connection fault injection
 //
 #define IOCTL_BLOCK_LEASE_CONNECTION    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x13, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x13, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Set security descriptor IOCTL control code.
 //
 #define IOCTL_SET_SECURITY_DESCRIPTOR    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x14, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x14, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Update lease duration IOCTL control code.
 //
 #define IOCTL_UPDATE_LEASE_DURATION    \
-        CTL_CODE(IOCTL_LEASING_BASE, 0x15, METHOD_BUFFERED, FILE_WRITE_DATA)
+        CTL_CODE(IOCTL_LEASING_BASE, 0x15, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Get current lease duration IOCTL control code.
 //
 #define IOCTL_QUERY_LEASE_DURATION    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x16, METHOD_BUFFERED, FILE_READ_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x16, METHOD_BUFFERED, opensf::win32::FileReadData)
 
 //
 // Change Transport behaviro for testing purpose
 //
 #define IOCTL_ADD_TRANSPORT_BEHAVIOR    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x18, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x18, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Clear Transport behaviro for testing purpose
 //
 #define IOCTL_CLEAR_TRANSPORT_BEHAVIOR    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x19, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x19, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Crash lease application
 //
 #define IOCTL_CRASH_LEASING_APPLICATION    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x20, METHOD_BUFFERED, FILE_WRITE_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x20, METHOD_BUFFERED, opensf::win32::FileWriteData)
 
 //
 // Get current lease duration IOCTL control code.
 //
 #define IOCTL_GET_REMOTE_LEASE_EXPIRATION_TIME    \
-    CTL_CODE(IOCTL_LEASING_BASE, 0x22, METHOD_BUFFERED, FILE_READ_DATA)
+    CTL_CODE(IOCTL_LEASING_BASE, 0x22, METHOD_BUFFERED, opensf::win32::FileReadData)
 
 //
 // Event completion type.
@@ -183,7 +184,7 @@ typedef struct _LEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER {
     //
     // Output.
     //
-    WCHAR RemoteLeasingApplicationIdentifier[MAX_PATH + 1];
+    WCHAR RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
     //
     // Output.
     //
@@ -338,7 +339,7 @@ typedef struct _CREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL {
     //
     // Unique identifier of the application.
     //
-    WCHAR LeasingApplicationIdentifier[MAX_PATH + 1];
+    WCHAR LeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
     //
     // Specifies if the application can participate in arbitration.
     //
@@ -364,7 +365,7 @@ typedef struct _DELETE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL {
     //
     // Unique identifier of the application.
     //
-    WCHAR LeasingApplicationIdentifier[MAX_PATH + 1];
+    WCHAR LeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
 
 } DELETE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL, *PDELETE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL;
 
@@ -395,7 +396,7 @@ typedef struct _TERMINATE_LEASE_BUFFER_DEVICE_IOCTL {
     //
     // Remote leasing application name.
     //
-    WCHAR RemoteLeasingApplicationIdentifier[MAX_PATH + 1];
+    WCHAR RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
 
 } TERMINATE_LEASE_BUFFER_DEVICE_IOCTL, *PTERMINATE_LEASE_BUFFER_DEVICE_IOCTL;
 
@@ -443,7 +444,7 @@ typedef struct _ESTABLISH_LEASE_INPUT_BUFFER_DEVICE_IOCTL {
     //
     // Remote leasing application name.
     //
-    WCHAR RemoteLeasingApplicationIdentifier[MAX_PATH + 1];
+    WCHAR RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
     //
     // Remote listening address of a lease agent.
     //
@@ -655,7 +656,7 @@ typedef struct _REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER {
     //
     // Remote leasing application name.
     //
-    _Inout_updates_z_(MAX_PATH + 1) WCHAR RemoteLeasingApplicationIdentifier[MAX_PATH + 1];
+    WCHAR RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
 } REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER, *PREMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER;
 
 //
@@ -680,7 +681,7 @@ typedef struct _REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER {
 //
 typedef struct _REQUEST_CONTEXT {
 
-    _REQUEST_CONTEXT() : IsCanceled(FALSE), IsCompleted(FALSE) {}
+    _REQUEST_CONTEXT() : IsCanceled(false), IsCompleted(false) {}
     //
     // TRUE if the request has been canceled.
     //
@@ -715,26 +716,26 @@ struct WdfRequest
 typedef std::shared_ptr<WdfRequest> WDFREQUEST;
 
 NTSTATUS DeviceIoControl(
-  _In_        DWORD        dwIoControlCode,
-  _In_opt_    LPVOID       lpInBuffer,
-  _In_        DWORD        nInBufferSize,
-  _Out_opt_   LPVOID       lpOutBuffer,
-  _In_        DWORD        nOutBufferSize,
-  _Out_opt_   LPDWORD      lpBytesReturned);
+  DWORD        dwIoControlCode,
+  LPVOID       lpInBuffer,
+  DWORD        nInBufferSize,
+  LPVOID       lpOutBuffer,
+  DWORD        nOutBufferSize,
+  LPDWORD      lpBytesReturned);
 
 NTSTATUS
 WdfRequestRetrieveInputBuffer(
-    _In_ WDFREQUEST & Request,
-    _In_ size_t MinimumRequiredLength,
-    _Outptr_result_bytebuffer_(*Length) PVOID* Buffer,
-    _Out_opt_ size_t* Length);
+    WDFREQUEST & Request,
+    size_t MinimumRequiredLength,
+    PVOID* Buffer,
+    size_t* Length);
 
 NTSTATUS
 WdfRequestRetrieveOutputBuffer(
-    _In_ WDFREQUEST & Request,
-    _In_ size_t MinimumRequiredSize,
-    _Outptr_result_bytebuffer_(*Length) PVOID* Buffer,
-    _Out_opt_ size_t* Length);
+    WDFREQUEST & Request,
+    size_t MinimumRequiredSize,
+    PVOID* Buffer,
+    size_t* Length);
 
 BOOL IsLeaseLayerInitialized(VOID);
 VOID InitializeLeaseLayer(VOID);

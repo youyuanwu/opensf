@@ -21,7 +21,7 @@ module;
 #include "Store/StoreType.h"
 #include "Store/StoreFactoryParameters.h"
 #include "Store/ILocalStore.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/management/ImageStore/CopyFlag.h"
@@ -53,6 +53,7 @@ module;
 #include "client/IpcHealthReportingClient.h"
 #include "data/logicallog/LogManagerTypes.h"
 #include "ktllogger/KtlLoggerNode.h"
+import opensf.common.com;
 #include "Reliability/Replication/IReplicatorFactory.h"
 #include "data/txnreplicator/ITransactionalReplicatorFactory.h"
 namespace Hosting2 { class IApplicationHost; class IHostingSubsystem; class IRuntimeSharingHelper; }

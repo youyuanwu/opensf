@@ -75,8 +75,8 @@ std::wstring EntitySequenceStreamStoreData<TEntityType>::ConstructKey() const
 }
 
 // Template specializations
-TEMPLATE_SPECIALIZATION_ENTITY_ID(Management::HealthManager::EntitySequenceStreamStoreData)
-
 TEMPLATE_STORE_DATA_GET_TYPE(EntitySequenceStreamStoreData, SequenceStream)
 
 TEMPLATE_STORE_DATA_GET_TYPE_STRING(EntitySequenceStreamStoreData)
+
+TEMPLATE_SPECIALIZATION_ENTITY_ID(Management::HealthManager::EntitySequenceStreamStoreData)

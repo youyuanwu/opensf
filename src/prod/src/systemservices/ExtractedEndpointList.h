@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <map>
+
 namespace SystemServices
 {   
     class ExtractedEndpointList : public Common::IFabricJsonSerializable

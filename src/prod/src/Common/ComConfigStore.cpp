@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComConfigStore.h"
+#include "Common/ComBaseImports.h"
+import opensf.common.com.config;
+import opensf.fabriccommon.internal;
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/ComPointer.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUtility.h"
 #include "Common/ConfigStore.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/RwLock.h"
@@ -179,7 +178,7 @@ bool ComConfigStore::OnUpdate(std::wstring const & section, std::wstring const &
         auto hr = updateHandler_->OnUpdate(section.c_str(), key.c_str(), &isProcessed);
         if (!SUCCEEDED(hr))
         {
-            if (hr == HRESULT_FROM_WIN32(ERROR_PROCESS_ABORTED))
+            if (hr == opensf::win32::FromWin32(opensf::win32::ProcessAborted))
             {
                 // This HRESULT code can be returned in a managed process in situations where a 
                 // configuration update notification happens at the same time as the process is
@@ -212,7 +211,7 @@ bool ComConfigStore::CheckUpdate(wstring const & section, wstring const & key, w
         auto hr = updateHandler_->CheckUpdate(section.c_str(), key.c_str(), value.c_str(), isEncrypted, &result);
         if (!SUCCEEDED(hr))
         {
-            if (hr == HRESULT_FROM_WIN32(ERROR_PROCESS_ABORTED))
+            if (hr == opensf::win32::FromWin32(opensf::win32::ProcessAborted))
             {
                 // This HRESULT code can be returned in a managed process in situations where a 
                 // configuration update notification happens at the same time as the process is

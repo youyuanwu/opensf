@@ -29,8 +29,8 @@ ComGatewayResourceManagerAgentFactory::~ComGatewayResourceManagerAgentFactory()
 }
 
 HRESULT ComGatewayResourceManagerAgentFactory::CreateFabricGatewayResourceManagerAgent(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricGatewayResourceManagerAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricGatewayResourceManagerAgent)
 {
     if (riid != IID_IFabricGatewayResourceManagerAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricGatewayResourceManagerAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

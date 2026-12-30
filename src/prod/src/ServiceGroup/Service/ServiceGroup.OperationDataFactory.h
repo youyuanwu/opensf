@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstring>
-#include "Common/ComUnknownBase.h"
 #include "ServiceGroup.Public.h"
 #include "ServiceGroup.Constants.h"
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
@@ -55,7 +54,7 @@ namespace ServiceGroup
             // IFabricOperationData methods.
             //
 
-            STDMETHOD(GetData)(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER** buffers)
+            STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
             {
                 ASSERT_IF(NULL == count, "Unexpected length");
                 ASSERT_IF(NULL == buffers, "Unexpected buffer");
@@ -77,8 +76,8 @@ namespace ServiceGroup
             // Initialization.
             //
             STDMETHOD(FinalConstruct)(
-                __in ULONG segmentSizesCount,
-                __in_ecount( segmentSizesCount ) ULONG * segmentSizes)
+                ULONG segmentSizesCount,
+                ULONG * segmentSizes)
             {
                 ASSERT_IF(0 == segmentSizesCount, "Unexpected length");
 

@@ -13,27 +13,27 @@ using namespace Data::Interop;
 using namespace Data::Utilities;
 
 extern "C" void Transaction_Release(
-    __in TransactionHandle txn) noexcept
+    TransactionHandle txn) noexcept
 {
     Transaction::SPtr txnSPtr;
     txnSPtr.Attach((Transaction*)txn);
 }
 
 extern "C" void Transaction_Dispose(
-    __in TransactionHandle txn) noexcept
+    TransactionHandle txn) noexcept
 {
     ((Transaction*)txn)->Dispose();
 }
 
 extern "C" void Transaction_AddRef(
-    __in TransactionHandle txn) noexcept
+    TransactionHandle txn) noexcept
 {
     Transaction::SPtr txnSPtr((Transaction*)txn);
     txnSPtr.Detach();
 }
 
 extern "C" HRESULT Transaction_Abort(
-    __in TransactionHandle txn) noexcept
+    TransactionHandle txn) noexcept
 {
     NTSTATUS status = ((Transaction*)txn)->Abort();
     return StatusConverter::ToHResult(status);
@@ -62,10 +62,10 @@ ktl::Task TransactionCommitAsyncInternal(
 }
 
 extern "C" HRESULT Transaction_CommitAsync(
-    __in TransactionHandle txn,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete) noexcept
+    TransactionHandle txn,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete) noexcept
 {
     NTSTATUS status;
     TransactionCommitAsyncInternal((Transaction*)txn, callback, ctx, status, *synchronousComplete);
@@ -79,7 +79,7 @@ struct Transaction_Info_v1
     int64_t Id;
 };
 
-extern "C" HRESULT Transaction_GetInfo(__in TransactionHandle txnHandle, __out Transaction_Info *info)
+extern "C" HRESULT Transaction_GetInfo(TransactionHandle txnHandle, Transaction_Info *info)
 {
     auto txn = reinterpret_cast<Transaction *>(txnHandle);
 
@@ -118,14 +118,14 @@ ktl::Task TransactionGetVisibilitySequenceNumberAsyncInternal(
 }
 
 extern "C" HRESULT Transaction_GetVisibilitySequenceNumberAsync(
-    __in TransactionHandle txnHandle,
-    __out int64_t *sequenceNumber,
-    __in fnNotifyGetVisibilitySequenceNumberCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    TransactionHandle txnHandle,
+    int64_t *sequenceNumber,
+    fnNotifyGetVisibilitySequenceNumberCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     if (sequenceNumber == nullptr || synchronousComplete == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     NTSTATUS status;
     auto txn = reinterpret_cast<Transaction *>(txnHandle);    

@@ -34,8 +34,8 @@ namespace Reliability
             FABRIC_SEQUENCE_NUMBER get_SequenceNumber() const { return sequenceNumber_; }
 
             static HRESULT End(
-                __in IFabricAsyncOperationContext * context,
-                __out FABRIC_SEQUENCE_NUMBER * sequenceNumber);
+                IFabricAsyncOperationContext * context,
+                FABRIC_SEQUENCE_NUMBER * sequenceNumber);
 
         protected:
 

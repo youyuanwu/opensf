@@ -23,7 +23,7 @@ IInfrastructureServiceAgentFactoryPtr InfrastructureServiceAgentFactory::Create(
     return RootedObjectPointer<IInfrastructureServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
-ErrorCode InfrastructureServiceAgentFactory::CreateInfrastructureServiceAgent(__out IInfrastructureServiceAgentPtr & result)
+ErrorCode InfrastructureServiceAgentFactory::CreateInfrastructureServiceAgent(IInfrastructureServiceAgentPtr & result)
 {
     shared_ptr<InfrastructureServiceAgent> agentSPtr;
     ErrorCode error = InfrastructureServiceAgent::Create(agentSPtr);

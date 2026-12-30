@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/KtlFabricSerializer.h"
+
 namespace Store
 {
     class DataSerializer
@@ -54,7 +56,7 @@ namespace Store
         std::wstring const & key)
     {
         KBuffer::SPtr bufferSPtr;
-        auto error = FabricSerializer::Serialize(&data, bufferSPtr);
+        auto error = Common::KtlFabricSerializer::Serialize(&data, bufferSPtr);
 
         if (error.IsSuccess())
         {
@@ -65,7 +67,7 @@ namespace Store
                 key,
                 currentLsn);
 
-            if (error.IsError(ErrorCodeValue::StoreRecordNotFound))
+            if (error.IsError(Common::ErrorCodeValue::StoreRecordNotFound))
             {
                 error = store_.Insert(
                     txSPtr, 
@@ -128,13 +130,13 @@ namespace Store
                 }
                 else
                 {
-                    error = ErrorCodeValue::NotFound;
+                    error = Common::ErrorCodeValue::NotFound;
                 }
             }
         }
-        else if (error.IsError(ErrorCodeValue::EnumerationCompleted))
+        else if (error.IsError(Common::ErrorCodeValue::EnumerationCompleted))
         {
-            error = ErrorCodeValue::NotFound;
+            error = Common::ErrorCodeValue::NotFound;
         }
 
         return error;
@@ -149,7 +151,7 @@ namespace Store
         Common::ErrorCode error = enumSPtr->CurrentValue(buffer);
         if (error.IsSuccess())
         {
-            error = FabricSerializer::Deserialize(result, buffer);
+            error = Common::FabricSerializer::Deserialize(result, buffer);
         }
         return error;
     }

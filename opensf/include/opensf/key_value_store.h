@@ -4,9 +4,11 @@
 #include <optional>
 #include <span>
 #include <utility>
-#include <opensf/async_com.h>
 #include <opensf/stateful_service.h>
-#include <FabricRuntime_.h>
+import opensf.async;
+import opensf.fabricruntime.internal;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 
 namespace opensf
 {
@@ -19,7 +21,7 @@ namespace opensf
             if (!item || !item->Metadata || item->Metadata->ValueSizeInBytes < 0 ||
                 (item->Metadata->ValueSizeInBytes && !item->Value))
             {
-                throw hresult_error(E_UNEXPECTED);
+                throw hresult_error(win32::Unexpected);
             }
         }
 
@@ -42,12 +44,12 @@ namespace opensf
         {
             store_.copy_from(&store);
             check_hresult(store.CreateTransaction(transaction_.put()));
-            if (!transaction_) { throw hresult_error(E_UNEXPECTED); }
+            if (!transaction_) { throw hresult_error(win32::Unexpected); }
         }
 
         explicit transaction(com_ptr<IFabricTransaction> value) : transaction_(std::move(value))
         {
-            if (!transaction_) { throw hresult_error(E_POINTER); }
+            if (!transaction_) { throw hresult_error(Common::HResultValues::ArgumentNull); }
         }
 
         transaction(transaction &&) noexcept = default;
@@ -85,10 +87,10 @@ namespace opensf
             return detail::timed_async_com<FABRIC_SEQUENCE_NUMBER>(timeout,
                 [owner = std::move(*this)](DWORD milliseconds, auto callback, auto context) mutable -> HRESULT
                 {
-                    if (!owner.transaction_) { return E_POINTER; }
+                    if (!owner.transaction_) { return Common::HResultValues::ArgumentNull; }
                     auto hr = owner.transaction_->BeginCommit(milliseconds, callback, context);
                     // Replication may already be in progress. Never roll back after a successful Begin.
-                    if (SUCCEEDED(hr)) { owner.transaction_.reset(); }
+                    if (hr >= 0) { owner.transaction_.reset(); }
                     return hr;
                 },
                 [retained = std::move(retained)](auto context, FABRIC_SEQUENCE_NUMBER & sequence)
@@ -106,7 +108,7 @@ namespace opensf
 
         static LONG value_size(std::span<std::byte const> value)
         {
-            if (value.empty() || !std::in_range<LONG>(value.size())) { throw hresult_error(E_INVALIDARG); }
+            if (value.empty() || !std::in_range<LONG>(value.size())) { throw hresult_error(Common::HResultValues::InvalidArgument); }
             return static_cast<LONG>(value.size());
         }
 
@@ -122,7 +124,7 @@ namespace opensf
         {
         public:
             explicit store_events(data_loss_handler handler) : handler_(handler) {}
-            void STDMETHODCALLTYPE OnDataLoss() noexcept override { handler_(); }
+            void __cdecl OnDataLoss() noexcept override { handler_(); }
 
         private:
             data_loss_handler handler_;
@@ -131,14 +133,14 @@ namespace opensf
     public:
         explicit key_value_store(com_ptr<IFabricKeyValueStoreReplica> store) : store_(std::move(store))
         {
-            if (!store_) { throw hresult_error(E_POINTER); }
+            if (!store_) { throw hresult_error(Common::HResultValues::ArgumentNull); }
         }
 
         [[nodiscard]] static key_value_store create(service_context const & info,
             FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 const & settings,
             FABRIC_REPLICATOR_SETTINGS const & replication, data_loss_handler on_data_loss)
         {
-            if (!on_data_loss) { throw hresult_error(E_POINTER); }
+            if (!on_data_loss) { throw hresult_error(Common::HResultValues::ArgumentNull); }
             auto events = make<store_events>(on_data_loss);
             com_ptr<IFabricKeyValueStoreReplica> store;
             check_hresult(FabricCreateKeyValueStoreReplica_V2(__uuidof(IFabricKeyValueStoreReplica), info.partition_id,
@@ -174,7 +176,7 @@ namespace opensf
                 {
                     com_ptr<IFabricStringResult> address;
                     auto hr = store->EndChangeRole(context, address.put());
-                    if (SUCCEEDED(hr) && address && address->get_String())
+                    if (hr >= 0 && address && address->get_String())
                     {
                         result = detail::to_utf8(address->get_String());
                     }

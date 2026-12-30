@@ -4,7 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/CommonName.h"
-#include <wincrypt.h>
+import opensf.win32.scalars;
+import opensf.win32.certificates;
 #include "Common/ErrorCode.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
@@ -29,8 +30,8 @@ ErrorCode CommonName::Create(std::wstring const & name, SPtr & result)
 
 void CommonName::Initialize()
 {
-    certRdnAttr_.pszObjId = szOID_COMMON_NAME;
-    certRdnAttr_.dwValueType = CERT_RDN_ANY_TYPE;
+    certRdnAttr_.pszObjId = const_cast<char *>(opensf::win32::CommonNameOid);
+    certRdnAttr_.dwValueType = opensf::win32::RdnAnyType;
     certRdnAttr_.Value.cbData = (DWORD)name_.size() * sizeof(WCHAR);
     certRdnAttr_.Value.pbData = (BYTE*)name_.c_str();
 
@@ -48,9 +49,9 @@ void const * CommonName::Value() const
     return &certRdn_;
 }
 
-DWORD CommonName::Flag() const
+Win32ULong CommonName::Flag() const
 {
-    return CERT_UNICODE_IS_RDN_ATTRS_FLAG;
+    return opensf::win32::UnicodeRdnAttributes;
 }
 
 void CommonName::WriteTo(TextWriter & w, FormatOptions const &) const

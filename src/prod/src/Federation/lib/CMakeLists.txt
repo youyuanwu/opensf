@@ -70,17 +70,16 @@ if(BUILD_SF_NATIVE)
     target_sources(SfFederationRanges PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federation/ranges.cppm")
-    target_compile_options(SfFederationRanges PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfFederationRanges PROPERTY OPENSF_EAGER_TEMPLATES ON)
     set_property(TARGET objects_Federation PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_Federation PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../NodeIdRange.cpp ../TimeRange.cpp)
     set_source_files_properties(../IMessageFilter.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_Federation PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federation/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/federation/receivers.cppm")
-    target_compile_options(objects_Federation PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET objects_Federation PROPERTY OPENSF_EAGER_TEMPLATES ON)
     target_link_libraries(objects_Federation PRIVATE Transport SfFederationRanges opensf::os_module)
     target_link_libraries(${lib_Federation} PUBLIC LeaseAgent SfFederationRanges PRIVATE Client opensf::os_module)
 else()

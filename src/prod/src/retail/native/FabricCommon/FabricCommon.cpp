@@ -3,11 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
 #include "Common/CabOperations.h"
 #include "Common/CommonConfig.h"
-#include "Common/ComStringResult.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
 #include "Common/DllConfig.h"
@@ -15,14 +12,16 @@
 #include "Common/Expression.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
-#include "Common/FileVersion.h"
 #include "Common/ParameterValidator.h"
 #include "Common/Path.h"
 #include "Common/StringUtility.h"
 #include "Common/StructuredTrace.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "Common/ComBaseImports.h"
 
 import std;
+import opensf.win32.scalars;
+import opensf.fabriccommon.internal;
 import opensf.common.tracing;
 import opensf.fabriccommon.configloader;
 import opensf.imagemodel;
@@ -69,8 +68,8 @@ void EnsureDllModule()
 // this function as C++ name mangled function instead of C style function.
 
 /* [entry] */ HRESULT FabricCreateBuildLayoutSpecification( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **buildLayoutSpecification)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **buildLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -81,8 +80,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricCreateStoreLayoutSpecification( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **storeLayoutSpecification)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **storeLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -94,8 +93,8 @@ void EnsureDllModule()
 
 
 /* [entry] */ HRESULT FabricCreateRunLayoutSpecification( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **runLayoutSpecification)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **runLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -106,8 +105,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricCreateWinFabStoreLayoutSpecification( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **winFabStoreLayoutSpecification)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **winFabStoreLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -118,8 +117,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricCreateFabricDeploymentSpecification( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricDeploymentSpecification)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **fabricDeploymentSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -130,8 +129,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricCreateWinFabRunLayoutSpecification( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **winFabRunLayoutSpecification)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **winFabRunLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -142,9 +141,9 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetConfigStore( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in_opt IFabricConfigStoreUpdateHandler *updateHandler,
-    /* [retval][out] */ __RPC__deref_out_opt void **configStore)
+    /* [in] */ REFIID riid,
+    /* [in] */ IFabricConfigStoreUpdateHandler *updateHandler,
+    /* [retval][out] */ void **configStore)
 {
     EnsureDllModule();
     // DO NOT CALL DLLCONFIG IN THE CONFIG LOAD PATH
@@ -152,8 +151,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetConfigStoreEnvironmentVariable( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **envVariableName,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **envVariableValue)
+    /* [out] */ IFabricStringResult **envVariableName,
+    /* [out] */ IFabricStringResult **envVariableValue)
 {
     // DO NOT CALL DLLCONFIG IN THE CONFIG LOAD PATH
     return ConfigLoader::FabricGetConfigStoreEnvironmentVariable(envVariableName, envVariableValue);
@@ -165,10 +164,10 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricEncryptText2(
-    /* [in] */ __RPC__in LPCWSTR text,
-    /* [in] */ __RPC__in LPCWSTR certFilePath,
-    /* [in] */ __RPC__in LPCSTR algorithmOid,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricStringResult **encryptedValue)
+    /* [in] */ LPCWSTR text,
+    /* [in] */ LPCWSTR certFilePath,
+    /* [in] */ LPCSTR algorithmOid,
+    /* [retval][out] */ IFabricStringResult **encryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -198,8 +197,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricDecryptValue(
-    /* [in] */ __RPC__in LPCWSTR encryptedValue,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **decryptedValue)
+    /* [in] */ LPCWSTR encryptedValue,
+    /* [out] */ IFabricStringResult **decryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -224,10 +223,10 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricEncryptValue( 
-    /* [in] */ __RPC__in LPCWSTR certThumbPrint,
-    /* [in] */ __RPC__in LPCWSTR certStoreName,
-    /* [in] */ __RPC__in LPCWSTR text,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **encryptedValue)
+    /* [in] */ LPCWSTR certThumbPrint,
+    /* [in] */ LPCWSTR certStoreName,
+    /* [in] */ LPCWSTR text,
+    /* [out] */ IFabricStringResult **encryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -260,8 +259,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricIsValidExpression( 
-    /* [in] */ __RPC__in LPCWSTR expression,
-    /* [out,retval] */ __RPC__deref_out_opt BOOLEAN * isValid)
+    /* [in] */ LPCWSTR expression,
+    /* [out,retval] */ BOOLEAN * isValid)
 {
     Common::DllConfig::GetConfig();
 
@@ -278,7 +277,7 @@ void EnsureDllModule()
 
 #if defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT GetLinuxPackageManagerType(
-    /* [out] */ __RPC__out int32_t * packageManagerType)
+    /* [out] */ int32_t * packageManagerType)
 {
     Common::DllConfig::GetConfig();
 
@@ -295,8 +294,8 @@ void EnsureDllModule()
 #endif
 
 /* [entry] */ HRESULT FabricGetRoot2(
-    /* [in] */ __RPC__in LPCWSTR machineName,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricRoot)
+    /* [in] */ LPCWSTR machineName,
+    /* [out] */ IFabricStringResult **fabricRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -314,14 +313,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetRoot(
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricRoot)
+    /* [out] */ IFabricStringResult **fabricRoot)
 {
     return FabricGetRoot2(NULL, fabricRoot);
 }
 
 /* [entry] */ HRESULT FabricGetBinRoot2(
-     /* [in] */ __RPC__in LPCWSTR machineName, 
-     /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricBinRoot)
+     /* [in] */ LPCWSTR machineName,
+     /* [out] */ IFabricStringResult **fabricBinRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -339,14 +338,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetBinRoot(
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricBinRoot)
+    /* [out] */ IFabricStringResult **fabricBinRoot)
 {
     return FabricGetBinRoot2(NULL, fabricBinRoot);
 }
 
 /* [entry] */ HRESULT FabricGetCodePath2(
-     /* [in] */ __RPC__in LPCWSTR machineName, 
-     /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricCodePath)
+     /* [in] */ LPCWSTR machineName,
+     /* [out] */ IFabricStringResult **fabricCodePath)
 {
     EnsureDllModule();
     Common::DllConfig::GetConfig();
@@ -365,14 +364,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetCodePath(
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricCodePath)
+    /* [out] */ IFabricStringResult **fabricCodePath)
 {
     return FabricGetCodePath2(NULL, fabricCodePath);
 }
 
 /* [entry] */ HRESULT FabricGetDataRoot2(
-    /* [in] */ __RPC__in LPCWSTR machineName, 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricDataRoot)
+    /* [in] */ LPCWSTR machineName,
+    /* [out] */ IFabricStringResult **fabricDataRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -390,14 +389,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetDataRoot(
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricDataRoot)
+    /* [out] */ IFabricStringResult **fabricDataRoot)
 {
     return FabricGetDataRoot2(NULL, fabricDataRoot);
 }
 
 /* [entry] */ HRESULT FabricGetLogRoot2(
-     /* [in] */ __RPC__in LPCWSTR machineName, 
-     /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricLogRoot)
+     /* [in] */ LPCWSTR machineName,
+     /* [out] */ IFabricStringResult **fabricLogRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -415,14 +414,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetLogRoot(
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fabricLogRoot)
+    /* [out] */ IFabricStringResult **fabricLogRoot)
 {
     return FabricGetLogRoot2(NULL, fabricLogRoot);
 }
 
 /* [entry] */ HRESULT FabricSetRoot2(
-    /* [in] */ __RPC__in LPCWSTR fabricRoot, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR fabricRoot,
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
@@ -433,14 +432,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricSetRoot(
-    /* [in] */ __RPC__in LPCWSTR fabricRoot)
+    /* [in] */ LPCWSTR fabricRoot)
 {
     return FabricSetRoot2(fabricRoot, NULL);
 }
 
 /* [entry] */ HRESULT FabricSetBinRoot2(
-    /* [in] */ __RPC__in LPCWSTR binRoot, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR binRoot,
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
@@ -451,14 +450,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricSetBinRoot(
-    /* [in] */ __RPC__in LPCWSTR binRoot)
+    /* [in] */ LPCWSTR binRoot)
 {
     return FabricSetBinRoot2(binRoot, NULL);
 }
 
 /* [entry] */ HRESULT FabricSetCodePath2(
-    /* [in] */ __RPC__in LPCWSTR codePath, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR codePath,
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
@@ -469,14 +468,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricSetCodePath(
-    /* [in] */ __RPC__in LPCWSTR codePath)
+    /* [in] */ LPCWSTR codePath)
 {
     return FabricSetCodePath2(codePath, NULL);
 }
 
 /* [entry] */ HRESULT FabricSetDataRoot2(
-    /* [in] */ __RPC__in LPCWSTR dataRoot, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR dataRoot,
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
@@ -488,14 +487,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricSetDataRoot(
-    /* [in] */ __RPC__in LPCWSTR dataRoot)
+    /* [in] */ LPCWSTR dataRoot)
 {
     return FabricSetDataRoot2(dataRoot, NULL);
 }
 
 /* [entry] */ HRESULT FabricSetLogRoot2( 
-    /* [in] */ __RPC__in LPCWSTR logRoot, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR logRoot,
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
@@ -506,14 +505,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricSetLogRoot( 
-    /* [in] */ __RPC__in LPCWSTR logRoot)
+    /* [in] */ LPCWSTR logRoot)
 {
     return FabricSetLogRoot2(logRoot, NULL);
 }
 
 #if !defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricGetCommonDllVersion( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **commonDllVersion)
+    /* [out] */ IFabricStringResult **commonDllVersion)
 {
     Common::DllConfig::GetConfig();
 
@@ -532,7 +531,7 @@ void EnsureDllModule()
 #endif
 
 /* [entry] */ HRESULT FabricDirectoryCreate(
-    /* [in] */ __RPC__in LPCWSTR path)
+    /* [in] */ LPCWSTR path)
 {
     Common::DllConfig::GetConfig();
 
@@ -544,10 +543,10 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricDirectoryGetDirectories(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [in] */ __RPC__in LPCWSTR pattern,
-    /* [in] */ __RPC__in BOOLEAN getFullPath,
-    /* [in] */ __RPC__in BOOLEAN topDirectoryOnly,
+    /* [in] */ LPCWSTR path,
+    /* [in] */ LPCWSTR pattern,
+    /* [in] */ BOOLEAN getFullPath,
+    /* [in] */ BOOLEAN topDirectoryOnly,
     /* [retval][out] */ IFabricStringListResult **result)
 {
     Common::DllConfig::GetConfig();
@@ -555,16 +554,16 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
     TRY_COM_PARSE_PUBLIC_STRING(pattern)
 
-    auto subdirectories = Directory::GetSubDirectories(parsed_path, parsed_pattern, getFullPath == TRUE, topDirectoryOnly == TRUE);
+    auto subdirectories = Directory::GetSubDirectories(parsed_path, parsed_pattern, getFullPath == 1, topDirectoryOnly == 1);
 
     return ComStringCollectionResult::ReturnStringCollectionResult(std::move(subdirectories), result);
 }
 
 /* [entry] */ HRESULT FabricDirectoryGetFiles(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [in] */ __RPC__in LPCWSTR pattern,
-    /* [in] */ __RPC__in BOOLEAN getFullPath,
-    /* [in] */ __RPC__in BOOLEAN topDirectoryOnly,
+    /* [in] */ LPCWSTR path,
+    /* [in] */ LPCWSTR pattern,
+    /* [in] */ BOOLEAN getFullPath,
+    /* [in] */ BOOLEAN topDirectoryOnly,
     /* [retval][out] */ IFabricStringListResult **result)
 {
     Common::DllConfig::GetConfig();
@@ -572,44 +571,44 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
     TRY_COM_PARSE_PUBLIC_STRING(pattern)
 
-    auto files = Directory::GetFiles(parsed_path, parsed_pattern, getFullPath == TRUE, topDirectoryOnly == TRUE);
+    auto files = Directory::GetFiles(parsed_path, parsed_pattern, getFullPath == 1, topDirectoryOnly == 1);
 
     return ComStringCollectionResult::ReturnStringCollectionResult(std::move(files), result);
 }
 
 /* [entry] */ HRESULT FabricDirectoryCopy(
-    /* [in] */ __RPC__in LPCWSTR src,
-    /* [in] */ __RPC__in LPCWSTR des,
-    /* [in] */ __RPC__in BOOLEAN overwrite)
+    /* [in] */ LPCWSTR src,
+    /* [in] */ LPCWSTR des,
+    /* [in] */ BOOLEAN overwrite)
 {
     Common::DllConfig::GetConfig();
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(src)
     TRY_COM_PARSE_PUBLIC_FILEPATH(des)
 
-    auto error = Directory::Copy(parsed_src, parsed_des, overwrite == TRUE);
+    auto error = Directory::Copy(parsed_src, parsed_des, overwrite == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricDirectoryRename(
-    /* [in] */ __RPC__in LPCWSTR src,
-    /* [in] */ __RPC__in LPCWSTR des,
-    /* [in] */ __RPC__in BOOLEAN overwrite)
+    /* [in] */ LPCWSTR src,
+    /* [in] */ LPCWSTR des,
+    /* [in] */ BOOLEAN overwrite)
 {
     Common::DllConfig::GetConfig();
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(src)
     TRY_COM_PARSE_PUBLIC_FILEPATH(des)
 
-    auto error = Directory::Rename(parsed_src, parsed_des, overwrite == TRUE);
+    auto error = Directory::Rename(parsed_src, parsed_des, overwrite == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricDirectoryExists(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out,retval] */ __RPC__deref_out_opt BOOLEAN * isExisted)
+    /* [in] */ LPCWSTR path,
+    /* [out,retval] */ BOOLEAN * isExisted)
 {
     Common::DllConfig::GetConfig();
 
@@ -621,38 +620,38 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricDirectoryDelete(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [in] */ __RPC__in BOOLEAN recursive,
-    /* [in] */ __RPC__in BOOLEAN deleteReadOnlyFiles)
+    /* [in] */ LPCWSTR path,
+    /* [in] */ BOOLEAN recursive,
+    /* [in] */ BOOLEAN deleteReadOnlyFiles)
 {
     Common::DllConfig::GetConfig();
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    auto error = Directory::Delete(parsed_path, recursive == TRUE, deleteReadOnlyFiles == TRUE);
+    auto error = Directory::Delete(parsed_path, recursive == 1, deleteReadOnlyFiles == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricDirectoryIsSymbolicLink(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out,retval] */ __RPC__deref_out_opt BOOLEAN * result)
+    /* [in] */ LPCWSTR path,
+    /* [out,retval] */ BOOLEAN * result)
 {
     Common::DllConfig::GetConfig();
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    *result = (Directory::IsSymbolicLink(parsed_path) ? TRUE : FALSE);
+    *result = Directory::IsSymbolicLink(parsed_path);
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 
 /* [entry] */ HRESULT FabricFileOpen(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [in] */ __RPC__in FABRIC_FILE_MODE fileMode,
-    /* [in] */ __RPC__in FABRIC_FILE_ACCESS fileAccess,
-    /* [in] */ __RPC__in FABRIC_FILE_SHARE fileShare,
-    /* [out,retval] */ __RPC__deref_out_opt HANDLE * fileHandle)
+    /* [in] */ LPCWSTR path,
+    /* [in] */ FABRIC_FILE_MODE fileMode,
+    /* [in] */ FABRIC_FILE_ACCESS fileAccess,
+    /* [in] */ FABRIC_FILE_SHARE fileShare,
+    /* [out,retval] */ HANDLE * fileHandle)
 {
     Common::DllConfig::GetConfig();
 
@@ -664,12 +663,12 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileOpenEx(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [in] */ __RPC__in FABRIC_FILE_MODE fileMode,
-    /* [in] */ __RPC__in FABRIC_FILE_ACCESS fileAccess,
-    /* [in] */ __RPC__in FABRIC_FILE_SHARE fileShare,
-    /* [in] */ __RPC__in FABRIC_FILE_ATTRIBUTES fileAttributes,
-    /* [out,retval] */ __RPC__deref_out_opt HANDLE * fileHandle)
+    /* [in] */ LPCWSTR path,
+    /* [in] */ FABRIC_FILE_MODE fileMode,
+    /* [in] */ FABRIC_FILE_ACCESS fileAccess,
+    /* [in] */ FABRIC_FILE_SHARE fileShare,
+    /* [in] */ FABRIC_FILE_ATTRIBUTES fileAttributes,
+    /* [out,retval] */ HANDLE * fileHandle)
 {
     Common::DllConfig::GetConfig();
 
@@ -681,23 +680,23 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileCopy(
-    /* [in] */ __RPC__in LPCWSTR src,
-    /* [in] */ __RPC__in LPCWSTR des,
-    /* [in] */ __RPC__in BOOLEAN overwrite)
+    /* [in] */ LPCWSTR src,
+    /* [in] */ LPCWSTR des,
+    /* [in] */ BOOLEAN overwrite)
 {
     Common::DllConfig::GetConfig();
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(src)
     TRY_COM_PARSE_PUBLIC_FILEPATH(des)
 
-    auto error = File::Copy(parsed_src, parsed_des, overwrite == TRUE);
+    auto error = File::Copy(parsed_src, parsed_des, overwrite == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricFileMove(
-    /* [in] */ __RPC__in LPCWSTR src,
-    /* [in] */ __RPC__in LPCWSTR des)
+    /* [in] */ LPCWSTR src,
+    /* [in] */ LPCWSTR des)
 {
     Common::DllConfig::GetConfig();
 
@@ -710,8 +709,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileExists(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out,retval] */ __RPC__deref_out_opt BOOLEAN * isExisted)
+    /* [in] */ LPCWSTR path,
+    /* [out,retval] */ BOOLEAN * isExisted)
 {
     Common::DllConfig::GetConfig();
 
@@ -723,20 +722,20 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileDelete(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [in] */ __RPC__in BOOLEAN deleteReadonly)
+    /* [in] */ LPCWSTR path,
+    /* [in] */ BOOLEAN deleteReadonly)
 {
     Common::DllConfig::GetConfig();
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
     
-    auto error = File::Delete2(parsed_path, deleteReadonly == TRUE);
+    auto error = File::Delete2(parsed_path, deleteReadonly == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricFileRemoveReadOnlyAttribute(
-	/* [in] */ __RPC__in LPCWSTR path)
+	/* [in] */ LPCWSTR path)
 {
 	Common::DllConfig::GetConfig();
 
@@ -748,9 +747,9 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileReplace(
-    /* [in] */ __RPC__in LPCWSTR lpReplacedFileName,
-    /* [in] */ __RPC__in LPCWSTR lpReplacementFileName,
-    /* [in] */ __RPC__in LPCWSTR lpBackupFileName,
+    /* [in] */ LPCWSTR lpReplacedFileName,
+    /* [in] */ LPCWSTR lpReplacementFileName,
+    /* [in] */ LPCWSTR lpBackupFileName,
     /* [in] */ BOOLEAN bIgnoreMergeErrors)
 {
     Common::DllConfig::GetConfig();
@@ -763,15 +762,15 @@ void EnsureDllModule()
         parsed_lpReplacedFileName,
         parsed_lpReplacementFileName,
         parsed_lpBackupFileName,
-        bIgnoreMergeErrors == TRUE);
+        bIgnoreMergeErrors == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricFileCreateHardLink(
-    /* [in] */ __RPC__in LPCWSTR fileName,
-    /* [in] */ __RPC__in LPCWSTR existingFileName,
-    /* [out,retval] */ __RPC__deref_out_opt BOOLEAN * succeeded)
+    /* [in] */ LPCWSTR fileName,
+    /* [in] */ LPCWSTR existingFileName,
+    /* [out,retval] */ BOOLEAN * succeeded)
 {
     Common::DllConfig::GetConfig();
 
@@ -784,8 +783,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileGetSize(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out,retval] */ __RPC__out int64 * size)
+    /* [in] */ LPCWSTR path,
+    /* [out,retval] */ int64 * size)
 {
     Common::DllConfig::GetConfig();
 
@@ -802,8 +801,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricFileGetLastWriteTime(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out,retval] */ __RPC__out FILETIME * lastWriteTime)
+    /* [in] */ LPCWSTR path,
+    /* [out,retval] */ FILETIME * lastWriteTime)
 {
     Common::DllConfig::GetConfig();
     
@@ -820,9 +819,11 @@ void EnsureDllModule()
 }
 
 #if !defined(PLATFORM_UNIX)
+#include "Common/FileVersion.h"
+
 /* [entry] */ HRESULT FabricFileGetVersionInfo(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **versionResult)
+    /* [in] */ LPCWSTR path,
+    /* [out] */ IFabricStringResult **versionResult)
 {
     Common::DllConfig::GetConfig();
     
@@ -835,8 +836,8 @@ void EnsureDllModule()
 #endif
 
 /* [entry] */ HRESULT FabricGetUncPath(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **uncPath)
+    /* [in] */ LPCWSTR path,
+    /* [out] */ IFabricStringResult **uncPath)
 {
     Common::DllConfig::GetConfig();
 
@@ -848,8 +849,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetDirectoryName(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **directoryName)
+    /* [in] */ LPCWSTR path,
+    /* [out] */ IFabricStringResult **directoryName)
 {
     Common::DllConfig::GetConfig();
 
@@ -861,8 +862,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetFullPath(
-    /* [in] */ __RPC__in LPCWSTR path,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **fullPath)
+    /* [in] */ LPCWSTR path,
+    /* [out] */ IFabricStringResult **fullPath)
 {
     Common::DllConfig::GetConfig();
 
@@ -874,11 +875,11 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetNodeIdFromNodeName(
-    /* [in] */ __RPC__in LPCWSTR nodeName,
-    /* [in] */ __RPC__in LPCWSTR rolesForWhichToUseV1Generator,
-    /* [in] */ __RPC__in BOOLEAN useV2NodeIdGenerator,
-    /* [in] */ __RPC__in LPCWSTR nodeIdGeneratorVersion,
-    /* [out] */ __RPC__deref_out_opt FABRIC_NODE_ID * fabricNodeId)
+    /* [in] */ LPCWSTR nodeName,
+    /* [in] */ LPCWSTR rolesForWhichToUseV1Generator,
+    /* [in] */ BOOLEAN useV2NodeIdGenerator,
+    /* [in] */ LPCWSTR nodeIdGeneratorVersion,
+    /* [out] */ FABRIC_NODE_ID * fabricNodeId)
 {
     Common::DllConfig::GetConfig();
 
@@ -893,7 +894,7 @@ void EnsureDllModule()
         parsed_nodeName, 
         nodeId, 
         parsed_rolesForWhichToUseV1Generator, 
-        useV2NodeIdGenerator == TRUE, 
+        useV2NodeIdGenerator == 1,
         parsed_nodeIdGeneratorVersion);
 
     if (error.IsSuccess())
@@ -908,10 +909,10 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT CabExtractFiltered(
-    /* [in] */ __RPC__in LPCWSTR cabPath,
-    /* [in] */ __RPC__in LPCWSTR extractPath,
-    /* [in] */ __RPC__in LPCWSTR filters,
-    /* [in] */ __RPC__in BOOLEAN inclusive)
+    /* [in] */ LPCWSTR cabPath,
+    /* [in] */ LPCWSTR extractPath,
+    /* [in] */ LPCWSTR filters,
+    /* [in] */ BOOLEAN inclusive)
 {
     Common::DllConfig::GetConfig();
 
@@ -926,14 +927,14 @@ void EnsureDllModule()
         vectorFilters.push_back(token);
     }
 
-    auto error = CabOperations::ExtractFiltered(parsed_cabPath, parsed_extractPath, vectorFilters, inclusive == TRUE);
+    auto error = CabOperations::ExtractFiltered(parsed_cabPath, parsed_extractPath, vectorFilters, inclusive == 1);
 
     return ComUtility::OnPublicApiReturn((HRESULT)error);
 }
 
 /* [entry] */ HRESULT IsCabFile(
-/* [in] */ __RPC__in LPCWSTR cabPath,
-/* [out,retval] */ __RPC__deref_out_opt BOOLEAN * isCab)
+/* [in] */ LPCWSTR cabPath,
+/* [out,retval] */ BOOLEAN * isCab)
 {
     Common::DllConfig::GetConfig();
 
@@ -947,11 +948,11 @@ void EnsureDllModule()
 #ifndef PLATFORM_UNIX
 
 /* [entry] */ HRESULT GenerateSelfSignedCertAndImportToStore(
-	/* [in] */ __RPC__in LPCWSTR subName,
-	/* [in] */ __RPC__in LPCWSTR storeName,
-	/* [in] */ __RPC__in LPCWSTR profile,
-	/* [in] */ __RPC__in LPCWSTR DNS,
-	/* [in] */ __RPC__in FILETIME expireDate)
+	/* [in] */ LPCWSTR subName,
+	/* [in] */ LPCWSTR storeName,
+	/* [in] */ LPCWSTR profile,
+	/* [in] */ LPCWSTR DNS,
+	/* [in] */ FILETIME expireDate)
 	{
 	Common::DllConfig::GetConfig();
 
@@ -991,11 +992,11 @@ void EnsureDllModule()
 
 
 /* [entry] */ HRESULT GenerateSelfSignedCertAndSaveAsPFX(
-	/* [in] */ __RPC__in LPCWSTR subName,
-	/* [in] */ __RPC__in LPCWSTR fileName,
-	/* [in] */ __RPC__in LPCWSTR password,
-	/* [in] */ __RPC__in LPCWSTR DNS,
-	/* [in] */ __RPC__in FILETIME expireDate)
+	/* [in] */ LPCWSTR subName,
+	/* [in] */ LPCWSTR fileName,
+	/* [in] */ LPCWSTR password,
+	/* [in] */ LPCWSTR DNS,
+	/* [in] */ FILETIME expireDate)
 	{
 	Common::DllConfig::GetConfig();
 
@@ -1037,10 +1038,10 @@ void EnsureDllModule()
 
 
 /* [entry] */ HRESULT DeleteCertificateFromStore(
-	/* [in] */ __RPC__in LPCWSTR certName,
-	/* [in] */ __RPC__in LPCWSTR store,
-	/* [in] */ __RPC__in LPCWSTR profile,
-	/* [in] */ __RPC__in BOOLEAN isExactMatch)
+	/* [in] */ LPCWSTR certName,
+	/* [in] */ LPCWSTR store,
+	/* [in] */ LPCWSTR profile,
+	/* [in] */ BOOLEAN isExactMatch)
 {
 	Common::DllConfig::GetConfig();
 
@@ -1054,8 +1055,8 @@ void EnsureDllModule()
 #endif
 
 /* [entry] */ HRESULT VerifyFileSignature(
-	/* [in] */ __RPC__in LPCWSTR filename,
-	/* [out,retval] */ __RPC__deref_out_opt BOOLEAN * isValid)
+	/* [in] */ LPCWSTR filename,
+	/* [out,retval] */ BOOLEAN * isValid)
 {
 #ifdef PLATFORM_UNIX
 	ErrorCode error;
@@ -1070,11 +1071,11 @@ void EnsureDllModule()
 
 
 /* [entry] */ HRESULT WriteManagedTrace(
-    /* [in] */ __RPC__in LPCWSTR taskName,
-    /* [in] */ __RPC__in LPCWSTR eventName,
-    /* [in] */ __RPC__in LPCWSTR id,
+    /* [in] */ LPCWSTR taskName,
+    /* [in] */ LPCWSTR eventName,
+    /* [in] */ LPCWSTR id,
     /* [in] */ USHORT level,
-    /* [in] */ __RPC__in LPCWSTR text)
+    /* [in] */ LPCWSTR text)
 {
     TRY_COM_PARSE_PUBLIC_STRING(taskName)
     TRY_COM_PARSE_PUBLIC_STRING(eventName)
@@ -1111,7 +1112,7 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT WriteManagedStructuredTrace( 
-    /* [in] */ __RPC__in const FABRIC_ETW_TRACE_EVENT_PAYLOAD * eventPayload)
+    /* [in] */ const FABRIC_ETW_TRACE_EVENT_PAYLOAD * eventPayload)
 {
     if (!eventPayload || !eventPayload->EventDescriptor)
         return ComUtility::OnPublicApiReturn(E_POINTER);
@@ -1127,11 +1128,11 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricSetEnableUnsupportedPreviewFeatures2(
     /* [in] */ BOOLEAN enableUnsupportedPreviewFeatures, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetEnableUnsupportedPreviewFeatures(enableUnsupportedPreviewFeatures != FALSE, machineName);
+    ErrorCode error = FabricEnvironment::SetEnableUnsupportedPreviewFeatures(enableUnsupportedPreviewFeatures != 0, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1143,11 +1144,11 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricSetIsSFVolumeDiskServiceEnabled2(
     /* [in] */ BOOLEAN isSFVolumeDiskServiceEnabled, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(isSFVolumeDiskServiceEnabled != FALSE, machineName);
+    ErrorCode error = FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(isSFVolumeDiskServiceEnabled != 0, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1159,11 +1160,11 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricSetEnableCircularTraceSession2(
     /* [in] */ BOOLEAN enableCircularTraceSession, 
-    /* [in] */ __RPC__in LPCWSTR machineName)
+    /* [in] */ LPCWSTR machineName)
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetEnableCircularTraceSession(enableCircularTraceSession != FALSE, machineName);
+    ErrorCode error = FabricEnvironment::SetEnableCircularTraceSession(enableCircularTraceSession != 0, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1174,19 +1175,19 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetEnableCircularTraceSession2(
-    /* [in] */ __RPC__in LPCWSTR machineName,
-    /* [out][retval] */ __RPC__out BOOLEAN *enableCircularTraceSession)
+    /* [in] */ LPCWSTR machineName,
+    /* [out][retval] */ BOOLEAN *enableCircularTraceSession)
 {
     Common::DllConfig::GetConfig();
 
     bool enabled = false;
     ErrorCode error = FabricEnvironment::GetEnableCircularTraceSession(machineName, enabled);
-    *enableCircularTraceSession = enabled ? TRUE : FALSE;
+    *enableCircularTraceSession = enabled;
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
 /* [entry] */ HRESULT FabricGetEnableCircularTraceSession(
-    /* [out][retval] */ __RPC__out BOOLEAN *enableCircularTraceSession)
+    /* [out][retval] */ BOOLEAN *enableCircularTraceSession)
 {
     return FabricGetEnableCircularTraceSession2(NULL, enableCircularTraceSession);
 }
@@ -1229,7 +1230,7 @@ namespace
 
 #if defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricSetSfInstalledMoby(
-    /* [in] */ __RPC__in LPCWSTR fileContents)
+    /* [in] */ LPCWSTR fileContents)
 {
     Common::DllConfig::GetConfig();
 

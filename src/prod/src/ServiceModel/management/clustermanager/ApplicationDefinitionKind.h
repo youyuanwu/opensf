@@ -7,7 +7,7 @@
 
 #include "Common/EnumTrace.h"
 #include "Common/Win32Types.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 
 namespace Management
 {

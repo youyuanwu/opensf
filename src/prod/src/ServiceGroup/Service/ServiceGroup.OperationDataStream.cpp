@@ -38,7 +38,7 @@ COperationDataStream::~COperationDataStream(void)
 //
 // IFabricOperationDataStream methods.
 //
-STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallback* callback, __out IFabricAsyncOperationContext ** context)
+STDMETHODIMP COperationDataStream::BeginGetNext(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context)
 {
     HRESULT hr = E_FAIL;
     IFabricOperationData* operationCompleted = NULL;
@@ -245,7 +245,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
     return S_OK;
 }
 
-STDMETHODIMP COperationDataStream::EndGetNext(__in IFabricAsyncOperationContext* context, __out IFabricOperationData** operationData)
+STDMETHODIMP COperationDataStream::EndGetNext(IFabricAsyncOperationContext* context, IFabricOperationData** operationData)
 {
     if (NULL == context || NULL == operationData)
     {
@@ -262,7 +262,7 @@ STDMETHODIMP COperationDataStream::EndGetNext(__in IFabricAsyncOperationContext*
         asyncContext
         );
 
-    asyncContext->Wait(INFINITE);
+    asyncContext->Wait(opensf::win32::Infinite);
 
     HRESULT hr = asyncContext->get_OperationData(operationData);
 
@@ -293,8 +293,8 @@ HRESULT COperationDataStream::FinalConstruct(void)
 // Additional methods.
 //
 HRESULT COperationDataStream::EnqueueOperationData(
-    __in HRESULT errorCode,
-    __in_opt IFabricOperationData* operationData)
+    HRESULT errorCode,
+    IFabricOperationData* operationData)
 {
     CGetOperationDataAsyncOperationContext* contextCompleted = NULL;
     IFabricOperationData* operationDataCompleted = NULL;
@@ -487,7 +487,7 @@ HRESULT COperationDataStream::EnqueueOperationData(
     return hr;
 }
 
-HRESULT COperationDataStream::ForceDrain(__in HRESULT errorCode)
+HRESULT COperationDataStream::ForceDrain(HRESULT errorCode)
 {
     std::list<CGetOperationDataAsyncOperationContext*> waitersCompleted;
 
@@ -532,9 +532,9 @@ HRESULT COperationDataStream::ForceDrain(__in HRESULT errorCode)
 }
 
 void COperationDataStream::CompleteWaiter(
-    __in HRESULT errorCode, 
-    __in CGetOperationDataAsyncOperationContext* contextCompleted, 
-    __in IFabricOperationData* operationCompleted)
+    HRESULT errorCode,
+    CGetOperationDataAsyncOperationContext* contextCompleted,
+    IFabricOperationData* operationCompleted)
 {
     IFabricAsyncOperationCallback* callbackCompleted = NULL;
     contextCompleted->set_OperationData(errorCode, operationCompleted);
@@ -553,9 +553,9 @@ void COperationDataStream::CompleteWaiter(
 }
 
 void COperationDataStream::CompleteWaiterOnThreadPool(
-    __in HRESULT errorCode, 
-    __in CGetOperationDataAsyncOperationContext* contextCompleted, 
-    __in IFabricOperationData* operationCompleted)
+    HRESULT errorCode,
+    CGetOperationDataAsyncOperationContext* contextCompleted,
+    IFabricOperationData* operationCompleted)
 {
     BOOL threadPoolPostSuccess = true;
     try

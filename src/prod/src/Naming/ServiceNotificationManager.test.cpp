@@ -9,7 +9,7 @@
 
 #include "MockServiceTableEntryCache.h"
 #include "Transport/TransportConfig.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 
 import std;
@@ -393,7 +393,7 @@ public:
                     callback,
                     parent);
             },
-            [this, selfRoot] (AsyncOperationSPtr const &operation, __out MessageUPtr &reply)
+            [this, selfRoot] (AsyncOperationSPtr const &operation, MessageUPtr &reply)
             {
                 return ProcessIpcRequestAsyncOperation::End(operation, reply);
             });
@@ -438,7 +438,7 @@ private:
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const &operation, __out MessageUPtr &reply)
+        static ErrorCode End(AsyncOperationSPtr const &operation, MessageUPtr &reply)
         {
             auto casted = AsyncOperation::End<ProcessIpcRequestAsyncOperation>(operation);
             if (casted->Error.IsSuccess())
@@ -481,7 +481,7 @@ private:
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const &operation, __out MessageUPtr &reply)
+        static ErrorCode End(AsyncOperationSPtr const &operation, MessageUPtr &reply)
         {
             auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
             if (casted->Error.IsSuccess())
@@ -554,7 +554,7 @@ private:
 
     ErrorCode EndProcessRequest(
         AsyncOperationSPtr const &operation,
-        __out MessageUPtr &reply)
+        MessageUPtr &reply)
     {
         return ProcessRequestAsyncOperation::End(operation, reply);
     }
@@ -735,7 +735,7 @@ public:
     }
 
     AsyncOperationSPtr BeginUpdateCacheEntries(
-        __in ServiceNotification & notification,
+        ServiceNotification & notification,
         TimeSpan const,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -750,7 +750,7 @@ public:
 
     ErrorCode EndUpdateCacheEntries(
         AsyncOperationSPtr const & operation,
-        __out vector<ServiceNotificationResultSPtr> & results)
+        vector<ServiceNotificationResultSPtr> & results)
     {
         return MockUpdateCacheEntriesAsyncOperation::End(operation, results);
     }
@@ -760,7 +760,7 @@ public:
     {
     public:
         MockUpdateCacheEntriesAsyncOperation(
-            __in ServiceNotification & notification,
+            ServiceNotification & notification,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
             : AsyncOperation(callback, parent)
@@ -784,7 +784,7 @@ public:
 
         static ErrorCode End(
             AsyncOperationSPtr const & operation,
-            __out vector<ServiceNotificationResultSPtr> & results)
+            vector<ServiceNotificationResultSPtr> & results)
         {
             auto casted = AsyncOperation::End<MockUpdateCacheEntriesAsyncOperation>(operation);
 
@@ -925,7 +925,7 @@ public:
             {
                 this->OnDisconnected(id, st, g, err);
             },
-            [this, selfRoot](ClientConnectionManager::HandlerId, shared_ptr<ClaimsRetrievalMetadata> const &, __out wstring &)
+            [this, selfRoot](ClientConnectionManager::HandlerId, shared_ptr<ClaimsRetrievalMetadata> const &, wstring &)
             {
                 return ErrorCodeValue::NotImplemented;
             });

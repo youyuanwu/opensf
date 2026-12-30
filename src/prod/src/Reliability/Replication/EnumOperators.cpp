@@ -11,7 +11,7 @@ import opensf.replication.contracts;
 
 using Common::TextWriter;
 
-TextWriter& operator << (__in TextWriter & w, FABRIC_OPERATION_TYPE const & val)
+TextWriter& operator << (TextWriter & w, FABRIC_OPERATION_TYPE const & val)
 {
     switch (val)
     {
@@ -22,12 +22,12 @@ TextWriter& operator << (__in TextWriter & w, FABRIC_OPERATION_TYPE const & val)
     }
 }
 
-TextWriter& operator << (__in TextWriter & w, FABRIC_OPERATION_METADATA const & val)
+TextWriter& operator << (TextWriter & w, FABRIC_OPERATION_METADATA const & val)
 {
     return w << val.Type << L"." << val.SequenceNumber;
 }
 
-TextWriter& operator << (__in TextWriter & w, FABRIC_SERVICE_PARTITION_ACCESS_STATUS const & val)
+TextWriter& operator << (TextWriter & w, FABRIC_SERVICE_PARTITION_ACCESS_STATUS const & val)
 {
     switch (val)
     {
@@ -44,7 +44,7 @@ TextWriter& operator << (__in TextWriter & w, FABRIC_SERVICE_PARTITION_ACCESS_ST
     }
 }
 
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_REPLICA_SET_QUORUM_MODE const & val)
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_REPLICA_SET_QUORUM_MODE const & val)
 {
     switch(val)
     {
@@ -57,7 +57,7 @@ Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_REPLICA_SET
     }
 }
 
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_EPOCH const & val)
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_EPOCH const & val)
 {
     w.Write("{0}.{1:X}", val.DataLossNumber, val.ConfigurationNumber);
     return w;
@@ -89,7 +89,7 @@ bool operator <= (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b)
 HRESULT ValidateOperation(
     Common::ComPointer<IFabricOperationData> const & operationPointer, 
     LONG maxSize,
-    __out_opt std::wstring & errorMessage)
+    std::wstring & errorMessage)
 {
     LONG currentOperationSize = 0;
     ULONG bufferCount = 0;
@@ -135,7 +135,7 @@ HRESULT ValidateOperation(
 HRESULT ValidateBatchOperation(
     Common::ComPointer<IFabricBatchOperationData> const & batchOperationPointer, 
     LONG maxSize,
-    __out_opt std::wstring & errorMessage)
+    std::wstring & errorMessage)
 {
     LONG currentOperationSize = 0;
     FABRIC_SEQUENCE_NUMBER firstSequenceNumber = batchOperationPointer->get_FirstSequenceNumber();

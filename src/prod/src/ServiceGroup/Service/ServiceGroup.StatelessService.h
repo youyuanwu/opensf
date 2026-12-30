@@ -45,35 +45,35 @@ namespace ServiceGroup
         // IFabricStatelessServiceInstance methods.
         //
         STDMETHOD(BeginOpen)(
-            __in IFabricStatelessServicePartition* partition,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricStatelessServicePartition* partition,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndOpen)(
-            __in IFabricAsyncOperationContext* context,
-            __out IFabricStringResult** serviceEndpoint
+            IFabricAsyncOperationContext* context,
+            IFabricStringResult** serviceEndpoint
             );
         STDMETHOD(BeginClose)(
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndClose)(__in IFabricAsyncOperationContext* context);
+        STDMETHOD(EndClose)(IFabricAsyncOperationContext* context);
         STDMETHOD_(void, Abort)();
         //
         // IFabricStatelessServicePartition methods.
         //
-        STDMETHOD(GetPartitionInfo)(__out const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue);
-        STDMETHOD(ReportLoad)(__in ULONG metricCount, __in const FABRIC_LOAD_METRIC* metrics);
-        STDMETHOD(ReportFault)(__in FABRIC_FAULT_TYPE faultType);
+        STDMETHOD(GetPartitionInfo)(const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue);
+        STDMETHOD(ReportLoad)(ULONG metricCount, const FABRIC_LOAD_METRIC* metrics);
+        STDMETHOD(ReportFault)(FABRIC_FAULT_TYPE faultType);
         //
         // IFabricStatelessServicePartition1 methods
         //
-        STDMETHOD(ReportMoveCost)(__in FABRIC_MOVE_COST moveCost);
+        STDMETHOD(ReportMoveCost)(FABRIC_MOVE_COST moveCost);
         //
         // IFabricStatelessServicePartition2 methods
         //
-        STDMETHOD(ReportInstanceHealth)(__in const FABRIC_HEALTH_INFORMATION* healthInformation);
-        STDMETHOD(ReportPartitionHealth)(__in const FABRIC_HEALTH_INFORMATION* healthInformation);
+        STDMETHOD(ReportInstanceHealth)(const FABRIC_HEALTH_INFORMATION* healthInformation);
+        STDMETHOD(ReportPartitionHealth)(const FABRIC_HEALTH_INFORMATION* healthInformation);
         //
         // IFabricStatefulServicePartition3 methods.
         //
@@ -83,21 +83,21 @@ namespace ServiceGroup
         // IFabricServiceGroupPartition methods.
         //
         STDMETHOD(ResolveMember)(
-            __in FABRIC_URI name,
-            __in REFIID riid,
-            __out void ** member);
+            FABRIC_URI name,
+            REFIID riid,
+            void ** member);
         //
         // IServiceGroupReport methods.
         //
-        STDMETHOD(ReportLoad)(__in FABRIC_PARTITION_ID partitionId, __in ULONG metricCount, __in const FABRIC_LOAD_METRIC* metrics);
-        STDMETHOD(ReportFault)(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_FAULT_TYPE faultType);
-        STDMETHOD(ReportMoveCost)(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_MOVE_COST moveCost);
+        STDMETHOD(ReportLoad)(FABRIC_PARTITION_ID partitionId, ULONG metricCount, const FABRIC_LOAD_METRIC* metrics);
+        STDMETHOD(ReportFault)(FABRIC_PARTITION_ID partitionId, FABRIC_FAULT_TYPE faultType);
+        STDMETHOD(ReportMoveCost)(FABRIC_PARTITION_ID partitionId, FABRIC_MOVE_COST moveCost);
         //
         // Initialize/Cleanup of the service group. Overriden from base class.
         //
         STDMETHOD(FinalConstruct)(
-            __in ServiceModel::CServiceGroupDescription* serviceGroupActivationInfo,
-            __in const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories
+            ServiceModel::CServiceGroupDescription* serviceGroupActivationInfo,
+            const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories
             );
         STDMETHOD(FinalDestruct)(void);
     
@@ -106,12 +106,12 @@ namespace ServiceGroup
         // Helper methods.
         //
         STDMETHOD(DoOpen)(
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         STDMETHOD(DoClose)(
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         void FixUpFailedOpen(void);
     

@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/JsonReaderHelper.h"
+#include "Common/AssertWF.h"
+#include "Common/Serializable.h"
+import opensf.common.json;
 #include "ExtractedEndpointList.h"
 
 import std;

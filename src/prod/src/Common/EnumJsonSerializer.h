@@ -5,8 +5,7 @@
 
 #pragma once
 
-#include <FabricTypes.h>
-#include <FabricTypes_.h>
+import opensf.fabrictypes.internal;
 #include "Common/Serializable.h"
 
 namespace Common

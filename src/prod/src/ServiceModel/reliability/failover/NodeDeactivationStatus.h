@@ -7,7 +7,7 @@
 
 #include "Common/EnumTrace.h"
 #include "Common/FabricSerialization.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 
 namespace Reliability
 {

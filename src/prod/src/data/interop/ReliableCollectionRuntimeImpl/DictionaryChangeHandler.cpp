@@ -21,16 +21,16 @@ std::mutex DictionaryChangeHandler::s_txnChangeDictLock;
 #endif
 
 HRESULT DictionaryChangeHandler::Create(
-    __in KAllocator& allocator,
-    __in IStateProvider2 *stateProvider,
-    __in fnNotifyStoreChangeCallback callback,
-    __in fnCleanupContextCallback cleanupCallback,
-    __in void* ctx,
-    __out DictionaryChangeHandler::SPtr& result)
+    KAllocator& allocator,
+    IStateProvider2 *stateProvider,
+    fnNotifyStoreChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void* ctx,
+    DictionaryChangeHandler::SPtr& result)
 {
     DictionaryChangeHandler* pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) DictionaryChangeHandler(stateProvider, callback, cleanupCallback, ctx);
     if (!pointer)
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
 
     result = pointer;
     return S_OK;
@@ -83,10 +83,10 @@ NTSTATUS DictionaryChangeHandler::FlushData(TxnReplicator::Transaction *txn)
 #endif
 
 ktl::Awaitable<void> DictionaryChangeHandler::OnAddedAsync(
-    __in TxnReplicator::TransactionBase const& replicatorTransaction,
-    __in KeyType key,
-    __in ValueType value,
-    __in LONG64 sequenceNumber,
+    TxnReplicator::TransactionBase const& replicatorTransaction,
+    KeyType key,
+    ValueType value,
+    LONG64 sequenceNumber,
     bool) noexcept
 {
     auto txn = const_cast<TxnReplicator::Transaction *>(dynamic_cast<TxnReplicator::Transaction const *>(&replicatorTransaction));
@@ -117,10 +117,10 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnAddedAsync(
 }
 
 ktl::Awaitable<void> DictionaryChangeHandler::OnUpdatedAsync(
-    __in TxnReplicator::TransactionBase const& replicatorTransaction,
-    __in KeyType key,
-    __in ValueType value,
-    __in LONG64 sequenceNumber,
+    TxnReplicator::TransactionBase const& replicatorTransaction,
+    KeyType key,
+    ValueType value,
+    LONG64 sequenceNumber,
     bool) noexcept
 {
     auto txn = const_cast<TxnReplicator::Transaction *>(dynamic_cast<TxnReplicator::Transaction const *>(&replicatorTransaction));
@@ -134,9 +134,9 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnUpdatedAsync(
 }
 
 ktl::Awaitable<void> DictionaryChangeHandler::OnRemovedAsync(
-    __in TxnReplicator::TransactionBase const& replicatorTransaction,
-    __in KeyType key,
-    __in LONG64 sequenceNumber,
+    TxnReplicator::TransactionBase const& replicatorTransaction,
+    KeyType key,
+    LONG64 sequenceNumber,
     bool) noexcept
 {
     auto txn = const_cast<TxnReplicator::Transaction *>(dynamic_cast<TxnReplicator::Transaction const *>(&replicatorTransaction));
@@ -150,7 +150,7 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnRemovedAsync(
 }
 
 ktl::Awaitable<void> DictionaryChangeHandler::OnRebuiltAsync(
-    __in Utilities::IAsyncEnumerator<KeyValuePair<KeyType, KeyValuePair<LONG64, ValueType>>> & enumerableState) noexcept
+    Utilities::IAsyncEnumerator<KeyValuePair<KeyType, KeyValuePair<LONG64, ValueType>>> & enumerableState) noexcept
 {
     ktl::Awaitable<void> awaitable;
     NTSTATUS status;
@@ -182,7 +182,7 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnRebuiltAsync(
 }
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
-void DictionaryChangeHandler::OnUnlock(__in TxnReplicator::TransactionBase const& replicatorTransaction) noexcept
+void DictionaryChangeHandler::OnUnlock(TxnReplicator::TransactionBase const& replicatorTransaction) noexcept
 {
     auto txn = const_cast<TxnReplicator::Transaction *>(dynamic_cast<TxnReplicator::Transaction const *>(&replicatorTransaction));
     FlushData(txn);
@@ -190,10 +190,10 @@ void DictionaryChangeHandler::OnUnlock(__in TxnReplicator::TransactionBase const
 #endif
 
 DictionaryChangeHandler::DictionaryChangeHandler(
-    __in IStateProvider2 *stateProvider,
-    __in fnNotifyStoreChangeCallback callback,
-    __in fnCleanupContextCallback cleanupCallback,
-    __in void *ctx)
+    IStateProvider2 *stateProvider,
+    fnNotifyStoreChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void *ctx)
 {
 	stateProvider_ = stateProvider;
     notifyStoreChangeCallback_ = callback;
@@ -212,7 +212,7 @@ DictionaryChangeHandler::DictionaryChangeHandler(
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
 
-NTSTATUS DictionaryChangeHandler::StaticInit(__in KAllocator &allocator)
+NTSTATUS DictionaryChangeHandler::StaticInit(KAllocator &allocator)
 {    
     if (s_initialized.load())
         return STATUS_SUCCESS;

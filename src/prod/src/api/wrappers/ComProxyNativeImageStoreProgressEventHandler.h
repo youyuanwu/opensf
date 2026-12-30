@@ -24,7 +24,7 @@ namespace Api
         //
         // INativeImageStoreProgressEventHandler
         //
-        Common::ErrorCode GetUpdateInterval(__out Common::TimeSpan &) override;
+        Common::ErrorCode GetUpdateInterval(Common::TimeSpan &) override;
 
         Common::ErrorCode OnUpdateProgress(size_t completedItems, size_t totalItems, ServiceModel::ProgressUnitType::Enum itemType) override;
 

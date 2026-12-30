@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
-#include <FabricTypes.h>
 #include <stddef.h>
 #include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
 #include "Common/ApiMonitoring.Pointers.h"
@@ -22,6 +21,7 @@
 #include "Common/ApiMonitoring.MonitoringTesting.h"
 
 import boost.ut;
+import opensf.fabrictypes;
 
 using boost::ut::expect;
 using boost::ut::fatal;

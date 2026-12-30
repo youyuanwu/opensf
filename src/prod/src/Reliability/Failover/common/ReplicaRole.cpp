@@ -7,7 +7,7 @@
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Reliability/LoadBalancing/ReplicaRole.h"
 #include "ReplicaRole.h"
 #include "ReplicaRoleHelper.h"

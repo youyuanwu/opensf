@@ -8,6 +8,7 @@
 #include "Common/RealConsole.Linux.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/StackTrace.h"
+import opensf.win32.scalars;
 #include "FabricNode/fabricnode.h"
 #include "Hosting2/HostingConfig.h"
 #include "FabricServiceResource.h"
@@ -19,6 +20,7 @@
 #endif
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -30,16 +32,16 @@ StringLiteral const TraceTag("FabricExe");
 
 const unsigned int ExitCodeOpenTimeout = ErrorCodeValue::Timeout & 0x0000FFFF;
 const unsigned int ExitCodeNodeFailed = ErrorCodeValue::OperationFailed & 0x0000FFFF;
-const unsigned int ExitCodeUnhandledException = ERROR_UNHANDLED_EXCEPTION;
+const unsigned int ExitCodeUnhandledException = opensf::win32::UnhandledException;
 const unsigned int ExitCodeMissingConfigurationFile = ErrorCodeValue::InvalidConfiguration & 0x0000FFFF;
-const unsigned int ExitCodeUsageError = ERROR_INVALID_PARAMETER;
-const unsigned int ExitCodeSynchronizeAccessFailed = ERROR_ACCESS_DENIED;
-const unsigned int ExitCodeVersionNotMatch = ERROR_CLUSTER_INCOMPATIBLE_VERSIONS;
+const unsigned int ExitCodeUsageError = opensf::win32::InvalidParameter;
+const unsigned int ExitCodeSynchronizeAccessFailed = opensf::win32::AccessDenied;
+const unsigned int ExitCodeVersionNotMatch = opensf::win32::ClusterIncompatibleVersions;
 
 FabricNodeSPtr fabricNodeSPtr;
 RealConsole console;
 
-void TraceErrorAndExitProcess(string const error, UINT exitCode)
+void TraceErrorAndExitProcess(string const error, unsigned int exitCode)
 {
     console.WriteLine(error);
 
@@ -212,7 +214,7 @@ BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
         return FALSE;
     }
     CloseFabricNode();
-    ProcessTerminationService::ExitWithCode(ERROR_CONTROL_C_EXIT);
+    ProcessTerminationService::ExitWithCode(opensf::win32::ControlCExit);
 }
 #else
 void terminatewithtrace()
@@ -225,15 +227,15 @@ void terminatewithtrace()
 #endif
 
 #if !defined(PLATFORM_UNIX)
-int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
+int __cdecl wmain(int argc, wchar_t* argv[])
 {
     HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
 #else
 int main(int argc, char* argv[])
 {
 #endif
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(argv);
+    (void)argc;
+    (void)argv;
 
     CommonConfig::GetConfig(); // load configuration
 

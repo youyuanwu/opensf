@@ -5,10 +5,12 @@
 
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
-#include "leaselayerpublic.h"
 
 import std;
 import opensf.os.error;
+import opensf.lease.api;
+import opensf.win32.errors;
+import opensf.win32.records;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,20 +24,20 @@ namespace LeaseLayerApiTest
 
     const Common::StringLiteral TraceType("LeaseLayerApiTest");
  
-    VOID WINAPI
+    VOID __cdecl
     LeasingApplicationExpiredCallback(
-        __in PVOID context
+        PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Application \"{0}\" has expired\n",
             context ? static_cast<LPCWSTR>(context) : L"(null)");
     }
 
-    VOID WINAPI
+    VOID __cdecl
     LeasingApplicationLeaseEstablishedCallback(
-        __in HANDLE lease,
-        __in LPCWSTR remoteLeasingApplicationIdentifier,
-        __in PVOID context
+        HANDLE lease,
+        LPCWSTR remoteLeasingApplicationIdentifier,
+        PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Lease {0} between application \"{1}\" and remote application \"{2}\" has been established\n",
@@ -45,10 +47,10 @@ namespace LeaseLayerApiTest
             );
     }
 
-    VOID WINAPI 
+    VOID __cdecl
     RemoteLeasingApplicationExpiredCallback(
-        __in LPCWSTR RemoteLeasingApplicationIdentifier,
-        __in PVOID context
+        LPCWSTR RemoteLeasingApplicationIdentifier,
+        PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Remote application \"{0}\" has expired for application \"{1}\"\n",
@@ -57,31 +59,31 @@ namespace LeaseLayerApiTest
             );
     }
 
-    VOID WINAPI 
+    VOID __cdecl
     LeasingApplicationArbitrateCallback(
-        __in HANDLE localApplicationHandle,
-        __in LONGLONG localInstance,
-        __in LONG localTTL,
-        __in PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-        __in LONGLONG remoteInstance,
-        __in LONG remoteTTL,
-        __in USHORT remoteVersion,
-        __in LONGLONG monitorLeaseInstance,
-        __in LONGLONG subjectLeaseInstance,
-        __in LONG remoteArbitrationDurationUpperBound,
-        __in LPCWSTR RemoteLeasingApplicationIdentifier,
-        __in PVOID context
+        HANDLE localApplicationHandle,
+        LONGLONG localInstance,
+        LONG localTTL,
+        PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+        LONGLONG remoteInstance,
+        LONG remoteTTL,
+        USHORT remoteVersion,
+        LONGLONG monitorLeaseInstance,
+        LONGLONG subjectLeaseInstance,
+        LONG remoteArbitrationDurationUpperBound,
+        LPCWSTR RemoteLeasingApplicationIdentifier,
+        PVOID context
     )
     {
-        UNREFERENCED_PARAMETER(localTTL);
-        UNREFERENCED_PARAMETER(remoteSocketAddress);
-        UNREFERENCED_PARAMETER(remoteTTL);
-        UNREFERENCED_PARAMETER(remoteVersion);
-        UNREFERENCED_PARAMETER(monitorLeaseInstance);
-        UNREFERENCED_PARAMETER(subjectLeaseInstance);
-        UNREFERENCED_PARAMETER(remoteArbitrationDurationUpperBound);
-        UNREFERENCED_PARAMETER(RemoteLeasingApplicationIdentifier);
-        UNREFERENCED_PARAMETER(context);
+        static_cast<void>(localTTL);
+        static_cast<void>(remoteSocketAddress);
+        static_cast<void>(remoteTTL);
+        static_cast<void>(remoteVersion);
+        static_cast<void>(monitorLeaseInstance);
+        static_cast<void>(subjectLeaseInstance);
+        static_cast<void>(remoteArbitrationDurationUpperBound);
+        static_cast<void>(RemoteLeasingApplicationIdentifier);
+        static_cast<void>(context);
         Trace.WriteInfo(TraceType, "{0} needs to arbitrate for ({1}, {2})\n",
             localApplicationHandle,
             localInstance,
@@ -89,34 +91,34 @@ namespace LeaseLayerApiTest
             );
     }
 
-    VOID WINAPI 
+    VOID __cdecl
     RemoteCertificateVerifyCallback(
-        __in DWORD cbCertificate,
-        __in PBYTE pbCertificate,
-        __in PVOID certVerifyCallbackOperation,
-        __in PVOID context
+        DWORD cbCertificate,
+        PBYTE pbCertificate,
+        PVOID certVerifyCallbackOperation,
+        PVOID context
         )
     {
-        UNREFERENCED_PARAMETER(cbCertificate);
-        UNREFERENCED_PARAMETER(pbCertificate);
-        UNREFERENCED_PARAMETER(certVerifyCallbackOperation);
-        UNREFERENCED_PARAMETER(context);
+        static_cast<void>(cbCertificate);
+        static_cast<void>(pbCertificate);
+        static_cast<void>(certVerifyCallbackOperation);
+        static_cast<void>(context);
 
         Trace.WriteInfo(TraceType, "Remote cert verify callback");
     }
 
-    VOID WINAPI
+    VOID __cdecl
     HealthReportCallback(
-            __in int reportCode,
-            __in LPCWSTR dynamicProperty,
-            __in LPCWSTR extraDescription,
-            __in PVOID context
+            int reportCode,
+            LPCWSTR dynamicProperty,
+            LPCWSTR extraDescription,
+            PVOID context
         )
     {
-        UNREFERENCED_PARAMETER(reportCode);
-        UNREFERENCED_PARAMETER(dynamicProperty);
-        UNREFERENCED_PARAMETER(extraDescription);
-        UNREFERENCED_PARAMETER(context);
+        static_cast<void>(reportCode);
+        static_cast<void>(dynamicProperty);
+        static_cast<void>(extraDescription);
+        static_cast<void>(context);
 
         Trace.WriteInfo(TraceType, "Health report callback");
     }
@@ -152,52 +154,52 @@ namespace LeaseLayerApiTest
         void UpdateLeaseDurationTestApiInner(TRANSPORT_LISTEN_ENDPOINT &, TRANSPORT_LISTEN_ENDPOINT &);
 
         // Helpers to print last error
-        HANDLE WINAPI RegisterLeasingApplicationLogErrorOnError(
-            __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-            __in LPCWSTR LeasingApplicationIdentifier,
-            __in LONG LeaseTimeToLiveMilliseconds,
-            __in LONG LeaseSuspendDurationMilliseconds,
-            __in LONG ArbitrationDurationMilliseconds,
-            __in LONG NumOfLeaseRetry,
-            __in LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-            __in REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-            __in_opt LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-            __in_opt LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-            __in_opt HEALTH_REPORT_CALLBACK HealthReportCallback,
-            __in_opt PVOID CallbackContext
+        HANDLE __cdecl RegisterLeasingApplicationLogErrorOnError(
+            PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+            LPCWSTR LeasingApplicationIdentifier,
+            LONG LeaseTimeToLiveMilliseconds,
+            LONG LeaseSuspendDurationMilliseconds,
+            LONG ArbitrationDurationMilliseconds,
+            LONG NumOfLeaseRetry,
+            LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+            REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+            LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+            LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+            HEALTH_REPORT_CALLBACK HealthReportCallback,
+            PVOID CallbackContext
         );
 
-        HANDLE WINAPI EstablishLeaseLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in LPCWSTR RemoteApplicationIdentifier,
-            __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+        HANDLE __cdecl EstablishLeaseLogErrorOnError(
+            HANDLE LeasingApplication,
+            LPCWSTR RemoteApplicationIdentifier,
+            PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
             );
 
-        BOOL WINAPI GetLeasingApplicationExpirationTimeLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __out PLONG RemainingTimeToLiveMilliseconds,
-            __out PLONGLONG KernelCurrentTime
+        BOOL __cdecl GetLeasingApplicationExpirationTimeLogErrorOnError(
+            HANDLE LeasingApplication,
+            PLONG RemainingTimeToLiveMilliseconds,
+            PLONGLONG KernelCurrentTime
             );
 
-        BOOL WINAPI GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in LONG RequestTTL,
-            __out PLONG RemainingTimeToLiveMilliseconds,
-            __out PLONGLONG KernelCurrentTime
+        BOOL __cdecl GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
+            HANDLE LeasingApplication,
+            LONG RequestTTL,
+            PLONG RemainingTimeToLiveMilliseconds,
+            PLONGLONG KernelCurrentTime
             );
 
-        BOOL WINAPI TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in HANDLE Lease,
-            __in LPCWSTR RemoteApplicationIdentifier
+        BOOL __cdecl TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
+            HANDLE LeasingApplication,
+            HANDLE Lease,
+            LPCWSTR RemoteApplicationIdentifier
             );
 
-        BOOL WINAPI TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(__in HANDLE LeasingApplicationHandle);
+        BOOL __cdecl TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(HANDLE LeasingApplicationHandle);
 
         template <typename T>
         T ProcessResult(T result, T errorValue, wchar_t const * comment)
         {
-            lastError = result == errorValue ? opensf::os::last_error() : ERROR_SUCCESS;
+            lastError = result == errorValue ? opensf::os::last_error() : opensf::win32::Success;
             if (result == errorValue)
             {
                 Trace.WriteInfo(TraceType, "{0} failed with {1}", comment, lastError);
@@ -206,7 +208,7 @@ namespace LeaseLayerApiTest
             return result;
         }
         
-        LONG lastError = ERROR_SUCCESS;
+        LONG lastError = opensf::win32::Success;
         TRANSPORT_LISTEN_ENDPOINT socketAddress1_{};
         TRANSPORT_LISTEN_ENDPOINT socketAddress2_{};
         TRANSPORT_LISTEN_ENDPOINT socketAddress6_1_{};
@@ -220,22 +222,22 @@ namespace LeaseLayerApiTest
     };
 
     
-    HANDLE WINAPI TestLeaseLayerApi::RegisterLeasingApplicationLogErrorOnError(
-        __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-        __in LPCWSTR LeasingApplicationIdentifier,
-        __in LONG LeaseTimeToLiveMilliseconds,
-        __in LONG LeaseSuspendDurationMilliseconds,
-        __in LONG ArbitrationDurationMilliseconds,
-        __in LONG NumOfLeaseRetry,
-        __in LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-        __in REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-        __in_opt LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-        __in_opt LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-        __in_opt HEALTH_REPORT_CALLBACK HealthReportCallback,
-        __in_opt PVOID CallbackContext
+    HANDLE __cdecl TestLeaseLayerApi::RegisterLeasingApplicationLogErrorOnError(
+        PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+        LPCWSTR LeasingApplicationIdentifier,
+        LONG LeaseTimeToLiveMilliseconds,
+        LONG LeaseSuspendDurationMilliseconds,
+        LONG ArbitrationDurationMilliseconds,
+        LONG NumOfLeaseRetry,
+        LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+        REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+        LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+        LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+        HEALTH_REPORT_CALLBACK HealthReportCallback,
+        PVOID CallbackContext
         )
     {
-        BOOL SecurityEnable = FALSE;
+        BOOL SecurityEnable = false;
         PBYTE CertHash = NULL;
         wstring CertHashStoreName(L"");
         LONG StartOfLeaseRetry = 2;
@@ -279,10 +281,10 @@ namespace LeaseLayerApiTest
         return ProcessResult<HANDLE>(application, nullptr, L"RegisterLeasingApplication()");
     }
   
-    HANDLE WINAPI TestLeaseLayerApi::EstablishLeaseLogErrorOnError(
-        __in HANDLE LeasingApplication,
-        __in LPCWSTR RemoteApplicationIdentifier,
-        __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+    HANDLE __cdecl TestLeaseLayerApi::EstablishLeaseLogErrorOnError(
+        HANDLE LeasingApplication,
+        LPCWSTR RemoteApplicationIdentifier,
+        PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
     )
     {
         int isEstablished(0);
@@ -297,11 +299,11 @@ namespace LeaseLayerApiTest
         return ProcessResult<HANDLE>(lease, nullptr, L"EstablishLease()");
     }
 
-    BOOL WINAPI 
+    BOOL __cdecl
     TestLeaseLayerApi:: GetLeasingApplicationExpirationTimeLogErrorOnError(
-        __in HANDLE LeasingApplication,
-        __out PLONG RemainingTimeToLiveMilliseconds,
-        __out PLONGLONG KernelCurrentTime
+        HANDLE LeasingApplication,
+        PLONG RemainingTimeToLiveMilliseconds,
+        PLONGLONG KernelCurrentTime
         )
     {
         LONG ConfigApplicationLeasingDuration = 1000;
@@ -311,15 +313,15 @@ namespace LeaseLayerApiTest
             RemainingTimeToLiveMilliseconds,
             KernelCurrentTime);
         
-        return ProcessResult(result, FALSE, L"GetLeasingApplicationExpirationTime()");
+        return ProcessResult(result, BOOL{false}, L"GetLeasingApplicationExpirationTime()");
     }
 
-    BOOL WINAPI
+    BOOL __cdecl
         TestLeaseLayerApi::GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in LONG RequestTTL,
-            __out PLONG RemainingTimeToLiveMilliseconds,
-            __out PLONGLONG KernelCurrentTime
+            HANDLE LeasingApplication,
+            LONG RequestTTL,
+            PLONG RemainingTimeToLiveMilliseconds,
+            PLONGLONG KernelCurrentTime
         )
     {
         BOOL result = GetLeasingApplicationExpirationTime(
@@ -328,7 +330,7 @@ namespace LeaseLayerApiTest
             RemainingTimeToLiveMilliseconds,
             KernelCurrentTime);
 
-        return ProcessResult(result, FALSE, L"GetLeasingApplicationExpirationTime()");
+        return ProcessResult(result, BOOL{false}, L"GetLeasingApplicationExpirationTime()");
     }
 
     namespace TestLeaseLayerApiSuite
@@ -459,7 +461,7 @@ namespace LeaseLayerApiTest
         HANDLE leasingApplication1 = nullptr;
         HANDLE leasingApplication2 = nullptr;
         EtcmResult er(passCount_, failCount_);
-        wstring longString(MAX_PATH + 1, L'Q');
+        wstring longString(opensf::win32::MaxPath + 1, L'Q');
         wstring leasingApplicationIdentifier1 = L"RegAppApiApp";
         wstring leasingApplicationIdentifier2 = L"RegAppApiApp2";
    
@@ -483,7 +485,7 @@ namespace LeaseLayerApiTest
             );
     
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with SocketAddress NULL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         
         // 
         // Test 2nd param == NULL
@@ -505,7 +507,7 @@ namespace LeaseLayerApiTest
             );
 
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationIdentifier NULL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         // Test a "too long" string     
         Trace.WriteInfo(TraceType, "RegisterLeasingApplication() with LeasingApplicationIdentifier string length too long");
@@ -525,7 +527,7 @@ namespace LeaseLayerApiTest
             );  
 
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationIdentifier string length too long" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         //
         // Test another long string with no null terminator
@@ -548,7 +550,7 @@ namespace LeaseLayerApiTest
             ); 
         
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationIdentifier with no null terminator" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         // Test 3rd param == NULL
         Trace.WriteInfo(TraceType, "RegisterLeasingApplication() with LeasingApplicationExpired NULL ");
@@ -568,7 +570,7 @@ namespace LeaseLayerApiTest
             );
 
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationExpired NULL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
             
         // Test 4th param == NULL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -587,7 +589,7 @@ namespace LeaseLayerApiTest
             );
         
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with RemoteLeasingApplicationExpired NULL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         // Test negative TTL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -606,7 +608,7 @@ namespace LeaseLayerApiTest
             );
 
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with negative lease TTL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         // Test 0 TTL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -625,13 +627,13 @@ namespace LeaseLayerApiTest
             );
 
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with 0 lease TTL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         // Test MAXLONG TTL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
             &sa1,
             leasingApplicationIdentifier1.c_str(),
-            MAXLONG,
+            opensf::lease::MaxLong,
             2000,
             10000,
             3,
@@ -644,7 +646,7 @@ namespace LeaseLayerApiTest
             );
 
         expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with MAXLONG lease TTL" << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         // Test 5th param == NULL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -743,7 +745,7 @@ namespace LeaseLayerApiTest
             );      
 
         expect(lease == nullptr) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         
         //
         // NULL for 3rd param
@@ -755,9 +757,9 @@ namespace LeaseLayerApiTest
             );
 
         expect(lease == nullptr) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         
-        wstring longString(MAX_PATH + 1, L'Q');
+        wstring longString(opensf::win32::MaxPath + 1, L'Q');
         lease = EstablishLeaseLogErrorOnError(
                 leasingApplication1,
                 longString.c_str(),
@@ -765,7 +767,7 @@ namespace LeaseLayerApiTest
                 );
         
         expect(lease == nullptr) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         
         lease = EstablishLeaseLogErrorOnError(
             leasingApplication1,
@@ -774,7 +776,7 @@ namespace LeaseLayerApiTest
             );        
 
         expect(lease == nullptr) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         
         //
         // Valid inputs
@@ -871,10 +873,10 @@ namespace LeaseLayerApiTest
         res = GetLeasingApplicationExpirationTimeLogErrorOnError(nullptr, &remainingTTL, &kernelSystemTime);
         expect(!(res)) << fatal;
         
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         res = GetLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, nullptr, nullptr);
         expect(!(res)) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
         expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
         std::this_thread::sleep_for(std::chrono::milliseconds(sleepWaitTime));
 
@@ -954,7 +956,7 @@ namespace LeaseLayerApiTest
         //                      
         res = TerminateLeaseLogErrorOnError(nullptr, nullptr, nullptr);
         expect(!(res)) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         //
         // Valid inputs 
@@ -967,7 +969,7 @@ namespace LeaseLayerApiTest
         //
         res = UnregisterLeasingApplicationLogErrorOnError(nullptr);
         expect(!(res)) << fatal;
-        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(opensf::win32::InvalidParameter == lastError) << fatal;
 
         //
         // Valid inputs
@@ -992,7 +994,7 @@ namespace LeaseLayerApiTest
 
         HANDLE lease1 = nullptr;
         HANDLE lease2 = nullptr;
-        BOOL SecurityEnable = FALSE;
+        BOOL SecurityEnable = false;
         PBYTE CertHash = NULL;
         wstring CertHashStoreName(L"");
         LONG StartOfLeaseRetry = 2;
@@ -1158,25 +1160,25 @@ namespace LeaseLayerApiTest
 
     }
 
-    BOOL WINAPI TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
-        __in HANDLE LeasingApplication,
-        __in HANDLE Lease,
-        __in LPCWSTR RemoteApplicationIdentifier
+    BOOL __cdecl TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
+        HANDLE LeasingApplication,
+        HANDLE Lease,
+        LPCWSTR RemoteApplicationIdentifier
         )
     {    
         BOOL result = TerminateLease(LeasingApplication, Lease, RemoteApplicationIdentifier);
 
-        return ProcessResult(result, FALSE, L"TerminateLease()");
+        return ProcessResult(result, BOOL{false}, L"TerminateLease()");
     }
 
-    BOOL WINAPI TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(
-        __in HANDLE LeasingApplicationHandle
+    BOOL __cdecl TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(
+        HANDLE LeasingApplicationHandle
         )
     {
         // 'false' indicates that the unregister/clean-up will not be delayed in kernel
         BOOL result = UnregisterLeasingApplication(LeasingApplicationHandle, false);     
 
-        return ProcessResult(result, FALSE, L"UnregisterLeasingApplication()");
+        return ProcessResult(result, BOOL{false}, L"UnregisterLeasingApplication()");
     }
 #pragma prefast(pop)
 } 

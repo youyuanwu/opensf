@@ -5,16 +5,8 @@
 
 #pragma once
 
-#ifdef OPENSF_IMPORT_SERVICE_GROUP
-#include <HandleValues.h>
-#include <Unknwn.h>
-#include <sal.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 
 import opensf.fabricruntime.internal;
-#else
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-#include "FabricClient.h"
-#endif
 

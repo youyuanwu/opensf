@@ -22,7 +22,7 @@ namespace DNS
             }
         }
 
-        HandleSPtr(__in HANDLE handle, __in_opt HANDLE invalidValue) :
+        HandleSPtr(HANDLE handle, HANDLE invalidValue) :
             Handle(handle), InvalidValue(invalidValue)
         {}
 

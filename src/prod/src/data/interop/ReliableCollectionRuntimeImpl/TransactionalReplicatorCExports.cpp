@@ -18,8 +18,8 @@ using namespace Data::Interop;
 using namespace Data::Utilities;
 
 extern "C" HRESULT TxnReplicator_CreateTransaction(
-    __in TxnReplicatorHandle txnReplicator,
-    __out TransactionHandle* txn) noexcept
+    TxnReplicatorHandle txnReplicator,
+    TransactionHandle* txn) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
     Transaction::SPtr txnSPtr;
@@ -219,18 +219,18 @@ ktl::Task GetOrAddStateProviderAsyncInternal(
 }
 
 extern "C" HRESULT TxnReplicator_GetOrAddStateProviderAsync(
-    __in TxnReplicatorHandle txnReplicator,
-    __in TransactionHandle txn,
-    __in LPCWSTR name,
-    __in LPCWSTR lang,
-    __in StateProvider_Info* stateProviderInfo,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __out StateProviderHandle* stateProviderHandle,
-    __out BOOL* alreadyExist,
-    __in fnNotifyGetOrAddStateProviderAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete) noexcept
+    TxnReplicatorHandle txnReplicator,
+    TransactionHandle txn,
+    LPCWSTR name,
+    LPCWSTR lang,
+    StateProvider_Info* stateProviderInfo,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    StateProviderHandle* stateProviderHandle,
+    BOOL* alreadyExist,
+    fnNotifyGetOrAddStateProviderAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete) noexcept
 {
     NTSTATUS status;
     IStateProvider2::SPtr stateProviderSPtr;
@@ -382,16 +382,16 @@ ktl::Task AddStateProviderAsyncInternal(
 }
 
 extern "C" HRESULT TxnReplicator_AddStateProviderAsync(
-    __in TxnReplicatorHandle txnReplicator,
-    __in TransactionHandle txn,
-    __in LPCWSTR name,
-    __in LPCWSTR lang,
-    __in StateProvider_Info* stateProviderInfo,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete) noexcept
+    TxnReplicatorHandle txnReplicator,
+    TransactionHandle txn,
+    LPCWSTR name,
+    LPCWSTR lang,
+    StateProvider_Info* stateProviderInfo,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete) noexcept
 {
     NTSTATUS status;
 
@@ -502,14 +502,14 @@ ktl::Task RemoveStateProviderAsyncInternal(
 }
 
 extern "C" HRESULT TxnReplicator_RemoveStateProviderAsync(
-    __in TxnReplicatorHandle txnReplicator,
-    __in TransactionHandle txn,
-    __in LPCWSTR name,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL*synchronousComplete) noexcept
+    TxnReplicatorHandle txnReplicator,
+    TransactionHandle txn,
+    LPCWSTR name,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL*synchronousComplete) noexcept
 {
     NTSTATUS status;
 
@@ -524,9 +524,9 @@ extern "C" HRESULT TxnReplicator_RemoveStateProviderAsync(
 }
 
 extern "C" HRESULT TxnReplicator_CreateEnumerator(
-    __in TxnReplicatorHandle txnReplicator,
-    __in BOOL parentsOnly,
-    __out StateProviderEnumeratorHandle* enumerator) noexcept
+    TxnReplicatorHandle txnReplicator,
+    BOOL parentsOnly,
+    StateProviderEnumeratorHandle* enumerator) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
     KSharedPtr<IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>>> enumeratorSPtr;
@@ -537,9 +537,9 @@ extern "C" HRESULT TxnReplicator_CreateEnumerator(
 }
 
 extern "C" HRESULT TxnReplicator_GetStateProvider(
-    __in TxnReplicatorHandle txnReplicator,
-    __in LPCWSTR name,
-    __out StateProviderHandle* stateProviderHandle) noexcept
+    TxnReplicatorHandle txnReplicator,
+    LPCWSTR name,
+    StateProviderHandle* stateProviderHandle) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
     KUriView stateProviderName(name);
@@ -562,22 +562,22 @@ extern "C" HRESULT TxnReplicator_GetStateProvider(
 }
 
 extern "C" void TxnReplicator_Release(
-    __in TxnReplicatorHandle txnReplicator) noexcept
+    TxnReplicatorHandle txnReplicator) noexcept
 {
     ITransactionalReplicator::SPtr txReplicatorSPtr;
     txReplicatorSPtr.Attach((ITransactionalReplicator*)txnReplicator);
 }
 
 ktl::Task TxnReplicator_BackupAsyncInternal(
-    __in ITransactionalReplicator* txnReplicator,
-    __in fnUploadAsync uploadAsyncCallback,
-    __in Backup_Option backupOption,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out NTSTATUS& status,
-    __out BOOL& synchronousComplete)
+    ITransactionalReplicator* txnReplicator,
+    fnUploadAsync uploadAsyncCallback,
+    Backup_Option backupOption,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    NTSTATUS& status,
+    BOOL& synchronousComplete)
 {
     BackupCallbackHandler::SPtr backupCallbackHandler;
     ktl::CancellationTokenSource::SPtr ctsSPtr = nullptr;
@@ -619,15 +619,15 @@ ktl::Task TxnReplicator_BackupAsyncInternal(
 }
 
 ktl::Task TxnReplicator_BackupAsyncInternal2(
-    __in ITransactionalReplicator* txnReplicator,
-    __in fnUploadAsync2 uploadAsyncCallback,
-    __in Backup_Option backupOption,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out NTSTATUS& status,
-    __out BOOL& synchronousComplete)
+    ITransactionalReplicator* txnReplicator,
+    fnUploadAsync2 uploadAsyncCallback,
+    Backup_Option backupOption,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    NTSTATUS& status,
+    BOOL& synchronousComplete)
 {
     BackupCallbackHandler::SPtr backupCallbackHandler;
     ktl::CancellationTokenSource::SPtr ctsSPtr = nullptr;
@@ -669,14 +669,14 @@ ktl::Task TxnReplicator_BackupAsyncInternal2(
 }
 
 extern "C" HRESULT TxnReplicator_BackupAsync(
-    __in TxnReplicatorHandle txnReplicator,
-    __in fnUploadAsync uploadAsyncCallback,
-    __in Backup_Option backupOption,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    TxnReplicatorHandle txnReplicator,
+    fnUploadAsync uploadAsyncCallback,
+    Backup_Option backupOption,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     TxnReplicator_BackupAsyncInternal(
@@ -693,14 +693,14 @@ extern "C" HRESULT TxnReplicator_BackupAsync(
 }
 
 extern "C" HRESULT TxnReplicator_BackupAsync2(
-    __in TxnReplicatorHandle txnReplicator,
-    __in fnUploadAsync2 uploadAsyncCallback,
-    __in Backup_Option backupOption,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    TxnReplicatorHandle txnReplicator,
+    fnUploadAsync2 uploadAsyncCallback,
+    Backup_Option backupOption,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     TxnReplicator_BackupAsyncInternal2(
@@ -717,15 +717,15 @@ extern "C" HRESULT TxnReplicator_BackupAsync2(
 }
 
 ktl::Task TxnReplicator_RestoreAsyncInternal(
-    __in ITransactionalReplicator* txnReplicator,
-    __in LPCWSTR backupFolder,
-    __in Restore_Policy restorePolicy,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle*  cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out NTSTATUS& status,
-    __out BOOL& synchronousComplete)
+    ITransactionalReplicator* txnReplicator,
+    LPCWSTR backupFolder,
+    Restore_Policy restorePolicy,
+    int64_t timeout,
+    CancellationTokenSourceHandle*  cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    NTSTATUS& status,
+    BOOL& synchronousComplete)
 {
     KString::SPtr kstringBackupFolder;
     ktl::CancellationTokenSource::SPtr ctsSPtr = nullptr;
@@ -765,14 +765,14 @@ ktl::Task TxnReplicator_RestoreAsyncInternal(
 }
 
 extern "C" HRESULT TxnReplicator_RestoreAsync(
-    __in TxnReplicatorHandle txnReplicator,
-    __in LPCWSTR backupFolder,
-    __in Restore_Policy restorePolicy,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle*  cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    TxnReplicatorHandle txnReplicator,
+    LPCWSTR backupFolder,
+    Restore_Policy restorePolicy,
+    int64_t timeout,
+    CancellationTokenSourceHandle*  cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
     TxnReplicator_RestoreAsyncInternal(
@@ -789,10 +789,10 @@ extern "C" HRESULT TxnReplicator_RestoreAsync(
 }
 
 extern "C" HRESULT TxnReplicator_SetNotifyStateManagerChangeCallback(
-    __in TxnReplicatorHandle txnReplicator,
-    __in fnNotifyStateManagerChangeCallback callback, 
-    __in fnCleanupContextCallback cleanupCallback,
-    __in void *ctx)
+    TxnReplicatorHandle txnReplicator,
+    fnNotifyStateManagerChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void *ctx)
 {
     auto replicator = reinterpret_cast<ITransactionalReplicator*>(txnReplicator);
 
@@ -813,10 +813,10 @@ extern "C" HRESULT TxnReplicator_SetNotifyStateManagerChangeCallback(
 }
 
 extern "C" HRESULT TxnReplicator_SetNotifyTransactionChangeCallback(
-    __in TxnReplicatorHandle txnReplicator,
-    __in fnNotifyTransactionChangeCallback callback,
-    __in fnCleanupContextCallback cleanupCallback,
-    __in void *ctx)
+    TxnReplicatorHandle txnReplicator,
+    fnNotifyTransactionChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void *ctx)
 {
     auto replicator = reinterpret_cast<ITransactionalReplicator*>(txnReplicator);
 
@@ -845,18 +845,18 @@ struct TxnReplicator_Info_v1
 };
 
 extern "C" HRESULT TxnReplicator_GetInfo(
-    __in TxnReplicatorHandle txnReplicator,
-    __inout TxnReplicator_Info* info) noexcept
+    TxnReplicatorHandle txnReplicator,
+    TxnReplicator_Info* info) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
 
     if (info == nullptr || txnReplicator == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     auto replicator = reinterpret_cast<ITransactionalReplicator*>(txnReplicator);
 
     if (info->Size > sizeof(TxnReplicator_Info_v1))
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     status = replicator->GetLastStableSequenceNumber(info->LastStableSequenceNumber);
     ON_FAIL_RETURN_HR(status);
@@ -891,13 +891,13 @@ HRESULT GetStateProviderFactory(IFabricInternalStatefulServicePartition *interna
 }
 
 HRESULT GetTxnReplicatorInternal(
-    __in void* statefulServicePartition,
-    __in void* dataLossHandler,
-    __in void const* fabricReplicatorSettings,
-    __in void const* txReplicatorSettings,
-    __in void const* ktlloggerSharedSettings,
-    __out void** primaryReplicator,
-    __out TxnReplicatorHandle* txnReplicatorHandle) noexcept
+    void* statefulServicePartition,
+    void* dataLossHandler,
+    void const* fabricReplicatorSettings,
+    void const* txReplicatorSettings,
+    void const* ktlloggerSharedSettings,
+    void** primaryReplicator,
+    TxnReplicatorHandle* txnReplicatorHandle) noexcept
 {
     IFabricStatefulServicePartition* _statefulServicePartition = reinterpret_cast<IFabricStatefulServicePartition*>(statefulServicePartition);
     IFabricDataLossHandler* _dataLossHandler = reinterpret_cast<IFabricDataLossHandler*>(dataLossHandler);
@@ -928,10 +928,10 @@ HRESULT GetTxnReplicatorInternal(
 }
 
 HRESULT GetEndpointResourceFromManifest(
-    __in PartitionedReplicaId const & prId,
-    __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    __in LPCWSTR endpointName,
-    __out ULONG & port)
+    PartitionedReplicaId const & prId,
+    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    LPCWSTR endpointName,
+    ULONG & port)
 {
     ASSERT_IF(NULL == codePackageActivationContextCPtr.GetRawPointer(), "activationContext is null");
 
@@ -945,8 +945,8 @@ HRESULT GetEndpointResourceFromManifest(
             prId.TracePartitionId,
             prId.ReplicaId,
             L"[GetEndpointResourceFromManifest] No endpoints found",
-            E_FAIL);
-        return E_FAIL;
+            Common::HResultValues::OperationFailed);
+        return Common::HResultValues::OperationFailed;
     }
 
     std::wstring text;
@@ -982,23 +982,23 @@ HRESULT GetEndpointResourceFromManifest(
         prId.TracePartitionId,
         prId.ReplicaId,
         errorMessage,
-        E_FAIL);
+        Common::HResultValues::OperationFailed);
 
-    return E_FAIL;
+    return Common::HResultValues::OperationFailed;
 }
 
 Common::WStringLiteral const DefaultReplicatorEndpointName(L"ReplicatorEndpoint");
 
 HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
-    __in PartitionedReplicaId const & prId,
-    __in Common::ScopedHeap& heap,
-    __in ReplicatorConfigSettingsResult& configSettingsResult,
-    __in std::wstring& configPackageName,
-    __in std::wstring& replicatorSettingsSectionName,
-    __in std::wstring& replicatorSecuritySectionName,
-    __out FABRIC_REPLICATOR_SETTINGS const ** fabricReplicatorSettings,
-    __out TRANSACTIONAL_REPLICATOR_SETTINGS const ** txnReplicatorSettings,
-    __out KTLLOGGER_SHARED_LOG_SETTINGS const ** ktlLoggerSharedLogSettings)
+    PartitionedReplicaId const & prId,
+    Common::ScopedHeap& heap,
+    ReplicatorConfigSettingsResult& configSettingsResult,
+    std::wstring& configPackageName,
+    std::wstring& replicatorSettingsSectionName,
+    std::wstring& replicatorSecuritySectionName,
+    FABRIC_REPLICATOR_SETTINGS const ** fabricReplicatorSettings,
+    TRANSACTIONAL_REPLICATOR_SETTINGS const ** txnReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS const ** ktlLoggerSharedLogSettings)
 {
     HRESULT hr = S_OK;
     Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr;
@@ -1284,11 +1284,11 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
 // Assumes the out params are already initialized to default values from cluster config
 // Only overrides the new settings passed in from code
 void ReplicatorSettingsToPublicApiSettings(
-    __in Common::ScopedHeap& heap,
-    __in TxnReplicator_Settings const* replicatorSettings,
-    __inout FABRIC_REPLICATOR_SETTINGS* fabricReplicatorSettings,
-    __inout TRANSACTIONAL_REPLICATOR_SETTINGS* transactionalReplicatorSettings,
-    __inout KTLLOGGER_SHARED_LOG_SETTINGS* ktlLoggerSharedLogSettings)
+    Common::ScopedHeap& heap,
+    TxnReplicator_Settings const* replicatorSettings,
+    FABRIC_REPLICATOR_SETTINGS* fabricReplicatorSettings,
+    TRANSACTIONAL_REPLICATOR_SETTINGS* transactionalReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS* ktlLoggerSharedLogSettings)
 {
     Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
     Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
@@ -1538,15 +1538,15 @@ HRESULT GetKtlSystem(
 
 
 extern "C" HRESULT GetTxnReplicator(
-    __in int64_t replicaId,
-    __in void* statefulServicePartition,
-    __in void* dataLossHandler,
-    __in TxnReplicator_Settings const* replicatorSettings,
-    __in LPCWSTR configPackageName,
-    __in LPCWSTR replicatorSettingsSectionName,
-    __in LPCWSTR replicatorSecuritySectionName,
-    __out PrimaryReplicatorHandle* primaryReplicator,
-    __out TxnReplicatorHandle* txnReplicatorHandle)
+    int64_t replicaId,
+    void* statefulServicePartition,
+    void* dataLossHandler,
+    TxnReplicator_Settings const* replicatorSettings,
+    LPCWSTR configPackageName,
+    LPCWSTR replicatorSettingsSectionName,
+    LPCWSTR replicatorSecuritySectionName,
+    PrimaryReplicatorHandle* primaryReplicator,
+    TxnReplicatorHandle* txnReplicatorHandle)
 {
     HRESULT hr = S_OK;
     Common::ScopedHeap heap;
@@ -1586,9 +1586,9 @@ extern "C" HRESULT GetTxnReplicator(
             Common::Guid(pId),
             replicaId,
             L"Failed to Create PartitionedReplicaId due to insufficient memory in GetTransactionalReplicator",
-            E_OUTOFMEMORY);
+            Common::HResultValues::OutOfMemory);
 
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
     }
 
     TRY_COM_PARSE_PUBLIC_STRING_OUT(configPackageName, configPackage, true) // AllowNull
@@ -1710,14 +1710,14 @@ extern "C" HRESULT GetTxnReplicator(
 }
 
 extern "C" HRESULT PrimaryReplicator_UpdateReplicatorSettings(
-    __in PrimaryReplicatorHandle primaryReplicator,
-    __in TxnReplicator_Settings const* replicatorSettings)
+    PrimaryReplicatorHandle primaryReplicator,
+    TxnReplicator_Settings const* replicatorSettings)
 {
     Common::ScopedHeap heap;
     IFabricPrimaryReplicator* fabricPrimaryReplicator = reinterpret_cast<IFabricPrimaryReplicator*>(primaryReplicator);
     IFabricTransactionalReplicator* fabricTransactionalReplicator = dynamic_cast<IFabricTransactionalReplicator*>(fabricPrimaryReplicator);
     if (fabricTransactionalReplicator == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> fabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
     // Initialize before calling ReplicatorSettingsToPublicApiSettings

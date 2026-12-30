@@ -10,10 +10,10 @@ import opensf.os.error;
 import opensf.common.tracing;
 
 NTSTATUS WdfRequestRetrieveInputBuffer(
-    _In_ WDFREQUEST & Request,
-    _In_ size_t MinimumRequiredSize,
-    _Outptr_result_bytebuffer_(*Length) PVOID* Buffer,
-    _Out_opt_ size_t* Length)
+    WDFREQUEST & Request,
+    size_t MinimumRequiredSize,
+    PVOID* Buffer,
+    size_t* Length)
 {
     if (Request->inputLength < MinimumRequiredSize)
     {
@@ -30,10 +30,10 @@ NTSTATUS WdfRequestRetrieveInputBuffer(
 }
 
 NTSTATUS WdfRequestRetrieveOutputBuffer(
-    _In_ WDFREQUEST & Request,
-    _In_ size_t MinimumRequiredSize,
-    _Outptr_result_bytebuffer_(*Length) PVOID* Buffer,
-    _Out_opt_ size_t* Length)
+    WDFREQUEST & Request,
+    size_t MinimumRequiredSize,
+    PVOID* Buffer,
+    size_t* Length)
 {
     if (Request->outputCapacity < MinimumRequiredSize)
     {
@@ -50,12 +50,12 @@ NTSTATUS WdfRequestRetrieveOutputBuffer(
 }
 
 NTSTATUS DeviceIoControl(
-  _In_        DWORD        dwIoControlCode,
-  _In_opt_    LPVOID       lpInBuffer,
-  _In_        DWORD        nInBufferSize,
-  _Out_opt_   LPVOID       lpOutBuffer,
-  _In_        DWORD        nOutBufferSize,
-  _Out_opt_   LPDWORD      lpBytesReturned)
+  DWORD        dwIoControlCode,
+  LPVOID       lpInBuffer,
+  DWORD        nInBufferSize,
+  LPVOID       lpOutBuffer,
+  DWORD        nOutBufferSize,
+  LPDWORD      lpBytesReturned)
 {
     auto wdfRequest = std::make_shared<WdfRequest>(
         lpInBuffer,
@@ -76,10 +76,10 @@ NTSTATUS DeviceIoControl(
         switch (status)
         {
         case STATUS_INVALID_PARAMETER:
-            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(opensf::win32::InvalidParameter);
             break;
         case (NTSTATUS)STATUS_INVALID_HANDLE:
-            opensf::os::set_last_error(ERROR_INVALID_HANDLE);
+            opensf::os::set_last_error(opensf::win32::InvalidHandle);
             break;
         }
     }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/StringUtility.h"
+
 namespace Management
 {
     namespace FileStoreService

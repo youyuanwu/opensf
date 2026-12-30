@@ -3,8 +3,8 @@
 #include "SenderTypes.h"
 #include "Common/Atomics.h"
 #include "ServiceModel/ServiceModelPointers.h"
-#include "Transport/Message.h"
-#include "Transport/ISendTarget.h"
+#include "Transport/MessageBodyTypes.h"
+#include "Transport/SendTargetTypes.h"
 #include "MustCatchupEnum.h"
 #include "standarddeviation.h"
 

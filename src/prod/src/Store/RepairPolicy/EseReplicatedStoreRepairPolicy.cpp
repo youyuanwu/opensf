@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/EnumTrace.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextTraceComponent.h"
@@ -35,6 +34,7 @@ namespace Naming { class PartitionInfo; }
 #include "EseReplicatedStoreRepairPolicy.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Api;

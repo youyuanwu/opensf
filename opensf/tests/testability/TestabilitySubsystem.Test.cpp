@@ -10,7 +10,7 @@
 #include "Common/FileReaderLock.h"
 #include "Testability/Testability.Public.h"
 #include "Federation/FederationConfig.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 
 import boost.ut;

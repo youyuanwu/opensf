@@ -50,7 +50,7 @@ void EntityJobQueueManager::ReadyQueue::Pop()
     ShiftDown(0);
 }
 
-void EntityJobQueueManager::ReadyQueue::IncreasePriority(__in SortedJobItems & prev)
+void EntityJobQueueManager::ReadyQueue::IncreasePriority(SortedJobItems & prev)
 {
     CheckPos(prev.Position);
     ASSERT_IFNOT(items_[prev.Position]->JobItems.top() == prev.JobItems.top(), "ReadyQueue::IncreasePriority: the expected job item {0} is not at position {1}", prev.JobItems.top()->SequenceNumber, prev.Position);
@@ -177,7 +177,7 @@ void EntityJobQueueManager::ReadyQueue::CheckHeapProperty() const
 // ------------------------------------------------------------------
 EntityJobQueueManager::EntityJobQueueManager(
     Store::PartitionedReplicaId const & partitionedReplicaId,
-    __in HealthManagerReplica & healthManagerReplica,
+    HealthManagerReplica & healthManagerReplica,
     int maxThreadCount)
     : PartitionedReplicaTraceComponent(partitionedReplicaId)
     , healthManagerReplica_(healthManagerReplica)
@@ -319,7 +319,7 @@ void EntityJobQueueManager::AddWork(IHealthJobItemSPtr && jobItem)
 }
 
 void EntityJobQueueManager::OnWorkComplete(
-    __in IHealthJobItem & jobItem,
+    IHealthJobItem & jobItem,
     Common::ErrorCode const & error)
 {
     { //lock
@@ -361,7 +361,7 @@ void EntityJobQueueManager::OnWorkComplete(
     jobItem.ProcessCompleteResult(error);
 }
 
-void EntityJobQueueManager::OnAsyncWorkStarted(__in IHealthJobItem & jobItem)
+void EntityJobQueueManager::OnAsyncWorkStarted(IHealthJobItem & jobItem)
 {
     Common::AcquireWriteLock lock(lock_);
     AssertInvariants();
@@ -545,7 +545,7 @@ void EntityJobQueueManager::MoveToReadyQueueAndTryEnqueueWork(
 }
 
 void EntityJobQueueManager::EnqueueFromWorkList(
-    __inout EntityJobQueueManager::SortedJobItemsRPtr pendingWorkList)
+    EntityJobQueueManager::SortedJobItemsRPtr pendingWorkList)
 {
     ASSERT_IF(
        pendingWorkList == NULL, 

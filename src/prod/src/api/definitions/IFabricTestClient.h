@@ -40,11 +40,11 @@ namespace Naming
 
         virtual HRESULT STDMETHODCALLTYPE NodeIdFromNameOwnerAddress(
             /* [in] */ LPCWSTR address,
-            _Out_writes_bytes_(sizeof(Federation::Nodeid)) void * federationNodeId) = 0;
+            void * federationNodeId) = 0;
 
         virtual HRESULT STDMETHODCALLTYPE NodeIdFromFMAddress(
             /* [in] */ LPCWSTR address,
-            _Out_writes_bytes_(sizeof(Federation::Nodeid)) void * federationNodeId) = 0;
+            void * federationNodeId) = 0;
 
         virtual HRESULT STDMETHODCALLTYPE GetCurrentGatewayAddress(
             /* [retval][out] */ IFabricStringResult ** gatewayAddress) = 0;

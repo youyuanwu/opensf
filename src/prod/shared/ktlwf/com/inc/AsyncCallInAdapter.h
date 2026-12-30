@@ -43,7 +43,7 @@ namespace Ktl
             CompletedSynchronously() override;
 
             HRESULT STDMETHODCALLTYPE 
-            get_Callback(__out IFabricAsyncOperationCallback** Callback) override;
+            get_Callback(IFabricAsyncOperationCallback** Callback) override;
 
         protected:
             virtual VOID OnExecuted() {}
@@ -173,59 +173,59 @@ namespace Ktl
             template <typename Operation, typename StartOperation, typename FactoryFunction>
             static HRESULT 
             CreateAndStart(
-                __in KAllocator& Allocator,
-                __in KSharedPtr<Operation> ForOp,
-                __in IFabricAsyncOperationCallback* Callback,
-                __out IFabricAsyncOperationContext** Context,
-                __in StartOperation const& StartOp,
-                __in FactoryFunction const& InstanceFactory);
+                KAllocator& Allocator,
+                KSharedPtr<Operation> ForOp,
+                IFabricAsyncOperationCallback* Callback,
+                IFabricAsyncOperationContext** Context,
+                StartOperation const& StartOp,
+                FactoryFunction const& InstanceFactory);
 
             template <typename StartOperation, typename FactoryFunction>
             static HRESULT 
             CreateAndStart(
-                __in KAllocator& Allocator,
-                __in IFabricAsyncOperationCallback* Callback,
-                __out IFabricAsyncOperationContext** Context,
-                __in StartOperation const& StartOp,
-                __in FactoryFunction const& InstanceFactory);
+                KAllocator& Allocator,
+                IFabricAsyncOperationCallback* Callback,
+                IFabricAsyncOperationContext** Context,
+                StartOperation const& StartOp,
+                FactoryFunction const& InstanceFactory);
 
             template <typename Operation, typename StartOperation>
             static HRESULT 
             CreateAndStart(
-                __in KAllocator& Allocator,
-                __in KSharedPtr<Operation> ForOp,
-                __in IFabricAsyncOperationCallback* Callback,
-                __out IFabricAsyncOperationContext** Context,
-                __in StartOperation const& StartOp);
+                KAllocator& Allocator,
+                KSharedPtr<Operation> ForOp,
+                IFabricAsyncOperationCallback* Callback,
+                IFabricAsyncOperationContext** Context,
+                StartOperation const& StartOp);
 
             template <typename StartOperation>
             static HRESULT 
             CreateAndStart(
-                __in KAllocator& Allocator,
-                __in IFabricAsyncOperationCallback* Callback,
-                __out IFabricAsyncOperationContext** Context,
-                __in StartOperation const& StartOp);
+                KAllocator& Allocator,
+                IFabricAsyncOperationCallback* Callback,
+                IFabricAsyncOperationContext** Context,
+                StartOperation const& StartOp);
 
             // Completes (and waits for if needed) an adapted async operation started via CreateAndStart
             template <typename T>
             HRESULT static
-            End(__in IFabricAsyncOperationContext* Context, __out KSharedPtr<T>& Operation);
+            End(IFabricAsyncOperationContext* Context, KSharedPtr<T>& Operation);
 
         private:
-            VOID OnOperationCompleted(__in KAsyncContextBase *const Parent, __in KAsyncContextBase& Context);
+            VOID OnOperationCompleted(KAsyncContextBase *const Parent, KAsyncContextBase& Context);
             VOID OnExecuted() override;
-            static NTSTATUS Create(__in KAllocator& Allocator, __out AsyncCallInAdapter::SPtr& Adapter);
+            static NTSTATUS Create(KAllocator& Allocator, AsyncCallInAdapter::SPtr& Adapter);
 
             template <typename Operation, typename StartOperation, typename FactoryFunction>
             static HRESULT 
             InternalCreateAndStart(
-                __in BOOLEAN HasForOp,
-                __in KAllocator& Allocator,
-                __in KSharedPtr<Operation> ForOp,
-                __in IFabricAsyncOperationCallback* Callback,
-                __out IFabricAsyncOperationContext** Context,
-                __in StartOperation const& StartOp,
-                __in FactoryFunction const& InstanceFactory);
+                BOOLEAN HasForOp,
+                KAllocator& Allocator,
+                KSharedPtr<Operation> ForOp,
+                IFabricAsyncOperationCallback* Callback,
+                IFabricAsyncOperationContext** Context,
+                StartOperation const& StartOp,
+                FactoryFunction const& InstanceFactory);
 
         private:
             BOOLEAN                 _InnerOpIsFabricAsyncContextBase;
@@ -248,7 +248,7 @@ namespace Ktl
             ExtType     Extension;
 
         public:
-            static NTSTATUS Create(__in KAllocator& Allocator, __out AsyncCallInAdapter::SPtr& Adaptor);
+            static NTSTATUS Create(KAllocator& Allocator, AsyncCallInAdapter::SPtr& Adaptor);
         };
     }
 }
@@ -262,13 +262,13 @@ namespace Ktl
         template <typename Operation, typename StartOperation, typename FactoryFunction>
         HRESULT 
         AsyncCallInAdapter::InternalCreateAndStart(
-            __in BOOLEAN HasForOp,
-            __in KAllocator& Allocator,
-            __in KSharedPtr<Operation> ForOp,
-            __in IFabricAsyncOperationCallback* Callback,
-            __out IFabricAsyncOperationContext** Context,
-            __in StartOperation const& StartOp,
-            __in FactoryFunction const& InstanceFactory)
+            BOOLEAN HasForOp,
+            KAllocator& Allocator,
+            KSharedPtr<Operation> ForOp,
+            IFabricAsyncOperationCallback* Callback,
+            IFabricAsyncOperationContext** Context,
+            StartOperation const& StartOp,
+            FactoryFunction const& InstanceFactory)
         {
             if (HasForOp)
             {
@@ -327,12 +327,12 @@ namespace Ktl
         template <typename Operation, typename StartOperation, typename FactoryFunction>
         HRESULT 
         AsyncCallInAdapter::CreateAndStart(
-            __in KAllocator& Allocator,
-            __in KSharedPtr<Operation> ForOp,
-            __in IFabricAsyncOperationCallback* Callback,
-            __out IFabricAsyncOperationContext** Context,
-            __in StartOperation const& StartOp,
-            __in FactoryFunction const& InstanceFactory)
+            KAllocator& Allocator,
+            KSharedPtr<Operation> ForOp,
+            IFabricAsyncOperationCallback* Callback,
+            IFabricAsyncOperationContext** Context,
+            StartOperation const& StartOp,
+            FactoryFunction const& InstanceFactory)
         {
             return InternalCreateAndStart(true, Allocator, ForOp, Callback, Context, StartOp, InstanceFactory);
         }
@@ -340,11 +340,11 @@ namespace Ktl
         template <typename StartOperation, typename FactoryFunction>
         HRESULT 
         AsyncCallInAdapter::CreateAndStart(
-            __in KAllocator& Allocator,
-            __in IFabricAsyncOperationCallback* Callback,
-            __out IFabricAsyncOperationContext** Context,
-            __in StartOperation const& StartOp,
-            __in FactoryFunction const& InstanceFactory)
+            KAllocator& Allocator,
+            IFabricAsyncOperationCallback* Callback,
+            IFabricAsyncOperationContext** Context,
+            StartOperation const& StartOp,
+            FactoryFunction const& InstanceFactory)
         {
             return InternalCreateAndStart<KAsyncContextBase>(
                 false,
@@ -359,11 +359,11 @@ namespace Ktl
         template <typename Operation, typename StartOperation>
         HRESULT 
         AsyncCallInAdapter::CreateAndStart(
-            __in KAllocator& Allocator,
-            __in KSharedPtr<Operation> ForOp,
-            __in IFabricAsyncOperationCallback* Callback,
-            __out IFabricAsyncOperationContext** Context,
-            __in StartOperation const& StartOp)
+            KAllocator& Allocator,
+            KSharedPtr<Operation> ForOp,
+            IFabricAsyncOperationCallback* Callback,
+            IFabricAsyncOperationContext** Context,
+            StartOperation const& StartOp)
         {
             return InternalCreateAndStart(true, Allocator, ForOp, Callback, Context, StartOp, AsyncCallInAdapter::Create);
         }
@@ -371,10 +371,10 @@ namespace Ktl
         template <typename StartOperation>
         HRESULT 
         AsyncCallInAdapter::CreateAndStart(
-            __in KAllocator& Allocator,
-            __in IFabricAsyncOperationCallback* Callback,
-            __out IFabricAsyncOperationContext** Context,
-            __in StartOperation const& StartOp)
+            KAllocator& Allocator,
+            IFabricAsyncOperationCallback* Callback,
+            IFabricAsyncOperationContext** Context,
+            StartOperation const& StartOp)
         {
             return InternalCreateAndStart<KAsyncContextBase>(
                 false,
@@ -389,8 +389,8 @@ namespace Ktl
         template <typename OpType>
         HRESULT 
         AsyncCallInAdapter::End(
-            __in IFabricAsyncOperationContext* Context,
-            __out KSharedPtr<OpType>& Operation)
+            IFabricAsyncOperationContext* Context,
+            KSharedPtr<OpType>& Operation)
         {
             if (!Context)
             {
@@ -431,7 +431,7 @@ namespace Ktl
 
         template <typename ExtType>
         NTSTATUS
-        AsyncCallInAdapter::Extended<ExtType>::Create(__in KAllocator& Allocator, __out AsyncCallInAdapter::SPtr& Adaptor)
+        AsyncCallInAdapter::Extended<ExtType>::Create(KAllocator& Allocator, AsyncCallInAdapter::SPtr& Adaptor)
         {
             Adaptor = _new(KTL_TAG_COM_DLL, Allocator) Extended();
             if (Adaptor == nullptr)

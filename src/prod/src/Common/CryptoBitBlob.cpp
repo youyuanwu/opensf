@@ -5,9 +5,10 @@
 
 
 #include "Common/CryptoBitBlob.h"
+import opensf.win32.scalars;
+import opensf.win32.certificates;
+import opensf.win32.errors;
 #include <limits>
-#include <ktl.h>
-#include <wincrypt.h>
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -36,7 +37,10 @@ CryptoBitBlob::CryptoBitBlob(ByteBuffer && data) : data_(move(data))
 CryptoBitBlob::CryptoBitBlob(CRYPT_BIT_BLOB const & blob) : unusedBits_(blob.cUnusedBits)
 {
     data_.resize(blob.cbData);
-    KMemCpySafe(data_.data(), data_.size(), blob.pbData, blob.cbData);
+    if (blob.cbData != 0)
+    {
+        std::memcpy(data_.data(), blob.pbData, blob.cbData);
+    }
 }
 
 bool CryptoBitBlob::operator == (CryptoBitBlob const & rhs) const
@@ -121,7 +125,7 @@ ErrorCode CryptoBitBlob::InitializeAsSignatureHash(PCCertContext certContext)
     }
 
     auto error = ErrorCode::FromWin32Error();
-    if (!error.IsWin32Error(ERROR_MORE_DATA))
+    if (!error.IsWin32Error(opensf::win32::MoreData))
     {
         TraceError(TraceTaskCodes::Common, TraceType, "InitializeAsSignatureHash: CertGetCertificateContextProperty failed: {0}", error);
         return error;

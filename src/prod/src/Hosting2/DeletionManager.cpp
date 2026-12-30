@@ -5,9 +5,9 @@
 
 #include "Hosting2/NodeServiceTypes.h"
 #include "Common/ThreadRandom.h"
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/DeletionManager.h"
 #include "Hosting2/Constants.h"

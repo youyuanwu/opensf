@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "AccessStatus.h"
 
 import std;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/FormatHandler.h"
+
 namespace Federation
 {
     template <Common::TraceTaskCodes::Enum TraceType>

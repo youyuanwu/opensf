@@ -6,17 +6,10 @@
 #pragma once
 #if KTL_USER_MODE
 
-#ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
-#include <Unknwn.h>
-#include <sal.h>
-import opensf.fabrictypes;
+#include <cstring>
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 import opensf.fabricruntime;
-#else
-#include <FabricRuntime_.h>
-#endif
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "ktl.h"
 #include "KUnknown.h"
@@ -38,7 +31,7 @@ namespace Ktl
         //*** KBuffer implementation that aliases a COM interface of type <ComType>
         //
         //  Requirement: <ComType> MUST implement:
-        //      HRESULT GetBytes(ULONG* Size, BYTE const& StatePtr);
+        //      HRESULT GetBytes(ULONG* Size, BYTE const** StatePtr);
         //
         //  Usage Example:
         //      Common::ComPointer<IFabricBtreeValue> testPtr
@@ -59,7 +52,7 @@ namespace Ktl
             //      ComObjToWrap - Wraped COM interface imp that exposes GetBytes()
             //      Result - SPtr of allocated KBuffer
             //
-            static NTSTATUS Create(__in KAllocator& Allocator, __in ComType& ComObjToWrap, __out KBuffer::SPtr& Result);
+            static NTSTATUS Create(KAllocator& Allocator, ComType& ComObjToWrap, KBuffer::SPtr& Result);
 
         //* KBuffer implementation - see KBuffer.h for behavior except as noted below
         private:
@@ -67,9 +60,9 @@ namespace Ktl
             //* NOTE: Returns: STATUS_NOT_IMPLEMENTED
             NTSTATUS
             SetSize(
-                __in ULONG NewSize,
-                __in bool PreserveOldContents = false,
-                __in ULONG AllocationTag = KTL_TAG_BUFFER) override;
+                ULONG NewSize,
+                bool PreserveOldContents = false,
+                ULONG AllocationTag = KTL_TAG_BUFFER) override;
 
             VOID const *
             GetBuffer() const override;
@@ -84,27 +77,27 @@ namespace Ktl
             Zero() override;
 
             VOID 
-            Zero(__in ULONG Offset, __in ULONG Length) override;
+            Zero(ULONG Offset, ULONG Length) override;
 
             VOID
             CopyFrom(
-                __in ULONG TargetOffset,
-                __in KBuffer const& SourceBuffer,
-                __in ULONG SourceOffset,
-                __in ULONG Length) override;
+                ULONG TargetOffset,
+                KBuffer const& SourceBuffer,
+                ULONG SourceOffset,
+                ULONG Length) override;
 
             //* NOTE: Returns: STATUS_NOT_IMPLEMENTED
             NTSTATUS
-            CloneFrom(__in KBuffer const& SourceBuffer, __in ULONG AllocationTag = KTL_TAG_BUFFER) override;
+            CloneFrom(KBuffer const& SourceBuffer, ULONG AllocationTag = KTL_TAG_BUFFER) override;
 
             VOID
-            Move(__in ULONG TargetOffset, __in ULONG SourceOffset, __in ULONG Length) override;
+            Move(ULONG TargetOffset, ULONG SourceOffset, ULONG Length) override;
 
             bool
-            operator==(__in KBuffer const& Right) override;
+            operator==(KBuffer const& Right) override;
         
             bool
-            operator!=(__in KBuffer const& Right) override;
+            operator!=(KBuffer const& Right) override;
 
         private:
             KComBuffer(ComType& BackingState);
@@ -120,7 +113,7 @@ namespace Ktl
         //
         //   Requirements: Interface <ComBufferType> MUST expose:  
         //
-        //      HRESULT STDMETHODCALLTYPE GetBytes(__out ULONG* Count, __out BYTE const** Buffer);
+        //      HRESULT STDMETHODCALLTYPE GetBytes(ULONG* Count, BYTE const** Buffer);
         // 
         template <typename ComBufferType, IID const& IIDRef>
         class ComKBuffer : public ComBufferType, Common::ComUnknownBase
@@ -138,11 +131,11 @@ namespace Ktl
             //      Result - Resulting interface pointer to the created <ComBufferType> instance
             //      
             HRESULT static
-            Create(__in KBuffer& BackingBuffer, __out ComBufferType** Result);
+            Create(KBuffer& BackingBuffer, ComBufferType** Result);
 
         private:
             HRESULT STDMETHODCALLTYPE
-            GetBytes(__out ULONG* count, __out const BYTE** buffer) override;
+            GetBytes(ULONG* count, const BYTE** buffer) override;
 
             ComKBuffer(KBuffer& BackingBuffer);
 
@@ -178,11 +171,11 @@ namespace Ktl
             //   NOTE: Backing buffers array is Moved and this its contents will be cleared by this operation.
             //      
             HRESULT static
-            Create(__in KArray<KBuffer::SPtr>& BackingBuffers, __out IFabricOperationData** Result);
+            Create(KArray<KBuffer::SPtr>& BackingBuffers, IFabricOperationData** Result);
 
         private:
             HRESULT STDMETHODCALLTYPE
-            GetData(__out ULONG* Count, __out const FABRIC_OPERATION_DATA_BUFFER** Buffer) override;
+            GetData(ULONG* Count, const FABRIC_OPERATION_DATA_BUFFER** Buffer) override;
 
             FabricOperationDataKArray(KArray<KBuffer::SPtr>& BackingBuffers);
             FabricOperationDataKArray();       // Disallowed
@@ -214,7 +207,7 @@ namespace Ktl
 
         public:
             FAILABLE 
-            KFabricOperationDataArray(__in KAllocator& Allocator, __in IFabricOperationData& BackingState);
+            KFabricOperationDataArray(KAllocator& Allocator, IFabricOperationData& BackingState);
             ~KFabricOperationDataArray();
 
         private:
@@ -249,7 +242,7 @@ Ktl::Com::KComBuffer<ComType>::~KComBuffer()
 
 template <typename ComType>
 NTSTATUS 
-Ktl::Com::KComBuffer<ComType>::Create( __in KAllocator& Allocator, __in ComType& ComObjToWrap,__out KBuffer::SPtr& Result)
+Ktl::Com::KComBuffer<ComType>::Create( KAllocator& Allocator, ComType& ComObjToWrap,KBuffer::SPtr& Result)
 {
     Result = _new(KTL_TAG_BUFFER, Allocator) Ktl::Com::KComBuffer<ComType>(ComObjToWrap);
     if (!Result)
@@ -284,13 +277,10 @@ Ktl::Com::KComBuffer<ComType>::QuerySize() const
 template <typename ComType>
 NTSTATUS
 Ktl::Com::KComBuffer<ComType>::SetSize(
-    __in ULONG NewSize,
-    __in bool PreserveOldContents,
-    __in ULONG AllocationTag)
+    ULONG,
+    bool,
+    ULONG)
 {
-    UNREFERENCED_PARAMETER(NewSize);
-    UNREFERENCED_PARAMETER(PreserveOldContents);
-    UNREFERENCED_PARAMETER(AllocationTag);
     return STATUS_NOT_IMPLEMENTED;
 }
 
@@ -300,29 +290,29 @@ Ktl::Com::KComBuffer<ComType>::Zero()
 {
     if (_BackingStateSize > 0) 
     {
-        RtlZeroMemory((UCHAR*)_BackingStatePtr, _BackingStateSize);
+        std::memset(GetBuffer(), 0, _BackingStateSize);
     }
 }
 
 template <typename ComType>
 VOID
-Ktl::Com::KComBuffer<ComType>::Zero(__in ULONG Offset, __in ULONG Length)
+Ktl::Com::KComBuffer<ComType>::Zero(ULONG Offset, ULONG Length)
 {
     KFatal(Offset <= _BackingStateSize);
     KFatal(_BackingStateSize - Offset >= Length);
     if (Length > 0) 
     {
-        RtlZeroMemory((UCHAR*)_BackingStatePtr + Offset, Length);
+        std::memset(static_cast<BYTE *>(GetBuffer()) + Offset, 0, Length);
     }
 }
 
 template <typename ComType>
 VOID
 Ktl::Com::KComBuffer<ComType>::CopyFrom(
-    __in ULONG TargetOffset,
-    __in KBuffer const& SourceBuffer,
-    __in ULONG SourceOffset,
-    __in ULONG Length)
+    ULONG TargetOffset,
+    KBuffer const& SourceBuffer,
+    ULONG SourceOffset,
+    ULONG Length)
 {
     KFatal(TargetOffset <= _BackingStateSize);
     KFatal(_BackingStateSize - TargetOffset >= Length);
@@ -341,20 +331,18 @@ Ktl::Com::KComBuffer<ComType>::CopyFrom(
 template <typename ComType>
 NTSTATUS
 Ktl::Com::KComBuffer<ComType>::CloneFrom(
-    __in KBuffer const& SourceBuffer,
-    __in ULONG AllocationTag)
+    KBuffer const&,
+    ULONG)
 {
-    UNREFERENCED_PARAMETER(SourceBuffer);
-    UNREFERENCED_PARAMETER(AllocationTag);
     return STATUS_NOT_IMPLEMENTED;
 }
 
 template <typename ComType>
 VOID
 Ktl::Com::KComBuffer<ComType>::Move(
-    __in ULONG TargetOffset,
-    __in ULONG SourceOffset,
-    __in ULONG Length)
+    ULONG TargetOffset,
+    ULONG SourceOffset,
+    ULONG Length)
 {
     KFatal(SourceOffset <= _BackingStateSize);
     KFatal(_BackingStateSize - SourceOffset >= Length);
@@ -362,31 +350,25 @@ Ktl::Com::KComBuffer<ComType>::Move(
     KFatal(_BackingStateSize - TargetOffset >= Length);
     if (Length > 0) 
     {
-        RtlMoveMemory((BYTE*)_BackingStatePtr + TargetOffset, _BackingStatePtr + SourceOffset, Length);
+        std::memmove(static_cast<BYTE *>(GetBuffer()) + TargetOffset, _BackingStatePtr + SourceOffset, Length);
     }
 }
 
 template <typename ComType>
 bool
-Ktl::Com::KComBuffer<ComType>::operator==(__in KBuffer const& Right)
+Ktl::Com::KComBuffer<ComType>::operator==(KBuffer const& Right)
 {
     if (QuerySize() != Right.QuerySize())
     {
         return false;
     }
 
-    size_t n = RtlCompareMemory(GetBuffer(), Right.GetBuffer(), QuerySize());
-    if (n != QuerySize())
-    {
-        return false;
-    }
-
-    return true;
+    return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;
 }
 
 template <typename ComType>
 bool
-Ktl::Com::KComBuffer<ComType>::operator!=(__in KBuffer const& Right)
+Ktl::Com::KComBuffer<ComType>::operator!=(KBuffer const& Right)
 {
     return !(*this == Right);
 }
@@ -401,7 +383,7 @@ Ktl::Com::ComKBuffer<ComBufferType, IIDRef>::ComKBuffer(KBuffer& BackingBuffer)
 
 template <typename ComBufferType, REFIID IIDRef>
 HRESULT 
-Ktl::Com::ComKBuffer<ComBufferType, IIDRef>::Create(__in KBuffer& BackingBuffer, __out ComBufferType** Result)
+Ktl::Com::ComKBuffer<ComBufferType, IIDRef>::Create(KBuffer& BackingBuffer, ComBufferType** Result)
 {
     if (nullptr == Result)
     {
@@ -425,7 +407,7 @@ Ktl::Com::ComKBuffer<ComBufferType, IIDRef>::Create(__in KBuffer& BackingBuffer,
 
 template <typename ComBufferType, REFIID IIDRef>
 HRESULT STDMETHODCALLTYPE
-Ktl::Com::ComKBuffer<ComBufferType, IIDRef>::GetBytes(__out ULONG* count, __out const BYTE** buffer)
+Ktl::Com::ComKBuffer<ComBufferType, IIDRef>::GetBytes(ULONG* count, const BYTE** buffer)
 {
     if (nullptr == count || nullptr == buffer)
     {

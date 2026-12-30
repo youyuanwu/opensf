@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  CMAKE_VERSION: '4.2.3'
+  CMAKE_VERSION: '4.5.2'
   NINJA_VERSION: '1.13.2'
 
 jobs:
@@ -80,6 +80,9 @@ jobs:
 
       - name: Check native module boundaries and PAL header dependencies
         run: python3 opensf/tools/check_modules.py
+
+      - name: Check for unused compatibility SDK names
+        run: python3 opensf/tools/check_sdk.py
 
       - name: Check native PAL dependencies
         run: python3 opensf/tools/check_pal.py

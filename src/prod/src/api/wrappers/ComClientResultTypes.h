@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "Common/ScopedHeap.h"
 
-import opensf.fabrictypes;
 import opensf.fabricclient;

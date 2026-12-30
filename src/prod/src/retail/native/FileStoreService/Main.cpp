@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+import opensf.fabricruntime.internal;
 #include "Management/FileStoreService/FileReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 #include "Hosting2/ApplicationHostContainer.h"
@@ -26,9 +25,9 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("FileStoreServiceMain");
 
 #if !defined(PLATFORM_UNIX)
-void WaitForDebugger(int argc, __in_ecount(argc) wchar_t* argv[])
+void WaitForDebugger(int argc, wchar_t* argv[])
 #else
-void WaitForDebugger(int argc, __in_ecount(argc) char* argv[])
+void WaitForDebugger(int argc, char* argv[])
 #endif
 {
     bool waitForDebugger = false;
@@ -59,7 +58,7 @@ void WaitForDebugger(int argc, __in_ecount(argc) char* argv[])
 }
 
 #if !defined(PLATFORM_UNIX)
-int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
+int __cdecl wmain(int argc, wchar_t* argv[])
 {
 #else
 int main(int argc, char* argv[])

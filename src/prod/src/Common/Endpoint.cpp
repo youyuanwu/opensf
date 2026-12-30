@@ -4,15 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
+import opensf.win32.scalars;
+import opensf.win32.errors;
 #include <cstring>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #if defined(PLATFORM_UNIX)
-#include <SocketRecords.h>
+import opensf.win32.records;
 #endif
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -94,8 +95,8 @@ namespace Common
         // Asio also accepts zone identifiers; SF takes only a bare address.
         if (error || text.find('%') != string::npos)
         {
-            opensf::os::set_last_error(WSAEINVAL);
-            return ErrorCode::FromWin32Error(WSAEINVAL);
+            opensf::os::set_last_error(opensf::win32::SocketInvalidArgument);
+            return ErrorCode::FromWin32Error(opensf::win32::SocketInvalidArgument);
         }
 
         asio::ip::tcp::endpoint endpoint(ip, 0);
@@ -112,7 +113,7 @@ namespace Common
             ep.as_sockaddr(),
             &size );
 
-        if ( (wsaError == SOCKET_ERROR) && (WSAGetLastError() == WSAEINVAL) ) 
+        if ( (wsaError == SOCKET_ERROR) && (WSAGetLastError() == opensf::win32::SocketInvalidArgument) )
         {
             //
             // If that fails, try to convert to an IPv6 address

@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include "Common/ErrorCode.h"
+import opensf.fabricruntime;
 #include "SubsystemTypes.h"
 #include "common/FailoverConfigTypes.h"
 #include "common/ReplicaTypes.h"

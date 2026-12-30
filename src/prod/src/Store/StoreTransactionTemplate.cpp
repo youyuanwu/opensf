@@ -5,7 +5,7 @@
 
 #include "Common/ThreadRandom.h"
 #include "TransactionTypes.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/TimeoutHelper.h"
 #include "ReplicatedStore.Transaction.h"
 #include "StoreData.h"
@@ -221,7 +221,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::Insert(StoreData const & s
     isReadOnly_ = false;
 
     KBuffer::SPtr bufferSPtr;
-    ErrorCode error = FabricSerializer::Serialize(&storeData, bufferSPtr);
+    ErrorCode error = KtlFabricSerializer::Serialize(&storeData, bufferSPtr);
 
     if (error.IsSuccess())
     {
@@ -246,7 +246,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::Update(StoreData const & s
     isReadOnly_ = false;
 
     KBuffer::SPtr bufferSPtr;
-    ErrorCode error = FabricSerializer::Serialize(&storeData, bufferSPtr);
+    ErrorCode error = KtlFabricSerializer::Serialize(&storeData, bufferSPtr);
 
     if (error.IsSuccess())
     {

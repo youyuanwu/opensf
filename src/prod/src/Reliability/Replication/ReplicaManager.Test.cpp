@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <Unknwn.h>
 #include "PrimaryTypes.h"
 #include "Common/Random.h"
 #include "TransportTypes.h"
@@ -127,8 +126,8 @@ namespace ReplicationUnitTest
 
         void GenerateActiveReplicas(
             std::wstring const & replicasDescription,
-            __out size_t & replicaCount,
-            __out std::vector<ReplicaInformation> & replicas);
+            size_t & replicaCount,
+            std::vector<ReplicaInformation> & replicas);
 
         void UpdateConfiguration(
             ReplicaInformationVector const & previousActiveReplicas,
@@ -836,8 +835,8 @@ namespace ReplicationUnitTest
 
     void ReplicaManagerWrapper::GenerateActiveReplicas(
         std::wstring const & replicasDescription,
-        __out size_t & replicaCount,
-        __out std::vector<ReplicaInformation> & replicaInfos)
+        size_t & replicaCount,
+        std::vector<ReplicaInformation> & replicaInfos)
     {
         vector<wstring> replicas;
         StringUtility::Split<wstring>(replicasDescription, replicas, L";");

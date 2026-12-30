@@ -6,7 +6,7 @@
 module;
 
 #include "Hosting2/DeploymentTypes.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/TraceEventMacros.h"
 
 module opensf.hosting.events;
 

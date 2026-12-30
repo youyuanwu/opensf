@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/FabricSerializationStatus.h"
 
 namespace UtilitiesTests
 {

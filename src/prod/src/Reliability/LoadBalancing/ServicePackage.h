@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <unordered_set>
 #include "ServicePackageDescription.h"
 
 namespace Reliability

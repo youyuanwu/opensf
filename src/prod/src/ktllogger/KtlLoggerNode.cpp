@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
 #include "LoggerNodeTypes.h"
 #include "Common/NtStatusInterop.h"
 #include "Common/KtlProxyAsyncOperation.h"
@@ -11,6 +10,8 @@
 #include "Common/BoundedString.h"
 
 import std;
+import opensf.win32.errors;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace std;
@@ -719,5 +720,5 @@ void KtlLoggerInitializationContext::TraceError(std::uint32_t line, ktl::StatusC
 
 void KtlLoggerInitializationContext::TraceDirectoryError(std::uint32_t line, bool missing) const
 {
-    TraceError(line, missing ? E_INVALIDARG : HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER));
+    TraceError(line, missing ? Common::HResultValues::InvalidArgument : opensf::win32::FromWin32(opensf::win32::InsufficientBuffer));
 }

@@ -6,9 +6,8 @@
 #pragma once 
 
 #include "Common/FabricSerialization.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonReaderWriter.h"
 #include "Common/Serializable.h"
+import opensf.common.json;
 
 namespace ServiceModel
 {

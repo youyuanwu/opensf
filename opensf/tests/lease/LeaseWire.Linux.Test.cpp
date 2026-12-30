@@ -1,5 +1,6 @@
 #include "Lease/linux/LeaseTypes.h"
 #include <cerrno>
+#include <kfinally.h>
 
 import std;
 import boost.ut;
@@ -30,13 +31,13 @@ namespace
         {
             TRANSPORT_LISTEN_ENDPOINT endpoint{};
             HANDLE agent = nullptr;
-            errno = ERROR_IO_PENDING;
+            errno = opensf::win32::IoPending;
             auto app = RegisterLeasingApplication(&endpoint, L"invalid", nullptr, 2000, 10000, 3, 2,
                 nullptr, 1000, [](PVOID) {}, [](LPCWSTR, PVOID) {}, nullptr, nullptr, nullptr, nullptr, &agent);
             auto error = opensf::os::last_error();
             auto raw = errno;
             expect(app == nullptr && agent == nullptr);
-            expect(error == ERROR_INVALID_PARAMETER && raw == ERROR_INVALID_PARAMETER);
+            expect(error == opensf::win32::InvalidParameter && raw == opensf::win32::InvalidParameter);
         };
 
         "LeaseWire/EndpointKeepsItsUtf16TerminatorAndPort"_test = []
@@ -55,7 +56,7 @@ namespace
             expect(ktl::status::succeeded(DeserializeMessageListenEndPoint(&restored, bytes, size))) << fatal;
             expect(restored.Address[0] == L'a' && restored.Address[1] == 0);
             expect(restored.ResolveType == AF_INET && restored.Port == endpoint.Port);
-            expect(!ktl::status::succeeded(SerializeMessageListenEndPoint(&endpoint, bytes, 1)));
+            expect(SerializeMessageListenEndPoint(&endpoint, bytes, 1) == static_cast<NTSTATUS>(0x80093005u));
             expect(!ktl::status::succeeded(DeserializeMessageListenEndPoint(&restored, bytes, size - 1)));
         };
 
@@ -64,7 +65,7 @@ namespace
             LEASE_RELATIONSHIP_IDENTIFIER_SET input, output;
             auto item = LeaseRelationshipIdentifierConstructor(L"a", L"bb");
             expect(item != nullptr) << fatal;
-            KFinally([&] {
+            auto cleanup = __MakeKFinally([&] {
                 LeaseRelationshipIdentifierDestructor(item);
                 for (auto id : output) LeaseRelationshipIdentifierDestructor(id);
             });

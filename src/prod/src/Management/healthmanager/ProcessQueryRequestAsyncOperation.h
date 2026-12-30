@@ -14,10 +14,10 @@ namespace Management
             DENY_COPY(ProcessQueryRequestAsyncOperation)
         public:
             ProcessQueryRequestAsyncOperation(
-                __in EntityCacheManager & entityManager,
+                EntityCacheManager & entityManager,
                 Store::PartitionedReplicaId const & partitionedReplicaId,
                 Common::ActivityId const & activityId,
-                __in Query::QueryMessageHandlerUPtr & queryMessageHandler,
+                Query::QueryMessageHandlerUPtr & queryMessageHandler,
                 Transport::MessageUPtr && request,
                 Federation::RequestReceiverContextUPtr && requestContext,
                 Common::TimeSpan const timeout, 

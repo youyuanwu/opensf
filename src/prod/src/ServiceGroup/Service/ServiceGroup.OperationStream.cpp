@@ -15,7 +15,7 @@ using namespace ServiceGroup;
 //
 // Constructor/Destructor.
 //
-COperationStream::COperationStream(__in const Common::Guid& partitionId, __in BOOLEAN isCopyStream) : partitionId_(partitionId)
+COperationStream::COperationStream(const Common::Guid& partitionId, BOOLEAN isCopyStream) : partitionId_(partitionId)
 {
     WriteNoise(
         isCopyStream ? TraceSubComponentStatefulServiceMemberCopyProcessing : TraceSubComponentStatefulServiceMemberReplicationProcessing, 
@@ -53,7 +53,7 @@ COperationStream::~COperationStream(void)
 //
 // IFabricOperationStream methods.
 //
-STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallback* callback, __out IFabricAsyncOperationContext ** context)
+STDMETHODIMP COperationStream::BeginGetOperation(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context)
 {
     HRESULT hr = E_FAIL;
     IFabricOperation* operationCompleted = NULL;
@@ -264,7 +264,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallb
     return S_OK;
 }
 
-STDMETHODIMP COperationStream::EndGetOperation(__in IFabricAsyncOperationContext* context, __out IFabricOperation** operation)
+STDMETHODIMP COperationStream::EndGetOperation(IFabricAsyncOperationContext* context, IFabricOperation** operation)
 {
     if (NULL == context || NULL == operation)
     {
@@ -282,7 +282,7 @@ STDMETHODIMP COperationStream::EndGetOperation(__in IFabricAsyncOperationContext
         GetStreamName()
         );
 
-    asyncContext->Wait(INFINITE);
+    asyncContext->Wait(opensf::win32::Infinite);
 
     HRESULT hr = asyncContext->get_Operation(operation);
 
@@ -302,7 +302,7 @@ STDMETHODIMP COperationStream::EndGetOperation(__in IFabricAsyncOperationContext
     return Common::ComUtility::OnPublicApiReturn(hr);
 }
 
-HRESULT COperationStream::ReportFault(__in FABRIC_FAULT_TYPE faultType)
+HRESULT COperationStream::ReportFault(FABRIC_FAULT_TYPE faultType)
 {
     (void)faultType;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -319,7 +319,7 @@ HRESULT COperationStream::FinalConstruct(void)
 //
 // Additional methods.
 //
-HRESULT COperationStream::EnqueueOperation(__in_opt IFabricOperation* operation)
+HRESULT COperationStream::EnqueueOperation(IFabricOperation* operation)
 {
     CGetOperationAsyncOperationContext* contextCompleted = NULL;
     IFabricOperation* operationCompleted = NULL;
@@ -531,7 +531,7 @@ HRESULT COperationStream::EnqueueOperation(__in_opt IFabricOperation* operation)
     return S_OK;
 }
 
-void COperationStream::CompleteWaiter(__in CGetOperationAsyncOperationContext* contextCompleted, __in IFabricOperation* operationCompleted)
+void COperationStream::CompleteWaiter(CGetOperationAsyncOperationContext* contextCompleted, IFabricOperation* operationCompleted)
 {
     IFabricAsyncOperationCallback* callbackCompleted = NULL;
     contextCompleted->set_Operation(S_OK, operationCompleted);
@@ -549,7 +549,7 @@ void COperationStream::CompleteWaiter(__in CGetOperationAsyncOperationContext* c
     }
 }
 
-void COperationStream::CompleteWaiterOnThreadPool(__in CGetOperationAsyncOperationContext* contextCompleted, __in IFabricOperation* operationCompleted)
+void COperationStream::CompleteWaiterOnThreadPool(CGetOperationAsyncOperationContext* contextCompleted, IFabricOperation* operationCompleted)
 {
     try
     {
@@ -567,7 +567,7 @@ void COperationStream::CompleteWaiterOnThreadPool(__in CGetOperationAsyncOperati
     }
 }
 
-HRESULT COperationStream::ForceDrain(__in HRESULT errorCode, __in BOOLEAN waitForNullDispatch)
+HRESULT COperationStream::ForceDrain(HRESULT errorCode, BOOLEAN waitForNullDispatch)
 {
     std::list<CGetOperationAsyncOperationContext*> waitersCompleted;
 
@@ -709,7 +709,7 @@ HRESULT COperationStream::Drain(void)
     return errorCode;
 }
 
-HRESULT COperationStream::EnqueueUpdateEpochOperation(__in IOperationBarrier* operation)
+HRESULT COperationStream::EnqueueUpdateEpochOperation(IOperationBarrier* operation)
 {
     ASSERT_IF(NULL == operation, "Unexpected update epoch operation");
     ASSERT_IF(NULL != operationUpdateEpoch_, "Unexpected existent update epoch operation");

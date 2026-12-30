@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComStringResult.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
 #include <string>
 #include <stddef.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/SecureString.h"
 #include "Common/StringCollection.h"
 

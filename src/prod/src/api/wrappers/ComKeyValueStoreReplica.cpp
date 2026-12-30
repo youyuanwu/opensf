@@ -5,11 +5,10 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComComponentRoot.h"
+#include "Common/ComponentRoot.h"
 #include "Common/StringUtility.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
@@ -18,6 +17,7 @@ module;
 module opensf.api.store;
 
 import std;
+import opensf.fabrictypes;
 import opensf.api.transactions;
 
 namespace Api

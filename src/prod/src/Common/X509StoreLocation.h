@@ -6,11 +6,7 @@
 #pragma once
 
 #include <string>
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
-#else
-#include <FabricTypes.h>
-#endif
 #include "Common/ErrorCode.h"
 
 namespace Common

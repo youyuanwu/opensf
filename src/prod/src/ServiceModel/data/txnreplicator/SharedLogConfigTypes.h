@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "Common/ComponentConfig.h"
 #include "Common/ComponentRoot.h"
 #include "Common/RootedObjectPointer.h"

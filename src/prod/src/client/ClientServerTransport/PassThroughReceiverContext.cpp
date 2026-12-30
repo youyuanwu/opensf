@@ -4,7 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "ClientTransportTypes.h"
+import opensf.servicemodel.naming;
+#include "ClientTransportDeclarations.h"
 
 import std;
 import opensf.common.tracing;

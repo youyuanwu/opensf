@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricUpgradeOrchestrationService_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
+import opensf.fabricupgradeorchestrationservice.internal;
 #include "Common/DllConfig.h"
 #include "Common/TraceTextFileSink.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IUpgradeOrchestrationServiceAgentFactory.h"
 #include "api/wrappers/ComUpgradeOrchestrationServiceAgentFactory.h"
@@ -22,8 +21,8 @@
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricUpgradeOrchestrationServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricUpgradeOrchestrationServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricUpgradeOrchestrationServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

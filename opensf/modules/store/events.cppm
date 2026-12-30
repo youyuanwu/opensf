@@ -1,6 +1,6 @@
 module;
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/ErrorCodeValue.h"
 #include "Common/TraceEventWriter.h"
 #include "Store/ReplicatedStoreEventSource.h"

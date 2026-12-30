@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/IFabricUpgradeImpl.h"
@@ -29,7 +29,7 @@ StringLiteral const Trace_FabricUpgradeManager("FabricUpgradeManager");
 
 class FabricUpgradeManager::DownloadForFabricUpgradeAsyncOperation
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(DownloadForFabricUpgradeAsyncOperation)
 
@@ -110,7 +110,7 @@ private:
 
 class FabricUpgradeManager::ValidateFabricUpgradeAsyncOperation
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ValidateFabricUpgradeAsyncOperation)
 
@@ -257,7 +257,7 @@ private:
 
 class FabricUpgradeManager::FabricUpgradeAsyncOperation
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(FabricUpgradeAsyncOperation)
 

@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
 #include "SecretReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 
 import std;
+import opensf.fabricruntime;
 import opensf.common.tracing;
 
 using namespace std;
@@ -253,9 +253,9 @@ ErrorCode CentralSecretServiceFactory::CreateReplica(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    __out IStatefulServiceReplicaPtr & serviceReplica)
+    IStatefulServiceReplicaPtr & serviceReplica)
 {
-    UNREFERENCED_PARAMETER(initializationData);
+    (void)initializationData;
 
     ASSERT_IF(
         serviceType != ServiceModel::ServiceTypeIdentifier::CentralSecretServiceTypeId->ServiceTypeName,

@@ -43,21 +43,21 @@ namespace TxnReplicator
         // To be used by services to create the replicator
         //
         static NTSTATUS Create(
-            __in FABRIC_REPLICA_ID replicaId,
-            __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-            __in IFabricStatefulServicePartition & partition,
-            __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-            __in IRuntimeFolders & runtimeFolders,
-            __in BOOLEAN hasPersistedState,
-            __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            __in IFabricStateProvider2Factory & factory,
-            __in TxnReplicator::TRInternalSettingsSPtr && transactionalReplicatorConfig,
-            __in TxnReplicator::SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
-            __in Data::Log::LogManager & logManager,
-            __in IFabricDataLossHandler & userDataLossHandler,
-            __in KAllocator & allocator,
-            __out IFabricPrimaryReplicator ** primaryReplicator,
-            __out ITransactionalReplicator::SPtr & transactionalReplicator);
+            FABRIC_REPLICA_ID replicaId,
+            Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+            IFabricStatefulServicePartition & partition,
+            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+            IRuntimeFolders & runtimeFolders,
+            BOOLEAN hasPersistedState,
+            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            IFabricStateProvider2Factory & factory,
+            TxnReplicator::TRInternalSettingsSPtr && transactionalReplicatorConfig,
+            TxnReplicator::SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
+            Data::Log::LogManager & logManager,
+            IFabricDataLossHandler & userDataLossHandler,
+            KAllocator & allocator,
+            IFabricPrimaryReplicator ** primaryReplicator,
+            ITransactionalReplicator::SPtr & transactionalReplicator);
 
         Data::LoggingReplicator::IStateProvider::SPtr GetStateProvider()
         {
@@ -66,93 +66,93 @@ namespace TxnReplicator
 
         // IFabricReplicator methods
         STDMETHOD_(HRESULT, BeginOpen)(
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context) override;
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context) override;
 
         STDMETHOD_(HRESULT, EndOpen)(
-            __in IFabricAsyncOperationContext * context,
-            __out IFabricStringResult ** replicationAddress) override;
+            IFabricAsyncOperationContext * context,
+            IFabricStringResult ** replicationAddress) override;
 
         STDMETHOD_(HRESULT, BeginChangeRole)(
-            __in FABRIC_EPOCH const * epoch,
-            __in FABRIC_REPLICA_ROLE role,
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context) override;
+            FABRIC_EPOCH const * epoch,
+            FABRIC_REPLICA_ROLE role,
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context) override;
 
         STDMETHOD_(HRESULT, EndChangeRole)(
-            __in IFabricAsyncOperationContext * context) override;
+            IFabricAsyncOperationContext * context) override;
 
         STDMETHOD_(HRESULT, BeginUpdateEpoch)(
-            __in FABRIC_EPOCH const * epoch,
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context) override;
+            FABRIC_EPOCH const * epoch,
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context) override;
 
         STDMETHOD_(HRESULT, EndUpdateEpoch)(
-            __in IFabricAsyncOperationContext * context) override;
+            IFabricAsyncOperationContext * context) override;
 
         STDMETHOD_(HRESULT, BeginClose)(
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context)override;
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context)override;
 
         STDMETHOD_(HRESULT, EndClose)(
-            __in IFabricAsyncOperationContext * context)override;
+            IFabricAsyncOperationContext * context)override;
 
         STDMETHOD_(void, Abort)()override;
 
         STDMETHOD_(HRESULT, GetCurrentProgress)(
-            __out FABRIC_SEQUENCE_NUMBER * lastSequenceNumber)override;
+            FABRIC_SEQUENCE_NUMBER * lastSequenceNumber)override;
 
         STDMETHOD_(HRESULT, GetCatchUpCapability)(
-            __out FABRIC_SEQUENCE_NUMBER * fromSequenceNumber)override;
+            FABRIC_SEQUENCE_NUMBER * fromSequenceNumber)override;
         
         // IFabricPrimaryReplicator methods
         STDMETHOD_(HRESULT, BeginOnDataLoss)(
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context)override;
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context)override;
 
         STDMETHOD_(HRESULT, EndOnDataLoss)(
-            __in IFabricAsyncOperationContext * context,
-            __out BOOLEAN * isStateChanged)override;
+            IFabricAsyncOperationContext * context,
+            BOOLEAN * isStateChanged)override;
 
         STDMETHOD_(HRESULT, UpdateCatchUpReplicaSetConfiguration)(
-            __in const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration,
-            __in const FABRIC_REPLICA_SET_CONFIGURATION * previousConfiguration)override;
+            const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration,
+            const FABRIC_REPLICA_SET_CONFIGURATION * previousConfiguration)override;
 
         STDMETHOD_(HRESULT, BeginWaitForCatchUpQuorum)(
-            __in FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context)override;
+            FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context)override;
 
         STDMETHOD_(HRESULT, EndWaitForCatchUpQuorum)(
-            __in IFabricAsyncOperationContext * context)override;
+            IFabricAsyncOperationContext * context)override;
 
         STDMETHOD_(HRESULT, UpdateCurrentReplicaSetConfiguration)(
-            __in const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration)override;
+            const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration)override;
 
         STDMETHOD_(HRESULT, BeginBuildReplica)(
-            __in const FABRIC_REPLICA_INFORMATION * replica,
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context)override;
+            const FABRIC_REPLICA_INFORMATION * replica,
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context)override;
 
         STDMETHOD_(HRESULT, EndBuildReplica)(
-            __in IFabricAsyncOperationContext * context)override;
+            IFabricAsyncOperationContext * context)override;
 
         STDMETHOD_(HRESULT, RemoveReplica)(
-            __in FABRIC_REPLICA_ID replicaId)override;
+            FABRIC_REPLICA_ID replicaId)override;
 
         // IFabricTransactionalReplicator methods
         STDMETHOD_(HRESULT, UpdateReplicatorSettings)(
-            __in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)override;       
+            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)override;
 
         // IFabricInternalReplicator methods
         STDMETHOD_(HRESULT, GetReplicatorStatus)(
-            __in IFabricGetReplicatorStatusResult **replicatorStatus)override;
+            IFabricGetReplicatorStatusResult **replicatorStatus)override;
 
         // IFabricInternalStateReplicator methods
         STDMETHOD_(HRESULT, BeginReplicateBatch)(
-            __in IFabricBatchOperationData * operationData,
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context)override
+            IFabricBatchOperationData * operationData,
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context)override
         {
             (void)operationData;
             (void)callback;
@@ -161,15 +161,15 @@ namespace TxnReplicator
         }
 
         STDMETHOD_(HRESULT, EndReplicateBatch)(
-            __in IFabricAsyncOperationContext * operationData)override
+            IFabricAsyncOperationContext * operationData)override
         {
             (void)operationData;
             return E_FAIL;
         }
 
         STDMETHOD_(HRESULT, ReserveSequenceNumber)(
-            __in BOOLEAN alwaysReserveWhenPrimary,
-            __out FABRIC_SEQUENCE_NUMBER * sequenceNumber)override
+            BOOLEAN alwaysReserveWhenPrimary,
+            FABRIC_SEQUENCE_NUMBER * sequenceNumber)override
         {
             (void)alwaysReserveWhenPrimary;
             (void)sequenceNumber;
@@ -177,14 +177,14 @@ namespace TxnReplicator
         }
 
         STDMETHOD_(HRESULT, GetBatchReplicationStream)(
-            __in IFabricBatchOperationStream **batchStream)override
+            IFabricBatchOperationStream **batchStream)override
         {
             (void)batchStream;
             return E_FAIL;
         }
 
         STDMETHOD_(HRESULT, GetReplicationQueueCounters)(
-            __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS * counters)override;
+            FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS * counters)override;
 
         void Test_SetFaulted();
 
@@ -209,13 +209,13 @@ namespace TxnReplicator
         public:
 
             HRESULT StartOpen(
-                __in_opt KAsyncContextBase * const parentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback callback);
+                KAsyncContextBase * const parentAsyncContext,
+                KAsyncContextBase::CompletionCallback callback);
 
             STDMETHOD_(void, Invoke)(
-                __in IFabricAsyncOperationContext * context) override;
+                IFabricAsyncOperationContext * context) override;
 
-            void GetResult(__out IFabricStringResult ** replicatorAddress);
+            void GetResult(IFabricStringResult ** replicatorAddress);
 
         protected:
 
@@ -223,7 +223,7 @@ namespace TxnReplicator
 
         private:
 
-            void OnFinishV1ReplicatorOpen(__in IFabricAsyncOperationContext *context, __in BOOLEAN expectCompletedSynchronously);
+            void OnFinishV1ReplicatorOpen(IFabricAsyncOperationContext *context, BOOLEAN expectCompletedSynchronously);
 
             ktl::Task OpenTransactionalReplicator();
             
@@ -250,11 +250,11 @@ namespace TxnReplicator
         public:
 
             HRESULT StartClose(
-                __in_opt KAsyncContextBase * const parentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback callback);
+                KAsyncContextBase * const parentAsyncContext,
+                KAsyncContextBase::CompletionCallback callback);
 
             STDMETHOD_(void, Invoke)(
-                __in IFabricAsyncOperationContext * context) override;
+                IFabricAsyncOperationContext * context) override;
 
         protected:
 
@@ -262,7 +262,7 @@ namespace TxnReplicator
 
         private:
 
-            void OnFinishV1ReplicatorClose(__in IFabricAsyncOperationContext *context, __in BOOLEAN expectCompletedSynchronously);
+            void OnFinishV1ReplicatorClose(IFabricAsyncOperationContext *context, BOOLEAN expectCompletedSynchronously);
 
             ktl::Task CloseTransactionalReplicator();
             
@@ -288,13 +288,13 @@ namespace TxnReplicator
         public:
 
             HRESULT StartChangeRole(
-                __in FABRIC_EPOCH const * epoch,
-                __in FABRIC_REPLICA_ROLE role,
-                __in_opt KAsyncContextBase * const parentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback callback);
+                FABRIC_EPOCH const * epoch,
+                FABRIC_REPLICA_ROLE role,
+                KAsyncContextBase * const parentAsyncContext,
+                KAsyncContextBase::CompletionCallback callback);
 
             STDMETHOD_(void, Invoke)(
-                __in IFabricAsyncOperationContext * context) override;
+                IFabricAsyncOperationContext * context) override;
 
         protected:
 
@@ -302,7 +302,7 @@ namespace TxnReplicator
 
         private:
 
-            void OnFinishV1ReplicatorChangeRole(__in IFabricAsyncOperationContext *context, __in BOOLEAN expectCompletedSynchronously);
+            void OnFinishV1ReplicatorChangeRole(IFabricAsyncOperationContext *context, BOOLEAN expectCompletedSynchronously);
 
             ktl::Task ChangeRoleTransactionalReplicator();
             
@@ -312,19 +312,19 @@ namespace TxnReplicator
         };
 
         ComTransactionalReplicator(
-            __in Data::Utilities::PartitionedReplicaId const & traceId,
-            __in FABRIC_REPLICA_ID replicaId,
-            __in IFabricStatefulServicePartition & partition,
-            __in Common::ComPointer<IFabricPrimaryReplicator> & v1PrimaryReplicator,
-            __in Data::LoggingReplicator::IStateReplicator & v1StateReplicator,
-            __in IFabricStateProvider2Factory & factory,
-            __in IRuntimeFolders & runtimeFolders,
-            __in TxnReplicator::TRInternalSettingsSPtr && transactionalReplicatorConfig,
-            __in TxnReplicator::SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
-            __in Data::Log::LogManager & logManager,
-            __in IFabricDataLossHandler & userDataLossHandler,
-            __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            __in BOOLEAN hasPersistedState);
+            Data::Utilities::PartitionedReplicaId const & traceId,
+            FABRIC_REPLICA_ID replicaId,
+            IFabricStatefulServicePartition & partition,
+            Common::ComPointer<IFabricPrimaryReplicator> & v1PrimaryReplicator,
+            Data::LoggingReplicator::IStateReplicator & v1StateReplicator,
+            IFabricStateProvider2Factory & factory,
+            IRuntimeFolders & runtimeFolders,
+            TxnReplicator::TRInternalSettingsSPtr && transactionalReplicatorConfig,
+            TxnReplicator::SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
+            Data::Log::LogManager & logManager,
+            IFabricDataLossHandler & userDataLossHandler,
+            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            BOOLEAN hasPersistedState);
 
         Common::ComPointer<IFabricPrimaryReplicator> primaryReplicator_;
         Common::ComPointer<IFabricStateReplicator> fabricStateReplicator_;

@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
-#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/Constants.h"
 #include "Transport/IConnection.h"

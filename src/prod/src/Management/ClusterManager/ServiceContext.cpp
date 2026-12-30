@@ -7,10 +7,10 @@
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringUtility.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "RolloutContextType.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 

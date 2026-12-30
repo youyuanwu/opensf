@@ -33,32 +33,32 @@ namespace Api
         // IFabricStateProvider methods
         // 
        HRESULT STDMETHODCALLTYPE BeginUpdateEpoch( 
-            __in ::FABRIC_EPOCH const * epoch,
-            __in ::FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-            __in IFabricAsyncOperationCallback *callback,
-            __out IFabricAsyncOperationContext **context);
+            ::FABRIC_EPOCH const * epoch,
+            ::FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+            IFabricAsyncOperationCallback *callback,
+            IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndUpdateEpoch( 
-            __in IFabricAsyncOperationContext *context);
+            IFabricAsyncOperationContext *context);
 
         HRESULT STDMETHODCALLTYPE GetLastCommittedSequenceNumber(
-            __out FABRIC_SEQUENCE_NUMBER * sequenceNumber);
+            FABRIC_SEQUENCE_NUMBER * sequenceNumber);
 
         HRESULT STDMETHODCALLTYPE BeginOnDataLoss(
-            __in IFabricAsyncOperationCallback * callback,
-            __out IFabricAsyncOperationContext ** context);
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context);
 
         HRESULT STDMETHODCALLTYPE EndOnDataLoss(
-            __in IFabricAsyncOperationContext * context,
-            __out BOOLEAN * isStateChangedResult);
+            IFabricAsyncOperationContext * context,
+            BOOLEAN * isStateChangedResult);
 
         HRESULT STDMETHODCALLTYPE GetCopyContext(
-            __out IFabricOperationDataStream ** context);
+            IFabricOperationDataStream ** context);
     
         HRESULT STDMETHODCALLTYPE GetCopyState(
-            __in FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
-            __in IFabricOperationDataStream * context, 
-            __out IFabricOperationDataStream ** enumerator);
+            FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
+            IFabricOperationDataStream * context,
+            IFabricOperationDataStream ** enumerator);
 
     private:
         class UpdateEpochOperationContext;

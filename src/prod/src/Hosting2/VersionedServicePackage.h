@@ -5,9 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/AsyncWaitHandle.h"
-#endif
 #include "Common/IntegerTypes.h"
 
 namespace Hosting2

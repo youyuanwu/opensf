@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/ComponentRoot.h"
 #include "Common/ScopedHeap.h"
 #include "api/definitions/IStatefulServiceReplicaStatusResult.h"

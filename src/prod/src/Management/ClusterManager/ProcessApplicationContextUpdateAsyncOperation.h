@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ProcessApplicationContextUpdateAsyncOperation(
-                __in RolloutManager &,
-                __in ApplicationUpdateContext &,
+                RolloutManager &,
+                ApplicationUpdateContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &,

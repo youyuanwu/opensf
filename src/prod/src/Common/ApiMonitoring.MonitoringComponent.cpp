@@ -7,7 +7,6 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include <FabricTypes.h>
 #include "Common/ApiEventSource.h"
 #include "Common/ApiMonitoring.ApiCallDescription.h"
 #include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
@@ -21,6 +20,8 @@
 #include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
+
+import opensf.fabrictypes;
 
 using namespace std;
 using namespace Common;

@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
-#include <sal.h>
 #include "Common/CommonConfig.h"
-#include "Common/ComStringResult.h"
 #include "Common/CryptoUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
 #include "Common/ThreadErrorMessages.h"
+#include "Common/ComBaseImports.h"
 
 import std;
+import opensf.win32.scalars;
+import opensf.fabriccommon.internal;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -72,12 +71,12 @@ void FabricGetCrashLeasingApplicationCallback(void *(*callback))
 }
 
 /* [entry] */ HRESULT FabricEncryptText(
-    /* [in] */ __RPC__in_string LPCWSTR text,
-    /* [in] */ __RPC__in_string LPCWSTR certThumbPrint,
-    /* [in] */ __RPC__in_string LPCWSTR certStoreName,
-    /* [in] */ __RPC__in FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [in] */ __RPC__in_opt_string LPCSTR algorithmOid,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **encryptedValue)
+    /* [in] */ LPCWSTR text,
+    /* [in] */ LPCWSTR certThumbPrint,
+    /* [in] */ LPCWSTR certStoreName,
+    /* [in] */ FABRIC_X509_STORE_LOCATION certStoreLocation,
+    /* [in] */ LPCSTR algorithmOid,
+    /* [out] */ IFabricStringResult **encryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -117,9 +116,9 @@ void FabricGetCrashLeasingApplicationCallback(void *(*callback))
 }
 
 /* [entry] */ HRESULT FabricDecryptText(
-    /* [in] */ __RPC__in_string LPCWSTR encryptedText,
+    /* [in] */ LPCWSTR encryptedText,
     /* [in] */ FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **decryptedText)
+    /* [out] */ IFabricStringResult **decryptedText)
 {
     Common::DllConfig::GetConfig();
 

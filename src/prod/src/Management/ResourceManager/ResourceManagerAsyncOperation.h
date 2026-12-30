@@ -36,7 +36,7 @@ namespace Management
 				Common::AsyncOperationSPtr const & root)
 			{
 				static_assert(
-					is_base_of<ResourceManagerAsyncOperation<TReceiverContext>, TAsyncOperation>::value,
+					std::is_base_of<ResourceManagerAsyncOperation<TReceiverContext>, TAsyncOperation>::value,
 					"TAsyncOperation must be derived from ResourceManagerAsyncOperation<TReceiverContext>.");
 
 				return Common::AsyncOperation::CreateAndStart<TAsyncOperation>(

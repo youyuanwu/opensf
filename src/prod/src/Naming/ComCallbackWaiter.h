@@ -24,7 +24,7 @@ namespace Naming
     public:
         ComCallbackWaiter() : Common::AutoResetEvent(false) { }
 
-        void STDMETHODCALLTYPE Invoke(__in IFabricAsyncOperationContext *) 
+        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext *)
         { 
             this->Set(); 
         }

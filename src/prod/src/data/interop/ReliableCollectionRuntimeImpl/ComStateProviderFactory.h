@@ -19,8 +19,8 @@
 
     public:
 		static HRESULT ComStateProviderFactory::Create(
-			__in KAllocator & allocator,
-			__out Common::ComPointer<IFabricStateProvider2Factory>& result);
+			KAllocator & allocator,
+			Common::ComPointer<IFabricStateProvider2Factory>& result);
 
         // Returns a pointer to a HANDLE (PHANDLE).
         // HANDLE is IStateProvider2*.
@@ -29,7 +29,7 @@
             /* [retval][out] */ HANDLE * stateProvider) override;
 
     private:
-        ComStateProviderFactory(__in Data::StateManager::IStateProvider2Factory & innerFactory);
+        ComStateProviderFactory(Data::StateManager::IStateProvider2Factory & innerFactory);
 
     private:
         Data::StateManager::IStateProvider2Factory::SPtr innerFactory_;

@@ -14,32 +14,32 @@ namespace Api
         virtual ~ComKeyValueStoreReplicaFactory();
 
         /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica( 
-            /* [in] */ __RPC__in REFIID riid,
-            /* [in] */ __RPC__in LPCWSTR storeName,
+            /* [in] */ REFIID riid,
+            /* [in] */ LPCWSTR storeName,
             /* [in] */ FABRIC_PARTITION_ID partitionId,
             /* [in] */ FABRIC_REPLICA_ID replicaId,
-            /* [in] */ __RPC__in FABRIC_URI serviceName,
-            /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-            /* [in] */ __RPC__in const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsSettings,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+            /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsSettings,
             /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-            /* [in] */ __RPC__in void *localStoreSettings,
-            /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-            /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
+            /* [in] */ void *localStoreSettings,
+            /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+            /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
             /* [in] */ IClientFactoryPtr const & clientFactory,
-            /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore);
+            /* [retval][out] */ void **keyValueStore);
         
         /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica_V2( 
-            /* [in] */ __RPC__in REFIID riid,
+            /* [in] */ REFIID riid,
             /* [in] */ FABRIC_PARTITION_ID partitionId,
             /* [in] */ FABRIC_REPLICA_ID replicaId,
-            /* [in] */ __RPC__in const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *kvsSettings,
-            /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-            /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-            /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
-            /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore);
+            /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *kvsSettings,
+            /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+            /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+            /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+            /* [retval][out] */ void **keyValueStore);
         
     private:
-        HRESULT GetValidatedSettings(const FABRIC_REPLICATOR_SETTINGS *replicatorSettings, __out FABRIC_REPLICATOR_SETTINGS &);
+        HRESULT GetValidatedSettings(const FABRIC_REPLICATOR_SETTINGS *replicatorSettings, FABRIC_REPLICATOR_SETTINGS &);
 
         IKeyValueStoreReplicaFactoryPtr impl_;
     };

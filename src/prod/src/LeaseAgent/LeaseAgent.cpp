@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "LeaseAgent/LeaseAgent.h"
+#include <kstatus.h>
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/SecurityConfig.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
-#include "Lease/inc/public/leaselayerpublic.h"
 #include "LeaseAgent/DummyLeaseDriver.h"
 #include "LeaseAgent/LeaseConfig.h"
 #include "LeaseAgent/LeasePartner.h"
@@ -16,12 +16,15 @@
 #include "Federation/FederationConfig.h"
 #include "Transport/SecurityUtil.h"
 #include "Transport/TransportConfig.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/TransportSecurityTypes.h"
 
 import std;
 import opensf.os.error;
 import opensf.common.tracing;
 import opensf.lease.events;
+import opensf.lease.api;
+import opensf.win32.errors;
+import opensf.win32.records;
 
 using namespace Transport;
 using namespace std;
@@ -47,7 +50,7 @@ namespace
 }
 
 #pragma region Callbacks
-void WINAPI OnLeaseEstablished( __in HANDLE leaseHandle, __in LPCWSTR remoteLeasingApplicationId, __in PVOID context )
+void __cdecl OnLeaseEstablished( HANDLE leaseHandle, LPCWSTR remoteLeasingApplicationId, PVOID context )
 {
     if (context != NULL)
     {
@@ -56,7 +59,7 @@ void WINAPI OnLeaseEstablished( __in HANDLE leaseHandle, __in LPCWSTR remoteLeas
     }
 }
 
-void WINAPI OnLeaseFailed( __in PVOID context )
+void __cdecl OnLeaseFailed( PVOID context )
 {
     if (context != NULL)
     {
@@ -65,7 +68,7 @@ void WINAPI OnLeaseFailed( __in PVOID context )
     }
 }
 
-void WINAPI OnRemoteLeasingApplicationFailed( __in LPCWSTR remoteLeasingApplicationId, __in PVOID context)
+void __cdecl OnRemoteLeasingApplicationFailed( LPCWSTR remoteLeasingApplicationId, PVOID context)
 {
     if (context != NULL)
     {
@@ -74,14 +77,14 @@ void WINAPI OnRemoteLeasingApplicationFailed( __in LPCWSTR remoteLeasingApplicat
     }
 }
 
-void WINAPI Dummy_OnArbitration(
-    __in HANDLE localApplicationHandle,
-    __in LONGLONG localInstance,
-    __in LONG localTTL,
-    __in LPCWSTR remoteSocketAddress,
-    __in LONGLONG remoteInstance,
-    __in LONG remoteTTL,
-    __in PVOID context)
+void __cdecl Dummy_OnArbitration(
+    HANDLE localApplicationHandle,
+    LONGLONG localInstance,
+    LONG localTTL,
+    LPCWSTR remoteSocketAddress,
+    LONGLONG remoteInstance,
+    LONG remoteTTL,
+    PVOID context)
 {
     if (context != NULL)
     {
@@ -90,19 +93,19 @@ void WINAPI Dummy_OnArbitration(
     }
 }
 
-void WINAPI OnArbitration(
-    __in HANDLE localApplicationHandle,
-    __in LONGLONG localInstance,
-    __in LONG localTTL,
-    __in PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-    __in LONGLONG remoteInstance,
-    __in LONG remoteTTL,
-    __in USHORT remoteVersion,
-    __in LONGLONG monitorLeaseInstance,
-    __in LONGLONG subjectLeaseInstance,
-    __in LONG remoteArbitrationDurationUpperBound,
-    __in LPCWSTR RemoteLeasingApplicationIdentifier,
-    __in PVOID context)
+void __cdecl OnArbitration(
+    HANDLE localApplicationHandle,
+    LONGLONG localInstance,
+    LONG localTTL,
+    PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+    LONGLONG remoteInstance,
+    LONG remoteTTL,
+    USHORT remoteVersion,
+    LONGLONG monitorLeaseInstance,
+    LONGLONG subjectLeaseInstance,
+    LONG remoteArbitrationDurationUpperBound,
+    LPCWSTR RemoteLeasingApplicationIdentifier,
+    PVOID context)
 {
     RemoteLeasingApplicationIdentifier; //TODO value is unused
 
@@ -116,7 +119,7 @@ void WINAPI OnArbitration(
 }
 
 #ifndef PLATFORM_UNIX
-void WINAPI OnRemoteCertificateVerify(
+void __cdecl OnRemoteCertificateVerify(
     DWORD cbCertificate,
     PBYTE pbCertificate,
     PVOID certVerifyCallbackOperation,
@@ -131,13 +134,13 @@ void WINAPI OnRemoteCertificateVerify(
 
 }
 
-void WINAPI OnHealthReport(
+void __cdecl OnHealthReport(
     int reportCode,
     LPCWSTR dynamicProperty,
     LPCWSTR extraDescription,
     PVOID context)
 {
-    UNREFERENCED_PARAMETER(context);
+    static_cast<void>(context);
     LeaseAgent::InvokeHealthReportCallback(reportCode, dynamicProperty, extraDescription);
 }
 #endif
@@ -297,7 +300,7 @@ BOOL LeaseAgent::GetLeasingApplicationExpirationTime(PLONG milliseconds, PLONGLO
 {
     if (!dummyLeaseDriverEnabled_)
     {
-        LONG requestTTL = calledFromIPC_ ? MAXLONG : static_cast<LONG>(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration.TotalMilliseconds());
+        LONG requestTTL = calledFromIPC_ ? opensf::lease::MaxLong : static_cast<LONG>(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration.TotalMilliseconds());
         return ::GetLeasingApplicationExpirationTime(appHandle_, requestTTL, milliseconds, kernelCurrentTime);
     }
     else
@@ -373,10 +376,10 @@ BOOL LeaseAgent::GetRemoteLeaseExpirationTime(wstring const & remoteLeasingAppli
     {
         // Use upper bound for monitor side
         StopwatchTime t2 = Stopwatch::Now();
-        monitorExpireTime = (monitorTTL == -MAXLONG ? StopwatchTime::Zero : t2 + TimeSpan::FromMilliseconds(monitorTTL) + StopwatchTime::TimerMargin);
+        monitorExpireTime = (monitorTTL == -opensf::lease::MaxLong ? StopwatchTime::Zero : t2 + TimeSpan::FromMilliseconds(monitorTTL) + StopwatchTime::TimerMargin);
 
         // Use lower bound for subject side
-        subjectExpireTime = (subjectTTL == -MAXLONG ? StopwatchTime::Zero : t1 + TimeSpan::FromMilliseconds(subjectTTL) - StopwatchTime::TimerMargin);
+        subjectExpireTime = (subjectTTL == -opensf::lease::MaxLong ? StopwatchTime::Zero : t1 + TimeSpan::FromMilliseconds(subjectTTL) - StopwatchTime::TimerMargin);
     }
 
     return result;
@@ -385,7 +388,7 @@ BOOL LeaseAgent::GetRemoteLeaseExpirationTime(wstring const & remoteLeasingAppli
 BOOL LeaseAgent::CompleteArbitrationSuccessProcessing(
     HANDLE appHandle,
     LONGLONG localInstance,
-    __in LPCWSTR remoteLeaseAddress,
+    LPCWSTR remoteLeaseAddress,
     LONGLONG remoteInstance,
     LONG localTTL,
     LONG remoteTTL,
@@ -399,7 +402,7 @@ BOOL LeaseAgent::CompleteArbitrationSuccessProcessing(
     TRANSPORT_LISTEN_ENDPOINT endPoint = {};
     if (!InitializeListenEndpoint(remoteLeaseAddress, endPoint))
     {
-        return FALSE;
+        return false;
     }
 
     return ::CompleteArbitrationSuccessProcessing(appHandle, localInstance, &endPoint, remoteInstance, localTTL, remoteTTL, isDelayed);
@@ -410,7 +413,7 @@ BOOL LeaseAgent::UpdateLeaseGlobalConfig()
 {
     if (dummyLeaseDriverEnabled_)
     {
-        return FALSE;
+        return false;
     }
 
     WriteInfo(TraceState, "Lease agent {0} updating global config, maintenanceInterval = {1}, processAssertExitTimeout = {2}, delayLeaseAgentCloseInterval = {3}",
@@ -438,7 +441,7 @@ BOOL LeaseAgent::UpdateLeaseDuration()
         return ::UpdateLeaseDuration(leaseAgentHandle_, &leaseConfigDurations);
     }
 
-    return TRUE;
+    return true;
 }
 
 BOOL LeaseAgent::CompleteRemoteCertificateVerification(
@@ -572,10 +575,9 @@ BOOL LeaseAgent::SetSecurityDescriptor()
         return ::SetListenerSecurityDescriptor(leaseAgentHandle_, leaseSecurity_->ConnectionAuthSecurityDescriptor());
     }
 
-    return TRUE;
+    return true;
 }
 
-_Use_decl_annotations_
 bool LeaseAgent::InitializeListenEndpoint(
     wstring const & leaseAgentAddress,
     TRANSPORT_LISTEN_ENDPOINT & listenEndPoint)
@@ -583,7 +585,6 @@ bool LeaseAgent::InitializeListenEndpoint(
     return InitializeListenEndpoint(this, leaseAgentAddress, listenEndPoint);
 }
 
-_Use_decl_annotations_
 bool LeaseAgent::InitializeListenEndpoint(
     LeaseAgent* leaseAgent,
     wstring const & LeaseAgentAddress,
@@ -592,7 +593,7 @@ bool LeaseAgent::InitializeListenEndpoint(
     WriteInfo(TraceState, "Resolve ListenEndPoint for lease agent: {0}", LeaseAgentAddress);
     if (LeaseAgentAddress.contains(L'\0'))
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return false;
     }
 
@@ -606,7 +607,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         if (!ResolveOptions::TryParse(transportConfig.ResolveOption, resolveType))
         {
             WriteError(TraceState, "InitializeResolveType failed as parse the resolve options {0} failed", transportConfig.ResolveOption);
-            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(opensf::win32::InvalidParameter);
             listenEndPoint.ResolveType = AF_UNSPEC;
             return false;
         }
@@ -621,7 +622,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         endpoint.GetIpString(listenEndPoint.Address);
         listenEndPoint.Port = endpoint.Port;
     }
-    else if (error.ToHResult() == HRESULT_FROM_WIN32(WSAEINVAL))
+    else if (error.ToHResult() == opensf::win32::FromWin32(opensf::win32::SocketInvalidArgument))
     {
         // LeaseAgentAddress has hostname
         wstring hostname;
@@ -636,7 +637,7 @@ bool LeaseAgent::InitializeListenEndpoint(
                 "Failed to parse {0} as lease agent address string",
                 LeaseAgentAddress);
 
-            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(opensf::win32::InvalidParameter);
             return false;
         }
 
@@ -645,14 +646,14 @@ bool LeaseAgent::InitializeListenEndpoint(
         if (!CopyEndpointField(listenEndPoint.Address, hostname))
         {
             WriteError(TraceState, "Invalid lease hostname: {0}", hostname);
-            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(opensf::win32::InvalidParameter);
             return false;
         }
     }
     else
     {
         WriteError(TraceState, "Encountered unexpected error {0} when parsing {1}", error, LeaseAgentAddress);
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return false;
     }
 
@@ -664,7 +665,7 @@ bool LeaseAgent::InitializeListenEndpoint(
             if (!CopyEndpointField(listenEndPoint.SspiTarget, SecurityConfig::GetConfig().ClusterSpn))
             {
                 WriteError(TraceState, "Invalid ClusterSpn: {0}", SecurityConfig::GetConfig().ClusterSpn);
-                opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+                opensf::os::set_last_error(opensf::win32::InvalidParameter);
                 return false;
             }
         }
@@ -766,31 +767,31 @@ ErrorCode LeaseAgent::OnOpen()
     {
         DWORD errorCode = opensf::os::last_error();
 
-        if (errorCode == ERROR_ACCESS_DENIED)
+        if (errorCode == opensf::win32::AccessDenied)
         {
             WriteError(TraceState, "Lease agent {0} register with driver failed with ERROR_ACCESS_DENIED; Check system section in device manager to see if the driver is in working state and you have authorization to access driver.", *this);
         }
-        else if (errorCode == ERROR_FILE_NOT_FOUND)
+        else if (errorCode == opensf::win32::FileNotFound)
         {
             WriteError(TraceState, "Lease agent {0} register with driver failed with error ERROR_FILE_NOT_FOUND; Check system section in device manager to see if the driver is installed.", *this);
         }
-        else if (errorCode == ERROR_INVALID_PARAMETER || errorCode == STATUS_INVALID_PARAMETER)
+        else if (errorCode == opensf::win32::InvalidParameter || errorCode == STATUS_INVALID_PARAMETER)
         {
             WriteError(TraceState, "Lease agent {0} register with driver failed with ERROR_INVALID_PARAMETER; Check configuration for any invalid inputs.", *this);
         }
-        else if (errorCode == ERROR_REVISION_MISMATCH)
+        else if (errorCode == opensf::win32::RevisionMismatch)
         {
             WriteError(TraceState, "Lease agent {0} register with driver failed with ERROR_REVISION_MISMATCH; Check if the driver is up to date.", *this);
         }
 
         TESTASSERT_IF(
-            errorCode == ERROR_INVALID_HANDLE ||
-            errorCode == ERROR_FILE_NOT_FOUND ||
-            errorCode == ERROR_ACCESS_DENIED ||
-            errorCode == ERROR_INVALID_PARAMETER ||
+            errorCode == opensf::win32::InvalidHandle ||
+            errorCode == opensf::win32::FileNotFound ||
+            errorCode == opensf::win32::AccessDenied ||
+            errorCode == opensf::win32::InvalidParameter ||
             errorCode == STATUS_INVALID_PARAMETER ||
             errorCode == STATUS_UNSUCCESSFUL ||
-            errorCode == ERROR_REVISION_MISMATCH,
+            errorCode == opensf::win32::RevisionMismatch,
             "{0} got invalid return code {1} for registration",
             *this, errorCode);
                    
@@ -798,7 +799,7 @@ ErrorCode LeaseAgent::OnOpen()
             "Lease agent {0} opened failed: {1}",
             *this, errorCode);
 
-        if (ERROR_RETRY == errorCode)
+        if (opensf::win32::Retry == errorCode)
             return ErrorCode( ErrorCode::FromWin32Error(errorCode) );
         else
             return ErrorCode( ErrorCodeValue::RegisterWithLeaseDriverFailed );
@@ -831,7 +832,7 @@ void LeaseAgent::OnAbort()
 
 void LeaseAgent::Cleanup(bool isDelayed)
 {
-    HANDLE oldHandle = INVALID_HANDLE_VALUE;
+    HANDLE oldHandle = opensf::win32::InvalidHandleValue;
     wstring id;
     {
         AcquireExclusiveLock lock(leaseAgentLock_);
@@ -978,7 +979,7 @@ AsyncOperationSPtr LeaseAgent::BeginEstablish(
     return lease->Establish(leaseTimeoutType, timeout, callback, context );
 }
 
-ErrorCode LeaseAgent::EndEstablish(__in AsyncOperationSPtr const & operation)
+ErrorCode LeaseAgent::EndEstablish(AsyncOperationSPtr const & operation)
 {    
     auto thisPtr = AsyncOperation::End<AsyncOperation>(operation);
     return thisPtr->Error;
@@ -1029,8 +1030,8 @@ bool LeaseAgent::getIsLeaseExpired()
     if (!GetLeasingApplicationExpirationTime(&milliseconds, &kernelNow))
     {
         DWORD errorCode = opensf::os::last_error();
-        ASSERT_IF( errorCode != ERROR_INVALID_HANDLE &&
-            errorCode != ERROR_INVALID_PARAMETER &&
+        ASSERT_IF( errorCode != opensf::win32::InvalidHandle &&
+            errorCode != opensf::win32::InvalidParameter &&
             errorCode != STATUS_INVALID_PARAMETER,
             "{0} got error code {1} from GetLeasingApplicationExpirationTime",
             *this, errorCode );
@@ -1048,7 +1049,7 @@ bool LeaseAgent::getIsLeaseExpired()
     LONGLONG newExpiryTime = 0;
     LONGLONG oldExpiryTime = expiryTime_;
 
-    if (MAXLONG == milliseconds)
+    if (opensf::lease::MaxLong == milliseconds)
         newExpiryTime = (now + LeaseDuration()).Ticks;
     else
         newExpiryTime = (now + TimeSpan::FromMilliseconds(static_cast<double>(milliseconds))).Ticks;
@@ -1135,7 +1136,7 @@ void LeaseAgent::Arbitrate(
             if (appHandle != appHandle_)
             {
                 WriteError(TraceArbitration, "{0} arbitration failed as lease agent has already cleaned up", *this);
-                CompleteArbitrationSuccessProcessing(appHandle, localInstance, remoteLeaseAddress.c_str(), remoteInstance, 0, MAXLONG, FALSE);
+                CompleteArbitrationSuccessProcessing(appHandle, localInstance, remoteLeaseAddress.c_str(), remoteInstance, 0, opensf::lease::MaxLong, false);
                 return;
             }
 
@@ -1156,16 +1157,16 @@ void LeaseAgent::Arbitrate(
     else
     {
         WriteError(TraceArbitration, "{0} arbitration failed as lease agent is not arbitration enabled", *this);
-        CompleteArbitrationSuccessProcessing(appHandle, localInstance, remoteLeaseAddress.c_str(), remoteInstance, 0, MAXLONG, FALSE);
+        CompleteArbitrationSuccessProcessing(appHandle, localInstance, remoteLeaseAddress.c_str(), remoteInstance, 0, opensf::lease::MaxLong, false);
     }
 }
 
 long ConvertTimeSpanToMilliseconds(TimeSpan ttl)
 {
-    return (ttl == TimeSpan::MaxValue ? MAXLONG : static_cast<long>(ttl.TotalMilliseconds()));
+    return (ttl == TimeSpan::MaxValue ? opensf::lease::MaxLong : static_cast<long>(ttl.TotalMilliseconds()));
 }
 
-void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, __in LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, TimeSpan localTTL, TimeSpan remoteTTL, BOOL isDelayed)
+void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, TimeSpan localTTL, TimeSpan remoteTTL, BOOL isDelayed)
 {
     AcquireExclusiveLock lock(leaseAgentLock_);
     if (!appHandle_)
@@ -1176,7 +1177,7 @@ void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, __
     if (!CompleteArbitrationSuccessProcessing(appHandle_, localInstance, remoteLeaseAddress, remoteInstance, ConvertTimeSpanToMilliseconds(localTTL), ConvertTimeSpanToMilliseconds(remoteTTL), isDelayed))
     {
         DWORD errorCode = opensf::os::last_error();
-        ASSERT_IF(errorCode != ERROR_INVALID_HANDLE && errorCode != ERROR_INVALID_PARAMETER,
+        ASSERT_IF(errorCode != opensf::win32::InvalidHandle && errorCode != opensf::win32::InvalidParameter,
             "{0} got invalid error code {1} from CompleteArbitrationSuccessProcessing",
             *this, errorCode);
 
@@ -1396,7 +1397,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
     Invariant(leaseSecurity_->SecurityProvider == SecurityProvider::Ssl);
     if ( !dummyLeaseDriverEnabled_ )
     {
-        if(::UpdateSecuritySettings(appHandle_, &(leaseSecurity_->Settings())) == FALSE)
+        if(::UpdateSecuritySettings(appHandle_, &(leaseSecurity_->Settings())) == false)
         {
             winErrorCode = opensf::os::last_error();
             WriteError(TraceSecSettings, "Update Certificate failed with error code {0}", winErrorCode);

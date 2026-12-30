@@ -6,6 +6,7 @@
 #include "Management/Common/ManagementConfig.h"
 #include "NativeImageBuilder.h"
 #include <fstream>
+#include <kfinally.h>
 #include <fcntl.h>
 #include <stdio.h>
 
@@ -315,7 +316,7 @@ try
         fs::create_directories(folder);
         auto staging = folder / PathOf(Guid::NewGuid().ToString());
         if (!fs::create_directory(staging)) { return ErrorCodeValue::AlreadyExists; }
-        KFinally([&] {
+        auto cleanup = __MakeKFinally([&] {
             std::error_code ec;
             fs::remove_all(staging, ec);
             if (ec) { Trace.WriteWarning("NativeImageBuilder", "Staging cleanup failed: {0}", ec.message()); }

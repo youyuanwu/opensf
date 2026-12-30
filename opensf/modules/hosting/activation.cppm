@@ -35,6 +35,7 @@ export namespace Common::X509FindType
 {
     using ::Common::X509FindType::Enum;
     using ::Common::X509FindType::FindByThumbprint;
+    using ::Common::X509FindType::WriteToTextWriter;
 }
 
 export namespace Management::NetworkInventoryManager

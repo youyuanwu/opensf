@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime_.h>
+#include "Common/ComBaseImports.h"
+import opensf.fabricruntime.internal;
 #include "Common/FabricEnvironment.h"
 #include "Hosting2/ApplicationHostTypes.h"
 #include "Hosting2/ApplicationHostContainer.h"
 #include "Hosting2/LeaseMonitor.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/Environment.h"
 #include "Common/Global.h"
@@ -36,11 +35,11 @@ using Common::StringUtility;
 // 
 
 /* [entry] */ HRESULT FabricBeginCreateRuntime( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in_opt IFabricProcessExitHandler *exitHandler,
+    /* [in] */ REFIID riid,
+    /* [in] */ IFabricProcessExitHandler *exitHandler,
     /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     Common::DllConfig::GetConfig();
 
@@ -48,15 +47,15 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricEndCreateRuntime( 
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricRuntime)
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **fabricRuntime)
 {
     return Hosting2::ApplicationHostContainer::FabricEndCreateRuntime(context, fabricRuntime);
 }
 
 /* [entry] */ HRESULT FabricCreateRuntime( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricRuntime)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **fabricRuntime)
 {
     Common::DllConfig::GetConfig();
 
@@ -64,10 +63,10 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricBeginGetActivationContext( 
-    /* [in] */ __RPC__in REFIID riid,
+    /* [in] */ REFIID riid,
     /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     Common::DllConfig::GetConfig();
 
@@ -75,8 +74,8 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricEndGetActivationContext( 
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **activationContext)
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **activationContext)
 {
     Common::DllConfig::GetConfig();
 
@@ -84,8 +83,8 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricGetActivationContext( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **activationContext)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **activationContext)
 {
     Common::DllConfig::GetConfig();
 
@@ -93,7 +92,7 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricRegisterCodePackageHost( 
-    /* [in] */ __RPC__in_opt IUnknown *codePackageHost)
+    /* [in] */ IUnknown *codePackageHost)
 {
     Common::DllConfig::GetConfig();
 
@@ -101,15 +100,15 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR storeName,
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR storeName,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-    /* [in] */ __RPC__in void *localStoreSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [in] */ void *localStoreSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [retval][out] */ void **keyValueStore)
 {
     return FabricCreateKeyValueStoreReplica2(
             riid,
@@ -126,17 +125,17 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica2(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR storeName,
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR storeName,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-    /* [in] */ __RPC__in void *localStoreSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [in] */ void *localStoreSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
     /* [in] */ FABRIC_KEY_VALUE_STORE_NOTIFICATION_MODE notificationMode,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [retval][out] */ void **keyValueStore)
 {
     return FabricCreateKeyValueStoreReplica3(
         riid,
@@ -153,17 +152,17 @@ using Common::StringUtility;
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica3( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR storeName,
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR storeName,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-    /* [in] */ __RPC__in void *localStoreSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [in] */ void *localStoreSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
     /* [in] */ FABRIC_KEY_VALUE_STORE_NOTIFICATION_MODE notificationMode,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [retval][out] */ void **keyValueStore)
 {
     return FabricCreateKeyValueStoreReplica4(
         riid,
@@ -199,18 +198,18 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica4( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR storeName,
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR storeName,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [in] */ FABRIC_URI serviceName,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-    /* [in] */ __RPC__in void *localStoreSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [in] */ void *localStoreSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
     /* [in] */ FABRIC_KEY_VALUE_STORE_NOTIFICATION_MODE notificationMode,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [retval][out] */ void **keyValueStore)
 {
     FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS kvsSettings = { 0 };
     kvsSettings.SecondaryNotificationMode = notificationMode;
@@ -231,18 +230,18 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica5( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR storeName,
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR storeName,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [in] */ FABRIC_URI serviceName,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    /* [in] */ __RPC__in const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-    /* [in] */ __RPC__in void *localStoreSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [in] */ void *localStoreSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [retval][out] */ void **keyValueStore)
 {
     Common::DllConfig::GetConfig();
 
@@ -271,14 +270,14 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica_V2( 
-    /* [in] */ __RPC__in REFIID riid,
+    /* [in] */ REFIID riid,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
-    /* [in] */ __RPC__in const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *storeSettings,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *storeSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [retval][out] */ void **keyValueStore)
 {
     Common::DllConfig::GetConfig();
 
@@ -301,8 +300,8 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 
 /* [entry] */ HRESULT FabricBeginGetNodeContext( 
     /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     Common::DllConfig::GetConfig();
 
@@ -311,8 +310,8 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 
 
 /* [entry] */ HRESULT FabricEndGetNodeContext( 
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **nodeContext)
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **nodeContext)
 {
     Common::DllConfig::GetConfig();
 
@@ -320,7 +319,7 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricGetNodeContext( 
-    /* [retval][out] */ __RPC__deref_out_opt void **nodeContext)
+    /* [retval][out] */ void **nodeContext)
 {
     Common::DllConfig::GetConfig();
 
@@ -328,7 +327,7 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricGetRuntimeDllVersion( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **runtimeDllVersion)
+    /* [out] */ IFabricStringResult **runtimeDllVersion)
 {
     Common::DllConfig::GetConfig();
 
@@ -346,10 +345,10 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricLoadReplicatorSettings(
-    /* [in] */ __RPC__in IFabricCodePackageActivationContext const * codePackageActivationContext,
-    /* [in] */ __RPC__in LPCWSTR configurationPackageName,
-    /* [in] */ __RPC__in LPCWSTR sectionName,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricReplicatorSettingsResult ** replicatorSettings)
+    /* [in] */ IFabricCodePackageActivationContext const * codePackageActivationContext,
+    /* [in] */ LPCWSTR configurationPackageName,
+    /* [in] */ LPCWSTR sectionName,
+    /* [retval][out] */ IFabricReplicatorSettingsResult ** replicatorSettings)
 {
     Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr;
     Common::ComPointer<IFabricCodePackageActivationContext6> codePackageActivationContext6CPtr;
@@ -407,10 +406,10 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 
 
 /* [entry] */ HRESULT FabricLoadTransactionalReplicatorSettings(
-    /* [in] */ __RPC__in IFabricCodePackageActivationContext const * codePackageActivationContext,
-    /* [in] */ __RPC__in LPCWSTR configurationPackageName,
-    /* [in] */ __RPC__in LPCWSTR sectionName,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricTransactionalReplicatorSettingsResult ** replicatorSettings)
+    /* [in] */ IFabricCodePackageActivationContext const * codePackageActivationContext,
+    /* [in] */ LPCWSTR configurationPackageName,
+    /* [in] */ LPCWSTR sectionName,
+    /* [retval][out] */ IFabricTransactionalReplicatorSettingsResult ** replicatorSettings)
 {
     Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr;
     std::wstring sectionNameW;
@@ -438,10 +437,10 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricLoadSecurityCredentials(
-    /* [in] */ __RPC__in IFabricCodePackageActivationContext const * codePackageActivationContext,
-    /* [in] */ __RPC__in LPCWSTR configurationPackageName,
-    /* [in] */ __RPC__in LPCWSTR sectionName,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricSecurityCredentialsResult ** securityCredentials)
+    /* [in] */ IFabricCodePackageActivationContext const * codePackageActivationContext,
+    /* [in] */ LPCWSTR configurationPackageName,
+    /* [in] */ LPCWSTR sectionName,
+    /* [retval][out] */ IFabricSecurityCredentialsResult ** securityCredentials)
 {
     Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr;
     std::wstring sectionNameW; 
@@ -469,10 +468,10 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricLoadEseLocalStoreSettings(
-    /* [in] */ __RPC__in IFabricCodePackageActivationContext const * codePackageActivationContext,
-    /* [in] */ __RPC__in LPCWSTR configurationPackageName,
-    /* [in] */ __RPC__in LPCWSTR sectionName,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricEseLocalStoreSettingsResult ** settingsResult)
+    /* [in] */ IFabricCodePackageActivationContext const * codePackageActivationContext,
+    /* [in] */ LPCWSTR configurationPackageName,
+    /* [in] */ LPCWSTR sectionName,
+    /* [retval][out] */ IFabricEseLocalStoreSettingsResult ** settingsResult)
 {
     Common::RootedObjectPointer<Api::IEseLocalStoreSettingsResult> ptr;
     auto hr = Store::EseLocalStoreSettings::FromConfig(
@@ -487,7 +486,7 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT GetFabricKeyValueStoreReplicaDefaultSettings( 
-    /* [retval][out] */ __RPC__deref_out_opt IFabricKeyValueStoreReplicaSettingsResult **result)
+    /* [retval][out] */ IFabricKeyValueStoreReplicaSettingsResult **result)
 {
     if (result == NULL)
     {
@@ -508,7 +507,7 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
     /* [in] */ LPCWSTR sharedLogDirectory,
     /* [in] */ LPCWSTR sharedLogFileName,
     /* [in] */ GUID sharedLogGuid,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricKeyValueStoreReplicaSettings_V2Result **result)
+    /* [retval][out] */ IFabricKeyValueStoreReplicaSettings_V2Result **result)
 {
     if (result == NULL)
     {
@@ -537,7 +536,7 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
     /* [in] */ LPCWSTR sharedLogDirectory,
     /* [in] */ LPCWSTR sharedLogFileName,
     /* [in] */ GUID sharedLogGuid,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricSharedLogSettingsResult **result)
+    /* [retval][out] */ IFabricSharedLogSettingsResult **result)
 {
     if (result == NULL)
     {
@@ -562,7 +561,7 @@ static Api::IClientFactoryPtr GetGlobalClientFactory()
 }
 
 /* [entry] */ HRESULT FabricLoadClusterSecurityCredentials(
-    /* [retval][out] */ __RPC__deref_out_opt IFabricSecurityCredentialsResult ** securityCredentials)
+    /* [retval][out] */ IFabricSecurityCredentialsResult ** securityCredentials)
 {   
     return Common::ComUtility::OnPublicApiReturn(
         Transport::ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig(
@@ -575,18 +574,18 @@ void FabricDisableIpcLeasing(void)
 }
  
 /* [entry] */ HRESULT FabricCreateBackupRestoreAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **backupRestoreAgent)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **backupRestoreAgent)
 {
     Common::DllConfig::GetConfig();
     return Hosting2::ApplicationHostContainer::FabricCreateBackupRestoreAgent(riid, backupRestoreAgent);
 }
 
 /* [entry] */ HRESULT FabricBeginGetCodePackageActivator(
-    /* [in] */ __RPC__in REFIID riid,
+    /* [in] */ REFIID riid,
     /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     Common::DllConfig::GetConfig();
 
@@ -594,8 +593,8 @@ void FabricDisableIpcLeasing(void)
 }
 
 /* [entry] */ HRESULT FabricEndGetCodePackageActivator(
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **activator)
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **activator)
 {
     Common::DllConfig::GetConfig();
 
@@ -603,8 +602,8 @@ void FabricDisableIpcLeasing(void)
 }
 
 /* [entry] */ HRESULT FabricGetCodePackageActivator(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **activator)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **activator)
 {
     Common::DllConfig::GetConfig();
 
@@ -617,7 +616,7 @@ void GetReliableCollectionMockApiTable(ReliableCollectionApis* reliableCollectio
 
 extern "C" HRESULT FabricGetReliableCollectionApiTable(uint16_t apiVersion, ReliableCollectionApis* reliableCollectionApis)
 {
-    UNREFERENCED_PARAMETER(apiVersion);
+    (void)apiVersion;
     std::wstring env;
 
     if (apiVersion > 0x100)

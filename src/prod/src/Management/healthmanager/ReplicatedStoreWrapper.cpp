@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "HealthReplicaTypes.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/NtStatusInterop.h"
 
 import std;
@@ -52,7 +53,7 @@ private:
 };
 
 ReplicatedStoreWrapper::ReplicatedStoreWrapper(
-    __in Store::IReplicatedStore * store,
+    Store::IReplicatedStore * store,
     Store::PartitionedReplicaId const & partitionedReplicaId)
     : store_(store)
     , partitionedReplicaId_(partitionedReplicaId)
@@ -92,21 +93,21 @@ StoreTransaction ReplicatedStoreWrapper::CreateTransaction(
 
 Common::ErrorCode ReplicatedStoreWrapper::CreateTransaction(
     ActivityId const & activityId,
-    __out IStoreBase::TransactionSPtr & tx)
+    IStoreBase::TransactionSPtr & tx)
 {
     return store_->CreateTransaction(activityId, tx);
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::CreateSimpleTransaction(
     ActivityId const & activityId,
-    __out IStoreBase::TransactionSPtr & tx)
+    IStoreBase::TransactionSPtr & tx)
 {
     return store_->CreateSimpleTransaction(activityId, tx);
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::ReadExact(
     Common::ActivityId const & activityId,
-    __in Store::StoreData & storeData)
+    Store::StoreData & storeData)
 {
     auto tx = CreateTransaction(activityId);
     auto error = tx.ReadExact(storeData);
@@ -115,13 +116,13 @@ Common::ErrorCode ReplicatedStoreWrapper::ReadExact(
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::Insert(
-    __in IStoreBase::TransactionSPtr & tx,
+    IStoreBase::TransactionSPtr & tx,
     Store::StoreData const & storeData) const
 {
     ASSERT_IFNOT(tx, "{0}: Insert: tx should exist", storeData.TraceId);
     
     // TODO: consider using the following to avoid copying when replicated store supports it
-  	// FabricSerializer::Serialize(IFabricSerializable const * serializable, IFabricSerializableStreamUPtr & streamUPtr ...)
+    // KtlFabricSerializer::Serialize(IFabricSerializable const * serializable, IFabricSerializableStreamUPtr & streamUPtr ...)
     KBuffer::SPtr bytes;
     NTSTATUS status = KBuffer::Create(0, bytes, Common::GetSFDefaultPagedKAllocator());
     if (!ktl::status::succeeded(status))
@@ -129,7 +130,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
-    status = FabricSerializer::Serialize(&storeData, *bytes);
+    status = KtlFabricSerializer::Serialize(&storeData, *bytes);
     if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
@@ -145,7 +146,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::Update(
-    __in IStoreBase::TransactionSPtr & tx,
+    IStoreBase::TransactionSPtr & tx,
     Store::StoreData const & storeData) const
 {
     ASSERT_IFNOT(tx, "{0}: Update: tx should exist", storeData.TraceId);
@@ -156,7 +157,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Update(
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
-    status = FabricSerializer::Serialize(&storeData, *bytes);
+    status = KtlFabricSerializer::Serialize(&storeData, *bytes);
     if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
@@ -174,7 +175,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Update(
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::Delete(
-    __in IStoreBase::TransactionSPtr & tx,
+    IStoreBase::TransactionSPtr & tx,
     Store::StoreData const & storeData) const
 {
     ASSERT_IFNOT(tx, "{0}: Delete: tx should exist", storeData.TraceId);

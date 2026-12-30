@@ -26,7 +26,6 @@ include_directories("..")
 
 add_library(objects_ServiceGroup OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
-    target_compile_definitions(objects_ServiceGroup PRIVATE OPENSF_IMPORT_SERVICE_GROUP)
     set_property(TARGET objects_ServiceGroup PROPERTY CXX_SCAN_FOR_MODULES ON)
 else()
     add_precompiled_header(objects_ServiceGroup ../stdafx.h)

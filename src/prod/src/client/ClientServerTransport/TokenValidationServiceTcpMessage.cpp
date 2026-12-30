@@ -4,7 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "ServiceMessageTypes.h"
+import opensf.servicemodel.naming;
+#include "ServiceMessageDeclarations.h"
 #include "ServiceModel/management/TokenValidationService/ValidateTokenMessageBody.h"
 #include "TokenValidationServiceTcpMessage.h"
 

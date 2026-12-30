@@ -43,24 +43,24 @@ namespace ReplicationUnitTest
 
         static wstring NextAddress()
         {
-            USHORT port = 0;
+            uint16 port = 0;
             TestPortHelper::GetPorts(1, port);
             return wformatString("127.0.0.1:{0}", port);
         }
 
         static void CreateReplicator(
             ComReplicatorFactory & factory,
-            __in_opt FABRIC_REPLICATOR_SETTINGS *settings,
-            __out ComPointer<IFabricStateReplicator> & replicator)
+            FABRIC_REPLICATOR_SETTINGS *settings,
+            ComPointer<IFabricStateReplicator> & replicator)
         {
             return CreateReplicator(factory, settings, S_OK, replicator);
         }
 
         static void CreateReplicator(
             ComReplicatorFactory & factory,
-            __in_opt FABRIC_REPLICATOR_SETTINGS *settings,
+            FABRIC_REPLICATOR_SETTINGS *settings,
             HRESULT expectedHr,
-            __out ComPointer<IFabricStateReplicator> & replicator)
+            ComPointer<IFabricStateReplicator> & replicator)
         {
             expect(factory.Open(L"0").IsSuccess()) << "ComReplicatorFactory opened" << fatal;
             Guid partitionId = Guid::NewGuid();

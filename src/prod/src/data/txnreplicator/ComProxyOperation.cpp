@@ -14,7 +14,7 @@ using namespace Data::Utilities;
 using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 
-ComProxyOperation::ComProxyOperation(__in ComPointer<IFabricOperation> comOperation)
+ComProxyOperation::ComProxyOperation(ComPointer<IFabricOperation> comOperation)
     : KObject()
     , KShared()
     , comOperation_(comOperation)
@@ -26,9 +26,9 @@ ComProxyOperation::~ComProxyOperation()
 }
 
 NTSTATUS ComProxyOperation::Create(
-    __in ComPointer<IFabricOperation> comOperation,
-    __in KAllocator & allocator,
-    __out ComProxyOperation::SPtr & comProxyOperation)
+    ComPointer<IFabricOperation> comOperation,
+    KAllocator & allocator,
+    ComProxyOperation::SPtr & comProxyOperation)
 {
     ComProxyOperation * pointer = _new(TRANSACTIONALREPLICATOR_TAG, allocator) ComProxyOperation(comOperation);
 

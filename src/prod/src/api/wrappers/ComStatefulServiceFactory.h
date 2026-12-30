@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include "Common/ComUnknownBase.h"
-
 namespace Api
 {
     // {aa8e60e5-95f8-46b5-9f8a-8f4ff273d410}

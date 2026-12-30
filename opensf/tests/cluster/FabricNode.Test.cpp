@@ -16,13 +16,15 @@
 #include "api/definitions/IResolvedServicePartitionResult.h"
 #include "client/ClientApiTypes.h"
 #include "ktllogger/LoggerNodeTypes.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include "Management/ImageModel/RunLayoutSpecification.h"
 #include "Management/ImageModel/StoreLayoutSpecification.h"
 #include "../../imagebuilder/NativeImageBuilder.h"
 
 import boost.ut;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 import opensf.common.tracing;
 
 namespace FabricNodeTests
@@ -156,7 +158,7 @@ namespace FabricNodeTests
 
         Api::IApplicationManagementClientPtr apps;
         expect(factory->CreateApplicationManagementClient(apps).IsSuccess()) << fatal;
-        FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION description = { L"TestPackage", FALSE, nullptr };
+        FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION description = { L"TestPackage", false, nullptr };
         Management::ClusterManager::ProvisionApplicationTypeDescription provision;
         expect(provision.FromPublicApi(description).IsSuccess()) << fatal;
         auto provisionType = [&] {
@@ -263,7 +265,7 @@ namespace FabricNodeTests
         auto open = Wait([&](AsyncCallback const & callback) {
             return logger->BeginOpen(TimeSpan::FromSeconds(10), callback, root->CreateAsyncOperationRoot());
         });
-        expect(logger->EndOpen(open).ToHResult() == HRESULT_FROM_NT(STATUS_INVALID_PARAMETER));
+        expect(logger->EndOpen(open).ToHResult() == opensf::win32::FromNt(STATUS_INVALID_PARAMETER));
     }
 
     static void SingleNodeLoopback()

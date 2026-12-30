@@ -6,13 +6,20 @@ module;
 
 export module opensf.common.json;
 
+// Clang 21 crashes evaluating vector<int> initializers in importers unless
+// the destructor used by the intrinsic JSON visitor is instantiated here.
+template std::vector<int>::~vector();
+
 export namespace Common
 {
+    using ::Common::EnumJsonSerializer;
     using ::Common::IFabricJsonSerializable;
+    using ::Common::JsonHelper;
+    using ::Common::JsonReaderVisitor;
     using ::Common::JsonSerializerFlags;
+    using ::Common::JsonWriterVisitor;
 }
 
-// Keep the delayed JsonHelper templates and their COM dependencies inside the module.
 export namespace opensf
 {
     Common::ErrorCode serialize_json(

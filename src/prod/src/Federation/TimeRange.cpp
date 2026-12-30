@@ -6,6 +6,7 @@
 #include "Common/VariableArgument.h"
 #include "Common/FabricSerialization.h"
 #include "Common/StopwatchTime.h"
+#include "Common/TextWriter.h"
 #include "Federation/TimeRange.h"
 
 import std;

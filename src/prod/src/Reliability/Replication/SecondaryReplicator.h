@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <ktl.h>
+
 namespace Reliability
 {
     namespace ReplicationComponent

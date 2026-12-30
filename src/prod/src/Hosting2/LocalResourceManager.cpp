@@ -8,7 +8,7 @@
 #include "Hosting2/ServicePackageTypes.h"
 #include "Hosting2/VersionedServicePackage.h"
 #include "Hosting2/HostingHealthManager.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/EventDispatcher.h"
 #include "Hosting2/LocalResourceManager.h"
 #include "Hosting2/Constants.h"

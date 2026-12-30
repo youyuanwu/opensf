@@ -10,10 +10,6 @@
 #include <set>
 #include <vector>
 #include "Common/IntegerTypes.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/StringUtility.h"
-#include "Common/X509FindType.h"
-#endif
 #include "Hosting2/ProcessPointers.h"
 
 namespace Common

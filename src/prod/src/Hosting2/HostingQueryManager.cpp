@@ -10,7 +10,7 @@
 #include "Hosting2/ServicePackageTypes.h"
 #include "Hosting2/VersionedServicePackage.h"
 #include "Hosting2/RuntimeManagerTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/ILegacyHostingHandler.h"
 #include "Hosting2/VersionedApplication.h"
 #include "Hosting2/ApplicationManager.h"

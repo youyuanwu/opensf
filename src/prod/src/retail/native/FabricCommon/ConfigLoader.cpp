@@ -5,10 +5,7 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/AssertWF.h"
-#include "Common/ComConfigStore.h"
-#include "Common/ComStringResult.h"
 #include "Common/ConfigEventSource.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/Directory.h"
@@ -21,10 +18,15 @@ module;
 #include "Common/Utility.h"
 #include "Federation/Constants.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "Common/ComBaseImports.h"
 
 module opensf.fabriccommon.configloader;
 
 import std;
+import opensf.win32.scalars;
+import opensf.common.com.config;
+import opensf.fabriccommon.internal;
+import opensf.fabrictypes.internal;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.servicemodel.configstores;
@@ -51,8 +53,8 @@ ConfigLoader::~ConfigLoader()
 
 HRESULT ConfigLoader::FabricGetConfigStore(
     HMODULE dllModule,
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in_opt IFabricConfigStoreUpdateHandler *updateHandler,
+    /* [in] */ REFIID riid,
+    /* [in] */ IFabricConfigStoreUpdateHandler *updateHandler,
     /* [out, retval] */ void ** configStore)
 {
     if (configStore == NULL) 
@@ -71,8 +73,8 @@ HRESULT ConfigLoader::FabricGetConfigStore(
 }
 
 HRESULT ConfigLoader::FabricGetConfigStoreEnvironmentVariable( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **envVariableName,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **envVariableValue)
+    /* [out] */ IFabricStringResult **envVariableName,
+    /* [out] */ IFabricStringResult **envVariableValue)
 {
     if ((envVariableName == NULL) || (envVariableValue == NULL)) 
     { 
@@ -110,7 +112,7 @@ ConfigStoreSPtr ConfigLoader::FabricGetConfigStore(HMODULE dllModule)
     return this->store_;
 }
 
-void ConfigLoader::FabricGetConfigStoreEnvironmentVariable(__out std::wstring & envVariableName, __out std::wstring & envVariableValue)
+void ConfigLoader::FabricGetConfigStoreEnvironmentVariable(std::wstring & envVariableName, std::wstring & envVariableValue)
 {
     {
         AcquireExclusiveLock lock(lock_);
@@ -365,7 +367,7 @@ ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN, wstring const & input, __out wstring & output)
+void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN, wstring const & input, wstring & output)
 {
     if (input.find(L"[") == wstring::npos)
     {
@@ -379,10 +381,10 @@ void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN
 }
 
 ErrorCode ConfigLoader::ReplaceIPAddress(
-    __inout std::wstring & ipv4Address,
-    __inout std::wstring & ipv6Address,
+    std::wstring & ipv4Address,
+    std::wstring & ipv6Address,
     std::wstring const & input, 
-    __out std::wstring & output)
+    std::wstring & output)
 {
     output = input;
 
@@ -411,7 +413,7 @@ ErrorCode ConfigLoader::ReplaceIPAddress(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ConfigLoader::GetIPv4Address(__out wstring & ipv4Address)
+ErrorCode ConfigLoader::GetIPv4Address(wstring & ipv4Address)
 {
     vector<Endpoint> ipv4Endpoints;
     auto error = Transport::TcpTransportUtility::GetLocalAddresses(ipv4Endpoints, ResolveOptions::IPv4);
@@ -439,7 +441,7 @@ ErrorCode ConfigLoader::GetIPv4Address(__out wstring & ipv4Address)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ConfigLoader::GetIPv6Address(__out wstring & ipv6Address)
+ErrorCode ConfigLoader::GetIPv6Address(wstring & ipv6Address)
 {
     vector<Endpoint> ipv6Endpoints;
     auto error = Transport::TcpTransportUtility::GetLocalAddresses(ipv6Endpoints, ResolveOptions::IPv6);

@@ -84,10 +84,10 @@ Return Value:
 
 VOID
 UnregisterExpireTimer(
-    __in PKDPC Dpc,
-    __in_opt PVOID DeferredContext,
-    __in_opt PVOID SystemArgument1,
-    __in_opt PVOID SystemArgument2
+    PKDPC Dpc,
+    PVOID DeferredContext,
+    PVOID SystemArgument1,
+    PVOID SystemArgument2
     )
 
 /*++
@@ -119,9 +119,9 @@ Return Value:
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = (PLEASING_APPLICATION_CONTEXT)DeferredContext;
     PLEASE_AGENT_CONTEXT LeaseAgentContext;
 
-    UNREFERENCED_PARAMETER(Dpc);
-    UNREFERENCED_PARAMETER(SystemArgument1);
-    UNREFERENCED_PARAMETER(SystemArgument2);
+    static_cast<void>(Dpc);
+    static_cast<void>(SystemArgument1);
+    static_cast<void>(SystemArgument2);
 
     if (NULL == LeasingApplicationContext)
     {
@@ -150,7 +150,7 @@ Return Value:
         UnregisterApplication(
             LeaseAgentContext, 
             LeasingApplicationContext,
-            TRUE
+            true
             );
     }
     
@@ -164,8 +164,8 @@ Return Value:
 
 PLEASING_APPLICATION_CONTEXT
 LeasingApplicationConstructor(
-    __in LPCWSTR LeasingApplicationIdentifier,
-    __in_opt PEPROCESS ProcessHandle
+    LPCWSTR LeasingApplicationIdentifier,
+    PEPROCESS ProcessHandle
     )
     
 /*++
@@ -207,7 +207,7 @@ Return Value:
     //
     Status = RtlStringCchLengthW(
         LeasingApplicationIdentifier,
-        MAX_PATH + 1,
+        opensf::win32::MaxPath + 1,
         &WcharLength
         );
 
@@ -307,7 +307,7 @@ Return Value:
     // Initialize Unregister timer.
     //
     CreateTimer(LeasingApplicationContext->UnregisterTimer, UnregisterExpireTimer, LeasingApplicationContext);
-    LeasingApplicationContext->IsBeingUnregistered = FALSE;
+    LeasingApplicationContext->IsBeingUnregistered = false;
 
     return LeasingApplicationContext;
 
@@ -330,10 +330,10 @@ Error:
 
 PLEASE_REMOTE_CERTIFICATE 
 LeaseRemoteCertificateConstructor(
-    __in ULONG cbCert,
-    __in PBYTE pbCert,
-    __in PVOID verifyOp,
-    __in PLEASING_APPLICATION_CONTEXT leasingAppHandle
+    ULONG cbCert,
+    PBYTE pbCert,
+    PVOID verifyOp,
+    PLEASING_APPLICATION_CONTEXT leasingAppHandle
     )
     
 /*++
@@ -395,7 +395,7 @@ Routine Description:
 }
 
 VOID 
-LeaseListenEndpointDestructor( __in PTRANSPORT_LISTEN_ENDPOINT ListenEndPoint )
+LeaseListenEndpointDestructor( PTRANSPORT_LISTEN_ENDPOINT ListenEndPoint )
 /*++
 Routine Description:
     Deallocate a listen endpoint struct.
@@ -424,7 +424,7 @@ MessageExtensionConstructor( )
 }
 
 VOID 
-MessageExtensionDestructor( __in PLEASE_MESSAGE_EXT MsgExt )
+MessageExtensionDestructor( PLEASE_MESSAGE_EXT MsgExt )
 /*++
     Deallocate a message extension.
 --*/
@@ -437,7 +437,7 @@ MessageExtensionDestructor( __in PLEASE_MESSAGE_EXT MsgExt )
 
 VOID
 FreeLeasingApplicationEventQueue(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 
 /*++
@@ -471,7 +471,7 @@ Return Value:
 
 VOID 
 LeasingApplicationDestructor(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
     
 /*++
@@ -510,7 +510,7 @@ Return Value:
             0,
             0,
             STATUS_SUCCESS,
-            TRUE,
+            true,
             0,
             NULL,
             NULL,
@@ -539,7 +539,7 @@ Return Value:
 
 VOID 
 LeaseRemoteCertificateDestructor(
-    __in PLEASE_REMOTE_CERTIFICATE remoteCert
+    PLEASE_REMOTE_CERTIFICATE remoteCert
     )
     
 /*++
@@ -570,7 +570,7 @@ Return Value:
 
 BOOLEAN
 EnqueueLeasingApplicationLeaseEvent(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 
 /*++
@@ -593,7 +593,7 @@ Return Value:
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBuffer = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBufferExistent = NULL;
-    BOOLEAN Inserted = FALSE;
+    BOOLEAN Inserted = false;
 
     //
     // Create event in the leasing application.
@@ -619,11 +619,11 @@ Return Value:
                 );
         if(LeasingApplicationContext->LeasingApplicationEventQueue.end() == existingIter){
             LeasingApplicationContext->LeasingApplicationEventQueue.push_back(EventBuffer);
-            Inserted = TRUE;
+            Inserted = true;
             EventBufferExistent = EventBuffer;
         }
         else {
-            Inserted = FALSE;
+            Inserted = false;
             EventBufferExistent = *existingIter;
         }
 
@@ -658,7 +658,7 @@ Return Value:
 }
 
 const LPWSTR GetEventType(
-    __in LEASE_LAYER_EVENT_TYPE Eventype
+    LEASE_LAYER_EVENT_TYPE Eventype
     )
     
 /*++
@@ -707,7 +707,7 @@ Return Value:
 
 VOID 
 TryDequeueLeasingApplicationLeaseEvent(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 
 /*++
@@ -729,8 +729,8 @@ Return Value:
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
     PVOID IterLeaseEventBuffer = NULL;
-    BOOLEAN Deleted = FALSE;
-    BOOLEAN HighPriority = FALSE;
+    BOOLEAN Deleted = false;
+    BOOLEAN HighPriority = false;
 
     //
     // This routine is called only when we know we have a delayed request available.
@@ -816,9 +816,9 @@ Return Value:
 
 PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER
 DequeueLeasingApplicationLeaseEvent(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    __in LEASE_LAYER_EVENT_TYPE EventType,
-    __in BOOLEAN Deallocate
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    LEASE_LAYER_EVENT_TYPE EventType,
+    BOOLEAN Deallocate
     )
 
 /*++
@@ -843,7 +843,7 @@ Return Value:
 
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Deleted = false;
 
     //
     // Retrieve the first unused buffer.
@@ -915,11 +915,11 @@ Return Value:
 
 BOOLEAN
 EnqueueLeasingApplicationAllLeaseEvents(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 {
     ULONG index = 0;
-    BOOLEAN enqueued = FALSE;
+    BOOLEAN enqueued = false;
 
     for (;index < EVENT_COUNT; index++)
     {
@@ -936,25 +936,25 @@ EnqueueLeasingApplicationAllLeaseEvents(
 
 VOID
 DelayedRequestCompletion(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    __in LEASE_LAYER_EVENT_TYPE EventType,
-    __in_opt HANDLE LeaseHandle,
-    __in HANDLE LeasingApplicationHandle,
-    __in_opt LPCWSTR RemoteLeasingApplicationIdentifier,
-    __in LONG RemoteTTL,
-    __in LONG LocalTTL,
-    __in_opt PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    __in LONGLONG LeaseAgentInstance,
-    __in LONGLONG RemoteLeaseAgentInstance,
-    __in NTSTATUS CompletionStatus,
-    __in BOOLEAN IsHighPriority,
-    __in LONG cbCertificate,
-    __in_bcount(cbCertificate) PBYTE pbCertificate,
-    __in PVOID remoteCertVerifyCompleteOp,
-    __in USHORT remoteVersion,
-    __in LONGLONG monitorLeaseInstance,
-    __in LONGLONG subjectLeaseInstance,
-    __in LONG remoteArbitrationDurationUpperBound
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    LEASE_LAYER_EVENT_TYPE EventType,
+    HANDLE LeaseHandle,
+    HANDLE LeasingApplicationHandle,
+    LPCWSTR RemoteLeasingApplicationIdentifier,
+    LONG RemoteTTL,
+    LONG LocalTTL,
+    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    LONGLONG LeaseAgentInstance,
+    LONGLONG RemoteLeaseAgentInstance,
+    NTSTATUS CompletionStatus,
+    BOOLEAN IsHighPriority,
+    LONG cbCertificate,
+    PBYTE pbCertificate,
+    PVOID remoteCertVerifyCompleteOp,
+    USHORT remoteVersion,
+    LONGLONG monitorLeaseInstance,
+    LONGLONG subjectLeaseInstance,
+    LONG remoteArbitrationDurationUpperBound
     )
 
 /*++
@@ -997,7 +997,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PREQUEST_CONTEXT ReqContext = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER RegisterLeasingApplicationOutputBuffer = NULL;
-    BOOLEAN CompleteRequest = FALSE;
+    BOOLEAN CompleteRequest = false;
     KIRQL OldIrql;
     size_t Length = 0;
         
@@ -1026,12 +1026,12 @@ Return Value:
             //
             // Mark the fact that the request is to be completed.
             //
-            ReqContext->IsCompleted = TRUE;
+            ReqContext->IsCompleted = true;
             
             //
             // This request will be completed shortly.
             //
-            CompleteRequest = TRUE;
+            CompleteRequest = true;
         }
     }
     
@@ -1047,14 +1047,14 @@ Return Value:
         //jc
         //LINUXTODO, consider facking an InternalRegisterLeasingApplication here
         //instead of relying on the same DelayedRequest for all callbacks
-if (LeasingApplicationChangeRefCount(&LeasingApplicationContext->Callbacks, LeasingApplicationHandle, TRUE)) {
+if (LeasingApplicationChangeRefCount(&LeasingApplicationContext->Callbacks, LeasingApplicationHandle, true)) {
 
         auto context = LeasingApplicationContext->Callbacks.CallbackContext;
 
         if (LEASING_APPLICATION_EXPIRED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.LeasingApplicationExpired;
-            Threadpool::Post([callback, context,LeasingApplicationContext,LeasingApplicationHandle] { callback(context);  auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
+            Threadpool::Post([callback, context,LeasingApplicationContext,LeasingApplicationHandle] { callback(context);  auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+ASSERT_IF(false == Decremented, "Failed to decrement ref count");});
         }
         else if(LEASING_APPLICATION_LEASE_ESTABLISHED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.LeasingApplicationLeaseEstablished;
@@ -1062,8 +1062,8 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
             Threadpool::Post([callback, context, LeaseHandle, remoteLeasingApplicationIdentifier,LeasingApplicationContext,LeasingApplicationHandle]
             {
                 callback(LeaseHandle, remoteLeasingApplicationIdentifier.c_str(), context);
-                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-                ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");
+                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+                ASSERT_IF(false == Decremented, "Failed to decrement ref count");
             });
         }
         else if(LEASING_APPLICATION_ARBITRATE == EventType){
@@ -1072,20 +1072,20 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
             Threadpool::Post([callback, LeasingApplicationHandle, LeaseAgentInstance, LocalTTL, remoteSocketAddress, RemoteLeaseAgentInstance, RemoteTTL, remoteVersion, monitorLeaseInstance, subjectLeaseInstance, remoteArbitrationDurationUpperBound, RemoteLeasingApplicationIdentifier, context, LeasingApplicationContext] () mutable
             {
                 callback(LeasingApplicationHandle, LeaseAgentInstance, LocalTTL, &remoteSocketAddress, RemoteLeaseAgentInstance, RemoteTTL, remoteVersion, monitorLeaseInstance, subjectLeaseInstance, remoteArbitrationDurationUpperBound, RemoteLeasingApplicationIdentifier, context);
-                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-                ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");
+                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+                ASSERT_IF(false == Decremented, "Failed to decrement ref count");
             });
         }
         else if(REMOTE_LEASING_APPLICATION_EXPIRED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.RemoteLeasingApplicationExpired;
             std::wstring remoteLeasingApplicationIdentifier(RemoteLeasingApplicationIdentifier); //LINUXTODO, avoid copying this everytime?
             Threadpool::Post([callback, context, remoteLeasingApplicationIdentifier,LeasingApplicationContext,LeasingApplicationHandle] { callback(remoteLeasingApplicationIdentifier.c_str(), context);
-            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-            ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
+            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+            ASSERT_IF(false == Decremented, "Failed to decrement ref count");});
         }
         else if(LEASING_APPLICATION_NONE == EventType){
-            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-            ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");
+            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+            ASSERT_IF(false == Decremented, "Failed to decrement ref count");
         }
         else
         {
@@ -1101,25 +1101,25 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
 
 VOID
 TryDelayedRequestCompletion(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    __in LEASE_LAYER_EVENT_TYPE EventType,
-    __in_opt HANDLE LeaseHandle,
-    __in HANDLE LeasingApplicationHandle,
-    __in_opt LPCWSTR RemoteLeasingApplicationIdentifier,
-    __in LONG RemoteTTL,
-    __in LONG LocalTTL,
-    __in_opt PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    __in LONGLONG LeaseAgentInstance,
-    __in LONGLONG RemoteLeaseAgentInstance,
-    __in NTSTATUS CompletionStatus,
-    __in BOOLEAN IsHighPriority,
-    __in LONG cbCertificate,
-    __in_bcount(cbCertificate) PBYTE pbCertificate,
-    __in PVOID remoteCertVerifyCompleteOp,
-    __in USHORT remoteVersion,
-    __in LONGLONG monitorLeaseInstance,
-    __in LONGLONG subjectLeaseInstance,
-    __in LONG remoteArbitrationDurationUpperBound
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    LEASE_LAYER_EVENT_TYPE EventType,
+    HANDLE LeaseHandle,
+    HANDLE LeasingApplicationHandle,
+    LPCWSTR RemoteLeasingApplicationIdentifier,
+    LONG RemoteTTL,
+    LONG LocalTTL,
+    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    LONGLONG LeaseAgentInstance,
+    LONGLONG RemoteLeaseAgentInstance,
+    NTSTATUS CompletionStatus,
+    BOOLEAN IsHighPriority,
+    LONG cbCertificate,
+    PBYTE pbCertificate,
+    PVOID remoteCertVerifyCompleteOp,
+    USHORT remoteVersion,
+    LONGLONG monitorLeaseInstance,
+    LONGLONG subjectLeaseInstance,
+    LONG remoteArbitrationDurationUpperBound
     )
 
 /*++
@@ -1241,7 +1241,7 @@ Return Value:
         LeaseEventBuffer = DequeueLeasingApplicationLeaseEvent(
             LeasingApplicationContext, 
             EventType, 
-            FALSE
+            false
             );
 
         if (NULL == LeaseEventBuffer)

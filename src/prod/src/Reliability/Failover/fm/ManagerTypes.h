@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+import opensf.common.com;
 #include "Common/ComponentRoot.h"
 #include "Common/Event.h"
 #include "Common/FabricNodeConfig.h"

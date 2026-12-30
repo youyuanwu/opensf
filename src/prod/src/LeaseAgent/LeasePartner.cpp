@@ -7,11 +7,12 @@
 #include "LeaseAgent/LeasePartner.h"
 #include "Common/Threadpool.h"
 #include "Common/TimedAsyncOperation.h"
-#include "Lease/inc/public/leaselayerpublic.h"
 #include "LeaseAgent/DummyLeaseDriver.h"
 
 import std;
 import opensf.os.error;
+import opensf.lease.api;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -179,7 +180,7 @@ void LeasePartner::Terminate()
         if (!TerminateLease())
         {
             DWORD errorCode = opensf::os::last_error();
-            ASSERT_IF(errorCode != ERROR_INVALID_HANDLE && errorCode != ERROR_INVALID_PARAMETER,
+            ASSERT_IF(errorCode != opensf::win32::InvalidHandle && errorCode != opensf::win32::InvalidParameter,
                 "{0} invalid error code {1} from TerminateLease",
                 *this, errorCode);
 

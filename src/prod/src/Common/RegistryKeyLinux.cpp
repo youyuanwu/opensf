@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/RegistryKey.h"
+import opensf.win32.errors;
 #include <cstdlib>
 #include <ktl.h>
 #include <stddef.h>
@@ -17,7 +18,6 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Path.h"
-#include <winerror.h>
 
 import std;
 import opensf.common.strings;
@@ -121,8 +121,8 @@ RegistryKey::RegistryKey(wstring const & name, bool const readOnly, bool const o
 	ErrorCode err = ErrorCodeValue::Success;
 	ASSERT_IF(name.compare(FabricConstants::FabricRegistryKeyPath) != 0, "Registry path name did not match expected path.");
 
-	error_ = ERROR_SUCCESS;
-	initialized_ = error_ == ERROR_SUCCESS;
+	error_ = opensf::win32::Success;
+	initialized_ = error_ == opensf::win32::Success;
     existed_ = openExisting == true;
 }
 
@@ -242,7 +242,7 @@ bool RegistryKey::DeleteValue(wstring const & name)
 {
 	ErrorCode err = DeleteEtcConfigValue(name);
 	error_ = static_cast<Win32ULong>(err.ReadValue());
-    return IsValid || error_ == ERROR_FILE_NOT_FOUND;
+    return IsValid || error_ == opensf::win32::FileNotFound;
 }
 
 bool RegistryKey::DeleteKey()

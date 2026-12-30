@@ -1,11 +1,12 @@
 #pragma once
 
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
 #include "Common/ISizeEstimator.h"
+#include "Common/SizeEstimatorHelper.h"
 #include "Common/IntegerTypes.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/HealthInformation.h"

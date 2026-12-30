@@ -5,7 +5,7 @@
 
 #include "Common/SystemHealthReportCode.h"
 #include "Transport/ComponentImports.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
 #include "Transport/TransportConfig.h"
 

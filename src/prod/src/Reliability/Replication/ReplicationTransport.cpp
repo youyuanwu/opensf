@@ -6,9 +6,9 @@
 #include "TransportTypes.h"
 #include "Common/Endpoint.h"
 #include "Transport/ActionHeader.h"
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "Transport/TcpTransportUtility.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/TransportSecurityTypes.h"
 #include "Transport/UnreliableTransport.h"
 #include "ReplicationFromHeader.h"
 #include "ReplicationAckMessageBody.h"
@@ -943,7 +943,7 @@ KBuffer::SPtr ReplicationTransport::CreateSharedHeaders(
     ReplicationEndpointId const & receiverActor,
     wstring const & action) const
 {
-    auto sharedStream = FabricSerializer::CreateSerializableStream();
+    auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
     auto status = MessageHeaders::Serialize(*sharedStream, ReplicationFromHeader(publishEndpoint_,sendActor));
     ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to serialize sendActor");
     status = MessageHeaders::Serialize(*sharedStream, ReplicationActorHeader(receiverActor));
@@ -952,7 +952,7 @@ KBuffer::SPtr ReplicationTransport::CreateSharedHeaders(
     ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to serialize action");
     
     KBuffer::SPtr buffer;
-    status = FabricSerializer::CreateKBufferFromStream(*sharedStream, buffer);
+    status = KtlFabricSerializer::CreateKBufferFromStream(*sharedStream, buffer);
     ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to create kbuffer from stream");
 
     return buffer;

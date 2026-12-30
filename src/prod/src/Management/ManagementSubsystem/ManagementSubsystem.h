@@ -214,12 +214,12 @@ namespace Management
         class InitializeSystemServiceAsyncOperation;
         class EventStoreServiceConfig;
 
-        static void AddInfrastructureServiceDescription(std::wstring const & serviceName, __in std::vector<Reliability::ServiceDescription> &);
-        static void AddTokenValidationServiceDescription(std::wstring const & serviceName, __in std::vector<Reliability::ServiceDescription> &);
-        static void AddDnsServiceDescription(std::wstring const & serviceName, __in std::vector<Reliability::ServiceDescription> &);
-        static void AddResourceMonitorServiceDescription(std::wstring const & serviceName, __in std::vector<Reliability::ServiceDescription> &);
-        static void AddLocalSecretServiceDescription(std::wstring const & serviceName, __in std::vector<Reliability::ServiceDescription> &);
-        static void AddGatewayResourceManagerServiceDescription(std::wstring const & serviceName, __in std::vector<Reliability::ServiceDescription> &);
+        static void AddInfrastructureServiceDescription(std::wstring const & serviceName, std::vector<Reliability::ServiceDescription> &);
+        static void AddTokenValidationServiceDescription(std::wstring const & serviceName, std::vector<Reliability::ServiceDescription> &);
+        static void AddDnsServiceDescription(std::wstring const & serviceName, std::vector<Reliability::ServiceDescription> &);
+        static void AddResourceMonitorServiceDescription(std::wstring const & serviceName, std::vector<Reliability::ServiceDescription> &);
+        static void AddLocalSecretServiceDescription(std::wstring const & serviceName, std::vector<Reliability::ServiceDescription> &);
+        static void AddGatewayResourceManagerServiceDescription(std::wstring const & serviceName, std::vector<Reliability::ServiceDescription> &);
 
         std::unique_ptr<Impl> impl_;
     };

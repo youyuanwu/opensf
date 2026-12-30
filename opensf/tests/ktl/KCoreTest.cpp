@@ -5,16 +5,16 @@
 #include <thread>
 #include <unistd.h>
 #include <KtlAbi.h>
-#ifdef GUID_DEFINED
+#ifdef __IID_DEFINED__
 #error Native KTL ABI must not import the SDK
 #endif
-#include <FabricAbi.h>
+import opensf.win32.scalars;
 
 static_assert(std::is_same_v<opensf::guid, GUID> && std::is_same_v<opensf::guid, IID>);
 static_assert(std::is_same_v<decltype(GUID{} == GUID{}), int>);
 extern "C" const IID IID_IUnknown;
 
-// SDK records still define these aliases, but native KTL headers must not use them.
+// Native KTL headers must not depend on SDK aliases.
 #pragma GCC poison PVOID PUCHAR PULONG PCHAR PSTR LPCSTR PWSTR PWCHAR LPCWSTR PCWSTR LPWSTR
 #pragma GCC poison ULONG_PTR PULONG_PTR INT_PTR LPDWORD LPOVERLAPPED
 #pragma GCC poison HANDLE OVERLAPPED PBOOLEAN GUID IID REFGUID IsEqualGUID

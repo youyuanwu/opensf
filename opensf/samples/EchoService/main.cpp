@@ -1,9 +1,9 @@
 #include <cstdio>
-#include <FabricRuntime.h>
 
 #include "retail/native/ShutdownSignal.h"
 
 import std;
+import opensf.fabricruntime;
 import opensf.net;
 import opensf.runtime;
 import opensf.samples.tcpserver;

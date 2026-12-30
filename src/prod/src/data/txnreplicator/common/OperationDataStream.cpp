@@ -9,7 +9,6 @@
 #include "data/utilities/StatusConverter.h"
 #include "OperationDataStream.h"
 #include "OperationDataStreamContext.h"
-#include <winerror.h>
 
 import std;
 
@@ -53,7 +52,7 @@ void OperationDataStream::Dispose()
 {
 }
 
-HRESULT OperationDataStream::CreateAsyncGetNextContext(__out AsyncGetNextContext::SPtr & asyncContext) noexcept
+HRESULT OperationDataStream::CreateAsyncGetNextContext(AsyncGetNextContext::SPtr & asyncContext) noexcept
 {
     AsyncGetNextContextImpl::SPtr context = _new(OPERATIONDATASTREAM_TAG, GetThisAllocator()) AsyncGetNextContextImpl();
     if (!context)
@@ -89,8 +88,8 @@ OperationDataStream::AsyncGetNextContextImpl::~AsyncGetNextContextImpl()
 }
 
 HRESULT OperationDataStream::AsyncGetNextContextImpl::StartGetNext(
-    __in_opt KAsyncContextBase * const parentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback callback) noexcept
+    KAsyncContextBase * const parentAsyncContext,
+    KAsyncContextBase::CompletionCallback callback) noexcept
 {
     Start(parentAsyncContext, callback);
 

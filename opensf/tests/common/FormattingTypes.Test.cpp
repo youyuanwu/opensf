@@ -9,7 +9,7 @@
 #include "Common/ServiceInfoUtility.h"
 #include "ServiceModel/NodeIdInterop.h"
 
-#if defined(GUID_DEFINED) || defined(__IUnknown_INTERFACE_DEFINED__) || defined(FAILED)
+#if defined(__IID_DEFINED__) || defined(__IUnknown_INTERFACE_DEFINED__) || defined(FAILED)
 #error Common value headers must not include PAL
 #endif
 

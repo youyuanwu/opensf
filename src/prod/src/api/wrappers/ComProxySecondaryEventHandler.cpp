@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "api/definitions/InterfacePointers.h"
 
+import opensf.common.com;
 import opensf.api.store;
 
 using namespace Common;

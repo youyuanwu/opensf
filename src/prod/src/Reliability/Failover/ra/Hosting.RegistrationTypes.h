@@ -6,7 +6,7 @@
 #include "Reliability/Failover/common/UpgradeTypes.h"
 #include "Reliability/Failover/common/ServiceTypeNotificationReplyMessageBody.h"
 #include "ServiceModel/hosting2/ServiceTypeRegistration.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Infrastructure.IRetryPolicy.h"
 #include "Infrastructure.RetryState.h"
 #include "Infrastructure.LinearRetryPolicy.h"

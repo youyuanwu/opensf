@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 import opensf.win32types;
 #include "Common/ComponentRoot.h"
 #include "api/definitions/IKeyValueStoreItemMetadataResult.h"

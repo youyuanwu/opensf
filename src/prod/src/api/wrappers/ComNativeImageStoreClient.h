@@ -53,15 +53,15 @@ namespace Api
             /* [in] */ FABRIC_IMAGE_STORE_COPY_FLAG copyFlag);
 
         HRESULT STDMETHODCALLTYPE BeginUploadContent(
-            __in  /* [in] */ LPCWSTR remoteDestination,
-            __in  /* [in] */ LPCWSTR localSource,
-            __in  /* [in] */ DWORD timeout,
-            __in  /* [in] */ FABRIC_IMAGE_STORE_COPY_FLAG copyFlag,
-            __in  /* [in]*/	IFabricAsyncOperationCallback * callback,
-            __out /* [out,retval]*/ IFabricAsyncOperationContext **context);
+            /* [in] */ LPCWSTR remoteDestination,
+            /* [in] */ LPCWSTR localSource,
+            /* [in] */ DWORD timeout,
+            /* [in] */ FABRIC_IMAGE_STORE_COPY_FLAG copyFlag,
+            /* [in]*/	IFabricAsyncOperationCallback * callback,
+            /* [out,retval]*/ IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndUploadContent(
-            __in /* [in] */ IFabricAsyncOperationContext *context);
+            /* [in] */ IFabricAsyncOperationContext *context);
 
         HRESULT STDMETHODCALLTYPE CopyContent(
             /* [in] */ LPCWSTR remoteSource,
@@ -72,17 +72,17 @@ namespace Api
             /* [in] */ BOOLEAN checkMarkFile);
 
         HRESULT STDMETHODCALLTYPE BeginCopyContent(
-            __in /* [in] */ LPCWSTR remoteSource,
-            __in /* [in] */ LPCWSTR remoteDestination,
-            __in /* [in] */ FABRIC_STRING_LIST *skipFiles,
-            __in /* [in] */ FABRIC_IMAGE_STORE_COPY_FLAG copyFlag,
-            __in /* [in] */ BOOLEAN checkMarkFile,
-            __in /* [in] */ DWORD timeoutMilliseconds,
-            __in /* [in]*/	IFabricAsyncOperationCallback * callback,
-            __out /* [out,retval]*/ IFabricAsyncOperationContext **context);
+            /* [in] */ LPCWSTR remoteSource,
+            /* [in] */ LPCWSTR remoteDestination,
+            /* [in] */ FABRIC_STRING_LIST *skipFiles,
+            /* [in] */ FABRIC_IMAGE_STORE_COPY_FLAG copyFlag,
+            /* [in] */ BOOLEAN checkMarkFile,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in]*/	IFabricAsyncOperationCallback * callback,
+            /* [out,retval]*/ IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndCopyContent(
-            __in /* [in] */ IFabricAsyncOperationContext *context);
+            /* [in] */ IFabricAsyncOperationContext *context);
 
         HRESULT STDMETHODCALLTYPE DownloadContent(
             /* [in] */ LPCWSTR remoteSource, 
@@ -108,36 +108,36 @@ namespace Api
             /* [out,retval] */  FABRIC_IMAGE_STORE_PAGED_RELATIVEPATH_QUERY_RESULT ** result);
 
         HRESULT STDMETHODCALLTYPE ListContentWithDetails(
-            __in /* [in] */ LPCWSTR remoteLocation,
-            __in /* [in]*/  BOOLEAN isRecursive,
-            __in /* [in] */ DWORD timeoutMilliseconds,
-            __out /* [out,retval] */  FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result);
+            /* [in] */ LPCWSTR remoteLocation,
+            /* [in]*/  BOOLEAN isRecursive,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [out,retval] */  FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result);
 
         HRESULT STDMETHODCALLTYPE ListPagedContentWithDetails(
             /* [in] */ FABRIC_IMAGE_STORE_LIST_DESCRIPTION const* listDescription,
-            __in /* [in] */ DWORD timeoutMilliseconds,
-            __out /* [out,retval] */  FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result);
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [out,retval] */  FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result);
 
         HRESULT STDMETHODCALLTYPE BeginListContent(
-            __in /* [in] */ LPCWSTR remoteLocation,
-            __in /* [in] */ BOOLEAN isRecursive,
-            __in /* [in] */ DWORD timeoutMilliseconds,
-            __in /* [in] */	IFabricAsyncOperationCallback * callback,
+            /* [in] */ LPCWSTR remoteLocation,
+            /* [in] */ BOOLEAN isRecursive,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */	IFabricAsyncOperationCallback * callback,
             /* [out,retval]*/ IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndListContent(
             /* [in] */ IFabricAsyncOperationContext *context, 
-            __out /* [out,retval] */  FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result);
+            /* [out,retval] */  FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result);
 
         HRESULT STDMETHODCALLTYPE BeginListPagedContent(
             /* [in] */ const FABRIC_IMAGE_STORE_LIST_DESCRIPTION * listDescription,
-            __in /* [in] */ DWORD timeoutMilliseconds,
-            __in /* [in] */	IFabricAsyncOperationCallback * callback,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */	IFabricAsyncOperationCallback * callback,
             /* [out,retval]*/ IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndListPagedContent(
             /* [in] */ IFabricAsyncOperationContext *context,
-            __out /* [out,retval] */  FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result);
+            /* [out,retval] */  FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result);
 
         HRESULT STDMETHODCALLTYPE DoesContentExist(
             /* [in] */ LPCWSTR remoteLocation,
@@ -149,13 +149,13 @@ namespace Api
             /* [in] */ DWORD timeoutMilliseconds);
 
         HRESULT STDMETHODCALLTYPE BeginDeleteContent(
-            __in /* [in] */ LPCWSTR remoteLocation,
-            __in /* [in] */ DWORD timeoutMilliseconds,
-            __in /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [in] */ LPCWSTR remoteLocation,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
             /* [out,retval]*/ IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndDeleteContent(
-            __in /* [in] */ IFabricAsyncOperationContext *context);
+            /* [in] */ IFabricAsyncOperationContext *context);
 
     private:
         Common::TimeSpan GetTimeSpan(DWORD timeoutMilliseconds);

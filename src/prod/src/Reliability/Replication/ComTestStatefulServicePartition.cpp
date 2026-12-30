@@ -47,10 +47,10 @@ namespace ReplicationUnitTest
     }
 
     HRESULT ComTestStatefulServicePartition::CreateReplicator(
-        __in ::IFabricStateProvider *stateProvider,
-        __in_opt ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-        __out ::IFabricReplicator **replicator,
-        __out ::IFabricStateReplicator **stateReplicator)
+        ::IFabricStateProvider *stateProvider,
+        ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+        ::IFabricReplicator **replicator,
+        ::IFabricStateReplicator **stateReplicator)
     {
         (void)replicatorSettings;
         (void)replicator;

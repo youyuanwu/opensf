@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/ComUnknownBase.h"
+#include "Common/ComInterfaceMacros.h"
 
 namespace Hosting2
 {

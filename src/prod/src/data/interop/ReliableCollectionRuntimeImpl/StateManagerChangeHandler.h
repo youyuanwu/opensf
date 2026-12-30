@@ -17,39 +17,39 @@ class StateManagerChangeHandler
 
 public:
     static HRESULT Create(
-        __in KAllocator& allocator,
-        __in TxnReplicator::ITransactionalReplicator *txnReplicator,
-        __in fnNotifyStateManagerChangeCallback callback,
-        __in fnCleanupContextCallback cleanupCallback,
-        __in void* ctx,
-        __out StateManagerChangeHandler::SPtr& result);
+        KAllocator& allocator,
+        TxnReplicator::ITransactionalReplicator *txnReplicator,
+        fnNotifyStateManagerChangeCallback callback,
+        fnCleanupContextCallback cleanupCallback,
+        void* ctx,
+        StateManagerChangeHandler::SPtr& result);
 
 public :
     //
     // IStateManagerChangeHandler methods
     //
     virtual void OnRebuilt(
-        __in TxnReplicator::ITransactionalReplicator & source,
-        __in Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>> & stateProviders);
+        TxnReplicator::ITransactionalReplicator & source,
+        Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>> & stateProviders);
 
     virtual void OnAdded(
-        __in TxnReplicator::ITransactionalReplicator & source,
-        __in TxnReplicator::ITransaction const & transaction,
-        __in KUri const & stateProviderName,
-        __in TxnReplicator::IStateProvider2 & stateProvider);
+        TxnReplicator::ITransactionalReplicator & source,
+        TxnReplicator::ITransaction const & transaction,
+        KUri const & stateProviderName,
+        TxnReplicator::IStateProvider2 & stateProvider);
 
     virtual void OnRemoved(
-        __in TxnReplicator::ITransactionalReplicator & source,
-        __in TxnReplicator::ITransaction const & transaction,
-        __in KUri const & stateProviderName,
-        __in TxnReplicator::IStateProvider2 & stateProvider);
+        TxnReplicator::ITransactionalReplicator & source,
+        TxnReplicator::ITransaction const & transaction,
+        KUri const & stateProviderName,
+        TxnReplicator::IStateProvider2 & stateProvider);
 
 private:
     StateManagerChangeHandler(
-        __in TxnReplicator::ITransactionalReplicator *txnReplicator,
-        __in fnNotifyStateManagerChangeCallback callback,
-        __in fnCleanupContextCallback cleanupCallback,
-        __in void* ctx);
+        TxnReplicator::ITransactionalReplicator *txnReplicator,
+        fnNotifyStateManagerChangeCallback callback,
+        fnCleanupContextCallback cleanupCallback,
+        void* ctx);
 
 private:
     fnNotifyStateManagerChangeCallback notifyStateManagerChangeCallback_;

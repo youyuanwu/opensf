@@ -21,8 +21,8 @@ namespace Naming
     StringLiteral const TraceComponent("BroadcastEventManager");
     
     BroadcastEventManager::BroadcastEventManager(
-        __in ServiceResolver & resolver, 
-        __in GatewayPsdCache & psdCache,
+        ServiceResolver & resolver,
+        GatewayPsdCache & psdCache,
         GatewayEventSource const & trace,
         wstring const & gatewayTraceId)
       : FabricComponent()

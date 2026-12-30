@@ -2,14 +2,24 @@
 #include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializer.h"
+#include "Common/FabricVersionInstance.h"
 #include "Common/SizeEstimatorHelper.h"
+#include "Common/Uri.h"
+#include "Common/VersionRangeCollection.h"
 #include "ServiceModel/ServicePackageVersionInstance.h"
 #include "ServiceModel/federation/NodeInstance.h"
 
+#if defined(NT_ERROR) || defined(K_STATUS_SCOPE_END) || defined(STATUS_INSUFFICIENT_RESOURCES)
+#error Serialization importers must not need NT or KTL status macros
+#endif
+
 import boost.ut;
 
-std::vector<byte> RoundTripImportedWords(std::vector<byte> & bytes);
-std::vector<byte> RoundTripImportedMap(std::vector<byte> & bytes);
+DEFINE_USER_MAP_UTILITY(uint64, std::wstring)
+
+std::vector<byte> RoundTripHeaderWords(std::vector<byte> & bytes);
+std::vector<byte> RoundTripHeaderMap(std::vector<byte> & bytes);
+std::vector<byte> RoundTripHeaderIdMap(std::vector<byte> & bytes);
 
 namespace
 {
@@ -41,6 +51,12 @@ namespace
         FABRIC_FIELDS_01(entries);
     };
 
+    struct IdMapRecord : Serialization::FabricSerializable
+    {
+        std::map<uint64, std::wstring> entries;
+        FABRIC_FIELDS_01(entries);
+    };
+
     std::vector<byte> Serialize(Serialization::FabricSerializable const & value)
     {
         std::vector<byte> bytes;
@@ -67,7 +83,15 @@ int main()
         StringMapRecord record;
         record.entries = {{L"network", L"\u03a9"}, {L"package", L""}};
         auto bytes = Serialize(record);
-        expect(RoundTripImportedMap(bytes) == bytes);
+        expect(RoundTripHeaderMap(bytes) == bytes);
+    };
+
+    "ImportedUserMapPreservesHeaderEncoding"_test = []
+    {
+        IdMapRecord record;
+        record.entries = {{0, L""}, {0x100000001ULL, L"replica"}};
+        auto bytes = Serialize(record);
+        expect(RoundTripHeaderIdMap(bytes) == bytes);
     };
 
     "MissingTrailingFieldPreservesDefault"_test = []
@@ -78,7 +102,7 @@ int main()
         IntegerWords expected;
         expected.high = original.high;
         expected.low = 123;
-        expect(RoundTripImportedWords(bytes) == Serialize(expected));
+        expect(RoundTripHeaderWords(bytes) == Serialize(expected));
     };
 
     "LargeIntegerPreservesHighThenLowEncoding"_test = []
@@ -87,7 +111,7 @@ int main()
         words.high = 0x1122334455667788ULL;
         words.low = 0x8877665544332211ULL;
         auto bytes = Serialize(words);
-        expect(RoundTripImportedWords(bytes) == bytes);
+        expect(RoundTripHeaderWords(bytes) == bytes);
 
         IntegerRecord record;
         expect(Common::FabricSerializer::Deserialize(record, bytes).IsSuccess()) << fatal;
@@ -95,6 +119,23 @@ int main()
         expect(Serialize(record) == bytes);
         expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(record.value), 2 * sizeof(uint64)));
         expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(Common::LargeInteger(0, 1)), sizeof(uint64)));
+    };
+
+    "CommonValueFieldsRoundTrip"_test = []
+    {
+        Common::Uri uri(L"fabric", L"", L"/app/service");
+        expect(RoundTrip(uri) == uri);
+
+        Common::FabricVersionInstance version(
+            Common::FabricVersion(Common::FabricCodeVersion(1, 2, 3, 4), Common::FabricConfigVersion(L"config")),
+            0x100000001ULL);
+        expect(RoundTrip(version) == version);
+
+        auto ranges = RoundTrip(Common::VersionRangeCollection(5, 9));
+        expect(!ranges.Contains(4));
+        expect(ranges.Contains(5));
+        expect(ranges.Contains(8));
+        expect(!ranges.Contains(9));
     };
 
     "NestedFieldsRoundTrip"_test = []

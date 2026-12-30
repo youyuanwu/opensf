@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
+#include "Common/KtlFabricSerializer.h"
 #include "NamingStoreTypes.h"
 #include "StoreServicePropertyTypes.h"
 
@@ -598,7 +599,7 @@ namespace Naming
         int64 & currentSequenceNumber)
     {
         KBuffer::SPtr bufferSPtr;
-        auto error = FabricSerializer::Serialize(&data, bufferSPtr);
+        auto error = KtlFabricSerializer::Serialize(&data, bufferSPtr);
         if (!error.IsSuccess()) { return error; }
 
         if (currentSequenceNumber == ILocalStore::OperationNumberUnspecified || currentSequenceNumber == ILocalStore::SequenceNumberIgnore)
@@ -711,7 +712,7 @@ namespace Naming
         }
 
         KBuffer::SPtr bufferSPtr;
-        error = FabricSerializer::Serialize(&nameData, bufferSPtr);
+        error = KtlFabricSerializer::Serialize(&nameData, bufferSPtr);
         if (!error.IsSuccess()) { return error; }
 
         return iReplicatedStore_.Insert(

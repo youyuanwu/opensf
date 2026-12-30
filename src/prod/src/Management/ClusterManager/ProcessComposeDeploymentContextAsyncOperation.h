@@ -20,8 +20,8 @@ namespace Management
         {
         public:
             ProcessComposeDeploymentContextAsyncOperation(
-                __in RolloutManager &,
-                __in ComposeDeploymentContext &,
+                RolloutManager &,
+                ComposeDeploymentContext &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
@@ -43,7 +43,7 @@ namespace Management
             void StartCreateApplication(Common::AsyncOperationSPtr const & thisSPtr);
             void OnCreateApplicationComplete(Common::AsyncOperationSPtr const &, bool);
             void OnCommitCreateComposeDeploymentFailureComplete(Common::ErrorCode , Common::AsyncOperationSPtr const &, bool);
-            Common::ErrorCode GetStoreDataComposeDeploymentInstance(__out StoreDataComposeDeploymentInstance &);
+            Common::ErrorCode GetStoreDataComposeDeploymentInstance(StoreDataComposeDeploymentInstance &);
 
             typedef std::function<void(Common::AsyncOperationSPtr const &)> RetryCallback;
             void TryScheduleRetry(Common::ErrorCode const &, Common::AsyncOperationSPtr const &, RetryCallback const &);

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Guid.h"
+
 namespace ServiceModel
 {
     class CServiceGroupMemberLoadMetricDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
@@ -98,7 +100,7 @@ namespace ServiceModel
         {
             if (!ignoreMemberIdentifier)
             {
-                if (first.Identifier != second.Identifier)
+                if (Common::Guid(first.Identifier) != Common::Guid(second.Identifier))
                 {
                     return Common::ErrorCode(
                         Common::ErrorCodeValue::InvalidArgument,

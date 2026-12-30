@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include <unordered_map>
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"

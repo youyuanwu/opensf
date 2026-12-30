@@ -9,7 +9,7 @@ namespace DNS
 {
     using ::_delete;
 
-    typedef KDelegate<void(__in IFabricAsyncOperationContext* pResolveContext)> FabricAsyncOperationCallback;
+    typedef KDelegate<void(IFabricAsyncOperationContext* pResolveContext)> FabricAsyncOperationCallback;
 
     class OperationCallback :
         public KShared<OperationCallback>,
@@ -24,19 +24,19 @@ namespace DNS
 
     public:
         static void Create(
-            __out OperationCallback::SPtr& spCallback,
-            __in KAllocator& allocator,
-            __in FabricAsyncOperationCallback callback
+            OperationCallback::SPtr& spCallback,
+            KAllocator& allocator,
+            FabricAsyncOperationCallback callback
             );
 
     private:
         OperationCallback(
-            __in FabricAsyncOperationCallback callback
+            FabricAsyncOperationCallback callback
         );
 
     public:
         virtual void Invoke(
-            __in_opt IFabricAsyncOperationContext *context
+            IFabricAsyncOperationContext *context
             );
 
     private:

@@ -12,7 +12,7 @@ module;
 #include "Transport/MessageTypes.h"
 #include "Transport/TransportFwd.h"
 #include "Federation/FederationPointers.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Store/StorePointers.h"
 #include "ktllogger/KtlLoggerPointers.h"

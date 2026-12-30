@@ -200,7 +200,7 @@ wstring TestHelper::ReplicaRoleToString(Reliability::ReplicaRole::Enum replicaRo
 }
 
 
-ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, __out ReplicaFlags::Enum & flags, __out bool & isCreating)
+ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, ReplicaFlags::Enum & flags, bool & isCreating)
 {
     vector<wstring> tempStrings;
     StringUtility::Split<wstring>(replicaInfoStr, tempStrings, L" ");
@@ -537,7 +537,7 @@ vector<wstring> TestHelper::ActionsToString(vector<StateMachineActionUPtr> const
     return result;
 }
 
-NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, __out unique_ptr<FailoverUnitInfo> & failoverUnitInfo)
+NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, unique_ptr<FailoverUnitInfo> & failoverUnitInfo)
 {
     vector<wstring> temp;
     StringUtility::Split<wstring>(report, temp, L"|");
@@ -736,17 +736,17 @@ AsyncOperationSPtr TestHelper::DummyHealthReportingTransport::BeginReport(
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
 {
-    UNREFERENCED_PARAMETER(message);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)message;
+    (void)timeout;
 
     return make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
 }
 
 ErrorCode TestHelper::DummyHealthReportingTransport::EndReport(
     AsyncOperationSPtr const& operation,
-    __out Transport::MessageUPtr & reply)
+    Transport::MessageUPtr & reply)
 {
-    UNREFERENCED_PARAMETER(reply);
+    (void)reply;
 
     return CompletedAsyncOperation::End(operation);
 }

@@ -5,9 +5,10 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabricruntime;
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
 #include "Common/Guid.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/ITransactionBase.h"

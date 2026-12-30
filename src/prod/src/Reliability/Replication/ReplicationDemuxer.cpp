@@ -5,7 +5,7 @@
 
 #include "EndpointTypes.h"
 #include "Transport/DatagramTypes.h"
-#include "Transport/Demuxer.h"
+#include "Transport/DemuxerTypes.h"
 #include "ReplicationActorHeader.h"
 #include "ReplicationDemuxer.h"
 

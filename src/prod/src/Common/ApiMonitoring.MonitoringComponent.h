@@ -8,7 +8,7 @@
 #include <set>
 #include <utility>
 #include <vector>
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/ApiMonitoring.ApiCallDescription.h"
 #include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
 #include "Common/ApiMonitoring.Pointers.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <FabricInfrastructureService_.h>
+import opensf.fabricinfrastructureservice.internal;
 #include "Management/Common/ServiceAgentTypes.h"
 #include "query/HandlerTypes.h"
 #include "client/ClientServerTransport/SystemMessageTypes.h"

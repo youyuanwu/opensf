@@ -5,12 +5,9 @@
 
 #pragma once 
 
+#include "Common/XmlImports.h"
 #include <memory>
 #include <string>
-#include <objidl.h>
-#include <winerror.h>
-#include <xmllite.h>
-#include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
@@ -32,37 +29,37 @@ namespace Common
         ~ComProxyXmlLiteReader();
 
         static ErrorCode Create(
-            __in std::wstring const & inputName,
-            __out ComProxyXmlLiteReaderUPtr & xmlLiteReader);
+            std::wstring const & inputName,
+            ComProxyXmlLiteReaderUPtr & xmlLiteReader);
 
         static ErrorCode Create(
-            __in std::wstring const & inputName,
-            __in IStream *inputStream,
-            __out ComProxyXmlLiteReaderUPtr & xmlLiteReader);
+            std::wstring const & inputName,
+            IStream *inputStream,
+            ComProxyXmlLiteReaderUPtr & xmlLiteReader);
 
 #if defined(PLATFORM_UNIX)
         static ErrorCode Create(
-            __in const char *xmlString,
-            __out ComProxyXmlLiteReaderUPtr & xmlLiteReader);
+            const char *xmlString,
+            ComProxyXmlLiteReaderUPtr & xmlLiteReader);
 #endif
 
-        ErrorCode GetAttributeCount(__out UINT & attributeCount);
-        ErrorCode GetDepth(__out UINT & depth);
-        ErrorCode GetLineNumber(__out UINT & lineNumber);
-        ErrorCode GetLinePosition(__out UINT & linePosition);
-        ErrorCode GetLocalName(__out std::wstring & localName);
-        ErrorCode GetNamespaceUri(__out std::wstring & namespaceUri);
-        ErrorCode GetNodeType(__out ::XmlNodeType & nodeType);
-        ErrorCode GetPrefix(__out std::wstring & prefix);
-        ErrorCode GetQualifiedName(__out std::wstring & qualifiedName);
-        ErrorCode GetValue(__out std::wstring & value);
+        ErrorCode GetAttributeCount(UINT & attributeCount);
+        ErrorCode GetDepth(UINT & depth);
+        ErrorCode GetLineNumber(UINT & lineNumber);
+        ErrorCode GetLinePosition(UINT & linePosition);
+        ErrorCode GetLocalName(std::wstring & localName);
+        ErrorCode GetNamespaceUri(std::wstring & namespaceUri);
+        ErrorCode GetNodeType(::XmlNodeType & nodeType);
+        ErrorCode GetPrefix(std::wstring & prefix);
+        ErrorCode GetQualifiedName(std::wstring & qualifiedName);
+        ErrorCode GetValue(std::wstring & value);
         bool IsEmptyElement();
         bool IsEOF();
-        ErrorCode MoveToAttributeByName(std::wstring const & attrName, std::wstring const & namespaceUri, __out bool & attrFound);
+        ErrorCode MoveToAttributeByName(std::wstring const & attrName, std::wstring const & namespaceUri, bool & attrFound);
         ErrorCode MoveToElement();
-        ErrorCode MoveToFirstAttribute(__out bool & success);
-        ErrorCode MoveToNextAttribute(__out bool & success);
-        ErrorCode Read(__out ::XmlNodeType & nodeType, __out bool & isEOF);
+        ErrorCode MoveToFirstAttribute(bool & success);
+        ErrorCode MoveToNextAttribute(bool & success);
+        ErrorCode Read(::XmlNodeType & nodeType, bool & isEOF);
 
         __declspec (property(get=get_InputName)) std::wstring const & InputName;
         std::wstring const & get_InputName() const { return this->inputName_; }
@@ -72,8 +69,8 @@ namespace Common
 
     private:
         ErrorCode SetInput(std::wstring const & inputName, ComPointer<IStream> const & stream);
-        bool TryGetLineNumber(__out UINT & lineNumber);
-        bool TryGetLinePosition(__out UINT & linePosition);
+        bool TryGetLineNumber(UINT & lineNumber);
+        bool TryGetLinePosition(UINT & linePosition);
         ErrorCode ToErrorCode(HRESULT hr, std::wstring const & operationName);
         ErrorCode OnReaderError(HRESULT hr, std::wstring const & operationName);
 

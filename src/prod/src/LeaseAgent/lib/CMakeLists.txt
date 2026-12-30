@@ -25,8 +25,10 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-    target_link_libraries(objects_LeaseAgent PRIVATE Transport opensf::os_module)
-    target_link_libraries(${lib_LeaseAgent} PUBLIC Lease PRIVATE opensf::os_module)
+    set(lease_agent_modules opensf::os_module opensf::lease_api_module
+        opensf::win32_errors_module opensf::win32_records_module)
+    target_link_libraries(objects_LeaseAgent PRIVATE Transport ${lease_agent_modules})
+    target_link_libraries(${lib_LeaseAgent} PUBLIC Lease PRIVATE ${lease_agent_modules})
 else()
     include_directories("../pch")
     add_precompiled_header(objects_LeaseAgent ../stdafx.h)

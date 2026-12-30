@@ -9,7 +9,7 @@
 #include "Hosting2/IFabricUpgradeImpl.h"
 #include "Hosting2/LocalSecretServiceManager.h"
 #include "Hosting2/ApplicationHostManagerTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/DeletionManager.h"
 #include "Hosting2/DnsServiceEnvironmentManager.h"

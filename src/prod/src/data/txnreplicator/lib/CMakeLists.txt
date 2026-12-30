@@ -23,7 +23,6 @@ include_directories("../../../ktllogger/sys/inc")
 add_library(objects_TransactionalReplicator OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
-    target_compile_definitions(objects_TransactionalReplicator PRIVATE OPENSF_IMPORT_STORAGE_OPERATIONS)
     opensf_storage_policy_objects(objects_TransactionalReplicatorCore
         ../ITransactionalReplicatorFactory.cpp ../TransactionalReplicator.cpp)
     opensf_replicator_includes(objects_TransactionalReplicatorCore)

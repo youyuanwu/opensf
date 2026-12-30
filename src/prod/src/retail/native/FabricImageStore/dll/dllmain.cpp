@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricImageStore_.h>
+#include "Common/ComBaseImports.h"
+import opensf.fabricimagestore.internal;
 #include "Management/ImageStore/NativeStoreTypes.h"
 #include "Naming/GatewayClientTypes.h"
-#include "Common/ComUtility.h"
-#include "Common/ComStringResult.h"
 #include "Common/DllConfig.h"
 #include "api/wrappers/ComNativeImageStoreClient.h"
 #include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
 
 import std;
+import opensf.win32.scalars;
 import opensf.common.tracing;
 
 using namespace Api;
@@ -51,9 +51,9 @@ BOOL APIENTRY DllMain(
 	/* [in] */ BOOLEAN isInternal,
     /* [in] */ LPCWSTR workingDirectory,    
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ __RPC__in_ecount_full(connectionStringsSize) const LPCWSTR *connectionStrings,
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **nativeImageStoreClient)
+    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **nativeImageStoreClient)
 {
     Common::DllConfig::GetConfig();
 
@@ -71,7 +71,7 @@ BOOL APIENTRY DllMain(
     
     Api::INativeImageStoreClientPtr implPtr;
     error = Management::ImageStore::NativeImageStore::CreateNativeImageStoreClient(
-		isInternal == TRUE,
+		isInternal == 1,
         dir,         
         factoryPtr,
         implPtr);
@@ -88,8 +88,8 @@ BOOL APIENTRY DllMain(
 /* [entry] */ HRESULT FabricCreateLocalNativeImageStoreClient( 
 	/* [in] */ BOOLEAN isInternal,
     /* [in] */ LPCWSTR workingDirectory,    
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **nativeImageStoreClient)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **nativeImageStoreClient)
 {
     Common::DllConfig::GetConfig();
 
@@ -106,7 +106,7 @@ BOOL APIENTRY DllMain(
 
     Api::INativeImageStoreClientPtr implPtr;
     error = Management::ImageStore::NativeImageStore::CreateNativeImageStoreClient(
-		isInternal == TRUE,
+		isInternal == 1,
         dir, 
         factoryPtr,
         implPtr);
@@ -152,7 +152,7 @@ HRESULT TryExtractApplicationPackage(
 
     if (error.IsSuccess())
     {
-        *archiveExists = result ? TRUE : FALSE;
+        *archiveExists = result;
     }
 
     return Common::ComUtility::OnPublicApiReturn(std::move(error));
@@ -173,7 +173,7 @@ HRESULT GenerateSfpkg(
     auto error = Management::ImageStore::ImageStoreUtility::GenerateSfpkg(
         parsed_appPackageRootDirectory,
         parsed_destinationDirectory,
-        (applyCompression == TRUE),
+        (applyCompression == 1),
         parsed_sfPkgName,
         result);
     if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }

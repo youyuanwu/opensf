@@ -30,8 +30,8 @@ namespace Reliability
 
             Common::ErrorCode EndGetNext(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out bool & isLast,
-                __out Common::ComPointer<IFabricOperationData> & operation);
+                bool & isLast,
+                Common::ComPointer<IFabricOperationData> & operation);
             
         private:
             class GetNextAsyncOperation;

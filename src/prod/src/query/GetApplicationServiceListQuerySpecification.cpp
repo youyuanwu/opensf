@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include <map>
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
@@ -14,6 +13,7 @@
 #include "QuerySpecificationId.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.query.specifications;
 

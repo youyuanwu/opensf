@@ -3,10 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUtility.h"
+#include "Common/ComBaseImports.h"
 #include "Common/Guid.h"
 #include "Common/RwLock.h"
 #include "ServiceModel/reliability/failover/FaultType.h"
@@ -14,6 +11,7 @@
 #include "AccessStatusType.h"
 
 import std;
+import opensf.fabrictypes.internal;
 import opensf.common.formatting;
 import opensf.failover.ra.contracts;
 import opensf.failover.ra.events;
@@ -209,10 +207,10 @@ HRESULT ComStatefulServicePartition::CreateReplicator(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    hr = localReplicator->QueryInterface(::IID_IFabricReplicator, (LPVOID*) replicator);
+    hr = localReplicator->QueryInterface(::IID_IFabricReplicator, reinterpret_cast<void **>(replicator));
     ASSERT_IFNOT(SUCCEEDED(hr), "Built-in replicator failed a QI for IFabricReplicator.");
     
-    hr = localReplicator->QueryInterface(::IID_IFabricStateReplicator, (LPVOID*) stateReplicator);;
+    hr = localReplicator->QueryInterface(::IID_IFabricStateReplicator, reinterpret_cast<void **>(stateReplicator));
     ASSERT_IFNOT(SUCCEEDED(hr), "Built-in replicator failed a QI for IFabricStateReplicator.");
 
     return ComUtility::OnPublicApiReturn(S_OK);
@@ -409,7 +407,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
         factory,
         dataLossHandler,
         primaryReplicator,
-        (PHANDLE)transactionalReplicator);
+        reinterpret_cast<void **>(transactionalReplicator));
 
     if (FAILED(hr))
     {
@@ -459,7 +457,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
         factory,
         dataLossHandler,
         primaryReplicator,
-        (PHANDLE)transactionalReplicator);
+        reinterpret_cast<void **>(transactionalReplicator));
 
     if (FAILED(hr))
     {

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <FabricAbi.h>
+import opensf.win32.scalars;
 
 namespace DNS
 {

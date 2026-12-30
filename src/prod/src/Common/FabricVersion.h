@@ -9,7 +9,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/FabricCodeVersion.h"
 #include "Common/FabricConfigVersion.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
 
 namespace Common

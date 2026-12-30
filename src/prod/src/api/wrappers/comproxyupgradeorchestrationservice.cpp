@@ -6,11 +6,11 @@
 module;
 
 #include "api/wrappers/ComAgentTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TimeSpan.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/FabricSerialization.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/ScopedHeap.h"
 #include "Common/XmlFwd.h"
 #include "ServiceModel/Constants.h"
@@ -86,7 +86,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent);
         virtual Common::ErrorCode EndCallSystemService(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __inout std::wstring & outputBlob);
+            std::wstring & outputBlob);
 
     private:
         class StartClusterConfigurationUpgradeOperation;
@@ -115,8 +115,8 @@ class ComProxyUpgradeOrchestrationService::StartClusterConfigurationUpgradeOpera
 
 public:
     StartClusterConfigurationUpgradeOperation(
-        __in IFabricUpgradeOrchestrationService & comImpl,
-        __in FABRIC_START_UPGRADE_DESCRIPTION * startUpgradeDescription,
+        IFabricUpgradeOrchestrationService & comImpl,
+        FABRIC_START_UPGRADE_DESCRIPTION * startUpgradeDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -174,7 +174,7 @@ class ComProxyUpgradeOrchestrationService::GetClusterConfigurationUpgradeStatusO
 
 public:
     GetClusterConfigurationUpgradeStatusOperation(
-        __in IFabricUpgradeOrchestrationService & comImpl,
+        IFabricUpgradeOrchestrationService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -226,7 +226,7 @@ class ComProxyUpgradeOrchestrationService::GetClusterConfigurationOperation : pu
 
 public:
     GetClusterConfigurationOperation(
-        __in IFabricUpgradeOrchestrationService & comImpl,
+        IFabricUpgradeOrchestrationService & comImpl,
         wstring const & apiVersion,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -282,7 +282,7 @@ class ComProxyUpgradeOrchestrationService::GetUpgradesPendingApprovalOperation :
 
 public:
     GetUpgradesPendingApprovalOperation(
-        __in IFabricUpgradeOrchestrationService & comImpl,
+        IFabricUpgradeOrchestrationService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -328,7 +328,7 @@ class ComProxyUpgradeOrchestrationService::StartApprovedUpgradesOperation : publ
 
 public:
     StartApprovedUpgradesOperation(
-        __in IFabricUpgradeOrchestrationService & comImpl,
+        IFabricUpgradeOrchestrationService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -510,7 +510,7 @@ AsyncOperationSPtr ComProxyUpgradeOrchestrationService::BeginCallSystemService(
 
 ErrorCode ComProxyUpgradeOrchestrationService::EndCallSystemService(
     Common::AsyncOperationSPtr const & asyncOperation,
-    __inout std::wstring & outputBlob)
+    std::wstring & outputBlob)
 {
 	return EndCallSystemServiceInternal(
 		asyncOperation,

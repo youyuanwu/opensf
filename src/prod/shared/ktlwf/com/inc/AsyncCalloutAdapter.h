@@ -25,8 +25,8 @@ namespace Ktl
         // If Begin succeeds, OnComOperationStarted must be called.
         //
         // HRESULT StartMyOperation(
-        //     __in_opt KAsyncContextBase* const parentAsyncContext,
-        //     __in_opt KAsyncContextBase::CompletionCallback callbackPtr)
+        //     KAsyncContextBase* const parentAsyncContext,
+        //     KAsyncContextBase::CompletionCallback callbackPtr)
         // {
         //     ComPointer<IFabricAsyncOperationContext> context;
         //     HRESULT hr = _myInterface->BeginMyOperation(this, context.InitializationAddress());
@@ -63,25 +63,25 @@ namespace Ktl
             // NOTE: Must be called by derivation Start*() methods ince the underlying COM op has been
             //       successfully started
             void OnComOperationStarted(
-                __in IFabricAsyncOperationContext& Context,
-                __in_opt KAsyncContextBase *const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+                IFabricAsyncOperationContext& Context,
+                KAsyncContextBase *const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr);
 
             // Derivations must implement this method and call End
-            virtual HRESULT OnEnd(__in IFabricAsyncOperationContext& Context) = 0;
+            virtual HRESULT OnEnd(IFabricAsyncOperationContext& Context) = 0;
 
             VOID OnReuse() override;
 
         private:
-            void STDMETHODCALLTYPE Invoke(__in IFabricAsyncOperationContext *context) override;
+            void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext *context) override;
             VOID OnStart() override;
             VOID OnCancel() override;
 
             void TryCompleteOperation(
-                __in IFabricAsyncOperationContext& Context, 
-                __in BOOLEAN ExpectCompletedSynchronously);
+                IFabricAsyncOperationContext& Context,
+                BOOLEAN ExpectCompletedSynchronously);
 
-            void TryCompleteOperation(__in IFabricAsyncOperationContext& Context);
+            void TryCompleteOperation(IFabricAsyncOperationContext& Context);
 
         private:
             Common::ComPointer<IFabricAsyncOperationContext>    _Context;
@@ -109,7 +109,7 @@ namespace Ktl
 
         template <class OperationToImplement>
         void STDMETHODCALLTYPE 
-        AsyncCallOutAdapter<OperationToImplement>::Invoke(__in IFabricAsyncOperationContext* Context)
+        AsyncCallOutAdapter<OperationToImplement>::Invoke(IFabricAsyncOperationContext* Context)
         {
             // Callback from COM operation. Attempt to complete the operation.
             TryCompleteOperation(*Context, false);
@@ -118,9 +118,9 @@ namespace Ktl
         template <class OperationToImplement>
         void 
         AsyncCallOutAdapter<OperationToImplement>::OnComOperationStarted(
-            __in IFabricAsyncOperationContext& Context,
-            __in_opt KAsyncContextBase *const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+            IFabricAsyncOperationContext& Context,
+            KAsyncContextBase *const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr)
         {
             _Context.SetAndAddRef(&Context);
 
@@ -161,8 +161,8 @@ namespace Ktl
         template <class OperationToImplement>
         void 
         AsyncCallOutAdapter<OperationToImplement>::TryCompleteOperation(
-            __in IFabricAsyncOperationContext& Context, 
-            __in BOOLEAN ExpectCompletedSynchronously)
+            IFabricAsyncOperationContext& Context,
+            BOOLEAN ExpectCompletedSynchronously)
         {
             if (Context.CompletedSynchronously() != ExpectCompletedSynchronously)
             {
@@ -174,7 +174,7 @@ namespace Ktl
 
         template <class OperationToImplement>
         void 
-        AsyncCallOutAdapter<OperationToImplement>::TryCompleteOperation(__in IFabricAsyncOperationContext& Context)
+        AsyncCallOutAdapter<OperationToImplement>::TryCompleteOperation(IFabricAsyncOperationContext& Context)
         {
             // Two conditions must hold for the operation to be completed:
             //   - the COM operation has completed

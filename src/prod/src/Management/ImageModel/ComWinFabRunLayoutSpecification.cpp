@@ -5,12 +5,11 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
+import opensf.fabrictypes.internal;
 import opensf.fabriccommon.internal;
 
 import std;
@@ -74,7 +73,7 @@ HRESULT Management::ImageModel::CreateWinFabRunLayoutSpecification(
     /* [retval][out] */ void **fabricLayoutSpecification)
 {
     ComPointer<ComWinFabRunLayoutSpecification> comWinFabRunLayoutSpecificationCPtr = make_com<ComWinFabRunLayoutSpecification>();
-    return comWinFabRunLayoutSpecificationCPtr->QueryInterface(riid, (LPVOID*)fabricLayoutSpecification);
+    return comWinFabRunLayoutSpecificationCPtr->QueryInterface(riid, fabricLayoutSpecification);
 }
 
 ComWinFabRunLayoutSpecification::ComWinFabRunLayoutSpecification()

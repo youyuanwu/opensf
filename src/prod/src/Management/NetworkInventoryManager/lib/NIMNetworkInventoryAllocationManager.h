@@ -61,7 +61,7 @@ namespace Management
             // Complete the invoke request and get the reply.
             Common::ErrorCode EndNetworkCreate(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkCreateResponseMessage> & reply);
+                std::shared_ptr<NetworkCreateResponseMessage> & reply);
 
             //--------
             // Start the BeginNetworkRemove invoke async operation.
@@ -74,7 +74,7 @@ namespace Management
             // Complete the invoke request and get the reply.
             Common::ErrorCode EndNetworkRemove(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
 
             //--------
             // Start the BeginNetworkNodeRemove invoke async operation.
@@ -87,7 +87,7 @@ namespace Management
             // Complete the invoke request and get the reply.
             Common::ErrorCode EndNetworkNodeRemove(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
 
             //--------
             // Start the BeginNetworkEnumerate invoke async operation.
@@ -100,7 +100,7 @@ namespace Management
             // Complete the invoke request and get the reply.
             Common::ErrorCode EndNetworkEnumerate(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkEnumerateResponseMessage> & reply);
+                std::shared_ptr<NetworkEnumerateResponseMessage> & reply);
 
             //--------
             // Start the BeginAssociateApplication invoke async operation.
@@ -127,7 +127,7 @@ namespace Management
             // Complete the invoke request and get the reply.
             Common::ErrorCode EndAcquireEntryBlock(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkAllocationResponseMessage> & reply);
+                std::shared_ptr<NetworkAllocationResponseMessage> & reply);
 
             //--------
             // Get a network by name

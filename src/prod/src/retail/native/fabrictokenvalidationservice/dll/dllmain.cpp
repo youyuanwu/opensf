@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTokenValidationService_.h>
-#include "Common/ComUnknownBase.h"
+import opensf.fabrictokenvalidationservice.internal;
 #include "Common/SecurityConfig.h"
 #include "Common/ScopedHeap.h"
+#include "Common/ComBaseImports.h"
 #include "api/wrappers/ComStringMapResult.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/TraceTextFileSink.h"
 #include "api/definitions/InterfacePointers.h"
@@ -25,8 +24,8 @@
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricTokenValidationServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricTokenValidationServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricTokenValidationServiceAgent)
 {
     Api::ITokenValidationServiceAgentFactoryPtr factoryPtr = Management::TokenValidationService::TokenValidationServiceAgentFactory::Create();
 

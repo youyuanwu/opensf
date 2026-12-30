@@ -27,8 +27,8 @@ namespace Management
 
         public:
             ClusterManagerFactory(
-                __in Reliability::FederationWrapper &, 
-                __in Reliability::ServiceResolver &,
+                Reliability::FederationWrapper &,
+                Reliability::ServiceResolver &,
                 std::wstring const & clientConnectionAddress,
                 Api::IClientFactoryPtr const &, 
                 std::wstring const & replicatorAddress,
@@ -66,7 +66,7 @@ namespace Management
                 std::vector<byte> const & initializationData, 
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID replicaId,
-                __out Api::IStatefulServiceReplicaPtr & serviceReplica) override;
+                Api::IStatefulServiceReplicaPtr & serviceReplica) override;
 
         private:
             void OnServiceChangeRole(SystemServices::SystemServiceLocation const &, Test_ReplicaRef const &);

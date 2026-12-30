@@ -2,8 +2,8 @@
 
 #include "IOperationDataStream.h"
 #include "Common/ErrorCode.h"
-#include <FabricAbi.h>
-#include <sal.h>
+#include "Common/HResultImports.h"
+import opensf.win32.scalars;
 #include <FabricAsyncContextBase.h>
 
 namespace TxnReplicator

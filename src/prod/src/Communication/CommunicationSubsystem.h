@@ -49,10 +49,10 @@ namespace Communication
     {
     public:
         CommunicationSubsystem(
-            __in Reliability::IReliabilitySubsystem &,
-            __in Hosting2::IHostingSubsystem &,
-            __in Hosting2::IRuntimeSharingHelper &,
-            __in Transport::IpcServer &,
+            Reliability::IReliabilitySubsystem &,
+            Hosting2::IHostingSubsystem &,
+            Hosting2::IRuntimeSharingHelper &,
+            Transport::IpcServer &,
             std::wstring const & listenAddress,
             std::wstring const & replicatorAddress,
             Transport::SecuritySettings const& clusterSecuritySettings,

@@ -27,6 +27,8 @@ def inventory(build):
         if not (source.is_relative_to(ROOT / "src") or source.is_relative_to(ROOT / "opensf")):
             continue
         obj = directory / entry["output"]
+        if obj.suffix == ".bmi":
+            continue
         if source.name in ("ktlpal.cpp", "KtlEnvironment.cpp", "knt.cpp", "ksemaphore.cpp", "kthread.cpp", "kspinlock.cpp"):
             raise ValueError(f"retired KTL backend in build: {source}")
         objects[str(obj)] = source.relative_to(ROOT).as_posix()

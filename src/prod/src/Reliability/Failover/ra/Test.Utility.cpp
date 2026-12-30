@@ -5,6 +5,7 @@
 
 #include "Common/DateTime.h"
 #include "Common/Global.h"
+#include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"
 #include "Test.Utility.TestLog.h"
 #include "Test.Utility.h"

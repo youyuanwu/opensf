@@ -7,17 +7,12 @@
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
 #include "Common/DateTimeInterop.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
-#include "Common/JsonReader.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonReaderWriter.h"
-#include "Common/JsonWriter.h"
 #include "Common/Serializable.h"
+import opensf.common.json;
 #include "Common/TimeSpan.h"
 #include "Common/Types.h"
 #include "Common/Uri.h"
@@ -33,6 +28,11 @@
 #include "ServiceModel/naming/NamingTypes.h"
 #include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
 #include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
+
+// Load the concrete JSON backend after the model headers to avoid a Clang 21
+// crash evaluating the vector<wstring> initializer in PSDTest.
+#include "Common/JsonReader.h"
+#include "Common/JsonWriter.h"
 
 import boost.ut;
 import opensf.common.strings;
@@ -66,7 +66,7 @@ namespace Common
             ADD_ENUM_VALUE(OBJECT_KIND_INVALID)
         END_DECLARE_ENUM_SERIALIZER()
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val)
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val)
         {
             switch (val)
             {
@@ -2372,7 +2372,7 @@ namespace Common
                 HRESULT GetStringValue(WCHAR *, ULONG) { return E_UNEXPECTED; }
             } reader;
             std::wstring value = L"unchanged";
-            expect(ReadJsonString(reader, value) == HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW));
+            expect(ReadJsonString(reader, value) == opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
             expect(value == L"unchanged");
         };
         "JSonSerializationTestSuite/SimpleMapWithVectorTest"_test = [] { Cases().SimpleMapWithVectorTest(); };

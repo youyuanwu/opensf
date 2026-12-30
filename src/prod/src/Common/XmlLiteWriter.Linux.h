@@ -5,12 +5,9 @@
 
 #pragma once
 
+#include "Common/XmlImports.h"
 #include <atomic>
 #include <libxml/tree.h>
-#include <objidl.h>
-#include <Unknwn.h>
-#include <winerror.h>
-#include <xmllite.h>
 
 #define U_HAVE_INT64_T  1
 #define U_HAVE_UINT64_T 1
@@ -28,26 +25,26 @@ namespace Common
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
                 REFIID riid,
-                _COM_Outptr_ void **ppvObject);
+                void **ppvObject);
         virtual ULONG STDMETHODCALLTYPE AddRef( void);
         virtual ULONG STDMETHODCALLTYPE Release( void);
 
     public: 
         virtual HRESULT STDMETHODCALLTYPE Read( 
-            __out_bcount_part(cb, *pcbRead)  void *pv,
+            void *pv,
             ULONG cb,
-            __out_opt  ULONG *pcbRead);
+            ULONG *pcbRead);
         
         virtual HRESULT STDMETHODCALLTYPE Write( 
-            __in_bcount(cb)  const void *pv,
+            const void *pv,
             ULONG cb,
-            __out_opt  ULONG *pcbWritten);
+            ULONG *pcbWritten);
 
     public:
         virtual HRESULT STDMETHODCALLTYPE Seek( 
             LARGE_INTEGER dlibMove,
             DWORD dwOrigin,
-            __out_opt  ULARGE_INTEGER *plibNewPosition);
+            ULARGE_INTEGER *plibNewPosition);
         
         virtual HRESULT STDMETHODCALLTYPE SetSize( 
             ULARGE_INTEGER libNewSize);
@@ -55,8 +52,8 @@ namespace Common
         virtual HRESULT STDMETHODCALLTYPE CopyTo( 
             IStream *pstm,
             ULARGE_INTEGER cb,
-            __out_opt  ULARGE_INTEGER *pcbRead,
-            __out_opt  ULARGE_INTEGER *pcbWritten);
+            ULARGE_INTEGER *pcbRead,
+            ULARGE_INTEGER *pcbWritten);
         
         virtual HRESULT STDMETHODCALLTYPE Commit( 
             DWORD grfCommitFlags);
@@ -74,11 +71,11 @@ namespace Common
             DWORD dwLockType);
         
         virtual HRESULT STDMETHODCALLTYPE Stat( 
-            __RPC__out STATSTG *pstatstg,
+            STATSTG *pstatstg,
             DWORD grfStatFlag);
         
         virtual HRESULT STDMETHODCALLTYPE Clone( 
-            __RPC__deref_out_opt IStream **ppstm);
+            IStream **ppstm);
 
     public:
         xmlBufferPtr GetXmlBuffer() { return buf_; }
@@ -97,112 +94,112 @@ namespace Common
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
                 REFIID riid,
-                _COM_Outptr_ void **ppvObject);
+                void **ppvObject);
         virtual ULONG STDMETHODCALLTYPE AddRef( void);
         virtual ULONG STDMETHODCALLTYPE Release( void);
 
     public:
         virtual HRESULT STDMETHODCALLTYPE SetOutput( 
-            _In_opt_  IUnknown *pOutput);
+            IUnknown *pOutput);
         
         virtual HRESULT STDMETHODCALLTYPE GetProperty( 
-            _In_  UINT nProperty,
-            _Out_  LONG_PTR *ppValue);
+            UINT nProperty,
+            LONG_PTR *ppValue);
         
         virtual HRESULT STDMETHODCALLTYPE SetProperty( 
-            _In_  UINT nProperty,
-            _In_opt_  LONG_PTR pValue);
+            UINT nProperty,
+            LONG_PTR pValue);
         
         virtual HRESULT STDMETHODCALLTYPE WriteAttributes( 
-            _In_  IXmlReader *pReader,
-            _In_  BOOL fWriteDefaultAttributes);
+            IXmlReader *pReader,
+            BOOL fWriteDefaultAttributes);
         
         virtual HRESULT STDMETHODCALLTYPE WriteAttributeString( 
-            _In_opt_  LPCWSTR pwszPrefix,
-            _In_opt_  LPCWSTR pwszLocalName,
-            _In_opt_  LPCWSTR pwszNamespaceUri,
-            _In_opt_  LPCWSTR pwszValue);
+            LPCWSTR pwszPrefix,
+            LPCWSTR pwszLocalName,
+            LPCWSTR pwszNamespaceUri,
+            LPCWSTR pwszValue);
         
         virtual HRESULT STDMETHODCALLTYPE WriteCData( 
-            _In_opt_  LPCWSTR pwszText);
+            LPCWSTR pwszText);
         
         virtual HRESULT STDMETHODCALLTYPE WriteCharEntity( 
-            _In_  WCHAR wch);
+            WCHAR wch);
         
         virtual HRESULT STDMETHODCALLTYPE WriteChars( 
-            _In_reads_opt_(cwch)  const WCHAR *pwch,
-            _In_  UINT cwch);
+            const WCHAR *pwch,
+            UINT cwch);
         
         virtual HRESULT STDMETHODCALLTYPE WriteComment( 
-            _In_opt_  LPCWSTR pwszComment);
+            LPCWSTR pwszComment);
         
         virtual HRESULT STDMETHODCALLTYPE WriteDocType( 
-            _In_opt_  LPCWSTR pwszName,
-            _In_opt_  LPCWSTR pwszPublicId,
-            _In_opt_  LPCWSTR pwszSystemId,
-            _In_opt_  LPCWSTR pwszSubset);
+            LPCWSTR pwszName,
+            LPCWSTR pwszPublicId,
+            LPCWSTR pwszSystemId,
+            LPCWSTR pwszSubset);
         
         virtual HRESULT STDMETHODCALLTYPE WriteElementString( 
-            _In_opt_  LPCWSTR pwszPrefix,
-            _In_      LPCWSTR pwszLocalName,
-            _In_opt_  LPCWSTR pwszNamespaceUri,
-            _In_opt_  LPCWSTR pwszValue);
+            LPCWSTR pwszPrefix,
+            LPCWSTR pwszLocalName,
+            LPCWSTR pwszNamespaceUri,
+            LPCWSTR pwszValue);
         
         virtual HRESULT STDMETHODCALLTYPE WriteEndDocument( void);
         
         virtual HRESULT STDMETHODCALLTYPE WriteEndElement( void);
         
         virtual HRESULT STDMETHODCALLTYPE WriteEntityRef( 
-            _In_  LPCWSTR pwszName);
+            LPCWSTR pwszName);
         
         virtual HRESULT STDMETHODCALLTYPE WriteFullEndElement( void);
         
         virtual HRESULT STDMETHODCALLTYPE WriteName( 
-            _In_  LPCWSTR pwszName);
+            LPCWSTR pwszName);
         
         virtual HRESULT STDMETHODCALLTYPE WriteNmToken( 
-            _In_  LPCWSTR pwszNmToken);
+            LPCWSTR pwszNmToken);
         
         virtual HRESULT STDMETHODCALLTYPE WriteNode( 
-            _In_  IXmlReader *pReader,
-            _In_  BOOL fWriteDefaultAttributes);
+            IXmlReader *pReader,
+            BOOL fWriteDefaultAttributes);
         
         virtual HRESULT STDMETHODCALLTYPE WriteNodeShallow( 
-            _In_  IXmlReader *pReader,
-            _In_  BOOL fWriteDefaultAttributes);
+            IXmlReader *pReader,
+            BOOL fWriteDefaultAttributes);
         
         virtual HRESULT STDMETHODCALLTYPE WriteProcessingInstruction( 
-            _In_  LPCWSTR pwszName,
-            _In_opt_  LPCWSTR pwszText);
+            LPCWSTR pwszName,
+            LPCWSTR pwszText);
         
         virtual HRESULT STDMETHODCALLTYPE WriteQualifiedName( 
-            _In_  LPCWSTR pwszLocalName,
-            _In_opt_  LPCWSTR pwszNamespaceUri);
+            LPCWSTR pwszLocalName,
+            LPCWSTR pwszNamespaceUri);
         
         virtual HRESULT STDMETHODCALLTYPE WriteRaw( 
-            _In_opt_  LPCWSTR pwszData);
+            LPCWSTR pwszData);
         
         virtual HRESULT STDMETHODCALLTYPE WriteRawChars( 
-            _In_reads_opt_(cwch)  const WCHAR *pwch,
-            _In_  UINT cwch);
+            const WCHAR *pwch,
+            UINT cwch);
         
         virtual HRESULT STDMETHODCALLTYPE WriteStartDocument( 
-            _In_  XmlStandalone standalone);
+            XmlStandalone standalone);
         
         virtual HRESULT STDMETHODCALLTYPE WriteStartElement( 
-            _In_opt_  LPCWSTR pwszPrefix,
-            _In_  LPCWSTR pwszLocalName,
-            _In_opt_  LPCWSTR pwszNamespaceUri);
+            LPCWSTR pwszPrefix,
+            LPCWSTR pwszLocalName,
+            LPCWSTR pwszNamespaceUri);
         
         virtual HRESULT STDMETHODCALLTYPE WriteString( 
-            _In_opt_  LPCWSTR pwszText);
+            LPCWSTR pwszText);
         
         virtual HRESULT STDMETHODCALLTYPE WriteSurrogateCharEntity( 
-            _In_  WCHAR wchLow,
-            _In_  WCHAR wchHigh);
+            WCHAR wchLow,
+            WCHAR wchHigh);
         
         virtual HRESULT STDMETHODCALLTYPE WriteWhitespace( 
-            _In_opt_  LPCWSTR pwszWhitespace);
+            LPCWSTR pwszWhitespace);
         
         virtual HRESULT STDMETHODCALLTYPE Flush( void);
 

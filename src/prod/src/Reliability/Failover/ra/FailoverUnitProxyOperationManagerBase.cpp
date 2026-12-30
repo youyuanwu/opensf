@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
 #include "Common/ApiMonitoring.ApiCallDescription.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 

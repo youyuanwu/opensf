@@ -96,8 +96,8 @@ void TestImageBuilder::MockUnprovisionApplicationType(
 ErrorCode TestImageBuilder::GetApplicationTypeInfo(
     std::wstring const &,
     TimeSpan const,
-    __out ServiceModelTypeName &,
-    __out ServiceModelVersion &)
+    ServiceModelTypeName &,
+    ServiceModelVersion &)
 {
     return GetNextError();
 }
@@ -105,8 +105,8 @@ ErrorCode TestImageBuilder::GetApplicationTypeInfo(
 ErrorCode TestImageBuilder::BuildManifestContexts(
     vector<ApplicationTypeContext> const& applicationTypeContexts,
     TimeSpan const timeout,
-    __out std::vector<StoreDataApplicationManifest> &,
-    __out std::vector<StoreDataServiceManifest> &)
+    std::vector<StoreDataApplicationManifest> &,
+    std::vector<StoreDataServiceManifest> &)
 {
     (void)applicationTypeContexts;
     (void)timeout;
@@ -121,10 +121,10 @@ ErrorCode TestImageBuilder::Test_BuildApplicationType(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     TimeSpan const,
-    __out vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    __out wstring &,
-    __out ApplicationHealthPolicy &,
-    __out map<wstring, wstring> &)
+    vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    wstring &,
+    ApplicationHealthPolicy &,
+    map<wstring, wstring> &)
 {
     (void)activityId;
     (void)buildPath;
@@ -150,7 +150,7 @@ ErrorCode TestImageBuilder::Test_BuildApplication(
     ServiceModelVersion const & typeVersion,
     std::map<std::wstring, std::wstring> const & parameters,
     TimeSpan const,
-    __out DigestedApplicationDescription & appDescription)
+    DigestedApplicationDescription & appDescription)
 {
     (void)typeName;
     (void)typeVersion;
@@ -222,7 +222,7 @@ ErrorCode TestImageBuilder::GetFabricVersionInfo(
     std::wstring const & codeFilepath,
     std::wstring const & clusterManifestFilepath,
     Common::TimeSpan const timeout,
-    __out Common::FabricVersion &)
+    Common::FabricVersion &)
 {
     (void)codeFilepath;
     (void)clusterManifestFilepath;
@@ -246,7 +246,7 @@ ErrorCode TestImageBuilder::ProvisionFabric(
 ErrorCode TestImageBuilder::GetClusterManifestContents(
     FabricConfigVersion const &,
     TimeSpan const,
-    __out std::wstring &)
+    std::wstring &)
 {
     return GetNextError();
 }
@@ -255,7 +255,7 @@ ErrorCode TestImageBuilder::UpgradeFabric(
     FabricVersion const & currentVersion,
     FabricVersion const & targetVersion,
     TimeSpan const timeout,
-    __out bool & isConfigOnly)
+    bool & isConfigOnly)
 {
     (void)currentVersion;
     (void)targetVersion;
@@ -385,7 +385,7 @@ bool TestImageBuilder::SharedStateWrapper::TryGetServiceManifest(
     ServiceModelVersion const & typeVersion,
     std::wstring const & name,
     std::wstring const & version,
-    __out ServiceModelServiceManifestDescription & result)
+    ServiceModelServiceManifestDescription & result)
 {
     auto itName = sharedState_->AppTypeServiceManifests.find(typeName);
     if (itName != sharedState_->AppTypeServiceManifests.end())

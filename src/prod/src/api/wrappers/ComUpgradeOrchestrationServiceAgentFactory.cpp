@@ -34,8 +34,8 @@ ComUpgradeOrchestrationServiceAgentFactory::~ComUpgradeOrchestrationServiceAgent
 }
 
 HRESULT ComUpgradeOrchestrationServiceAgentFactory::CreateFabricUpgradeOrchestrationServiceAgent(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricUpgradeOrchestrationServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricUpgradeOrchestrationServiceAgent)
 {
     if (riid != IID_IFabricUpgradeOrchestrationServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricUpgradeOrchestrationServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

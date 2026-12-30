@@ -1,11 +1,8 @@
 #pragma once
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <sal.h>
+import opensf.fabrictypes.internal;
+#include "Common/ComBaseImports.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Stopwatch.h"
 #include "Common/VariableArgument.h"

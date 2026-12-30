@@ -1,11 +1,6 @@
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
+import opensf.fabricruntime.internal;
 #include "Common/CommonConfig.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricEnvironment.h"
@@ -19,6 +14,7 @@ module;
 #include "ServiceModel/reliability/replication/REConfigBase.h"
 #include "ServiceModel/reliability/replication/REConfigValues.h"
 #include "ServiceModel/reliability/replication/ReplicatorSettings.h"
+#include "Common/ComBaseImports.h"
 #include "ServiceModel/reliability/replication/ComReplicatorSettingsResult.h"
 #include "ServiceModel/data/txnreplicator/TRConfigPointers.h"
 #include "ServiceModel/data/txnreplicator/TRConfigMacros.h"

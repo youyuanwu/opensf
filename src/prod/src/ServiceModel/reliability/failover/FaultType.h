@@ -6,7 +6,7 @@
 #pragma once
 
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 
 namespace Reliability
 {

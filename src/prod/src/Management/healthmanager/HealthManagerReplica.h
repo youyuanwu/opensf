@@ -31,10 +31,10 @@ namespace Management
 
         public:
             HealthManagerReplica(
-                __in Store::KeyValueStoreReplica &,
+                Store::KeyValueStoreReplica &,
                 Common::Guid partitionId,
                 FABRIC_REPLICA_ID replicaId,
-                __in Federation::FederationSubsystem & federation, 
+                Federation::FederationSubsystem & federation,
                 Common::ComponentRoot const & parentRoot);
 
             virtual ~HealthManagerReplica();
@@ -59,7 +59,7 @@ namespace Management
 
             Common::ErrorCode AddQuery(
                 Common::AsyncOperationSPtr const & queryOperation,
-                __in IQueryProcessor * queryProcessor);
+                IQueryProcessor * queryProcessor);
 
             void QueueReportForCompletion(ReportRequestContext && context, Common::ErrorCode && error);
             void QueueSequenceStreamForCompletion(SequenceStreamRequestContext && context, Common::ErrorCode && error);
@@ -93,25 +93,25 @@ namespace Management
                 std::wstring const & applicationName,
                 std::vector<std::wstring> const & upgradeDomains,
                 ServiceModel::ApplicationHealthPolicy const * policy,
-                __inout bool & result,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const override;
+                bool & result,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const override;
 
             Common::ErrorCode GetClusterUpgradeSnapshot(
                 Common::ActivityId const & activityId,
-                __inout ClusterUpgradeStateSnapshot & snapshot) const override;
+                ClusterUpgradeStateSnapshot & snapshot) const override;
 
             Common::ErrorCode AppendToClusterUpgradeSnapshot(
                 Common::ActivityId const & activityId,
                 std::vector<std::wstring> const & upgradeDomains,
-                __inout ClusterUpgradeStateSnapshot & snapshot) const override;
+                ClusterUpgradeStateSnapshot & snapshot) const override;
 
             Common::ErrorCode IsClusterHealthy(
                 Common::ActivityId const & activityId,
                 std::vector<std::wstring> const & upgradeDomains,
                 ClusterUpgradeStateSnapshot const & baseline,
-                __inout bool & result,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                __inout std::vector<std::wstring> & applicationsWithoutAppType) const override;
+                bool & result,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                std::vector<std::wstring> & applicationsWithoutAppType) const override;
 
             // Method used by FabricTest. 
             // It needs to pass in specified policies rather than used the saved policies.
@@ -122,9 +122,9 @@ namespace Management
                 ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradePolicy,
                 ServiceModel::ApplicationHealthPolicyMapSPtr const & applicationHealthPolicies,
                 ClusterUpgradeStateSnapshot const & baseline,
-                __inout bool & result,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                __inout std::vector<std::wstring> & applicationsWithoutAppType) const;
+                bool & result,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                std::vector<std::wstring> & applicationsWithoutAppType) const;
                         
             // *******************************************
             // State methods called by KeyValueStoreReplica methods 
@@ -133,7 +133,7 @@ namespace Management
             // *******************************************
 
             Common::ErrorCode OnOpen(
-                __in Store::IReplicatedStore * store,
+                Store::IReplicatedStore * store,
                 SystemServices::SystemServiceMessageFilterSPtr const & messageFilter);
 
             Common::ErrorCode OnClose();
@@ -165,7 +165,7 @@ namespace Management
 
             Common::ErrorCode Test_EndProcessRequest(
                 Common::AsyncOperationSPtr const &,
-                __out Transport::MessageUPtr & reply);
+                Transport::MessageUPtr & reply);
 
             bool Test_IsOpened() const;
 
@@ -179,7 +179,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
             virtual Common::ErrorCode EndProcessQuery(
                 Common::AsyncOperationSPtr const & operation, 
-                _Out_ Transport::MessageUPtr & reply);
+                Transport::MessageUPtr & reply);
 
         private:
             Common::ErrorCode RegisterMessageHandler();
@@ -203,12 +203,12 @@ namespace Management
 
             Common::ErrorCode GetClusterEntity(
                 Common::ActivityId const & activityId, 
-                __inout ClusterEntitySPtr & cluster) const;
+                ClusterEntitySPtr & cluster) const;
 
             Common::ErrorCode GetApplicationEntity(
                 Common::ActivityId const & activityId,
                 std::wstring const & applicationName,
-                __inout HealthEntitySPtr & entity) const;
+                HealthEntitySPtr & entity) const;
             
             Common::ErrorCode ToNamingGatewayReply(Common::ErrorCode const & error);
 

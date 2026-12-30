@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include "Common/ComBaseImports.h"
+import opensf.fabricruntime;
 #include "SubsystemTypes.h"
 #include "Common/ActivityDescription.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/Endpoint.h"
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
 #include "Transport/IpcTypes.h"
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "Transport/TcpTransportUtility.h"
 #include "ServiceModel/hosting2/ApplicationHostClosedEventArgs.h"
 #include "ServiceModel/hosting2/RuntimeClosedEventArgs.h"

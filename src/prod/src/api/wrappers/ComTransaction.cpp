@@ -5,11 +5,10 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComComponentRoot.h"
+#include "Common/ComponentRoot.h"
 #include "Common/Guid.h"
 #include "Common/TimeSpan.h"
 #include "Common/AsyncOperationFwd.h"
@@ -19,6 +18,7 @@ module;
 module opensf.api.transactions;
 
 import std;
+import opensf.fabrictypes;
 
 namespace Api
 {

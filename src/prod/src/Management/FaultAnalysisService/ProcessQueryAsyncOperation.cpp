@@ -114,7 +114,7 @@ void ProcessQueryAsyncOperation::OnRequestCompleted(
 
 
 
-ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, __out Transport::MessageUPtr &reply)
+ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, Transport::MessageUPtr &reply)
 {
     auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
     if (casted->Error.IsSuccess())
@@ -131,7 +131,7 @@ ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asy
 
 void ProcessQueryAsyncOperation::OnTimeout(AsyncOperationSPtr const & thisSPtr)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     this->CancelRetryTimer();
 }

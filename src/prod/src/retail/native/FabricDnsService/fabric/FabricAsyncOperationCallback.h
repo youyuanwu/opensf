@@ -22,18 +22,18 @@ namespace DNS
 
     public:
         static void Create(
-            __out FabricAsyncOperationCallback::SPtr& spCallback,
-            __in KAllocator& allocator
+            FabricAsyncOperationCallback::SPtr& spCallback,
+            KAllocator& allocator
             );
 
     public:
         virtual void Invoke(
-            __in IFabricAsyncOperationContext *context
+            IFabricAsyncOperationContext *context
             );
 
     public:
         bool Wait(
-            __in ULONG timeoutInMilliseconds
+            ULONG timeoutInMilliseconds
             );
 
     private:

@@ -7,7 +7,7 @@
 #include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
-#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/TimeoutHeader.h"
 #include "Transport/TcpTransportTypes.h"

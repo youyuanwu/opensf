@@ -7,6 +7,7 @@
 #include "Common/Timer.h"
 
 import opensf.replication.proxies;
+import opensf.replication.events;
 
 #include "DecayAverage.h"
 #include "ReliableOperationSender.h"

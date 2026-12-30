@@ -28,7 +28,7 @@ StringLiteral const TraceType("Application");
 //
 class Application2::ActivateAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ActivateAsyncOperation)
 
@@ -256,7 +256,7 @@ private:
 //
 class Application2::UpgradeAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(UpgradeAsyncOperation)
 
@@ -561,7 +561,7 @@ private:
 //
 class Application2::DeactivateAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(DeactivateAsyncOperation)
 
@@ -705,7 +705,7 @@ private:
 template<typename OperationType>
 class Application2::ServicePackagesAsyncOperationBase
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ServicePackagesAsyncOperationBase)
 

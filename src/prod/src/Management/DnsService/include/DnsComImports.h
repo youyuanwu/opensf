@@ -1,8 +1,6 @@
 #pragma once
 
-#include <Unknwn.h>
-#include <sal.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 #include "ComUnknown.h"
 #include "ComPointer.h"
 

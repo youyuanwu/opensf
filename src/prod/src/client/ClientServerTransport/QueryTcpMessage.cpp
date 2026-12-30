@@ -4,8 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "ServiceMessageTypes.h"
-#include "QueryMessageTypes.h"
+import opensf.servicemodel.naming;
+#include "ServiceMessageDeclarations.h"
+import opensf.servicemodel.query;
+#include "QueryMessageDeclarations.h"
 
 import std;
 import opensf.common.tracing;

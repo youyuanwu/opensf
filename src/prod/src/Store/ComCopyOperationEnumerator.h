@@ -19,19 +19,19 @@ namespace Store
 
     public:
         static Common::ErrorCode CreateForRemoteCopy(
-            __in ReplicatedStore & replicatedStore,
+            ReplicatedStore & replicatedStore,
             std::vector<ProgressVectorEntry> && progressVector,
             ::FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
             Common::ComPointer<IFabricOperationDataStream> const & copyContext,
             Common::ComponentRoot const & root,
-            __out Common::ComPointer<ComCopyOperationEnumerator> &);
+            Common::ComPointer<ComCopyOperationEnumerator> &);
 
         static Common::ErrorCode CreateForLocalCopy(
-            __in ReplicatedStore & replicatedStore,
+            ReplicatedStore & replicatedStore,
             ILocalStoreUPtr const & localStore,
             FABRIC_SEQUENCE_NUMBER copyStartSequenceNumber,
             Common::ComponentRoot const & root,
-            __out Common::ComPointer<ComCopyOperationEnumerator> &);
+            Common::ComPointer<ComCopyOperationEnumerator> &);
 
         ~ComCopyOperationEnumerator();
 
@@ -44,26 +44,26 @@ namespace Store
 
         // *** IFabricOperationDataStream
         //
-        HRESULT STDMETHODCALLTYPE BeginGetNext(__in IFabricAsyncOperationCallback *, __out IFabricAsyncOperationContext **);
-        HRESULT STDMETHODCALLTYPE EndGetNext(__in IFabricAsyncOperationContext *, __out IFabricOperationData **);
+        HRESULT STDMETHODCALLTYPE BeginGetNext(IFabricAsyncOperationCallback *, IFabricAsyncOperationContext **);
+        HRESULT STDMETHODCALLTYPE EndGetNext(IFabricAsyncOperationContext *, IFabricOperationData **);
 
         // *** Internal usage
         //
-        Common::ErrorCode GetNextCopyOperationForLocalApply(__out CopyOperation &);
+        Common::ErrorCode GetNextCopyOperationForLocalApply(CopyOperation &);
             
     private:
         class ComGetCopyContextAsyncOperation;
         class ComCopyOperationContext;
 
         ComCopyOperationEnumerator(
-            __in ReplicatedStore & replicatedStore,
+            ReplicatedStore & replicatedStore,
             std::vector<ProgressVectorEntry> && progressVector,
             ::FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
             Common::ComPointer<IFabricOperationDataStream> const & copyContext,
             Common::ComponentRoot const & root);
 
         ComCopyOperationEnumerator(
-            __in ReplicatedStore & replicatedStore,
+            ReplicatedStore & replicatedStore,
             ILocalStoreUPtr const & localStore,
             IStoreBase::TransactionSPtr &&,
             FABRIC_SEQUENCE_NUMBER copyStartSequenceNumber,

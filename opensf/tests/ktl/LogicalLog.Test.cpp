@@ -1,4 +1,5 @@
 #include "data/logicallog/FileLogicalLog.h"
+#include "serialization/inc/Serialization.h"
 #include "ktllogger/SharedLogSettings.h"
 #include <cstring>
 #include <filesystem>

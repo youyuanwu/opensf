@@ -1,6 +1,6 @@
-#include <FabricCommon.h>
-
 import boost.ut;
+import opensf.win32.scalars;
+import opensf.fabriccommon;
 import opensf.async;
 
 namespace
@@ -11,7 +11,7 @@ namespace
     {
         explicit Callback(std::function<void(IFabricAsyncOperationContext *)> action)
             : action(std::move(action)) {}
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext * context) override { action(context); }
+        void __cdecl Invoke(IFabricAsyncOperationContext * context) override { action(context); }
         std::function<void(IFabricAsyncOperationContext *)> action;
     };
 
@@ -23,7 +23,7 @@ namespace
 
     exec::task<void> Fail()
     {
-        throw hresult_error(E_ACCESSDENIED);
+        throw hresult_error(Common::HResultValues::AccessDenied);
         co_return;
     }
 
@@ -47,17 +47,17 @@ int main()
         {
             ++calls;
             expect(context->CompletedSynchronously() != 0);
-            expect(eq(end_async(context, &result), S_OK));
+            expect(eq(end_async(context, &result), Common::HResultValues::Success));
         });
         com_ptr<IFabricAsyncOperationContext> context;
         auto hr = begin_async<int>(stdexec::inline_scheduler{}, [] { return stdexec::just(17); },
             callback.get(), context.put());
-        expect(fatal(eq(hr, S_OK)));
+        expect(fatal(eq(hr, Common::HResultValues::Success)));
         expect(eq(calls, 1));
         expect(eq(result, 17));
         expect(context->CompletedSynchronously() != 0);
         expect(eq(end_async(context.get(), &result), FABRIC_E_INVALID_OPERATION));
-        expect(eq(context->get_Callback(callback.put()), S_OK));
+        expect(eq(context->get_Callback(callback.put()), Common::HResultValues::Success));
         expect(!callback);
     };
 
@@ -75,16 +75,16 @@ int main()
         struct Open {};
         auto hr = begin_async<int, Open>(pool.get_scheduler(), [&] { return Compute(gate); },
             callback.get(), context.put(), callback.get());
-        expect(fatal(eq(hr, S_OK)));
+        expect(fatal(eq(hr, Common::HResultValues::Success)));
         int result = 0;
         expect(!context->IsCompleted());
         expect(eq(end_async<int, Open>(context.get(), &result, callback.get()), FABRIC_E_OPERATION_NOT_COMPLETE));
         gate.release();
         expect(fatal(complete.try_acquire_for(5s)));
         expect(!synchronous);
-        expect(eq(end_async<int>(context.get(), &result, callback.get()), E_INVALIDARG));
-        expect(eq(end_async<int, Open>(context.get(), &result), E_INVALIDARG));
-        expect(eq(end_async<int, Open>(context.get(), &result, callback.get()), S_OK));
+        expect(eq(end_async<int>(context.get(), &result, callback.get()), Common::HResultValues::InvalidArgument));
+        expect(eq(end_async<int, Open>(context.get(), &result), Common::HResultValues::InvalidArgument));
+        expect(eq(end_async<int, Open>(context.get(), &result, callback.get()), Common::HResultValues::Success));
         expect(eq(result, 42));
     };
 
@@ -94,13 +94,13 @@ int main()
         {
             com_ptr<IFabricAsyncOperationContext> context;
             auto hr = begin_async(stdexec::inline_scheduler{}, start, nullptr, context.put());
-            expect(fatal(eq(hr, S_OK)));
+            expect(fatal(eq(hr, Common::HResultValues::Success)));
             expect(eq(end_async(context.get()), expected));
         };
-        check(Fail, E_ACCESSDENIED);
-        check([]() -> exec::task<void> { throw std::bad_alloc(); }, E_OUTOFMEMORY);
-        check([]() -> exec::task<void> { throw std::logic_error("failure"); }, E_FAIL);
-        check([] { return stdexec::just_stopped(); }, E_ABORT);
+        check(Fail, Common::HResultValues::AccessDenied);
+        check([]() -> exec::task<void> { throw std::bad_alloc(); }, Common::HResultValues::OutOfMemory);
+        check([]() -> exec::task<void> { throw std::logic_error("failure"); }, Common::HResultValues::OperationFailed);
+        check([] { return stdexec::just_stopped(); }, Common::HResultValues::OperationCanceled);
     };
 
     "CancelReachesSuspendedTaskAfterCallerDropsReferences"_test = []
@@ -110,7 +110,7 @@ int main()
         std::weak_ptr<int> weak = lifetime;
         auto owner = make<Callback>([lifetime](auto) {});
         lifetime.reset();
-        HRESULT status = E_FAIL;
+        HRESULT status = Common::HResultValues::OperationFailed;
         int calls = 0;
         auto callback = make<Callback>([&, raw = owner.get()](auto context)
         {
@@ -121,17 +121,17 @@ int main()
         com_ptr<IFabricAsyncOperationContext> context;
         auto hr = begin_async(stdexec::inline_scheduler{}, [&] { return Suspend(loop); },
             callback.get(), context.put(), owner.get());
-        expect(fatal(eq(hr, S_OK)));
+        expect(fatal(eq(hr, Common::HResultValues::Success)));
         expect(!context->IsCompleted());
         owner.reset();
         callback.reset();
-        expect(eq(context->Cancel(), S_OK));
-        expect(eq(context->Cancel(), S_OK));
+        expect(eq(context->Cancel(), Common::HResultValues::Success));
+        expect(eq(context->Cancel(), Common::HResultValues::Success));
         context.reset();
         loop.finish();
         loop.run();
         expect(eq(calls, 1));
-        expect(eq(status, E_ABORT));
+        expect(eq(status, Common::HResultValues::OperationCanceled));
         expect(weak.expired());
     };
 
@@ -156,7 +156,7 @@ int main()
         {
             stdexec::run_loop loop;
             std::atomic<int> calls = 0;
-            std::atomic<HRESULT> status = E_FAIL;
+            std::atomic<HRESULT> status = Common::HResultValues::OperationFailed;
             auto callback = make<Callback>([&](auto context)
             {
                 status = end_async(context);
@@ -164,7 +164,7 @@ int main()
             });
             com_ptr<IFabricAsyncOperationContext> context;
             auto hr = begin_async(stdexec::inline_scheduler{}, [&] { return Suspend(loop); }, callback.get(), context.put());
-            expect(fatal(eq(hr, S_OK)));
+            expect(fatal(eq(hr, Common::HResultValues::Success)));
             std::barrier race(2);
             std::thread stop([&] { race.arrive_and_wait(); context->Cancel(); });
             loop.finish();
@@ -172,7 +172,7 @@ int main()
             loop.run();
             stop.join();
             expect(eq(calls.load(), 1));
-            expect(status == S_OK || status == E_ABORT);
+            expect(status == Common::HResultValues::Success || status == Common::HResultValues::OperationCanceled);
         }
     };
 }

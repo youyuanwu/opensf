@@ -84,7 +84,7 @@ add_library(objects_store OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set(store_modules "${CMAKE_SOURCE_DIR}/opensf/modules/store")
     add_library(SfStoreRuntime OBJECT)
-    target_link_libraries(SfStoreRuntime PUBLIC opensf::fabricruntime_module)
+    target_link_libraries(SfStoreRuntime PUBLIC opensf::fabricruntime_module PRIVATE opensf::common_com_module)
     target_sources(SfStoreRuntime PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${store_modules}/runtime.cppm")
@@ -96,8 +96,6 @@ if(BUILD_SF_NATIVE)
         "${store_modules}/records.cppm")
     set_property(TARGET objects_store SfStoreRuntime PROPERTY CXX_COMPILER_LAUNCHER "")
     target_link_libraries(objects_store PRIVATE SfServiceModelModules SfStoreRuntime)
-    set_source_files_properties(../ComCopyContextEnumerator.cpp ../ComCopyOperationEnumerator.cpp
-        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
     target_sources(objects_store PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${store_interfaces})
@@ -105,7 +103,6 @@ if(BUILD_SF_NATIVE)
         "${store_modules}/runtime.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_store PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../ReplicaActivityId.cpp ../StoreData.cpp)
 else()
     add_precompiled_header(objects_store ../stdafx.h)
 endif()

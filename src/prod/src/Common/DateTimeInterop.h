@@ -1,11 +1,7 @@
 #pragma once
 
 #include "Common/DateTime.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.win32types;
-#else
-#include <windows.h>
-#endif
 
 namespace Common::DateTimeInterop
 {

@@ -1,7 +1,5 @@
-#include <windows.h>
 #include "Common/Bique.h"
 #include "Common/BoundedString.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/ComponentConfig.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
@@ -23,6 +21,7 @@
 #include "../../threadpool/WorkerPool.h"
 
 import std;
+import opensf.common.com;
 import boost.ut;
 
 int main()
@@ -92,10 +91,10 @@ int main()
             ++*static_cast<std::atomic<int> *>(state);
         }, &completed, nullptr);
         for (int i = 0; i < 100; ++i) { SubmitThreadpoolWork(work); }
-        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        WaitForThreadpoolWorkCallbacks(work, false);
         expect(eq(completed.load(), 100));
         SubmitThreadpoolWork(work);
-        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        WaitForThreadpoolWorkCallbacks(work, false);
         CloseThreadpoolWork(work);
         expect(eq(completed.load(), 101));
     };

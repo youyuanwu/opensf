@@ -27,7 +27,7 @@ namespace Reliability
             {
             }
 
-            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, __out std::wstring & serviceLocation);
+            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
         
         protected:
             void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;

@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/EnumTrace.h"
 #include "Common/ErrorCode.h"
 #include "AccessStatus.h"
 #include "AccessStatusType.h"
 
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.failover.ra.lifecycle;
 import opensf.failover.ra.testing;
 

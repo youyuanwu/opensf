@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
+import opensf.win32.scalars;
+import opensf.win32.certificates;
+import opensf.win32.errors;
 #include "Common/NtStatusInterop.h"
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
@@ -11,12 +14,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
-#include <FabricTypes.h>
 #include <ktl.h>
 #include <openssl/types.h>
 #include <openssl/x509_vfy.h>
 #include <stddef.h>
-#include <wincrypt.h>
 #include "Common/ByteBuffer.h"
 #include "Common/CommonName.h"
 #include "Common/DateTime.h"
@@ -51,6 +52,7 @@
 #include "Common/X509StoreLocation.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -224,9 +226,9 @@ bool CrlOfflineErrCache::CrlCheckingEnabled(uint certChainFlags)
 {
     //CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY is unrelated to CRL offline error
     return
-        (certChainFlags & CERT_CHAIN_REVOCATION_CHECK_END_CERT) ||
-        (certChainFlags & CERT_CHAIN_REVOCATION_CHECK_CHAIN) ||
-        (certChainFlags & CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT);
+        (certChainFlags & opensf::win32::CheckEndCert) ||
+        (certChainFlags & opensf::win32::CheckChain) ||
+        (certChainFlags & opensf::win32::CheckChainExcludeRoot);
 }
 
 void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * certContext, uint certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched)
@@ -477,12 +479,12 @@ uint CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert, uint fl
     }
 
     auto maskedFlags = flags &
-        (~CERT_CHAIN_REVOCATION_CHECK_END_CERT) &
-        (~CERT_CHAIN_REVOCATION_CHECK_CHAIN) &
-        (~CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT);
+        (~opensf::win32::CheckEndCert) &
+        (~opensf::win32::CheckChain) &
+        (~opensf::win32::CheckChainExcludeRoot);
 
     // just in case CRL was retrieved successfully by other processes somehow
-    maskedFlags |= CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY;
+    maskedFlags |= opensf::win32::CheckCacheOnly;
     //Trace.WriteNoise(CrlOffline::Trace, "input flags = {0:x}, masked = {1:x}", flags, maskedFlags); 
     return maskedFlags;
 }
@@ -558,7 +560,7 @@ Common::ErrorCode CryptoUtility::SignMessage(
     return SignMessage(
         (BYTE const*)message.c_str(),
         message.size() * sizeof(wchar_t),
-        szOID_RSA_SHA1RSA,
+        opensf::win32::Sha1RsaOid,
         certContext,
         signedMessage);
 }
@@ -990,7 +992,7 @@ ErrorCode CryptoUtility::GetCertificate(
     return GetCertificate(
         certificateStoreLocation,
         certificateStoreName,
-        CERT_STORE_READONLY_FLAG,
+        opensf::win32::ReadOnlyStore,
         findValue,
         certContext);
 }
@@ -1004,7 +1006,7 @@ ErrorCode CryptoUtility::GetCertificate(
     return GetCertificate(
         certificateStoreLocation,
         certificateStoreName,
-        CERT_STORE_READONLY_FLAG,
+        opensf::win32::ReadOnlyStore,
         findValue,
         certContexts);
 }
@@ -1742,7 +1744,7 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
     // Enumerate certs in store, looking for the right match.
     CERT_ENHKEY_USAGE usage = { 0 };
     usage.cUsageIdentifier = 1;
-    char* serverUsage = szOID_PKIX_KP_SERVER_AUTH;
+    char* serverUsage = opensf::win32::ServerAuthOid;
 
     usage.rgpszUsageIdentifier = &serverUsage;
     PCCertContext prevCert = pPrevCertContext;
@@ -1774,8 +1776,8 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
         for (ULONG i = 0; i < currCert->pCertInfo->cExtension; ++i)
         {
             PCERT_EXTENSION certExt = &currCert->pCertInfo->rgExtension[i];
-            if ((_stricmp(certExt->pszObjId, szOID_SUBJECT_ALT_NAME) != 0) &&
-                (_stricmp(certExt->pszObjId, szOID_SUBJECT_ALT_NAME2) != 0))
+            if ((_stricmp(certExt->pszObjId, opensf::win32::LegacySubjectAltNameOid) != 0) &&
+                (_stricmp(certExt->pszObjId, opensf::win32::SubjectAltNameOid) != 0))
             {
                 continue;
             }
@@ -1793,7 +1795,7 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
             if (!success)
             {
                 auto error = ErrorCode::FromWin32Error();
-                if (!error.IsWin32Error(ERROR_MORE_DATA))
+                if (!error.IsWin32Error(opensf::win32::MoreData))
                 {
                     // CryptDecodeObjectEx failed
                     TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "GetCertificateByExtension - CryptDecodeObjectEx failed with error: {0}.", error);
@@ -1822,7 +1824,7 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
             for (ULONG j = 0; j < altNameArray->cAltEntry; ++j)
             {
                 PCERT_ALT_NAME_ENTRY altName = &altNameArray->rgAltEntry[j];
-                if (altName->dwAltNameChoice != CERT_ALT_NAME_DNS_NAME)
+                if (altName->dwAltNameChoice != opensf::win32::DnsName)
                 {
                     continue;
                 }
@@ -2033,7 +2035,7 @@ ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wst
         certContext,
         CERT_NAME_ATTR_TYPE,
         0,
-        (void*)szOID_COMMON_NAME,
+        (void*)opensf::win32::CommonNameOid,
         nullptr,
         length);
 
@@ -2049,7 +2051,7 @@ ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wst
         certContext,
         CERT_NAME_ATTR_TYPE,
         0,
-        (void*)szOID_COMMON_NAME,
+        (void*)opensf::win32::CommonNameOid,
         nameBuffer.data(),
         length))
     {
@@ -2262,7 +2264,7 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 
         for (int i = 0; i < subjectAltNames->size(); i++)
         {
-            altNames[i].dwAltNameChoice = CERT_ALT_NAME_DNS_NAME;
+            altNames[i].dwAltNameChoice = opensf::win32::DnsName;
             altNames[i].pwszDNSName = (LPWSTR)((*subjectAltNames)[i].c_str());
         }
 
@@ -2283,7 +2285,7 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         }
 
         certExtensionArray[0].fCritical = false;
-        certExtensionArray[0].pszObjId = szOID_SUBJECT_ALT_NAME2;
+        certExtensionArray[0].pszObjId = opensf::win32::SubjectAltNameOid;
         certExtensionArray[0].Value = extBlob;
 
         pcertExtensions = &certExtensions;
@@ -2848,7 +2850,7 @@ bool CheckMachineModeAndRegKeys()
     HKEY hKey;
     LONG regKey32Build = RegOpenKeyEx(HKEY_LOCAL_MACHINE, REGKEY32BUILD, 0, KEY_READ, &hKey);
     LONG regKeyBuild = RegOpenKeyEx(HKEY_LOCAL_MACHINE, REGKEYBUILD, 0, KEY_READ, &hKey);
-    if (regKey32Build != ERROR_SUCCESS && regKeyBuild != ERROR_SUCCESS)
+    if (regKey32Build != opensf::win32::Success && regKeyBuild != opensf::win32::Success)
     {
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "Registry keys required for strong name validation not present");
         return false;
@@ -2912,7 +2914,7 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
     ErrorCode error = ErrorCodeValue::Success;
     switch (lStatus)
     {
-    case ERROR_SUCCESS:
+    case opensf::win32::Success:
         TraceInfo(
             TraceTaskCodes::Common, 
             TraceType_CryptoUtility, 
@@ -3318,7 +3320,7 @@ ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePa
     error = SecurityUtility::OverwriteFileAcl(
         sidVector,
         passwordFilePath,
-        GENERIC_READ | GENERIC_WRITE,
+        opensf::win32::GenericRead | opensf::win32::GenericWrite,
         TimeSpan::MaxValue);
 
     if (!error.IsSuccess())

@@ -20,7 +20,7 @@ StringLiteral const TraceComponent("ProcessReport");
 StringLiteral const TraceSequenceStream("SS");
 
 ProcessReportRequestAsyncOperation::ProcessReportRequestAsyncOperation(
-     __in EntityCacheManager & entityManager,
+     EntityCacheManager & entityManager,
     Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId,
     Transport::MessageUPtr && request,

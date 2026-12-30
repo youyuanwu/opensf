@@ -50,15 +50,15 @@ namespace Store
 
     private:
         TSChangeHandler(
-            __in TSReplicatedStore &,
+            TSReplicatedStore &,
             Api::ISecondaryEventHandlerPtr &&);
 
     public:
 
         static NTSTATUS Create(
-            __in TSReplicatedStore &,
+            TSReplicatedStore &,
             Api::ISecondaryEventHandlerPtr &&,
-            __out KSharedPtr<TSChangeHandler> &);
+            KSharedPtr<TSChangeHandler> &);
 
         void TryUnregister();
         
@@ -68,20 +68,20 @@ namespace Store
         //
 
         virtual void OnRebuilt(
-            __in TxnReplicator::ITransactionalReplicator & source,
-            __in Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>> & stateProviders) override;
+            TxnReplicator::ITransactionalReplicator & source,
+            Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>> & stateProviders) override;
 
         virtual void OnAdded(
-            __in TxnReplicator::ITransactionalReplicator & source,
-            __in TxnReplicator::ITransaction const & transaction,
-            __in KUri const & stateProviderName,
-            __in TxnReplicator::IStateProvider2 & stateProvider) override;
+            TxnReplicator::ITransactionalReplicator & source,
+            TxnReplicator::ITransaction const & transaction,
+            KUri const & stateProviderName,
+            TxnReplicator::IStateProvider2 & stateProvider) override;
 
         virtual void OnRemoved(
-            __in TxnReplicator::ITransactionalReplicator & source,
-            __in TxnReplicator::ITransaction const & transaction,
-            __in KUri const & stateProviderName,
-            __in TxnReplicator::IStateProvider2 & stateProvider) override;
+            TxnReplicator::ITransactionalReplicator & source,
+            TxnReplicator::ITransaction const & transaction,
+            KUri const & stateProviderName,
+            TxnReplicator::IStateProvider2 & stateProvider) override;
 
     public:
 
@@ -90,27 +90,27 @@ namespace Store
         //
 
         ktl::Awaitable<void> OnAddedAsync(
-            __in TxnReplicator::TransactionBase const& replicatorTransaction,
-            __in KString::SPtr key,
-            __in KBuffer::SPtr value,
-            __in LONG64 sequenceNumber,
-            __in bool isPrimary) noexcept override;
+            TxnReplicator::TransactionBase const& replicatorTransaction,
+            KString::SPtr key,
+            KBuffer::SPtr value,
+            LONG64 sequenceNumber,
+            bool isPrimary) noexcept override;
         
         ktl::Awaitable<void> OnUpdatedAsync(
-            __in TxnReplicator::TransactionBase const& replicatorTransaction,
-            __in KString::SPtr key,
-            __in KBuffer::SPtr value,
-            __in LONG64 sequenceNumber,
-            __in bool isPrimary) noexcept override;
+            TxnReplicator::TransactionBase const& replicatorTransaction,
+            KString::SPtr key,
+            KBuffer::SPtr value,
+            LONG64 sequenceNumber,
+            bool isPrimary) noexcept override;
 
         ktl::Awaitable<void> OnRemovedAsync(
-            __in TxnReplicator::TransactionBase const& replicatorTransaction,                
-            __in KString::SPtr key,
-            __in LONG64 sequenceNumber,
-            __in bool isPrimary) noexcept override;
+            TxnReplicator::TransactionBase const& replicatorTransaction,
+            KString::SPtr key,
+            LONG64 sequenceNumber,
+            bool isPrimary) noexcept override;
 
         ktl::Awaitable<void> OnRebuiltAsync(
-            __in Data::Utilities::IAsyncEnumerator<IKvsRebuildEntry> &) noexcept override;
+            Data::Utilities::IAsyncEnumerator<IKvsRebuildEntry> &) noexcept override;
 
     protected:
 
@@ -131,10 +131,10 @@ namespace Store
         class RebuildBufferEnumerator;
         class NotificationEntry;
 
-        void TryRegister(__in TxnReplicator::IStateProvider2 &);
+        void TryRegister(TxnReplicator::IStateProvider2 &);
         void DispatchRebuildBufferIfNeeded(std::wstring const & type, std::wstring const & key);
         void DispatchRebuildBuffer();
-        void DispatchCopyCompletion(__in Data::Utilities::IAsyncEnumerator<IKvsRebuildEntry> &);
+        void DispatchCopyCompletion(Data::Utilities::IAsyncEnumerator<IKvsRebuildEntry> &);
         void DispatchReplication(std::shared_ptr<NotificationEntry> &&);
 
         bool ShouldIgnore();

@@ -4,12 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
-#include "Common/ComConfigStore.h"
-#include "Common/ComPointer.h"
+#include "Common/ComBaseImports.h"
+import opensf.common.com.config;
+import opensf.fabriccommon.internal;
 #include "Common/ComponentConfig.h"
-#include "Common/ComProxyConfigStore.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ConfigEntryUpgradePolicy.h"
 #include "Common/ConfigParameter.h"
 #include "Common/ConfigSection.h"

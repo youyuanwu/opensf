@@ -32,7 +32,7 @@ namespace Reliability
 
             virtual ~ChangeRoleOperation() { }
 
-            static HRESULT End(__in IFabricAsyncOperationContext *context);
+            static HRESULT End(IFabricAsyncOperationContext *context);
 
         protected:
 

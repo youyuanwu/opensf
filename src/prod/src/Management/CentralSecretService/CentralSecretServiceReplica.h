@@ -16,9 +16,9 @@ namespace Management
 
         using StartRequestProcessHandler =
             std::function<Common::AsyncOperationSPtr(
-                __in CentralSecretServiceReplica &,
-                __in Transport::MessageUPtr,
-                __in Transport::IpcReceiverContextUPtr,
+                CentralSecretServiceReplica &,
+                Transport::MessageUPtr,
+                Transport::IpcReceiverContextUPtr,
                 Common::TimeSpan const &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &)>;
@@ -26,8 +26,8 @@ namespace Management
         using CompleteRequestProcessHandler =
             std::function<Common::ErrorCode(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out Transport::MessageUPtr & replyMsgUPtr,
-                __out Transport::IpcReceiverContextUPtr & receiverContextUPtr)>;
+                Transport::MessageUPtr & replyMsgUPtr,
+                Transport::IpcReceiverContextUPtr & receiverContextUPtr)>;
 
         class CentralSecretServiceReplica
             : public Store::KeyValueStoreReplica
@@ -46,7 +46,7 @@ namespace Management
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID const & replicaId,
                 std::wstring const & serviceName,
-                __in SystemServices::ServiceRoutingAgentProxy & routingAgentProxy,
+                SystemServices::ServiceRoutingAgentProxy & routingAgentProxy,
                 Api::IClientFactoryPtr const & clientFactory,
                 Federation::NodeInstance const & nodeInstance);
 
@@ -72,7 +72,7 @@ namespace Management
             // StatefulServiceBase
             // *******************
             virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition);
-            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, __out std::wstring & serviceLocation);
+            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation);
             virtual Common::ErrorCode OnClose();
             virtual void OnAbort();
 
@@ -113,9 +113,9 @@ namespace Management
                 CompleteRequestProcessHandler const & completeHandler);
 
             Common::ErrorCode QuerySecretResourceMetadata(
-                __in std::wstring const & resourceName,
-                __in Common::ActivityId const & activityId,
-                __out ResourceManager::ResourceMetadata & metadata);
+                std::wstring const & resourceName,
+                Common::ActivityId const & activityId,
+                ResourceManager::ResourceMetadata & metadata);
 
             std::wstring const serviceName_;
             Federation::NodeInstance const nodeInstance_;

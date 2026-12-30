@@ -13,14 +13,14 @@ using namespace Data;
 using namespace Data::Interop;
 
 HRESULT ConfigurationPackageChangeHandler::Create(
-    __in Utilities::PartitionedReplicaId const & traceType,
-    __in IFabricStatefulServicePartition* statefulServicePartition,
-    __in IFabricPrimaryReplicator* fabricPrimaryReplicator,
-    __in std::wstring const & configPackageName,
-    __in std::wstring const & replicatorSettingsSectionName,
-    __in std::wstring const & replicatorSecuritySectionName,
-    __in KAllocator & allocator,
-    __out ComPointer<IFabricConfigurationPackageChangeHandler>& result)
+    Utilities::PartitionedReplicaId const & traceType,
+    IFabricStatefulServicePartition* statefulServicePartition,
+    IFabricPrimaryReplicator* fabricPrimaryReplicator,
+    std::wstring const & configPackageName,
+    std::wstring const & replicatorSettingsSectionName,
+    std::wstring const & replicatorSecuritySectionName,
+    KAllocator & allocator,
+    ComPointer<IFabricConfigurationPackageChangeHandler>& result)
 {
     ConfigurationPackageChangeHandler * pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) ConfigurationPackageChangeHandler(
         traceType,
@@ -35,8 +35,8 @@ HRESULT ConfigurationPackageChangeHandler::Create(
             traceType.TracePartitionId,
             traceType.ReplicaId,
             L"Failed to Create ConfigurationPackageChangeHandler due to insufficient memory in ConfigurationPackageChangeHandler::Create",
-            E_OUTOFMEMORY);
-        return E_OUTOFMEMORY;
+            Common::HResultValues::OutOfMemory);
+        return Common::HResultValues::OutOfMemory;
     }
 
     result.SetAndAddRef(pointer);
@@ -44,10 +44,10 @@ HRESULT ConfigurationPackageChangeHandler::Create(
 }
 
 void ConfigurationPackageChangeHandler::OnPackageAdded(
-    __in IFabricCodePackageActivationContext *source,
-    __in IFabricConfigurationPackage *configPackage)
+    IFabricCodePackageActivationContext *source,
+    IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(source);
+    (void)source;
 
     HRESULT hr;
     Common::ScopedHeap heap;
@@ -113,30 +113,30 @@ void ConfigurationPackageChangeHandler::OnPackageAdded(
 }
 
 void ConfigurationPackageChangeHandler::OnPackageRemoved(
-    __in IFabricCodePackageActivationContext *source,
-    __in IFabricConfigurationPackage *configPackage)
+    IFabricCodePackageActivationContext *source,
+    IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(source);
-    UNREFERENCED_PARAMETER(configPackage);
+    (void)source;
+    (void)configPackage;
 }
 
 void ConfigurationPackageChangeHandler::OnPackageModified(
-    __in IFabricCodePackageActivationContext *source,
-    __in IFabricConfigurationPackage *previousConfigPackage,
-    __in IFabricConfigurationPackage *configPackage)
+    IFabricCodePackageActivationContext *source,
+    IFabricConfigurationPackage *previousConfigPackage,
+    IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(previousConfigPackage);
+    (void)previousConfigPackage;
 
     OnPackageAdded(source, configPackage);
 }
 
 ConfigurationPackageChangeHandler::ConfigurationPackageChangeHandler(
-    __in Utilities::PartitionedReplicaId const & partitionedReplicaId,
-    __in IFabricStatefulServicePartition* statefulServicePartition,
-    __in IFabricPrimaryReplicator* fabricPrimaryReplicator,
-    __in std::wstring const & configPackageName,
-    __in std::wstring const & replicatorSettingsSectionName,
-    __in std::wstring const & replicatorSecuritySectionName)
+    Utilities::PartitionedReplicaId const & partitionedReplicaId,
+    IFabricStatefulServicePartition* statefulServicePartition,
+    IFabricPrimaryReplicator* fabricPrimaryReplicator,
+    std::wstring const & configPackageName,
+    std::wstring const & replicatorSettingsSectionName,
+    std::wstring const & replicatorSecuritySectionName)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(partitionedReplicaId)

@@ -77,7 +77,7 @@ namespace Management
 
             static ChaosEventBaseSPtr CreateSPtr()
             {
-                return make_shared<ChaosEventBase>(FABRIC_CHAOS_EVENT_KIND_INVALID);
+                return std::make_shared<ChaosEventBase>(FABRIC_CHAOS_EVENT_KIND_INVALID);
             }
         };
 

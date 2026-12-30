@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/StringUtility.h"
+import opensf.fabrictypes.internal;
+
 namespace ServiceModel
 {
     // Assumptions:

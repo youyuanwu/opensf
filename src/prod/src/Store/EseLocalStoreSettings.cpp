@@ -3,12 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabrictypes;
 import opensf.fabricruntime;
-#include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Directory.h"
 #include "Common/ScopedHeap.h"
@@ -164,10 +161,10 @@ namespace Store
     }
 
     HRESULT EseLocalStoreSettings::FromConfig(
-        __in IFabricCodePackageActivationContext const * codePackageActivationContextPtr,
-        __in LPCWSTR configurationPackageNamePtr,
-        __in LPCWSTR sectionNamePtr,
-        __out Api::IEseLocalStoreSettingsResultPtr & settingsResult)
+        IFabricCodePackageActivationContext const * codePackageActivationContextPtr,
+        LPCWSTR configurationPackageNamePtr,
+        LPCWSTR sectionNamePtr,
+        Api::IEseLocalStoreSettingsResultPtr & settingsResult)
     {
         if (codePackageActivationContextPtr == NULL) 
         { 
@@ -369,7 +366,7 @@ namespace Store
         return ErrorCodeValue::Success;
     }
 
-    void EseLocalStoreSettings::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_ESE_LOCAL_STORE_SETTINGS & publicSettings) const
+    void EseLocalStoreSettings::ToPublicApi(ScopedHeap & heap, FABRIC_ESE_LOCAL_STORE_SETTINGS & publicSettings) const
     {
         publicSettings.DbFolderPath = heap.AddString(dbFolderPath_, true); // nullIfEmpty = true
         publicSettings.LogFileSizeInKB = logFileSizeInKB_;

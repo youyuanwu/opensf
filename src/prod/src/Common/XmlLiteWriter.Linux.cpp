@@ -12,11 +12,7 @@
 #include <libxml/tree.h>
 #include <libxml/xmlstring.h>
 #include <libxml/xmlwriter.h>
-#include <objidl.h>
 #include <stddef.h>
-#include <Unknwn.h>
-#include <winerror.h>
-#include <xmllite.h>
 #include <codecvt>
 #include <algorithm>
 
@@ -48,7 +44,7 @@ static HRESULT xmlBytesResultConv(int xmlResult)
 }
 
 extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriter(
-    _In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
+    REFIID riid, LPCWSTR ppwszFileName, void **ppvObject, IMalloc *pMalloc)
 {
     string filename = utf16to8(ppwszFileName);
     xmlTextWriterPtr xmlWriter = xmlNewTextWriterFilename(filename.c_str(), 0);
@@ -62,7 +58,7 @@ extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriter(
 }
 
 extern "C" HRESULT STDMETHODCALLTYPE CreateMemoryXmlWriter(
-    _In_ REFIID riid, _In_ IUnknown* output, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
+    REFIID riid, IUnknown* output, void **ppvObject, IMalloc *pMalloc)
 {
     void* outputStream = output; 
     xmlTextWriterPtr xmlWriter = xmlNewTextWriterMemory(((XmlLiteWriterOutputStream*)outputStream)->GetXmlBuffer(), 0);
@@ -82,16 +78,16 @@ IStream * ComProxyXmlLiteWriter::CreateMemoryStream()
 }
 
 extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriterOutputWithEncodingName (
-    _In_ IUnknown *pOutputStream,
-    _In_opt_ IMalloc *pMalloc,
-    _In_ LPCWSTR pwszEncodingName,
-    _Out_ IXmlWriterOutput **ppOutput)
+    IUnknown *pOutputStream,
+    IMalloc *pMalloc,
+    LPCWSTR pwszEncodingName,
+    IXmlWriterOutput **ppOutput)
 {
     *ppOutput = (IXmlWriterOutput*) pOutputStream;
     return S_OK;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::QueryInterface(REFIID riid, _COM_Outptr_ void **ppvObject)
+HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::QueryInterface(REFIID riid, void **ppvObject)
 {
 	*ppvObject = this;
 	return S_OK;
@@ -115,9 +111,9 @@ ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::Release(void)
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Read(
-    __out_bcount_part(cb, *pcbRead)  void *pv,
+    void *pv,
     ULONG cb,
-    __out_opt  ULONG *pcbRead)
+    ULONG *pcbRead)
 {
     cb /= sizeof(wchar_t);
 
@@ -139,9 +135,9 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Read(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Write(
-    __in_bcount(cb)  const void *pv,
+    const void *pv,
     ULONG cb,
-    __out_opt  ULONG *pcbWritten)
+    ULONG *pcbWritten)
 {
     return E_NOTIMPL;
 }
@@ -149,7 +145,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Write(
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Seek(
     LARGE_INTEGER dlibMove,
     DWORD dwOrigin,
-    __out_opt  ULARGE_INTEGER *plibNewPosition)
+    ULARGE_INTEGER *plibNewPosition)
 {
     // only support STREAM_SEEK_SET for now
     if (dwOrigin == STREAM_SEEK_SET && dlibMove.LowPart < buf_->use)
@@ -166,7 +162,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Seek(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Stat(
-    __RPC__out STATSTG *pstatstg,
+    STATSTG *pstatstg,
     DWORD grfStatFlag)
 {
     memset(pstatstg, 0, sizeof(*pstatstg));
@@ -183,8 +179,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::SetSize(
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::CopyTo(
     IStream *pstm,
     ULARGE_INTEGER cb,
-    __out_opt  ULARGE_INTEGER *pcbRead,
-    __out_opt  ULARGE_INTEGER *pcbWritten)
+    ULARGE_INTEGER *pcbRead,
+    ULARGE_INTEGER *pcbWritten)
 {
     return E_NOTIMPL;
 }
@@ -217,12 +213,12 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::UnlockRegion(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Clone(
-    __RPC__deref_out_opt IStream **ppstm)
+    IStream **ppstm)
 {
     return E_NOTIMPL;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteWriter::QueryInterface(REFIID riid, _COM_Outptr_ void **ppvObject)
+HRESULT STDMETHODCALLTYPE XmlLiteWriter::QueryInterface(REFIID riid, void **ppvObject)
 {
     *ppvObject = nullptr;
     return E_NOINTERFACE;
@@ -252,23 +248,23 @@ ULONG STDMETHODCALLTYPE XmlLiteWriter::Release(void)
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::SetOutput( 
-    _In_opt_  IUnknown *pOutput)
+    IUnknown *pOutput)
 {
     // libxml2 does not use IStream - just return success.
     return 0;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::GetProperty( 
-    _In_  UINT nProperty,
-    _Out_  LONG_PTR *ppValue)
+    UINT nProperty,
+    LONG_PTR *ppValue)
 {
     // property of XmlWriter - not implemented. 
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::SetProperty( 
-    _In_  UINT nProperty,
-    _In_opt_  LONG_PTR pValue)
+    UINT nProperty,
+    LONG_PTR pValue)
 {
     HRESULT result = S_OK;
 
@@ -287,17 +283,17 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::SetProperty(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteAttributes( 
-    _In_  IXmlReader *pReader,
-    _In_  BOOL fWriteDefaultAttributes)
+    IXmlReader *pReader,
+    BOOL fWriteDefaultAttributes)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteAttributeString( 
-    _In_opt_  LPCWSTR pwszPrefix,
-    _In_opt_  LPCWSTR pwszLocalName,
-    _In_opt_  LPCWSTR pwszNamespaceUri,
-    _In_opt_  LPCWSTR pwszValue)
+    LPCWSTR pwszPrefix,
+    LPCWSTR pwszLocalName,
+    LPCWSTR pwszNamespaceUri,
+    LPCWSTR pwszValue)
 {
     string pszPrefix = utf16to8(pwszPrefix);
     string pszLocalName = utf16to8(pwszLocalName);
@@ -316,7 +312,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteAttributeString(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteCData( 
-    _In_opt_  LPCWSTR pwszText)
+    LPCWSTR pwszText)
 {
     string pszText = utf16to8(pwszText);
     int result = xmlTextWriterWriteCDATA(writer_, (const xmlChar *) pszText.c_str());
@@ -324,21 +320,21 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteCData(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteCharEntity( 
-    _In_  WCHAR wch)
+    WCHAR wch)
 {
     int result = xmlTextWriterWriteBinHex(writer_, (const char*)&wch, 0, sizeof(WCHAR));
     return xmlBytesResultConv(result);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteChars( 
-    _In_reads_opt_(cwch)  const WCHAR *pwch,
-    _In_  UINT cwch)
+    const WCHAR *pwch,
+    UINT cwch)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteComment( 
-    _In_opt_  LPCWSTR pwszComment)
+    LPCWSTR pwszComment)
 {
     string pszComment = utf16to8(pwszComment);
     int result = xmlTextWriterWriteComment(writer_, (const xmlChar *) pszComment.c_str()); 
@@ -346,10 +342,10 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteComment(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteDocType( 
-    _In_opt_  LPCWSTR pwszName,
-    _In_opt_  LPCWSTR pwszPublicId,
-    _In_opt_  LPCWSTR pwszSystemId,
-    _In_opt_  LPCWSTR pwszSubset)
+    LPCWSTR pwszName,
+    LPCWSTR pwszPublicId,
+    LPCWSTR pwszSystemId,
+    LPCWSTR pwszSubset)
 {
     string pszName = utf16to8(pwszName);
     string pszPublicId = utf16to8(pwszPublicId);
@@ -367,10 +363,10 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteDocType(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteElementString( 
-    _In_opt_  LPCWSTR pwszPrefix,
-    _In_      LPCWSTR pwszLocalName,
-    _In_opt_  LPCWSTR pwszNamespaceUri,
-    _In_opt_  LPCWSTR pwszValue)
+    LPCWSTR pwszPrefix,
+    LPCWSTR pwszLocalName,
+    LPCWSTR pwszNamespaceUri,
+    LPCWSTR pwszValue)
 {
     string pszPrefix = utf16to8(pwszPrefix);
     string pszLocalName = utf16to8(pwszLocalName);
@@ -400,7 +396,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteEndElement(void)
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteEntityRef( 
-    _In_  LPCWSTR pwszName)
+    LPCWSTR pwszName)
 {
     return E_NOTIMPL;
 }
@@ -412,69 +408,69 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteFullEndElement( void)
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteName( 
-    _In_  LPCWSTR pwszName)
+    LPCWSTR pwszName)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteNmToken( 
-    _In_  LPCWSTR pwszNmToken)
+    LPCWSTR pwszNmToken)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteNode( 
-    _In_  IXmlReader *pReader,
-    _In_  BOOL fWriteDefaultAttributes)
+    IXmlReader *pReader,
+    BOOL fWriteDefaultAttributes)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteNodeShallow( 
-    _In_  IXmlReader *pReader,
-    _In_  BOOL fWriteDefaultAttributes)
+    IXmlReader *pReader,
+    BOOL fWriteDefaultAttributes)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteProcessingInstruction( 
-    _In_  LPCWSTR pwszName,
-    _In_opt_  LPCWSTR pwszText)
+    LPCWSTR pwszName,
+    LPCWSTR pwszText)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteQualifiedName( 
-    _In_  LPCWSTR pwszLocalName,
-    _In_opt_  LPCWSTR pwszNamespaceUri)
+    LPCWSTR pwszLocalName,
+    LPCWSTR pwszNamespaceUri)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteRaw( 
-    _In_opt_  LPCWSTR pwszData)
+    LPCWSTR pwszData)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteRawChars( 
-    _In_reads_opt_(cwch)  const WCHAR *pwch,
-    _In_  UINT cwch)
+    const WCHAR *pwch,
+    UINT cwch)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteStartDocument( 
-    _In_  XmlStandalone standalone)
+    XmlStandalone standalone)
 {
     int result = xmlTextWriterStartDocument(writer_, NULL, NULL, NULL);
     return xmlBytesResultConv(result);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteStartElement( 
-    _In_opt_  LPCWSTR pwszPrefix,
-    _In_  LPCWSTR pwszLocalName,
-    _In_opt_  LPCWSTR pwszNamespaceUri)
+    LPCWSTR pwszPrefix,
+    LPCWSTR pwszLocalName,
+    LPCWSTR pwszNamespaceUri)
 {
     string pszPrefix = utf16to8(pwszPrefix);
     string pszLocalName = utf16to8(pwszLocalName);
@@ -487,7 +483,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteStartElement(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteString( 
-    _In_opt_  LPCWSTR pwszText)
+    LPCWSTR pwszText)
 {
     string pszText = utf16to8(pwszText);
     int result = xmlTextWriterWriteString(writer_, (const xmlChar *) pszText.c_str());
@@ -495,14 +491,14 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteString(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteSurrogateCharEntity( 
-    _In_  WCHAR wchLow,
-    _In_  WCHAR wchHigh)
+    WCHAR wchLow,
+    WCHAR wchHigh)
 {
     return E_NOTIMPL;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteWhitespace( 
-    _In_opt_  LPCWSTR pwszWhitespace)
+    LPCWSTR pwszWhitespace)
 {
     return E_NOTIMPL;
 }

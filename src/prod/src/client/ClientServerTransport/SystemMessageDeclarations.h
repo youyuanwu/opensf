@@ -1,0 +1,17 @@
+#pragma once
+
+#include "ServiceMessageDeclarations.h"
+#include "ServiceModel/SystemServiceMessageBody.h"
+#include "SystemServiceTcpMessageBase.h"
+#include "ServiceModel/management/InfrastructureService/ReportTaskMessageBody.h"
+#include "ServiceModel/management/InfrastructureService/RunCommandMessageBody.h"
+#include "ServiceModel/management/UpgradeOrchestrationService/StartUpgradeMessageBody.h"
+#include "ServiceModel/management/UpgradeOrchestrationService/GetClusterConfigurationMessageBody.h"
+#include "ServiceModel/management/ResourceManager/ResourceTypes.h"
+#include "ServiceModel/management/GatewayResourceManager/CreateGatewayResourceMessageBody.h"
+#include "ServiceModel/management/GatewayResourceManager/DeleteGatewayResourceMessageBody.h"
+#include "CentralSecretServiceMessage.h"
+#include "ResourceManagerMessage.h"
+#include "GatewayResourceManagerTcpMessage.h"
+#include "InfrastructureServiceTcpMessage.h"
+#include "UpgradeOrchestrationServiceTcpMessage.h"

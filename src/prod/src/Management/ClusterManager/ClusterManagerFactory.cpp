@@ -25,8 +25,8 @@ namespace Management
         StringLiteral const TraceComponent("Factory");
 
         ClusterManagerFactory::ClusterManagerFactory(
-            __in Reliability::FederationWrapper & federation, 
-            __in Reliability::ServiceResolver & serviceResolver,
+            Reliability::FederationWrapper & federation,
+            Reliability::ServiceResolver & serviceResolver,
             std::wstring const & clientConnectionAddress,
             Api::IClientFactoryPtr const & clientFactory,
             std::wstring const & replicatorAddress,
@@ -88,7 +88,7 @@ namespace Management
             std::vector<::byte> const & initializationData,
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId,
-            __out IStatefulServiceReplicaPtr & replicaResult)
+            IStatefulServiceReplicaPtr & replicaResult)
         {
             ASSERT_IF(
                 serviceType != ServiceModel::ServiceTypeIdentifier::ClusterManagerServiceTypeId->ServiceTypeName, 

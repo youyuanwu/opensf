@@ -6,7 +6,7 @@
 module;
 
 #include "api/wrappers/ComAgentTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "api/definitions/ITokenValidationService.h"
 
@@ -59,7 +59,7 @@ class ComProxyTokenValidationService::ValidateTokenAsyncOperation : public ComPr
 
 public:
     ValidateTokenAsyncOperation(
-        __in IFabricTokenValidationService & comImpl,
+        IFabricTokenValidationService & comImpl,
         wstring const & authToken,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 

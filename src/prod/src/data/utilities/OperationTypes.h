@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/ErrorCode.h"
 #include "Common/TraceEventWriter.h"
 #include "BinaryTypes.h"

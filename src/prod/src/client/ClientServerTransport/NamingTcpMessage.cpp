@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Transport/ComponentImports.h"
-#include "NamingTcpMessageTypes.h"
-#include "ClusterMessageTypes.h"
-#include "SystemMessageTypes.h"
-#include "FaultMessageTypes.h"
-#include "HealthMessageTypes.h"
-#include "FileStoreMessageTypes.h"
+#include "NamingTcpMessageImports.h"
+import opensf.servicemodel.upgrades;
+#include "ClusterMessageDeclarations.h"
+import opensf.servicemodel.management;
+#include "SystemMessageDeclarations.h"
+import opensf.servicemodel.faultanalysis;
+import opensf.servicemodel.chaos;
+#include "FaultMessageDeclarations.h"
+import opensf.servicemodel.health;
+#include "HealthMessageDeclarations.h"
+import opensf.servicemodel.storage;
+#include "FileStoreMessageDeclarations.h"
 #include "GatewayActions.h"
 
 import std;

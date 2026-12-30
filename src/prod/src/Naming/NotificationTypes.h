@@ -11,7 +11,7 @@
 #include "Common/TraceEventWriter.h"
 #include "Federation/NodeTraceComponent.h"
 #include "Reliability/Failover/NotificationTypes.h"
-#include "Transport/ISendTarget.h"
+#include "Transport/SendTargetTypes.h"
 #include "ClientIdentityHeader.h"
 #include "BroadcastRequestEntry.h"
 #include "GatewayEventSource.h"

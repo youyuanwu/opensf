@@ -43,38 +43,38 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
         virtual void OnBeforeStateChange(
-            __in LPCWSTR fromState,
-            __in LPCWSTR toState
+            LPCWSTR fromState,
+            LPCWSTR toState
         ) override;
 
     public:
         static void Create(
-            __out DnsExchangeOp::SPtr& spExchangeOp,
-            __in KAllocator& allocator,
-            __in IDnsTracer& tracer,
-            __in IDnsParser& dnsParser,
-            __in INetIoManager& netIoManager,
-            __in IUdpListener& udpServer,
-            __in IFabricResolve& fabricResolve,
-            __in INetworkParams& networkParams,
-            __in const DnsServiceParams& params
+            DnsExchangeOp::SPtr& spExchangeOp,
+            KAllocator& allocator,
+            IDnsTracer& tracer,
+            IDnsParser& dnsParser,
+            INetIoManager& netIoManager,
+            IUdpListener& udpServer,
+            IFabricResolve& fabricResolve,
+            INetworkParams& networkParams,
+            const DnsServiceParams& params
         );
 
     private:
         DnsExchangeOp(
-            __in IDnsTracer& tracer,
-            __in IDnsParser& dnsParser,
-            __in INetIoManager& netIoManager,
-            __in IUdpListener& udpServer,
-            __in IFabricResolve& fabricResolve,
-            __in INetworkParams& networkParams,
-            __in const DnsServiceParams& params
+            IDnsTracer& tracer,
+            IDnsParser& dnsParser,
+            INetIoManager& netIoManager,
+            IUdpListener& udpServer,
+            IFabricResolve& fabricResolve,
+            INetworkParams& networkParams,
+            const DnsServiceParams& params
         );
 
     public:
         void StartExchange(
-            __in_opt KAsyncContextBase* const parent,
-            __in_opt KAsyncContextBase::CompletionCallback callbackPtr
+            KAsyncContextBase* const parent,
+            KAsyncContextBase::CompletionCallback callbackPtr
         );
 
     private:
@@ -88,24 +88,24 @@ namespace DNS
 
     private:
         void OnUdpReadCompleted(
-            __in NTSTATUS status,
-            __in KBuffer& buffer,
-            __in ULONG bytesRead
+            NTSTATUS status,
+            KBuffer& buffer,
+            ULONG bytesRead
         );
 
         void OnDnsResolveCompleted(
-            __in IDnsMessage& message
+            IDnsMessage& message
         );
 
         void OnDnsRemoteQueryCompleted(
-            __in KBuffer& buffer,
-            __in ULONG numberOfBytesInBuffer,
-            __in_opt PVOID context
+            KBuffer& buffer,
+            ULONG numberOfBytesInBuffer,
+            PVOID context
             );
 
         void OnUdpWriteCompleted(
-            __in NTSTATUS status,
-            __in ULONG bytesSent
+            NTSTATUS status,
+            ULONG bytesSent
         );
 
     private:

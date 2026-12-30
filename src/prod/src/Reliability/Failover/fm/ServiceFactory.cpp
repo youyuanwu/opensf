@@ -22,7 +22,7 @@
 #include "Store/ReplicatedStoreSettings.h"
 #include "Store/EseLocalStoreSettings.h"
 #include "ktllogger/KtlLoggerPointers.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Reliability/Failover/IFederationWrapper.h"
 
@@ -49,7 +49,7 @@ GlobalWString FailoverManagerServiceFactory::FMStoreFilename = make_global<wstri
 GlobalWString FailoverManagerServiceFactory::FMSharedLogFilename = make_global<wstring>(L"fmshared.log");
 
 FailoverManagerServiceFactory::FailoverManagerServiceFactory(
-    __in Reliability::IReliabilitySubsystem & reliabilitySubsystem,
+    Reliability::IReliabilitySubsystem & reliabilitySubsystem,
     EventHandler const & readyEvent, 
     EventHandler const & failureEvent,
     ComponentRoot const & root)
@@ -87,7 +87,7 @@ ErrorCode FailoverManagerServiceFactory::CreateReplica(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    __out IStatefulServiceReplicaPtr & replicaResult)
+    IStatefulServiceReplicaPtr & replicaResult)
 {
     WriteInfo(
         TraceFactory, 

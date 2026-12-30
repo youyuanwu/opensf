@@ -7,13 +7,10 @@
 
 #include <memory>
 #include <string>
-#include "Common/InternalComContracts.h"
-#include <Unknwn.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ConfigStore.h"
 #include "Common/macro.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon.internal;
 
 namespace Common
 {

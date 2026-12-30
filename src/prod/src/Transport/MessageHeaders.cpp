@@ -933,7 +933,7 @@ Common::SfStatus MessageHeaders::FinalizeIdempotentHeader()
     if (idempotent_)
     {
         IdempotentHeader header;
-        return Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        return Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
     }
 
     return FabricSerializationStatus::Success;

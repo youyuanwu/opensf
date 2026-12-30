@@ -1,8 +1,7 @@
 #pragma once
 
-#include <sal.h>
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabrictypes.internal;
 #include "api/definitions/InterfacePointers.h"
 
 // Native service declarations take pointers to these interfaces before the

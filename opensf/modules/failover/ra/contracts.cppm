@@ -1,9 +1,8 @@
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "Common/ComBaseImports.h"
+import opensf.fabricruntime.internal;
 #include "Common/AsyncOperationFwd.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/EnumTrace.h"
 #include "Common/Guid.h"
 #include "Common/RwLock.h"

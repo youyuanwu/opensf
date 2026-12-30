@@ -5,16 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/StopwatchTime.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/Serialization.h"
-#include "Common/Bique.h"
-#include "Common/FabricSerializer.h"
-#include "Common/IoBuffers.h"
-#endif
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeader.h"
 #include "Transport/Actor.h"
@@ -443,12 +433,12 @@ namespace Transport
     // MessageHeader object.
     template <class T> Common::SfStatus MessageHeaders::Add(T const & header)
     {
-        return Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        return Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
     }
 
     template <> inline Common::SfStatus MessageHeaders::Add<ActionHeader>(ActionHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
 
         //
         // todo, we need to consider adding Add with r-value reference parameter to reduce copying for common headers
@@ -460,14 +450,14 @@ namespace Transport
 
     template <> inline Common::SfStatus MessageHeaders::Add<ActorHeader>(ActorHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         actor_ = header.Actor;
         return status;
     }
 
     template <> inline Common::SfStatus MessageHeaders::Add<MessageIdHeader>(MessageIdHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         messageId_ = header.MessageId;
         UpdateTraceId();
         return status;
@@ -475,7 +465,7 @@ namespace Transport
 
     template <> inline Common::SfStatus MessageHeaders::Add<RelatesToHeader>(RelatesToHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         relatesTo_ = header.MessageId;
         UpdateTraceId();
         return status;
@@ -483,28 +473,28 @@ namespace Transport
 
     template <> inline Common::SfStatus MessageHeaders::Add<RetryHeader>(RetryHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         retryCount_ = header.RetryCount;
         return status;
     }
 
     template <> inline Common::SfStatus MessageHeaders::Add<ExpectsReplyHeader>(ExpectsReplyHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         expectsReply_ = header.ExpectsReply;
         return status;
     }
 
     template <> inline Common::SfStatus MessageHeaders::Add<HighPriorityHeader>(HighPriorityHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         highPriority_ = header.HighPriority;
         return status;
     }
 
     template <> inline Common::SfStatus MessageHeaders::Add<FaultHeader>(FaultHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         faultErrorCodeValue_ = header.ErrorCodeValue;
         hasFaultBody_ = header.HasFaultBody;
         return status;
@@ -512,7 +502,7 @@ namespace Transport
 
     template <> inline Common::SfStatus MessageHeaders::Add<UncorrelatedReplyHeader>(UncorrelatedReplyHeader const & header)
     {
-        auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
+        auto status = Add(*Common::KtlFabricSerializer::CreateSerializableStream(), header, header.Id);
         isUncorrelatedReply_ = header.IsUncorrelatedReply;
         return status;
     }

@@ -20,7 +20,7 @@ StringLiteral const TraceComponent("ReplicaEntity");
 
 ReplicaEntity::ReplicaEntity(
     AttributesStoreDataSPtr && attributes,
-    __in HealthManagerReplica & healthManagerReplica,
+    HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes), 
@@ -68,7 +68,7 @@ bool ReplicaEntity::get_HasHierarchySystemReport() const
 Common::ErrorCode ReplicaEntity::HasAttributeMatchCallerHoldsLock(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & hasMatch) const
+    bool & hasMatch) const
 {
     auto error = this->InternalAttributes->HasAttributeMatch(attributeName, attributeValue, /*out*/hasMatch);
     if (!error.IsError(ErrorCodeValue::InvalidArgument))
@@ -102,8 +102,8 @@ Common::ErrorCode ReplicaEntity::HasAttributeMatchCallerHoldsLock(
 Common::ErrorCode ReplicaEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState, unhealthyEvaluations);
@@ -112,7 +112,7 @@ Common::ErrorCode ReplicaEntity::EvaluateHealth(
 }
 
 Common::ErrorCode ReplicaEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    __in QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     if (!context.ApplicationPolicy)
     {
@@ -169,7 +169,7 @@ void ReplicaEntity::OnEntityReadyToAcceptRequests(
 }
 
 Common::ErrorCode ReplicaEntity::SetDetailQueryResult(
-    __in QueryRequestContext & context,
+    QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)

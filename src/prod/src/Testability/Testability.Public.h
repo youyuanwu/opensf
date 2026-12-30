@@ -15,7 +15,7 @@
 #include "Common/JobQueue.h"
 #include "ServiceModel/federation/NodeInstance.h"
 #include "query/HandlerTypes.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Hosting2/ILegacyHostingHandler.h"
 #include "Federation/FederationPointers.h"
 #include "client/ClientPointers.h"

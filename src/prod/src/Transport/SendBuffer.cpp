@@ -8,7 +8,7 @@
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
-#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 #include "Transport/PerfCounters.h"
 
 import std;

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricServiceCommunication_.h>
+import opensf.fabricservicecommunication.internal;
 #include "Communication/TcpServiceCommunication/FactoryTypes.h"
 #include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
 #include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
@@ -17,12 +17,12 @@
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateServiceCommunicationListener(
-    /* [in] */ __RPC__in REFIID interfaceId,
-    /* [in] */ __RPC__in  FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in FABRIC_SERVICE_LISTENER_ADDRESS *address,
-    /* [in] */ __RPC__in  IFabricCommunicationMessageHandler *clientRequestHandler,
-    /* [in] */ __RPC__in IFabricServiceConnectionHandler *clientConnectionHandler,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricServiceCommunicationListener ** listener)
+    /* [in] */ REFIID interfaceId,
+    /* [in] */ FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
+    /* [in] */ FABRIC_SERVICE_LISTENER_ADDRESS *address,
+    /* [in] */ IFabricCommunicationMessageHandler *clientRequestHandler,
+    /* [in] */ IFabricServiceConnectionHandler *clientConnectionHandler,
+    /* [out, retval] */ IFabricServiceCommunicationListener ** listener)
 {
     auto &providerFactory = Communication::TcpServiceCommunication::ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
 
@@ -33,12 +33,12 @@
 
 
 HRESULT CreateServiceCommunicationClient(
-    /* [in] */ __RPC__in REFIID interfaceId,
-    /* [in] */ __RPC__in FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in LPCWSTR connectionAddress,
-    /* [in] */ __RPC__in IFabricCommunicationMessageHandler *notificationHandler,
-    /* [in] */ __RPC__in IFabricServiceConnectionEventHandler *connectionEventHandler,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricServiceCommunicationClient **client)
+    /* [in] */ REFIID interfaceId,
+    /* [in] */ FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
+    /* [in] */ LPCWSTR connectionAddress,
+    /* [in] */ IFabricCommunicationMessageHandler *notificationHandler,
+    /* [in] */ IFabricServiceConnectionEventHandler *connectionEventHandler,
+    /* [out, retval] */ IFabricServiceCommunicationClient **client)
 {
     auto clientFactoryPtr = Communication::TcpServiceCommunication::ServiceCommunicationClientFactory::Create();
 

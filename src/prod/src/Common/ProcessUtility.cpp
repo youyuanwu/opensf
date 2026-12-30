@@ -4,7 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessUtility.h"
-#include "Common/ComProxyConfigStore.h"
+#include "Common/ComBaseImports.h"
+#include "Common/ConfigStore.h"
+import opensf.common.com.config;
+import opensf.fabriccommon.internal;
+import opensf.win32.scalars;
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -45,7 +49,7 @@ ErrorCode ProcessUtility::OpenProcess(
     DWORD dwDesiredAccess,
     BOOL bInheritHandle,
     DWORD dwProcessId,
-    __out HandleUPtr & processHandle)
+    HandleUPtr & processHandle)
 {
     DWORD osErrorCode = 0;
     return OpenProcess(
@@ -71,8 +75,8 @@ ErrorCode ProcessUtility::CreateProcessW(
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
     DWORD dwCreationFlags,
-    __out HandleUPtr & processHandle,
-    __out HandleUPtr & threadHandle)
+    HandleUPtr & processHandle,
+    HandleUPtr & threadHandle)
 {
     pid_t processId = 0;
     return CreateProcessW(
@@ -196,7 +200,7 @@ wstring ProcessUtility::GetCommandLineW(wstring const & exePath, wstring const &
     return commandLine;
 }
 
-ErrorCode ProcessUtility::CreateDefaultEnvironmentBlock(__out vector<wchar_t> & envBlock)
+ErrorCode ProcessUtility::CreateDefaultEnvironmentBlock(vector<wchar_t> & envBlock)
 {
     EnvironmentMap envMap;
     if (!Environment::GetEnvironmentMap(envMap)) { return ErrorCode(ErrorCodeValue::OperationFailed); }

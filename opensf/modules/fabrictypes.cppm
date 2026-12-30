@@ -1,12 +1,19 @@
 module;
 
 #include "Common/HResultValues.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include <rpcndr.h>
+#include <wtypes.h>
 
 export module opensf.fabrictypes;
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wignored-attributes"
+export extern "C++" {
+#include "midl-FabricTypes.h"
+}
+#pragma clang diagnostic pop
+
 #include "FabricTypes.exports.inc"
-export using ::LIBID_FabricTypeLib;
 
 export namespace Common
 {

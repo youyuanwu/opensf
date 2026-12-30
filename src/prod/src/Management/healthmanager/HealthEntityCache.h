@@ -32,7 +32,7 @@ namespace Management
         public:
             HealthEntityCache(
                 Common::ComponentRoot const & root,
-                __in HealthManagerReplica & healthManagerReplica);
+                HealthManagerReplica & healthManagerReplica);
 
             virtual ~HealthEntityCache();
 
@@ -61,7 +61,7 @@ namespace Management
             // Give query to correct entity for processing
             Common::ErrorCode ProcessQuery(
                 TEntityId const & entityid,
-                __in QueryRequestContext & context) const;
+                QueryRequestContext & context) const;
 
             // Persist sequence stream async
             void AddSequenceStream(
@@ -70,7 +70,7 @@ namespace Management
                 IHealthJobItemSPtr const & jobItem,
                 SequenceStreamRequestContext const & context);
             void EndProcessSequenceStream(
-                __in IHealthJobItem & jobItem,
+                IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             // Get sequence stream progress
@@ -78,7 +78,7 @@ namespace Management
                 std::wstring const & sourceId,
                 FABRIC_INSTANCE_ID instance,
                 bool getHighestLsn,
-                __inout SequenceStreamResult & sequenceStreamResult);
+                SequenceStreamResult & sequenceStreamResult);
 
             // Validate instance before accepting reports
             Common::ErrorCode AcceptSequenceStream(
@@ -89,17 +89,17 @@ namespace Management
 
             Common::ErrorCode GetEntities(
                 Common::ActivityId const & activityId,
-                __inout std::vector<HealthEntitySPtr> & entities) const;
+                std::vector<HealthEntitySPtr> & entities) const;
 
             Common::ErrorCode GetEntities(
                 Common::ActivityId const & activityId,
                 TEntityId const & continuationToken,
-                __inout std::vector<HealthEntitySPtr> & entities) const;
+                std::vector<HealthEntitySPtr> & entities) const;
 
             Common::ErrorCode GetEntitiesByName(
                 Common::ActivityId const & activityId,
                 TEntityId const * name,
-                __inout std::vector<HealthEntitySPtr> & entities) const;
+                std::vector<HealthEntitySPtr> & entities) const;
 
             // Called by non-persisted parent entities to make sure that the children caches are loaded
             // Do not take lock here, since this may cause deadlocks
@@ -147,7 +147,7 @@ namespace Management
             // Must be done before accepting any new operations.
             // Retries are executed on errors.
             void LoadStoreDataTimerCallback();
-            void LoadEntitiesAttributes(__in Common::ActivityId & activityId);
+            void LoadEntitiesAttributes(Common::ActivityId & activityId);
             void LoadStoreEntitiesEvents(
                 Common::ActivityId const & activityId,
                 std::vector<HealthEntitySPtr> && entities);
@@ -156,19 +156,19 @@ namespace Management
 
             bool TryGetEntityCallerHoldsLock(
                 TEntityId const & entityId,
-                __out HealthEntitySPtr & entity) const;
+                HealthEntitySPtr & entity) const;
 
             // Either gets existing or creates new entity.
             void GetExistingOrCreateEntityCallerHoldsLock(
                 TEntityId const & entityId,
                 ReportRequestContext const & context,
-                __out HealthEntitySPtr & entity);
+                HealthEntitySPtr & entity);
 
             // Persist sequence stream async processing
             Common::ErrorCode PreparePersistSequenceStreamTx(
                 Store::ReplicaActivityId const & replicaActivityId,
                 bool updateExisting,
-                __out Store::IStoreBase::TransactionSPtr & tx);
+                Store::IStoreBase::TransactionSPtr & tx);
 
             void StartPersistSequenceStream(
                 IHealthJobItemSPtr const & jobItem,
@@ -176,12 +176,12 @@ namespace Management
                 bool updateExisting);
 
             void OnPersistSequenceStreamCompleted(
-                __in IHealthJobItem & jobItem,
+                IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             Common::ErrorCode TryReserveCleanupJobIfNotThrottled(
                 Common::ActivityId const & activityId,
-                __in HealthEntitySPtr & entity,
+                HealthEntitySPtr & entity,
                 int rejectedCount) const;
 
         private:
@@ -225,10 +225,10 @@ namespace Management
 
             template <class TEntityId, class TAttributesType>
             static Common::ErrorCode LoadEntities(
-                __in HealthManagerReplica & hm,
+                HealthManagerReplica & hm,
                 Common::ActivityId const & activityId,
-                __inout std::vector<AttributesStoreDataSPtr> & attributes,
-                __inout std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams)
+                std::vector<AttributesStoreDataSPtr> & attributes,
+                std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams)
             {
                 // Read all attributes from store and create entities
                 auto tx = hm.StoreWrapper.CreateTransaction(activityId);
@@ -256,13 +256,13 @@ namespace Management
                 for (auto it = entities.begin(); it != entities.end(); ++it)
                 {
                     it->OnCompleteLoadFromStore();
-                    attributes.push_back(std::make_shared<TAttributesType>(move(*it)));
+                    attributes.push_back(std::make_shared<TAttributesType>(std::move(*it)));
                 }
 
                 for (auto it = entitySequenceStreams.begin(); it != entitySequenceStreams.end(); ++it)
                 {
                     it->HighestLsn = it->UpToLsn;
-                    sequenceStreams.push_back(std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(move(*it)));
+                    sequenceStreams.push_back(std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(std::move(*it)));
                 }
 
                 return error;

@@ -2,9 +2,6 @@
 
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/FabricRuntimeContext.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "ktllogger/SharedLogSettingsTypes.h"
-#endif
 #include "Hosting2/GetFabricProcessSidReply.h"
 #include "Hosting2/InvalidLeaseReplyBody.h"
 #include "Hosting2/StartRegisterApplicationHostRequest.h"

@@ -6,10 +6,10 @@
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Reliability/Failover/common/ReplicaRole.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.failover.ra.com;
 
 using namespace Common;

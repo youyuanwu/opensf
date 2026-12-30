@@ -6,12 +6,6 @@
 #pragma once
 
 #include <map>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ComponentRoot.h"
-#include "Common/RwLock.h"
-#include "Common/TextTraceComponent.h"
-#include "Common/TraceTaskCodes.h"
-#endif
 #include "api/definitions/IServiceCommunicationListenerFactory.h"
 #include "TcpClientServerPointers.h"
 

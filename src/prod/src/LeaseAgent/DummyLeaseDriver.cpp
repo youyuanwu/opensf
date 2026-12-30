@@ -6,19 +6,18 @@
 // TestLeaseAgent.cpp : Defines the entry point for the console application.
 //
 
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/WaitHandle.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
 #include "Transport/TransportFwd.h"
-#include "Lease/inc/public/leaselayerpublic.h"
 #include "LeaseAgent/DummyLeaseDriver.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.os.error;
+import opensf.win32.errors;
 
 using namespace std;
 using namespace Common;
@@ -127,19 +126,19 @@ static AppContextSPtr const & GetApp(HANDLE appHandle)
     return result;
 }
 
-HANDLE WINAPI Dummy_RegisterLeasingApplication(
-    __in LPCWSTR SocketAddress,
-    __in LPCWSTR LeasingApplicationIdentifier,
-    __in PLEASE_CONFIG_DURATIONS,
-    __in LONG, // LeaseSuspendDurationMilliseconds
-    __in LONG, // ArbitrationDurationMilliseconds
-    __in LONG, // NumOfLeaseRetry
-    __in Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-    __in Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-    __in Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK ,
-    __in_opt Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-    __in_opt PVOID context,
-    __out_opt PLONGLONG Instance
+HANDLE __cdecl Dummy_RegisterLeasingApplication(
+    LPCWSTR SocketAddress,
+    LPCWSTR LeasingApplicationIdentifier,
+    PLEASE_CONFIG_DURATIONS,
+    LONG, // LeaseSuspendDurationMilliseconds
+    LONG, // ArbitrationDurationMilliseconds
+    LONG, // NumOfLeaseRetry
+    Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+    Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+    Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK ,
+    Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+    PVOID context,
+    PLONGLONG Instance
     )
 {
     AcquireExclusiveLock lock(leaseLock);
@@ -170,7 +169,7 @@ HANDLE WINAPI Dummy_RegisterLeasingApplication(
     return result;
 }
 
-BOOL WINAPI Dummy_UnregisterLeasingApplication(__in HANDLE LeasingApplication)
+BOOL __cdecl Dummy_UnregisterLeasingApplication(HANDLE LeasingApplication)
 {
     vector<LeaseContextSPtr> notificationList;
     AppContextSPtr app;
@@ -230,11 +229,11 @@ BOOL WINAPI Dummy_UnregisterLeasingApplication(__in HANDLE LeasingApplication)
     return true;
 }
 
-HANDLE WINAPI Dummy_EstablishLease(
-    __in HANDLE LeasingApplication,
-    __in LPCWSTR RemoteApplicationIdentifier, 
-    __in LPCWSTR,
-    __in LONGLONG)
+HANDLE __cdecl Dummy_EstablishLease(
+    HANDLE LeasingApplication,
+    LPCWSTR RemoteApplicationIdentifier,
+    LPCWSTR,
+    LONGLONG)
 {
     AcquireExclusiveLock lock(leaseLock);
 
@@ -244,7 +243,7 @@ HANDLE WINAPI Dummy_EstablishLease(
     AppContextSPtr const & monitor = GetApp(wstring(RemoteApplicationIdentifier));
     if (!monitor)
     {
-        opensf::os::set_last_error(ERROR_RETRY);
+        opensf::os::set_last_error(opensf::win32::Retry);
         return NULL;
     }
 
@@ -277,7 +276,7 @@ HANDLE WINAPI Dummy_EstablishLease(
     return lease.get();
 }
 
-BOOL WINAPI Dummy_TerminateLease(__in HANDLE lease)
+BOOL __cdecl Dummy_TerminateLease(HANDLE lease)
 {
     AcquireExclusiveLock lock(leaseLock);
 
@@ -294,39 +293,39 @@ BOOL WINAPI Dummy_TerminateLease(__in HANDLE lease)
         }
     }
 
-    return FALSE;
+    return false;
 }
 
-BOOL WINAPI Dummy_GetLeasingApplicationExpirationTime(__in HANDLE ,__out PLONG RemainingTimeToLiveMilliseconds, __out PLONGLONG KernelCurrentTime)
+BOOL __cdecl Dummy_GetLeasingApplicationExpirationTime(HANDLE ,PLONG RemainingTimeToLiveMilliseconds, PLONGLONG KernelCurrentTime)
 {
     *RemainingTimeToLiveMilliseconds = (LONG) TimeSpan::FromMinutes(1.0).TotalMilliseconds();
     *KernelCurrentTime = (LONGLONG) Stopwatch::GetTimestamp();
-    return TRUE;
+    return true;
 }
 
-BOOL WINAPI Dummy_SetGlobalLeaseExpirationTime(__in HANDLE ,__in LONGLONG)
+BOOL __cdecl Dummy_SetGlobalLeaseExpirationTime(HANDLE ,LONGLONG)
 {
-    return TRUE;
+    return true;
 }
 
-BOOL WINAPI Dummy_GetRemoteLeaseExpirationTime(
-__in HANDLE,
-__in LPCWSTR,
-__out PLONG MonitorExpireTTL,
-__out PLONG SubjectExpireTTL)
+BOOL __cdecl Dummy_GetRemoteLeaseExpirationTime(
+HANDLE,
+LPCWSTR,
+PLONG MonitorExpireTTL,
+PLONG SubjectExpireTTL)
 {
     *MonitorExpireTTL = 1000;
     *SubjectExpireTTL = 1000;
-    return TRUE;
+    return true;
 }
 
-BOOL WINAPI Dummy_CompleteArbitrationSuccessProcessing(__in HANDLE, LONGLONG, __in LPCWSTR, LONGLONG, LONG, LONG)
+BOOL __cdecl Dummy_CompleteArbitrationSuccessProcessing(HANDLE, LONGLONG, LPCWSTR, LONGLONG, LONG, LONG)
 {
     //TODO: Delete the registed application. Might never be done.
-    return TRUE;
+    return true;
 }
 
-BOOL WINAPI Dummy_FaultLeaseAgent(__in LPCWSTR SocketAddress)
+BOOL __cdecl Dummy_FaultLeaseAgent(LPCWSTR SocketAddress)
 {
     wstring socket(SocketAddress);
     map<LeaseContextSPtr, wstring> monitorNotificationList;

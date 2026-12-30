@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <FabricClient.h>
+import opensf.fabricclient;
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "Communication/CommunicationSubsystem.h"
@@ -66,7 +66,7 @@ namespace Fabric
             Common::EventHandler const & nodeFailEventHandler,
             Common::EventHandler const & fmReadyEventHandler);
 
-        static Common::ErrorCode EndCreateAndOpen(Common::AsyncOperationSPtr const & operation, __out FabricNodeSPtr & fabricNode);
+        static Common::ErrorCode EndCreateAndOpen(Common::AsyncOperationSPtr const & operation, FabricNodeSPtr & fabricNode);
 
         Common::AsyncOperationSPtr BeginClose(
             Common::AsyncCallback const & callback,

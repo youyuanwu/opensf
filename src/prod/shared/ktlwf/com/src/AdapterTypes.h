@@ -1,10 +1,8 @@
 #pragma once
 
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 #include <ktl.h>
-#include <sal.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "KUnknown.h"
 

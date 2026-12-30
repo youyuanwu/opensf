@@ -8,7 +8,7 @@ module;
 #include <queue>
 #include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/Constants.h"
 #include "Transport/Message.h"

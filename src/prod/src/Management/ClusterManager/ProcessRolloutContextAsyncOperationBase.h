@@ -15,7 +15,7 @@ namespace Management
         {
         public:
             ProcessRolloutContextAsyncOperationBase(
-                __in RolloutManager &,
+                RolloutManager &,
                 Store::ReplicaActivityId const &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -64,8 +64,8 @@ namespace Management
                 return rolloutManager_.Replica.TraceAndGetErrorDetails(traceComponent, error, move(msg));
             }
 
-            Common::ErrorCode ReportApplicationPolicy(Common::StringLiteral const & traceComponent, Common::AsyncOperationSPtr const &, __in ApplicationContext &);
-            virtual void OnReportApplicationPolicyComplete(__in ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &) { /* intentional no-op */ }
+            Common::ErrorCode ReportApplicationPolicy(Common::StringLiteral const & traceComponent, Common::AsyncOperationSPtr const &, ApplicationContext &);
+            virtual void OnReportApplicationPolicyComplete(ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &) { /* intentional no-op */ }
 
         protected:
             using RetryCallback = std::function<void(Common::AsyncOperationSPtr const &)>;
@@ -84,15 +84,15 @@ namespace Management
                 DENY_COPY(ParallelRetryableAsyncOperation);
             public:
                 ParallelRetryableAsyncOperation(
-                    __in ProcessRolloutContextAsyncOperationBase & owner,
-                    __in RolloutContext & context,
+                    ProcessRolloutContextAsyncOperationBase & owner,
+                    RolloutContext & context,
                     long count,
                     ParallelOperationCallback const & operationCallback,
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent);
                 ParallelRetryableAsyncOperation(
-                    __in ProcessRolloutContextAsyncOperationBase & owner,
-                    __in RolloutContext & context,
+                    ProcessRolloutContextAsyncOperationBase & owner,
+                    RolloutContext & context,
                     long count,
                     bool waitForAllOperationsOnError,
                     ParallelOperationCallback const & operationCallback,
@@ -133,16 +133,16 @@ namespace Management
 
         public:
             Common::AsyncOperationSPtr BeginSubmitDeleteDnsServicePropertyBatch(
-                __in Common::AsyncOperationSPtr const & thisSPtr,                
-                __in std::wstring const & serviceDnsName,
-                __in Common::ByteBuffer && buffer,
-                __in Common::ActivityId const & activityId,
-                __in Common::AsyncCallback const & jobQueueCallback);
+                Common::AsyncOperationSPtr const & thisSPtr,
+                std::wstring const & serviceDnsName,
+                Common::ByteBuffer && buffer,
+                Common::ActivityId const & activityId,
+                Common::AsyncCallback const & jobQueueCallback);
             Common::ErrorCode EndSubmitDeleteDnsServicePropertyBatch(
-                __in Common::AsyncOperationSPtr const & operation,
-                __in Common::StringLiteral const & traceComponent,
-                __in std::wstring const & serviceDnsName,
-                __in std::wstring const & serviceName);
+                Common::AsyncOperationSPtr const & operation,
+                Common::StringLiteral const & traceComponent,
+                std::wstring const & serviceDnsName,
+                std::wstring const & serviceName);
 
             Common::AsyncOperationSPtr BeginCreateServiceDnsName(
                 std::wstring const & serviceName,
@@ -163,7 +163,7 @@ namespace Management
             Common::ErrorCode EndDeleteServiceDnsName(Common::AsyncOperationSPtr const &);
 
         private:
-            void OnReportApplicationPolicyComplete(__in ApplicationContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
+            void OnReportApplicationPolicyComplete(ApplicationContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
             RolloutManager & rolloutManager_;
             Common::TimeoutHelper timeoutHelper_;

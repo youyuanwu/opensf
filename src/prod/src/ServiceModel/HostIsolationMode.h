@@ -9,7 +9,7 @@
 #include "Common/Serializable.h"
 #include "Common/macro.h"
 #include "ServiceModel/ContainerIsolationMode.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 
 namespace ServiceModel
 {

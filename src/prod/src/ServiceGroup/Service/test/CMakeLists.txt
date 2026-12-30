@@ -8,7 +8,7 @@ set(SERVICE_GROUP_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(ServiceGroup.Test ${SERVICE_GROUP_TEST_SOURCES}
         CONFIG "${OPENSF_TEST_DIR}/servicegroup/ServiceGroup.Test.exe.cfg" RESCAN ServiceGroup)
-    target_compile_definitions(ServiceGroup.Test PRIVATE SF_SERVICE_GROUP_TEST_NODE_CONTEXT OPENSF_IMPORT_SERVICE_GROUP)
+    target_compile_definitions(ServiceGroup.Test PRIVATE SF_SERVICE_GROUP_TEST_NODE_CONTEXT)
     return()
 endif()
 

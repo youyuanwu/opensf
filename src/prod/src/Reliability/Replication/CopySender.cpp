@@ -9,7 +9,6 @@
 import std;
 import opensf.replication.operations;
 import opensf.common.tracing;
-import opensf.replication.events;
 
 namespace Reliability {
 namespace ReplicationComponent {

@@ -87,10 +87,10 @@ namespace Management
                 dummy.Type,
                 prefix,
                 /*out*/entries);
-            if (error.IsError(ErrorCodeValue::NotFound))
+            if (error.IsError(Common::ErrorCodeValue::NotFound))
             {
                 // Consider success
-                error = ErrorCode(ErrorCodeValue::Success);
+                error = Common::ErrorCode(Common::ErrorCodeValue::Success);
             }
 
             return error;

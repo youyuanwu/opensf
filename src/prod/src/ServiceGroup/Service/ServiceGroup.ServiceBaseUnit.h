@@ -23,7 +23,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CBaseServiceUnit(__in FABRIC_PARTITION_ID partitionId);
+        CBaseServiceUnit(FABRIC_PARTITION_ID partitionId);
         virtual ~CBaseServiceUnit(void);
 
         //

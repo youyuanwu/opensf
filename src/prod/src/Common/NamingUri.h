@@ -7,7 +7,7 @@
 
 #include "Common/Global.h"
 #include <string>
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"

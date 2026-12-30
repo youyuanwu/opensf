@@ -11,7 +11,7 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace TxnReplicator;
 
-RuntimeFolders::RuntimeFolders(__in LPCWSTR workDirectory)
+RuntimeFolders::RuntimeFolders(LPCWSTR workDirectory)
     : KObject()
     , KShared()
     , workDirectory_()
@@ -29,8 +29,8 @@ RuntimeFolders::~RuntimeFolders()
 }
 
 IRuntimeFolders::SPtr RuntimeFolders::Create(
-    __in IFabricCodePackageActivationContext & codePackage,
-    __in KAllocator& allocator)
+    IFabricCodePackageActivationContext & codePackage,
+    KAllocator& allocator)
 {
     RuntimeFolders * pointer = _new(RUNTIMEFOLDERS_TAG, allocator)RuntimeFolders(codePackage.get_WorkDirectory());
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -39,8 +39,8 @@ IRuntimeFolders::SPtr RuntimeFolders::Create(
 }
 
 IRuntimeFolders::SPtr RuntimeFolders::Create(
-    __in IFabricTransactionalReplicatorRuntimeConfigurations & runtimeConfigurations,
-    __in KAllocator& allocator)
+    IFabricTransactionalReplicatorRuntimeConfigurations & runtimeConfigurations,
+    KAllocator& allocator)
 {
     RuntimeFolders * pointer = _new(RUNTIMEFOLDERS_TAG, allocator)RuntimeFolders(runtimeConfigurations.get_WorkDirectory());
     THROW_ON_ALLOCATION_FAILURE(pointer);

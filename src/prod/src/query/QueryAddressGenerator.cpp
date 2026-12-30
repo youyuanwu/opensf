@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ActivityId.h"
 #include "Common/ErrorCode.h"
+#include "Common/ActivityId.h"
 #include "Common/Global.h"
 #include "Common/StringUtility.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "Common/FabricSerialization.h"
 #include "ServiceModel/QueryArgumentMap.h"
 

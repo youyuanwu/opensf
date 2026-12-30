@@ -294,6 +294,23 @@ namespace Reliability
 
                 template<StateManagement::MessageType::Enum T>
                 Transport::Message* GetFirstMessageMatchingAction(
+                    RAStateItem::Enum, std::vector<Transport::Message*> const &);
+
+                template<StateManagement::MessageType::Enum T>
+                void ValidateMessageAction(Transport::Message const &);
+
+                template<StateManagement::MessageType::Enum T>
+                void ValidateMessageHelper(
+                    Transport::Message &, std::wstring const &,
+                    StateManagement::ReadContext const &, StateManagement::ReadOption::Enum);
+
+                template<StateManagement::MessageType::Enum T>
+                void ValidateMessageHelper(
+                    RAStateItem::Enum, Transport::Message &, std::wstring const &,
+                    StateManagement::ReadContext const &, StateManagement::ReadOption::Enum);
+
+                template<StateManagement::MessageType::Enum T>
+                Transport::Message* GetFirstMessageMatchingAction(
                     RAStateItem::Enum e,
                     std::vector<Transport::MessageUPtr> const & messageVector)
                 {

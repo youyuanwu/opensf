@@ -1,6 +1,6 @@
 module;
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/VariableArgument.h"
 #include "ServiceModel/ReplicationConfigTypes.h"
 #include "Naming/Constants.h"

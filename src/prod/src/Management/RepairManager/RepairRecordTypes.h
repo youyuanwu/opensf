@@ -2,7 +2,7 @@
 
 #include "Transport/MessageTypes.h"
 #include "Common/RootedObjectHolderT.h"
-#include "Transport/MessageId.h"
+#include "Transport/MessageIdTypes.h"
 #include "ServiceModel/federation/NodeInstance.h"
 #include "Common/TraceEventWriter.h"
 #include "ServiceModel/ReplicationConfigTypes.h"

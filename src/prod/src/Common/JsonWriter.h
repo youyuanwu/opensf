@@ -5,13 +5,13 @@
 
 #pragma once
 
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
+import opensf.common.json.interfaces;
 #include <string>
 #include <vector>
 #include <stddef.h>
 #include <wchar.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
-#include "Common/JsonInterface.h"
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
 
@@ -24,14 +24,14 @@
 #define MAX_STACK_SIZE 128
 #endif
 
-#define JSON_E_MAX_NESTING_EXCEEDED                                 _HRESULT_TYPEDEF_(0x803F0010)
-#define JSON_E_MISSING_PROPERTY                                     _HRESULT_TYPEDEF_(0x80380001)
-#define JSON_E_PROPERTY_ALREADY_ADDED                               _HRESULT_TYPEDEF_(0x80380002)
-#define JSON_E_OBJECT_NOT_STARTED                                   _HRESULT_TYPEDEF_(0x80380003)
-#define JSON_E_ARRAY_NOT_STARTED                                    _HRESULT_TYPEDEF_(0x80380004)
-#define JSON_E_PROPERTY_NOT_REQUIRED                                _HRESULT_TYPEDEF_(0x80380005)
-#define JSON_E_PROPERTY_ARRAY_OR_OBJECT_NOT_STARTED                 _HRESULT_TYPEDEF_(0x80380006)
-#define JSON_E_NOT_COMPLETE                                         _HRESULT_TYPEDEF_(0x80380007)
+#define JSON_E_MAX_NESTING_EXCEEDED                                 static_cast<HRESULT>(0x803F0010)
+#define JSON_E_MISSING_PROPERTY                                     static_cast<HRESULT>(0x80380001)
+#define JSON_E_PROPERTY_ALREADY_ADDED                               static_cast<HRESULT>(0x80380002)
+#define JSON_E_OBJECT_NOT_STARTED                                   static_cast<HRESULT>(0x80380003)
+#define JSON_E_ARRAY_NOT_STARTED                                    static_cast<HRESULT>(0x80380004)
+#define JSON_E_PROPERTY_NOT_REQUIRED                                static_cast<HRESULT>(0x80380005)
+#define JSON_E_PROPERTY_ARRAY_OR_OBJECT_NOT_STARTED                 static_cast<HRESULT>(0x80380006)
+#define JSON_E_NOT_COMPLETE                                         static_cast<HRESULT>(0x80380007)
 
 #define ValueSeparatorToken     (':')
 #define MemberSeparatorToken    (',')
@@ -70,7 +70,7 @@ namespace Common
             return IsEmpty() ? 0 : GetChar();
         }
 
-        HRESULT Pop(__in_ecount(1) WCHAR* pChar)
+        HRESULT Pop(WCHAR* pChar)
         {
             if(!pChar) return E_POINTER;
             if(IsEmpty()) return E_FAIL;

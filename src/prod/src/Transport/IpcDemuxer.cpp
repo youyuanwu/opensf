@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Transport/IpcTypes.h"
+#include "Transport/IpcDeclarations.h"
 
 import std;
 import opensf.common.tracing;

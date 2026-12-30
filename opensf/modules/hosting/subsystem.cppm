@@ -1,9 +1,9 @@
 module;
 
 #include "Hosting2/NodeServiceTypes.h"
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/ApplicationTypes.h"
 #include "Hosting2/CodePackageInstanceTypes.h"
 #include "Hosting2/RuntimeManagerTypes.h"

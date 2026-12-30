@@ -38,7 +38,7 @@ class TokenValidationServiceAgent::DispatchMessageAsyncOperationBase
 public:
     DispatchMessageAsyncOperationBase(
         Federation::NodeInstance const & nodeInstance,
-        __in ITokenValidationService & service,
+        ITokenValidationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -60,7 +60,7 @@ public:
     __declspec(property(get=get_Request)) Message & Request;
     Message & get_Request() { return *request_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out MessageUPtr & reply, __out IpcReceiverContextUPtr & receiverContext)
+    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply, IpcReceiverContextUPtr & receiverContext)
     {
         auto casted = AsyncOperation::End<DispatchMessageAsyncOperationBase>(operation);
 
@@ -103,7 +103,7 @@ class TokenValidationServiceAgent::ValidateTokenAsyncOperation : public Dispatch
 public:
     ValidateTokenAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in ITokenValidationService & service,
+        ITokenValidationService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -187,7 +187,7 @@ protected:
 // TokenValidationServiceAgent
 //
 
-ErrorCode TokenValidationServiceAgent::Create(__out shared_ptr<TokenValidationServiceAgent> & result)
+ErrorCode TokenValidationServiceAgent::Create(shared_ptr<TokenValidationServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -235,7 +235,7 @@ ErrorCode TokenValidationServiceAgent::Create(__out shared_ptr<TokenValidationSe
 
 TokenValidationServiceAgent::TokenValidationServiceAgent(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComPointer<IFabricRuntime> const & runtimeCPtr)
     : ComponentRoot()
     , NodeTraceComponent(nodeInstance)
@@ -269,7 +269,7 @@ void TokenValidationServiceAgent::RegisterTokenValidationService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     ITokenValidationServicePtr const & rootedService,
-    __out wstring & serviceAddress)
+    wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -353,8 +353,8 @@ void TokenValidationServiceAgent::ReplaceServiceLocation(SystemServiceLocation c
 
 void TokenValidationServiceAgent::DispatchMessage(
     ITokenValidationServicePtr const & servicePtr,
-    __in Transport::MessageUPtr & message, 
-    __in Transport::IpcReceiverContextUPtr & receiverContext)
+    Transport::MessageUPtr & message,
+    Transport::IpcReceiverContextUPtr & receiverContext)
 {
     if (message->Actor == Actor::Tvs)
     {
@@ -414,7 +414,7 @@ void TokenValidationServiceAgent::OnDispatchMessageComplete(
 
 void TokenValidationServiceAgent::GetTokenServiceMetadata(
     ITokenValidationServicePtr const & servicePtr,
-    __in Transport::IpcReceiverContextUPtr & receiverContext)
+    Transport::IpcReceiverContextUPtr & receiverContext)
 {
     MessageUPtr reply;
     IFabricTokenServiceMetadataResult* metadataResult;

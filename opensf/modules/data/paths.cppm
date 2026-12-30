@@ -1,11 +1,12 @@
 module;
 
-#include <windows.h>
 #include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/Path.h"
 
 export module opensf.data.paths;
+import opensf.win32.errors;
+import opensf.win32.records;
 
 export namespace Common
 {
@@ -15,10 +16,10 @@ export namespace Common
 
 export namespace Data::Utilities
 {
-    inline constexpr auto FileNotFound = ERROR_FILE_NOT_FOUND;
-    inline constexpr auto PathNotFound = ERROR_PATH_NOT_FOUND;
-    inline constexpr auto AlreadyExists = ERROR_ALREADY_EXISTS;
-    inline constexpr auto MaxStoragePath = MAX_PATH;
+    inline constexpr auto FileNotFound = opensf::win32::FileNotFound;
+    inline constexpr auto PathNotFound = opensf::win32::PathNotFound;
+    inline constexpr auto AlreadyExists = opensf::win32::AlreadyExists;
+    inline constexpr auto MaxStoragePath = opensf::win32::MaxPath;
 
     inline bool TryGetStoragePath(std::wstring const & name, std::wstring & value)
     {

@@ -35,15 +35,15 @@ namespace Naming
         // IFabricReplicator
         
         HRESULT STDMETHODCALLTYPE BeginOpen(
-            __in IFabricAsyncOperationCallback *,
-            __out IFabricAsyncOperationContext **) 
+            IFabricAsyncOperationCallback *,
+            IFabricAsyncOperationContext **)
         { 
             return E_NOTIMPL; 
         }
 
         HRESULT STDMETHODCALLTYPE EndOpen(
-            __in IFabricAsyncOperationContext *,
-            __out IFabricStringResult **) 
+            IFabricAsyncOperationContext *,
+            IFabricStringResult **)
         { 
             return E_NOTIMPL; 
         }
@@ -51,41 +51,41 @@ namespace Naming
         HRESULT STDMETHODCALLTYPE BeginChangeRole(
             ::FABRIC_EPOCH const *,
             ::FABRIC_REPLICA_ROLE,
-            __in IFabricAsyncOperationCallback *,
-            __out IFabricAsyncOperationContext **) 
+            IFabricAsyncOperationCallback *,
+            IFabricAsyncOperationContext **)
         { 
             return E_NOTIMPL; 
         }
 
         HRESULT STDMETHODCALLTYPE EndChangeRole(
-            __in IFabricAsyncOperationContext *)
+            IFabricAsyncOperationContext *)
         { 
             return E_NOTIMPL; 
         }
 
         HRESULT STDMETHODCALLTYPE BeginUpdateEpoch(
             ::FABRIC_EPOCH const *,
-            __in IFabricAsyncOperationCallback *,
-            __out IFabricAsyncOperationContext **) 
+            IFabricAsyncOperationCallback *,
+            IFabricAsyncOperationContext **)
         { 
             return E_NOTIMPL; 
         }
 
         HRESULT STDMETHODCALLTYPE EndUpdateEpoch(
-            __in IFabricAsyncOperationContext *)
+            IFabricAsyncOperationContext *)
         { 
             return E_NOTIMPL; 
         }
 
         HRESULT STDMETHODCALLTYPE BeginClose(
-            __in IFabricAsyncOperationCallback *,
-            __out IFabricAsyncOperationContext **) 
+            IFabricAsyncOperationCallback *,
+            IFabricAsyncOperationContext **)
         { 
             return E_NOTIMPL; 
         }
 
         HRESULT STDMETHODCALLTYPE EndClose(
-            __in IFabricAsyncOperationContext *) 
+            IFabricAsyncOperationContext *)
         { 
             return E_NOTIMPL; 
         }
@@ -94,12 +94,12 @@ namespace Naming
         { 
         }
 
-        HRESULT STDMETHODCALLTYPE GetCurrentProgress(__out ::FABRIC_SEQUENCE_NUMBER *)
+        HRESULT STDMETHODCALLTYPE GetCurrentProgress(::FABRIC_SEQUENCE_NUMBER *)
         {
             return E_NOTIMPL;
         }
 
-        HRESULT STDMETHODCALLTYPE GetCatchUpCapability(__out ::FABRIC_SEQUENCE_NUMBER *)
+        HRESULT STDMETHODCALLTYPE GetCatchUpCapability(::FABRIC_SEQUENCE_NUMBER *)
         {
             return E_NOTIMPL;
         }
@@ -107,10 +107,10 @@ namespace Naming
         // IFabricStateReplicator
         
         HRESULT STDMETHODCALLTYPE BeginReplicate(
-            __in IFabricOperationData *,
-            __in IFabricAsyncOperationCallback * callback,
-            __out ::FABRIC_SEQUENCE_NUMBER * sequenceNumber,
-            __out IFabricAsyncOperationContext ** context)
+            IFabricOperationData *,
+            IFabricAsyncOperationCallback * callback,
+            ::FABRIC_SEQUENCE_NUMBER * sequenceNumber,
+            IFabricAsyncOperationContext ** context)
         {
             if (callback == NULL || sequenceNumber == NULL || context == NULL)
             {
@@ -128,26 +128,26 @@ namespace Naming
         }
 
         HRESULT STDMETHODCALLTYPE EndReplicate(
-            __in IFabricAsyncOperationContext *,
-            __out ::FABRIC_SEQUENCE_NUMBER *)
+            IFabricAsyncOperationContext *,
+            ::FABRIC_SEQUENCE_NUMBER *)
         {
             return S_OK;
         }
         
         HRESULT STDMETHODCALLTYPE GetReplicationStream(
-            __out IFabricOperationStream **)
+            IFabricOperationStream **)
         {
             return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE GetCopyStream(
-            __out IFabricOperationStream **)
+            IFabricOperationStream **)
         {
             return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE UpdateReplicatorSettings(
-            __in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
+            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
         {
             (void)replicatorSettings;
             return E_NOTIMPL;

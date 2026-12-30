@@ -5,7 +5,7 @@
 
 #include "Transport/OpenSsl.h"
 #include "Transport/ComponentImports.h"
-#include "Transport/IpcTypes.h"
+#include "Transport/IpcDeclarations.h"
 #include "Transport/TransportSecurity.Linux.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/SecurityCredentials.h"

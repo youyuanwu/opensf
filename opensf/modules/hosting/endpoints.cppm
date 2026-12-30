@@ -20,7 +20,11 @@ export namespace ServiceModel
 {
     using ::ServiceModel::EndpointBindingPolicyDescription;
     using ::ServiceModel::EndpointDescription;
-    namespace GrantAccessType { using ::ServiceModel::GrantAccessType::Enum; }
+    namespace GrantAccessType
+    {
+        using ::ServiceModel::GrantAccessType::Enum;
+        using ::ServiceModel::GrantAccessType::WriteToTextWriter;
+    }
     namespace NetworkType
     {
         using ::ServiceModel::NetworkType::Enum;

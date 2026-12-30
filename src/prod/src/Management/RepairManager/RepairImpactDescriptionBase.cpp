@@ -94,7 +94,7 @@ Common::SfStatus RepairImpactDescriptionBase::GetTypeInformation(
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 RepairImpactDescriptionBase * RepairImpactDescriptionBase::CreateNew(FABRIC_REPAIR_IMPACT_KIND kind)

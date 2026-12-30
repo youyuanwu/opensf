@@ -1,12 +1,15 @@
 #pragma once
 
 #include <regex>
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/FabricSerialization.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/JsonReaderHelper.h"
+#include "Common/SizeEstimatorHelper.h"
+import opensf.common.json;
+import opensf.fabrictypes.internal;
+#include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "Common/XmlFwd.h"

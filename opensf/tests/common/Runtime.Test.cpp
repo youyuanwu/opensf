@@ -1,37 +1,17 @@
-#include <opensf/fabric_runtime.h>
-#include <opensf/key_value_store.h>
-
+import std;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 import boost.ut;
+import opensf.fabricruntime;
+import opensf.runtime;
 
 namespace
 {
     using namespace opensf;
 
-    struct Partition final : implements<IFabricStatelessServicePartition>
-    {
-        HRESULT STDMETHODCALLTYPE GetPartitionInfo(FABRIC_SERVICE_PARTITION_INFORMATION const **) override { return E_NOTIMPL; }
-        HRESULT STDMETHODCALLTYPE ReportLoad(ULONG, FABRIC_LOAD_METRIC const *) override { return E_NOTIMPL; }
-        HRESULT STDMETHODCALLTYPE ReportFault(FABRIC_FAULT_TYPE) override { return E_NOTIMPL; }
-    };
-
-    struct Service
-    {
-        explicit Service(service_context info) : info(std::move(info)) {}
-
-        exec::task<std::string> open(stateless_partition partition)
-        {
-            if (!partition || info.initialization_data.at(0) != 42) { throw hresult_error(E_INVALIDARG); }
-            co_return info.service_name + "/" + std::to_string(info.id);
-        }
-        exec::task<void> close() { co_return; }
-        void abort() noexcept {}
-
-        service_context info;
-    };
-
     struct ItemResult final : implements<IFabricKeyValueStoreItemResult>
     {
-        FABRIC_KEY_VALUE_STORE_ITEM const * STDMETHODCALLTYPE get_Item() override { return &item; }
+        FABRIC_KEY_VALUE_STORE_ITEM const * __cdecl get_Item() override { return &item; }
 
         BYTE bytes[3]{0, 42, 255};
         FABRIC_KEY_VALUE_STORE_ITEM_METADATA metadata{L"Key", 3, 71, {}, nullptr};
@@ -40,40 +20,40 @@ namespace
 
     struct Transaction final : implements<IFabricTransaction, IFabricAsyncOperationContext>
     {
-        FABRIC_TRANSACTION_ID const * STDMETHODCALLTYPE get_Id() override { return nullptr; }
-        FABRIC_TRANSACTION_ISOLATION_LEVEL STDMETHODCALLTYPE get_IsolationLevel() override
+        FABRIC_TRANSACTION_ID const * __cdecl get_Id() override { return nullptr; }
+        FABRIC_TRANSACTION_ISOLATION_LEVEL __cdecl get_IsolationLevel() override
         {
             return FABRIC_TRANSACTION_ISOLATION_LEVEL_DEFAULT;
         }
 
-        HRESULT STDMETHODCALLTYPE BeginCommit(DWORD timeout, IFabricAsyncOperationCallback * callback,
+        HRESULT __cdecl BeginCommit(DWORD timeout, IFabricAsyncOperationCallback * callback,
             IFabricAsyncOperationContext ** context) override
         {
             ++begins;
             timeoutMs = timeout;
-            if (FAILED(beginResult)) { return beginResult; }
+            if (beginResult < 0) { return beginResult; }
             callback->Invoke(this);
             AddRef();
             *context = this;
-            return S_OK;
+            return Common::HResultValues::Success;
         }
 
-        HRESULT STDMETHODCALLTYPE EndCommit(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * result) override
+        HRESULT __cdecl EndCommit(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * result) override
         {
             ++ends;
-            if (context != this) { return E_INVALIDARG; }
+            if (context != this) { return Common::HResultValues::InvalidArgument; }
             *result = 71;
             return endResult;
         }
-        void STDMETHODCALLTYPE Rollback() override { ++rollbacks; }
+        void __cdecl Rollback() override { ++rollbacks; }
 
-        BOOLEAN STDMETHODCALLTYPE IsCompleted() override { return true; }
-        BOOLEAN STDMETHODCALLTYPE CompletedSynchronously() override { return true; }
-        HRESULT STDMETHODCALLTYPE get_Callback(IFabricAsyncOperationCallback **) override { return E_NOTIMPL; }
-        HRESULT STDMETHODCALLTYPE Cancel() override { return S_OK; }
+        BOOLEAN __cdecl IsCompleted() override { return true; }
+        BOOLEAN __cdecl CompletedSynchronously() override { return true; }
+        HRESULT __cdecl get_Callback(IFabricAsyncOperationCallback **) override { return Common::HResultValues::NotImplemented; }
+        HRESULT __cdecl Cancel() override { return Common::HResultValues::Success; }
 
-        HRESULT beginResult = S_OK;
-        HRESULT endResult = S_OK;
+        HRESULT beginResult = Common::HResultValues::Success;
+        HRESULT endResult = Common::HResultValues::Success;
         DWORD timeoutMs = 0;
         int begins = 0;
         int ends = 0;
@@ -100,33 +80,6 @@ int main()
     using namespace boost::ut;
     using namespace opensf;
     using namespace std::chrono_literals;
-
-    "StatelessFactoryOwnsInputsAndReturnsUtf16Address"_test = []
-    {
-        stdexec::run_loop loop;
-        using Factory = opensf::detail::stateless_factory<Service, decltype(loop.get_scheduler()),
-            opensf::detail::construct_service<Service>>;
-        auto factory = make<Factory>(L"Type", loop.get_scheduler(), opensf::detail::construct_service<Service>{});
-        com_ptr<IFabricStatelessServiceInstance> service;
-        ::byte data = 42;
-        wchar_t name[] = L"fabric:/\U0001f30d";
-        expect(eq(factory->CreateInstance(L"Other", name, 1, &data, {}, 7, service.put()), E_INVALIDARG));
-        expect(fatal(eq(factory->CreateInstance(L"Type", name, 1, &data, {}, 7, service.put()), S_OK)));
-        name[0] = L'?';
-        data = 0;
-        com_ptr<IFabricAsyncOperationContext> context;
-        expect(fatal(eq(service->BeginOpen(make<Partition>().get(), nullptr, context.put()), S_OK)));
-        expect(!context->CompletedSynchronously());
-        loop.finish();
-        loop.run();
-        expect(eq(service->EndClose(context.get()), E_INVALIDARG));
-        com_ptr<IFabricStringResult> address;
-        expect(fatal(eq(service->EndOpen(context.get(), address.put()), S_OK)));
-        context.reset();
-        service.reset();
-        constexpr wchar_t expected[] = L"fabric:/\U0001f30d/7";
-        expect(std::equal(std::begin(expected), std::end(expected), address->get_String()));
-    };
 
     "StoreItemRetainsBinaryValueAndSequence"_test = []
     {
@@ -170,8 +123,8 @@ int main()
     "OnlyFailureBeforeCommitStartsRollsBack"_test = []
     {
         auto failed = make_self<Transaction>();
-        failed->beginResult = E_FAIL;
-        expect_error(transaction(failed).commit(), E_FAIL);
+        failed->beginResult = Common::HResultValues::OperationFailed;
+        expect_error(transaction(failed).commit(), Common::HResultValues::OperationFailed);
         expect(eq(failed->ends, 0));
         expect(eq(failed->rollbacks, 1));
 
@@ -201,9 +154,9 @@ int main()
 
     "InvalidTimeoutsNeverReachHosting"_test = []
     {
-        expect_error(runtime::create(-1ms), E_INVALIDARG);
-        expect_error(runtime::get_activation_context(std::chrono::milliseconds(INFINITE)), E_INVALIDARG);
-        expect_error(runtime::get_node_context(std::chrono::milliseconds::max()), E_INVALIDARG);
-        expect_error(runtime::get_code_package_activator(-1ms), E_INVALIDARG);
+        expect_error(runtime::create(-1ms), Common::HResultValues::InvalidArgument);
+        expect_error(runtime::get_activation_context(std::chrono::milliseconds(opensf::win32::Infinite)), Common::HResultValues::InvalidArgument);
+        expect_error(runtime::get_node_context(std::chrono::milliseconds::max()), Common::HResultValues::InvalidArgument);
+        expect_error(runtime::get_code_package_activator(-1ms), Common::HResultValues::InvalidArgument);
     };
 }

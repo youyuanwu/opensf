@@ -164,5 +164,6 @@ export namespace Reliability::FailoverManagerComponent
     {
         using ::Reliability::FailoverManagerComponent::RepartitionType::Enum;
         using enum ::Reliability::FailoverManagerComponent::RepartitionType::Enum;
+        using ::Reliability::FailoverManagerComponent::RepartitionType::WriteToTextWriter;
     }
 }

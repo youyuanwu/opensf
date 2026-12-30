@@ -12,9 +12,9 @@
 #include "Common/ExclusiveFile.h"
 #include "FabricNode/fabricnode.h"
 #include "Hosting2/HostingConfig.h"
-#include "Naming/INamingMessageProcessor.h"
+#include "Naming/MessageProcessorTypes.h"
 #include "Naming/IGateway.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/TransportSecurityTypes.h"
 #include "Common/CryptoUtility.h"
 #include "Common/FabricConstants.h"
 #include "Reliability/Failover/common/FailoverConfigTypes.h"
@@ -38,7 +38,7 @@
 #include "LeaseAgent/LeaseAgent.h"
 #include "Transport/Throttle.h"
 #include "Testability/Testability.Public.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 #ifndef SF_TCP_ONLY_GATEWAY
 #include "httpgateway/HttpGateway.h"
@@ -635,7 +635,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const& operation, __out FabricNodeSPtr & fabricNode)
+    static ErrorCode End(AsyncOperationSPtr const& operation, FabricNodeSPtr & fabricNode)
     {
         auto thisPtr = AsyncOperation::End<CreateAndOpenAsyncOperation>(operation);
         fabricNode = std::move(AsyncOperation::Get<CreateAndOpenAsyncOperation>(operation)->fabricNode_);
@@ -1049,7 +1049,6 @@ protected:
 
 public:
 
-    _Requires_no_locks_held_
     void StartOutsideLock(AsyncOperationSPtr const & thisSPtr)
     {
         WriteInfo(TraceLifeCycle, this->Owner.TraceId, "Initializing {0} service ...", serviceName_);
@@ -1066,7 +1065,6 @@ protected:
         this->TryCancelTimer();
     }
 
-    _Requires_lock_held_(timerLock_)
     void TryCancelTimer()
     {
         if (retryTimerSPtr_)
@@ -2627,7 +2625,7 @@ AsyncOperationSPtr FabricNode::BeginClose(
     return AsyncFabricComponent::BeginClose(timeout, callback, parent);
 }
 
-ErrorCode FabricNode::EndCreateAndOpen(AsyncOperationSPtr const & operation, __out FabricNodeSPtr & fabricNode)
+ErrorCode FabricNode::EndCreateAndOpen(AsyncOperationSPtr const & operation, FabricNodeSPtr & fabricNode)
 {
     return CreateAndOpenAsyncOperation::End(operation, fabricNode);
 }

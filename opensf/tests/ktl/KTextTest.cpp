@@ -6,9 +6,9 @@
 #include <unistd.h>
 #include <ktl.h>
 #include <ktrace.h>
-#include <winerror.h>
 #include <CommandLineParser.h>
 
+import opensf.win32.errors;
 import opensf.os.environment;
 import opensf.os.system;
 
@@ -122,11 +122,11 @@ static void CheckBoundedText()
     __KDbgCheckpoint(42UL, "text", "fn", 7, "file");
     KInvariant(trace == "Checkpoint Id: 42 Message: text\n  Function: fn Line: 7\n  File: file\n");
     KInvariant(level == levelNoise);
-    KInvariant(__KDbgPrintfInformational("progress: %d%%", 75) == S_OK);
+    KInvariant(__KDbgPrintfInformational("progress: %d%%", 75) == opensf::win32::Ok);
     KInvariant(trace == "progress: 75%" && level == levelInfo);
     std::string message(511, 'x');
-    KInvariant(__KDbgPrintf("%s", message.c_str()) == S_OK && trace == message);
-    KInvariant(__KDbgPrintf("%s!", message.c_str()) == HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER) && trace == message);
+    KInvariant(__KDbgPrintf("%s", message.c_str()) == opensf::win32::Ok && trace == message);
+    KInvariant(__KDbgPrintf("%s!", message.c_str()) == opensf::win32::FromWin32(opensf::win32::InsufficientBuffer) && trace == message);
     RegisterKtlTraceCallback(nullptr);
 }
 

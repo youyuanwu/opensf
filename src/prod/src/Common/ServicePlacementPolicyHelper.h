@@ -7,12 +7,7 @@
 
 #include <string>
 #include "Common/Win32Types.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.fabrictypes;
-#else
-#include <FabricTypes.h>
-#include "Common/HResultValues.h"
-#endif
 
 namespace Common
 {

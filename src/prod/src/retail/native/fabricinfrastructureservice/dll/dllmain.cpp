@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricInfrastructureService_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
+import opensf.fabricinfrastructureservice.internal;
 #include "Common/DllConfig.h"
 #include "Common/TraceTextFileSink.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IInfrastructureServiceAgentFactory.h"
 #include "api/wrappers/ComInfrastructureServiceAgentFactory.h"
@@ -22,8 +21,8 @@
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricInfrastructureServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricInfrastructureServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricInfrastructureServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

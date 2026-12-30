@@ -117,11 +117,6 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${plb_interfaces})
     target_link_libraries(objects_LoadBalancing PRIVATE SfLoadBalancingModules)
     set_property(TARGET objects_LoadBalancing PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(
-        ../AccumulatorWithMinMax.cpp
-        ../FailoverUnitDescription.cpp
-        ../FailoverUnitMovement.cpp
-        ../ServiceType.cpp)
     set_source_files_properties("${plb_modules}/constraints.cppm" "${plb_modules}/counters.cppm"
         "${plb_modules}/descriptions.cppm" "${plb_modules}/events.cppm" "${plb_modules}/metrics.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)

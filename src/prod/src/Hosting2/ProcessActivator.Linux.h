@@ -5,16 +5,7 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ProcessWait.h"
-#include "Common/AsyncOperation.h"
-#include "Common/ComponentRoot.h"
-#endif
 #include "Common/IntegerTypes.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/RootedObject.h"
-#include "Common/RwLock.h"
-#endif
 #include "Hosting2/ProcessPointers.h"
 #include "Hosting2/IProcessActivationContext.h"
 

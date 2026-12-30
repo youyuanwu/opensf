@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Federation/ComponentImports.h"
-#include "Transport/MessageTypes.h"
+#include "Transport/MessageDeclarations.h"
 #include "Federation/NodeTypes.h"
 #include "Federation/FederationRoutingTokenHeader.h"
 #include "Federation/FederationMessage.h"

@@ -5,10 +5,6 @@
 
 #include "Common/ComProxyXmlLiteWriter.h"
 #include <stddef.h>
-#include <Unknwn.h>
-#include <winerror.h>
-#include <xmllite.h>
-#include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
@@ -34,8 +30,8 @@ ComProxyXmlLiteWriter::~ComProxyXmlLiteWriter()
 }
 
 ErrorCode ComProxyXmlLiteWriter::Create(
-    __in std::wstring const & outputName,
-    __out ComProxyXmlLiteWriterUPtr & xmlLiteWriter, 
+    std::wstring const & outputName,
+    ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
     bool writeByteOrderMark, 
     bool indent)
 {
@@ -69,7 +65,7 @@ ErrorCode ComProxyXmlLiteWriter::Create(
 
 ErrorCode ComProxyXmlLiteWriter::Create(
     ComPointer<IUnknown> const& output,
-    __out ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
+    ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
     bool writeByteOrderMark,
     bool indent)
 {

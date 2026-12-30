@@ -84,27 +84,27 @@ namespace Reliability
             bool TryGetLifeCycleState(
                 Common::AcquireExclusiveLock & fupLock,
                 FailoverUnitProxy const & fup,
-                __out LifeCycleState::Enum & lifeCycleState) const;
+                LifeCycleState::Enum & lifeCycleState) const;
 
             bool TryGetPromoteToPrimaryReconfigurationState(
                 Common::AcquireExclusiveLock & fupLock,
                 FailoverUnitProxy const & fup,
-                __out ReconfigurationState::Enum & reconfigurationState) const;
+                ReconfigurationState::Enum & reconfigurationState) const;
 
             bool TryGetDemoteToSecondaryReconfigurationState(
                 Common::AcquireExclusiveLock & fupLock,
                 FailoverUnitProxy const & fup,
-                __out ReconfigurationState::Enum & reconfigurationState) const;
+                ReconfigurationState::Enum & reconfigurationState) const;
 
             bool TryGetNoPrimaryChangeReconfigurationState(
                 Common::AcquireExclusiveLock & fupLock,
                 FailoverUnitProxy const & fup,
-                __out ReconfigurationState::Enum & reconfigurationState) const;
+                ReconfigurationState::Enum & reconfigurationState) const;
 
             bool TryGetIdleToActiveReconfigurationState(
                 Common::AcquireExclusiveLock & fupLock,
                 FailoverUnitProxy const & fup,
-                __out ReconfigurationState::Enum & reconfigurationState) const;
+                ReconfigurationState::Enum & reconfigurationState) const;
 
             ReconfigurationState::Enum GetReconfigurationStateForPrimary(
                 Common::AcquireExclusiveLock & fupLock,

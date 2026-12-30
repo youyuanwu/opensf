@@ -10,7 +10,7 @@
 #include "Common/TextTraceComponent.h"
 #include "Common/TracePointer.h"
 #include "Common/Win32Types.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include <KTpl.h>
 
 namespace Store

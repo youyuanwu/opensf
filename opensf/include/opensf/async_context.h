@@ -4,25 +4,27 @@
 #include <optional>
 #include <exec/start_detached.hpp>
 #include <stdexec/execution.hpp>
-#include <opensf/com.h>
-#include <FabricCommon.h>
+import opensf.com;
+import opensf.fabriccommon;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 
 namespace opensf::detail
 {
     inline HRESULT exception_hresult(std::exception_ptr error) noexcept
     {
-        if (!error) { return E_FAIL; }
+        if (!error) { return Common::HResultValues::OperationFailed; }
         try { std::rethrow_exception(error); }
         catch (hresult_error const & e) { return e.code(); }
-        catch (std::bad_alloc const &) { return E_OUTOFMEMORY; }
-        catch (...) { return E_FAIL; }
+        catch (std::bad_alloc const &) { return Common::HResultValues::OutOfMemory; }
+        catch (...) { return Common::HResultValues::OperationFailed; }
     }
 
     // Never downcast a foreign COM context. Check the private IID, operation
     // type and originating service before transferring a result.
     struct __declspec(uuid("b8cfa29c-8efd-4a19-acb2-b60c30883f58")) async_result : IUnknown
     {
-        virtual HRESULT STDMETHODCALLTYPE take(void const * key, IUnknown * owner, void * result) noexcept = 0;
+        virtual HRESULT __cdecl take(void const * key, IUnknown * owner, void * result) noexcept = 0;
     };
 
     template<class T, class Tag>
@@ -37,14 +39,14 @@ namespace opensf::detail
             owner_.copy_from(owner);
         }
 
-        BOOLEAN STDMETHODCALLTYPE IsCompleted() noexcept override
+        BOOLEAN __cdecl IsCompleted() noexcept override
         {
             std::lock_guard lock(mutex_);
             if (!completed_) { observed_pending_ = true; }
             return completed_;
         }
 
-        BOOLEAN STDMETHODCALLTYPE CompletedSynchronously() noexcept override
+        BOOLEAN __cdecl CompletedSynchronously() noexcept override
         {
             // SF's Begin path and callback must agree even if they race.
             std::lock_guard lock(mutex_);
@@ -52,18 +54,18 @@ namespace opensf::detail
             return !observed_pending_;
         }
 
-        HRESULT STDMETHODCALLTYPE get_Callback(IFabricAsyncOperationCallback ** result) noexcept override
+        HRESULT __cdecl get_Callback(IFabricAsyncOperationCallback ** result) noexcept override
         {
             std::lock_guard lock(mutex_);
             return callback_.copy_to(result);
         }
 
-        HRESULT STDMETHODCALLTYPE Cancel() noexcept override
+        HRESULT __cdecl Cancel() noexcept override
         {
             com_ptr<async_context> keep_alive;
             keep_alive.copy_from(this);
             stop_.request_stop();
-            return S_OK;
+            return Common::HResultValues::Success;
         }
 
         auto token() const noexcept { return stop_.get_token(); }
@@ -73,14 +75,14 @@ namespace opensf::detail
         {
             static_assert(sizeof...(Args) == (std::is_void_v<T> ? 0 : 1));
             value_.emplace(std::forward<Args>(args)...);
-            complete(S_OK);
+            complete(Common::HResultValues::Success);
         }
 
         void complete(HRESULT hr) noexcept
         {
             {
                 std::lock_guard lock(mutex_);
-                status_ = SUCCEEDED(hr) && !value_ ? E_UNEXPECTED : hr;
+                status_ = hr >= 0 && !value_ ? win32::Unexpected : hr;
                 completed_ = true;
             }
             // Invoke may call End, Cancel, or release the caller's last reference.
@@ -90,22 +92,22 @@ namespace opensf::detail
             release = std::move(callback_);
         }
 
-        HRESULT STDMETHODCALLTYPE take(void const * expected, IUnknown * owner, void * result) noexcept override
+        HRESULT __cdecl take(void const * expected, IUnknown * owner, void * result) noexcept override
         {
-            if (expected != &key || owner != owner_.get()) { return E_INVALIDARG; }
+            if (expected != &key || owner != owner_.get()) { return Common::HResultValues::InvalidArgument; }
             {
                 std::lock_guard lock(mutex_);
                 if (!completed_) { return FABRIC_E_OPERATION_NOT_COMPLETE; }
                 if (ended_) { return FABRIC_E_INVALID_OPERATION; }
                 ended_ = true;
             }
-            if (FAILED(status_)) { return status_; }
+            if (status_ < 0) { return status_; }
             if constexpr (!std::is_void_v<T>)
             {
                 try { *static_cast<T *>(result) = std::move(*value_); }
                 catch (...) { return exception_hresult(std::current_exception()); }
             }
-            return S_OK;
+            return Common::HResultValues::Success;
         }
 
     private:
@@ -128,7 +130,7 @@ namespace opensf
     HRESULT begin_async(Scheduler const & scheduler, Start && start, IFabricAsyncOperationCallback * callback,
         IFabricAsyncOperationContext ** context, IUnknown * owner = nullptr) noexcept
     {
-        if (!context) { return E_POINTER; }
+        if (!context) { return Common::HResultValues::ArgumentNull; }
         *context = nullptr;
         try
         {
@@ -146,14 +148,14 @@ namespace opensf
                         state->complete(detail::exception_hresult(error));
                     }
                     else if constexpr (std::same_as<Error, hresult_error>) { state->complete(error.code()); }
-                    else if constexpr (std::same_as<Error, std::bad_alloc>) { state->complete(E_OUTOFMEMORY); }
-                    else { state->complete(E_FAIL); }
+                    else if constexpr (std::same_as<Error, std::bad_alloc>) { state->complete(Common::HResultValues::OutOfMemory); }
+                    else { state->complete(Common::HResultValues::OperationFailed); }
                 })
-                | stdexec::upon_stopped([state]() noexcept { state->complete(E_ABORT); });
+                | stdexec::upon_stopped([state]() noexcept { state->complete(Common::HResultValues::OperationCanceled); });
             // The sender owns its operation and keeps the context alive through Invoke.
             exec::start_detached(std::move(work), stdexec::prop{stdexec::get_stop_token, state->token()});
             *context = state.detach();
-            return S_OK;
+            return Common::HResultValues::Success;
         }
         catch (...) { return detail::exception_hresult(std::current_exception()); }
     }
@@ -161,10 +163,10 @@ namespace opensf
     template<class T = void, class Tag = void>
     HRESULT end_async(IFabricAsyncOperationContext * context, T * result = nullptr, IUnknown * owner = nullptr) noexcept
     {
-        if (!context || (!std::is_void_v<T> && !result)) { return E_POINTER; }
+        if (!context || (!std::is_void_v<T> && !result)) { return Common::HResultValues::ArgumentNull; }
         com_ptr<detail::async_result> operation;
         auto hr = context->QueryInterface(__uuidof(detail::async_result), operation.put_void());
-        if (FAILED(hr)) { return E_INVALIDARG; }
+        if (hr < 0) { return Common::HResultValues::InvalidArgument; }
         return operation->take(&detail::async_context<T, Tag>::key, owner, result);
     }
 }

@@ -7,6 +7,7 @@
 #include "ServiceModel/StringList.h"
 
 import std;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace std;

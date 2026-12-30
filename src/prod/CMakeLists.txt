@@ -230,8 +230,8 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(shared/serialization)
     target_include_directories(objects_serialization PRIVATE ktl/src/inc ktl/src/linuxinc)
 
+    set(OPENSF_SDK_DIR "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
     include_directories(. src shared shared/serialization/inc
-        src/prebuilt/sdk src/prebuilt/internal "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
         ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
 
@@ -245,6 +245,8 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/Federation/lib)
     add_subdirectory(src/retail/native/FabricUUID)
     add_subdirectory(src/retail/native/InternalFabricUUID)
+    target_include_directories(objects_FabricUUID PRIVATE "${OPENSF_SDK_DIR}")
+    target_include_directories(objects_InternalFabricUUID PRIVATE "${OPENSF_SDK_DIR}")
     add_subdirectory(src/api)
     target_link_libraries(objects_ApiDefinitions PRIVATE ServiceModel)
     target_link_libraries(ApiDefinitions PUBLIC ServiceModel)
@@ -472,18 +474,33 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(FabricImageStore PRIVATE opensf::fabricimagestore_internal_module)
     target_link_libraries(FabricServiceCommunication PRIVATE opensf::fabricservicecommunication_internal_module)
     target_link_libraries(FabricTransport PRIVATE opensf::fabrictransport_internal_module)
+    target_link_libraries(objects_ReliableCollectionRuntimeImpl PRIVATE opensf::data_runtime_module)
+    target_link_libraries(SfFormatting PRIVATE opensf::common_xml_interfaces_module opensf::common_com_module)
+    target_link_libraries(SfServiceModelModules PRIVATE opensf::win32_security_module
+        opensf::win32_certificates_module opensf::common_com_module)
+    target_link_libraries(objects_FileStoreService PRIVATE opensf::win32_security_module)
+    target_link_libraries(objects_Common PRIVATE opensf::common_xml_interfaces_module)
+    target_link_libraries(FabricCommonStatic PRIVATE opensf::common_com_config_module)
+    set(common_abi_targets objects_Common)
     if(BUILD_TESTING)
+        list(APPEND common_abi_targets Common.Test)
+        target_link_libraries(SfTestHost PRIVATE opensf::common_com_config_module)
+        target_link_libraries(tstore.test PRIVATE opensf::data_runtime_module)
         foreach(target IN ITEMS Common.Test SfTestHost ImageModel.Test OpenSF.StructuredTrace.Test)
             target_link_libraries(${target} PRIVATE opensf::fabriccommon_internal_module)
         endforeach()
         foreach(target IN ITEMS ServiceGroup.Test objects_data_testcommon objects_txnreplicator_testcommon
-                txnreplicator.test tstore.test OpenSF.Runtime.Test)
+                txnreplicator.test tstore.test)
             target_link_libraries(${target} PRIVATE opensf::fabricruntime_internal_module)
         endforeach()
         target_link_libraries(Client.Test PRIVATE opensf::fabricclient_internal_module
             opensf::fabricimagestore_internal_module opensf::fabrictokenvalidationservice_internal_module)
         target_link_libraries(Naming.Test PRIVATE opensf::fabricclient_internal_module)
     endif()
+    foreach(target IN LISTS common_abi_targets)
+        target_link_libraries(${target} PRIVATE opensf::common_com_config_module
+            opensf::win32_security_module opensf::win32_certificates_module opensf::win32_records_module)
+    endforeach()
     # KeyValueReplicaTypes.h stores runtime interface pointers by value.
     foreach(target IN ITEMS objects_StoreService objects_ManagementRepairManager
             objects_CentralSecretService objects_HealthManager objects_ClusterManager
@@ -496,6 +513,36 @@ if(BUILD_SF_NATIVE)
             target_link_libraries(${target} PRIVATE SfStoreRuntime)
         endforeach()
     endif()
+    # Consumers of shared serializable records parse their field templates at
+    # the declaration, without KTL's unrelated legacy network serializer.
+    set(value_targets
+        objects_DnsService objects_kcomadapter objects_TransactionalReplicator
+        objects_LoggingReplicator objects_data_utilities objects_txnreplicator_common
+        objects_ReliableCollectionRuntimeImpl
+        objects_Client objects_Lease objects_LeaseAgent objects_Query objects_replication
+        objects_store objects_LoadBalancing objects_ManagementRepairManager objects_SystemServices
+        objects_FailoverFM objects_FileStoreService objects_NetworkInventoryManager objects_ImageStore
+        objects_FailoverRA objects_Failover objects_FailoverCommon objects_NamingCommon
+        objects_EntreeService objects_HealthManager objects_StoreService objects_FaultAnalysisService
+        objects_ClusterManager objects_ResourceManager objects_CentralSecretService
+        objects_ServiceGroup objects_Testability objects_KtlLoggerNode
+        objects_ManagementCommon objects_FabricRuntime objects_ImageModel
+        objects_FabricGateway objects_UpgradeOrchestrationService objects_Communication
+        objects_ManagementSubsystem objects_InfrastructureService objects_TokenValidationService
+        objects_FabricNode Fabric FabricClient FabricImageStore FabricGatewayExe
+        FabricDnsService FabricTypeHost FileStoreServiceExe FabricCSS FabricRM sfctl
+        objects_store_repairpolicy)
+    if(BUILD_TESTING)
+        list(APPEND value_targets objects_data_testcommon objects_txnreplicator_testcommon
+            txnreplicator.test OpenSF.DnsWire.Test OpenSF.DnsUdp.Test
+            FM.Test RA.Test LoadBalancing.Test Naming.Test ServiceModel.Test
+            Replication.Test Client.Test ServiceGroup.Test ImageStore.Test ClusterManager.SingleNode.Test
+            FabricNode.Test FabricNode.TestHost Lease.Test Testability.Test FabricGateway.Test OpenSF.ManagementSubsystem.Test)
+    endif()
+    foreach(target IN LISTS value_targets)
+        set_property(TARGET ${target} PROPERTY OPENSF_EAGER_TEMPLATES ON)
+        target_compile_definitions(${target} PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
+    endforeach()
     set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
     foreach(dir IN LISTS subdirs)
@@ -504,8 +551,7 @@ if(BUILD_SF_NATIVE)
             opensf_configure_fabric_targets("${dir}")
         endif()
     endforeach()
-    foreach(target IN ITEMS SfServiceHost objects_kcomadapter objects_TestHooks
-            opensf_async_module opensf_client_module opensf_runtime_module sfctl EchoService CounterService)
+    foreach(target IN ITEMS SfServiceHost objects_kcomadapter objects_TestHooks sfctl EchoService CounterService)
         opensf_import_fabric_types(${target})
     endforeach()
     if(BUILD_TESTING)

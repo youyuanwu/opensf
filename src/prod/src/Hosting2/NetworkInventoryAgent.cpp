@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
-#include "Hosting2/HostingInterfaceTypes.h"
+#include "Hosting2/HostingInterfaceDeclarations.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/HostingConfig.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 
 namespace Common { template <class R> class CommonTimedJobQueue; }

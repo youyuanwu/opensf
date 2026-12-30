@@ -8,7 +8,7 @@
 #include "TestHeaders.h"
 #include "data/testcommon/ComTestPartitionTypes.h"
 #include "testcommon/TransactionalReplicator.TestCommon.Public.h"
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -17,10 +17,10 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 extern void TR_Test_InitializeKtlConfig(
-    __in KAllocator & allocator,
-    __in std::wstring workDir,
-    __in std::wstring fileName,
-    __out KtlLogger::SharedLogSettingsSPtr & sharedLogSettings)
+    KAllocator & allocator,
+    std::wstring workDir,
+    std::wstring fileName,
+    KtlLogger::SharedLogSettingsSPtr & sharedLogSettings)
 {
     auto settings = std::make_unique<KtlLogManager::SharedLogContainerSettings>();
     KString::SPtr sharedLogFileName;
@@ -90,10 +90,10 @@ namespace TransactionalReplicatorTests
         ITransactionalReplicatorFactoryUPtr transactionalReplicatorFactory_;
 
         void Create(
-            __in KtlSystem & ktlSystem, 
-            __in Data::Log::LogManager & logManager, 
-            __in_opt KGuid partitionId = KGuid(true), 
-            __in_opt TxnReplicator::IDataLossHandler * const dataLossHandler = nullptr)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager,
+            KGuid partitionId = KGuid(true),
+            TxnReplicator::IDataLossHandler * const dataLossHandler = nullptr)
         {
             KAllocator & allocator = ktlSystem.NonPagedAllocator();
 
@@ -222,10 +222,10 @@ namespace TransactionalReplicatorTests
         };
 
         void ChangeRole(
-            __in FABRIC_EPOCH epoch, 
-            __in FABRIC_REPLICA_ROLE newRole,
-            __in_opt ULONG timeoutInMs = 10000,
-            __in_opt HRESULT expectedBeginCRResult = S_OK)
+            FABRIC_EPOCH epoch,
+            FABRIC_REPLICA_ROLE newRole,
+            ULONG timeoutInMs = 10000,
+            HRESULT expectedBeginCRResult = S_OK)
         {
             HRESULT hr = S_OK;
             auto resetEvent = std::make_shared<ManualResetEvent>(false);
@@ -254,7 +254,7 @@ namespace TransactionalReplicatorTests
             }
         };
 
-        void OnDataLoss(__in BOOLEAN * isStateChanged)
+        void OnDataLoss(BOOLEAN * isStateChanged)
         {
             HRESULT hr = S_OK;
             auto resetEvent = std::make_shared<ManualResetEvent>(false);
@@ -282,8 +282,8 @@ namespace TransactionalReplicatorTests
         }
 
         void Test_Create(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Destruct();
@@ -291,8 +291,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_OpenClose(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -302,8 +302,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_ChangeRoleToPrimary(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -320,8 +320,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_CRFails_AllFurtherCRFails(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -345,11 +345,11 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_BasicOperations(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager,
-            __in bool initParameterNull,
-            __in_opt ULONG32 bufferCount = 2,
-            __in_opt ULONG32 bufferSize = 16)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager,
+            bool initParameterNull,
+            ULONG32 bufferCount = 2,
+            ULONG32 bufferSize = 16)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             Create(ktlSystem, logManager);
@@ -451,8 +451,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_GetOrAdd(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             Create(ktlSystem, logManager);
@@ -556,9 +556,9 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_TestStateProviderCheckpoint(
-            __in bool openTwice,
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            bool openTwice,
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             KGuid partitionId;
@@ -726,8 +726,8 @@ namespace TransactionalReplicatorTests
 
 
         void Test_TestStateProvider_Copy(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             KGuid partitionId;
@@ -902,8 +902,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_VersionManager(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             KGuid partitionId;
@@ -1025,8 +1025,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_ChangeRoleToIdle(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -1043,8 +1043,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_PrimarySwap(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -1064,8 +1064,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_DataLossHandler(
-            __in KtlSystem & ktlSystem,
-            __in Data::Log::LogManager & logManager)
+            KtlSystem & ktlSystem,
+            Data::Log::LogManager & logManager)
         {
             KGuid partitionId;
             partitionId.CreateNew();
@@ -1089,9 +1089,9 @@ namespace TransactionalReplicatorTests
         };
 
         OperationData::SPtr CreateInitParameters(
-            __in KAllocator & allocator,
-            __in_opt ULONG32 bufferCount,
-            __in_opt ULONG32 bufferSize)
+            KAllocator & allocator,
+            ULONG32 bufferCount,
+            ULONG32 bufferSize)
         {
             OperationData::SPtr initParameters = OperationData::Create(allocator);
 
@@ -1130,9 +1130,9 @@ namespace TransactionalReplicatorTests
         }
 
         void VerifyInitParameters(
-            __in OperationData const & initParameters,
-            __in_opt ULONG32 bufferCount,
-            __in_opt ULONG32 bufferSize)
+            OperationData const & initParameters,
+            ULONG32 bufferCount,
+            ULONG32 bufferSize)
         {
             CODING_ERROR_ASSERT(bufferCount == initParameters.get_BufferCount());
 

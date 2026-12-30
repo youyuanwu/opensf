@@ -2,11 +2,7 @@
 
 #include "Common/ByteBufferTypes.h"
 #include "Common/Win32Types.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
 import opensf.common.json.interfaces;
-#else
-#include "Common/JsonInterface.h"
-#endif
 
 namespace Common
 {

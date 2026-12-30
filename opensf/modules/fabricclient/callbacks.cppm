@@ -1,7 +1,6 @@
 module;
 
-#include <FabricClient.h>
-#include "Common/ComPointer.h"
+import opensf.fabricclient;
 #include "Common/ComponentRoot.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
@@ -12,6 +11,7 @@ namespace Transport { class ClaimsRetrievalMetadata; }
 
 #include "api/definitions/IClientConnectionEventHandler.h"
 #include "api/definitions/IServiceNotificationEventHandler.h"
+import opensf.common.com;
 #include "api/wrappers/ComProxyClientConnectionEventHandler.h"
 #include "api/wrappers/ComProxyServiceNotificationEventHandler.h"
 

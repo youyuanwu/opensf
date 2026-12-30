@@ -43,9 +43,9 @@ void ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::CreateAndStart
 
 ErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation, 
-    __out FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
-    __out ProxyActionsListTypes::Enum & actionsList,  
-    __out ProxyReplyMessageBody & reply)
+    FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
+    ProxyActionsListTypes::Enum & actionsList,
+    ProxyReplyMessageBody & reply)
 {
     auto thisPtr = AsyncOperation::End<ReconfigurationAgentProxy::ActionListExecutorAsyncOperation>(asyncOperation);
 
@@ -298,7 +298,7 @@ bool ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::ProcessActionF
     return false;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenInstance(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenInstance(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ProxyErrorCode errorCode = ProxyErrorCode::Success();
 
@@ -363,7 +363,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoCloseInstance(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoCloseInstance(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -419,7 +419,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortInstance(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortInstance(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -433,7 +433,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAb
     return ProxyErrorCode::Success();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenReplica(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenReplica(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ProxyErrorCode errorCode = ProxyErrorCode::Success();
 
@@ -487,7 +487,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndOpenReplica(openReplicaAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoChangeReplicaRole(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoChangeReplicaRole(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -552,7 +552,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoCloseReplica(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoCloseReplica(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -604,7 +604,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndCloseReplica(closeReplicaAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortReplica(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortReplica(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -618,7 +618,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAb
     return ProxyErrorCode::Success();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenReplicator(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenReplicator(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -681,7 +681,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoChangeReplicatorRole(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoChangeReplicatorRole(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -733,7 +733,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndChangeReplicatorRole(changeRoleAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortReplicator(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortReplicator(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -745,7 +745,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAb
     return ProxyErrorCode::Success();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoCloseReplicator(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoCloseReplicator(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -797,7 +797,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndCloseReplicator(closeReplicatorAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetStatus(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetStatus(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -823,7 +823,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetStatusIfDataLoss(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetStatusIfDataLoss(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -842,21 +842,21 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
     return ProxyErrorCode::Success();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetQuery(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetQuery(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
     (void)isCompletedSynchronously;
     Assert::CodingError("DoReplicatorGetQuery should be handled in sub class");
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorUpdateConfiguration(UpdateConfigurationReason::Enum reason, AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorUpdateConfiguration(UpdateConfigurationReason::Enum reason, AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
     isCompletedSynchronously = true;
     return context_.FailoverUnitProxy->UpdateConfiguration(context_.Body, reason);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorCatchupReplicas(CatchupType::Enum catchupType, AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorCatchupReplicas(CatchupType::Enum catchupType, AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -911,7 +911,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndReplicatorCatchupReplicaSet(catchupReplicasAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorCancelCatchupReplicas(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorCancelCatchupReplicas(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -923,7 +923,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
     return context_.FailoverUnitProxy->CancelReplicatorCatchupReplicaSet();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorBuildIdleReplica(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorBuildIdleReplica(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -976,7 +976,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndReplicatorBuildIdleReplica(buildIdleReplicaAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorRemoveIdleReplica(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorRemoveIdleReplica(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -990,7 +990,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorReportAnyDataLoss(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorReportAnyDataLoss(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
@@ -1053,7 +1053,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorUpdateEpoch(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorUpdateEpoch(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {   
     ASSERT_IFNOT(context_.FailoverUnitProxy, "Failover unit is invalid");
 
@@ -1105,7 +1105,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
     return context_.FailoverUnitProxy->EndReplicatorUpdateEpoch(replicatorUpdateEpochAsyncOperation);
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReconfigurationStarting(Common::AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReconfigurationStarting(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -1121,7 +1121,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
     return errorCode;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReconfigurationEnding(Common::AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReconfigurationEnding(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 
@@ -1139,7 +1139,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoUpdateReadWriteStatus(
     Common::AsyncOperationSPtr const & , 
-    __out bool & isCompletedSynchronously)
+    bool & isCompletedSynchronously)
 {
     isCompletedSynchronously = true;
 
@@ -1150,14 +1150,14 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoUp
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoFinalizeDemoteToSecondary(
     Common::AsyncOperationSPtr const &,
-    __out bool & isCompletedSynchronously)
+    bool & isCompletedSynchronously)
 {
     isCompletedSynchronously = true;
 
     return context_.FailoverUnitProxy->FinalizeDemoteToSecondary();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoUpdateServiceDescription(Common::AsyncOperationSPtr const &, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoUpdateServiceDescription(Common::AsyncOperationSPtr const &, bool & isCompletedSynchronously)
 {
     isCompletedSynchronously = true;
 
@@ -1166,7 +1166,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoUp
     return ProxyErrorCode::Success();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenPartition(Common::AsyncOperationSPtr const &, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOpenPartition(Common::AsyncOperationSPtr const &, bool & isCompletedSynchronously)
 {
     isCompletedSynchronously = true;
 
@@ -1175,7 +1175,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoOp
     return ProxyErrorCode::Success();
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoClosePartition(Common::AsyncOperationSPtr const &, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoClosePartition(Common::AsyncOperationSPtr const &, bool & isCompletedSynchronously)
 {
     isCompletedSynchronously = true;
 

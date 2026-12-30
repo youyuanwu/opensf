@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComBaseImports.h"
 #include <utility>
-#include <Unknwn.h>
-#include <windows.h>
-#include "Common/ComUnknownBase.h"
 #include "Common/macro.h"
 #include "Common/MoveCPtr.h"
 #include "Common/MoveUPtr.h"
@@ -76,7 +74,7 @@ namespace Common
 
             STDMETHOD_(ULONG, AddRef)() { return ++refCount_; }
             STDMETHOD_(ULONG, Release)() { return --refCount_; }
-            STDMETHOD(QueryInterface)(__in REFIID, __out void ** p) 
+            STDMETHOD(QueryInterface)(REFIID, void ** p)
             {
                 AddRef();
                 *p = static_cast<void*>(this);

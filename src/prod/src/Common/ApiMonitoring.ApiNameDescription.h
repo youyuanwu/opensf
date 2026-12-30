@@ -9,7 +9,7 @@
 #include <utility>
 #include "Common/ApiMonitoring.ApiName.h"
 #include "Common/ApiMonitoring.InterfaceName.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/macro.h"
 
 namespace Common

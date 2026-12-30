@@ -4,8 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "ClientTransportTypes.h"
-#include "NamingTcpMessageTypes.h"
+import opensf.servicemodel.naming;
+#include "ClientTransportDeclarations.h"
+#include "NamingTcpMessageImports.h"
 #include "Naming/ClientIdentityHeader.h"
 
 import std;

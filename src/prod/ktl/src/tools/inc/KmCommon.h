@@ -1,6 +1,6 @@
 #pragma once
 #include <ktl.h>
-#include <winerror.h>
+import opensf.win32.scalars;
 
 void KTestPrintf(const char *Fmt, ...);
 

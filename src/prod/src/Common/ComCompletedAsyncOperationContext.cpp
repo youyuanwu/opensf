@@ -3,22 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
 #include <stddef.h>
 #include "Common/AsyncOperationFwd.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 
 namespace Common
 {
-    HRESULT ComCompletedAsyncOperationContext::End(__in IFabricAsyncOperationContext * context)
+    HRESULT ComCompletedAsyncOperationContext::End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
-        ComPointer<ComCompletedAsyncOperationContext> thisOperation(context, CLSID_ComCompletedAsyncOperationContext);
+        ComPointer<ComCompletedAsyncOperationContext> thisOperation(context, opensf::abi::CompletedAsyncContextId);
         HRESULT hr = thisOperation->ComAsyncOperationContext::End();;
         if (FAILED(hr)) { return hr; }
 
@@ -26,26 +25,26 @@ namespace Common
     }
 
     HRESULT STDMETHODCALLTYPE ComCompletedAsyncOperationContext::Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
         return Initialize(S_OK, rootSPtr, callback);
     }
 
     HRESULT STDMETHODCALLTYPE ComCompletedAsyncOperationContext::Initialize(
-        __in HRESULT completionResult,
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+        HRESULT completionResult,
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
         return Initialize(completionResult, TimeSpan::Zero, rootSPtr, callback);
     }
 
     
     HRESULT STDMETHODCALLTYPE ComCompletedAsyncOperationContext::Initialize(
-        __in HRESULT completionResult,
-        __in TimeSpan delayTime,
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+        HRESULT completionResult,
+        TimeSpan delayTime,
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
         completionResult_ = completionResult;
         delayTime_ = delayTime;
@@ -55,7 +54,7 @@ namespace Common
     }
 
     void ComCompletedAsyncOperationContext::OnStart(
-        __in Common::AsyncOperationSPtr const & proxySPtr)
+        Common::AsyncOperationSPtr const & proxySPtr)
     {
         if (delayTime_ == TimeSpan::Zero)
         {

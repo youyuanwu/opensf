@@ -19,7 +19,7 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace TestHooks;
 
-StateProvider::StateProvider(__in  LoggingReplicatorImpl & loggingReplicatorStateProvider)
+StateProvider::StateProvider(LoggingReplicatorImpl & loggingReplicatorStateProvider)
     : IStateProvider()
     , KObject()
     , KShared()
@@ -49,8 +49,8 @@ IStateProvider::SPtr IStateProvider::Create(LoggingReplicatorImpl & replicator, 
 }
 
 IStateProvider::SPtr StateProvider::Create(
-    __in LoggingReplicatorImpl & loggingReplicator,
-    __in KAllocator & allocator)
+    LoggingReplicatorImpl & loggingReplicator,
+    KAllocator & allocator)
 {
     StateProvider * pointer = _new(V1REPLICATOR_TAG, allocator) StateProvider(loggingReplicator);
 
@@ -67,7 +67,7 @@ void StateProvider::Dispose()
     loggingReplicatorStateProvider_.Reset();
 }
 
-Awaitable<NTSTATUS> StateProvider::OnDataLossAsync(__out bool & result)
+Awaitable<NTSTATUS> StateProvider::OnDataLossAsync(bool & result)
 {
     NTSTATUS status = co_await loggingReplicatorStateProvider_->OnDataLossAsync(result);
 
@@ -75,8 +75,8 @@ Awaitable<NTSTATUS> StateProvider::OnDataLossAsync(__out bool & result)
 }
 
 Awaitable<NTSTATUS> StateProvider::UpdateEpochAsync(
-    __in FABRIC_EPOCH const * epoch,
-    __in LONG64 lastLsnInPreviousEpoch)
+    FABRIC_EPOCH const * epoch,
+    LONG64 lastLsnInPreviousEpoch)
 {
     Epoch e(epoch->DataLossNumber, epoch->ConfigurationNumber);
 
@@ -85,7 +85,7 @@ Awaitable<NTSTATUS> StateProvider::UpdateEpochAsync(
     co_return status;
 }
 
-HRESULT StateProvider::GetCopyContext(__out IOperationDataStream::SPtr & copyContextStream)
+HRESULT StateProvider::GetCopyContext(IOperationDataStream::SPtr & copyContextStream)
 {
     HRESULT ret = S_OK;
 
@@ -96,9 +96,9 @@ HRESULT StateProvider::GetCopyContext(__out IOperationDataStream::SPtr & copyCon
 }
 
 HRESULT StateProvider::GetCopyState(
-    __in FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    __in OperationDataStream & copyContextStream,
-    __out IOperationDataStream::SPtr & copyStateStream)
+    FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+    OperationDataStream & copyContextStream,
+    IOperationDataStream::SPtr & copyStateStream)
 {
     HRESULT ret = this->Test_GetInjectedFault(FaultInjector::FabricTest_GetCopyStateTag);
     if (!SUCCEEDED(ret)) { return ret; }
@@ -133,7 +133,7 @@ void StateProvider::Test_SetTestHookContext(TestHooks::TestHookContext const & t
     }
 }
 
-HRESULT StateProvider::CreateAsyncOnDataLossContext(__out AsyncOnDataLossContext::SPtr & asyncContext)
+HRESULT StateProvider::CreateAsyncOnDataLossContext(AsyncOnDataLossContext::SPtr & asyncContext)
 {
     AsyncOnDataLossContextImpl::SPtr context = _new(V1REPLICATOR_TAG, GetThisAllocator()) AsyncOnDataLossContextImpl();
     if (!context)
@@ -155,7 +155,7 @@ HRESULT StateProvider::CreateAsyncOnDataLossContext(__out AsyncOnDataLossContext
     return S_OK;
 }
 
-HRESULT StateProvider::CreateAsyncUpdateEpochContext(__out AsyncUpdateEpochContext::SPtr & asyncContext)
+HRESULT StateProvider::CreateAsyncUpdateEpochContext(AsyncUpdateEpochContext::SPtr & asyncContext)
 {
     ApiSignalHelper::WaitForSignalIfSet(testHookContext_, StateProviderBeginUpdateEpochBlock);
 
@@ -203,7 +203,7 @@ HRESULT StateProvider::Test_GetInjectedFault(wstring const & tag)
 // OnDataLoss Operation
 //
 StateProvider::AsyncOnDataLossContextImpl::AsyncOnDataLossContextImpl() 
-    : isStateChanged_(FALSE)
+    : isStateChanged_(false)
 {
 }
 
@@ -212,8 +212,8 @@ StateProvider::AsyncOnDataLossContextImpl::~AsyncOnDataLossContextImpl()
 }
 
 HRESULT StateProvider::AsyncOnDataLossContextImpl::StartOnDataLoss(
-    __in_opt KAsyncContextBase * const parentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback callback)
+    KAsyncContextBase * const parentAsyncContext,
+    KAsyncContextBase::CompletionCallback callback)
 {
     Start(parentAsyncContext, callback);
 
@@ -235,17 +235,14 @@ Task StateProvider::AsyncOnDataLossContextImpl::DoWork()
 
     if (ktl::status::succeeded(status))
     {
-        isStateChanged_ =
-            result ?
-            TRUE :
-            FALSE;
+        isStateChanged_ = result;
     }
 
     Complete(status);
 }
 
 HRESULT StateProvider::AsyncOnDataLossContextImpl::GetResult(
-    __out BOOLEAN & isStateChanged)
+    BOOLEAN & isStateChanged)
 {
     isStateChanged = isStateChanged_;
     return Result();
@@ -267,10 +264,10 @@ StateProvider::AsyncUpdateEpochContextImpl::~AsyncUpdateEpochContextImpl()
 }
 
 HRESULT StateProvider::AsyncUpdateEpochContextImpl::StartUpdateEpoch(
-    __in FABRIC_EPOCH const & epoch,
-    __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-    __in_opt KAsyncContextBase * const parentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback callback)
+    FABRIC_EPOCH const & epoch,
+    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+    KAsyncContextBase * const parentAsyncContext,
+    KAsyncContextBase::CompletionCallback callback)
 {
     epoch_ = epoch;
     previousEpochLastSequenceNumber_ = previousEpochLastSequenceNumber;

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+import opensf.fabricruntime;
 #include "MessageTypes.h"
 #include "ServiceAdminTypes.h"
 #include "StoreServiceFactoryTypes.h"
@@ -11,6 +11,7 @@
 #include "Common/TimedAsyncOperation.h"
 #include "ktllogger/KtlLoggerPointers.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
+#include "Common/ComBaseImports.h"
 #include "api/wrappers/ComStatefulServiceFactory.h"
 #include "Constants.h"
 #include "GatewayManagerWrapper.h"
@@ -458,7 +459,7 @@ namespace Naming
 
     ErrorCode NamingService::CreateSystemServiceDescriptionFromTemplate(
         ServiceDescription const & svcTemplate,
-        __out ServiceDescription & svcResult)
+        ServiceDescription & svcResult)
     {
         return CreateSystemServiceDescriptionFromTemplate(ActivityId(), svcTemplate, svcResult);
     }
@@ -466,7 +467,7 @@ namespace Naming
     ErrorCode NamingService::CreateSystemServiceDescriptionFromTemplate(
         ActivityId const & activityId,
         ServiceDescription const & svcTemplate,
-        __out ServiceDescription & svcResult)
+        ServiceDescription & svcResult)
     {
         if (svcTemplate.Type.ServiceTypeName == ServiceTypeIdentifier::NamespaceManagerServiceTypeId->ServiceTypeName)
         {

@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricFaultAnalysisService_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
+import opensf.fabricfaultanalysisservice.internal;
 #include "Common/DllConfig.h"
 #include "Common/TraceTextFileSink.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IFaultAnalysisServiceAgentFactory.h"
 #include "api/wrappers/ComFaultAnalysisServiceAgentFactory.h"
@@ -22,8 +21,8 @@
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricFaultAnalysisServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricFaultAnalysisServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricFaultAnalysisServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

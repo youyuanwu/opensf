@@ -6,7 +6,7 @@
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "ProxyActions.h"
 
 import std;

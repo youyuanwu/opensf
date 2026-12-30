@@ -18,32 +18,32 @@ namespace DNS
 
     public:
         static void Create(
-            __out FabricData::SPtr& spData,
-            __in KAllocator& allocator,
-            __in IDnsTracer& tracer
+            FabricData::SPtr& spData,
+            KAllocator& allocator,
+            IDnsTracer& tracer
         );
 
     private:
         FabricData(
-            __in IDnsTracer& tracer
+            IDnsTracer& tracer
         );
 
     public:
         // IFabricData Impl
         virtual bool DeserializeServiceEndpoints(
-            __in IFabricResolvedServicePartitionResult&,
-            __out KArray<KString::SPtr>&
+            IFabricResolvedServicePartitionResult&,
+            KArray<KString::SPtr>&
         ) const override;
 
         virtual bool DeserializePropertyValue(
-            __in IFabricPropertyValueResult&,
-            __out KString::SPtr&
+            IFabricPropertyValueResult&,
+            KString::SPtr&
         ) const override;
 
     public:
         static bool SerializeServiceEndpoints(
-            __in LPCWSTR wszEndpoint,
-            __out KString& result
+            LPCWSTR wszEndpoint,
+            KString& result
         );
 
     private:

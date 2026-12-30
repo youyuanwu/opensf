@@ -4,8 +4,10 @@
 #include <mutex>
 #include <optional>
 #include <stdexec/execution.hpp>
-#include <opensf/com.h>
-#include <FabricCommon.h>
+import opensf.com;
+import opensf.fabriccommon;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 
 namespace opensf::detail
 {
@@ -13,7 +15,7 @@ namespace opensf::detail
     class async_callback final : public implements<IFabricAsyncOperationCallback>
     {
     public:
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext * context) noexcept override
+        void __cdecl Invoke(IFabricAsyncOperationContext * context) noexcept override
         {
             std::unique_lock lock(mutex_);
             if (notified_) { return; }
@@ -41,7 +43,7 @@ namespace opensf::detail
             auto hr = context->Cancel();
             lock.lock();
             cancelling_ = false;
-            cancelRequested_ = SUCCEEDED(hr);
+            cancelRequested_ = hr >= 0;
             drain(lock);
         }
 
@@ -117,10 +119,10 @@ namespace opensf::detail
                     stdexec::set_error(std::move(receiver), std::current_exception());
                     return;
                 }
-                if (FAILED(hr) || !context)
+                if (hr < 0 || !context)
                 {
                     context.reset();
-                    stdexec::set_error(std::move(receiver), hresult_error(FAILED(hr) ? hr : E_INVALIDARG));
+                    stdexec::set_error(std::move(receiver), hresult_error(hr < 0 ? hr : Common::HResultValues::InvalidArgument));
                     return;
                 }
 
@@ -142,7 +144,7 @@ namespace opensf::detail
                 // Completion may synchronously destroy the connected operation.
                 auto keepAlive = std::move(callback);
                 auto completed = std::move(context);
-                HRESULT hr = E_INVALIDARG;
+                HRESULT hr = Common::HResultValues::InvalidArgument;
                 if (valid)
                 {
                     try
@@ -158,11 +160,11 @@ namespace opensf::detail
                         return;
                     }
                 }
-                if (cancelRequested && hr == E_ABORT)
+                if (cancelRequested && hr == Common::HResultValues::OperationCanceled)
                 {
                     stdexec::set_stopped(std::move(receiver));
                 }
-                else if (FAILED(hr))
+                else if (hr < 0)
                 {
                     stdexec::set_error(std::move(receiver), hresult_error(hr));
                 }
@@ -203,7 +205,7 @@ namespace opensf
             return async_com<Values...>(
                 [timeout, begin = std::move(begin)](auto callback, auto context) mutable -> HRESULT
                 {
-                    if (timeout.count() < 0 || timeout.count() >= INFINITE) { return E_INVALIDARG; }
+                    if (timeout.count() < 0 || timeout.count() >= win32::Infinite) { return Common::HResultValues::InvalidArgument; }
                     return begin(static_cast<DWORD>(timeout.count()), callback, context);
                 },
                 std::move(end));

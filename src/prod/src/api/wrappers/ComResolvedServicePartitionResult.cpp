@@ -63,7 +63,7 @@ const FABRIC_RESOLVED_SERVICE_PARTITION * STDMETHODCALLTYPE ComResolvedServicePa
 }
 
 HRESULT STDMETHODCALLTYPE ComResolvedServicePartitionResult::GetEndpoint(
-    __out /* [out, retval] */ const FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpoint)
+    /* [out, retval] */ const FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpoint)
 {
     if (endpoint == NULL)
     {
@@ -130,8 +130,8 @@ HRESULT STDMETHODCALLTYPE ComResolvedServicePartitionResult::GetEndpoint(
 }
 
 HRESULT ComResolvedServicePartitionResult::CompareVersion(
-    __in /* [in] */ IFabricResolvedServicePartitionResult * other,
-    __out /* [out, retval] */ LONG * compareResult)
+    /* [in] */ IFabricResolvedServicePartitionResult * other,
+    /* [out, retval] */ LONG * compareResult)
 {
     if (other == NULL || compareResult == NULL)
     {

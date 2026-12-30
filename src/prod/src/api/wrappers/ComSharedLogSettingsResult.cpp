@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ComMethods.h>
-
 import opensf.fabrictypes.internal;
 import opensf.api.store;
 
@@ -20,7 +18,7 @@ ComSharedLogSettingsResult::~ComSharedLogSettingsResult()
 {
 }
 
-const KTLLOGGER_SHARED_LOG_SETTINGS * STDMETHODCALLTYPE ComSharedLogSettingsResult::get_Settings()
+const KTLLOGGER_SHARED_LOG_SETTINGS * ComSharedLogSettingsResult::get_Settings()
 {
     auto publicSettings = heap_.AddItem<KTLLOGGER_SHARED_LOG_SETTINGS>();
     impl_->ToPublicApi(heap_, *publicSettings);

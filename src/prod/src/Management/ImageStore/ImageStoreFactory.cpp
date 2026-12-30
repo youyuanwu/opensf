@@ -5,6 +5,7 @@
 
 #include "NativeStoreTypes.h"
 #include "Common/AccessToken.h"
+#include <kfinally.h>
 
 import std;
 import opensf.common.tracing;
@@ -169,7 +170,7 @@ bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
     SecurityPrincipalAccountType::Enum & accountType)
 {    
     vector<wstring> tokens;
-    KFinally([&] {
+    auto cleanup = __MakeKFinally([&] {
         for (auto & token : tokens)
             opensf::os::secure_erase(std::as_writable_bytes(std::span(token)));
     });

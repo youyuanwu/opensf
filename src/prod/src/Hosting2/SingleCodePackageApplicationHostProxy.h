@@ -5,10 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/Handle.h"
-#endif
-
 namespace Hosting2
 {
     class SingleCodePackageApplicationHostProxy :

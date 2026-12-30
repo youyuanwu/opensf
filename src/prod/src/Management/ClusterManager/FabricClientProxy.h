@@ -49,7 +49,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &) const;
             Common::ErrorCode EndSubmitPropertyBatch(
                 Common::AsyncOperationSPtr const &,
-                __inout Api::IPropertyBatchResultPtr &) const;
+                Api::IPropertyBatchResultPtr &) const;
 
             Common::AsyncOperationSPtr BeginCreateService(
                 Naming::PartitionedServiceDescriptor const &,
@@ -87,7 +87,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &) const;
             Common::ErrorCode EndGetServiceDescription(
                 Common::AsyncOperationSPtr const &,
-                __out Naming::PartitionedServiceDescriptor &) const;
+                Naming::PartitionedServiceDescriptor &) const;
 
             Common::AsyncOperationSPtr BeginGetProperty(
                 Common::NamingUri const &,
@@ -97,7 +97,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &) const;
             Common::ErrorCode EndGetProperty(
                 Common::AsyncOperationSPtr const &,
-                __inout Naming::NamePropertyResult &) const;
+                Naming::NamePropertyResult &) const;
 
             Common::AsyncOperationSPtr BeginPutProperty(
                 Common::NamingUri const &,
@@ -143,7 +143,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &) const;
             Common::ErrorCode EndGetNodeDeactivationStatus(
                 Common::AsyncOperationSPtr const &,
-                __out Reliability::NodeDeactivationStatus::Enum &) const;
+                Reliability::NodeDeactivationStatus::Enum &) const;
 
             Common::AsyncOperationSPtr BeginNodeStateRemoved(
                 std::wstring const & nodeName,

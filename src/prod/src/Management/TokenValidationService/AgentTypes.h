@@ -1,6 +1,6 @@
 #pragma once
 
-#include <FabricTokenValidationService_.h>
+import opensf.fabrictokenvalidationservice.internal;
 #include "Management/Common/ServiceAgentTypes.h"
 #include "ServiceModel/ManagementTypes.h"
 #include "api/definitions/ITokenValidationService.h"

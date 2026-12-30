@@ -6,7 +6,7 @@
 module;
 
 #include "api/wrappers/ComAgentTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
@@ -92,7 +92,7 @@ class ComProxyInfrastructureService::RunCommandAsyncOperation : public ComProxyA
 public:
     RunCommandAsyncOperation(
         bool isAdminCommand,
-        __in IFabricInfrastructureService & comImpl,
+        IFabricInfrastructureService & comImpl,
         wstring const & command,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
@@ -163,7 +163,7 @@ class ComProxyInfrastructureService::ReportTaskAsyncOperationBase : public ComPr
 
 public:
     ReportTaskAsyncOperationBase(
-        __in IFabricInfrastructureService & comImpl,
+        IFabricInfrastructureService & comImpl,
         wstring const & taskId,
         uint64 instanceId,
         TimeSpan const & timeout,
@@ -199,7 +199,7 @@ class ComProxyInfrastructureService::ReportStartTaskSuccessAsyncOperation : publ
 
 public:
     ReportStartTaskSuccessAsyncOperation(
-        __in IFabricInfrastructureService & comImpl,
+        IFabricInfrastructureService & comImpl,
         wstring const & taskId,
         uint64 instanceId,
         TimeSpan const & timeout,
@@ -234,7 +234,7 @@ class ComProxyInfrastructureService::ReportFinishTaskSuccessAsyncOperation : pub
 
 public:
     ReportFinishTaskSuccessAsyncOperation(
-        __in IFabricInfrastructureService & comImpl,
+        IFabricInfrastructureService & comImpl,
         wstring const & taskId,
         uint64 instanceId,
         TimeSpan const & timeout,
@@ -269,7 +269,7 @@ class ComProxyInfrastructureService::ReportTaskFailureAsyncOperation : public Re
 
 public:
     ReportTaskFailureAsyncOperation(
-        __in IFabricInfrastructureService & comImpl,
+        IFabricInfrastructureService & comImpl,
         wstring const & taskId,
         uint64 instanceId,
         TimeSpan const & timeout,

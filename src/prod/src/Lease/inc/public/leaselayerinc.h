@@ -24,7 +24,7 @@
 // the length of the alias of testing transport rule
 #define TEST_TRANSPORT_ALIAS_LENGTH 128 
 
-typedef struct
+typedef struct TRANSPORT_LISTEN_ENDPOINT
 {
     // Address can be either numerical IP v4 or v6 address string, or hostname string.
     WCHAR Address[ENDPOINT_ADDR_CCH_MAX];
@@ -56,7 +56,7 @@ typedef struct
 } LEASE_GLOBAL_CONFIG, *PLEASE_GLOBAL_CONFIG;
 
 // This is defined here because it is used in both user mode LeaseAgent, lease layer dll and kerenl lease agent
-typedef struct
+typedef struct LEASE_CONFIG_DURATIONS
 {
     // Regular lease duration in Federation config
     LONG LeaseDuration;
@@ -69,7 +69,7 @@ typedef struct
 
 } LEASE_CONFIG_DURATIONS, *PLEASE_CONFIG_DURATIONS;
 
-typedef enum
+typedef enum LEASE_DURATION_TYPE
 {
     LEASE_DURATION,
     LEASE_DURATION_ACROSS_FAULT_DOMAIN,

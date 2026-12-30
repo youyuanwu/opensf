@@ -1,8 +1,9 @@
 module;
 
-#include <FabricRuntime.h>
+#include "Common/AssertWF.h"
+import opensf.common.com;
+import opensf.fabricruntime;
 #include "Common/AsyncOperationFwd.h"
-#include "Common/ComPointer.h"
 
 namespace Common { class ErrorCode; }
 

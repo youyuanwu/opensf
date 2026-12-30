@@ -6,7 +6,7 @@
 module;
 
 #include "api/wrappers/ComAgentTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
@@ -161,7 +161,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent);
         virtual Common::ErrorCode EndCallSystemService(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __inout std::wstring & outputBlob);
+            std::wstring & outputBlob);
 
     private:
         class InvokeDataLossAsyncOperation;
@@ -199,8 +199,8 @@ class ComProxyFaultAnalysisService::InvokeDataLossAsyncOperation : public ComPro
 
 public:
     InvokeDataLossAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION * invokeDataLossDescription,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION * invokeDataLossDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -257,8 +257,8 @@ class ComProxyFaultAnalysisService::GetInvokeDataLossProgressAsyncOperation : pu
 
 public:
     GetInvokeDataLossProgressAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_TEST_COMMAND_OPERATION_ID operationId,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_TEST_COMMAND_OPERATION_ID operationId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -313,8 +313,8 @@ class ComProxyFaultAnalysisService::InvokeQuorumLossAsyncOperation : public ComP
 
 public:
     InvokeQuorumLossAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_START_PARTITION_QUORUM_LOSS_DESCRIPTION * invokeQuorumLossDescription,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_START_PARTITION_QUORUM_LOSS_DESCRIPTION * invokeQuorumLossDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -371,8 +371,8 @@ class ComProxyFaultAnalysisService::GetInvokeQuorumLossProgressAsyncOperation : 
 
 public:
     GetInvokeQuorumLossProgressAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_TEST_COMMAND_OPERATION_ID operationId,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_TEST_COMMAND_OPERATION_ID operationId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -426,8 +426,8 @@ class ComProxyFaultAnalysisService::RestartPartitionAsyncOperation : public ComP
 
 public:
     RestartPartitionAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_START_PARTITION_RESTART_DESCRIPTION * restartPartitionDescription,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_START_PARTITION_RESTART_DESCRIPTION * restartPartitionDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -484,8 +484,8 @@ class ComProxyFaultAnalysisService::GetRestartPartitionProgressAsyncOperation : 
 
 public:
     GetRestartPartitionProgressAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_TEST_COMMAND_OPERATION_ID operationId,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_TEST_COMMAND_OPERATION_ID operationId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -539,8 +539,8 @@ class ComProxyFaultAnalysisService::GetTestCommandStatusAsyncOperation : public 
 
 public:
     GetTestCommandStatusAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_TEST_COMMAND_LIST_DESCRIPTION * description,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_TEST_COMMAND_LIST_DESCRIPTION * description,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -597,8 +597,8 @@ class ComProxyFaultAnalysisService::CancelTestCommandAsyncOperation : public Com
 
 public:
     CancelTestCommandAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_CANCEL_TEST_COMMAND_DESCRIPTION* description,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_CANCEL_TEST_COMMAND_DESCRIPTION* description,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -648,8 +648,8 @@ class ComProxyFaultAnalysisService::StartChaosAsyncOperation : public ComProxyAs
 
 public:
     StartChaosAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_START_CHAOS_DESCRIPTION * startChaosDescription,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_START_CHAOS_DESCRIPTION * startChaosDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -705,7 +705,7 @@ class ComProxyFaultAnalysisService::StopChaosAsyncOperation : public ComProxyAsy
 
 public:
     StopChaosAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
+        IFabricFaultAnalysisService & comImpl,
                 TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -749,8 +749,8 @@ class ComProxyFaultAnalysisService::GetChaosReportAsyncOperation : public ComPro
 
 public:
     GetChaosReportAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_GET_CHAOS_REPORT_DESCRIPTION * getChaosReportDescription,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_GET_CHAOS_REPORT_DESCRIPTION * getChaosReportDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -813,8 +813,8 @@ class ComProxyFaultAnalysisService::GetNodeTransitionProgressAsyncOperation : pu
 
 public:
     GetNodeTransitionProgressAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_TEST_COMMAND_OPERATION_ID operationId,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_TEST_COMMAND_OPERATION_ID operationId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -876,8 +876,8 @@ class ComProxyFaultAnalysisService::StartNodeTransitionAsyncOperation : public C
 
 public:
     StartNodeTransitionAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
-        __in FABRIC_NODE_TRANSITION_DESCRIPTION* description,
+        IFabricFaultAnalysisService & comImpl,
+        FABRIC_NODE_TRANSITION_DESCRIPTION* description,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -926,7 +926,7 @@ class ComProxyFaultAnalysisService::GetStoppedNodeListAsyncOperation : public Co
 
 public:
     GetStoppedNodeListAsyncOperation(
-        __in IFabricFaultAnalysisService & comImpl,
+        IFabricFaultAnalysisService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1340,7 +1340,7 @@ AsyncOperationSPtr ComProxyFaultAnalysisService::BeginCallSystemService(
 
 ErrorCode ComProxyFaultAnalysisService::EndCallSystemService(
     Common::AsyncOperationSPtr const & asyncOperation,
-    __inout std::wstring & outputBlob)
+    std::wstring & outputBlob)
 {
     return this->EndCallSystemServiceInternal(
         asyncOperation,

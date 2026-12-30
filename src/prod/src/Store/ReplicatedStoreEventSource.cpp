@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
-#include "Common/ActivityId.h"
 #include "Common/ErrorCodeValue.h"
+#include "Common/LogLevel.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/ActivityId.h"
 #include "Common/TraceEventWriter.h"
 #include "PartitionedReplicaId.h"
 #include "ReplicaActivityId.h"
@@ -16,6 +17,7 @@
 #include "ReplicatedStoreEventSource.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 namespace Store

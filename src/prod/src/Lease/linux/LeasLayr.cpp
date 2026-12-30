@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/TransportSecurityTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -18,10 +18,10 @@ bool LEASE_RELATIONSHIP_IDENTIFIER_COMPARATOR::operator()(_LEASE_RELATIONSHIP_ID
     auto res1 = wcscmp(left->RemoteLeasingApplicationIdentifier, right->RemoteLeasingApplicationIdentifier);
     auto res2 = wcscmp(left->LeasingApplicationContext->LeasingApplicationIdentifier, right->LeasingApplicationContext->LeasingApplicationIdentifier);
     if(res1 <0) {
-        return TRUE;
+        return true;
     }
     else if(res1>0){
-        return FALSE;
+        return false;
     }
     else{
         return res2<0;
@@ -62,7 +62,7 @@ PDRIVER_CONTEXT LeaseLayerDriverGetContext()
 
 VOID
 DelayedRequestCancelation(
-    __in WDFREQUEST & Request
+    WDFREQUEST & Request
     )
 
 /*++
@@ -82,7 +82,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN CompleteRequest = FALSE;
+    BOOLEAN CompleteRequest = false;
     KIRQL OldIrql;
 
     //
@@ -103,12 +103,12 @@ Return Value:
         //
         // Mark the fact that the request is cancelled.
         //
-        ReqContext->IsCanceled = TRUE;
+        ReqContext->IsCanceled = true;
 
         //
         // This request will be cancelled now.
         //
-        CompleteRequest = TRUE;
+        CompleteRequest = true;
     }
     
     //
@@ -133,9 +133,9 @@ DRIVER_DISPATCH LeaseLayerEvtCleanup;
 
 VOID
 DeallocateFailedRemoteLeaseAgents(
-    __in PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    __in BOOLEAN WaitForDeallocation,
-    __in_opt LARGE_INTEGER CurrentTime
+    PLEASE_AGENT_CONTEXT LeaseAgentContext,
+    BOOLEAN WaitForDeallocation,
+    LARGE_INTEGER CurrentTime
     )
 
 /*++
@@ -157,7 +157,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN RestartRemoteLeaseAgent = TRUE;
+    BOOLEAN RestartRemoteLeaseAgent = true;
     //
     // Iterate over remote lease agents.
     //
@@ -193,7 +193,7 @@ Return Value:
             // The SendTarget would destruct MessageQueue and and remaining messages;
             // Destroying the message releases the remote lease agent and unblocks the zero-reference wait.
 
-            RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, TRUE);
+            RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, true);
         }
 
         RestartRemoteLeaseAgent = 
@@ -206,14 +206,14 @@ Return Value:
         // 2. The timeToBeFailed filed of RLA has not been initialized
         // 3. The ToBeFailed filed is initialized, but it was done in the same thread (by checking currentTime)
         //
-        if (IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext) && FALSE == WaitForDeallocation)
+        if (IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext) && false == WaitForDeallocation)
         {
             if (0 == RemoteLeaseAgentContext->TimeToBeFailed.QuadPart)
             {
                 RemoteLeaseAgentContext->TimeToBeFailed.QuadPart = CurrentTime.QuadPart;
             }
 
-            if (CurrentTime.QuadPart == RemoteLeaseAgentContext->TimeToBeFailed.QuadPart || RemoteLeaseAgentContext->IsInArbitrationNeutral == TRUE)
+            if (CurrentTime.QuadPart == RemoteLeaseAgentContext->TimeToBeFailed.QuadPart || RemoteLeaseAgentContext->IsInArbitrationNeutral == true)
             {
                 EventWriteRemoteLeaseAgentSetNotDestruct(
                     NULL,
@@ -228,7 +228,7 @@ Return Value:
                     RemoteLeaseAgentContext->TimeToBeFailed.QuadPart,
                     RemoteLeaseAgentContext->IsInArbitrationNeutral
                     );
-                RestartRemoteLeaseAgent = FALSE;
+                RestartRemoteLeaseAgent = false;
             }
             else
             {
@@ -237,7 +237,7 @@ Return Value:
                 // It must be set in the previous maintenance thread
                 // The RLADisconnect need to be called to abort connection and release target to release RLA ref count
 
-                RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, TRUE);
+                RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, true);
             }
 
         }
@@ -268,7 +268,7 @@ Return Value:
 }
 
 VOID
-DestructArbitrationNeutralRemoteLeaseAgents(__in PLEASE_AGENT_CONTEXT LeaseAgentContext)
+DestructArbitrationNeutralRemoteLeaseAgents(PLEASE_AGENT_CONTEXT LeaseAgentContext)
 {
     PREMOTE_LEASE_AGENT_CONTEXT FailedRemoteLeaseAgentContext = NULL;
 
@@ -278,7 +278,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(__in PLEASE_AGENT_CONTEXT LeaseAgent
     {
         FailedRemoteLeaseAgentContext = *IterFailedRemoteLeaseAgent;
 
-        if (IsRemoteLeaseAgentFailed(FailedRemoteLeaseAgentContext) && FailedRemoteLeaseAgentContext->IsInArbitrationNeutral == TRUE)
+        if (IsRemoteLeaseAgentFailed(FailedRemoteLeaseAgentContext) && FailedRemoteLeaseAgentContext->IsInArbitrationNeutral == true)
         {
             //
             // Found a candidate of remote lease agent to search. We try to search for the remote lease agent that has the same remote identity.
@@ -298,7 +298,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(__in PLEASE_AGENT_CONTEXT LeaseAgent
                 );
 
             PREMOTE_LEASE_AGENT_CONTEXT OpenRemoteLeaseAgentContext = NULL;
-            BOOLEAN FoundOpenRemoteLeaseAgent = FALSE;
+            BOOLEAN FoundOpenRemoteLeaseAgent = false;
 
             for (auto IterOpenRemoteLeaseAgent = LeaseAgentContext->RemoteLeaseAgentContextHashTable.begin();
                 IterOpenRemoteLeaseAgent != LeaseAgentContext->RemoteLeaseAgentContextHashTable.end();
@@ -327,15 +327,15 @@ DestructArbitrationNeutralRemoteLeaseAgents(__in PLEASE_AGENT_CONTEXT LeaseAgent
                             OpenRemoteLeaseAgentContext->TimeToBeFailed.QuadPart,
                             OpenRemoteLeaseAgentContext->IsInArbitrationNeutral
                             );
-                        FailedRemoteLeaseAgentContext->IsInArbitrationNeutral = FALSE;
+                        FailedRemoteLeaseAgentContext->IsInArbitrationNeutral = false;
 
-                        FoundOpenRemoteLeaseAgent = TRUE;
+                        FoundOpenRemoteLeaseAgent = true;
                         break;
                     }
                 }
             }
 
-            if (FoundOpenRemoteLeaseAgent == FALSE)
+            if (FoundOpenRemoteLeaseAgent == false)
             {
                 EventWriteRemoteLeaseAgentSetDestructNotFound(
                     NULL,
@@ -356,7 +356,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(__in PLEASE_AGENT_CONTEXT LeaseAgent
 }
 
 LONG
-GetConfigLeaseDuration(__in PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
+GetConfigLeaseDuration(PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
 {
     if (LEASE_DURATION_ACROSS_FAULT_DOMAIN == RemoteLeaseAgentContext->LeaseRelationshipContext->EstablishDurationType)
     {
@@ -371,7 +371,7 @@ GetConfigLeaseDuration(__in PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
 // Caller should hold lock
 //
 VOID
-UpdateIndirectLeaseLimit(__in PLEASE_AGENT_CONTEXT LeaseAgentContext)
+UpdateIndirectLeaseLimit(PLEASE_AGENT_CONTEXT LeaseAgentContext)
 {
     if (LeaseAgentContext->LeaseConfigDurations.LeaseDuration != 0)
     {
@@ -386,11 +386,11 @@ UpdateIndirectLeaseLimit(__in PLEASE_AGENT_CONTEXT LeaseAgentContext)
 
 VOID
 GetDurationsForRequest(
-    __in PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    __inout PLONG PRequestLeaseDuration,
-    __inout PLONG PRequestLeaseSuspendDuration,
-    __inout PLONG PRequestArbitrationDuration,
-    __in BOOLEAN UpdateLeaseRelationship
+    PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
+    PLONG PRequestLeaseDuration,
+    PLONG PRequestLeaseSuspendDuration,
+    PLONG PRequestArbitrationDuration,
+    BOOLEAN UpdateLeaseRelationship
     )
 {
     LONG ConfigLeaseDuration;
@@ -418,7 +418,7 @@ GetDurationsForRequest(
         *PRequestArbitrationDuration = ConfigArbitrationDuration;
 
         // Reset to false; Otherwise, the granted lease duration would be different from the requested for each lease exchange
-        RemoteLeaseAgentContext->LeaseRelationshipContext->IsDurationUpdated = FALSE;
+        RemoteLeaseAgentContext->LeaseRelationshipContext->IsDurationUpdated = false;
     }
     else
     {
@@ -493,8 +493,8 @@ static void MaintenanceWorkerThread(std::stop_token stop);
 NTSTATUS
 CreateLeaseAgent(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -524,9 +524,9 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     ULONG BytesTransferred = 0;
     size_t Length = 0;
-    BOOLEAN Inserted = FALSE;
-    BOOLEAN Found = FALSE;
-    BOOLEAN SecuritySettingMatch = TRUE;
+    BOOLEAN Inserted = false;
+    BOOLEAN Found = false;
+    BOOLEAN SecuritySettingMatch = true;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
@@ -734,14 +734,14 @@ Return Value:
             //
             // Lease agent already registered.
             //
-            Found = TRUE;
+            Found = true;
 
             if (LeaseAgentContextIter->Transport->Security()->SecurityProvider!= LeaseAgentContext->Transport->Security()->SecurityProvider)
             {
-                SecuritySettingMatch = FALSE;
+                SecuritySettingMatch = false;
             }
 
-            if (FALSE == SecuritySettingMatch)
+            if (false == SecuritySettingMatch)
             {
                 EventWriteLeaseSecuritySettingMismatch(
                     NULL,
@@ -912,9 +912,9 @@ End:
 
 NTSTATUS
 UnregisterApplication(
-    __in PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    __in BOOLEAN isSubjectFailed
+    PLEASE_AGENT_CONTEXT LeaseAgentContext,
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    BOOLEAN isSubjectFailed
     )
 
 /*++
@@ -958,7 +958,7 @@ Return Value:
             RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectState == LEASE_STATE_EXPIRED &&
             RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorState == LEASE_STATE_EXPIRED &&
             RemoteLeaseAgentContext->LeasingApplicationForArbitration == LeasingApplicationContext &&
-            isSubjectFailed == TRUE)
+            isSubjectFailed == true)
         {
             //
             // The leasing application used for application is unregistering
@@ -1033,7 +1033,7 @@ Return Value:
 
 VOID
 MoveToUnregisterList(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 {
     //
@@ -1050,7 +1050,7 @@ MoveToUnregisterList(
 
 VOID 
 BlockLeaseAgent(
-    __in PLEASE_AGENT_CONTEXT LeaseAgentContext
+    PLEASE_AGENT_CONTEXT LeaseAgentContext
     )
 
 /*++
@@ -1099,9 +1099,9 @@ Return Value:
 NTSTATUS
 CloseLeaseAgent(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength,
-    __in BOOL FaultLeases
+    size_t OutputBufferLength,
+    size_t InputBufferLength,
+    BOOL FaultLeases
     )
 
 /*++
@@ -1128,7 +1128,7 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
     
@@ -1260,7 +1260,7 @@ Return Value:
                 //
                 // The lease agent is found.
                 //
-                Found = TRUE;
+                Found = true;
 
 
                 //
@@ -1305,8 +1305,8 @@ End:
 NTSTATUS
 BlockLeaseConnection(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -1332,7 +1332,7 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
     
@@ -1462,7 +1462,7 @@ Return Value:
 
             if (NULL != RemoteLeaseAgentContext)
             {
-                Found = TRUE;
+                Found = true;
 
                 //
                 // Check to see if the remote lease agent has had its incoming channel set.
@@ -1549,8 +1549,8 @@ End:
 NTSTATUS
 SetListenerSecurityDescriptor(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1560,7 +1560,7 @@ Routine Description:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
 
@@ -1622,7 +1622,7 @@ Routine Description:
 
         if (LeaseAgentContext == setSecurityDescriptorBuffer->LeaseAgentHandle && !IsLeaseAgentFailed(LeaseAgentContext))
         {
-            Found = TRUE;
+            Found = true;
             TransportSetSecurityDescriptor(LeaseAgentContext->Transport, transportSecurityDescriptor);
         }
         
@@ -1647,8 +1647,8 @@ NTSTATUS
 UpdateConfigLeaseDuration
 (
      WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1658,11 +1658,11 @@ Routine Description:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
-    BOOLEAN IsDurationChanged = FALSE;
-    BOOLEAN IsDurationAcrossFDChanged = FALSE;
+    BOOLEAN IsDurationChanged = false;
+    BOOLEAN IsDurationAcrossFDChanged = false;
 
     PUPDATE_LEASE_DURATION_INPUT_BUFFER UpdateLeaseDurationBuffer = NULL;
 
@@ -1711,11 +1711,11 @@ Routine Description:
 
         if (LeaseAgentContext == UpdateLeaseDurationBuffer->LeaseAgentHandle && !IsLeaseAgentFailed(LeaseAgentContext))
         {
-            Found = TRUE;
+            Found = true;
             // Update the durations list in lease agent context
             if (LeaseAgentContext->LeaseConfigDurations.LeaseDuration != UpdateLeaseDurationBuffer->UpdatedLeaseDurations.LeaseDuration)
             {
-                IsDurationChanged = TRUE;
+                IsDurationChanged = true;
 
                 EventWriteUpdateLeaseAgentDuration(
                     NULL,
@@ -1731,7 +1731,7 @@ Routine Description:
 
             if (LeaseAgentContext->LeaseConfigDurations.LeaseDurationAcrossFD != UpdateLeaseDurationBuffer->UpdatedLeaseDurations.LeaseDurationAcrossFD)
             {
-                IsDurationAcrossFDChanged = TRUE;
+                IsDurationAcrossFDChanged = true;
 
                 EventWriteUpdateLeaseAgentDuration(
                     NULL,
@@ -1761,7 +1761,7 @@ Routine Description:
                             RemoteLeaseAgentContext->LeaseRelationshipContext->Duration
                             );
 
-                        RemoteLeaseAgentContext->LeaseRelationshipContext->IsDurationUpdated = TRUE;
+                        RemoteLeaseAgentContext->LeaseRelationshipContext->IsDurationUpdated = true;
                     }
                 }
             } // if the input duration is same as lease agent context, do nothing
@@ -1787,8 +1787,8 @@ End:
 NTSTATUS
 QueryLeaseDuration(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1798,7 +1798,7 @@ Routine Description:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     size_t Length = 0;
     ULONG BytesTransferred = 0;
     KIRQL OldIrql;
@@ -1937,7 +1937,7 @@ Routine Description:
 
             if (NULL != RemoteLeaseAgentContext)
             {
-                Found = TRUE;
+                Found = true;
 
                 QueryDurationOutputBuffer->KernelSystemTime = 0;
                 BytesTransferred = sizeof(GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER);
@@ -1987,9 +1987,9 @@ End:
 
 NTSTATUS
 GetRemoteLeaseExpirationTime(
-__in WDFREQUEST Request,
-__in size_t OutputBufferLength,
-__in size_t InputBufferLength
+WDFREQUEST Request,
+size_t OutputBufferLength,
+size_t InputBufferLength
 )
 {
     NTSTATUS Status = STATUS_SUCCESS;
@@ -2005,8 +2005,8 @@ __in size_t InputBufferLength
     PVOID IterLeasingApplication = NULL;
     PVOID IterRemoteLeaseAgent = NULL;
     PVOID IterRemoteLeaseIdentifier = NULL;
-    BOOLEAN FoundLeasingApplication = FALSE;
-    BOOLEAN FoundRemoteLeasingApplicationIdentifier = FALSE;
+    BOOLEAN FoundLeasingApplication = false;
+    BOOLEAN FoundRemoteLeasingApplicationIdentifier = false;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
@@ -2019,8 +2019,8 @@ __in size_t InputBufferLength
     LARGE_INTEGER TTL;
 
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-    LONG MonitorTTL = -MAXLONG;
-    LONG SubjectTTL = -MAXLONG;
+    LONG MonitorTTL = -opensf::lease::MaxLong;
+    LONG SubjectTTL = -opensf::lease::MaxLong;
     //
     // Retrieve the input buffer from the request.
     //
@@ -2114,7 +2114,7 @@ __in size_t InputBufferLength
     //
     // Check input buffer - leasing application identifier.
     //
-    if (!IsValidString(GetRemoteLeaseExpirationTimeInputBuffer->RemoteLeasingApplicationIdentifier, MAX_PATH + 1)) {
+    if (!IsValidString(GetRemoteLeaseExpirationTimeInputBuffer->RemoteLeasingApplicationIdentifier, opensf::win32::MaxPath + 1)) {
 
         EventWriteInvalidReq11(
             NULL
@@ -2169,7 +2169,7 @@ __in size_t InputBufferLength
                 //
                 // Found the leasing application.
                 //
-                FoundLeasingApplication = TRUE;
+                FoundLeasingApplication = true;
 
                 for(auto remoteLeaseAgentIter = LeaseAgentContext->RemoteLeaseAgentContextHashTable.begin();
                     remoteLeaseAgentIter != LeaseAgentContext->RemoteLeaseAgentContextHashTable.end();
@@ -2188,7 +2188,7 @@ __in size_t InputBufferLength
                         subjectIter++)
                     {
                         LeaseRelationshipIdentifier = *subjectIter;
-                        GetRemoteLeaseExpirationTimeInputBuffer->RemoteLeasingApplicationIdentifier[MAX_PATH] = L'\0';
+                        GetRemoteLeaseExpirationTimeInputBuffer->RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath] = L'\0';
 
                         if (!IsRemoteLeaseAgentInPing(RemoteLeaseAgentContextIter) && 0 == wcscmp(
                             LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifier,
@@ -2226,7 +2226,7 @@ __in size_t InputBufferLength
                             // It is possible to find multiple leasing application identifiers in multiple remote lease agents. If we received arbitration
                             // neutral for the previous remote lease agent, we could have a period of time to have multiple remote lease agents.
                             //
-                            FoundRemoteLeasingApplicationIdentifier = TRUE;
+                            FoundRemoteLeasingApplicationIdentifier = true;
                             EventWriteRemoteLeaseExpirationTimeFound(
                                 NULL,
                                 TransportIdentifier(LeaseAgentContext->Transport),
@@ -2256,7 +2256,7 @@ __in size_t InputBufferLength
     ExReleaseFastMutex(&DriverContext->LeaseAgentContextHashTableAccessMutex);
 
 End:
-    if (FoundRemoteLeasingApplicationIdentifier == TRUE)
+    if (FoundRemoteLeasingApplicationIdentifier == true)
     {
         //
         // Since we could find multiple leasing application identifiers in multiple remote lease agents. We trace the final result.
@@ -2322,9 +2322,9 @@ End:
 
 NTSTATUS
 removeLeaseBehavior(
-    __in WDFREQUEST Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    WDFREQUEST Request,
+    size_t OutputBufferLength,
+    size_t InputBufferLength
 )
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
@@ -2338,8 +2338,8 @@ removeLeaseBehavior(
     // Retrieve driver context area.
     //
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-    BOOLEAN ClearAll = FALSE;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN ClearAll = false;
+    BOOLEAN Deleted = false;
     //
     // Check request output size.
     //
@@ -2396,7 +2396,7 @@ removeLeaseBehavior(
 
     if (L'\0' == LeaseAgentInputBuffer->Alias[0])
     {
-        ClearAll = TRUE;
+        ClearAll = true;
     }
 
     KIRQL OldIrql;
@@ -2422,9 +2422,9 @@ removeLeaseBehavior(
 
 NTSTATUS
 addLeaseBehavior(
-    __in WDFREQUEST Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    WDFREQUEST Request,
+    size_t OutputBufferLength,
+    size_t InputBufferLength
 )
 
 /*++
@@ -2540,8 +2540,8 @@ addLeaseBehavior(
 NTSTATUS
 CreateLeasingApplication(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -2570,10 +2570,10 @@ Return Value:
     PVOID OutputBuffer = NULL;
     ULONG BytesTransferred = 0;
     size_t Length = 0;
-    BOOLEAN Inserted = FALSE;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Inserted = false;
+    BOOLEAN Deleted = false;
     KIRQL OldIrql;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PCREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL CreateLeasingApplicationInputBuffer = NULL;
     PLEASING_APPLICATION_BUFFER_DEVICE_IOCTL LeasingApplicationOutputBuffer = NULL;
@@ -2691,7 +2691,7 @@ Return Value:
     //
     // Check input buffer - leasing application identifier.
     //
-    if (!IsValidString(CreateLeasingApplicationInputBuffer->LeasingApplicationIdentifier, MAX_PATH + 1)) {
+    if (!IsValidString(CreateLeasingApplicationInputBuffer->LeasingApplicationIdentifier, opensf::win32::MaxPath + 1)) {
 
         EventWriteInvalidReq8(
             NULL
@@ -2707,7 +2707,7 @@ Return Value:
     //
     // Construct leasing application structure.
     //
-    CreateLeasingApplicationInputBuffer->LeasingApplicationIdentifier[MAX_PATH] = L'\0';
+    CreateLeasingApplicationInputBuffer->LeasingApplicationIdentifier[opensf::win32::MaxPath] = L'\0';
     LeasingApplicationContext = LeasingApplicationConstructor(
         CreateLeasingApplicationInputBuffer->LeasingApplicationIdentifier,
         UserModeCallingProcessHandle
@@ -2740,7 +2740,7 @@ Return Value:
             //
             // Lease Agent was found (TODO:linux specific logic)
             //
-            Found = TRUE;
+            Found = true;
             
             if (IsLeaseAgentFailed(LeaseAgentContext))
             {
@@ -2856,8 +2856,8 @@ End:
 NTSTATUS
 RegisterLeasingApplication(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -2888,8 +2888,8 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     LEASING_APPLICATION_CONTEXT_SET::iterator IterLeasingApplication;
     size_t Length = 0;
-    BOOLEAN Found = FALSE;
-    BOOLEAN Delayed = FALSE;
+    BOOLEAN Found = false;
+    BOOLEAN Delayed = false;
     KIRQL OldIrql;
     
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -3005,12 +3005,12 @@ Return Value:
                 LeasingApplicationContext = *IterLeasingApplication;
                 if (LeasingApplicationContext->Instance == RegisterLeasingApplicationInputBuffer->LeasingApplicationHandle &&
                     LeasingApplicationContext->ProcessHandle == PsGetCurrentProcess() &&
-                    FALSE == LeasingApplicationContext->IsBeingUnregistered) {
+                    false == LeasingApplicationContext->IsBeingUnregistered) {
 
                     //
                     // Leasing application found.
                     //
-                    Found = TRUE;
+                    Found = true;
 
                     //
                     // Check to see if there isn't a pending request already.
@@ -3029,7 +3029,7 @@ Return Value:
                         // This request will now be delayed. It will be completed
                         // at a later time when the leasing application expires.
                         //
-                        Delayed = TRUE;
+                        Delayed = true;
 
                         //
                         // Delay the request's completion.
@@ -3087,9 +3087,9 @@ End:
 
 VOID
 GetLeasingApplicationTTL(
-    __in PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    __in LONG RequestTTL,
-    __out PLONG TimeToLive
+    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    LONG RequestTTL,
+    PLONG TimeToLive
     )
 {
 
@@ -3111,8 +3111,8 @@ GetLeasingApplicationTTL(
     // Compute remaining TTL.
     //
     if (IsLeaseAgentFailed(LeaseAgentContext) || 
-        TRUE == LeaseAgentContext->IsInDelayTimer ||
-        TRUE == LeasingApplicationContext->IsBeingUnregistered)
+        true == LeaseAgentContext->IsInDelayTimer ||
+        true == LeasingApplicationContext->IsBeingUnregistered)
     {
         LeaseTrace::WriteInfo("GetLeasingApplicationTTL", "Lease Agent Failed or Is Being Unregistered.");
         return;
@@ -3283,12 +3283,12 @@ GetLeasingApplicationTTL(
 
 NTSTATUS
 CleanLeasingApplication(
-    __in PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    __in PEPROCESS TerminatingProcessHandle,
-    __in HANDLE TerminatingProcessId,
-    __in_opt LPCWSTR LeasingApplicationIdentifier,
-    __in_opt HANDLE LeasingApplicationHandle,
-    __in_opt BOOLEAN IsDelayed
+    PLEASE_AGENT_CONTEXT LeaseAgentContext,
+    PEPROCESS TerminatingProcessHandle,
+    HANDLE TerminatingProcessId,
+    LPCWSTR LeasingApplicationIdentifier,
+    HANDLE LeasingApplicationHandle,
+    BOOLEAN IsDelayed
     )
 
 /*++
@@ -3315,7 +3315,7 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_INVALID_PARAMETER;
-    BOOLEAN Compare = FALSE;
+    BOOLEAN Compare = false;
 
     LONG LeasingApplicationTTL;
     
@@ -3354,10 +3354,10 @@ Return Value:
             //
             // Unregister this leasing application from this lease agent.
             //
-            if (FALSE == LeasingApplicationContext->IsBeingUnregistered)
+            if (false == LeasingApplicationContext->IsBeingUnregistered)
             {
 
-                if (TRUE == IsDelayed)
+                if (true == IsDelayed)
                 {
                     GetLeasingApplicationTTL(
                         LeasingApplicationContext,
@@ -3405,8 +3405,8 @@ Return Value:
 NTSTATUS
 UnregisterLeasingApplication(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -3433,7 +3433,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     size_t Length = 0;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     KIRQL OldIrql;
 
     PUNREGISTER_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL LeasingApplicationInputBuffer = NULL;
@@ -3548,7 +3548,7 @@ Return Value:
                 //
                 // The request was not invalid.
                 //
-                Found = TRUE;
+                Found = true;
             }
         } 
 
@@ -3583,13 +3583,13 @@ End:
 
 NTSTATUS
 CrashLeasingApplication(
-__in WDFREQUEST Request,
-__in size_t OutputBufferLength,
-__in size_t InputBufferLength
+WDFREQUEST Request,
+size_t OutputBufferLength,
+size_t InputBufferLength
 )
 {
-    UNREFERENCED_PARAMETER(OutputBufferLength);
-    UNREFERENCED_PARAMETER(InputBufferLength);
+    static_cast<void>(OutputBufferLength);
+    static_cast<void>(InputBufferLength);
 
     EventWriteAssertCrashLeasingApplication(NULL);
 
@@ -3603,8 +3603,8 @@ __in size_t InputBufferLength
 NTSTATUS
 EstablishLeaseRelationship(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -3635,10 +3635,10 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     ULONG BytesTransferred = 0;
     size_t Length = 0;
-    BOOLEAN InsertedRemoteLeaseAgent = FALSE;
-    BOOLEAN InsertedLeaseRelationship = FALSE;
-    BOOLEAN Deleted = FALSE;
-    BOOLEAN Found = FALSE;
+    BOOLEAN InsertedRemoteLeaseAgent = false;
+    BOOLEAN InsertedLeaseRelationship = false;
+    BOOLEAN Deleted = false;
+    BOOLEAN Found = false;
     NTSTATUS ConnectionStatus = STATUS_SUCCESS;
     KIRQL OldIrql;
     
@@ -3770,7 +3770,7 @@ Return Value:
     //
     // Check input buffer - leasing application identifier.
     //
-    if (!IsValidString(EstablishLeaseInputBuffer->RemoteLeasingApplicationIdentifier, MAX_PATH + 1)) {
+    if (!IsValidString(EstablishLeaseInputBuffer->RemoteLeasingApplicationIdentifier, opensf::win32::MaxPath + 1)) {
 
         EventWriteInvalidReq11(
             NULL
@@ -3846,12 +3846,12 @@ Return Value:
                 //
                 // Found the leasing application.
                 //
-                Found = TRUE;
+                Found = true;
 
                 //
                 // Construct new lease relationship identifier.
                 //
-                EstablishLeaseInputBuffer->RemoteLeasingApplicationIdentifier[MAX_PATH] = L'\0';
+                EstablishLeaseInputBuffer->RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath] = L'\0';
                 LeaseRelationshipIdentifier = LeaseRelationshipIdentifierConstructor(
                     LeasingApplicationContext->LeasingApplicationIdentifier,
                     EstablishLeaseInputBuffer->RemoteLeasingApplicationIdentifier
@@ -3879,7 +3879,7 @@ Return Value:
 
                 RemoteLeaseAgentContext->LeaseRelationshipContext->EstablishDurationType = EstablishLeaseInputBuffer->LeaseDurationType;
 
-                BOOLEAN RemoteLeaseAgentFound = FALSE;
+                BOOLEAN RemoteLeaseAgentFound = false;
                 //
                 // Check to see if this lease agent contains already the remote lease agent.
                 // If a remote lease agent of the same remote address exists and is still  
@@ -3900,7 +3900,7 @@ Return Value:
                         continue;
                     }
 
-                    if (TRUE == RemoteLeaseAgentContextIter->IsActive)
+                    if (true == RemoteLeaseAgentContextIter->IsActive)
                     {
                         RemoteLeaseAgentContextActive = RemoteLeaseAgentContextIter;
                     }
@@ -3921,14 +3921,14 @@ Return Value:
                                 RemoteLeaseAgentContextIter->Instance.QuadPart,
                                 RemoteLeaseAgentContextIter->RemoteLeaseAgentInstance.QuadPart);
 
-                           RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, TRUE);
+                           RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, true);
                            continue;
                         }
                     }
 
                     if (IsRemoteLeaseAgentFailed(RemoteLeaseAgentContextIter)) 
                     {
-                        RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, FALSE);
+                        RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, false);
 
                         EventWriteDisconnectFailedRemoteLA(
                             NULL,
@@ -3945,7 +3945,7 @@ Return Value:
                     }
                     else if (IsRemoteLeaseAgentOrphaned(RemoteLeaseAgentContextIter))
                     {
-                        RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, FALSE);
+                        RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, false);
 
                         EventWriteDisconnectOrphanedRemoteLA(
                             NULL,
@@ -3999,7 +3999,7 @@ Return Value:
                         // at this time. The caller needs to retry later.
                         //
                         Status = STATUS_RETRY;
-                        RemoteLeaseAgentFound = TRUE;
+                        RemoteLeaseAgentFound = true;
                         break;
                     }
 
@@ -4022,7 +4022,7 @@ Return Value:
                     //
                     // An existent remote lease agent was found.
                     //
-                    RemoteLeaseAgentFound = TRUE;
+                    RemoteLeaseAgentFound = true;
                     break;
                 }
 
@@ -4050,7 +4050,7 @@ Return Value:
                         // The remote lease agent was not found. Insert the new one in the hash table.
                         //
                         LeaseAgentContext->RemoteLeaseAgentContextHashTable.insert(RemoteLeaseAgentContext);
-                        InsertedRemoteLeaseAgent = TRUE;
+                        InsertedRemoteLeaseAgent = true;
                         RemoteLeaseAgentContextExistent = RemoteLeaseAgentContext;
                         if (NULL == RemoteLeaseAgentContextExistent) {
 
@@ -4117,7 +4117,7 @@ Return Value:
                             //
                             if (NULL != RemoteLeaseAgentContextActive)
                             {
-                                if (RemoteLeaseAgentContextActive->IsActive == TRUE) {
+                                if (RemoteLeaseAgentContextActive->IsActive == true) {
                                                                       LeaseTrace::WriteInfo(
                                                                                         "RemoteLeaseAgentDeactivate2",
                                                                                         "{0}, instance={1}, subject={2}, monitor={3}",
@@ -4126,7 +4126,7 @@ Return Value:
                                                                                         RemoteLeaseAgentContextActive->LeaseRelationshipContext->SubjectIdentifier.QuadPart,
                                                                                         RemoteLeaseAgentContextActive->LeaseRelationshipContext->MonitorIdentifier.QuadPart);
 
-                                                                                RemoteLeaseAgentContextActive->IsActive = FALSE;
+                                                                                RemoteLeaseAgentContextActive->IsActive = false;
                                                                     }
                                 SetRemoteLeaseAgentFailed(RemoteLeaseAgentContextActive);
                             }
@@ -4221,7 +4221,7 @@ Return Value:
                             RemoteLeaseAgentContext->RemoteLeaseAgentInstance.QuadPart
                             );
 
-                        EstablishLeaseOutputBuffer->IsEstablished = FALSE;
+                        EstablishLeaseOutputBuffer->IsEstablished = false;
                         LeaseRelationshipIdentifierDestructor(LeaseRelationshipIdentifier);
 
                         break;
@@ -4237,7 +4237,7 @@ Return Value:
                         RemoteLeaseAgentContext->RemoteLeaseAgentInstance.QuadPart
                         );
 
-                    EstablishLeaseOutputBuffer->IsEstablished = TRUE;
+                    EstablishLeaseOutputBuffer->IsEstablished = true;
                     LeaseRelationshipIdentifierDestructor(LeaseRelationshipIdentifier);
 
                     break;
@@ -4251,7 +4251,7 @@ Return Value:
                 Invariant(LeaseRelationshipIdentifier);
 
                 RemoteLeaseAgentContext->SubjectHashTable.insert(LeaseRelationshipIdentifier);
-                InsertedLeaseRelationship = TRUE;
+                InsertedLeaseRelationship = true;
                 LeaseRelationshipIdentifierExistent= LeaseRelationshipIdentifier;
                 //
                 // Check insert result.
@@ -4355,7 +4355,7 @@ Return Value:
                         //
                         if (NULL != RemoteLeaseAgentContextActive)
                         {
-                            RemoteLeaseAgentContextActive->IsActive = TRUE;
+                            RemoteLeaseAgentContextActive->IsActive = true;
                         }
                     }
                     //
@@ -4394,7 +4394,7 @@ Return Value:
                 // Populate the output buffer with new lease.
                 //
                 EstablishLeaseOutputBuffer->LeaseHandle = LeaseRelationshipIdentifier;
-                EstablishLeaseOutputBuffer->IsEstablished = FALSE;
+                EstablishLeaseOutputBuffer->IsEstablished = false;
                 break;
             }
         }
@@ -4444,8 +4444,8 @@ End:
 NTSTATUS
 TerminateLeaseRelationship(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -4472,7 +4472,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     size_t Length = 0;
-    BOOLEAN FoundLeaseRelationshipIdentifier = FALSE;
+    BOOLEAN FoundLeaseRelationshipIdentifier = false;
     KIRQL OldIrql;
     
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
@@ -4607,7 +4607,7 @@ Return Value:
                         //
                         // Match the lease identifier with the provided input handle.
                         //
-                        LeaseInputBuffer->RemoteLeasingApplicationIdentifier[MAX_PATH] = L'\0';
+                        LeaseInputBuffer->RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath] = L'\0';
                         if (LeaseRelationshipIdentifier == LeaseInputBuffer->LeaseHandle &&
                             0 == wcscmp(LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifier,
                                         LeaseInputBuffer->RemoteLeasingApplicationIdentifier)
@@ -4616,7 +4616,7 @@ Return Value:
                             //
                             // Found lease handle.
                             //
-                            FoundLeaseRelationshipIdentifier = TRUE;
+                            FoundLeaseRelationshipIdentifier = true;
 
                             if (IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext) || 
                                 IsRemoteLeaseAgentSuspended(RemoteLeaseAgentContext)) {
@@ -4642,7 +4642,7 @@ Return Value:
                             Status = TerminateSubjectLease(
                                 RemoteLeaseAgentContext,
                                 LeaseRelationshipIdentifier,
-                                FALSE
+                                false
                                 );
 
                             if (!ktl::status::succeeded(Status))
@@ -4654,7 +4654,7 @@ Return Value:
                             // TerminateSubjectLease add the identifier to the terminate pending list
                             // The following function send the message out
                             //
-                            TerminateSubjectLeaseSendMessage(RemoteLeaseAgentContext, FALSE);
+                            TerminateSubjectLeaseSendMessage(RemoteLeaseAgentContext, false);
 
                             //
                             // Done.
@@ -4695,8 +4695,8 @@ End:
 NTSTATUS
 GetLeasingApplicationExpirationTime(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -4728,7 +4728,7 @@ Return Value:
     ULONG BytesTransferred = 0;
     size_t Length = 0;
     LARGE_INTEGER Now;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -4856,12 +4856,12 @@ Return Value:
             //
             LeasingApplicationContext = LeasingApplicationContextItem;
             if (LeasingApplicationContext->Instance == GetLeasingApplicationExpirationTimeInputBuffer->LeasingApplicationHandle &&
-                FALSE == LeasingApplicationContext->IsBeingUnregistered) {
+                false == LeasingApplicationContext->IsBeingUnregistered) {
 
                 //
                 // Leasing application found.
                 //
-                Found = TRUE;
+                Found = true;
 
                 break;
             }
@@ -4893,7 +4893,7 @@ Return Value:
                 NULL,
                 LeasingApplicationContext->LeasingApplicationIdentifier,
                 GetLeasingApplicationExpirationTimeOutputBuffer->TimeToLive,
-                FALSE,
+                false,
                 GetLeasingApplicationExpirationTimeOutputBuffer->KernelSystemTime,
                 InputRequestTTL
                 );
@@ -4935,8 +4935,8 @@ End:
 NTSTATUS
 SetGlobalLeaseExpirationTime(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -4965,7 +4965,7 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
     size_t Length = 0;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -5074,7 +5074,7 @@ Return Value:
                 //
                 // Leasing application found.
                 //
-                Found = TRUE;
+                Found = true;
 
                 break;
             }
@@ -5116,8 +5116,8 @@ End:
 NTSTATUS
 ProcessArbitrationResult(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -5147,7 +5147,7 @@ Return Value:
     PVOID IterRemoteLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
     size_t Length = 0;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -5438,7 +5438,7 @@ Return Value:
                 //
                 // Found the remote lease agent.
                 //
-                Found = TRUE;
+                Found = true;
                 
                 //
                 // Done.
@@ -5479,8 +5479,8 @@ End:
 NTSTATUS
 UpdateSecuritySettings(
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength
+    size_t OutputBufferLength,
+    size_t InputBufferLength
     )
 
 /*++
@@ -5509,7 +5509,7 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
     size_t Length = 0;
-    BOOLEAN Found = FALSE;
+    BOOLEAN Found = false;
     KIRQL OldIrql;
     ULONG certStoreNameLength = 0;
 
@@ -5610,7 +5610,7 @@ Return Value:
                 PsGetCurrentProcess() == LeasingApplicationContext->ProcessHandle)
             {
                 // Leasing application found.
-                Found = TRUE;
+                Found = true;
                 break;
             }
         }
@@ -5711,7 +5711,7 @@ void RemoveAllLeasingApplication()
                 UserModeCallingProcessId,
                 NULL,
                 NULL,
-                TRUE
+                true
             );
         }
         KeReleaseSpinLock(&LeaseAgentContext->Lock, OldIrql);
@@ -5724,9 +5724,9 @@ void RemoveAllLeasingApplication()
 NTSTATUS
 LeaseLayerEvtIoDeviceControl (
     WDFREQUEST & Request,
-    __in size_t OutputBufferLength,
-    __in size_t InputBufferLength,
-    __in ULONG IoControlCode
+    size_t OutputBufferLength,
+    size_t InputBufferLength,
+    ULONG IoControlCode
     )
     
 /*++
@@ -5787,7 +5787,7 @@ Return Value:
             Request,
             OutputBufferLength,
             InputBufferLength,
-            TRUE
+            true
             );
         break;
 
@@ -5800,7 +5800,7 @@ Return Value:
             Request,
             OutputBufferLength,
             InputBufferLength,
-            FALSE
+            false
             );
         break;
 
@@ -6012,7 +6012,7 @@ Return Value:
 }
 
 const LPWSTR GetLeaseIoCode(
-    __in ULONG IoControlCode
+    ULONG IoControlCode
 )
 {
     LPWSTR IoCodeString = L"";
@@ -6111,7 +6111,7 @@ const LPWSTR GetLeaseIoCode(
 }
 
 const LPWSTR GetLeaseState(
-    __in ONE_WAY_LEASE_STATE State
+    ONE_WAY_LEASE_STATE State
     )
     
 /*++
@@ -6154,11 +6154,11 @@ Return Value:
 
 VOID
 DoMaintenance(
-    __in PDRIVER_CONTEXT DriverContext
+    PDRIVER_CONTEXT DriverContext
     )
 {
-    BOOLEAN Deleted = FALSE;
-    BOOLEAN RestartLeaseAgent = TRUE;
+    BOOLEAN Deleted = false;
+    BOOLEAN RestartLeaseAgent = true;
     KIRQL OldIrql;
 
     LARGE_INTEGER Now;
@@ -6190,7 +6190,7 @@ DoMaintenance(
         //
         // Deallocate remote lease agents from this lease agent, if any.
         //
-        DeallocateFailedRemoteLeaseAgents(LeaseAgentContext, FALSE, Now);
+        DeallocateFailedRemoteLeaseAgents(LeaseAgentContext, false, Now);
 
         //
         // Check state of lease agent. If the lease agent is not failed,
@@ -6236,7 +6236,7 @@ DoMaintenance(
             // Remote remote lease agent from the lease agent hash table.
             //
             DriverContext->LeaseAgentContextHashTable.erase(iter);
-            Deleted = TRUE;
+            Deleted = true;
         }
 
         KeReleaseSpinLock(&LeaseAgentContext->Lock, OldIrql);

@@ -12,7 +12,7 @@
 #include "ServiceModel/management/TokenValidationService/TokenValidationMessage.h"
 #include "Transport/SecurityContextTypes.h"
 #include "Transport/ClaimsTypes.h"
-#include "Transport/RequestReply.h"
+#include "Transport/RequestReplyTypes.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "client/ClientConfig.h"

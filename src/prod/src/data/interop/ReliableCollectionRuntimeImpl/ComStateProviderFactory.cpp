@@ -13,8 +13,8 @@ using namespace Data::Utilities;
 using namespace Data::Interop;
 
 HRESULT ComStateProviderFactory::Create(
-    __in KAllocator & allocator,
-    __out ComPointer<IFabricStateProvider2Factory>& result)
+    KAllocator & allocator,
+    ComPointer<IFabricStateProvider2Factory>& result)
 {
     NTSTATUS status;
     StateProviderFactory::SPtr factory;
@@ -24,19 +24,19 @@ HRESULT ComStateProviderFactory::Create(
 
     ComStateProviderFactory * pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) ComStateProviderFactory(*factory);
     if (!pointer)
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
 
     result.SetAndAddRef(pointer);
     return S_OK;
 }
 
 HRESULT ComStateProviderFactory::Create(
-    __in FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
-    __out HANDLE * stateProvider) // IStateProvider2* *
+    FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
+    HANDLE * stateProvider) // IStateProvider2* *
 {
     KString::SPtr typeString = KString::Create(factoryArguments->typeName, GetThisAllocator());
     if (!typeString)
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
 
     KUriView nameUri(factoryArguments->name);
     KUri::CSPtr nameCSPtr;
@@ -53,7 +53,7 @@ HRESULT ComStateProviderFactory::Create(
     {
         initializationParameters = Data::Utilities::OperationData::Create(GetThisAllocator());
         if (!initializationParameters)
-            return E_OUTOFMEMORY;
+            return Common::HResultValues::OutOfMemory;
 
         for (ULONG32 i = 0; i < bufferList->Count; i++)
         {
@@ -83,7 +83,7 @@ HRESULT ComStateProviderFactory::Create(
     return S_OK;
 }
 
-ComStateProviderFactory::ComStateProviderFactory(__in Data::StateManager::IStateProvider2Factory & factory)
+ComStateProviderFactory::ComStateProviderFactory(Data::StateManager::IStateProvider2Factory & factory)
     : KObject()
     , KShared()
     , innerFactory_(&factory)

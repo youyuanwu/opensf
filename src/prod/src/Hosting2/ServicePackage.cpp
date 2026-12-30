@@ -31,7 +31,7 @@ const int ServicePackage2::ServicePackageUpgradedEventVersion;
 //
 class ServicePackage2::ActivateAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ActivateAsyncOperation)
 
@@ -277,7 +277,7 @@ private:
 //
 class ServicePackage2::UpgradeAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(UpgradeAsyncOperation)
 
@@ -612,7 +612,7 @@ private:
 //
 class ServicePackage2::DeactivateAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(DeactivateAsyncOperation)
 

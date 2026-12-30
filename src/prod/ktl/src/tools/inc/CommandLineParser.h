@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ktl.h"
-#include <FabricAbi.h>
+import opensf.win32.scalars;
 
 // 
 // Pull in a few headers that users of CommandLineParer will need.

@@ -18,15 +18,15 @@ namespace Reliability
     using namespace Common;
 
     ComReplicator::OpenOperation::OpenOperation(
-        __in Replicator & replicator) 
+        Replicator & replicator)
         :   ComReplicator::BaseOperation(replicator),
             replicationEndpoint_()
     {
     }
 
     HRESULT ComReplicator::OpenOperation::End(
-        __in IFabricAsyncOperationContext * context, 
-        __out IFabricStringResult **replicationEndpoint)
+        IFabricAsyncOperationContext * context,
+        IFabricStringResult **replicationEndpoint)
     {
         if (replicationEndpoint == NULL) { return E_POINTER; }
         *replicationEndpoint = NULL;

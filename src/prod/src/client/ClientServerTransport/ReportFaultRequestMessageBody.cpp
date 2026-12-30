@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Transport/ComponentImports.h"
-#include "NamingTcpMessageTypes.h"
+#include "NamingTcpMessageImports.h"
 
 import std;
 import opensf.common.tracing;

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
+import opensf.common.json.interfaces;
 #include <algorithm>
 #include <string>
 #include <iterator>
@@ -12,38 +15,35 @@
 #include <string.h>
 #include <wchar.h>
 #include "Common/AssertWF.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
-#include "Common/JsonInterface.h"
 #include "Common/JsonWriter.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/VariableArgument.h"
 
-#define JSON_E_MISSING_CLOSING_QUOTE                _HRESULT_TYPEDEF_(0x803F0001)
-#define JSON_E_NOT_FIELDNAME_TOKEN                  _HRESULT_TYPEDEF_(0x803F0002)
-#define JSON_E_INVALID_PARAMETER                    _HRESULT_TYPEDEF_(0x803F0003)
-#define JSON_E_NUMBER_TOO_LONG                      _HRESULT_TYPEDEF_(0x803F0004)
-#define JSON_E_BUFFER_TOO_SMALL                     _HRESULT_TYPEDEF_(0x803F0005)
-#define JSON_E_MISSING_NAME_SEPARATOR               _HRESULT_TYPEDEF_(0x803F0006)
-#define JSON_E_UNEXPECTED_TOKEN                     _HRESULT_TYPEDEF_(0x803F0007)
-#define JSON_E_UNEXPECTED_END_ARRAY                 _HRESULT_TYPEDEF_(0x803F0008)
-#define JSON_E_UNEXPECTED_END_OBJECT                _HRESULT_TYPEDEF_(0x803F0009)
-#define JSON_E_INVALID_TOKEN                        _HRESULT_TYPEDEF_(0x803F000A)
-#define JSON_E_UNEXPECTED_NAME_SEPARATOR            _HRESULT_TYPEDEF_(0x803F000B)
-#define JSON_E_UNEXPECTED_VALUE_SEPARATOR           _HRESULT_TYPEDEF_(0x803F000C)
-#define JSON_E_MISSING_END_OBJECT                   _HRESULT_TYPEDEF_(0x803F000D)
-#define JSON_E_MISSING_END_ARRAY                    _HRESULT_TYPEDEF_(0x803F000E)
-#define JSON_E_NOT_STRING_TOKEN                     _HRESULT_TYPEDEF_(0x803F000F)
-#define JSON_E_MAX_NESTING_EXCEEDED                 _HRESULT_TYPEDEF_(0x803F0010)
-#define JSON_E_UNEXPECTED_ESCAPE_CHARACTER          _HRESULT_TYPEDEF_(0x803F0011)
-#define JSON_E_INVALID_ESCAPED_CHARACTER            _HRESULT_TYPEDEF_(0x803F0012)
-#define JSON_E_INVALID_UNICODE_ESCAPE               _HRESULT_TYPEDEF_(0x803F0013)
-#define JSON_E_INVALID_STRING_CHARACTER             _HRESULT_TYPEDEF_(0x803F0014)
-#define JSON_E_INVALID_NUMBER                       _HRESULT_TYPEDEF_(0x803F0015)
-#define JSON_E_NOT_NUMBER_TOKEN                     _HRESULT_TYPEDEF_(0x803F0016)
-#define JSON_E_NUMBER_OUT_OF_RANGE                  _HRESULT_TYPEDEF_(0x803F0017)
+#define JSON_E_MISSING_CLOSING_QUOTE                static_cast<HRESULT>(0x803F0001)
+#define JSON_E_NOT_FIELDNAME_TOKEN                  static_cast<HRESULT>(0x803F0002)
+#define JSON_E_INVALID_PARAMETER                    static_cast<HRESULT>(0x803F0003)
+#define JSON_E_NUMBER_TOO_LONG                      static_cast<HRESULT>(0x803F0004)
+#define JSON_E_BUFFER_TOO_SMALL                     static_cast<HRESULT>(0x803F0005)
+#define JSON_E_MISSING_NAME_SEPARATOR               static_cast<HRESULT>(0x803F0006)
+#define JSON_E_UNEXPECTED_TOKEN                     static_cast<HRESULT>(0x803F0007)
+#define JSON_E_UNEXPECTED_END_ARRAY                 static_cast<HRESULT>(0x803F0008)
+#define JSON_E_UNEXPECTED_END_OBJECT                static_cast<HRESULT>(0x803F0009)
+#define JSON_E_INVALID_TOKEN                        static_cast<HRESULT>(0x803F000A)
+#define JSON_E_UNEXPECTED_NAME_SEPARATOR            static_cast<HRESULT>(0x803F000B)
+#define JSON_E_UNEXPECTED_VALUE_SEPARATOR           static_cast<HRESULT>(0x803F000C)
+#define JSON_E_MISSING_END_OBJECT                   static_cast<HRESULT>(0x803F000D)
+#define JSON_E_MISSING_END_ARRAY                    static_cast<HRESULT>(0x803F000E)
+#define JSON_E_NOT_STRING_TOKEN                     static_cast<HRESULT>(0x803F000F)
+#define JSON_E_MAX_NESTING_EXCEEDED                 static_cast<HRESULT>(0x803F0010)
+#define JSON_E_UNEXPECTED_ESCAPE_CHARACTER          static_cast<HRESULT>(0x803F0011)
+#define JSON_E_INVALID_ESCAPED_CHARACTER            static_cast<HRESULT>(0x803F0012)
+#define JSON_E_INVALID_UNICODE_ESCAPE               static_cast<HRESULT>(0x803F0013)
+#define JSON_E_INVALID_STRING_CHARACTER             static_cast<HRESULT>(0x803F0014)
+#define JSON_E_INVALID_NUMBER                       static_cast<HRESULT>(0x803F0015)
+#define JSON_E_NOT_NUMBER_TOKEN                     static_cast<HRESULT>(0x803F0016)
+#define JSON_E_NUMBER_OUT_OF_RANGE                  static_cast<HRESULT>(0x803F0017)
 
 namespace Common
 {
@@ -53,7 +53,7 @@ namespace Common
         ULONG length = 0;
         auto hr = reader.GetStringLength(&length);
         if (FAILED(hr)) return hr;
-        if (length == UINT32_MAX) return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+        if (length == UINT32_MAX) return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
 
         std::wstring buffer(length + 1, L'\0');
         hr = reader.GetStringValue(buffer.data(), length + 1);
@@ -391,7 +391,7 @@ namespace Common
             return S_OK;
         }
 
-        HRESULT GetFieldName(__in_ecount(nLength) LPWSTR pszBuffer, __in ULONG nLength)
+        HRESULT GetFieldName(LPWSTR pszBuffer, ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER;
 
@@ -400,7 +400,7 @@ namespace Common
             return GetStringValue(pszBuffer, nLength);
         }
 
-        HRESULT GetStringValue(__in_ecount(nLength) LPWSTR pszBuffer, __in ULONG nLength)
+        HRESULT GetStringValue(LPWSTR pszBuffer, ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER; 
 
@@ -1511,14 +1511,14 @@ namespace Common
             return m_reader.GetStringLength(pnLength);
         }
 
-        STDMETHODIMP GetFieldName(__in_ecount(nLength) LPWSTR pszBuffer, __in ULONG nLength)
+        STDMETHODIMP GetFieldName(LPWSTR pszBuffer, ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER;
 
             return m_reader.GetFieldName(pszBuffer, nLength);
         }
 
-        STDMETHODIMP GetStringValue(__in_ecount(nLength) LPWSTR pszBuffer, __in ULONG nLength)
+        STDMETHODIMP GetStringValue(LPWSTR pszBuffer, ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER; 
 

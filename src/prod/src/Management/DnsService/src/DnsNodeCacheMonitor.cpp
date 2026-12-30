@@ -17,11 +17,11 @@ using namespace DNS;
 
 /*static*/
 void DnsNodeCacheMonitor::Create(
-    __out DnsNodeCacheMonitor::SPtr& spCache,
-    __in KAllocator& allocator,
-    __in const DnsServiceParams& params,
-    __in IDnsTracer& tracer,
-    __in IDnsCache& dnsCache
+    DnsNodeCacheMonitor::SPtr& spCache,
+    KAllocator& allocator,
+    const DnsServiceParams& params,
+    IDnsTracer& tracer,
+    IDnsCache& dnsCache
 )
 {
     spCache = _new(TAG, allocator) DnsNodeCacheMonitor(params, tracer, dnsCache);
@@ -29,9 +29,9 @@ void DnsNodeCacheMonitor::Create(
 }
 
 DnsNodeCacheMonitor::DnsNodeCacheMonitor(
-    __in const DnsServiceParams& params,
-    __in IDnsTracer& tracer,
-    __in IDnsCache& dnsCache
+    const DnsServiceParams& params,
+    IDnsTracer& tracer,
+    IDnsCache& dnsCache
 ) : _params(params),
 _tracer(tracer),
 _cache(dnsCache)
@@ -43,7 +43,7 @@ DnsNodeCacheMonitor::~DnsNodeCacheMonitor()
 }
 
 bool DnsNodeCacheMonitor::StartMonitor(
-    __in_opt KAsyncContextBase* const parent
+    KAsyncContextBase* const parent
 )
 {
 #if !defined(PLATFORM_UNIX)    
@@ -121,7 +121,7 @@ bool DnsNodeCacheMonitor::FlushCache()
 }
 
 void DnsNodeCacheMonitor::OnDnsCachePut(
-    __in KString& dnsName
+    KString& dnsName
 )
 {
 #if !defined(PLATFORM_UNIX)

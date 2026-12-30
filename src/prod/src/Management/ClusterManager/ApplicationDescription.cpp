@@ -7,10 +7,10 @@
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ApplicationDescription.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Common;

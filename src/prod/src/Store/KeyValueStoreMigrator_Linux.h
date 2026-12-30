@@ -13,10 +13,10 @@ namespace Store
         static Common::ErrorCode CreateForTStoreMigration(
             Common::ComponentRoot const &,
             Store::PartitionedReplicaId const &,
-            __in IReplicatedStore &, 
+            IReplicatedStore &,
             TSReplicatedStoreSettingsUPtr &&, 
             std::unique_ptr<MigrationInitData> &&,
-            __out std::shared_ptr<KeyValueStoreMigrator> &)
+            std::shared_ptr<KeyValueStoreMigrator> &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }

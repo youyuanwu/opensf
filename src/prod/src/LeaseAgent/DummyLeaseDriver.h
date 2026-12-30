@@ -5,6 +5,8 @@
 
 #pragma once
 
+import opensf.lease.api;
+
 // 
 // Lease Layer Callback Routines.
 //
@@ -18,8 +20,8 @@ Context - context for this operation.
 Return Value: Nothing.
 --*/
 typedef VOID
-    (WINAPI *Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK)(
-    __in PVOID Context
+    (__cdecl *Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK)(
+    PVOID Context
     );
 
 /*++
@@ -40,10 +42,10 @@ Nothing.
 
 --*/
 typedef VOID
-    (WINAPI *Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK)(
-    __in HANDLE leaseHandle,
-    __in LPCWSTR RemoteLeasingApplicationIdentifier,
-    __in PVOID Context
+    (__cdecl *Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK)(
+    HANDLE leaseHandle,
+    LPCWSTR RemoteLeasingApplicationIdentifier,
+    PVOID Context
     );
 
 /*++
@@ -60,9 +62,9 @@ Return Value: Nothing.
 --*/
 
 typedef VOID
-    (WINAPI *Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK)(
-    __in LPCWSTR RemoteLeasingApplicationIdentifier,
-    __in PVOID Context
+    (__cdecl *Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK)(
+    LPCWSTR RemoteLeasingApplicationIdentifier,
+    PVOID Context
     );
 
 /*++
@@ -80,14 +82,14 @@ Return Value:
     Nothing.
 --*/
 typedef VOID
-    (WINAPI *Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK)(
-    __in HANDLE localApplicationHandle,
-    __in LONGLONG localInstance,
-    __in LONG localTTL,
-    __in LPCWSTR remoteSocketAddress,
-    __in LONGLONG remoteInstance,
-    __in LONG remoteTTL,
-    __in PVOID context
+    (__cdecl *Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK)(
+    HANDLE localApplicationHandle,
+    LONGLONG localInstance,
+    LONG localTTL,
+    LPCWSTR remoteSocketAddress,
+    LONGLONG remoteInstance,
+    LONG remoteTTL,
+    PVOID context
     );
 
 // 
@@ -112,20 +114,20 @@ Return Value:
 Return true if successfully created leasing application structure, false otherwise. Call GetLastError 
 to retrieve the actual error that occured.
 --*/
-HANDLE WINAPI 
+HANDLE __cdecl
     Dummy_RegisterLeasingApplication(
-    __in LPCWSTR SocketAddress,
-    __in LPCWSTR LeasingApplicationIdentifier,
-    __in PLEASE_CONFIG_DURATIONS leaseConfigDurations,
-    __in LONG, // LeaseSuspendDurationMilliseconds
-    __in LONG, // ArbitrationDurationMilliseconds
-    __in LONG, // NumOfLeaseRetry
-    __in Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-    __in Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-    __in Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-    __in_opt Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-    __in_opt PVOID CallbackContext,
-    __out_opt PLONGLONG Instance
+    LPCWSTR SocketAddress,
+    LPCWSTR LeasingApplicationIdentifier,
+    PLEASE_CONFIG_DURATIONS leaseConfigDurations,
+    LONG, // LeaseSuspendDurationMilliseconds
+    LONG, // ArbitrationDurationMilliseconds
+    LONG, // NumOfLeaseRetry
+    Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+    Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+    Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+    Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+    PVOID CallbackContext,
+    PLONGLONG Instance
     );
 
 
@@ -140,9 +142,9 @@ Return Value:
 TRUE if the local application was successfully unregistered. Call GetLastError 
 to retrieve the actual error that occured.
 --*/
-BOOL WINAPI 
+BOOL __cdecl
     Dummy_UnregisterLeasingApplication(
-    __in HANDLE LeasingApplication
+    HANDLE LeasingApplication
     );
 
 /*++
@@ -163,12 +165,12 @@ Return Value:
 HANDLE to a successfully created lease, NULL otherwise. Call GetLastError 
 to retrieve the actual error that occured.
 --*/
-HANDLE WINAPI 
+HANDLE __cdecl
     Dummy_EstablishLease(
-    __in HANDLE LeasingApplication,
-    __in LPCWSTR RemoteApplicationIdentifier,
-    __in LPCWSTR RemoteSocketAddress,
-    __in LONGLONG RemoteLeaseAgentInstanceId
+    HANDLE LeasingApplication,
+    LPCWSTR RemoteApplicationIdentifier,
+    LPCWSTR RemoteSocketAddress,
+    LONGLONG RemoteLeaseAgentInstanceId
     );
 
 /*++
@@ -184,9 +186,9 @@ TRUE if the lease relationship has successfully been terminated. Call GetLastErr
 to retrieve the actual error that occured.
 
 --*/
-BOOL WINAPI 
+BOOL __cdecl
     Dummy_TerminateLease(
-    __in HANDLE Lease
+    HANDLE Lease
     );
 
 /*++
@@ -201,11 +203,11 @@ RemainingTimeToLiveMilliseconds - on return, it contains the current lease expir
 Return Value:
 TRUE if arguments are valid, FALSE otherwise.
 --*/
-BOOL WINAPI 
+BOOL __cdecl
     Dummy_GetLeasingApplicationExpirationTime(
-    __in HANDLE LeasingApplication,
-    __out PLONG RemainingTimeToLiveMilliseconds,
-    __out PLONGLONG KernelCurrentTime
+    HANDLE LeasingApplication,
+    PLONG RemainingTimeToLiveMilliseconds,
+    PLONGLONG KernelCurrentTime
     );
 
 /*++
@@ -218,10 +220,10 @@ Parameters Description:
 Return Value:
     TRUE if arguments are valid, FALSE otherwise.
 --*/
-BOOL WINAPI 
+BOOL __cdecl
     Dummy_SetGlobalLeaseExpirationTime(
-    __in HANDLE LeasingApplication,
-    __in LONGLONG KernelCurrentTime
+    HANDLE LeasingApplication,
+    LONGLONG KernelCurrentTime
     );
 
 /*++
@@ -238,12 +240,12 @@ SubjectExpireTTL - TTL for lease relationship where the local acts as subject, 0
 Return Value:
 TRUE if arguments are valid, FALSE otherwise.
 --*/
-BOOL WINAPI
+BOOL __cdecl
 Dummy_GetRemoteLeaseExpirationTime(
-    __in HANDLE LeasingApplication,
-    __in LPCWSTR RemoteApplicationIdentifier,
-    __out PLONG MonitorExpireTTL,
-    __out PLONG SubjectExpireTTL
+    HANDLE LeasingApplication,
+    LPCWSTR RemoteApplicationIdentifier,
+    PLONG MonitorExpireTTL,
+    PLONG SubjectExpireTTL
     );
 
 /*++
@@ -272,11 +274,11 @@ Return Value:
 TRUE if arguments are valid, FALSE otherwise.
 
 --*/
-BOOL WINAPI
+BOOL __cdecl
     Dummy_CompleteArbitrationSuccessProcessing(
-    __in HANDLE localApplicationHandle,
+    HANDLE localApplicationHandle,
     LONGLONG localInstance,
-    __in LPCWSTR remoteSocketAddress,
+    LPCWSTR remoteSocketAddress,
     LONGLONG remoteInstance,
     LONG localTTL,
     LONG remoteTTL
@@ -291,9 +293,9 @@ LeasingApplicationIdentifier - The applicaiton which needs to be deleted.
 Return Value:
 TRUE if arguments are valid, FALSE otherwise.
 --*/
-BOOL WINAPI
+BOOL __cdecl
     Dummy_DeleteRegisteredApplication(
-    __in LPCWSTR LeasingApplicationIdentifier
+    LPCWSTR LeasingApplicationIdentifier
     );
 
 /*++
@@ -304,9 +306,9 @@ LocalSocketAddress - The address of the listener of the lease agent that needs t
 Return Value:
 TRUE if arguments are valid, FALSE otherwise.
 --*/
-BOOL WINAPI
+BOOL __cdecl
     Dummy_FaultLeaseAgent(
-    __in LPCWSTR LocalSocketAddress
+    LPCWSTR LocalSocketAddress
     );
 
 std::wstring Dummy_DumpLeases();

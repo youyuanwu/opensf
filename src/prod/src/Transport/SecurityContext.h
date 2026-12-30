@@ -7,6 +7,8 @@
 
 #include "Transport/SecurityStatus.h"
 
+namespace Common { class ByteBuffer2; }
+
 namespace Transport
 {
     class TcpFrameHeader;

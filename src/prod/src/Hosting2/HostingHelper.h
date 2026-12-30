@@ -5,10 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/EnvironmentMap.h"
-#endif
-
 namespace Hosting2
 {
     class HostingHelper

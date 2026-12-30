@@ -5,13 +5,8 @@
 
 #pragma once
 
+#include "Common/XmlImports.h"
 #include <string>
-#include <objidl.h>
-#include <Unknwn.h>
-#include <windows.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
@@ -40,7 +35,7 @@ namespace Common
         static Common::ErrorCode Open(
             std::wstring fileName, 
             bool fWrite, 
-            __out ComPointer<IStream> & xmlFileStream);
+            ComPointer<IStream> & xmlFileStream);
 
     private:
         HANDLE hFile_;

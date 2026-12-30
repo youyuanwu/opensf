@@ -5,15 +5,7 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/DesktopHandle.h"
-#endif
 #include "Common/IntegerTypes.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/JobHandle.h"
-#include "Common/ProcessHandle.h"
-#include "Common/WorkstationHandle.h"
-#endif
 
 namespace Hosting2
 {

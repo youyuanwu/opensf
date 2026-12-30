@@ -1,6 +1,6 @@
 #pragma once
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricComponent.h"

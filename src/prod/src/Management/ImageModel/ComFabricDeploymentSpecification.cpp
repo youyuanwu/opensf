@@ -5,12 +5,11 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
+import opensf.fabrictypes.internal;
 import opensf.fabriccommon.internal;
 
 import std;
@@ -157,7 +156,7 @@ HRESULT Management::ImageModel::CreateFabricDeploymentSpecification(
     /* [retval][out] */ void **fabricDeploymentSpecification)
 {
     ComPointer<ComFabricDeploymentSpecification> comFabricDeploymentSpecificationCPtr = make_com<ComFabricDeploymentSpecification>();
-    return comFabricDeploymentSpecificationCPtr->QueryInterface(riid, (LPVOID*)fabricDeploymentSpecification);
+    return comFabricDeploymentSpecificationCPtr->QueryInterface(riid, fabricDeploymentSpecification);
 }
 
 ComFabricDeploymentSpecification::ComFabricDeploymentSpecification()

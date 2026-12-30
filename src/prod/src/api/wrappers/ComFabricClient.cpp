@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include <HandleValues.h>
+#include <cstdint>
 #include "api/definitions/InterfacePointers.h"
 #include "api/wrappers/ComInternalClientResultTypes.h"
 #include "Common/ByteBuffer.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComStringResult.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
 #include "Common/DateTime.h"
 #include "Common/ParameterValidator.h"
 #include "Common/SequenceNumber.h"
@@ -173,8 +173,8 @@ public:
     virtual ~ClientAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         ComponentRootSPtr rootSPtr;
         auto hr = this->CreateComComponentRoot(rootSPtr);
@@ -184,7 +184,7 @@ public:
         if (FAILED(hr)) { return hr; }
 
         // Parse and Validate Timeout
-        if (timeoutMilliSeconds == INFINITE)
+        if (timeoutMilliSeconds == UINT32_MAX)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -196,7 +196,7 @@ public:
         return S_OK;
     }
 
-    HRESULT CreateComComponentRoot(__out ComponentRootSPtr & result)
+    HRESULT CreateComComponentRoot(ComponentRootSPtr & result)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, rootCPtr.VoidInitializationAddress());
@@ -244,10 +244,10 @@ public:
     }
 
     HRESULT Initialize(
-        _In_ const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource,
-        _In_ const FABRIC_SECURITY_ACL *acl,
-        _In_ DWORD timeoutMilliseconds,
-        _In_ IFabricAsyncOperationCallback *callback)
+        const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource,
+        const FABRIC_SECURITY_ACL *acl,
+        DWORD timeoutMilliseconds,
+        IFabricAsyncOperationCallback *callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliseconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -261,7 +261,7 @@ public:
         return AccessControl::FabricAcl::FromPublic(acl, acl_).ToHResult();
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -314,9 +314,9 @@ public:
     }
 
     HRESULT Initialize(
-        _In_ const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource,
-        _In_ DWORD timeoutMilliseconds,
-        _In_ IFabricAsyncOperationCallback *callback)
+        const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource,
+        DWORD timeoutMilliseconds,
+        IFabricAsyncOperationCallback *callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliseconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -324,7 +324,7 @@ public:
         return AccessControl::ResourceIdentifier::FromPublic(resource, resource_).ToHResult();
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricGetAclResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetAclResult **result)
     {
         if (context == NULL || result == NULL ) { return E_POINTER; }
 
@@ -390,10 +390,10 @@ public:
     virtual ~ProvisionApplicationTypeOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        const FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION * description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -410,10 +410,10 @@ public:
     }
 
     HRESULT Initialize(
-        __in const FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_BASE * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        const FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_BASE * description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -429,7 +429,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -451,7 +451,7 @@ public:
 
 private:
 
-    void OnProvisionComplete(__in AsyncOperationSPtr const& operation)
+    void OnProvisionComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndProvisionApplicationType(operation);
         TryComplete(operation->Parent, error);
@@ -485,9 +485,9 @@ public:
     virtual ~UnprovisionApplicationTypeOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_UNPROVISION_APPLICATION_TYPE_DESCRIPTION * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_UNPROVISION_APPLICATION_TYPE_DESCRIPTION * description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -498,7 +498,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -519,7 +519,7 @@ public:
     }
 
 private:
-    void OnUnprovisionComplete(__in AsyncOperationSPtr const& operation)
+    void OnUnprovisionComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndUnprovisionApplicationType(operation);
         TryComplete(operation->Parent, error);
@@ -552,9 +552,9 @@ public:
     virtual ~CreateApplicationOperation() {};
 
     HRESULT Initialize(
-        __in ServiceModel::ApplicationDescriptionWrapper &appDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        ServiceModel::ApplicationDescriptionWrapper &appDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -564,7 +564,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -586,7 +586,7 @@ public:
 
 private:
 
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndCreateApplication(operation);
         TryComplete(operation->Parent, error);
@@ -619,9 +619,9 @@ public:
     virtual ~UpdateApplicationOperation() {};
 
     HRESULT Initialize(
-        __in ServiceModel::ApplicationUpdateDescriptionWrapper &appUpdateDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        ServiceModel::ApplicationUpdateDescriptionWrapper &appUpdateDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -631,7 +631,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -653,7 +653,7 @@ public:
 
 private:
 
-    void OnUpdateComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpdateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndUpdateApplication(operation);
         TryComplete(operation->Parent, error);
@@ -687,9 +687,9 @@ public:
     virtual ~UpgradeApplicationOperation() {};
 
     HRESULT Initialize(
-        __in ApplicationUpgradeDescriptionWrapper &appUpgradeDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        ApplicationUpgradeDescriptionWrapper &appUpgradeDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -699,7 +699,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -720,7 +720,7 @@ public:
     }
 
 private:
-    void OnUpgradeComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpgradeComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndUpgradeApplication(operation);
         TryComplete(operation->Parent, error);
@@ -753,9 +753,9 @@ public:
     virtual ~UpdateApplicationUpgradeOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION * publicDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION * publicDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -765,7 +765,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -798,7 +798,7 @@ public:
     }
 
 private:
-    void OnUpdateComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpdateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndUpdateApplicationUpgrade(operation);
         TryComplete(operation->Parent, error);
@@ -855,9 +855,9 @@ public:
     }
 
     HRESULT Initialize(
-        __in FABRIC_URI applicationName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI applicationName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -867,7 +867,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -895,7 +895,7 @@ public:
     }
 
 private:
-    void OnOperationComplete(__in AsyncOperationSPtr const& operation)
+    void OnOperationComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndRollbackApplicationUpgrade(operation);
         this->TryComplete(operation->Parent, error);
@@ -953,9 +953,9 @@ public:
     virtual ~DeleteApplicationOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR applicationName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR applicationName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -969,9 +969,9 @@ public:
     }
 
     HRESULT Initialize(
-        __in const FABRIC_DELETE_APPLICATION_DESCRIPTION * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DELETE_APPLICATION_DESCRIPTION * description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -985,7 +985,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1006,7 +1006,7 @@ public:
     }
 
 private:
-    void OnDeleteComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeleteComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndDeleteApplication(operation);
         TryComplete(operation->Parent, error);
@@ -1039,9 +1039,9 @@ public:
     virtual ~GetApplicationUpgradeProgressOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR applicationName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR applicationName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1052,7 +1052,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, REFIID riid, void **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, REFIID riid, void **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -1082,7 +1082,7 @@ public:
     }
 
 private:
-    void OnUpgradeProgressComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpgradeProgressComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndGetApplicationUpgradeProgress(operation, appUpgradeResultPtr_);
         TryComplete(operation->Parent, error);
@@ -1116,9 +1116,9 @@ public:
     }
 
     HRESULT Initialize(
-        __in LPCWSTR deploymentName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR deploymentName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1132,7 +1132,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, REFIID riid, void **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, REFIID riid, void **result)
     {
         if (context == nullptr || result == nullptr) { return E_POINTER; }
 
@@ -1161,7 +1161,7 @@ public:
     }
 
 private:
-    void OnUpgradeProgressComplete(__in AsyncOperationSPtr const & operation)
+    void OnUpgradeProgressComplete(AsyncOperationSPtr const & operation)
     {
         auto error = Owner.composeMgmtClient_->EndGetComposeDeploymentUpgradeProgress(operation, progress_);
         this->TryComplete(operation->Parent, error);
@@ -1195,9 +1195,9 @@ public:
     virtual ~MoveNextUpgradeDomainOperation() {};
 
     HRESULT Initialize(
-        __in IFabricApplicationUpgradeProgressResult2 *upgradeProgress,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricApplicationUpgradeProgressResult2 *upgradeProgress,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1208,7 +1208,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1229,7 +1229,7 @@ public:
     }
 
 private:
-    void OnMoveNextUpgradeDomainComplete(__in AsyncOperationSPtr const& operation)
+    void OnMoveNextUpgradeDomainComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndMoveNextApplicationUpgradeDomain(operation);
         TryComplete(operation->Parent, error);
@@ -1262,10 +1262,10 @@ public:
     virtual ~MoveNextUpgradeDomainOperation2() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI appName,
-        __in LPCWSTR nextUpgradeDomain,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI appName,
+        LPCWSTR nextUpgradeDomain,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1284,7 +1284,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1306,7 +1306,7 @@ public:
     }
 
 private:
-    void OnMoveNextUpgradeDomainComplete(__in AsyncOperationSPtr const& operation)
+    void OnMoveNextUpgradeDomainComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndMoveNextApplicationUpgradeDomain2(operation);
         TryComplete(operation->Parent, error);
@@ -1340,10 +1340,10 @@ public:
     virtual ~GetApplicationManifestOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR applicationTypeName,
-        __in LPCWSTR applicationTypeVersion,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR applicationTypeName,
+        LPCWSTR applicationTypeVersion,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1367,7 +1367,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -1399,7 +1399,7 @@ public:
 
 private:
 
-    void OnGetApplicationManifestComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetApplicationManifestComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndGetApplicationManifest(operation, applicationManifest_);
         TryComplete(operation->Parent, error);
@@ -1437,13 +1437,13 @@ public:
     ~DeployServicePackageToNodeOperation(){};
 
     HRESULT Initialize(
-        __in LPCWSTR applicationTypeName,
-        __in LPCWSTR applicationTypeVersion,
-        __in LPCWSTR serviceManifestName,
-        __in const FABRIC_PACKAGE_SHARING_POLICY_LIST * sharedPackages,
-        __in LPCWSTR nodeName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR applicationTypeName,
+        LPCWSTR applicationTypeVersion,
+        LPCWSTR serviceManifestName,
+        const FABRIC_PACKAGE_SHARING_POLICY_LIST * sharedPackages,
+        LPCWSTR nodeName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1522,7 +1522,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1549,7 +1549,7 @@ protected:
 
 private:
 
-    void OnDeployServicePackageCompleted(__in AsyncOperationSPtr const& operation)
+    void OnDeployServicePackageCompleted(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.appMgmtClient_->EndDeployServicePackageToNode(operation);
         TryComplete(operation->Parent, error);
@@ -1586,10 +1586,10 @@ public:
     virtual ~DeActivateNodeAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR nodeName,
-        __in FABRIC_NODE_DEACTIVATION_INTENT intent,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR nodeName,
+        FABRIC_NODE_DEACTIVATION_INTENT intent,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1604,7 +1604,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1626,7 +1626,7 @@ public:
     }
 
 private:
-    void OnDeactivateNodeComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeactivateNodeComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndDeactivateNode(operation);
         TryComplete(operation->Parent, error);
@@ -1660,9 +1660,9 @@ public:
     virtual ~ActivateNodeAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR nodeName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR nodeName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1676,7 +1676,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1697,7 +1697,7 @@ public:
     }
 
 private:
-    void OnActivateNodeComplete(__in AsyncOperationSPtr const& operation)
+    void OnActivateNodeComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndActivateNode(operation);
         TryComplete(operation->Parent, error);
@@ -1730,10 +1730,10 @@ public:
     virtual ~ProvisionFabricAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR codeFilepath,
-        __in LPCWSTR clusterManifestFilepath,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR codeFilepath,
+        LPCWSTR clusterManifestFilepath,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1757,7 +1757,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1779,7 +1779,7 @@ public:
     }
 
 private:
-    void OnProvisionFabricComplete(__in AsyncOperationSPtr const& operation)
+    void OnProvisionFabricComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndProvisionFabric(operation);
         TryComplete(operation->Parent, error);
@@ -1813,9 +1813,9 @@ public:
     virtual ~UpgradeFabricAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_UPGRADE_DESCRIPTION *upgradeDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_UPGRADE_DESCRIPTION *upgradeDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1829,7 +1829,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1850,7 +1850,7 @@ public:
     }
 
 private:
-    void OnUpgradeFabricComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpgradeFabricComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndUpgradeFabric(operation);
         TryComplete(operation->Parent, error);
@@ -1883,9 +1883,9 @@ public:
     virtual ~UpdateFabricUpgradeAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_UPGRADE_UPDATE_DESCRIPTION * publicDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_UPGRADE_UPDATE_DESCRIPTION * publicDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1895,7 +1895,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -1928,7 +1928,7 @@ public:
     }
 
 private:
-    void OnUpdateComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpdateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndUpdateFabricUpgrade(operation);
         TryComplete(operation->Parent, error);
@@ -1984,8 +1984,8 @@ public:
 
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -1993,7 +1993,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2010,7 +2010,7 @@ public:
     }
 
 private:
-    void OnOperationComplete(__in AsyncOperationSPtr const& operation)
+    void OnOperationComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndRollbackFabricUpgrade(operation);
         TryComplete(operation->Parent, error);
@@ -2041,8 +2041,8 @@ public:
     virtual ~GetFabricUpgradeProgressAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2050,7 +2050,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, REFIID riid, void **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, REFIID riid, void **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -2080,7 +2080,7 @@ public:
 
 private:
 
-    void OnGetUpgradeProgressComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetUpgradeProgressComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndGetFabricUpgradeProgress(operation, upgradeProgressResultPtr_);
         TryComplete(operation->Parent, error);
@@ -2113,9 +2113,9 @@ public:
     virtual ~MoveNextUpgradeDomainAsyncOperation() {};
 
     HRESULT Initialize(
-        __in IFabricUpgradeProgressResult2 *upgradeProgress,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricUpgradeProgressResult2 *upgradeProgress,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2126,7 +2126,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2147,7 +2147,7 @@ public:
     }
 
 private:
-    void OnMoveNextDomainComplete(__in AsyncOperationSPtr const& operation)
+    void OnMoveNextDomainComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndMoveNextFabricUpgradeDomain(operation);
         TryComplete(operation->Parent, error);
@@ -2180,9 +2180,9 @@ public:
     virtual ~MoveNextUpgradeDomainAsyncOperation2() {};
 
     HRESULT Initialize(
-        __in LPCWSTR nextDomain,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR nextDomain,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2196,7 +2196,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2217,7 +2217,7 @@ public:
     }
 
 private:
-    void OnMoveNextUpgradeDomainComplete(__in AsyncOperationSPtr const& operation)
+    void OnMoveNextUpgradeDomainComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndMoveNextFabricUpgradeDomain2(operation);
         TryComplete(operation->Parent, error);
@@ -2251,9 +2251,9 @@ public:
     virtual ~StartInfrastructureTaskAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION const* description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION const* description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2266,7 +2266,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, BOOLEAN * isComplete)
+    static HRESULT End(IFabricAsyncOperationContext * context, BOOLEAN * isComplete)
     {
         if (context == NULL || isComplete == NULL) { return E_POINTER; }
 
@@ -2294,7 +2294,7 @@ public:
     }
 
 private:
-    void OnStartInfrastructureTaskComplete(__in AsyncOperationSPtr const& operation)
+    void OnStartInfrastructureTaskComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndStartInfrastructureTask(operation, isComplete_);
         TryComplete(operation->Parent, error);
@@ -2329,10 +2329,10 @@ public:
     virtual ~FinishInfrastructureTaskAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR taskId,
-        __in ULONGLONG instanceId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR taskId,
+        ULONGLONG instanceId,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2349,7 +2349,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, BOOLEAN *isComplete)
+    static HRESULT End(IFabricAsyncOperationContext * context, BOOLEAN *isComplete)
     {
         if (context == NULL || isComplete == NULL) { return E_POINTER; }
         ComPointer<FinishInfrastructureTaskAsyncOperation> thisOperation(context, CLSID_ComFabricClient_FinishInfrastructureTaskAsyncOperation);
@@ -2376,7 +2376,7 @@ public:
     }
 
 private:
-    void OnFinishInfrastructureTaskComplete(__in AsyncOperationSPtr const& operation)
+    void OnFinishInfrastructureTaskComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndFinishInfrastructureTask(operation, isComplete_);
         TryComplete(operation->Parent, error);
@@ -2412,10 +2412,10 @@ public:
     virtual ~UnprovisionFabricAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR codeVersion,
-        __in LPCWSTR configVersion,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR codeVersion,
+        LPCWSTR configVersion,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2453,7 +2453,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2475,7 +2475,7 @@ public:
     }
 
 private:
-    void OnUnprovisionFabricComplete(__in AsyncOperationSPtr const& operation)
+    void OnUnprovisionFabricComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndUnprovisionFabric(operation);
         TryComplete(operation->Parent, error);
@@ -2511,9 +2511,9 @@ public:
     virtual ~GetClusterManifestAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_CLUSTER_MANIFEST_QUERY_DESCRIPTION const * publicDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_CLUSTER_MANIFEST_QUERY_DESCRIPTION const * publicDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2528,7 +2528,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -2558,7 +2558,7 @@ public:
     }
 
 private:
-    void OnGetClusterManifestComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetClusterManifestComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndGetClusterManifest(operation, clusterManifestResult_);
         TryComplete(operation->Parent, error);
@@ -2592,9 +2592,9 @@ public:
     virtual ~NodeStateRemovedAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR nodeName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR nodeName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2609,7 +2609,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2630,7 +2630,7 @@ public:
     }
 
 private:
-    void OnNodeStateRemovedComplete(__in AsyncOperationSPtr const& operation)
+    void OnNodeStateRemovedComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndNodeStateRemoved(operation);
         TryComplete(operation->Parent, error);
@@ -2663,8 +2663,8 @@ public:
     virtual ~RecoverPartitionsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2672,7 +2672,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2692,7 +2692,7 @@ public:
     }
 
 private:
-    void OnRecoverPartitionsComplete(__in AsyncOperationSPtr const& operation)
+    void OnRecoverPartitionsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndRecoverPartitions(operation);
         TryComplete(operation->Parent, error);
@@ -2723,9 +2723,9 @@ public:
     virtual ~RecoverPartitionAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_PARTITION_ID partitionId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_PARTITION_ID partitionId,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2735,7 +2735,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2756,7 +2756,7 @@ public:
     }
 
 private:
-    void OnRecoverPartitionComplete(__in AsyncOperationSPtr const& operation)
+    void OnRecoverPartitionComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndRecoverPartition(operation);
         TryComplete(operation->Parent, error);
@@ -2790,9 +2790,9 @@ public:
     virtual ~RecoverServicePartitionsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI serviceName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2802,7 +2802,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2823,7 +2823,7 @@ public:
     }
 
 private:
-    void OnRecoverServicePartitionsComplete(__in AsyncOperationSPtr const& operation)
+    void OnRecoverServicePartitionsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndRecoverServicePartitions(operation);
         TryComplete(operation->Parent, error);
@@ -2856,8 +2856,8 @@ public:
     virtual ~RecoverSystemPartitionsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2865,7 +2865,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2885,7 +2885,7 @@ public:
     }
 
 private:
-    void OnRecoverSystemPartitionsComplete(__in AsyncOperationSPtr const& operation)
+    void OnRecoverSystemPartitionsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndRecoverSystemPartitions(operation);
         TryComplete(operation->Parent, error);
@@ -2918,8 +2918,8 @@ public:
 
     HRESULT Initialize(
         const FABRIC_SERVICE_DESCRIPTION *description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -2930,7 +2930,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -2951,7 +2951,7 @@ public:
     }
 
 private:
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndCreateService(operation);
         TryComplete(operation->Parent, error);
@@ -2984,9 +2984,9 @@ class ComFabricClient::ResetPartitionLoadAsyncOperation :
         virtual ~ResetPartitionLoadAsyncOperation() {};
 
         HRESULT Initialize(
-            __in FABRIC_PARTITION_ID partitionId,
-            __in DWORD timeoutMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback)
+            FABRIC_PARTITION_ID partitionId,
+            DWORD timeoutMilliSeconds,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
             if (FAILED(hr)) { return hr; }
@@ -2996,7 +2996,7 @@ class ComFabricClient::ResetPartitionLoadAsyncOperation :
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context)
+        static HRESULT End(IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -3017,7 +3017,7 @@ class ComFabricClient::ResetPartitionLoadAsyncOperation :
         }
 
     private:
-        void OnResetPartitionLoadComplete(__in AsyncOperationSPtr const& operation)
+        void OnResetPartitionLoadComplete(AsyncOperationSPtr const& operation)
         {
             auto error = Owner.clusterMgmtClient_->EndResetPartitionLoad(operation);
             TryComplete(operation->Parent, error);
@@ -3049,9 +3049,9 @@ class ComFabricClient::ToggleVerboseServicePlacementHealthReportingAsyncOperatio
         virtual ~ToggleVerboseServicePlacementHealthReportingAsyncOperation() {};
 
         HRESULT Initialize(
-            __in BOOLEAN enabled,
-            __in DWORD timeoutMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback)
+            BOOLEAN enabled,
+            DWORD timeoutMilliSeconds,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
             if (FAILED(hr)) { return hr; }
@@ -3061,7 +3061,7 @@ class ComFabricClient::ToggleVerboseServicePlacementHealthReportingAsyncOperatio
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context)
+        static HRESULT End(IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -3082,7 +3082,7 @@ class ComFabricClient::ToggleVerboseServicePlacementHealthReportingAsyncOperatio
         }
 
     private:
-        void OnToggleVerboseServicePlacementHealthReportingComplete(__in AsyncOperationSPtr const& operation)
+        void OnToggleVerboseServicePlacementHealthReportingComplete(AsyncOperationSPtr const& operation)
         {
             auto error = Owner.clusterMgmtClient_->EndToggleVerboseServicePlacementHealthReporting(operation);
             TryComplete(operation->Parent, error);
@@ -3117,9 +3117,9 @@ public:
     virtual ~GetUnplacedReplicaInformationOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_UNPLACED_REPLICA_INFORMATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_UNPLACED_REPLICA_INFORMATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3131,7 +3131,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetUnplacedReplicaInformationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetUnplacedReplicaInformationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -3163,7 +3163,7 @@ public:
     }
 
 private:
-    void OnGetUnplacedReplicaInformationComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetUnplacedReplicaInformationComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetUnplacedReplicaInformation(operation, UnplacedReplicaInformation_);
         TryComplete(operation->Parent, error);
@@ -3205,9 +3205,9 @@ public:
     virtual ~CreateServiceFromTemplateOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_FROM_TEMPLATE_DESCRIPTION *serviceFromTemplateDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_FROM_TEMPLATE_DESCRIPTION *serviceFromTemplateDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3222,13 +3222,13 @@ public:
     }
 
     HRESULT Initialize(
-        __in FABRIC_URI appName,
-        __in FABRIC_URI serviceName,
-        __in LPCWSTR serviceTypeName,
-        __in ULONG initializationDataSize,
-        __in BYTE *initializationData,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI appName,
+        FABRIC_URI serviceName,
+        LPCWSTR serviceTypeName,
+        ULONG initializationDataSize,
+        BYTE *initializationData,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3242,7 +3242,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -3263,7 +3263,7 @@ public:
     }
 
 private:
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndCreateServiceFromTemplate(operation);
         TryComplete(operation->Parent, error);
@@ -3296,10 +3296,10 @@ public:
     virtual ~UpdateServiceOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR serviceName,
-        __in ServiceUpdateDescription && updateDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR serviceName,
+        ServiceUpdateDescription && updateDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3312,7 +3312,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -3334,7 +3334,7 @@ public:
     }
 
 private:
-    void OnUpdateComplete(__in AsyncOperationSPtr const& operation)
+    void OnUpdateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndUpdateService(operation);
         TryComplete(operation->Parent, error);
@@ -3393,9 +3393,9 @@ public:
     virtual ~DeleteServiceOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI serviceName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3409,9 +3409,9 @@ public:
     }
 
     HRESULT Initialize(
-        __in const FABRIC_DELETE_SERVICE_DESCRIPTION * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DELETE_SERVICE_DESCRIPTION * description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3425,7 +3425,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -3446,7 +3446,7 @@ public:
     }
 
 private:
-    void OnDeleteComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeleteComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndDeleteService(operation);
         TryComplete(operation->Parent, error);
@@ -3479,10 +3479,10 @@ public:
     virtual ~GetServiceDescriptionOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
+        FABRIC_URI serviceName,
         bool fetchCached,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3494,7 +3494,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricServiceDescriptionResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricServiceDescriptionResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -3522,7 +3522,7 @@ public:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously)
+    void OnComplete(AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -3537,7 +3537,7 @@ private:
         TryComplete(operation->Parent, move(error));
     }
 
-    void OnCompleteFromCache(__in AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously)
+    void OnCompleteFromCache(AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -3607,12 +3607,12 @@ public:
     virtual ~ResolveServiceOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR serviceName,
-        __in FABRIC_PARTITION_KEY_TYPE partitionKeyType,
-        __in void const * partitionKey,
-        __in Common::ComPointer<ComResolvedServicePartitionResult> && previousResult,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR serviceName,
+        FABRIC_PARTITION_KEY_TYPE partitionKeyType,
+        void const * partitionKey,
+        Common::ComPointer<ComResolvedServicePartitionResult> && previousResult,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3651,7 +3651,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricResolvedServicePartitionResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricResolvedServicePartitionResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -3680,7 +3680,7 @@ public:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         IResolvedServicePartitionResultPtr resultPtr;
         auto error = Owner.serviceMgmtClient_->EndResolveServicePartition(operation, resultPtr);
@@ -3722,11 +3722,11 @@ public:
     virtual ~GetServiceManifestOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR applicationTypeName,
-        __in LPCWSTR applicationTypeVersion,
-        __in LPCWSTR serviceManifestName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR applicationTypeName,
+        LPCWSTR applicationTypeVersion,
+        LPCWSTR serviceManifestName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3758,7 +3758,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -3789,7 +3789,7 @@ public:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndGetServiceManifest(operation, serviceManifest_);
         TryComplete(operation->Parent, error);
@@ -3882,13 +3882,13 @@ public:
     }
 
     HRESULT Initialize(
-        __in LPCWSTR nodeName,
-        __in FABRIC_PARTITION_ID partitionId,
-        __in FABRIC_REPLICA_ID replicaOrInstanceId,
-        __in FABRIC_FAULT_TYPE faultType,
-        __in bool isForce,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR nodeName,
+        FABRIC_PARTITION_ID partitionId,
+        FABRIC_REPLICA_ID replicaOrInstanceId,
+        FABRIC_FAULT_TYPE faultType,
+        bool isForce,
+        DWORD timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliseconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3907,7 +3907,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -3934,7 +3934,7 @@ public:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.ServiceMgmtClient->EndReportFault(operation);
         TryComplete(operation->Parent, error);
@@ -3972,9 +3972,9 @@ public:
     virtual ~CreateServiceGroupAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_DESCRIPTION *description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_DESCRIPTION *description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -3989,7 +3989,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4010,7 +4010,7 @@ public:
     }
 
 private:
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceGroupMgmtClient_->EndCreateServiceGroup(operation);
         TryComplete(operation->Parent, error);
@@ -4043,9 +4043,9 @@ public:
     virtual ~CreateServiceGroupFromTemplateAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_GROUP_FROM_TEMPLATE_DESCRIPTION *serviceGroupFromTemplateDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_GROUP_FROM_TEMPLATE_DESCRIPTION *serviceGroupFromTemplateDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4060,13 +4060,13 @@ public:
     }
 
     HRESULT Initialize(
-        __in FABRIC_URI appName,
-        __in FABRIC_URI serviceName,
-        __in LPCWSTR serviceTypeName,
-        __in ULONG initializationDataSize,
-        __in BYTE *initializationData,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI appName,
+        FABRIC_URI serviceName,
+        LPCWSTR serviceTypeName,
+        ULONG initializationDataSize,
+        BYTE *initializationData,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4080,7 +4080,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4101,7 +4101,7 @@ public:
     }
 
 private:
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceGroupMgmtClient_->EndCreateServiceGroupFromTemplate(operation);
         TryComplete(operation->Parent, error);
@@ -4134,9 +4134,9 @@ public:
     virtual ~DeleteServiceGroupAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI serviceName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4147,7 +4147,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4168,7 +4168,7 @@ public:
     }
 
 private:
-    void OnDeleteComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeleteComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceGroupMgmtClient_->EndDeleteServiceGroup(operation);
         TryComplete(operation->Parent, error);
@@ -4201,9 +4201,9 @@ public:
     virtual ~GetDescriptionAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI serviceName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4214,7 +4214,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricServiceGroupDescriptionResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricServiceGroupDescriptionResult ** result)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4280,10 +4280,10 @@ public:
     virtual ~UpdateServiceGroupAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
-        __in const FABRIC_SERVICE_GROUP_UPDATE_DESCRIPTION *serviceGroupUpdateDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI serviceName,
+        const FABRIC_SERVICE_GROUP_UPDATE_DESCRIPTION *serviceGroupUpdateDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4300,7 +4300,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4358,9 +4358,9 @@ public:
     virtual ~CreateNameAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4371,7 +4371,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4392,7 +4392,7 @@ public:
     }
 
 private:
-    void OnCreateNameComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateNameComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndCreateName(operation);
         TryComplete(operation->Parent, error);
@@ -4425,9 +4425,9 @@ public:
     virtual ~DeleteNameAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4438,7 +4438,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4459,7 +4459,7 @@ public:
     }
 
 private:
-    void OnDeleteNameComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeleteNameComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndDeleteName(operation);
         TryComplete(operation->Parent, error);
@@ -4492,9 +4492,9 @@ public:
     virtual ~NameExistsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4505,7 +4505,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, BOOLEAN *exists)
+    static HRESULT End(IFabricAsyncOperationContext * context, BOOLEAN *exists)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4532,7 +4532,7 @@ public:
     }
 
 private:
-    void OnNameExistsComplete(__in AsyncOperationSPtr const& operation)
+    void OnNameExistsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndNameExists(operation, exists_);
         TryComplete(operation->Parent, error);
@@ -4566,11 +4566,11 @@ public:
     virtual ~EnumerateSubNamesAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in ComPointer<ComNameEnumerationResult> prevResultCPtr,
-        __in BOOLEAN recursive,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        ComPointer<ComNameEnumerationResult> prevResultCPtr,
+        BOOLEAN recursive,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4590,7 +4590,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricNameEnumerationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricNameEnumerationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -4621,7 +4621,7 @@ public:
     }
 
 private:
-    void OnEnumerateSubNamesComplete(__in AsyncOperationSPtr const& operation)
+    void OnEnumerateSubNamesComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndEnumerateSubNames(operation, enumResult_);
         TryComplete(operation->Parent, error);
@@ -4657,13 +4657,13 @@ public:
     virtual ~PutPropertyAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in LPCWSTR propertyName,
-        __in ULONG dataLength,
-        __in BYTE const *data,
-        __in FABRIC_PROPERTY_TYPE_ID propertyType,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        LPCWSTR propertyName,
+        ULONG dataLength,
+        BYTE const *data,
+        FABRIC_PROPERTY_TYPE_ID propertyType,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4688,7 +4688,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4712,7 +4712,7 @@ public:
     }
 
 private:
-    void OnPutPropertyComplete(__in AsyncOperationSPtr const& operation)
+    void OnPutPropertyComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndPutProperty(operation);
         TryComplete(operation->Parent, error);
@@ -4748,10 +4748,10 @@ public:
     virtual ~DeletePropertyAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in LPCWSTR propertyName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        LPCWSTR propertyName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4769,7 +4769,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4791,7 +4791,7 @@ public:
     }
 
 private:
-    void OnDeletePropertyComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeletePropertyComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndDeleteProperty(operation);
         TryComplete(operation->Parent, error);
@@ -4825,11 +4825,11 @@ public:
     virtual ~GetPropertyAsyncOperation () {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in LPCWSTR propertyName,
-        __in bool includeValues,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        LPCWSTR propertyName,
+        bool includeValues,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -4849,7 +4849,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricPropertyValueResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricPropertyValueResult **result)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4864,7 +4864,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricPropertyMetadataResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricPropertyMetadataResult **result)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -4908,13 +4908,13 @@ public:
     }
 
 private:
-    void OnGetPropertyComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetPropertyComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndGetProperty(operation, propertyResult_);
         TryComplete(operation->Parent, error);
     }
 
-    void OnGetPropertyMetadataComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetPropertyMetadataComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndGetPropertyMetadata(operation, metadataResult_);
         TryComplete(operation->Parent, error);
@@ -4951,11 +4951,11 @@ public:
     virtual ~PropertyBatchAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in ULONG operationCount,
-        __in const FABRIC_PROPERTY_BATCH_OPERATION * operations,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        ULONG operationCount,
+        const FABRIC_PROPERTY_BATCH_OPERATION * operations,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5100,7 +5100,7 @@ public:
     static HRESULT GetOperationBytes(
         FABRIC_PROPERTY_TYPE_ID propertyTypeId,
         void * propertyValue,
-        __out vector<::byte> & bytes)
+        vector<::byte> & bytes)
     {
         BYTE * data = NULL;
         ULONG dataLength = 0;
@@ -5149,7 +5149,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, ULONG* failedOpIndexInRequest, IFabricPropertyBatchResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, ULONG* failedOpIndexInRequest, IFabricPropertyBatchResult **result)
     {
         if ((context == NULL) || (failedOpIndexInRequest == NULL) || (result == NULL))
         {
@@ -5191,7 +5191,7 @@ public:
 
 private:
 
-    void OnSubmitPropertyBatchComplete(__in AsyncOperationSPtr const& operation)
+    void OnSubmitPropertyBatchComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndSubmitPropertyBatch(operation, resultPtr);
         TryComplete(operation->Parent, error);
@@ -5226,11 +5226,11 @@ public:
     virtual ~EnumeratePropertiesAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in bool includeValues,
-        __in ComPointer<ComEnumeratePropertiesResult> prevCPtr,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        bool includeValues,
+        ComPointer<ComEnumeratePropertiesResult> prevCPtr,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5250,7 +5250,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricPropertyEnumerationResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricPropertyEnumerationResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -5280,7 +5280,7 @@ public:
     }
 
 private:
-    void OnEnumeratePropertiesComplete(__in AsyncOperationSPtr const& operation)
+    void OnEnumeratePropertiesComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndEnumerateProperties(operation, result_);
         TryComplete(operation->Parent, error);
@@ -5316,10 +5316,10 @@ public:
     virtual ~PutCustomPropertyAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR name,
-        __in FABRIC_PUT_CUSTOM_PROPERTY_OPERATION const *propertyOperation,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR name,
+        FABRIC_PUT_CUSTOM_PROPERTY_OPERATION const *propertyOperation,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5351,7 +5351,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -5376,7 +5376,7 @@ public:
     }
 
 private:
-    void OnPutCustomPropertyComplete(__in AsyncOperationSPtr const& operation)
+    void OnPutCustomPropertyComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.propertyMgmtClient_->EndPutCustomProperty(operation);
         TryComplete(operation->Parent, error);
@@ -5413,10 +5413,10 @@ public:
     virtual ~QueryOperation() {};
 
     HRESULT Initialize(
-        __in wstring &queryName,
-        __in QueryArgumentMap & queryArgs,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        wstring &queryName,
+        QueryArgumentMap & queryArgs,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5427,7 +5427,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IInternalFabricQueryResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IInternalFabricQueryResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -5444,7 +5444,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IInternalFabricQueryResult2 ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IInternalFabricQueryResult2 ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -5482,7 +5482,7 @@ protected:
     }
 
 private:
-    void OnQueryComplete(__in AsyncOperationSPtr const& operation)
+    void OnQueryComplete(AsyncOperationSPtr const& operation)
     {
         auto error = this->Owner.queryClient_->EndInternalQuery(operation, nativeResult_);
         TryComplete(operation->Parent, error);
@@ -5505,10 +5505,10 @@ public:
     virtual ~ReportTaskStateAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const LPCWSTR taskId,
-        __in ULONGLONG instanceId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const LPCWSTR taskId,
+        ULONGLONG instanceId,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5558,7 +5558,7 @@ public:
 
     virtual ~ReportTaskStartAsyncOperation() {};
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -5583,7 +5583,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.internalInfrastructureClient_->EndReportStartTaskSuccess(operation);
         TryComplete(operation->Parent, error);
@@ -5613,7 +5613,7 @@ public:
 
     virtual ~ReportTaskFinishAsyncOperation() {};
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -5638,7 +5638,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.internalInfrastructureClient_->EndReportFinishTaskSuccess(operation);
         TryComplete(operation->Parent, error);
@@ -5667,7 +5667,7 @@ public:
 
     virtual ~ReportTaskFailureAsyncOperation() {};
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -5692,7 +5692,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.internalInfrastructureClient_->EndReportTaskFailure(operation);
         TryComplete(operation->Parent, error);
@@ -5724,9 +5724,9 @@ public:
     virtual ~CreateRepairRequestAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_TASK * repairTask,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_TASK * repairTask,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5737,7 +5737,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out FABRIC_SEQUENCE_NUMBER * commitVersion)
+    static HRESULT End(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * commitVersion)
     {
         if (context == NULL) { return E_POINTER; }
         if (commitVersion == NULL) { return E_POINTER; }
@@ -5766,7 +5766,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndCreateRepairTask(operation, commitVersion_);
         TryComplete(operation->Parent, error);
@@ -5801,9 +5801,9 @@ public:
     virtual ~CancelRepairRequestAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_CANCEL_DESCRIPTION * requestDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_CANCEL_DESCRIPTION * requestDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5814,7 +5814,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out FABRIC_SEQUENCE_NUMBER * commitVersion)
+    static HRESULT End(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * commitVersion)
     {
         if (context == NULL) { return E_POINTER; }
         if (commitVersion == NULL) { return E_POINTER; }
@@ -5843,7 +5843,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndCancelRepairTask(operation, commitVersion_);
         TryComplete(operation->Parent, error);
@@ -5878,9 +5878,9 @@ public:
     virtual ~ForceApproveRepairAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_APPROVE_DESCRIPTION * requestDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_APPROVE_DESCRIPTION * requestDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5891,7 +5891,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out FABRIC_SEQUENCE_NUMBER * commitVersion)
+    static HRESULT End(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * commitVersion)
     {
         if (context == NULL) { return E_POINTER; }
         if (commitVersion == NULL) { return E_POINTER; }
@@ -5920,7 +5920,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndForceApproveRepairTask(operation, commitVersion_);
         TryComplete(operation->Parent, error);
@@ -5955,9 +5955,9 @@ public:
     virtual ~DeleteRepairRequestAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_DELETE_DESCRIPTION * requestDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_DELETE_DESCRIPTION * requestDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -5968,7 +5968,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -5993,7 +5993,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndDeleteRepairTask(operation);
         TryComplete(operation->Parent, error);
@@ -6027,9 +6027,9 @@ public:
     virtual ~UpdateRepairExecutionStateAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_TASK * repairTask,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_TASK * repairTask,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6040,7 +6040,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out FABRIC_SEQUENCE_NUMBER * commitVersion)
+    static HRESULT End(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * commitVersion)
     {
         if (context == NULL) { return E_POINTER; }
         if (commitVersion == NULL) { return E_POINTER; }
@@ -6069,7 +6069,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndUpdateRepairExecutionState(operation, commitVersion_);
         TryComplete(operation->Parent, error);
@@ -6104,9 +6104,9 @@ public:
     virtual ~GetRepairTaskListAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_TASK_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_TASK_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6137,7 +6137,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricGetRepairTaskListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetRepairTaskListResult ** result)
     {
         if (context == NULL) { return E_POINTER; }
         if (result == NULL) { return E_POINTER; }
@@ -6171,7 +6171,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndGetRepairTaskList(operation, taskResult_);
         TryComplete(operation->Parent, error);
@@ -6209,9 +6209,9 @@ public:
     virtual ~UpdateRepairTaskHealthPolicyAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_DESCRIPTION * requestDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_DESCRIPTION * requestDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6222,7 +6222,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out FABRIC_SEQUENCE_NUMBER * commitVersion)
+    static HRESULT End(IFabricAsyncOperationContext * context, FABRIC_SEQUENCE_NUMBER * commitVersion)
     {
         if (context == NULL) { return E_POINTER; }
         if (commitVersion == NULL) { return E_POINTER; }
@@ -6251,7 +6251,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.repairMgmtClient_->EndUpdateRepairTaskHealthPolicy(operation, commitVersion_);
         TryComplete(operation->Parent, error);
@@ -6288,9 +6288,9 @@ public:
     virtual ~RunCommandAsyncOperation() {};
 
     HRESULT Initialize(
-        __in const LPCWSTR command,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const LPCWSTR command,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6304,7 +6304,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL) { return E_POINTER; }
         if (result == NULL) { return E_POINTER; }
@@ -6336,7 +6336,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.internalInfrastructureClient_->EndRunCommand(operation, result_);
         TryComplete(operation->Parent, error);
@@ -6374,10 +6374,10 @@ public:
     virtual ~InvokeInfrastructureCommandAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI serviceName,
-        __in const LPCWSTR command,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI serviceName,
+        const LPCWSTR command,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6399,7 +6399,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL) { return E_POINTER; }
         if (result == NULL) { return E_POINTER; }
@@ -6432,7 +6432,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.infrastructureClient_->EndInvokeInfrastructureCommand(operation, result_);
         TryComplete(operation->Parent, error);
@@ -6460,7 +6460,7 @@ class ComFabricClient::StartClusterConfigurationUpgradeAsyncOperation :
     ComAsyncOperationContext)
 
 public:
-    StartClusterConfigurationUpgradeAsyncOperation(__in ComFabricClient& owner)
+    StartClusterConfigurationUpgradeAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         description_()
     {
@@ -6470,9 +6470,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_START_UPGRADE_DESCRIPTION const * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6488,7 +6488,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -6512,7 +6512,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndUpgradeConfiguration(operation);
         TryComplete(operation->Parent, error);
@@ -6537,7 +6537,7 @@ class ComFabricClient::GetClusterConfigurationUpgradeStatusAsyncOperation :
     ComAsyncOperationContext)
 
 public:
-    GetClusterConfigurationUpgradeStatusAsyncOperation(__in ComFabricClient& owner)
+    GetClusterConfigurationUpgradeStatusAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -6545,9 +6545,9 @@ public:
     virtual ~GetClusterConfigurationUpgradeStatusAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6556,7 +6556,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -6589,7 +6589,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndGetClusterConfigurationUpgradeStatus(operation, orchestrationUpgradeStatusResultPtr_);
         TryComplete(operation->Parent, error);
@@ -6622,9 +6622,9 @@ public:
     virtual ~GetClusterConfigurationAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR apiVersion,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR apiVersion,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6637,7 +6637,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -6667,7 +6667,7 @@ public:
     }
 
 private:
-    void OnGetClusterConfigurationComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetClusterConfigurationComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndGetClusterConfiguration(operation, clusterConfiguration_);
         TryComplete(operation->Parent, error);
@@ -6694,7 +6694,7 @@ class ComFabricClient::GetUpgradesPendingApprovalAsyncOperation :
     ComAsyncOperationContext)
 
 public:
-    GetUpgradesPendingApprovalAsyncOperation(__in ComFabricClient& owner)
+    GetUpgradesPendingApprovalAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -6702,9 +6702,9 @@ public:
     virtual ~GetUpgradesPendingApprovalAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6713,7 +6713,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -6736,7 +6736,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndGetUpgradesPendingApproval(operation);
         TryComplete(operation->Parent, error);
@@ -6759,7 +6759,7 @@ class ComFabricClient::StartApprovedUpgradesAsyncOperation :
     ComAsyncOperationContext)
 
 public:
-    StartApprovedUpgradesAsyncOperation(__in ComFabricClient& owner)
+    StartApprovedUpgradesAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -6767,9 +6767,9 @@ public:
     virtual ~StartApprovedUpgradesAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6778,7 +6778,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -6801,7 +6801,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndStartApprovedUpgrades(operation);
         TryComplete(operation->Parent, error);
@@ -6832,8 +6832,8 @@ public:
     virtual ~GetUpgradeOrchestrationServiceStateAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6841,7 +6841,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricStringResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -6870,7 +6870,7 @@ public:
     }
 
 private:
-    void OnGetUpgradeOrchestrationServiceStateComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetUpgradeOrchestrationServiceStateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndGetUpgradeOrchestrationServiceState(operation, serviceState_);
         TryComplete(operation->Parent, error);
@@ -6904,9 +6904,9 @@ public:
     virtual ~SetUpgradeOrchestrationServiceStateAsyncOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR state,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR state,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr))
@@ -6918,7 +6918,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricUpgradeOrchestrationServiceStateResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricUpgradeOrchestrationServiceStateResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -6948,7 +6948,7 @@ public:
     }
 
 private:
-    void OnSetUpgradeOrchestrationServiceStateComplete(__in AsyncOperationSPtr const& operation)
+    void OnSetUpgradeOrchestrationServiceStateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.clusterMgmtClient_->EndSetUpgradeOrchestrationServiceState(operation, serviceStateResultPtr_);
         TryComplete(operation->Parent, error);
@@ -6982,11 +6982,11 @@ public:
     virtual ~GetSecretsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_SECRET_REFERENCE_LIST const *secretReferences,
-        __in BOOLEAN includeValue,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        FABRIC_SECRET_REFERENCE_LIST const *secretReferences,
+        BOOLEAN includeValue,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7001,7 +7001,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricSecretsResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricSecretsResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -7031,7 +7031,7 @@ public:
     }
 
 private:
-    void OnGetSecretsComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetSecretsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndGetSecrets(operation, result_);
         TryComplete(operation->Parent, move(error));
@@ -7065,10 +7065,10 @@ public:
     virtual ~SetSecretsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_SECRET_LIST const * secrets,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        FABRIC_SECRET_LIST const * secrets,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7083,7 +7083,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricSecretsResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricSecretsResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -7113,7 +7113,7 @@ public:
     }
 
 private:
-    void OnSetSecretsComplete(__in AsyncOperationSPtr const& operation)
+    void OnSetSecretsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndSetSecrets(operation, result_);
         TryComplete(operation->Parent, move(error));
@@ -7147,10 +7147,10 @@ public:
     virtual ~RemoveSecretsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_SECRET_REFERENCE_LIST const * secretReferences,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        FABRIC_SECRET_REFERENCE_LIST const * secretReferences,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7165,7 +7165,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricSecretReferencesResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricSecretReferencesResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -7195,7 +7195,7 @@ public:
     }
 
 private:
-    void OnRemoveSecretsComplete(__in AsyncOperationSPtr const& operation)
+    void OnRemoveSecretsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndRemoveSecrets(operation, result_);
         TryComplete(operation->Parent, move(error));
@@ -7229,10 +7229,10 @@ public:
     virtual ~GetSecretVersionsAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_SECRET_REFERENCE_LIST const * secretReferences,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        FABRIC_SECRET_REFERENCE_LIST const * secretReferences,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7247,7 +7247,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricSecretReferencesResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricSecretReferencesResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -7277,7 +7277,7 @@ public:
     }
 
 private:
-    void OnGetSecretVersionsComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetSecretVersionsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndGetSecretVersions(operation, result_);
         TryComplete(operation->Parent, move(error));
@@ -7304,7 +7304,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    InvokeDataLossAsyncOperation(__in ComFabricClient& owner)
+    InvokeDataLossAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         invokeDataLossDescription_()
     {
@@ -7314,9 +7314,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION const * publicInvokeDataLossDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7333,7 +7333,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -7357,7 +7357,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndInvokeDataLoss(operation);
         TryComplete(operation->Parent, error);
@@ -7382,7 +7382,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    GetInvokeDataLossProgressAsyncOperation(__in ComFabricClient& owner)
+    GetInvokeDataLossProgressAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         operationId_()
     {
@@ -7392,8 +7392,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_TEST_COMMAND_OPERATION_ID publicOperationId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7404,7 +7404,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -7438,7 +7438,7 @@ protected:
     }
 
 private:
-    void OnGetInvokeDataLossProgressComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetInvokeDataLossProgressComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetInvokeDataLossProgress(operation, invokeDataLossProgressResultPtr_);
 
@@ -7465,7 +7465,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    InvokeQuorumLossAsyncOperation(__in ComFabricClient& owner)
+    InvokeQuorumLossAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         invokeQuorumLossDescription_()
     {
@@ -7475,9 +7475,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_START_PARTITION_QUORUM_LOSS_DESCRIPTION const * publicInvokeQuorumLossDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7494,7 +7494,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -7518,7 +7518,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndInvokeQuorumLoss(operation);
         TryComplete(operation->Parent, error);
@@ -7543,7 +7543,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    GetInvokeQuorumLossProgressAsyncOperation(__in ComFabricClient& owner)
+    GetInvokeQuorumLossProgressAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         operationId_()
     {
@@ -7553,8 +7553,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_TEST_COMMAND_OPERATION_ID publicOperationId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7565,7 +7565,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -7600,7 +7600,7 @@ protected:
     }
 
 private:
-    void OnGetInvokeQuorumLossProgressComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetInvokeQuorumLossProgressComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetInvokeQuorumLossProgress(operation, invokeQuorumLossProgressResultPtr_);
 
@@ -7629,7 +7629,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    RestartPartitionAsyncOperation(__in ComFabricClient& owner)
+    RestartPartitionAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         restartPartitionDescription_()
     {
@@ -7639,9 +7639,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_START_PARTITION_RESTART_DESCRIPTION const * publicRestartPartitionDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7658,7 +7658,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -7682,7 +7682,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndRestartPartition(operation);
         TryComplete(operation->Parent, error);
@@ -7707,7 +7707,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    GetRestartPartitionProgressAsyncOperation(__in ComFabricClient& owner)
+    GetRestartPartitionProgressAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         operationId_()
     {
@@ -7717,8 +7717,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_TEST_COMMAND_OPERATION_ID publicOperationId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7729,7 +7729,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -7763,7 +7763,7 @@ protected:
      }
 
 private:
-    void OnGetRestartPartitionProgressComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetRestartPartitionProgressComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetRestartPartitionProgress(operation, restartPartitionProgressResultPtr_);
 
@@ -7801,9 +7801,9 @@ public:
     virtual ~GetTestCommandStatusListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_TEST_COMMAND_LIST_DESCRIPTION * queryDescription,
+        const FABRIC_TEST_COMMAND_LIST_DESCRIPTION * queryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7814,7 +7814,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricTestCommandStatusResult**result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricTestCommandStatusResult**result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -7846,7 +7846,7 @@ public:
     }
 
 private:
-    void OnGetTestCommandStatusListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetTestCommandStatusListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetTestCommandStatusList(operation, commandListResult_);
         TryComplete(operation->Parent, error);
@@ -7875,7 +7875,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    CancelTestCommandAsyncOperation(__in ComFabricClient& owner)
+    CancelTestCommandAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         description_()
     {
@@ -7885,8 +7885,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_CANCEL_TEST_COMMAND_DESCRIPTION const * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7901,7 +7901,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -7925,7 +7925,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndCancelTestCommand(operation);
         TryComplete(operation->Parent, error);
@@ -7950,7 +7950,7 @@ class ComFabricClient::StartNodeTransitionAsyncOperation :
         ComAsyncOperationContext)
 
 public:
-    StartNodeTransitionAsyncOperation(__in ComFabricClient& owner)
+    StartNodeTransitionAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         description_()
     {
@@ -7960,8 +7960,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_NODE_TRANSITION_DESCRIPTION const * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -8006,7 +8006,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -8034,7 +8034,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndStartNodeTransition(operation);
         TryComplete(operation->Parent, error);
@@ -8057,7 +8057,7 @@ class ComFabricClient::GetNodeTransitionProgressAsyncOperation :
     ComAsyncOperationContext)
 
 public:
-    GetNodeTransitionProgressAsyncOperation(__in ComFabricClient& owner)
+    GetNodeTransitionProgressAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         operationId_()
     {
@@ -8067,8 +8067,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_TEST_COMMAND_OPERATION_ID publicOperationId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8079,7 +8079,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8117,7 +8117,7 @@ protected:
     }
 
 private:
-    void OnGetNodeTransitionProgressComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetNodeTransitionProgressComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetNodeTransitionProgress(operation, nodeTransitionProgressResultPtr_);
 
@@ -8147,7 +8147,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    StartChaosAsyncOperation(__in ComFabricClient& owner)
+    StartChaosAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         startChaosDescription_()
     {
@@ -8157,9 +8157,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_START_CHAOS_DESCRIPTION const * publicStartChaosDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8176,7 +8176,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -8200,7 +8200,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndStartChaos(operation);
         TryComplete(operation->Parent, error);
@@ -8225,7 +8225,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    StopChaosAsyncOperation(__in ComFabricClient& owner)
+    StopChaosAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -8233,8 +8233,8 @@ public:
     virtual ~StopChaosAsyncOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8243,7 +8243,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -8266,7 +8266,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndStopChaos(operation);
         TryComplete(operation->Parent, error);
@@ -8289,7 +8289,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    GetChaosReportAsyncOperation(__in ComFabricClient& owner)
+    GetChaosReportAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -8298,9 +8298,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_GET_CHAOS_REPORT_DESCRIPTION const * publicGetChaosReportDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8329,7 +8329,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8364,7 +8364,7 @@ protected:
     }
 
 private:
-    void OnGetChaosReportComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetChaosReportComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetChaosReport(operation, chaosReportResultPtr_);
 
@@ -8391,7 +8391,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    GetChaosEventsAsyncOperation(_In_ ComFabricClient& owner)
+    GetChaosEventsAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -8400,9 +8400,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION const * publicChaosEventsDescription,
-        _In_ DWORD timeoutMilliSeconds,
-        _In_ IFabricAsyncOperationCallback * callback,
-        _Out_ wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8419,7 +8419,7 @@ public:
     }
 
     static HRESULT End(
-        _In_ IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8454,7 +8454,7 @@ protected:
     }
 
 private:
-    void OnGetChaosEventsComplete(_In_ AsyncOperationSPtr const& operation)
+    void OnGetChaosEventsComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetChaosEvents(operation, chaosEventsSegmentResultPtr_);
 
@@ -8481,7 +8481,7 @@ public ClientAsyncOperation
 
 public:
 
-    GetChaosAsyncOperation(_In_ ComFabricClient& owner)
+    GetChaosAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -8489,8 +8489,8 @@ public:
     virtual ~GetChaosAsyncOperation() {};
 
     HRESULT Initialize(
-        _In_ DWORD timeoutMilliSeconds,
-        _In_ IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8499,7 +8499,7 @@ public:
     }
 
     static HRESULT End(
-        _In_ IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8533,7 +8533,7 @@ protected:
 
 private:
 
-    void OnGetChaosComplete(_In_ AsyncOperationSPtr const& operation)
+    void OnGetChaosComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetChaos(operation, chaosDescriptionResultPtr_);
 
@@ -8559,7 +8559,7 @@ public ClientAsyncOperation
 
 public:
 
-    GetChaosScheduleAsyncOperation(_In_ ComFabricClient& owner)
+    GetChaosScheduleAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
     {
     }
@@ -8567,8 +8567,8 @@ public:
     virtual ~GetChaosScheduleAsyncOperation() {};
 
     HRESULT Initialize(
-        _In_ DWORD timeoutMilliSeconds,
-        _In_ IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8577,7 +8577,7 @@ public:
     }
 
     static HRESULT End(
-        _In_ IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8611,7 +8611,7 @@ protected:
 
 private:
 
-    void OnGetChaosScheduleComplete(_In_ AsyncOperationSPtr const& operation)
+    void OnGetChaosScheduleComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndGetChaosSchedule(operation, chaosScheduleDescriptionResultPtr_);
 
@@ -8638,7 +8638,7 @@ public ClientAsyncOperation
 
 public:
 
-    SetChaosScheduleAsyncOperation(_In_ ComFabricClient& owner)
+    SetChaosScheduleAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         setChaosScheduleDescription_()
     {
@@ -8648,9 +8648,9 @@ public:
 
     HRESULT Initialize(
         FABRIC_CHAOS_SERVICE_SCHEDULE_DESCRIPTION const * publicSetChaosScheduleDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8667,7 +8667,7 @@ public:
     }
 
     static HRESULT End(
-        _In_ IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == nullptr) { return E_POINTER; }
 
@@ -8692,7 +8692,7 @@ protected:
 
 private:
 
-    void OnComplete(_In_ AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.testManagementClient_->EndSetChaosSchedule(operation);
         TryComplete(operation->Parent, error);
@@ -8718,7 +8718,7 @@ class ComFabricClient::RestartNodeAsyncOperation : public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    RestartNodeAsyncOperation(__in ComFabricClient & owner)
+    RestartNodeAsyncOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
     {
@@ -8732,8 +8732,8 @@ public:
         LPCWSTR nodeName,
         FABRIC_NODE_INSTANCE_ID instanceId,
         bool shouldCreateFabricDump,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8748,7 +8748,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8781,7 +8781,7 @@ public:
 
 private:
     void OnRestartComplete(
-        __in AsyncOperationSPtr const & operation,
+        AsyncOperationSPtr const & operation,
         wstring const & nodeName,
         wstring const & instanceId)
     {
@@ -8811,7 +8811,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    StartNodeAsyncOperation(__in ComFabricClient& owner)
+    StartNodeAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         startNodeDescription_()
     {
@@ -8821,8 +8821,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_START_NODE_DESCRIPTION_USING_NODE_NAME * publicStartNodeDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8838,7 +8838,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8872,7 +8872,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation, StartNodeDescriptionUsingNodeName const & startNodeDescription)
+    void OnComplete(AsyncOperationSPtr const& operation, StartNodeDescriptionUsingNodeName const & startNodeDescription)
     {
         auto error = Owner.faultManagementClient_->EndStartNode(operation, startNodeDescription, startNodeResultPtr_);
         TryComplete(operation->Parent, error);
@@ -8899,7 +8899,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    StopNodeAsyncOperation(__in ComFabricClient& owner)
+    StopNodeAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         stopNodeDescription_()
     {
@@ -8909,8 +8909,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME * publicStopNodeDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8926,7 +8926,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -8960,7 +8960,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation, StopNodeDescriptionUsingNodeName const & stopNodeDescription)
+    void OnComplete(AsyncOperationSPtr const& operation, StopNodeDescriptionUsingNodeName const & stopNodeDescription)
     {
         auto error = Owner.faultManagementClient_->EndStopNode(operation, stopNodeDescription, stopNodeResultPtr_);
         TryComplete(operation->Parent, error);
@@ -8986,7 +8986,7 @@ public ClientAsyncOperation
         ComAsyncOperationContext)
 
 public:
-    StopNodeInternalAsyncOperation(__in ComFabricClient& owner)
+    StopNodeInternalAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         stopNodeDescription_()
     {
@@ -8996,8 +8996,8 @@ public:
 
     HRESULT Initialize(
         const FABRIC_STOP_NODE_DESCRIPTION_INTERNAL * publicStopNodeDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -9022,7 +9022,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -9049,7 +9049,7 @@ public:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         Trace.WriteNoise(
             TraceComponent,
@@ -9080,7 +9080,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    RestartDeployedCodePackageAsyncOperation(__in ComFabricClient& owner)
+    RestartDeployedCodePackageAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         restartDeployedCodePackageDescription_()
     {
@@ -9090,8 +9090,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME * publicRestartDeployedCodePackageDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9107,7 +9107,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -9141,7 +9141,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation, RestartDeployedCodePackageDescriptionUsingNodeName const & restartDeployedCodePackageDescription)
+    void OnComplete(AsyncOperationSPtr const& operation, RestartDeployedCodePackageDescriptionUsingNodeName const & restartDeployedCodePackageDescription)
     {
         auto error = Owner.faultManagementClient_->EndRestartDeployedCodePackage(operation, restartDeployedCodePackageDescription, restartDeployedCodePackageResultPtr_);
         TryComplete(operation->Parent, error);
@@ -9167,7 +9167,7 @@ class ComFabricClient::MovePrimaryAsyncOperation : public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    MovePrimaryAsyncOperation(__in ComFabricClient& owner)
+    MovePrimaryAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         movePrimaryDescription_()
     {
@@ -9177,8 +9177,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME * publicMovePrimaryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9194,7 +9194,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -9228,7 +9228,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation, MovePrimaryDescriptionUsingNodeName const & movePrimaryDescription)
+    void OnComplete(AsyncOperationSPtr const& operation, MovePrimaryDescriptionUsingNodeName const & movePrimaryDescription)
     {
         auto error = Owner.faultManagementClient_->EndMovePrimary(operation, movePrimaryDescription, movePrimaryResultPtr_);
         TryComplete(operation->Parent, error);
@@ -9255,7 +9255,7 @@ public ClientAsyncOperation
     ComAsyncOperationContext)
 
 public:
-    MoveSecondaryAsyncOperation(__in ComFabricClient& owner)
+    MoveSecondaryAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner),
         moveSecondaryDescription_()
     {
@@ -9265,8 +9265,8 @@ public:
 
     HRESULT Initialize(
         FABRIC_MOVE_SECONDARY_DESCRIPTION_USING_NODE_NAME * publicMoveSecondaryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9282,7 +9282,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
+        IFabricAsyncOperationContext * context,
         REFIID riid,
         void ** result)
     {
@@ -9316,7 +9316,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation, MoveSecondaryDescriptionUsingNodeName const & moveSecondaryDescription)
+    void OnComplete(AsyncOperationSPtr const& operation, MoveSecondaryDescriptionUsingNodeName const & moveSecondaryDescription)
     {
         auto error = Owner.faultManagementClient_->EndMoveSecondary(operation, moveSecondaryDescription, moveSecondaryResultPtr_);
         TryComplete(operation->Parent, error);
@@ -9350,9 +9350,9 @@ public:
     virtual ~ResolvePartitionAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_PARTITION_ID *partitionId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_PARTITION_ID *partitionId,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9362,7 +9362,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricResolvedServicePartitionResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricResolvedServicePartitionResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -9391,7 +9391,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         IResolvedServicePartitionResultPtr resultPtr;
         auto error = Owner.testClient_->EndResolvePartition(operation, resultPtr);
@@ -9429,9 +9429,9 @@ public:
     virtual ~ResolveNameOwnerAsyncOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_URI name,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_URI name,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9442,7 +9442,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricResolvedServicePartitionResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricResolvedServicePartitionResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -9471,7 +9471,7 @@ protected:
     }
 
 private:
-    void OnComplete(__in AsyncOperationSPtr const& operation)
+    void OnComplete(AsyncOperationSPtr const& operation)
     {
         IResolvedServicePartitionResultPtr resultPtr;
         auto error = Owner.testClient_->EndResolveNameOwner(operation, resultPtr);
@@ -9501,7 +9501,7 @@ class ComFabricClient::GetClusterHealthChunkOperation :
         ComAsyncOperationContext)
 
 public:
-    GetClusterHealthChunkOperation(__in ComFabricClient & owner)
+    GetClusterHealthChunkOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , clusterHealthChunk_()
@@ -9515,8 +9515,8 @@ public:
     HRESULT Initialize(
         FABRIC_CLUSTER_HEALTH_CHUNK_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback,
-        __out wstring & errorMessage)
+        IFabricAsyncOperationCallback * callback,
+        wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9532,8 +9532,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricGetClusterHealthChunkResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricGetClusterHealthChunkResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -9586,7 +9586,7 @@ class ComFabricClient::GetClusterHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetClusterHealthOperation(__in ComFabricClient & owner)
+    GetClusterHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , clusterHealth_()
@@ -9600,7 +9600,7 @@ public:
     HRESULT Initialize(
         FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9615,8 +9615,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricClusterHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricClusterHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -9670,7 +9670,7 @@ class ComFabricClient::GetNodeHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetNodeHealthOperation(__in ComFabricClient & owner)
+    GetNodeHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , nodeHealth_()
@@ -9684,7 +9684,7 @@ public:
     HRESULT Initialize(
         FABRIC_NODE_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9699,8 +9699,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricNodeHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricNodeHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -9754,7 +9754,7 @@ class ComFabricClient::GetApplicationHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetApplicationHealthOperation(__in ComFabricClient & owner)
+    GetApplicationHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , applicationHealth_()
@@ -9768,7 +9768,7 @@ public:
     HRESULT Initialize(
         FABRIC_APPLICATION_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9783,8 +9783,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricApplicationHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricApplicationHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -9838,7 +9838,7 @@ class ComFabricClient::AddUnreliableTransportBehaviorOperation :
     ComAsyncOperationContext)
 
 public:
-    AddUnreliableTransportBehaviorOperation(__in ComFabricClient & owner)
+    AddUnreliableTransportBehaviorOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
         , name_()
@@ -9855,7 +9855,7 @@ public:
         LPCWSTR name,
         const FABRIC_UNRELIABLETRANSPORT_BEHAVIOR & behavior,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9940,7 +9940,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -9991,7 +9991,7 @@ class ComFabricClient::RemoveUnreliableTransportBehaviorOperation :
     ComAsyncOperationContext)
 
 public:
-    RemoveUnreliableTransportBehaviorOperation(__in ComFabricClient & owner)
+    RemoveUnreliableTransportBehaviorOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
         , name_()
@@ -10006,7 +10006,7 @@ public:
         LPCWSTR nodeName,
         LPCWSTR name,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10021,7 +10021,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -10069,7 +10069,7 @@ static const GUID CLSID_ComFabricClient_AddUnreliableLeaseBehaviorOperation =
         ComAsyncOperationContext)
 
     public:
-        AddUnreliableLeaseBehaviorOperation(__in ComFabricClient & owner)
+        AddUnreliableLeaseBehaviorOperation(ComFabricClient & owner)
             : ClientAsyncOperation(owner)
             , nodeName_()
             , alias_()
@@ -10086,7 +10086,7 @@ static const GUID CLSID_ComFabricClient_AddUnreliableLeaseBehaviorOperation =
             LPCWSTR behaviorString,
             LPCWSTR alias,
             DWORD timeoutMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback)
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
             if (FAILED(hr)) { return hr; }
@@ -10104,7 +10104,7 @@ static const GUID CLSID_ComFabricClient_AddUnreliableLeaseBehaviorOperation =
         }
 
         static HRESULT End(
-            __in IFabricAsyncOperationContext * context)
+            IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -10155,7 +10155,7 @@ class ComFabricClient::RemoveUnreliableLeaseBehaviorOperation :
     ComAsyncOperationContext)
 
 public:
-    RemoveUnreliableLeaseBehaviorOperation(__in ComFabricClient & owner)
+    RemoveUnreliableLeaseBehaviorOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
         , alias_()
@@ -10170,7 +10170,7 @@ public:
         LPCWSTR nodeName,
         LPCWSTR alias,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10185,7 +10185,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -10233,7 +10233,7 @@ class ComFabricClient::StopNodeOperation :
         ComAsyncOperationContext)
 
 public:
-    StopNodeOperation(__in ComFabricClient & owner)
+    StopNodeOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
     {
@@ -10249,7 +10249,7 @@ public:
         bool restart,
         bool createFabricDump,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10266,7 +10266,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -10318,7 +10318,7 @@ class ComFabricClient::StartNodeOperation :
         ComAsyncOperationContext)
 
 public:
-    StartNodeOperation(__in ComFabricClient & owner)
+    StartNodeOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
     {
@@ -10334,7 +10334,7 @@ public:
         LPCWSTR ipAddressOrFQDN,
         ULONG clusterConnectionPort,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10352,7 +10352,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -10404,7 +10404,7 @@ private:
         ComAsyncOperationContext)
 
     public:
-        MovePrimaryOperation(__in ComFabricClient & owner)
+        MovePrimaryOperation(ComFabricClient & owner)
             : ClientAsyncOperation(owner)
             , nodeName_()
             , partitionId_()
@@ -10417,9 +10417,9 @@ private:
         }
 
         HRESULT Initialize(
-            __in const FABRIC_MOVE_PRIMARY_REPLICA_DESCRIPTION * movePrimaryDesc,
-            __in DWORD timeoutMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback)
+            const FABRIC_MOVE_PRIMARY_REPLICA_DESCRIPTION * movePrimaryDesc,
+            DWORD timeoutMilliSeconds,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
             if (FAILED(hr)) { return hr; }
@@ -10444,7 +10444,7 @@ private:
         }
 
         static HRESULT End(
-            __in IFabricAsyncOperationContext * context)
+            IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -10493,7 +10493,7 @@ private:
         ComAsyncOperationContext)
 
     public:
-        MoveSecondaryOperation(__in ComFabricClient & owner)
+        MoveSecondaryOperation(ComFabricClient & owner)
             : ClientAsyncOperation(owner)
             , currentNodeName_()
             , newNodeName_()
@@ -10507,9 +10507,9 @@ private:
         }
 
         HRESULT Initialize(
-            __in const FABRIC_MOVE_SECONDARY_REPLICA_DESCRIPTION * moveSecondaryDesc,
-            __in DWORD timeoutMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback)
+            const FABRIC_MOVE_SECONDARY_REPLICA_DESCRIPTION * moveSecondaryDesc,
+            DWORD timeoutMilliSeconds,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
             if (FAILED(hr)) { return hr; }
@@ -10537,7 +10537,7 @@ private:
         }
 
         static HRESULT End(
-            __in IFabricAsyncOperationContext * context)
+            IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -10588,7 +10588,7 @@ class ComFabricClient::RestartDeployedCodePackageOperation :
         ComAsyncOperationContext)
 
 public:
-    RestartDeployedCodePackageOperation(__in ComFabricClient & owner)
+    RestartDeployedCodePackageOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
         , applicationName_()
@@ -10608,7 +10608,7 @@ public:
         LPCWSTR codePackageName,
         FABRIC_INSTANCE_ID codePackageInstanceId,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10631,7 +10631,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -10685,7 +10685,7 @@ class ComFabricClient::GetServiceHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetServiceHealthOperation(__in ComFabricClient & owner)
+    GetServiceHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , serviceHealth_()
@@ -10699,7 +10699,7 @@ public:
     HRESULT Initialize(
         FABRIC_SERVICE_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10714,8 +10714,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricServiceHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricServiceHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -10769,7 +10769,7 @@ class ComFabricClient::GetPartitionHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetPartitionHealthOperation(__in ComFabricClient & owner)
+    GetPartitionHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , partitionHealth_()
@@ -10783,7 +10783,7 @@ public:
     HRESULT Initialize(
         FABRIC_PARTITION_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10798,8 +10798,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricPartitionHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricPartitionHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -10853,7 +10853,7 @@ class ComFabricClient::GetReplicaHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetReplicaHealthOperation(__in ComFabricClient & owner)
+    GetReplicaHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , replicaHealth_()
@@ -10867,7 +10867,7 @@ public:
     HRESULT Initialize(
         FABRIC_REPLICA_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10882,8 +10882,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricReplicaHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricReplicaHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -10937,7 +10937,7 @@ class ComFabricClient::GetDeployedApplicationHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetDeployedApplicationHealthOperation(__in ComFabricClient & owner)
+    GetDeployedApplicationHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , deployedApplicationHealth_()
@@ -10951,7 +10951,7 @@ public:
     HRESULT Initialize(
         FABRIC_DEPLOYED_APPLICATION_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -10966,8 +10966,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricDeployedApplicationHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricDeployedApplicationHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11021,7 +11021,7 @@ class ComFabricClient::GetDeployedServicePackageHealthOperation :
         ComAsyncOperationContext)
 
 public:
-    GetDeployedServicePackageHealthOperation(__in ComFabricClient & owner)
+    GetDeployedServicePackageHealthOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , queryDescription_()
         , deployedServicePackageHealth_()
@@ -11035,7 +11035,7 @@ public:
     HRESULT Initialize(
         FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11050,8 +11050,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context,
-        __out IFabricDeployedServicePackageHealthResult ** result)
+        IFabricAsyncOperationContext * context,
+        IFabricDeployedServicePackageHealthResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11117,10 +11117,10 @@ public:
     virtual ~GetNodeListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_NODE_QUERY_DESCRIPTION * queryDescription,
-        __in BOOLEAN excludeStoppedNodeInfo,
+        const FABRIC_NODE_QUERY_DESCRIPTION * queryDescription,
+        BOOLEAN excludeStoppedNodeInfo,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11136,7 +11136,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetNodeListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetNodeListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11153,7 +11153,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetNodeListResult2 **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetNodeListResult2 **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11184,7 +11184,7 @@ public:
     }
 
 private:
-    void OnGetNodeListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetNodeListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetNodeList(operation, nodeList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -11222,9 +11222,9 @@ public:
     virtual ~GetApplicationTypeListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_APPLICATION_TYPE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_APPLICATION_TYPE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds,  callback);
         if (FAILED(hr)) { return hr; }
@@ -11241,7 +11241,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationTypeListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationTypeListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11271,7 +11271,7 @@ public:
     }
 
 private:
-    void OnGetApplicationTypeListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetApplicationTypeListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetApplicationTypeList(operation, applicationTypeList_);
         TryComplete(operation->Parent, error);
@@ -11297,7 +11297,7 @@ class ComFabricClient::TransportBehaviorListOperation :
     ComAsyncOperationContext)
 
 public:
-    TransportBehaviorListOperation(__in ComFabricClient & owner)
+    TransportBehaviorListOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , nodeName_()
         , transportBehaviorList_()
@@ -11309,7 +11309,7 @@ public:
     HRESULT Initialize(
         LPCWSTR nodeName,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11320,7 +11320,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricStringListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11382,9 +11382,9 @@ public:
     virtual ~GetServiceTypeListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_TYPE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_TYPE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11416,7 +11416,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetServiceTypeListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetServiceTypeListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11448,7 +11448,7 @@ public:
     }
 
 private:
-    void OnGetServiceTypeListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetServiceTypeListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetServiceTypeList(operation, serviceTypeList_);
         TryComplete(operation->Parent, error);
@@ -11486,9 +11486,9 @@ public:
     virtual ~GetServiceGroupMemberTypeListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11520,7 +11520,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetServiceGroupMemberTypeListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetServiceGroupMemberTypeListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11552,7 +11552,7 @@ public:
     }
 
 private:
-    void OnGetServiceGroupMemberTypeListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetServiceGroupMemberTypeListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetServiceGroupMemberTypeList(operation, serviceGroupMemberTypeList_);
         TryComplete(operation->Parent, error);
@@ -11591,9 +11591,9 @@ public:
     virtual ~GetApplicationListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_APPLICATION_QUERY_DESCRIPTION * queryDescription,
+        const FABRIC_APPLICATION_QUERY_DESCRIPTION * queryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11619,7 +11619,7 @@ public:
             proxySPtr);
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11636,7 +11636,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationListResult2 **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationListResult2 **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11654,7 +11654,7 @@ public:
     }
 
 private:
-    void OnGetApplicationListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetApplicationListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetApplicationList(operation, applicationList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -11692,9 +11692,9 @@ public:
     virtual ~GetComposeDeploymentStatusListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_DESCRIPTION * queryDescription,
+        const FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_DESCRIPTION * queryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11708,7 +11708,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetComposeDeploymentStatusListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetComposeDeploymentStatusListResult ** result)
     {
         if (context == nullptr || result == nullptr) { return E_POINTER; }
 
@@ -11739,7 +11739,7 @@ public:
     }
 
 private:
-    void OnGetComposeDeploymentStatusListComplete(__in AsyncOperationSPtr const & operation)
+    void OnGetComposeDeploymentStatusListComplete(AsyncOperationSPtr const & operation)
     {
         ErrorCode error = Owner.composeMgmtClient_->EndGetComposeDeploymentStatusList(operation, dockerComposeDeploymentStatusList_, pagingStatus_);
         this->TryComplete(operation->Parent, error);
@@ -11777,9 +11777,9 @@ public:
     virtual ~GetServiceListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11793,7 +11793,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetServiceListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetServiceListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11810,7 +11810,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetServiceListResult2 **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetServiceListResult2 **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11840,7 +11840,7 @@ public:
     }
 
 private:
-    void OnGetServiceListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetServiceListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetServiceList(operation, serviceList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -11878,9 +11878,9 @@ public:
     virtual ~GetServiceGroupMemberListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_GROUP_MEMBER_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_GROUP_MEMBER_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -11900,7 +11900,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetServiceGroupMemberListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetServiceGroupMemberListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -11931,7 +11931,7 @@ public:
     }
 
 private:
-    void OnGetServiceGroupMemberListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetServiceGroupMemberListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetServiceGroupMemberList(operation, serviceGroupMemberList_);
         TryComplete(operation->Parent, error);
@@ -11971,9 +11971,9 @@ public:
     virtual ~GetPartitionListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_PARTITION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_PARTITION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12007,7 +12007,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetPartitionListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetPartitionListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12024,7 +12024,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetPartitionListResult2 **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetPartitionListResult2 **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12056,7 +12056,7 @@ public:
     }
 
 private:
-    void OnGetPartitionListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetPartitionListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetPartitionList(operation, partitionList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -12100,9 +12100,9 @@ public:
     virtual ~GetReplicaListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_REPLICA_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_REPLICA_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12131,7 +12131,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetReplicaListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetReplicaListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12148,7 +12148,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetReplicaListResult2 **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetReplicaListResult2 **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12181,7 +12181,7 @@ public:
     }
 
 private:
-    void OnGetReplicaListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetReplicaListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetReplicaList(operation, replicaList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -12222,9 +12222,9 @@ public:
     virtual ~GetDeployedApplicationListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_APPLICATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_APPLICATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12251,7 +12251,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedApplicationListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedApplicationListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12282,7 +12282,7 @@ public:
     }
 
 private:
-    void OnGetDeployedApplicationListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedApplicationListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedApplicationList(operation, deployedApplicationList_);
         TryComplete(operation->Parent, error);
@@ -12321,9 +12321,9 @@ public:
     virtual ~GetDeployedServiceManifestListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12350,7 +12350,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedServicePackageListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedServicePackageListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12382,7 +12382,7 @@ public:
     }
 
 private:
-    void OnGetDeployedServiceManifestListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedServiceManifestListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedServicePackageList(operation, deployedServiceManifestList_);
         TryComplete(operation->Parent, error);
@@ -12423,9 +12423,9 @@ public:
     virtual ~GetDeployedServiceTypeListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12463,7 +12463,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedServiceTypeListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedServiceTypeListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12496,7 +12496,7 @@ public:
     }
 
 private:
-    void OnGetDeployedServiceTypeListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedServiceTypeListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedServiceTypeList(operation, deployedServiceTypeList_);
         TryComplete(operation->Parent, error);
@@ -12539,9 +12539,9 @@ public:
     virtual ~GetDeployedCodePackageListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12577,7 +12577,7 @@ public:
 
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedCodePackageListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedCodePackageListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12610,7 +12610,7 @@ public:
     }
 
 private:
-    void OnGetDeployedCodePackageListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedCodePackageListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedCodePackageList(operation, deployedCodePackageList_);
         TryComplete(operation->Parent, error);
@@ -12652,9 +12652,9 @@ public:
     virtual ~GetDeployedReplicaListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12686,7 +12686,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedReplicaListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedReplicaListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12719,7 +12719,7 @@ public:
     }
 
 private:
-    void OnGetDeployedReplicaListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedReplicaListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedReplicaList(operation, deployedReplicaList_);
         TryComplete(operation->Parent, error);
@@ -12759,9 +12759,9 @@ public:
     virtual ~GetDeployedServiceReplicaDetailOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12781,7 +12781,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedServiceReplicaDetailResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedServiceReplicaDetailResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12813,7 +12813,7 @@ public:
     }
 
 private:
-    void OnGetDeployedServiceReplicaDetailComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedServiceReplicaDetailComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedServiceReplicaDetail(operation, result_);
         TryComplete(operation->Parent, error);
@@ -12851,8 +12851,8 @@ public:
     virtual ~GetClusterLoadInformationOperation() {};
 
     HRESULT Initialize(
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12860,7 +12860,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetClusterLoadInformationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetClusterLoadInformationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12889,7 +12889,7 @@ public:
     }
 
 private:
-    void OnGetClusterResourceManagerDataComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetClusterResourceManagerDataComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetClusterLoadInformation(operation, clusterLoadInformation_);
         TryComplete(operation->Parent, error);
@@ -12924,9 +12924,9 @@ public:
     virtual ~GetPartitionLoadInformationOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_PARTITION_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_PARTITION_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -12936,7 +12936,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetPartitionLoadInformationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetPartitionLoadInformationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -12966,7 +12966,7 @@ public:
     }
 
 private:
-    void OnGetPartitionLoadInformationComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetPartitionLoadInformationComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetPartitionLoadInformation(operation, partitionLoadInformation_);
         TryComplete(operation->Parent, error);
@@ -13001,9 +13001,9 @@ public:
     virtual ~GetFabricCodeVersionListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_PROVISIONED_CODE_VERSION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_PROVISIONED_CODE_VERSION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13019,7 +13019,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetProvisionedCodeVersionListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetProvisionedCodeVersionListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13049,7 +13049,7 @@ public:
     }
 
 private:
-    void OnGetFabricCodeVersionListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetFabricCodeVersionListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetProvisionedFabricCodeVersionList(operation, result_);
         TryComplete(operation->Parent, error);
@@ -13084,9 +13084,9 @@ public:
     virtual ~GetFabricConfigVersionListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13102,7 +13102,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetProvisionedConfigVersionListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetProvisionedConfigVersionListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13132,7 +13132,7 @@ public:
     }
 
 private:
-    void OnGetFabricConfigVersionListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetFabricConfigVersionListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetProvisionedFabricConfigVersionList(operation, result_);
         TryComplete(operation->Parent, error);
@@ -13167,9 +13167,9 @@ public:
     virtual ~GetNodeLoadInformationOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_NODE_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_NODE_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13182,7 +13182,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetNodeLoadInformationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetNodeLoadInformationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13213,7 +13213,7 @@ public:
     }
 
 private:
-    void OnGetClusterResourceManagerDataComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetClusterResourceManagerDataComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetNodeLoadInformation(operation, NodeLoadInformation_);
         TryComplete(operation->Parent, error);
@@ -13250,9 +13250,9 @@ public:
     virtual ~GetReplicaLoadInformationOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_REPLICA_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_REPLICA_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13263,7 +13263,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetReplicaLoadInformationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetReplicaLoadInformationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13294,7 +13294,7 @@ public:
     }
 
 private:
-    void OnGetReplicaLoadInformationComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetReplicaLoadInformationComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetReplicaLoadInformation(operation, ReplicaLoadInformation_);
         TryComplete(operation->Parent, error);
@@ -13331,9 +13331,9 @@ public:
     virtual ~GetApplicationLoadInformationOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_APPLICATION_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_APPLICATION_LOAD_INFORMATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13346,7 +13346,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationLoadInformationResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationLoadInformationResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13377,7 +13377,7 @@ public:
     }
 
 private:
-    void OnGetClusterResourceManagerDataComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetClusterResourceManagerDataComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetApplicationLoadInformation(operation, ApplicationLoadInformation_);
         TryComplete(operation->Parent, error);
@@ -13413,9 +13413,9 @@ public:
     virtual ~GetServiceNameOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_NAME_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_NAME_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13425,7 +13425,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetServiceNameResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetServiceNameResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13458,7 +13458,7 @@ public:
 
 private:
     void OnGetServiceNameComplete(
-        __in AsyncOperationSPtr const& operation,
+        AsyncOperationSPtr const& operation,
         bool expectedCompletedSynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
@@ -13496,9 +13496,9 @@ public:
     virtual ~GetApplicationNameOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_APPLICATION_NAME_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_APPLICATION_NAME_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13509,7 +13509,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationNameResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationNameResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13542,7 +13542,7 @@ public:
 
 private:
     void OnGetApplicationNameComplete(
-        __in AsyncOperationSPtr const& operation,
+        AsyncOperationSPtr const& operation,
         bool expectedCompletedSynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
@@ -13603,9 +13603,9 @@ public:
     }
 
     HRESULT Initialize(
-        __in const FABRIC_SERVICE_NOTIFICATION_FILTER_DESCRIPTION * description,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_SERVICE_NOTIFICATION_FILTER_DESCRIPTION * description,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13616,7 +13616,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in LONGLONG *result)
+    static HRESULT End(IFabricAsyncOperationContext * context, LONGLONG *result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13646,7 +13646,7 @@ public:
     }
 
 private:
-    void OnRegisterFilterComplete(__in AsyncOperationSPtr const& operation)
+    void OnRegisterFilterComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndRegisterServiceNotificationFilter(operation, filterIdResult_);
         TryComplete(operation->Parent, error);
@@ -13704,9 +13704,9 @@ public:
     }
 
     HRESULT Initialize(
-        __in LONGLONG filterId,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LONGLONG filterId,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13716,7 +13716,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -13740,7 +13740,7 @@ public:
     }
 
 private:
-    void OnUnregisterFilterComplete(__in AsyncOperationSPtr const& operation)
+    void OnUnregisterFilterComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.serviceMgmtClient_->EndUnregisterServiceNotificationFilter(operation);
         TryComplete(operation->Parent, error);
@@ -13778,9 +13778,9 @@ public:
     // Initializes the variables within this class
     // based on input from the passed in QueryDescription
     HRESULT Initialize(
-        __in const PAGED_FABRIC_APPLICATION_TYPE_QUERY_DESCRIPTION * queryDescription,
+        const PAGED_FABRIC_APPLICATION_TYPE_QUERY_DESCRIPTION * queryDescription,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13796,7 +13796,7 @@ public:
     }
 
     // Splits the param result into the list of ApplicationTypes and the PagingStatus
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationTypePagedListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationTypePagedListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -13827,7 +13827,7 @@ public:
 
 private:
 
-    void OnGetApplicationTypePagedListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetApplicationTypePagedListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetApplicationTypePagedList(operation, applicationTypeList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -13854,7 +13854,7 @@ class ComFabricClient::CreateComposeDeploymentOperation :
         ComAsyncOperationContext)
 
 public:
-    CreateComposeDeploymentOperation(__in ComFabricClient & owner)
+    CreateComposeDeploymentOperation(ComFabricClient & owner)
         : ClientAsyncOperation(owner)
         , deploymentName_()
         , dockerComposeFilePath_()
@@ -13875,7 +13875,7 @@ public:
         LPCWSTR repositoryPassword,
         BOOLEAN isPasswordEncrypted,
         DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13901,7 +13901,7 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -13967,9 +13967,9 @@ public:
     virtual ~DeleteComposeDeploymentOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR deploymentName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR deploymentName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -13980,7 +13980,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == nullptr) { return E_POINTER; }
 
@@ -14001,7 +14001,7 @@ public:
     }
 
 private:
-    void OnDeleteComplete(__in AsyncOperationSPtr const& operation)
+    void OnDeleteComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.composeMgmtClient_->EndDeleteComposeDeployment(operation);
         TryComplete(operation->Parent, error);
@@ -14035,9 +14035,9 @@ public:
     virtual ~UpgradeComposeDeploymentOperation() {};
 
     HRESULT Initialize(
-        __in FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_DESCRIPTION const *upgradeDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_DESCRIPTION const *upgradeDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14048,7 +14048,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -14069,7 +14069,7 @@ public:
     }
 
 private:
-    void OnAcceptUpgradeComplete(__in AsyncOperationSPtr const& operation)
+    void OnAcceptUpgradeComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.composeMgmtClient_->EndUpgradeComposeDeployment(operation);
         TryComplete(operation->Parent, error);
@@ -14103,9 +14103,9 @@ public:
     virtual ~GetDeployedApplicationPagedListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_PAGED_DEPLOYED_APPLICATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_PAGED_DEPLOYED_APPLICATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14120,7 +14120,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedApplicationPagedListResult **result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedApplicationPagedListResult **result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14150,7 +14150,7 @@ public:
     }
 
 private:
-    void OnGetDeployedApplicationPagedListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedApplicationPagedListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.queryClient_->EndGetDeployedApplicationPagedList(operation, deployedApplicationList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14186,9 +14186,9 @@ public:
     virtual ~RollbackComposeDeploymentOperation() {};
 
     HRESULT Initialize(
-        __in LPCWSTR deploymentName,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        LPCWSTR deploymentName,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14200,7 +14200,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == nullptr) { return E_POINTER; }
 
@@ -14221,7 +14221,7 @@ public:
     }
 
 private:
-    void OnRollbackComplete(__in AsyncOperationSPtr const& operation)
+    void OnRollbackComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.composeMgmtClient_->EndRollbackComposeDeployment(operation);
         TryComplete(operation->Parent, move(error));
@@ -14255,10 +14255,10 @@ public:
     virtual ~CreateNetworkOperation() {};
 
     HRESULT Initialize(
-        __in wstring &networkName,
-        __in NetworkDescription &networkDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        wstring &networkName,
+        NetworkDescription &networkDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14270,7 +14270,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -14292,7 +14292,7 @@ public:
 
 private:
 
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndCreateNetwork(operation);
         TryComplete(operation->Parent, error);
@@ -14326,9 +14326,9 @@ public:
     virtual ~DeleteNetworkOperation() {};
 
     HRESULT Initialize(
-        __in DeleteNetworkDescription &deleteNetworkDesc,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        DeleteNetworkDescription &deleteNetworkDesc,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14338,7 +14338,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -14360,7 +14360,7 @@ public:
 
 private:
 
-    void OnCreateComplete(__in AsyncOperationSPtr const& operation)
+    void OnCreateComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndDeleteNetwork(operation);
         TryComplete(operation->Parent, error);
@@ -14396,9 +14396,9 @@ public:
     virtual ~GetNetworkListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_NETWORK_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_NETWORK_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14412,7 +14412,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetNetworkListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetNetworkListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14454,7 +14454,7 @@ public:
 
 private:
 
-    void OnGetNetworkListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetNetworkListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndGetNetworkList(operation, networkList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14492,9 +14492,9 @@ public:
     virtual ~GetNetworkApplicationListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_NETWORK_APPLICATION_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_NETWORK_APPLICATION_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14508,7 +14508,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetNetworkApplicationListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetNetworkApplicationListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14539,7 +14539,7 @@ public:
 
 private:
 
-    void OnGetNetworkApplicationListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetNetworkApplicationListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndGetNetworkApplicationList(operation, networkApplicationList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14577,9 +14577,9 @@ public:
     virtual ~GetNetworkNodeListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_NETWORK_NODE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_NETWORK_NODE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14593,7 +14593,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetNetworkNodeListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetNetworkNodeListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14624,7 +14624,7 @@ public:
 
 private:
 
-    void OnGetNetworkNodeListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetNetworkNodeListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndGetNetworkNodeList(operation, networkNodeList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14662,9 +14662,9 @@ public:
     virtual ~GetApplicationNetworkListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_APPLICATION_NETWORK_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_APPLICATION_NETWORK_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14678,7 +14678,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetApplicationNetworkListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetApplicationNetworkListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14709,7 +14709,7 @@ public:
 
 private:
 
-    void OnGetApplicationNetworkListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetApplicationNetworkListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndGetApplicationNetworkList(operation, applicationNetworkList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14747,9 +14747,9 @@ public:
     virtual ~GetDeployedNetworkListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_NETWORK_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_NETWORK_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14763,7 +14763,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedNetworkListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedNetworkListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14794,7 +14794,7 @@ public:
 
 private:
 
-    void OnGetDeployedNetworkListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedNetworkListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndGetDeployedNetworkList(operation, deployedNetworkList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14832,9 +14832,9 @@ public:
     virtual ~GetDeployedNetworkCodePackageListOperation() {};
 
     HRESULT Initialize(
-        __in const FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_DESCRIPTION * queryDescription,
-        __in DWORD timeoutMilliSeconds,
-        __in IFabricAsyncOperationCallback * callback)
+        const FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_DESCRIPTION * queryDescription,
+        DWORD timeoutMilliSeconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -14848,7 +14848,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __in IFabricGetDeployedNetworkCodePackageListResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricGetDeployedNetworkCodePackageListResult ** result)
     {
         if (context == NULL || result == NULL) { return E_POINTER; }
 
@@ -14879,7 +14879,7 @@ public:
 
 private:
 
-    void OnGetDeployedNetworkCodePackageListComplete(__in AsyncOperationSPtr const& operation)
+    void OnGetDeployedNetworkCodePackageListComplete(AsyncOperationSPtr const& operation)
     {
         auto error = Owner.networkMgmtClient_->EndGetDeployedNetworkCodePackageList(operation, deployedNetworkCodePackageList_, pagingStatus_);
         TryComplete(operation->Parent, error);
@@ -14989,7 +14989,7 @@ HRESULT ComFabricClient::Initialize()
     return S_OK;
 }
 
-HRESULT ComFabricClient::CreateComFabricClient(IClientFactoryPtr const&factory, __out ComPointer<ComFabricClient> &resultCPtr)
+HRESULT ComFabricClient::CreateComFabricClient(IClientFactoryPtr const&factory, ComPointer<ComFabricClient> &resultCPtr)
 {
     ComPointer<ComFabricClient> clientCPtr = make_com<ComFabricClient>(factory);
     auto hr = clientCPtr->Initialize();
@@ -18893,7 +18893,7 @@ HRESULT ComFabricClient::EndResolveNameOwner(
 
 HRESULT ComFabricClient::NodeIdFromNameOwnerAddress(
     /* [in] */ LPCWSTR address,
-    _Out_writes_bytes_(sizeof(Federation::Nodeid)) void * federationNodeId)
+    void * federationNodeId)
 {
     if ((address == NULL) || (federationNodeId == NULL))
     {
@@ -18910,7 +18910,7 @@ HRESULT ComFabricClient::NodeIdFromNameOwnerAddress(
 
 HRESULT ComFabricClient::NodeIdFromFMAddress(
     /* [in] */ LPCWSTR address,
-    _Out_writes_bytes_(sizeof(Federation::Nodeid)) void * federationNodeId)
+    void * federationNodeId)
 {
     if ((address == NULL) || (federationNodeId == NULL))
     {

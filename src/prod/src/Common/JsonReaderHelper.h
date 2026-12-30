@@ -10,7 +10,6 @@
 #include <string>
 #include <type_traits>
 #include <vector>
-#include <ktl.h>
 #include <limits.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"

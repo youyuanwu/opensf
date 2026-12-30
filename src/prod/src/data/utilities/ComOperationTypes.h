@@ -1,11 +1,8 @@
 #pragma once
 
-#ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 import opensf.fabricruntime;
-#else
-#include <FabricRuntime.h>
-#endif
-#include "Common/ComUnknownBase.h"
 #include "OperationTypes.h"
 #include <KUnknown.h>
 #include "ComOperationData.h"

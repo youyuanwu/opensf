@@ -18,7 +18,7 @@ namespace Management
 
         public:
             ClusterBaselineAsyncOperation(
-                __in RolloutManager & rolloutManager,
+                RolloutManager & rolloutManager,
                 Common::ActivityId const & activityId,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,

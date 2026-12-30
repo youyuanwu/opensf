@@ -1,10 +1,11 @@
 module;
 
 #include <memory>
-#include "Common/ComImports.h"
 #include "Common/RootedObjectPointer.h"
 
 export module opensf.api.proxies;
+
+import opensf.common.com;
 
 export namespace Api
 {
@@ -20,7 +21,7 @@ export namespace Api
     }
 
     template<class Interface, class Wrapper, class Proxy, class Handler>
-    Common::RootedObjectPointer<Interface> UnwrapOrCreateProxy(Handler * handler, REFIID classId)
+    Common::RootedObjectPointer<Interface> UnwrapOrCreateProxy(Handler * handler, IID const & classId)
     {
         if (!handler) { return {}; }
 

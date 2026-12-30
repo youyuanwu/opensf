@@ -6,7 +6,7 @@
 #pragma once 
 
 #include <string>
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 
 namespace Common
 {

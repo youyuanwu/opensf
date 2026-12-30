@@ -30,7 +30,7 @@ namespace Reliability
             virtual ~CloseOperation() { }
 
             static HRESULT End(
-                __in IFabricAsyncOperationContext * context);
+                IFabricAsyncOperationContext * context);
 
         protected:
 

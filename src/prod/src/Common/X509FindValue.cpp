@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/X509FindValue.h"
+import opensf.win32.scalars;
+import opensf.win32.certificates;
 #include "Common/NtStatusInterop.h"
-#include <FabricTypes.h>
 #include <KtlStatus.h>
-#include <wincrypt.h>
 #include "Common/CommonName.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -20,6 +20,7 @@
 #include "Common/X509FindType.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -119,8 +120,8 @@ ErrorCode X509FindValue::Create(X509FindType::Enum type, std::wstring const & va
             wstring oid = value.substr(0, pos);
             string oidAnsi;
             StringUtility::UnicodeToAnsi(oid, oidAnsi);
-            if (!StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), szOID_SUBJECT_ALT_NAME) &&
-                !StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), szOID_SUBJECT_ALT_NAME2))
+            if (!StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), opensf::win32::LegacySubjectAltNameOid) &&
+                !StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), opensf::win32::SubjectAltNameOid))
                 return Common::NtStatusInterop::ToErrorCode(ktl::status::not_supported);
 
             wstring extensionValue = value.substr(pos + 1, value.size() - pos - 1);

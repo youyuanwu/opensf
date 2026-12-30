@@ -1,15 +1,15 @@
 #include <memory>
 #include <string>
-#include <FabricCommon_.h>
-#include "Common/ComConfigStore.h"
-#include "Common/ComPointer.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/Environment.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
 #include "Common/FileConfigStore.h"
 #include "Common/Global.h"
+#include "Common/ComBaseImports.h"
+
+import opensf.fabriccommon.internal;
+import opensf.win32.errors;
+import opensf.common.com.config;
 
 using namespace Common;
 
@@ -25,7 +25,7 @@ HRESULT FabricGetConfigStore(
 {
     if (!result) { return E_POINTER; }
 
-    if (!File::Exists(TestConfigPath())) { return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND); }
+    if (!File::Exists(TestConfigPath())) { return opensf::win32::FromWin32(opensf::win32::FileNotFound); }
     static auto settings = std::make_shared<FileConfigStore>(TestConfigPath());
     ComPointer<IFabricConfigStoreUpdateHandler> updateHandler;
     if (handler) { updateHandler.SetAndAddRef(handler); }

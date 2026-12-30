@@ -18,7 +18,7 @@ namespace Api
             ::FABRIC_PARTITION_ID,
             ::FABRIC_REPLICA_ID,
             IGatewayResourceManagerPtr const &,
-            __out std::wstring & serviceAddress) = 0;
+            std::wstring & serviceAddress) = 0;
 
         virtual void UnregisterGatewayResourceManager(
             ::FABRIC_PARTITION_ID,

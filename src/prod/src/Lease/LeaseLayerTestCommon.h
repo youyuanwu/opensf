@@ -12,7 +12,7 @@
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeoutHelper.h"
-#include "../inc/public/leaselayerinc.h"
+import opensf.lease.types;
 
 #include "Common/Config.h"
 

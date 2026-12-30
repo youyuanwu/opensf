@@ -9,7 +9,7 @@
 #include <type_traits>
 #include <utility>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 
 namespace opensf
 {

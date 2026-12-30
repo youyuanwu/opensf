@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 #include "NotificationTypes.h"
-#include <winerror.h>
 #include "Common/CompletedAsyncOperation.h"
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "Transport/IpcTypes.h"
 #include "ProxyToEntreeServiceIpcChannel.h"
 #include "ServiceNotificationManagerProxy.h"
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace std;
@@ -711,7 +711,7 @@ void ServiceNotificationManagerProxy::OnClientConnectionFault(ISendTarget const 
     //
     // (ERROR_NETNAME_DELETED) 0x80070040
     // 
-    if (error.IsError(ErrorCode::FromWin32Error(ERROR_NETNAME_DELETED).ReadValue()))
+    if (error.IsError(ErrorCode::FromWin32Error(opensf::win32::NetNameDeleted).ReadValue()))
     {
         WriteNoise(
             TraceComponent, 

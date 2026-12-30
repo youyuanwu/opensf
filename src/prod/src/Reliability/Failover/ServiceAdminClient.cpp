@@ -107,7 +107,7 @@ class ServiceAdminClient::NodeDeactivationBaseAsyncOperation : public AsyncOpera
 public:
 
     NodeDeactivationBaseAsyncOperation(
-        __in ServiceAdminClient & serviceAdminClient,
+        ServiceAdminClient & serviceAdminClient,
         FabricActivityHeader const& activityHeader,
         TimeSpan const timeout,
         AsyncCallback const& callback,
@@ -152,7 +152,7 @@ protected:
         this->SendRequestToFM(thisSPtr);
     }
 
-    virtual ErrorCode OnProcessReply(__in MessageUPtr & reply)
+    virtual ErrorCode OnProcessReply(MessageUPtr & reply)
     {
         return TryExtractErrorCodeFromBasicFailoverReplyMessage(*reply);
     }
@@ -205,7 +205,7 @@ private:
         this->ProcessReply(operation->Parent, error, reply);
     }
 
-    void ProcessReply(AsyncOperationSPtr const& thisSPtr, __in ErrorCode & error, __in MessageUPtr & reply)
+    void ProcessReply(AsyncOperationSPtr const& thisSPtr, ErrorCode & error, MessageUPtr & reply)
     {
         if (error.IsSuccess())
         {
@@ -256,7 +256,7 @@ class ServiceAdminClient::DeactivateNodesAsyncOperation : public NodeDeactivatio
 public:
 
     DeactivateNodesAsyncOperation(
-        __in ServiceAdminClient & serviceAdminClient,
+        ServiceAdminClient & serviceAdminClient,
         map<Federation::NodeId, NodeDeactivationIntent::Enum> && deactivations,
         wstring const & batchId,
         FabricActivityHeader const& activityHeader,
@@ -289,7 +289,7 @@ class ServiceAdminClient::RemoveNodeDeactivationsAsyncOperation : public NodeDea
 public:
 
     RemoveNodeDeactivationsAsyncOperation(
-        __in ServiceAdminClient & serviceAdminClient,
+        ServiceAdminClient & serviceAdminClient,
         wstring const & batchId,
         FabricActivityHeader const& activityHeader,
         TimeSpan const timeout,
@@ -320,7 +320,7 @@ class ServiceAdminClient::GetNodeDeactivationStatusAsyncOperation : public NodeD
 public:
 
     GetNodeDeactivationStatusAsyncOperation(
-        __in ServiceAdminClient & serviceAdminClient,
+        ServiceAdminClient & serviceAdminClient,
         wstring const & batchId,
         FabricActivityHeader const& activityHeader,
         TimeSpan const timeout,
@@ -344,8 +344,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out NodeDeactivationStatus::Enum & status,
-        __out vector<NodeProgress> & progressDetails)
+        NodeDeactivationStatus::Enum & status,
+        vector<NodeProgress> & progressDetails)
     {
         auto casted = AsyncOperation::End<GetNodeDeactivationStatusAsyncOperation>(operation);
 
@@ -360,7 +360,7 @@ public:
 
 protected:
 
-    virtual ErrorCode OnProcessReply(__in MessageUPtr & reply)
+    virtual ErrorCode OnProcessReply(MessageUPtr & reply)
     {
         ErrorCode error(ErrorCodeValue::Success);
 
@@ -442,7 +442,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginCreateService(
     return operation;
 }
 
-ErrorCode ServiceAdminClient::EndCreateService(AsyncOperationSPtr const & operation, __out CreateServiceReplyMessageBody & body)
+ErrorCode ServiceAdminClient::EndCreateService(AsyncOperationSPtr const & operation, CreateServiceReplyMessageBody & body)
 {
     ActivityId activityId = operation->PopOperationContext<ActivityId>()->Context;
 
@@ -523,7 +523,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginUpdateService(
     return operation;
 }
 
-ErrorCode ServiceAdminClient::EndUpdateService(AsyncOperationSPtr const & operation, __out UpdateServiceReplyMessageBody & body)
+ErrorCode ServiceAdminClient::EndUpdateService(AsyncOperationSPtr const & operation, UpdateServiceReplyMessageBody & body)
 {
     bool isTargetFMM = operation->PopOperationContext<bool>()->Context;
     ActivityId activityId = operation->PopOperationContext<ActivityId>()->Context;
@@ -764,8 +764,8 @@ AsyncOperationSPtr ServiceAdminClient::BeginGetNodeDeactivationStatus(
 
 ErrorCode ServiceAdminClient::EndGetNodeDeactivationsStatus(
     AsyncOperationSPtr const & operation,
-    __out NodeDeactivationStatus::Enum & status,
-    __out vector<NodeProgress> & progressDetails)
+    NodeDeactivationStatus::Enum & status,
+    vector<NodeProgress> & progressDetails)
 {
     ErrorCode error = GetNodeDeactivationStatusAsyncOperation::End(operation, status, progressDetails);
 
@@ -1053,7 +1053,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescriptionInternal(
     return operation;
 }
 
-Common::ErrorCode ServiceAdminClient::EndGetServiceDescription(AsyncOperationSPtr const& operation, __out ServiceDescriptionReplyMessageBody & body)
+Common::ErrorCode ServiceAdminClient::EndGetServiceDescription(AsyncOperationSPtr const& operation, ServiceDescriptionReplyMessageBody & body)
 {
     bool isTargetFMM = operation->PopOperationContext<bool>()->Context;
     ActivityId activityId = operation->PopOperationContext<ActivityId>()->Context;

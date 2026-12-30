@@ -14,30 +14,30 @@ class BackupCallbackHandler
 
 public:
     static HRESULT Create(
-        __in KAllocator& allocator,
-        __in fnUploadAsync uploadAsyncCallback,
-        __in void* uploadAsyncCallbackContext_,
-        __out BackupCallbackHandler::SPtr& result);
+        KAllocator& allocator,
+        fnUploadAsync uploadAsyncCallback,
+        void* uploadAsyncCallbackContext_,
+        BackupCallbackHandler::SPtr& result);
 
     static HRESULT Create(
-        __in KAllocator& allocator,
-        __in fnUploadAsync2 uploadAsyncCallback,
-        __in void* uploadAsyncCallbackContext_,
-        __out BackupCallbackHandler::SPtr& result);
+        KAllocator& allocator,
+        fnUploadAsync2 uploadAsyncCallback,
+        void* uploadAsyncCallbackContext_,
+        BackupCallbackHandler::SPtr& result);
 
     ktl::Awaitable<bool> UploadBackupAsync(
-        __in TxnReplicator::BackupInfo backupInfo,
-        __in ktl::CancellationToken const & cancellationToken);
+        TxnReplicator::BackupInfo backupInfo,
+        ktl::CancellationToken const & cancellationToken);
 private:
     BackupCallbackHandler(
-        __in fnUploadAsync uploadAsyncCallback,
-        __in void* uploadAsyncCallbackContext);
+        fnUploadAsync uploadAsyncCallback,
+        void* uploadAsyncCallbackContext);
 
     BackupCallbackHandler(
-        __in fnUploadAsync2 uploadAsyncCallback,
-        __in void* uploadAsyncCallbackContext);
+        fnUploadAsync2 uploadAsyncCallback,
+        void* uploadAsyncCallbackContext);
 
-    void SetResult(__in bool result);
+    void SetResult(bool result);
     fnUploadAsync uploadAsyncCallback_;
     fnUploadAsync2 uploadAsyncCallback2_;
     void* uploadAsyncCallbackContext_;

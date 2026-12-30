@@ -41,7 +41,7 @@ HRESULT ComStatelessServiceInstance::BeginOpen(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    UNREFERENCED_PARAMETER(partition);
+    (void)partition;
 
     WriteNoise(TraceType, id_, "Opening {0}", serviceName_);
 

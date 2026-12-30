@@ -2,7 +2,7 @@
 
 #include "Common/AsyncFabricComponent.h"
 #include "Common/FabricNodeConfig.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Reliability/Failover/ResolverTypes.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
@@ -10,7 +10,7 @@
 #include "api/definitions/IStatefulServiceFactory.h"
 #include "systemservices/SystemServiceFilterHeader.h"
 #include "systemservices/SystemServiceLocation.h"
-#include "INamingMessageProcessor.h"
+#include "MessageProcessorTypes.h"
 #include "IGateway.h"
 #include "NamingPointers.h"
 #include "NamingService.h"

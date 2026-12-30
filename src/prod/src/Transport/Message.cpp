@@ -6,7 +6,7 @@
 #include "Transport/ComponentImports.h"
 #include "Common/NtStatusInterop.h"
 #include "Transport/EventTypes.h"
-#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/ClientRoleHeader.h"
 

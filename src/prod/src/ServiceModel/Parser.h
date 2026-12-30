@@ -6,6 +6,7 @@
 #pragma once
 
 #include <map>
+#include "Common/ByteBufferTypes.h"
 #include "Common/ComPointerFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/TimeSpan.h"

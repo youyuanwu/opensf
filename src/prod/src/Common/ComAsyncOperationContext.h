@@ -15,7 +15,7 @@
 #include "Common/AsyncOperationState.h"
 #include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComUnknownBaseDeclaration.h"
 #include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"

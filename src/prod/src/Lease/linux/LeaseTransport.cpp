@@ -11,6 +11,10 @@
 #include "Transport/TcpTransportUtility.h"
 #include <sys/epoll.h>
 #include "Common/EventLoop.h"
+#include "Common/ByteBuffer.h"
+#include "Common/TimeSpan.h"
+#include "Transport/MessageBodyTypes.h"
+#include "ServiceModel/transport/SecurityProvider.h"
 #include "Transport/BufferTypes.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Transport/LTBufferFactory.h"
@@ -37,7 +41,6 @@ namespace
     }
 }
 
-_Use_decl_annotations_
 NTSTATUS TransportCreate(
     PTRANSPORT_LISTEN_ENDPOINT pAddress,
     SecuritySettings const* securitySettings,
@@ -70,7 +73,7 @@ NTSTATUS TransportCreate(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, __in TRANSPORT_MESSAGE_RECEIVED_CALLBACK callback, __in PVOID state)
+NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, TRANSPORT_MESSAGE_RECEIVED_CALLBACK callback, PVOID state)
 {
     transport->SetMessageHandler([callback, state] (MessageUPtr & message, ISendTarget::SPtr const & sender) {
         vector<const_buffer> buffers;
@@ -108,12 +111,12 @@ void TransportRelease(PLEASE_TRANSPORT & transport)
     transport.reset();
 }
 
-VOID TransportAbortConnections(__in PTRANSPORT_SENDTARGET const & Target)
+VOID TransportAbortConnections(PTRANSPORT_SENDTARGET const & Target)
 {
     Target->Reset();
 }
 
-void TransportClearConnections(__in PLEASE_TRANSPORT const & Transport)
+void TransportClearConnections(PLEASE_TRANSPORT const & Transport)
 {
     Transport->Test_Reset();
 }
@@ -136,19 +139,19 @@ bool IsTransportClosed(_LEASE_AGENT_CONTEXT const* leaseAgent)
     return leaseAgent->TransportClosed;
 }
 
-NTSTATUS TransportResolveTarget(__in PLEASE_TRANSPORT const & Transport, __in PTRANSPORT_LISTEN_ENDPOINT Address, __out PTRANSPORT_SENDTARGET & target)
+NTSTATUS TransportResolveTarget(PLEASE_TRANSPORT const & Transport, PTRANSPORT_LISTEN_ENDPOINT Address, PTRANSPORT_SENDTARGET & target)
 {
     target = Transport->ResolveTarget(TcpTransportUtility::ConstructAddressString(Address->Address, Address->Port));
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportReleaseTarget(__in PTRANSPORT_SENDTARGET & Target)
+NTSTATUS TransportReleaseTarget(PTRANSPORT_SENDTARGET & Target)
 {
     Target.reset();
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportBlockConnection(__in PTRANSPORT_SENDTARGET const & Target, __in BOOLEAN isBlocking)
+NTSTATUS TransportBlockConnection(PTRANSPORT_SENDTARGET const & Target, BOOLEAN isBlocking)
 {
     //LINUXTODO consider use UnreliabableTransport
     if (isBlocking)
@@ -165,39 +168,39 @@ NTSTATUS TransportBlockConnection(__in PTRANSPORT_SENDTARGET const & Target, __i
 
 
 
-std::wstring const & TransportListenEndpoint(__in PTRANSPORT_SENDTARGET Target)
+std::wstring const & TransportListenEndpoint(PTRANSPORT_SENDTARGET Target)
 {
     return Target->LocalAddress();//jc return &(Transport->InputListenEndpoint());
 }
 
-std::wstring const & TransportTargetEndpoint(__in PTRANSPORT_SENDTARGET Target)
+std::wstring const & TransportTargetEndpoint(PTRANSPORT_SENDTARGET Target)
 {
     return Target->Address();//jc return &(Target->GetAddress());
 }
 
-unsigned short TransportTargetSenderListenPort(__in PTRANSPORT_SENDTARGET Target)
+unsigned short TransportTargetSenderListenPort(PTRANSPORT_SENDTARGET Target)
 {
     return 0;//jc return Target->GetSenderListenPort();
 }
 
-PWCHAR TransportIdentifier(__in PLEASE_TRANSPORT const & Transport)
+PWCHAR TransportIdentifier(PLEASE_TRANSPORT const & Transport)
 {
     return (PWCHAR)Transport->IdString.c_str();
 }
 
-PWCHAR TransportIdentifier(__in PTRANSPORT_LISTEN_ENDPOINT endpoint)
+PWCHAR TransportIdentifier(PTRANSPORT_LISTEN_ENDPOINT endpoint)
 {
     return (PWCHAR) TcpTransportUtility::ConstructAddressString(endpoint->Address, endpoint->Port).c_str();
 }
 
-PWCHAR TransportTargetIdentifier(__in PTRANSPORT_SENDTARGET const & Target)
+PWCHAR TransportTargetIdentifier(PTRANSPORT_SENDTARGET const & Target)
 {
     return (PWCHAR)Target->Id().c_str();
 }
 
 NTSTATUS ListenEndpointToWString(
     TRANSPORT_LISTEN_ENDPOINT const * endpoint,
-    __out_bcount(sizeInBytes) PWCHAR string,
+    PWCHAR string,
     USHORT sizeInBytes)
 {
     auto listenAddress = TcpTransportUtility::ConstructAddressString(endpoint->Address, endpoint->Port);
@@ -208,12 +211,12 @@ NTSTATUS ListenEndpointToWString(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportSendBuffer(__in PTRANSPORT_SENDTARGET const & pTarget, __in PVOID Buffer, ULONG Size)
+NTSTATUS TransportSendBuffer(PTRANSPORT_SENDTARGET const & pTarget, PVOID Buffer, ULONG Size)
 {
     return TransportSendBufferNotification(pTarget, Buffer, Size, NULL, NULL);
 }
 
-NTSTATUS TransportSendBufferNotification(__in PTRANSPORT_SENDTARGET const & Target, __in PVOID Buffer, ULONG Size, __in_opt TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback, __in_opt PVOID sendingCallbackState)
+NTSTATUS TransportSendBufferNotification(PTRANSPORT_SENDTARGET const & Target, PVOID Buffer, ULONG Size, TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback, PVOID sendingCallbackState)
 {
     if (Target == nullptr)
     {
@@ -235,7 +238,7 @@ NTSTATUS TransportSendBufferNotification(__in PTRANSPORT_SENDTARGET const & Targ
     {
         //LINUXTODO consider support sending callback in IDatagramTransport
         if (messageSendingCallback)
-        Threadpool::Post([=] { messageSendingCallback(sendingCallbackState, TRUE); });
+        Threadpool::Post([=] { messageSendingCallback(sendingCallbackState, true); });
     }
 
     return status;

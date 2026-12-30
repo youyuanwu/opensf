@@ -1,9 +1,9 @@
 #include "SharedLogSettings.h"
 #include "SharedLogSettingsTypes.h"
 #include "Common/BoundedString.h"
-#include <winerror.h>
 
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 namespace KtlLogger
 {
@@ -11,7 +11,7 @@ namespace KtlLogger
     {
         if (!Common::CopyToFixedBuffer(settings_->Path, settings.ContainerPath.c_str()))
         {
-            auto const hr = HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
+            auto const hr = opensf::win32::FromWin32(opensf::win32::InsufficientBuffer);
             Trace.WriteWarning("SharedLogSettings", "Copy container path '{0}' failed: {1}", settings.ContainerPath, hr);
             return Common::ErrorCode::FromHResult(hr);
         }

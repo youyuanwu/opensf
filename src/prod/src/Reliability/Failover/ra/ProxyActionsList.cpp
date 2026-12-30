@@ -5,7 +5,7 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/Global.h"
 #include "Common/VariableArgument.h"
 #include "ProxyActions.h"

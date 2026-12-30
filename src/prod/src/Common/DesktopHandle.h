@@ -6,7 +6,7 @@
 #pragma once
 
 #include <memory>
-#include <wtypes.h>
+import opensf.win32.records;
 #include "Common/HandleBase.h"
 #include "Common/macro.h"
 

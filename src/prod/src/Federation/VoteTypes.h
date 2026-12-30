@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Federation/SiteNodeTypes.h"
+#include "Federation/SiteNodeImports.h"
 #include "Federation/StateMachineAction.h"
 #include "Federation/GlobalLease.h"
 #include "Federation/TicketTransfer.h"

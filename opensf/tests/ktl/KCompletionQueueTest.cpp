@@ -14,10 +14,11 @@
 #include <KxmCompletionQueue.h>
 #include <KxmDevice.h>
 #include <KxmFile.h>
-#include <HandleValues.h>
-#include <winerror.h>
 
 import opensf.os.error;
+import opensf.win32.errors;
+import opensf.win32.records;
+import opensf.win32.scalars;
 
 // The mock and client share KUShared.h, so the mock alone cannot detect driver ABI drift.
 static_assert(sizeof(KXMOpenCommand) == 24 && sizeof(KXMAssociationCommand) == 24);
@@ -182,17 +183,17 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
 static void CheckStandaloneQueue()
 {
     // Standalone KXM callers can post opaque keys even with no I/O request.
-    auto port = KXMCreateIoCompletionPort(KXM_USER_EMULATION_FD, INVALID_HANDLE_VALUE, nullptr, 0, 1);
-    KInvariant(port && port != INVALID_HANDLE_VALUE);
+    auto port = KXMCreateIoCompletionPort(KXM_USER_EMULATION_FD, opensf::win32::InvalidHandleValue, nullptr, 0, 1);
+    KInvariant(port && port != opensf::win32::InvalidHandleValue);
     OVERLAPPED request{};
     KInvariant(KXMPostQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, 13, 0, nullptr));
     KInvariant(KXMPostQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, 42, UINTPTR_MAX, &request));
     DWORD bytes;
     ULONG_PTR key;
     OVERLAPPED* received;
-    KInvariant(KXMGetQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, &bytes, &key, &received, INFINITE));
+    KInvariant(KXMGetQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, &bytes, &key, &received, opensf::win32::Infinite));
     KInvariant(bytes == 13 && key == 0 && !received);
-    KInvariant(KXMGetQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, &bytes, &key, &received, INFINITE));
+    KInvariant(KXMGetQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, &bytes, &key, &received, opensf::win32::Infinite));
     KInvariant(bytes == 42 && key == UINTPTR_MAX && received == &request);
     KInvariant(KXMCloseIoCompletionPort(KXM_USER_EMULATION_FD, port));
 }
@@ -200,13 +201,13 @@ static void CheckStandaloneQueue()
 static void CheckUserTransfers()
 {
     auto emulated = KXM_USER_EMULATION_FD;
-    auto port = KXMCreateIoCompletionPort(emulated, INVALID_HANDLE_VALUE, nullptr, 0, 1);
+    auto port = KXMCreateIoCompletionPort(emulated, opensf::win32::InvalidHandleValue, nullptr, 0, 1);
     std::uint32_t flags = KXMFLAG_USE_FILESYSTEM_ONLY;
     auto file = KXMCreateFile(emulated, device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
-    KInvariant(file != INVALID_HANDLE_VALUE && port);
+    KInvariant(file != opensf::win32::InvalidHandleValue && port);
     KInvariant(KXMCreateIoCompletionPort(emulated, file, port, UINTPTR_MAX, 1) == port);
     KInvariant(!KXMCreateIoCompletionPort(emulated, file, port, 0, 1));
-    KInvariant(opensf::os::last_error() == ERROR_ALREADY_ASSIGNED);
+    KInvariant(opensf::os::last_error() == opensf::win32::AlreadyAssigned);
 
     const auto page = getpagesize();
     std::vector<char> data(2 * page);
@@ -219,18 +220,18 @@ static void CheckUserTransfers()
     KInvariant(KXMWriteFileGatherAsync(emulated, file, fragments, KXM_MAX_FILE_SG + 1, &request)
         == STATUS_INVALID_PARAMETER);
     KInvariant(KXMWriteFileGatherAsync(emulated, file, fragments, 2, &request) == STATUS_PENDING);
-    auto result = ktl::kxm::Take(emulated, port, INFINITE);
+    auto result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Key == UINTPTR_MAX);
     KInvariant(request.Internal == STATUS_SUCCESS && request.InternalHigh == 2 * page && result->Bytes == 2 * page);
 
     KInvariant(KXMWriteFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
-    result = ktl::kxm::Take(emulated, port, INFINITE);
+    result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Bytes == 0);
     KInvariant(static_cast<NTSTATUS>(request.Internal) == STATUS_DISK_FULL && request.InternalHigh == 0);
 
     // The mock device is /dev/null: EOF must not inherit the last write's ENOSPC.
     KInvariant(KXMReadFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
-    result = ktl::kxm::Take(emulated, port, INFINITE);
+    result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Bytes == 0);
     KInvariant(static_cast<NTSTATUS>(request.Internal) == STATUS_INTERNAL_ERROR);
     KInvariant(KXMCloseFile(emulated, file) == STATUS_SUCCESS);
@@ -240,27 +241,27 @@ static void CheckUserTransfers()
 static void CheckCompletionErrors()
 {
     ktl::KxmDevice shared;
-    auto port = KXMCreateIoCompletionPort(shared.Get(), INVALID_HANDLE_VALUE, nullptr, 0, 1);
+    auto port = KXMCreateIoCompletionPort(shared.Get(), opensf::win32::InvalidHandleValue, nullptr, 0, 1);
     KInvariant(port && KXMRegisterCompletionThread(shared.Get(), port));
 
-    auto invalid = ktl::kxm::Take(INVALID_HANDLE_VALUE, port, 0);
+    auto invalid = ktl::kxm::Take(opensf::win32::InvalidHandleValue, port, 0);
     KInvariant(!invalid && invalid.error() == std::errc::bad_file_descriptor);
     auto timeout = ktl::kxm::Take(shared.Get(), port, 0);
-    KInvariant(!timeout && timeout.error() == opensf::os::windows_error_code(ERROR_TIMEOUT));
+    KInvariant(!timeout && timeout.error() == opensf::os::windows_error_code(opensf::win32::Timeout));
 
     OVERLAPPED request{};
     OVERLAPPED* received = &request;
     DWORD bytes = 0;
     ULONG_PTR key = 0;
     KInvariant(!KXMGetQueuedCompletionStatus(shared.Get(), port, &bytes, &key, &received, 0));
-    KInvariant(!received && opensf::os::last_error() == ERROR_TIMEOUT);
-    KInvariant(!KXMPostQueuedCompletionStatus(INVALID_HANDLE_VALUE, port, 0, 0, nullptr));
-    KInvariant(opensf::os::last_error() == ERROR_INVALID_HANDLE);
+    KInvariant(!received && opensf::os::last_error() == opensf::win32::Timeout);
+    KInvariant(!KXMPostQueuedCompletionStatus(opensf::win32::InvalidHandleValue, port, 0, 0, nullptr));
+    KInvariant(opensf::os::last_error() == opensf::win32::InvalidHandle);
 
     request.Internal = STATUS_UNEXPECTED_IO_ERROR;
     KInvariant(KXMPostQueuedCompletionStatus(shared.Get(), port, 0, 37, &request));
     KInvariant(!KXMGetQueuedCompletionStatus(shared.Get(), port, &bytes, &key, &received, 0));
-    KInvariant(received == &request && key == 37 && opensf::os::last_error() == ERROR_IO_DEVICE);
+    KInvariant(received == &request && key == 37 && opensf::os::last_error() == opensf::win32::IoDevice);
     KInvariant(KXMUnregisterCompletionThread(shared.Get(), port));
     KInvariant(KXMCloseIoCompletionPort(shared.Get(), port));
 }
@@ -270,7 +271,7 @@ static void CheckFileStatus()
     ktl::KxmDevice shared;
     ULONG flags = 0;
     auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
-    KInvariant(file != INVALID_HANDLE_VALUE);
+    KInvariant(file != opensf::win32::InvalidHandleValue);
     OVERLAPPED request{};
     request.OffsetHigh = 1;
     request.Offset = 0x2000;
@@ -278,7 +279,7 @@ static void CheckFileStatus()
     KInvariant(KXMReadFileAsync(shared.Get(), file, nullptr, 1, &request) == STATUS_SUCCESS);
     KInvariant(KXMReadFileScatterAsync(shared.Get(), file, &fragment, 1, &request) == STATUS_PENDING);
     KInvariant(KXMWriteFileGatherAsync(shared.Get(), file, &fragment, 1, &request) == STATUS_DISK_FULL);
-    KInvariant(KXMWriteFileAsync(INVALID_HANDLE_VALUE, file, nullptr, 1, &request) == STATUS_INVALID_HANDLE);
+    KInvariant(KXMWriteFileAsync(opensf::win32::InvalidHandleValue, file, nullptr, 1, &request) == STATUS_INVALID_HANDLE);
     KInvariant(KXMCloseFile(shared.Get(), file) == STATUS_SUCCESS);
 }
 
@@ -326,11 +327,11 @@ static void CheckDriverQueue(KtlSystem& system)
     ktl::KxmDevice shared;
     ULONG flags = KXMFLAG_USE_FILESYSTEM_ONLY;
     auto file = KXMCreateFile(shared.Get(), device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
-    KInvariant(file != INVALID_HANDLE_VALUE);
+    KInvariant(file != opensf::win32::InvalidHandleValue);
     void* registration = nullptr;
     auto callback = [](void* context, OVERLAPPED* request, DWORD error, ULONG bytes)
     {
-        KInvariant(error == ERROR_IO_DEVICE && bytes == 0);
+        KInvariant(error == opensf::win32::IoDevice && bytes == 0);
         KInvariant(static_cast<NTSTATUS>(request->Internal) == STATUS_UNEXPECTED_IO_ERROR);
         static_cast<KAutoResetEvent*>(context)->SetEvent();
     };

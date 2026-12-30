@@ -32,7 +32,7 @@ StringLiteral const TraceType("CodePackage");
 
 class CodePackage::UpdateContextAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(UpdateContextAsyncOperation)
 
@@ -563,7 +563,7 @@ private:
 
 class CodePackage::ApplicationHostCodePackageOperation :
     public AsyncOperation,
-    TextTraceComponent<TraceTaskCodes::Hosting>
+    Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
 public:
     ApplicationHostCodePackageOperation(

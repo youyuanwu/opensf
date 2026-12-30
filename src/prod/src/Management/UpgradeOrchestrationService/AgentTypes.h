@@ -1,6 +1,6 @@
 #pragma once
 
-#include <FabricUpgradeOrchestrationService_.h>
+import opensf.fabricupgradeorchestrationservice.internal;
 #include "Management/Common/ServiceAgentTypes.h"
 #include "ServiceModel/ManagementTypes.h"
 #include "client/ClientServerTransport/SystemMessageTypes.h"

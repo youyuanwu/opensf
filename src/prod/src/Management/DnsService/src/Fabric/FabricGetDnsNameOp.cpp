@@ -13,11 +13,11 @@ using namespace DNS;
 
 /*static*/
 void FabricGetDnsNameOp::Create(
-    __out FabricGetDnsNameOp::SPtr& spNotification,
-    __in KAllocator& allocator,
-    __in IDnsCache& cache,
-    __in KString& serviceName,
-    __in IFabricServiceManagementClient& fabricServiceClient
+    FabricGetDnsNameOp::SPtr& spNotification,
+    KAllocator& allocator,
+    IDnsCache& cache,
+    KString& serviceName,
+    IFabricServiceManagementClient& fabricServiceClient
 )
 {
     spNotification = _new(TAG, allocator) FabricGetDnsNameOp(cache, serviceName, fabricServiceClient);
@@ -25,9 +25,9 @@ void FabricGetDnsNameOp::Create(
 }
 
 FabricGetDnsNameOp::FabricGetDnsNameOp(
-    __in IDnsCache& cache,
-    __in KString& serviceName,
-    __in IFabricServiceManagementClient& fabricServiceClient
+    IDnsCache& cache,
+    KString& serviceName,
+    IFabricServiceManagementClient& fabricServiceClient
 ) : _cache(cache),
 _spServiceName(&serviceName)
 {
@@ -63,14 +63,14 @@ void FabricGetDnsNameOp::OnStart()
 }
 
 void FabricGetDnsNameOp::StartResolve(
-    __in KAsyncContextBase* const parent
+    KAsyncContextBase* const parent
 )
 {
     Start(parent, nullptr/*completionCallback*/);
 }
 
 void FabricGetDnsNameOp::OnFabricGetServiceDescriptionCompleted(
-    __in IFabricAsyncOperationContext* pContext
+    IFabricAsyncOperationContext* pContext
 )
 {
     KString::SPtr spDnsName;
