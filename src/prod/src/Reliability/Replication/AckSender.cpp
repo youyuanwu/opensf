@@ -5,6 +5,8 @@
 
 #include "SettingsTypes.h"
 #include "EndpointTypes.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Stopwatch.h"
 #include "Common/Timer.h"
 #include "AckSender.h"
 

@@ -5,7 +5,7 @@
 
 #include "HealthTypes.h"
 
-#include "ComTestOperation.h"
+#include "Common/TextTraceComponent.h"
 #include "TestHealthClient.h"
 
 import boost.ut;
@@ -20,6 +20,7 @@ namespace ReplicationUnitTest
     using namespace std;
     using namespace Reliability::ReplicationComponent;
 
+    using ReplicationTrace = TextTraceComponent<TraceTaskCodes::Replication>;
 
     static Common::StringLiteral const Source("TESTBatchedHealthReporter");
 
@@ -59,7 +60,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(false);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestDisabled. Partition = {0}", endpoint.PartitionId);
         
@@ -86,7 +87,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestOk. Partition = {0}", endpoint.PartitionId);
         
@@ -111,7 +112,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestSimpleWarningReport. Partition = {0}", endpoint.PartitionId);
         
@@ -138,7 +139,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestWarningsWithinIntervalReport. Partition = {0}", endpoint.PartitionId);
         
@@ -169,7 +170,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestWarningsWithinIntervalAndCloseImmediatelyReport. Partition = {0}", endpoint.PartitionId);
         
@@ -198,7 +199,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestWarningsAndOkWithinIntervalReport. Partition = {0}", endpoint.PartitionId);
         
@@ -229,7 +230,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestWarningAndOkin2IntervalsReport. Partition = {0}", endpoint.PartitionId);
         
@@ -257,7 +258,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId endpoint(Common::Guid::NewGuid(), 0);
         auto healthClient = HealthClient::Create(true);
 
-        ComTestOperation::WriteInfo(
+        ReplicationTrace::WriteInfo(
             Source,
             "Start TestOksWithinIntervalReport. Partition = {0}", endpoint.PartitionId);
         

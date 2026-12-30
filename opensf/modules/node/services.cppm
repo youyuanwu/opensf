@@ -43,7 +43,6 @@ module;
 #include "Management/FileStoreService/FileStoreServiceConfig.h"
 #include "data/txnreplicator/TransactionalReplicatorPointers.h"
 #include "Reliability/Failover/FailoverPointers.h"
-namespace Common { template<class T> class ReaderQueue; }
 #include "Reliability/Replication/ReplicationPointers.h"
 #include "ServiceModel/HealthReportSendOptions.h"
 #include "ktllogger/SharedLogSettingsTypes.h"

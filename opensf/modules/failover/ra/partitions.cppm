@@ -7,7 +7,6 @@ module;
 #include "Reliability/LoadBalancing/LoadMetric.h"
 #include "Reliability/Failover/common/PLBLoadUtility.h"
 
-namespace Common { template<typename T> class ReaderQueue; }
 namespace Data::Log { class LogManager; }
 #include "Reliability/Replication/ReplicationPointers.h"
 #include "Reliability/Replication/IReplicatorFactory.h"

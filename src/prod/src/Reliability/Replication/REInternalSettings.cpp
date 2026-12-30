@@ -702,7 +702,7 @@ int REInternalSettings::LoadGlobalDefaultsForOverRidableSettingsCallerHoldsLock(
 
 void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
 {
-    DWORD flags = userSettings_->Flags;
+    Common::Win32ULong flags = userSettings_->Flags;
 
     // relation between replicator address (legacy flag), relicator listen address and replicator publish address
     // replicator address provided: YES , listen and publish address provided: NO  => initialize listen and publish address to replicator address.
@@ -748,21 +748,21 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
 
     if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialReplicationQueueSize_ = static_cast<DWORD>(userSettings_->InitialReplicationQueueSize);
-        this->initialPrimaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->InitialReplicationQueueSize);
-        this->initialSecondaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->InitialReplicationQueueSize);
+        this->initialReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialReplicationQueueSize);
+        this->initialPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialReplicationQueueSize);
+        this->initialSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxReplicationQueueSize_ = static_cast<DWORD>(userSettings_->MaxReplicationQueueSize);
-        this->maxPrimaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->MaxReplicationQueueSize);
-        this->maxSecondaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->MaxReplicationQueueSize);
+        this->maxReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueSize);
+        this->maxPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueSize);
+        this->maxSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
     {
-        this->maxReplicationQueueMemorySize_ = static_cast<DWORD>(userSettings_->MaxReplicationQueueMemorySize);
-        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<DWORD>(userSettings_->MaxReplicationQueueMemorySize);
-        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<DWORD>(userSettings_->MaxReplicationQueueMemorySize);
+        this->maxReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueMemorySize);
+        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueMemorySize);
+        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueMemorySize);
 
         // if only memory limit is provided, the number of item will not be limited.
         if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE) == 0)
@@ -774,19 +774,19 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_COPY_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialCopyQueueSize_ = static_cast<DWORD>(userSettings_->InitialCopyQueueSize);
+        this->initialCopyQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialCopyQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_COPY_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxCopyQueueSize_ = static_cast<DWORD>(userSettings_->MaxCopyQueueSize);
+        this->maxCopyQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxCopyQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS) != 0)
     {
-        this->secondaryClearAcknowledgedOperations_ = static_cast<DWORD>(userSettings_->SecondaryClearAcknowledgedOperations);
+        this->secondaryClearAcknowledgedOperations_ = static_cast<Common::Win32ULong>(userSettings_->SecondaryClearAcknowledgedOperations);
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE) != 0)
     {
-        this->maxReplicationMessageSize_ = static_cast<DWORD>(userSettings_->MaxReplicationMessageSize);
+        this->maxReplicationMessageSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationMessageSize);
     }
     if ((flags & FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK) != 0)
     {
@@ -794,15 +794,15 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialSecondaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->InitialSecondaryReplicationQueueSize);
+        this->initialSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialSecondaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxSecondaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->MaxSecondaryReplicationQueueSize);
+        this->maxSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxSecondaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
     {
-        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<DWORD>(userSettings_->MaxSecondaryReplicationQueueMemorySize);
+        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxSecondaryReplicationQueueMemorySize);
         
         // If only memory size is specified, we will allow any number of operations
         if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE) == 0)
@@ -812,15 +812,15 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialPrimaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->InitialPrimaryReplicationQueueSize);
+        this->initialPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialPrimaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxPrimaryReplicationQueueSize_ = static_cast<DWORD>(userSettings_->MaxPrimaryReplicationQueueSize);
+        this->maxPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxPrimaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
     {
-        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<DWORD>(userSettings_->MaxPrimaryReplicationQueueMemorySize);
+        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxPrimaryReplicationQueueMemorySize);
 
         // If only memory size is specified, we will allow any number of operations
         if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE) == 0)
@@ -867,7 +867,7 @@ wstring REInternalSettings::GetFormattedStringForTrailingSettingsToTrace() const
     return string2;
 }
 
-void REInternalSettings::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void REInternalSettings::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("AllowMultipleQuorumSet = {0}, ", this->AllowMultipleQuorumSet);
     w.Write("BatchAcknowledgementInterval = {0}, ", this->BatchAcknowledgementInterval);

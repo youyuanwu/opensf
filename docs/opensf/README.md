@@ -3146,6 +3146,14 @@ transport boundary for the existing epoch and operation metadata wire types.
 Do not include `Replication.h`, `Replication.Public.h` or `stdafx.h` in
 these consumers.
 
+Use `Reliability/Replication/SettingsTypes.h` for native replicator
+configuration and `HealthTypes.h` for monitoring. Neither needs the generated
+runtime interfaces. `ReplicatorSettings.h` forward-declares the COM package
+and result interfaces; keep their definitions at the COM boundary. The
+settings, ACK sender, monitoring, counters, Store settings and related
+health and trace tests are checked for transitive SDK headers and full COM
+pointer definitions by `check_modules.py`.
+
 `Replication.Test` scans all 17 sources without a PCH. Use
 `TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
 transport and replica tests use the corresponding production type headers.

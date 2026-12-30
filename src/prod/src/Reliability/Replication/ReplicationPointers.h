@@ -5,7 +5,12 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <vector>
 #include "Common/ComPointerFwd.h"
+
+namespace Common { template<class T> class ReaderQueue; }
 
 // This header file contains all shared, unique, weak pointer types well-known in replication
 // as well as forward declarations of corresponding types

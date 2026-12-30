@@ -33,7 +33,7 @@ namespace Reliability
             DEFINE_GETCONFIG_METHOD()
 
             std::wstring ToString() const;
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             void FillEventData(Common::TraceEventContext & context) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 

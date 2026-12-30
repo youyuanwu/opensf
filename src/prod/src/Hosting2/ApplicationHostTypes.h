@@ -18,7 +18,6 @@
 namespace Common
 {
     template <class R> class CommonTimedJobQueue;
-    template <class T> class ReaderQueue;
 }
 
 #ifndef OPENSF_IMPORT_COMPONENTS

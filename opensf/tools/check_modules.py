@@ -186,7 +186,12 @@ LINUX_CERTIFICATE_OBJECTS = (
     "/SubjectName.cpp.o", "/Thumbprint.cpp.o", "/objects_Common.dir/__/Types.cpp.o",
     "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
 )
-SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+NATIVE_REPLICATION_OBJECTS = (
+    "/AckSender.cpp.o", "/objects_replication.dir/__/ApiMonitoringWrapper.cpp.o",
+    "/BatchedHealthReporter.cpp.o", "/REInternalSettings.cpp.o", "/REPerformanceCounters.cpp.o",
+    "/BatchedHealthReporter.Test.cpp.o", "/SecondaryTraceHandler.Test.cpp.o", "/ReplicatedStoreSettings.cpp.o",
+)
+SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + NATIVE_REPLICATION_OBJECTS + (
     "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
     "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
     "/KtlProxyAsyncOperation.cpp.o", "/KtlProxyAsyncOperation.Test.cpp.o", "/CertDirMonitor.Test.cpp.o",
@@ -464,6 +469,9 @@ def main():
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
             forbidden += ("/Common/CryptoUtility.h",)
+        if obj.endswith(NATIVE_REPLICATION_OBJECTS):
+            forbidden += ("/Replication/RuntimeTypes.h", "/FabricRuntime.h", "/FabricRuntime_.h",
+                          "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
         if obj.endswith("/servicemodel/manifest.cppm.o"):
             forbidden += ("/Common/CryptoUtility.h", "/Common/CryptoUtility.Linux.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):
