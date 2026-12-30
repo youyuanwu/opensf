@@ -5,8 +5,10 @@
 
 
 #include "Common/CryptoBitBlob.h"
+import opensf.win32.scalars;
+import opensf.win32.certificates;
+import opensf.win32.errors;
 #include <limits>
-#include <wincrypt.h>
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -123,7 +125,7 @@ ErrorCode CryptoBitBlob::InitializeAsSignatureHash(PCCertContext certContext)
     }
 
     auto error = ErrorCode::FromWin32Error();
-    if (!error.IsWin32Error(ERROR_MORE_DATA))
+    if (!error.IsWin32Error(opensf::win32::MoreData))
     {
         TraceError(TraceTaskCodes::Common, TraceType, "InitializeAsSignatureHash: CertGetCertificateContextProperty failed: {0}", error);
         return error;

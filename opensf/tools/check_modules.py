@@ -56,6 +56,12 @@ SDK_INTERNAL_TYPES_ONLY_TARGETS = {
 }
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS | SDK_INTERNAL_TYPES_ONLY_TARGETS
 SDK_HEADER_FREE_CONSUMERS = {
+    "objects_Common", "Common.Test", "SfFormatting",
+    "objects_DnsService", "FabricDnsService", "OpenSF.DnsWire.Test", "OpenSF.DnsUdp.Test",
+    "objects_ServiceGroup", "ServiceGroup.Test", "objects_store", "objects_kcomadapter",
+    "objects_data_utilities", "objects_txnreplicator_common", "objects_LoggingReplicator",
+    "objects_TransactionalReplicator", "objects_ReliableCollectionRuntimeImpl",
+    "objects_data_testcommon", "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
     "objects_Failover", "objects_FailoverCommon", "SfFailoverModules", "objects_FailoverFM", "FM.Test",
     "objects_FailoverRA", "SfRAModules", "RA.Test", "objects_replication", "SfReplicationModules", "Replication.Test",
     "objects_SystemServices", "objects_Communication", "objects_HealthManager", "objects_NetworkInventoryManager",
@@ -97,6 +103,10 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     "opensf_common_json_interfaces_module", "opensf_common_com_module", "opensf_lease_types_module",
+    "opensf_common_com_config_module", "opensf_common_xml_interfaces_module", "opensf_data_runtime_module",
+    "opensf_win32_scalars_module", "opensf_win32_errors_module", "opensf_win32_records_module",
+    "opensf_win32_security_module", "opensf_win32_certificates_module",
+    "OpenSF.DnsWire.Test", "OpenSF.DnsUdp.Test", "SfFormatting",
     "objects_KmUnitUser",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test", *IDL_PROVIDERS,
@@ -196,7 +206,10 @@ SDK_IMPORTS = {
     "opensf.api.store": (),
     "opensf.api.transactions": (),
     "opensf.common.com": ("/Common/ComBaseImports.h",),
+    "opensf.common.com.config": (),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
+    "opensf.common.xml.interfaces": ("/Common/XmlImports.h",),
+    "opensf.data.runtime": ("/ReliableCollectionRuntimeImpl/RuntimeApiTypes.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
     "opensf.fabrictypes": ("/sdk-imports/FabricTypes.h", "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
@@ -206,6 +219,11 @@ SDK_IMPORTS = {
     "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
     "opensf.replication.operations": ("/Replication/OperationTypes.h",),
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
+    "opensf.win32.scalars": (),
+    "opensf.win32.errors": (),
+    "opensf.win32.records": ("/Common/File.Linux.h", "/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"),
+    "opensf.win32.security": ("/Common/Sid.h",),
+    "opensf.win32.certificates": ("/Common/CommonName.h", "/Common/X509FindSubjectAltName.h"),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
 SDK_IMPORTS["opensf.fabricclient"] += ("/api/wrappers/ComClientResultTypes.h",)
@@ -238,20 +256,12 @@ STORE_INTERNAL_ADAPTERS = {
     "KeyValueStoreReplica.cpp", "ReplicatedStore.cpp", "ReplicatedStore.TransactionReplicator.cpp",
     "TSChangeHandler.cpp", "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSUnitTestStore.cpp",
 }
-STORE_RUNTIME_ADAPTERS = STORE_INTERNAL_ADAPTERS | {
-    "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
-    "EseLocalStoreSettings.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
-}
 NATIVE_REPLICA_TARGETS = {
     "objects_StoreService", "objects_HealthManager", "objects_ClusterManager",
     "objects_ManagementRepairManager", "objects_CentralSecretService",
 }
-TEST_SDK_ADAPTERS = {
-    "objects_data_testcommon": {"ComAsyncOperationCallbackTestHelper.cpp", "TestComCodePackageActivationContext.cpp",
-                                "TestComStatefulServicePartition.cpp"},
-    "objects_txnreplicator_testcommon": {"TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp",
-                                         "TestComStateProviderFactory.cpp"},
-    "tstore.test": {"BufferOperations.Test.cpp", "ProviderMetadata.Test.cpp"},
+TRANSACTION_RUNTIME_FIXTURES = {
+    "TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp", "TestComStateProviderFactory.cpp",
 }
 FILE_STORE_RECORD_ADAPTERS = {"FileAsyncOperation.cpp", "ImpersonatedSMBCopyContext.cpp", "Utility.cpp"}
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
@@ -357,9 +367,8 @@ SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS
     "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
 )
 WINDOWS_ADAPTERS = (
-    "/Common/Path.cpp", "/Common/File.cpp", "/Common/Directory.cpp", "/opensf/modules/data/paths.cppm",
-    "/Common/ComXmlFileStream.cpp",
-    "/Common/MovePointer.test.cpp", "/opensf/tests/common/CommonPrimitives.Test.cpp",
+    "/opensf/modules/win32/records.cppm", "/opensf/modules/data/paths.cppm",
+    "/opensf/tests/common/CommonPrimitives.Test.cpp",
     "/opensf/modules/com.cppm", "/opensf/modules/imagemodel.cppm",
 )
 FILE_ADAPTERS = (
@@ -370,13 +379,6 @@ XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
     "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
     "/Common/XmlLiteReader.Linux.cpp", "/Common/XmlLiteWriter.Linux.cpp",
-)
-WINCRYPT_RECORD_ADAPTERS = (
-    "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp", "/Common/CryptoUtility.Linux.cpp",
-    "/Common/X509FindSubjectAltName.cpp", "/Common/X509FindValue.cpp",
-)
-WINCRYPT_ADAPTERS = WINCRYPT_RECORD_ADAPTERS + (
-    "/opensf/modules/servicemodel/security.cppm", "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Test.cpp",
 )
 
 
@@ -421,7 +423,7 @@ def check_map(build, obj, tracked_imports, target, module_files):
             "objects_txnreplicator_testcommon", "txnreplicator.test", "objects_data_utilities"):
         source = Path(obj).stem
         store = target == "objects_store" and source in STORE_INTERNAL_ADAPTERS
-        fixture = target == "objects_txnreplicator_testcommon" and source in TEST_SDK_ADAPTERS[target]
+        fixture = target == "objects_txnreplicator_testcommon" and source in TRANSACTION_RUNTIME_FIXTURES
         test = target == "txnreplicator.test" and source in (
             "ComTransactionalReplicator.Test.cpp", "TransactionalReplicator.Test.cpp",
             "TransactionalReplicatorSettings.Test.cpp")
@@ -438,7 +440,7 @@ def check_map(build, obj, tracked_imports, target, module_files):
             "/ComResolvedServicePartitionResult.cpp.o", "/ComGetAclResult.cpp.o",
             "/ComComposeDeploymentUpgradeProgressResult.cpp.o", "/ComGetComposeDeploymentStatusListResult.cpp.o")):
         yield f"{obj}: unexpected dependency on internal client contracts"
-    if target == "objects_DnsService" and files.keys() & IDL_HEADERS.keys() and not (
+    if target == "objects_DnsService" and files.keys() & (IDL_HEADERS.keys() | {"opensf.common.com"}) and not (
             "/Fabric/" in obj or obj.endswith(("/DnsHealthMonitor.cpp.o", "/DnsService.cpp.o"))):
         yield f"{obj}: DNS network code depends on Fabric COM contracts"
     if target in ("objects_DnsService", "FabricDnsService") and internal - {"opensf.fabricclient.internal"}:
@@ -522,26 +524,20 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                     yield f"{obj}: windows.h outside RPC, lease, COM and file/path adapters"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
-            if "/compat/sdk/winnt.h" in record and not any(
-                    path.endswith(("/Common/Sid.h", "/Lease/linux/leaselayerio.h",
-                                   "/Common/ProcessWait.Test.cpp")) for path in dependencies):
-                yield f"{obj}: winnt.h outside security, lease and process access records"
+            if ("/compat/sdk/winnt.h" in record and target != "opensf_win32_security_module"
+                    and "/Lease/linux/leaselayerio.h" not in record):
+                yield f"{obj}: winnt.h outside the security provider and lease driver"
             if ("/compat/sdk/rpc.h" in record or "/compat/sdk/rpcndr.h" in record) and not (
                     midl or source.endswith("_i.c")):
                 yield f"{obj}: RPC headers outside SDK providers and MIDL IID definitions"
-            if "/compat/sdk/wtypes.h" in record and target not in TYPE_PROVIDERS and not any(
-                    path.endswith(("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
-                    for path in dependencies):
-                yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
+            if ("/compat/sdk/wtypes.h" in record and target not in TYPE_PROVIDERS
+                    and target != "opensf_win32_records_module"):
+                yield f"{obj}: wtypes.h outside generated SDK types and record provider"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
                                or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target in SDK_HEADER_FREE_CONSUMERS
                                or native_replication(target, source))
             if target in ("objects_LeaseAgent", "Lease.Test") and not lease_api:
-                sdk_header_free = True
-            if target == "objects_store" and Path(source).name not in STORE_RUNTIME_ADAPTERS:
-                sdk_header_free = True
-            if target in TEST_SDK_ADAPTERS and Path(source).name not in TEST_SDK_ADAPTERS[target]:
                 sdk_header_free = True
             if target == "objects_FileStoreService" and Path(source).name not in FILE_STORE_RECORD_ADAPTERS:
                 sdk_header_free = not source.endswith("/FileStoreServiceFactory.cpp")
@@ -725,8 +721,11 @@ def main():
         if source.name == "DesktopHandle.cpp" or source.as_posix().endswith(
                 ("/servicemodel/events.cppm", "/testability/TestabilitySubsystem.Test.cpp")):
             forbidden += ("/compat/sdk/windows.h",)
-        if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
-            forbidden += ("/compat/sdk/SocketRecords.h",)
+        if target != "opensf_win32_records_module":
+            forbidden += ("/compat/sdk/SocketRecords.h", "/compat/sdk/FileRecords.h")
+        if target != "opensf_data_runtime_module":
+            forbidden += ("/ReliableCollectionRuntime/dll/ReliableCollectionRuntime.h",
+                          "/ReliableCollectionRuntime/dll/ReliableCollectionRuntime.Internal.h")
         if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp",
                                        "/Common/Sid.Linux.cpp", "/Common/AccessToken.cpp", "/Common/SecurityUtility.cpp",
                                        "/Common/SecurityPrincipalHelper.Linux.cpp", "/Common/ProcessWait.Test.cpp",
@@ -745,18 +744,18 @@ def main():
                 forbidden += ("/Common/JsonBackend.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
-            if target != "opensf_common_json_interfaces_module":
-                forbidden += ("/Common/JsonInterface.h",)
+        if target != "opensf_common_json_interfaces_module":
+            forbidden += ("/Common/JsonInterface.h",)
         if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
             forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
         if not source.as_posix().endswith(FILE_ADAPTERS):
-            forbidden += ("/Common/File.Linux.h", "/compat/sdk/FileRecords.h")
+            forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
-            forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
-        if not source.as_posix().endswith(WINCRYPT_ADAPTERS):
+            forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")
+        if target != "opensf_common_xml_interfaces_module":
+            forbidden += ("/xmllite.h",)
+        if target != "opensf_win32_certificates_module" and not source.as_posix().endswith("/servicemodel/security.cppm"):
             forbidden += ("/wincrypt.h",)
-        elif source.as_posix().endswith(WINCRYPT_RECORD_ADAPTERS):
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
             errors.append(f"{obj}: unexpected storage adapter; compile native sources without SDK headers")

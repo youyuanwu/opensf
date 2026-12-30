@@ -12,12 +12,12 @@ ktl::StatusCode StateProviderInfo::FromPublicApi(
     StateProvider_Info & info,
     StateProviderInfo::SPtr & result)
 {
-    if (info.Size != StateProvider_Info_V1_Size)
+    if (info.Size != opensf::data::StateProviderInfoV1Size)
         return STATUS_INVALID_PARAMETER;
 
     auto created = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) StateProviderInfo();
     if (!created)
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
 
     result = created;
     created->version_ = L'\1';
@@ -39,7 +39,7 @@ ktl::StatusCode StateProviderInfo::FromPublicApi(
 
 ktl::StatusCode StateProviderInfo::ToPublicApi(StateProvider_Info & info)
 {
-    info.Size = StateProvider_Info_V1_Size;
+    info.Size = opensf::data::StateProviderInfoV1Size;
     info.Kind = static_cast<StateProvider_Kind>(kind_);
     info.LangMetadata = langMetadata_ ? static_cast<LPCWSTR>(*langMetadata_) : nullptr;
     return STATUS_SUCCESS;

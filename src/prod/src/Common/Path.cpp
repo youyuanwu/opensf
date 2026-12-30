@@ -4,10 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/Path.h"
+import opensf.win32.scalars;
+import opensf.win32.records;
+import opensf.win32.errors;
 #include <cstdlib>
 #include <cstring>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
@@ -56,7 +58,7 @@ DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
 {
     if (!lpBuffer)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return 0;
     }
     char buf[nBufferLength > 0 ? nBufferLength : 1];
@@ -72,7 +74,7 @@ DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
     }
     if (tmpdirW.length() >= nBufferLength)
     {
-        opensf::os::set_last_error(ERROR_INSUFFICIENT_BUFFER);
+        opensf::os::set_last_error(opensf::win32::InsufficientBuffer);
         return tmpdirW.length() + 1;
     }
     else
@@ -554,7 +556,7 @@ namespace Common
 
     ErrorCode Path::GetTempPathW(std::wstring & tempPath)
     {
-        DWORD maxSize = MAX_PATH + 1;
+        DWORD maxSize = opensf::win32::MaxPath + 1;
         std::vector<wchar_t> tempPathBuffer(maxSize);
         DWORD size = ::GetTempPathW(maxSize, tempPathBuffer.data());
 
@@ -695,9 +697,9 @@ namespace Common
     ErrorCode Path::QualifyPath(std::wstring const & path, std::wstring & qualifiedPath)
     {
         std::vector<WCHAR> qualifiedPathVector;
-        qualifiedPathVector.resize(MAX_PATH + 1);
+        qualifiedPathVector.resize(opensf::win32::MaxPath + 1);
 
-        if(!PathSearchAndQualify(path.c_str(), qualifiedPathVector.data(), MAX_PATH + 1))
+        if(!PathSearchAndQualify(path.c_str(), qualifiedPathVector.data(), opensf::win32::MaxPath + 1))
         {
             return ErrorCode::FromWin32Error();
         }

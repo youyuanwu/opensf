@@ -13,8 +13,8 @@ using namespace Common;
 using namespace TxnReplicator::TestCommon;
 
 ComPointer<IFabricStateProvider2Factory> TestComStateProvider2Factory::Create(
-    __in Data::StateManager::IStateProvider2Factory & factory,
-    __in KAllocator & allocator)
+    Data::StateManager::IStateProvider2Factory & factory,
+    KAllocator & allocator)
 {
     TestComStateProvider2Factory * pointer = _new(TEST_COM_STATE_PROVIDER_FACTORY_TAG, allocator) TestComStateProvider2Factory(factory);
     ASSERT_IF(pointer == nullptr, "OOM while allocating TestComStateProvider2Factory");
@@ -26,8 +26,8 @@ ComPointer<IFabricStateProvider2Factory> TestComStateProvider2Factory::Create(
 }
 
 HRESULT TestComStateProvider2Factory::Create(
-    __in FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
-    __out HANDLE * stateProvider) // IStateProvider2* *
+    FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
+    HANDLE * stateProvider) // IStateProvider2* *
 {
     KStringView typeString(factoryArguments->typeName);
     KUriView nameUri(factoryArguments->name);
@@ -35,7 +35,7 @@ HRESULT TestComStateProvider2Factory::Create(
     KString::SPtr typeStringSPtr = KString::Create(typeString, GetThisAllocator());
     KUri::CSPtr nameUriCSPtr;
     NTSTATUS status = KUri::Create(nameUri, GetThisAllocator(), nameUriCSPtr);
-    if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
+    if (ktl::status::is_error(status)) { return opensf::win32::FromNt(status); }
 
     KGuid partitionId(factoryArguments->partitionId);
     LONG64 replicaId = factoryArguments->replicaId;
@@ -54,7 +54,7 @@ HRESULT TestComStateProvider2Factory::Create(
 
             KBuffer::SPtr buffer;
             status = KBuffer::Create(bufferSize, buffer, GetThisAllocator());
-            if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
+            if (ktl::status::is_error(status)) { return opensf::win32::FromNt(status); }
 
             BYTE * pointer = static_cast<BYTE *>(buffer->GetBuffer());
             KMemCpySafe(pointer, bufferSize, bufferContext, bufferSize);
@@ -67,13 +67,13 @@ HRESULT TestComStateProvider2Factory::Create(
     Data::StateManager::FactoryArguments factoryArg(*nameUriCSPtr, factoryArguments->stateProviderId, *typeStringSPtr, partitionId, replicaId, initializationParameters.RawPtr());
 
     status = innerFactory_->Create(factoryArg, outStateProvider);
-    if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
+    if (ktl::status::is_error(status)) { return opensf::win32::FromNt(status); }
 
     *stateProvider = outStateProvider.Detach();
     return S_OK;
 }
 
-TestComStateProvider2Factory::TestComStateProvider2Factory(__in Data::StateManager::IStateProvider2Factory & factory)
+TestComStateProvider2Factory::TestComStateProvider2Factory(Data::StateManager::IStateProvider2Factory & factory)
     : KObject()
     , KShared()
     , innerFactory_(&factory)

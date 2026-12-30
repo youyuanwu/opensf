@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComponentConfig.h"
@@ -27,7 +25,7 @@ using namespace Store;
 StringLiteral const TraceComponent("HealthTracker");
 
 ReplicatedStore::HealthTracker::HealthTracker(
-    __in ReplicatedStore & store,
+    ReplicatedStore & store,
     ComPointer<IFabricStatefulServicePartition3> && healthReporter)
     : PartitionedReplicaTraceComponent(store.PartitionedReplicaId)
     , replicatedStore_(store)
@@ -52,9 +50,9 @@ void ReplicatedStore::HealthTracker::InitializeTimestamps(int targetThreshold)
 }
 
 ErrorCode ReplicatedStore::HealthTracker::Create(
-    __in ReplicatedStore & owner,
+    ReplicatedStore & owner,
     ComPointer<IFabricStatefulServicePartition> const & partitionCPtr,
-    __out shared_ptr<HealthTracker> & result)
+    shared_ptr<HealthTracker> & result)
 {
     ComPointer<IFabricStatefulServicePartition3> derivedCPtr;
     auto hr = partitionCPtr->QueryInterface(IID_IFabricStatefulServicePartition3, derivedCPtr.VoidInitializationAddress());
@@ -257,8 +255,8 @@ ErrorCode ReplicatedStore::HealthTracker::CreateHealthInformation(
     SystemHealthReportCode::Enum reportCode,
     wstring const & description,
     TimeSpan const ttl,
-    __in ScopedHeap & heap,
-    __out FABRIC_HEALTH_INFORMATION const ** healthInformationResult)
+    ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION const ** healthInformationResult)
 {
     auto healthInfo = EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(
         const_cast<Guid&>(this->PartitionId),

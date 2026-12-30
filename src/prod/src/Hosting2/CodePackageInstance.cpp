@@ -627,7 +627,7 @@ private:
 
 class CodePackageInstance::ApplicationHostCodePackageOperation :
     public AsyncOperation,
-    TextTraceComponent<TraceTaskCodes::Hosting>
+    Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
 public:
     ApplicationHostCodePackageOperation(

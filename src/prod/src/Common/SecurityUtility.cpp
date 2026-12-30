@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityUtility.h"
+import opensf.win32.scalars;
+import opensf.win32.errors;
 #include "Common/CryptoUtility.Linux.h"
 #include <cerrno>
 #include <cstdlib>
@@ -15,7 +17,6 @@
 #include <stddef.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
@@ -113,22 +114,22 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
     for(auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
         string access;
-        if (accessMask & GENERIC_READ)
+        if (accessMask & opensf::win32::GenericRead)
             access += "rx";
-        if (accessMask & GENERIC_WRITE)
+        if (accessMask & opensf::win32::GenericWrite)
             access += "w";
-        if (accessMask & GENERIC_ALL)
+        if (accessMask & opensf::win32::GenericAll)
             access = "rwx";
 
         string modifier(" -m \"");
         PLSID psid = (PLSID)(*iter)->PSid;
-        if(psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_RID)
+        if(psid->SubAuthority[0] == opensf::win32::UserDomainId)
         {
             ULONG id = psid->SubAuthority[1];
             modifier += "u:" + std::to_string(id) + ":" + access;
             modifier += ",d:u:" + std::to_string(id) + ":" + access;
         }
-        else if(psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_GROUP_RID)
+        else if(psid->SubAuthority[0] == opensf::win32::GroupDomainId)
         {
             ULONG id = psid->SubAuthority[1];
             modifier += "g:" + std::to_string(id) + ":" + access;
@@ -143,15 +144,15 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
     for(auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
         string access;
-        if (accessMask & GENERIC_READ)
+        if (accessMask & opensf::win32::GenericRead)
             access += "rx";
-        if (accessMask & GENERIC_WRITE)
+        if (accessMask & opensf::win32::GenericWrite)
             access += "w";
-        if (accessMask & GENERIC_ALL)
+        if (accessMask & opensf::win32::GenericAll)
             access = "rwx";
         PLSID psid = (PLSID) (*iter)->PSid;
         ULONG id = psid->SubAuthority[1];
-        bool isGroup = (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_GROUP_RID);
+        bool isGroup = (psid->SubAuthority[0] == opensf::win32::GroupDomainId);
         TraceInfo(TraceTaskCodes::Common, TraceType_SecurityUtility,
                      "UpdateFolderAcl: {0} {1}: {2}, Folder {3}",
                      isGroup? "GID" : "UID",
@@ -164,11 +165,11 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
             continue;
         }
         // try to figure out user-owner/group-owner
-        if (accessMask & GENERIC_ALL) {
+        if (accessMask & opensf::win32::GenericAll) {
             PLSID psid = (PLSID) (*iter)->PSid;
             ULONG id = psid->SubAuthority[1];
             cmd = string("chown -R ");
-            if (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_GROUP_RID) {
+            if (psid->SubAuthority[0] == opensf::win32::GroupDomainId) {
                 cmd += ":";
             }
             cmd += std::to_string(id) + " " + dirname + " > /dev/null 2>&1";
@@ -209,7 +210,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
                 TraceType_SecurityUtility,
                 "UpdateFolderAcl: Folder {0} does not exist.",
                 folderName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     bool removeall = true;
@@ -315,7 +316,7 @@ ErrorCode SecurityUtility::InstallCoreFxCertificate(
 
     if (errorsFound)
     {
-        error = ErrorCode::FromHResult(E_FAIL);
+        error = ErrorCode::FromHResult(Common::HResultValues::OperationFailed);
     }
 
     return error;
@@ -378,7 +379,7 @@ Common::ErrorCode SecurityUtility::SetCertificateAcls(
 
     if (errorsFound)
     {
-        error = ErrorCode::FromHResult(E_FAIL);
+        error = ErrorCode::FromHResult(Common::HResultValues::OperationFailed);
     }
 
     return error;
@@ -423,7 +424,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 
         string dirName(dirname(pathBuf));
         while (dirName.compare("/") != 0) {
-            accessMap[dirName] = FILE_TRAVERSE;
+            accessMap[dirName] = opensf::win32::FileTraverse;
             memcpy(pathBuf, dirName.c_str(), dirName.length() + 1);
             dirName = dirname(pathBuf);
         }
@@ -434,11 +435,11 @@ ErrorCode SecurityUtility::SetCertificateAcls(
         string path = it->first;
         unsigned int mask = it->second;
         string access;
-        if (mask == FILE_TRAVERSE)
+        if (mask == opensf::win32::FileTraverse)
             access += "rx";
-        else if (mask & FILE_ALL_ACCESS)
+        else if (mask & opensf::win32::FileAllAccess)
             access = "rw";
-        else if (mask & FILE_GENERIC_READ)
+        else if (mask & opensf::win32::FileGenericRead)
             access = "r";
 
         for (auto iter = sids.begin(); iter != sids.end(); ++iter)
@@ -448,12 +449,12 @@ ErrorCode SecurityUtility::SetCertificateAcls(
             modifier = access.empty() ? " -x \"" : " -m \"";
 
             PLSID psid = (PLSID)(*iter)->PSid;
-            if (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_RID)
+            if (psid->SubAuthority[0] == opensf::win32::UserDomainId)
             {
                 ULONG id = psid->SubAuthority[1];
                 modifier += "u:" + std::to_string(id);
             }
-            else if (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_GROUP_RID)
+            else if (psid->SubAuthority[0] == opensf::win32::GroupDomainId)
             {
                 ULONG id = psid->SubAuthority[1];
                 modifier += "g:" + std::to_string(id);
@@ -490,7 +491,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 
     if (errorsFound)
     {
-        error = ErrorCode::FromHResult(E_FAIL);
+        error = ErrorCode::FromHResult(Common::HResultValues::OperationFailed);
     }
 
     return error;
@@ -575,7 +576,7 @@ ErrorCode SecurityUtility::UpdateFileAcl(
             TraceType_SecurityUtility,
             "UpdateFileAcl: File {0} does not exist.",
             fileName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     vector<pair<SidSPtr, DWORD>> principalPermissions;
@@ -627,7 +628,7 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
             TraceType_SecurityUtility,
             "UpdateFolderAcl: Folder {0} does not exist.",
             folderName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     ErrorCode error(ErrorCodeValue::Success);
@@ -720,7 +721,7 @@ Common::ErrorCode SecurityUtility::GetRegistryKeyAcl( Common::SidSPtr const & si
 		NULL,
 		NULL,
 		&pAcl, NULL, &pSecurityDescriptor);
-	if (win32Error != ERROR_SUCCESS)
+	if (win32Error != opensf::win32::Success)
 	{
 		return ErrorCode::TraceReturn(
 			ErrorCode::FromWin32Error(win32Error),
@@ -887,7 +888,7 @@ ErrorCode SecurityUtility::UpdateAcl(
         NULL, 
         NULL, 
         &pAcl, NULL, &pSecurityDescriptor);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -918,7 +919,7 @@ ErrorCode SecurityUtility::UpdateAcl(
         NULL, 
         updatedDacl->PAcl, 
         NULL);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -955,7 +956,7 @@ ErrorCode SecurityUtility::OverwriteAcl(
         NULL,
         updatedDacl->PAcl,
         NULL);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
          return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -978,7 +979,7 @@ ErrorCode SecurityUtility::RemoveAcl(wstring const & resourceName, vector<SidSPt
         NULL, 
         NULL, 
         &pAcl, NULL, &pSecurityDescriptor);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -1019,7 +1020,7 @@ ErrorCode SecurityUtility::RemoveAcl(wstring const & resourceName, vector<SidSPt
         NULL, 
         updatedDacl->PAcl, 
         NULL);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -1044,7 +1045,7 @@ ErrorCode SecurityUtility::RemoveFolderAcl(
             TraceType_SecurityUtility,
             "RemoveFolderAcl: File {0} does not exist.",
             folderName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     // create lock file so that we are the only one updating the ACL
@@ -1093,7 +1094,7 @@ ErrorCode SecurityUtility::RemoveFileAcl(
             TraceType_SecurityUtility,
             "RemoveFileAcl: File {0} does not exist.",
             fileName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     // create lock file so that we are the only one updating the ACL
@@ -1138,7 +1139,7 @@ ErrorCode SecurityUtility::RemoveInvalidFileAcls(wstring const & fileName, TimeS
             TraceType_SecurityUtility,
             "UpdateFolderAcl: File {0} does not exist.",
             fileName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     // create lock file so that we are the only one updating the ACL
@@ -1183,7 +1184,7 @@ ErrorCode SecurityUtility::RemoveInvalidFolderAcls(wstring const & folderName, T
             TraceType_SecurityUtility,
             "UpdateFolderAcl: Folder {0} does not exist.",
             folderName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
     
     // create lock file so that we are the only one updating the ACL
@@ -1231,7 +1232,7 @@ ErrorCode SecurityUtility::RemoveInvalidAcl(wstring const & resourceName)
         &pAcl, 
         NULL, 
         &pSecurityDescriptor);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -1262,7 +1263,7 @@ ErrorCode SecurityUtility::RemoveInvalidAcl(wstring const & resourceName)
         NULL, 
         updatedDacl->PAcl, 
         NULL);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -1512,7 +1513,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 
     if (errorsFound)
     {
-        error = ErrorCode::FromHResult(E_FAIL);
+        error = ErrorCode::FromHResult(Common::HResultValues::OperationFailed);
     }
 
     return error;
@@ -1597,7 +1598,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
             TraceType_SecurityUtility,
             "UpdateFolderAcl: Folder {0} does not exist.",
             folderName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     vector<Dacl::ACEInfo> additionalACEs;
@@ -1680,7 +1681,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
         NULL,
         updatedDacl->PAcl,
         NULL);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         error = ErrorCode::FromWin32Error(win32Error);
 
@@ -1711,7 +1712,7 @@ ErrorCode SecurityUtility::OverwriteFileAcl(
             TraceType_SecurityUtility,
             "OverwriteFileAcl: File {0} does not exist.",
             fileName);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     vector<pair<SidSPtr, DWORD>> principalPermissions;
@@ -1733,7 +1734,7 @@ Common::ErrorCode SecurityUtility::IsDACLProtected(wstring const & resourceName,
         NULL,
         NULL,
         &pAcl, NULL, &pSecurityDescriptor);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),
@@ -1795,7 +1796,7 @@ ErrorCode  SecurityUtility::CheckACE(wstring const & folderName,
         &pAcl,
         NULL,
         &pSecurityDescriptor);
-    if (win32Error != ERROR_SUCCESS)
+    if (win32Error != opensf::win32::Success)
     {
         return ErrorCode::TraceReturn(
             ErrorCode::FromWin32Error(win32Error),

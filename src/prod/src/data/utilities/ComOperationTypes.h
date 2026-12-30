@@ -1,9 +1,8 @@
 #pragma once
 
-#include <Unknwn.h>
-#include <sal.h>
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 import opensf.fabricruntime;
-#include "Common/ComUnknownBase.h"
 #include "OperationTypes.h"
 #include <KUnknown.h>
 #include "ComOperationData.h"

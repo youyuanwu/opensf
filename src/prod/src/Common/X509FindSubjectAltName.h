@@ -10,7 +10,7 @@
 #if !defined(PLATFORM_UNIX)
 #include <windows.h>
 #endif
-#include <wincrypt.h>
+import opensf.win32.certificates;
 #include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"

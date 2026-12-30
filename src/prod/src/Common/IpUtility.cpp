@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/IpUtility.h"
+import opensf.win32.scalars;
+import opensf.win32.errors;
 #include <netinet/in.h>
 #include <stddef.h>
 #include <sys/socket.h>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -242,7 +243,7 @@ ErrorCode IpUtility::GetIpAddressOnAdapter(
         }
     }
 
-    return ErrorCode::FromWin32Error(ERROR_NOT_FOUND);
+    return ErrorCode::FromWin32Error(opensf::win32::NotFound);
 }
 
 ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
@@ -281,7 +282,7 @@ ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
         }
     }
 
-    return ErrorCode::FromWin32Error(ERROR_NOT_FOUND);
+    return ErrorCode::FromWin32Error(opensf::win32::NotFound);
 }
 
 ErrorCode IpUtility::GetGatewaysPerAdapter(

@@ -126,8 +126,8 @@ for borrowed certificate pointers. On Linux these point to OpenSSL `X509`
 objects, not Windows certificate contexts. Use `Common/X509Default.h` for
 store defaults without importing the certificate utilities. On Linux,
 `CryptoUtility.Linux.h` declares the OpenSSL helpers independently of
-`CryptoUtility.h`. Include both only when using both interfaces. The Linux
-`wincrypt.h` supplies SDK records and constants, not `windows.h` or SAL.
+`CryptoUtility.h`. Include both only when using both interfaces. Import
+`opensf.win32.certificates` for SDK certificate records, OIDs and flags.
 `X509FindType` also has distinct
 native and public values. The [thumbprint blob](../../opensf/include/opensf/crypto_blob.h)
 borrows its bytes from the owning `Thumbprint`; copies and moves must
@@ -312,6 +312,10 @@ and interface identity are shared with header-based callers. It exports the
 `make_com` templates directly with C++ linkage so that replication operations
 can grant them access to private constructors. This is distinct
 from `opensf.com`, the standalone SDK smart-pointer API.
+
+`opensf.common.com.config` exposes `ComConfigStore` and `ComProxyConfigStore`
+separately so ordinary COM consumers do not import internal configuration
+interfaces. Both Common and its tests build without SDK compatibility headers.
 
 Use `Common/ComPointerFwd.h` for pointer aliases and reference parameters.
 For interface lists, include `Common/ComBaseImports.h` instead of importing
@@ -507,9 +511,10 @@ deployment descriptions, schema names, `Parser` and `Serializer`.
 Use [Common/XmlFwd.h](../../src/prod/src/Common/XmlFwd.h) in headers that
 only declare XML methods taking `XmlReaderUPtr` or `XmlWriterUPtr`. Import
 `opensf.common.xml` for reader and writer operations and `XmlException`,
-and `opensf.common.error` for the returned `ErrorCode`. Only the XML module
-and the six Common reader, writer, proxy and Linux implementation files
-include `xmllite.h`. The XML module instantiates the shared attribute
+and `opensf.common.error` for the returned `ErrorCode`. Only
+`opensf.common.xml.interfaces` includes `xmllite.h`. The implementations
+use `Common/XmlImports.h` for the interface and COM method macros.
+The XML module instantiates the shared attribute
 templates before Clang's delayed parsing in consumers. Keep `Common/TextWriter.h` in
 `ContainerNetworkPolicyDescription.cpp` and `NetworkPoliciesDescription.cpp`
 for Clang's delayed writer templates. The legacy aggregate and
@@ -1302,8 +1307,10 @@ provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
 from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
 `check_modules.py` rejects `windows.h` outside RPC consumers, the public
 lease API and the listed COM and file/path adapters. This includes transitive
-dependencies and every compilation of shared test sources. For SDK error
-constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
+dependencies and every compilation of shared test sources. Import
+`opensf.win32.scalars` for ABI aliases and `opensf.win32.errors` for typed
+error codes. `opensf::win32::FromWin32` and `FromNt` preserve the SDK's
+HRESULT encodings. Use `Common::NtStatusInterop`
 for KTL status conversions.
 
 Header-based adapters use `Common/ComContracts.h` for async callbacks,
@@ -1315,8 +1322,8 @@ Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
 native build. Both the unsuffixed and `W`-suffixed directory and temporary
 path calls use the existing Unicode entry points. Keep raw Linux file calls
-and complete file records in [File.Linux.h](../../src/prod/src/Common/File.Linux.h)
-and its adapters. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
+in [File.Linux.h](../../src/prod/src/Common/File.Linux.h) and its adapters.
+Use `opensf.win32.records` for the file records. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
 accessing the find record. `File::NativeHandle` preserves the opaque handle
 type; constructing a `File` from an existing handle borrows it.
 Use `Common::FileMode`,
@@ -1338,8 +1345,8 @@ through a shell API.
 
 Use `Common/SecurityFwd.h` for shared token and SID pointers. Include
 `Common/AccessToken.h` where token operations are called and `Common/Sid.h`
-where the SID records are needed. The Linux `winnt.h` uses `FabricAbi.h`
-directly. Limit it to security, lease and process access records.
+where the SID records are needed. `opensf.win32.security` supplies SID
+records and access flags. Only its provider and the lease driver use `winnt.h`.
 `Common/ThreadpoolWork.h` declares
 the opaque work handles used by the Linux callback adapter. For bitwise
 operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's
@@ -1357,8 +1364,8 @@ descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
 The Linux endpoint, socket, IP prefix, IP utility and test port headers
 do not require SDK headers. `Endpoint.h` forward-declares `SOCKET_ADDRESS`;
-only `Endpoint.cpp` and its test include the complete
-[SDK record](../../opensf/compat/sdk/SocketRecords.h). The constructor
+`Endpoint.cpp` and its test import the complete
+[SDK record](../../opensf/compat/sdk/SocketRecords.h) through `opensf.win32.records`. The constructor
 copies the address from the borrowed pointer. Lease declares its own ABI
 records using `FabricAbi.h` and encodes its UTF-16 endpoint address followed
 by a 16-bit resolve type and a 16-bit port, independent of the socket library.
@@ -2948,7 +2955,8 @@ opening a socket. Each TXT chunk carries at most 255 octets, excluding
 its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
-The DNS resolver, health reporting and `FabricDnsService` host use
+The parser and UDP code use ABI scalars and typed socket errors without
+importing COM. The DNS resolver, health reporting and `FabricDnsService` host use
 `DnsComImports.h` to import `opensf.fabricclient.internal` and
 `opensf.fabricruntime`. Resolution
 needs `IInternalFabricServiceManagementClient2`; the runtime API is public.
@@ -3018,7 +3026,8 @@ Despite the suite name, these tests do not boot a FabricNode.
 
 ## Service groups
 
-`ServiceGroup.Public.h` imports `opensf.fabricruntime.internal` directly.
+`ServiceGroup.Public.h` imports `opensf.fabricruntime.internal` directly
+and uses `Common/ComBaseImports.h` for COM ownership and interface lists.
 The runtime module needs neither FabricClient nor KTL.
 `ServiceGroup.InternalPublic.h` provides the factory declaration and class IDs.
 
@@ -3428,9 +3437,9 @@ different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
 
 `data.utilities` combines three object targets. `objects_data_utilities_native`
 uses no SDK headers or modules. `objects_data_utilities_formatting` allows
-public type modules for Common diagnostics but no SDK headers. Only
+public type modules for Common diagnostics but no SDK headers.
 `objects_data_utilities` builds the COM operation buffers, partition adapter,
-Common file adapter and HRESULT conversion implementation with SDK headers.
+Common file adapter and HRESULT conversion implementation using modules.
 `StorageFile::Delete` returns an error; `DeleteOrThrow` retains the throwing
 behavior of `Common::File::Delete`. Keep the lock
 exceptions `StatusConverter::ObjectClosed` and `StatusConverter::Timeout`
@@ -3458,7 +3467,9 @@ parameters. `ITransactionalReplicatorFactory.cpp` builds in the native core;
 for the internal state provider, partition and replicator interfaces.
 KComAdapter, the Store copy path and the secondary pump use only
 `opensf.fabricruntime`. `KComAdapter.h` and `ComOperationTypes.h` select
-the public module automatically on native targets. Test fixtures that need
+the public module and `opensf.common.com` on native targets. Store, the
+transactional replicator, KTL adapters and their tests are checked for
+transitive SDK compatibility headers. Test fixtures that need
 internal configuration interfaces import `opensf.fabricruntime.internal` separately.
 Use `opensf::invalid_sequence_number` for the SDK sentinel, not the
 replication engine's invalid LSN.
@@ -3490,11 +3501,14 @@ and queue providers instantiate the recovery templates separately.
 `StoreTestTypes.h` adds mocks and native partition fixtures to `StoreTypes.h`
 without SDK headers. Only COM tests need `ComTestPartitionTypes.h`.
 
-Reliable Collections keeps the C ABI in `RuntimeApiTypes.h`. The API tables
+Reliable Collections imports [opensf.data.runtime](../../opensf/modules/data/runtime.cppm)
+through `RuntimeApiTypes.h`. Only the provider reads the original C API
+headers, selecting the host GUID and UTF-16 types and preserving C linkage.
+The API tables
 need neither KTL nor COM. `RuntimeTypes.h` adds providers and callbacks;
 `ComRuntimeTypes.h` adds the COM state provider factory, configuration
 handler and replicator settings results. Only those adapters and replicator
-creation use generated runtime headers. The native providers and UTF-16
+creation import the generated runtime interfaces. The native providers and UTF-16
 metadata codec do not include the C ABI. `ProviderMetadata` in `tstore.test`
 checks compact metadata, managed type names and conversion to and from
 the C ABI.

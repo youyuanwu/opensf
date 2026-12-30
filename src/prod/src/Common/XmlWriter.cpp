@@ -4,10 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlWriter.h"
-#include <Unknwn.h>
-#include <winerror.h>
-#include <xmllite.h>
-#include "Common/ComPointer.h"
 #include "Common/ComProxyXmlLiteWriter.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -33,7 +29,7 @@ XmlWriter::~XmlWriter()
 {
 }
 
-ErrorCode XmlWriter::Create(wstring const & fileName, __out XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
+ErrorCode XmlWriter::Create(wstring const & fileName, XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
 {
     ComProxyXmlLiteWriterUPtr liteWriter;
 
@@ -47,7 +43,7 @@ ErrorCode XmlWriter::Create(wstring const & fileName, __out XmlWriterUPtr & writ
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode XmlWriter::Create(ComPointer<IUnknown> const& output, __out XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
+ErrorCode XmlWriter::Create(ComPointer<IUnknown> const& output, XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
 {
     ComProxyXmlLiteWriterUPtr liteWriter;
 

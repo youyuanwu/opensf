@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/InternalComContracts.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon.internal;
 #include <stddef.h>
-#include <winerror.h>
 #include "Common/Config.h"
 #include "Common/GeneralEventSource.h"
 #include "Common/StackTrace.h"
@@ -172,7 +172,7 @@ void Assert::DoFailFast(string const & message)
     if (!Assert::IsDebugBreakEnabled())
     {
         // some CITs disable debug break within a scope to test negative conditions.  These calls should be let through.
-        throw std::system_error(opensf::os::windows_error_code(ERROR_ASSERTION_FAILURE), failFastMessage);
+        throw std::system_error(opensf::os::windows_error_code(opensf::win32::AssertionFailure), failFastMessage);
     }
 
 #if defined(PLATFORM_UNIX)

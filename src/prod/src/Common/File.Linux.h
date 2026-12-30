@@ -2,7 +2,8 @@
 
 #if defined(PLATFORM_UNIX)
 #include <string>
-#include <FileRecords.h>
+import opensf.win32.scalars;
+import opensf.win32.records;
 
 extern "C" HANDLE CreateFileW(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 extern "C" BOOL MoveFileExW(LPCWSTR, LPCWSTR, DWORD);

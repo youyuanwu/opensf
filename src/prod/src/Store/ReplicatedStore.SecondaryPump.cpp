@@ -3,16 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComBaseImports.h"
 #include <queue>
 #include <unordered_map>
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
 import opensf.fabrictypes;
 import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComUtility.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/KtlFabricSerializer.h"
@@ -98,7 +94,7 @@ namespace Store
     //
 
     ReplicatedStore::SecondaryPump::SecondaryPump(
-        __in ReplicatedStore & replicatedStore,
+        ReplicatedStore & replicatedStore,
         ComPointer<IFabricStateReplicator> const & stateReplicator)
         : PartitionedReplicaTraceComponent(replicatedStore.PartitionedReplicaId)
         , root_(replicatedStore.Root.shared_from_this())
@@ -451,7 +447,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::ProcessEndOfCopyStream(
         AsyncOperationSPtr const & pumpOperation,
         ComPointer<IFabricOperation> const & operationCPtr,
-        __out wstring & errorMessage)
+        wstring & errorMessage)
     {
 
         auto error = this->InnerProcessEndOfCopyStream(pumpOperation, operationCPtr, errorMessage);
@@ -501,7 +497,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::InnerProcessEndOfCopyStream(
         AsyncOperationSPtr const & pumpOperation,
         ComPointer<IFabricOperation> const & operationCPtr,
-        __out wstring & errorMessage)
+        wstring & errorMessage)
     {
         errorMessage.clear();
 
@@ -628,7 +624,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::ProcessEndOfReplicationStream(
         AsyncOperationSPtr const & pumpOperation,
         ComPointer<IFabricOperation> const & operationCPtr,
-        __out wstring & errorMessage)
+        wstring & errorMessage)
     {
         WriteInfo(
             TraceComponent,
@@ -665,9 +661,9 @@ namespace Store
 
     ErrorCode ReplicatedStore::SecondaryPump::GetOperationBuffers(
         ComPointer<IFabricOperation> const & operationCPtr,
-        __out vector<Serialization::FabricIOBuffer> & buffers,
-        __out ULONG & totalSize,
-        __out wstring & errorMessage)
+        vector<Serialization::FabricIOBuffer> & buffers,
+        ULONG & totalSize,
+        wstring & errorMessage)
     {
         buffers.clear();
         totalSize = 0;
@@ -705,9 +701,9 @@ namespace Store
         AsyncOperationSPtr const & pumpOperation,
         ComPointer<IFabricOperation> const & operationCPtr,
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
-        __out vector<ReplicationOperation> & replicationOperations,
-        __out ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
-        __out wstring & errorMessage)
+        vector<ReplicationOperation> & replicationOperations,
+        ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
+        wstring & errorMessage)
     {
         replicationOperations.clear();
         lastQuorumAcked = 0;
@@ -889,9 +885,9 @@ namespace Store
         AsyncOperationSPtr const & pumpOperation,
         ComPointer<IFabricOperation> const & operationCPtr,
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
-        __out vector<ReplicationOperation> & replicationOperations,
-        __out ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
-        __out wstring & errorMessage)
+        vector<ReplicationOperation> & replicationOperations,
+        ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
+        wstring & errorMessage)
     {
         replicationOperations.clear();
         lastQuorumAcked = 0;
@@ -966,7 +962,7 @@ namespace Store
         CopyType::Enum copyType,
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
         unique_ptr<FileStreamCopyOperationData> const & copyOperationData,
-        __out wstring & errorMessage)
+        wstring & errorMessage)
     {
         auto backupDir = Path::Combine(
             replicatedStore_.GetLocalStoreRootDirectory(),
@@ -1190,7 +1186,7 @@ namespace Store
         shared_ptr<vector<ReplicationOperation>> const & replicationOperations,
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
         ::FABRIC_SEQUENCE_NUMBER lastQuorumAcked,
-        __out wstring & errorMessage)
+        wstring & errorMessage)
     {
         if (replicationOperations->empty())
         {
@@ -1335,8 +1331,8 @@ namespace Store
         vector<ReplicationOperation> const & replicationOperations,
         ::FABRIC_SEQUENCE_NUMBER operationLsn,
         ::FABRIC_SEQUENCE_NUMBER,
-        __out size_t & updatedTombstoneCount,
-        __out wstring & errorMessage)
+        size_t & updatedTombstoneCount,
+        wstring & errorMessage)
     {
         updatedTombstoneCount = 0;
         size_t tombstoneIndex = 0;
@@ -1562,7 +1558,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::ProcessTombstoneLowWatermark(
         TransactionSPtr const & txSPtr, 
         ReplicationOperation const & operation,
-        __out bool & shouldAccept)
+        bool & shouldAccept)
     {
         TombstoneLowWatermarkData incomingLowWatermark;
         auto error = FabricSerializer::Deserialize(incomingLowWatermark, const_cast<vector<byte>&>(operation.Bytes));
@@ -1700,7 +1696,7 @@ namespace Store
         std::wstring const & type, 
         std::wstring const & key, 
         std::wstring const & newKey, 
-        __in void const * value,
+        void const * value,
         size_t valueSizeInBytes,
         int64 operationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
@@ -1768,7 +1764,7 @@ namespace Store
         std::wstring const & type, 
         std::wstring const & key, 
         std::wstring const & newKey, 
-        __in void const * value,
+        void const * value,
         size_t valueSizeInBytes,
         int64 operationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
@@ -1838,7 +1834,7 @@ namespace Store
         std::wstring const & type, 
         std::wstring const & key, 
         std::wstring const & newKey, 
-        __in void const * value,
+        void const * value,
         size_t valueSizeInBytes,
         int64 operationLsn,
         int64 currentOperationLsn,
@@ -1996,7 +1992,7 @@ namespace Store
         }
     }
 
-    bool ReplicatedStore::SecondaryPump::ContainsPendingInsert(wstring const & type, wstring const & key, FABRIC_SEQUENCE_NUMBER lsn, __out FABRIC_SEQUENCE_NUMBER & pendingLsn)
+    bool ReplicatedStore::SecondaryPump::ContainsPendingInsert(wstring const & type, wstring const & key, FABRIC_SEQUENCE_NUMBER lsn, FABRIC_SEQUENCE_NUMBER & pendingLsn)
     {
         auto hash = PendingInsertMetadata::GetHash(type, key);
 
@@ -2206,8 +2202,8 @@ namespace Store
     }
 
     HRESULT ReplicatedStore::SecondaryPump::ComPumpAsyncOperation::BeginComAsyncOperation(
-        __in IFabricAsyncOperationCallback * callback,
-        __out IFabricAsyncOperationContext ** operationContext)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** operationContext)
     {
         if (callback == NULL || operationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -2220,7 +2216,7 @@ namespace Store
     }
 
     HRESULT ReplicatedStore::SecondaryPump::ComPumpAsyncOperation::EndComAsyncOperation(
-        __in IFabricAsyncOperationContext * operationContext)
+        IFabricAsyncOperationContext * operationContext)
     {
         if (operationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -2233,7 +2229,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::SecondaryPump::ComPumpAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out ComPointer<IFabricOperation> & pumpedOperation)
+        ComPointer<IFabricOperation> & pumpedOperation)
     {
         auto casted = AsyncOperation::End<ComPumpAsyncOperation>(asyncOperation);
 

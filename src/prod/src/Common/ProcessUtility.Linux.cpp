@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessUtility.h"
+import opensf.win32.errors;
 #include <cstdlib>
 #include <signal.h>
 #include <spawn.h>
 #include <stdio.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <winerror.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Handle.h"
@@ -35,7 +35,7 @@ ErrorCode ProcessUtility::OpenProcess(
 {
     if (dwProcessId == 0 || !std::in_range<pid_t>(dwProcessId))
     {
-        osErrorCode = ERROR_INVALID_PARAMETER;
+        osErrorCode = opensf::win32::InvalidParameter;
         return ErrorCodeValue::OperationFailed;
     }
     processHandle = make_unique<Handle>(reinterpret_cast<NativeHandle>(static_cast<uintptr_t>(dwProcessId)));
@@ -165,14 +165,14 @@ ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, uint e
 {
     auto pid = reinterpret_cast<uintptr_t>(processHandle);
     // A Linux process handle is a PID, never a descriptor or a process group.
-    if (pid == 0 || !std::in_range<pid_t>(pid)) return ErrorCode::FromWin32Error(ERROR_INVALID_HANDLE);
+    if (pid == 0 || !std::in_range<pid_t>(pid)) return ErrorCode::FromWin32Error(opensf::win32::InvalidHandle);
     if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(static_cast<int>(exitCode));
     if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
     {
         auto error = opensf::os::errno_code();
-        if (error == std::errc::no_such_process) return ErrorCode::FromWin32Error(ERROR_INVALID_HANDLE);
-        if (error == std::errc::operation_not_permitted) return ErrorCode::FromWin32Error(ERROR_ACCESS_DENIED);
-        return ErrorCode::FromWin32Error(ERROR_INTERNAL_ERROR);
+        if (error == std::errc::no_such_process) return ErrorCode::FromWin32Error(opensf::win32::InvalidHandle);
+        if (error == std::errc::operation_not_permitted) return ErrorCode::FromWin32Error(opensf::win32::AccessDenied);
+        return ErrorCode::FromWin32Error(opensf::win32::InternalError);
     }
     return ErrorCodeValue::Success;
 }

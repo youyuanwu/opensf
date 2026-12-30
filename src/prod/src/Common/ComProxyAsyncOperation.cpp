@@ -3,17 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
 #include <memory>
 #include <utility>
-#include "Common/ComContracts.h"
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/CommonConfig.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
 

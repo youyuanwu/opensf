@@ -135,7 +135,7 @@ class VersionedServicePackage::ActivatorCodePackageOperationTracker
 private:
     class DrainWaitAsyncOperation
         : public AsyncOperation
-        , protected TextTraceComponent<TraceTaskCodes::Hosting>
+        , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
     {
         DENY_COPY(DrainWaitAsyncOperation)
 
@@ -272,7 +272,7 @@ private:
 
 class VersionedServicePackage::ApplicationHostActivateCodePackageAsyncOperation
     : public AsyncOperation
-    , protected TextTraceComponent<TraceTaskCodes::Hosting>
+    , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ApplicationHostActivateCodePackageAsyncOperation)
 
@@ -526,7 +526,7 @@ private:
 
 class VersionedServicePackage::ApplicationHostDeactivateCodePackageAsyncOperation
     : public AsyncOperation
-    , protected TextTraceComponent<TraceTaskCodes::Hosting>
+    , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ApplicationHostDeactivateCodePackageAsyncOperation)
 
@@ -680,7 +680,7 @@ private:
 
 class VersionedServicePackage::ApplicationHostAbortCodePackageAsyncOperation
     : public AsyncOperation
-    , protected TextTraceComponent<TraceTaskCodes::Hosting>
+    , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ApplicationHostAbortCodePackageAsyncOperation)
 
@@ -817,7 +817,7 @@ private:
 
 class VersionedServicePackage::ApplicationHostCodePackagesAsyncOperation
     : public AsyncOperation
-    , protected TextTraceComponent<TraceTaskCodes::Hosting>
+    , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ApplicationHostCodePackagesAsyncOperation)
 
@@ -1145,7 +1145,7 @@ private:
 //
 class VersionedServicePackage::CodePackagesAsyncOperationBase
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(CodePackagesAsyncOperationBase)
 
@@ -1575,7 +1575,7 @@ protected:
 
 class VersionedServicePackage::ActivatorCodePackageTerminatedAsyncOperation
     : public AsyncOperation
-    , protected TextTraceComponent<TraceTaskCodes::Hosting>
+    , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ActivatorCodePackageTerminatedAsyncOperation)
 
@@ -1822,7 +1822,7 @@ private:
 //
 class VersionedServicePackage::OpenAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(OpenAsyncOperation)
 
@@ -2381,7 +2381,7 @@ private:
 //
 class VersionedServicePackage::SwitchAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(SwitchAsyncOperation)
 
@@ -2971,7 +2971,7 @@ private:
 //
 class VersionedServicePackage::CloseAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(CloseAsyncOperation)
 
@@ -3299,7 +3299,7 @@ private:
 //
 class VersionedServicePackage::TerminateFabricTypeHostAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(TerminateFabricTypeHostAsyncOperation)
 
@@ -3433,7 +3433,7 @@ private:
 //
 class VersionedServicePackage::RestartCodePackageInstanceAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(RestartCodePackageInstanceAsyncOperation)
 

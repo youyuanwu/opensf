@@ -1,7 +1,7 @@
 #include "data/txnreplicator/common/TransactionCore.h"
 #include "data/txnreplicator/common/AbortReason.h"
 #include "data/txnreplicator/common/TransactionStateMachine.h"
-#include <FabricAbi.h>
+import opensf.win32.scalars;
 #include "prebuilt/internal/SfStatus.h"
 
 import boost.ut;

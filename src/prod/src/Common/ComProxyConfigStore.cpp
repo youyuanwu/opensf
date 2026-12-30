@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComProxyConfigStore.h"
+#include "Common/ComBaseImports.h"
+import opensf.common.com.config;
+import opensf.fabriccommon.internal;
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/Config.h"
 #include "Common/ConfigStore.h"
 #include "Common/ErrorCode.h"
@@ -140,7 +139,7 @@ void ComProxyConfigStore::SetIgnoreUpdateFailures(bool value)
 wstring ComProxyConfigStore::ReadString(
     wstring const & section,
     wstring const & key,
-    __out bool & isEncrypted) const
+    bool & isEncrypted) const
 {
     HRESULT hr;
     ComPointer<IFabricStringResult> result;
@@ -268,7 +267,7 @@ ConfigStoreSPtr ComProxyConfigStore::Create(GetConfigStoreImpl const & getConfig
     return proxyStore;
 }
 
-ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(__out wstring & envVarName, __out wstring & envVarValue)
+ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(wstring & envVarName, wstring & envVarValue)
 {
     ComPointer<IFabricStringResult> envVarNameResult;
     ComPointer<IFabricStringResult> envVarValueResult;

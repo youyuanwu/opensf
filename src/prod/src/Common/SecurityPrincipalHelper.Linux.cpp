@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityPrincipalHelper.h"
+import opensf.win32.errors;
 #include "Common/AssertWF.h"
 #include "Common/LinuxAccounts.h"
 #include "Common/Sid.h"
 #include <cerrno>
 #include <pwd.h>
-#include <winerror.h>
 
 import std;
 import opensf.common.strings;
@@ -27,7 +27,7 @@ string SecurityPrincipalHelper::LookupName(wstring const & name)
 
 ErrorCode SecurityPrincipalHelper::MissingMembershipError()
 {
-    return ErrorCode::FromWin32Error(ERROR_INVALID_PARAMETER);
+    return ErrorCode::FromWin32Error(opensf::win32::InvalidParameter);
 }
 
 void SecurityPrincipalHelper::SetupServiceAccount(wstring const &, wstring const &)
@@ -63,8 +63,8 @@ namespace
         if (rc) return ErrorCode::FromErrno(rc);
         if (!user) return ErrorCodeValue::Success;
         if (user->pw_uid == 0 || (sid &&
-            (sid->GetSubAuthority(SID_SUBAUTH_ARRAY_DOMAIN) != SECURITY_LINUX_DOMAIN_RID ||
-             sid->GetSubAuthority(SID_SUBAUTH_ARRAY_UID) != user->pw_uid)))
+            (sid->GetSubAuthority(opensf::win32::DomainIndex) != opensf::win32::UserDomainId ||
+             sid->GetSubAuthority(opensf::win32::UserIdIndex) != user->pw_uid)))
         {
             return ErrorCodeValue::InvalidArgument;
         }
@@ -151,7 +151,7 @@ ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupNam
     for (auto sid : membersToSet)
     {
         if (!Sid::IsValid(sid)) return ErrorCodeValue::InvalidArgument;
-        auto uid = static_cast<PLSID>(sid)->SubAuthority[SID_SUBAUTH_ARRAY_UID];
+        auto uid = static_cast<PLSID>(sid)->SubAuthority[opensf::win32::UserIdIndex];
         passwd entry{}, *user = nullptr;
         int rc = getpwuid_r(uid, &entry, storage.data(), storage.size(), &user);
         if (rc) return ErrorCode::FromErrno(rc);

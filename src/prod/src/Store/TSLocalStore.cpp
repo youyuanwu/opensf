@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "TSReplicaTypes.h"
-#include "Common/ComUnknownBase.h"
 #include "TSLocalStoreTypes.h"
 #include <kstream.h>
-#include <winerror.h>
 #include "Common/BoundedString.h"
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"
@@ -62,7 +60,7 @@ class TSLocalStore::ComAsyncOperationCallbackHelper
     COM_INTERFACE_LIST1(ComAsyncOperationCallbackHelper, IID_IFabricAsyncOperationCallback, IFabricAsyncOperationCallback);
 
 public:
-    ComAsyncOperationCallbackHelper(__in AutoResetEvent & event)
+    ComAsyncOperationCallbackHelper(AutoResetEvent & event)
         : event_(event)
     {
     }
@@ -99,8 +97,8 @@ class TSLocalStore::ComMockPartition
 public:
 
     ComMockPartition(
-        __in RootedObjectPointer<TSLocalStore> && localStore,
-        __in KtlSystem & ktlSystem,
+        RootedObjectPointer<TSLocalStore> && localStore,
+        KtlSystem & ktlSystem,
         Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId)
         : localStore_(move(localStore))
@@ -465,7 +463,7 @@ private:
         }
     }
 
-    ErrorCode CreateDefaultSharedLogSettings(__out shared_ptr<KtlLogger::SharedLogSettings> & result)
+    ErrorCode CreateDefaultSharedLogSettings(shared_ptr<KtlLogger::SharedLogSettings> & result)
     {
         auto settings = make_unique<KtlLogManager::SharedLogContainerSettings>();
 
@@ -498,7 +496,7 @@ private:
 
         if (!Common::CopyToFixedBuffer(settings->Path, logFilePath.c_str()))
         {
-            auto const hr = HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
+            auto const hr = opensf::win32::FromWin32(opensf::win32::InsufficientBuffer);
             localStore_->WriteWarning(
                 TraceComponent,
                 "{0} Shared log path under {1} is too long: {2}",
@@ -623,7 +621,7 @@ TSReplicatedStore * TSLocalStore::Test_GetReplicatedStore() const
     }
 }
 
-ErrorCode TSLocalStore::CreateTransaction(__out TransactionSPtr & tx)
+ErrorCode TSLocalStore::CreateTransaction(TransactionSPtr & tx)
 {
     TRY_GET_STORE_ROOT()
 
@@ -648,7 +646,7 @@ ErrorCode TSLocalStore::CreateEnumerationByTypeAndKey(
     TransactionSPtr const & transaction,
     std::wstring const & type,
     std::wstring const & keyStart,
-    __out EnumerationSPtr & enumSPtr)
+    EnumerationSPtr & enumSPtr)
 {
     TRY_GET_STORE_ROOT()
 
@@ -886,15 +884,15 @@ ErrorCode TSLocalStore::Insert(
 }
 
 ErrorCode TSLocalStore::Update(
-    __in TransactionSPtr const & transaction,
-    __in std::wstring const & type,
-    __in std::wstring const & key,
-    __in int64 checkOperationNumber,
-    __in std::wstring const & newKey,
-    __in_opt void const * newValue,
-    __in size_t valueSizeInBytes,
-    __in int64 operationNumber,
-    __in FILETIME const * lastModifiedOnPrimaryUtc)
+    TransactionSPtr const & transaction,
+    std::wstring const & type,
+    std::wstring const & key,
+    int64 checkOperationNumber,
+    std::wstring const & newKey,
+    void const * newValue,
+    size_t valueSizeInBytes,
+    int64 operationNumber,
+    FILETIME const * lastModifiedOnPrimaryUtc)
 {
     (void)operationNumber;
     (void)lastModifiedOnPrimaryUtc;
@@ -905,10 +903,10 @@ ErrorCode TSLocalStore::Update(
 }
 
 ErrorCode TSLocalStore::Delete(
-    __in TransactionSPtr const & transaction,
-    __in std::wstring const & type,
-    __in std::wstring const & key,
-    __in int64 checkOperationNumber)
+    TransactionSPtr const & transaction,
+    std::wstring const & type,
+    std::wstring const & key,
+    int64 checkOperationNumber)
 {
     TRY_GET_STORE_ROOT()
 
@@ -932,7 +930,7 @@ ErrorCode TSLocalStore::UpdateOperationLSN(
 ErrorCode TSLocalStore::CreateEnumerationByOperationLSN(
     TransactionSPtr const &,
     int64,
-    __out EnumerationSPtr &)
+    EnumerationSPtr &)
 {
     WriteWarning(
         TraceComponent,
@@ -944,7 +942,7 @@ ErrorCode TSLocalStore::CreateEnumerationByOperationLSN(
 
 ErrorCode TSLocalStore::GetLastChangeOperationLSN(
     TransactionSPtr const &,
-    __out ::FABRIC_SEQUENCE_NUMBER &)
+    ::FABRIC_SEQUENCE_NUMBER &)
 {
     WriteWarning(
         TraceComponent,

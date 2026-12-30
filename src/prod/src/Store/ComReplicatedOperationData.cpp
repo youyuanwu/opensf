@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabrictypes;
 import opensf.fabricruntime;
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/KtlFabricSerializer.h"
 #include "ComReplicatedOperationData.h"
 
@@ -47,7 +43,7 @@ namespace Store
         initialized_ = error;
     }
        
-    HRESULT STDMETHODCALLTYPE ComReplicatedOperationData::GetData(__out ULONG * count, __out FABRIC_OPERATION_DATA_BUFFER const ** buffers)
+    HRESULT STDMETHODCALLTYPE ComReplicatedOperationData::GetData(ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers)
     {
         if (count == NULL || buffers == NULL)
         {

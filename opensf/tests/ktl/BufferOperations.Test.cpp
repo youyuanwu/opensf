@@ -188,7 +188,7 @@ namespace
                     flat.insert(flat.end(), first, first + buffer->QuerySize());
                 }
                 expect(std::ranges::equal(flat, expected));
-                INT index = -1;
+                int index = -1;
                 expect(!OperationData::DeSerialize(*encoded, index, allocator));
                 auto decoded = OperationData::DeSerialize(*encoded, index, allocator);
                 expect(index == 4 && decoded->BufferCount == 2) << fatal;
@@ -245,7 +245,7 @@ namespace
             using Ktl::Com::KComUtility;
             expect(KComUtility::ToHRESULT(STATUS_CANCELLED) == E_ABORT);
             expect(KComUtility::ToHRESULT(STATUS_ACCESS_VIOLATION) == static_cast<HRESULT>(STATUS_ACCESS_VIOLATION));
-            expect(KComUtility::ToHRESULT(STATUS_PENDING) == HRESULT_FROM_NT(STATUS_PENDING));
+            expect(KComUtility::ToHRESULT(STATUS_PENDING) == opensf::win32::FromNt(STATUS_PENDING));
         };
 
         "BufferOperations/ComProxyOwnsCopiesAndAcceptsEmptySegments"_test = []
@@ -260,6 +260,40 @@ namespace
                 expect(static_cast<BYTE const *>((*copy)[0]->GetBuffer())[0] == 1);
                 buffers[1].BufferSize = 1;
                 expect(ComProxyOperationData::Create(2, buffers, allocator, copy) == STATUS_ACCESS_VIOLATION);
+            });
+        };
+
+        "BufferOperations/ComBufferRetainsAndMutatesBackingBytes"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                struct Backing
+                {
+                    ULONG references = 1;
+                    BYTE bytes[4]{1, 2, 3, 4};
+                    ULONG AddRef() { return ++references; }
+                    ULONG Release() { return --references; }
+                    HRESULT GetBytes(ULONG * count, BYTE const ** data)
+                    {
+                        *count = sizeof(bytes);
+                        *data = bytes;
+                        return S_OK;
+                    }
+                } backing;
+
+                KBuffer::SPtr alias;
+                expect(Ktl::Com::KComBuffer<Backing>::Create(allocator, backing, alias) == STATUS_SUCCESS) << fatal;
+                expect(backing.references == 2 && alias->GetBuffer() == backing.bytes);
+                alias->Move(1, 0, 3);
+                alias->Zero(1, 1);
+                expect(std::ranges::equal(backing.bytes, std::array<BYTE, 4>{1, 0, 2, 3}));
+                KBuffer::SPtr copy;
+                expect(KBuffer::Create(4, copy, allocator) == STATUS_SUCCESS) << fatal;
+                copy->CopyFrom(0, *alias, 0, 4);
+                expect(*alias == *copy);
+                alias->Zero();
+                expect(*alias != *copy);
+                alias = nullptr;
+                expect(backing.references == 1);
             });
         };
 

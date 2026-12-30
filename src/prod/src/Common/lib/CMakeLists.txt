@@ -279,26 +279,43 @@ if(BUILD_SF_NATIVE)
         ../ApiEventSource.cpp
         ../ApiMonitoring.ApiNameDescription.cpp
         ../ApiMonitoring.MonitoringComponent.cpp
+        ../AssertWF.cpp
+        ../ComAsyncOperationContext.cpp
+        ../ComAsyncOperationWaiter.cpp
+        ../ComCompletedAsyncOperationContext.cpp
+        ../ComConfigStore.cpp
+        ../ComProxyAsyncOperation.cpp
+        ../ComProxyConfigStore.cpp
+        ../ComProxyXmlLiteReader.cpp
+        ../ComProxyXmlLiteWriter.cpp
+        ../ComStringResult.cpp
+        ../ComXmlFileStream.cpp
         ../CryptoBitBlob.cpp
+        ../ErrorCode.cpp
         ../FabricCodeVersion.cpp
         ../FabricConfigVersion.cpp
         ../FabricVersion.cpp
         ../FabricVersionConstants.cpp
         ../FabricVersionInstance.cpp
+        ../JsonBackend.cpp
         ../NamingUri.cpp
         ../Operators.cpp
+        ../ProcessUtility.cpp
         ../Uri.cpp
         ../Uri.Parser.cpp
         ../UriBuilder.cpp
         ../VersionRange.cpp
-        ../VersionRangeCollection.cpp)
+        ../VersionRangeCollection.cpp
+        ../XmlLiteReader.Linux.cpp
+        ../XmlLiteWriter.Linux.cpp
+        ../XmlReader.cpp
+        ../XmlWriter.cpp)
     set_source_files_properties(
         ${common_os_sources}
         ../AccountHelper.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp
         ../ApiMonitoring.InterfaceName.cpp
-        ../AssertWF.cpp
         ../AsyncFabricComponent.cpp
         ../AsyncOperation.cpp
         ../AsyncOperationState.cpp
@@ -310,14 +327,8 @@ if(BUILD_SF_NATIVE)
         ../CabOperations.cpp
         ../CachedFile.cpp
         ../CertDirMonitor.Linux.cpp
-        ../ComAsyncOperationContext.cpp
-        ../ComConfigStore.cpp
-        ../ComProxyConfigStore.cpp
-        ../ComProxyXmlLiteReader.cpp
-        ../ComProxyXmlLiteWriter.cpp
         ../ComUnknownBase.cpp
         ../ComUtility.cpp
-        ../ComXmlFileStream.cpp
         ../CommonName.cpp
         ../Config.cpp
         ../ConfigEntryBase.cpp
@@ -339,7 +350,6 @@ if(BUILD_SF_NATIVE)
         ../Directory.cpp
         ../Endpoint.cpp
         ../Environment.cpp
-        ../ErrorCode.cpp
         ../ErrorCodeValue.cpp
         ../EventLoop.cpp
         ../Expression.cpp
@@ -362,7 +372,6 @@ if(BUILD_SF_NATIVE)
         ../IpAddressPrefix.cpp
         ../IpUtility.cpp
         ../JobQueuePerfCounters.cpp
-        ../JsonBackend.cpp
         ../LargeInteger.cpp
         ../LinkableAsyncOperation.cpp
         ../LinuxPackageManagerType.cpp
@@ -376,7 +385,6 @@ if(BUILD_SF_NATIVE)
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
         ../ProcessInfo.cpp
-        ../ProcessUtility.cpp
         ../ProcessWait.Linux.cpp
         ../RealConsole.Linux.cpp
         ../RegistryKeyLinux.cpp
@@ -424,8 +432,6 @@ if(BUILD_SF_NATIVE)
         ../X509Identity.cpp
         ../X509PubKey.cpp
         ../X509StoreLocation.cpp
-        ../XmlReader.cpp
-        ../XmlWriter.cpp
         ../Zip/Zip_Linux.cpp
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)

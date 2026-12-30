@@ -7,7 +7,6 @@
 #include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 #include "ServiceGroup.ServiceGroupStatefulEventSource.h"
-#include <winerror.h>
 
 import std;
 import opensf.common.tracing;
@@ -42,7 +41,7 @@ CReplicationAtomicGroupOperationCallback::~CReplicationAtomicGroupOperationCallb
 //
 // IFabricAsyncOperationCallback methods.
 //
-void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(__in IFabricAsyncOperationContext* context)
+void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     ASSERT_IF(NULL == externalCallback_, "Unexpected external callback");
@@ -79,7 +78,7 @@ void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(__in IFa
 //
 // Initialization/Cleanup for this callback.
 //
-STDMETHODIMP CReplicationAtomicGroupOperationCallback::FinalConstruct(__in IFabricAsyncOperationCallback* externalCallback, __in IFabricAsyncOperationContext* internalContext)
+STDMETHODIMP CReplicationAtomicGroupOperationCallback::FinalConstruct(IFabricAsyncOperationCallback* externalCallback, IFabricAsyncOperationContext* internalContext)
 {
     ASSERT_IF(NULL == internalContext, "Unexpected internal context");
 
@@ -136,7 +135,7 @@ BOOLEAN STDMETHODCALLTYPE CAtomicGroupAsyncOperationContext::CompletedSynchronou
     return completedSynchronously;
 }
 
-STDMETHODIMP CAtomicGroupAsyncOperationContext::get_Callback(__out IFabricAsyncOperationCallback** state)
+STDMETHODIMP CAtomicGroupAsyncOperationContext::get_Callback(IFabricAsyncOperationCallback** state)
 {
     ASSERT_IF(NULL == systemContext_, "Unexpected inner context");
     return systemContext_->get_Callback(state);
@@ -152,7 +151,7 @@ STDMETHODIMP CAtomicGroupAsyncOperationContext::Cancel(void)
 //
 // Initialization/Cleanup for this callback.
 //
-STDMETHODIMP CAtomicGroupAsyncOperationContext::FinalConstruct(__in FABRIC_OPERATION_TYPE operationType, __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, __in const Common::Guid& participant)
+STDMETHODIMP CAtomicGroupAsyncOperationContext::FinalConstruct(FABRIC_OPERATION_TYPE operationType, FABRIC_ATOMIC_GROUP_ID atomicGroupId, const Common::Guid& participant)
 {
     operationType_ = operationType;
     atomicGroupId_ = atomicGroupId;
@@ -163,7 +162,7 @@ STDMETHODIMP CAtomicGroupAsyncOperationContext::FinalConstruct(__in FABRIC_OPERA
 //
 // Constructor/Destructor.
 //
-CAtomicGroupCommitRollback::CAtomicGroupCommitRollback(__in BOOLEAN isCommit)
+CAtomicGroupCommitRollback::CAtomicGroupCommitRollback(BOOLEAN isCommit)
 {
     WriteNoise(TraceSubComponentAtomicGroupCommitRollbackOperation, "this={0} - ctor", this);
 
@@ -192,7 +191,7 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE CAtomicGroupCommitRollback::
     return &operationMetadata_;
 }
 
-STDMETHODIMP CAtomicGroupCommitRollback::GetData(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER** buffers)
+STDMETHODIMP CAtomicGroupCommitRollback::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
     ASSERT_IF(NULL == innerOperation_, "Unexpected inner operation");
 
@@ -239,10 +238,10 @@ STDMETHODIMP CAtomicGroupCommitRollback::Acknowledge(void)
 // Initialization/Cleanup for this operation.
 //
 STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
-    __in size_t count,
-    __in FABRIC_OPERATION_TYPE atomicOperationType, 
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, 
-    __in IFabricOperation* operation)
+    size_t count,
+    FABRIC_OPERATION_TYPE atomicOperationType,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    IFabricOperation* operation)
 {
     ASSERT_IF(NULL == operation, "Unexpected inner operation");
     ASSERT_IFNOT(
@@ -251,7 +250,7 @@ STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
 
     if (!std::in_range<LONG>(count))
     {
-        return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+        return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
     }
 
     count_ = static_cast<LONG>(count);
@@ -296,7 +295,7 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE CUpdateEpochOperation::get_M
     return &operationMetadata_;
 }
 
-STDMETHODIMP CUpdateEpochOperation::GetData(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER** buffers)
+STDMETHODIMP CUpdateEpochOperation::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
     (void)count;
     (void)buffers;

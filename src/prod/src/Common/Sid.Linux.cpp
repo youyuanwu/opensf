@@ -40,7 +40,7 @@ Sid::~Sid()
 
 bool Sid::IsLocalSystem() const
 {
-    return ((PLSID)pSid_)->SubAuthority[SID_SUBAUTH_ARRAY_UID] == 0;
+    return ((PLSID)pSid_)->SubAuthority[opensf::win32::UserIdIndex] == 0;
 }
 
 bool Sid::IsNetworkService() const
@@ -60,7 +60,7 @@ SID_IDENTIFIER_AUTHORITY Sid::GetAuthority() const
 
 UCHAR Sid::GetSubAuthorityCount() const
 {
-    return SID_SUBAUTH_ARRAY_SIZE;
+    return opensf::win32::SubAuthorityCount;
 }
 
 DWORD Sid::GetSubAuthority(DWORD subAuthority) const
@@ -91,7 +91,7 @@ bool Sid::IsValid(PSID pSid)
     if (pSid == NULL) { return false; }
 
     PLSID plSID = (PLSID)pSid;
-    return (plSID->Revision == SID_REVISION);
+    return (plSID->Revision == opensf::win32::SidRevision);
 }
 
 ErrorCode Sid::LookupAccount(PSID pSid, std::wstring & domainName, std::wstring & userName)
@@ -118,8 +118,8 @@ ErrorCode Sid::ToString(PSID pSid, wstring & stringSid)
     stringSid = wformatString("S-{0}-{1}-{2}-{3}",
                         plSid->Revision,
                         plSid->IdentifierAuthority.Value[5],
-                        plSid->SubAuthority[SID_SUBAUTH_ARRAY_DOMAIN],
-                        plSid->SubAuthority[SID_SUBAUTH_ARRAY_UID]);
+                        plSid->SubAuthority[opensf::win32::DomainIndex],
+                        plSid->SubAuthority[opensf::win32::UserIdIndex]);
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -157,7 +157,7 @@ ErrorCode BufferedSid::CreateSPtr(PSID pSid, SidSPtr & sid)
 ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, SidSPtr & sid)
 {
     ByteBuffer sidbuf;
-    sidbuf.resize(SECURITY_MAX_SID_SIZE, 0);
+    sidbuf.resize(opensf::win32::MaxSidSize, 0);
     PLSID plSid = (PLSID)GetPSID(sidbuf);
 
     string accountNameA;
@@ -168,10 +168,10 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, SidSPtr
     auto result = getgrnam_r(accountNameA.c_str(), &grbuf, buf.get(), buflen, &grbufp);
     if (result == 0 && grbufp) {
         gid_t gid = grbuf.gr_gid;
-        plSid->Revision = SID_REVISION;
+        plSid->Revision = opensf::win32::SidRevision;
         plSid->SubAuthorityCount = 2;
-        plSid->IdentifierAuthority = SECURITY_LOCAL_SID_AUTHORITY;
-        plSid->SubAuthority[0] = SECURITY_LINUX_DOMAIN_GROUP_RID;
+        plSid->IdentifierAuthority = opensf::win32::LocalAuthority;
+        plSid->SubAuthority[0] = opensf::win32::GroupDomainId;
         plSid->SubAuthority[1] = gid;
 
         sid = make_shared<BufferedSid>(move(sidbuf));
@@ -197,7 +197,7 @@ ErrorCode BufferedSid::CreateUPtrFromStringSid(wstring const & stringSid, SidUPt
         if(StringUtility::TryFromWString<int>(tokens.back(), uid))
         {
             // TODO: memory reclamation..
-            pSid = new LSID {SID_REVISION, 2, SECURITY_LOCAL_SID_AUTHORITY, {SECURITY_LINUX_DOMAIN_RID, uid}};
+            pSid = new LSID {opensf::win32::SidRevision, 2, opensf::win32::LocalAuthority, {opensf::win32::UserDomainId, uid}};
             auto error = BufferedSid::CreateUPtr(pSid, sid);
             delete pSid; pSid = NULL;
             return error;
@@ -229,7 +229,7 @@ ErrorCode BufferedSid::CreateSPtrFromStringSid(wstring const & stringSid, SidSPt
         if(StringUtility::TryFromWString<int>(tokens[tokens.size()-2], utype)
            && StringUtility::TryFromWString<int>(tokens[tokens.size()-1], uid))
         {
-            pSid = new LSID {SID_REVISION, 2, SECURITY_LOCAL_SID_AUTHORITY, {utype, uid}};
+            pSid = new LSID {opensf::win32::SidRevision, 2, opensf::win32::LocalAuthority, {utype, uid}};
             auto error = BufferedSid::CreateSPtr(pSid, sid);
             delete pSid; pSid = NULL;
 
@@ -329,7 +329,7 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  ByteBuffer & buffer)
     ASSERT_IF(accountName.empty(), "Account name cannot be empty"); 
 
     SID_NAME_USE accountType;
-    DWORD sidLength = SECURITY_MAX_SID_SIZE;
+    DWORD sidLength = opensf::win32::MaxSidSize;
     buffer.resize(sidLength, 0);
     PLSID plSid = (PLSID)GetPSID(buffer);
 
@@ -346,20 +346,20 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  ByteBuffer & buffer)
         struct group grbuf, *grbufp;
         if (0 == (err = getpwnam_r(accountNameA.c_str(), &pwbuf, buf.get(), buflen, &pwbufp)) && pwbufp) {
             uid_t uid = pwbuf.pw_uid;
-            plSid->Revision = SID_REVISION;
+            plSid->Revision = opensf::win32::SidRevision;
             plSid->SubAuthorityCount = 2;
-            plSid->IdentifierAuthority = SECURITY_LOCAL_SID_AUTHORITY;
-            plSid->SubAuthority[0] = SECURITY_LINUX_DOMAIN_RID;
+            plSid->IdentifierAuthority = opensf::win32::LocalAuthority;
+            plSid->SubAuthority[0] = opensf::win32::UserDomainId;
             plSid->SubAuthority[1] = uid;
 
             return ErrorCodeValue::Success;
         }
         else if (0 == (err = getgrnam_r(accountNameA.substr(0, 32).c_str(), &grbuf, buf.get(), buflen, &grbufp)) && grbufp) {
             gid_t gid = grbuf.gr_gid;
-            plSid->Revision = SID_REVISION;
+            plSid->Revision = opensf::win32::SidRevision;
             plSid->SubAuthorityCount = 2;
-            plSid->IdentifierAuthority = SECURITY_LOCAL_SID_AUTHORITY;
-            plSid->SubAuthority[0] = SECURITY_LINUX_DOMAIN_GROUP_RID;
+            plSid->IdentifierAuthority = opensf::win32::LocalAuthority;
+            plSid->SubAuthority[0] = opensf::win32::GroupDomainId;
             plSid->SubAuthority[1] = gid;
 
             return ErrorCodeValue::Success;
@@ -379,13 +379,13 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  ByteBuffer & buffer)
 ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  Common::ByteBuffer & buffer)
 {
     // The SF Linux identity mapping uses root, group 0 and the sfuser account.
-    LSID sid{SID_REVISION, 2, SECURITY_LOCAL_SID_AUTHORITY, {SECURITY_LINUX_DOMAIN_RID, 0}};
+    LSID sid{opensf::win32::SidRevision, 2, opensf::win32::LocalAuthority, {opensf::win32::UserDomainId, 0}};
     switch (wellKnownSid)
     {
     case WinLocalSystemSid:
         break;
     case WinBuiltinAdministratorsSid:
-        sid.SubAuthority[0] = SECURITY_LINUX_DOMAIN_GROUP_RID;
+        sid.SubAuthority[0] = opensf::win32::GroupDomainId;
         break;
     case WinNetworkServiceSid:
     case WinAnonymousSid:
@@ -414,11 +414,11 @@ ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthori
 {
     ASSERT_IF(subAuthority.empty(), "SubAuthorities cannot be empty");
 
-    buffer.resize(SECURITY_MAX_SID_SIZE, 0);
+    buffer.resize(opensf::win32::MaxSidSize, 0);
     PSID pSid = GetPSID(buffer);
 
     PLSID plSid = (PLSID)pSid;
-    plSid->Revision = SID_REVISION;
+    plSid->Revision = opensf::win32::SidRevision;
     plSid->SubAuthorityCount = subAuthority.size();
     for (UINT index = 0; index < subAuthority.size(); index++)
     {
@@ -430,7 +430,7 @@ ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthori
 ErrorCode BufferedSid::GetCurrentUserSid(SidUPtr & sid)
 {
     uid_t uid = geteuid();
-    PSID pSid = new LSID {SID_REVISION, 2, SECURITY_LOCAL_SID_AUTHORITY, {SECURITY_LINUX_DOMAIN_RID, uid}};
+    PSID pSid = new LSID {opensf::win32::SidRevision, 2, opensf::win32::LocalAuthority, {opensf::win32::UserDomainId, uid}};
     return BufferedSid::CreateUPtr(pSid, sid);
 }
 

@@ -5,7 +5,6 @@
 
 #include "Common/DateTimeInterop.h"
 #include "TSReplicaTypes.h"
-#include <winerror.h>
 #include "Common/Threadpool.h"
 #include "api/definitions/IKeyValueStoreItemMetadataResult.h"
 #include "api/definitions/IKeyValueStoreItemResult.h"
@@ -292,7 +291,7 @@ protected:
 
 protected:
 
-    IStoreItemMetadataPtr InternalGetCurrentItemMetadata(__out KBuffer::SPtr & buffer)
+    IStoreItemMetadataPtr InternalGetCurrentItemMetadata(KBuffer::SPtr & buffer)
     {
         auto item = innerEnumerator_.GetCurrent();
 
@@ -342,7 +341,7 @@ public:
         wstring const & type,
         wstring const & keyPrefix,
         bool strictPrefix,
-        __in IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
+        IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
     {
         auto enumerator = make_shared<StoreItemEnumerator>(
             partitionedReplicaId,
@@ -395,7 +394,7 @@ public:
 
     StoreEnumerator(
         ::Store::PartitionedReplicaId const & partitionedReplicaId,
-        __in IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
+        IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
         : PartitionedReplicaTraceComponent(partitionedReplicaId)
         , innerEnumerator_(innerEnumerator)
         , isInitialized_(false)
@@ -414,7 +413,7 @@ public:
         std::wstring const & type,
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out IStoreItemEnumeratorPtr & itemEnumerator) override
+        IStoreItemEnumeratorPtr & itemEnumerator) override
     {
         // TODO: TStore does not support Reset()
         //       Also, even better would be a Seek(prefix) API
@@ -450,7 +449,7 @@ public:
         std::wstring const & type,
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) override
+        IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) override
     {
         // TODO: TStore does not support Reset()
         //       Also, even better would be a Seek(prefix) API
@@ -485,7 +484,7 @@ public:
     Common::ErrorCode EnumerateKeyValueStore(
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out IStoreItemEnumeratorPtr & itemEnumerator) override
+        IStoreItemEnumeratorPtr & itemEnumerator) override
     {
         return this->Enumerate(*Constants::KeyValueStoreItemType, keyPrefix, strictPrefix, itemEnumerator);
     }
@@ -493,7 +492,7 @@ public:
     Common::ErrorCode EnumerateKeyValueStoreMetadata(
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) override
+        IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) override
     {
         return this->EnumerateMetadata(*Constants::KeyValueStoreItemType, keyPrefix, strictPrefix, itemMetadataEnumerator);
     }
@@ -704,8 +703,8 @@ public:
 
     static NTSTATUS Create(
         RebuildBuffer && rebuildBuffer,
-        __in KAllocator & allocator,
-        __out KSharedPtr<IAsyncEnumerator<IKvsRebuildEntry>> & result)
+        KAllocator & allocator,
+        KSharedPtr<IAsyncEnumerator<IKvsRebuildEntry>> & result)
     {
         auto * pointer = _new(REBUILD_BUFFER_ENUMERATOR_TAG, allocator) RebuildBufferEnumerator(move(rebuildBuffer));
 
@@ -737,7 +736,7 @@ public:
         return (*keyIterator_)->second;
     }
 
-    ktl::Awaitable<bool> MoveNextAsync(__in CancellationToken const &) override
+    ktl::Awaitable<bool> MoveNextAsync(CancellationToken const &) override
     {
         if (typeIterator_.get() == nullptr)
         {
@@ -781,7 +780,7 @@ private:
 //
 
 TSChangeHandler::TSChangeHandler(
-    __in TSReplicatedStore & replicatedStore,
+    TSReplicatedStore & replicatedStore,
     Api::ISecondaryEventHandlerPtr && secondaryEventHandler)
     : PartitionedReplicaTraceComponent(replicatedStore.PartitionedReplicaId)
     , replicatedStore_(replicatedStore)
@@ -801,9 +800,9 @@ TSChangeHandler::~TSChangeHandler()
 #define TS_CHANGE_HANDLER_TAG 'hcST'
 
 NTSTATUS TSChangeHandler::Create(
-    __in TSReplicatedStore & replicatedStore,
+    TSReplicatedStore & replicatedStore,
     Api::ISecondaryEventHandlerPtr && secondaryEventHandler,
-    __out KSharedPtr<TSChangeHandler> & result)
+    KSharedPtr<TSChangeHandler> & result)
 {
     auto * pointer = _new(TS_CHANGE_HANDLER_TAG, replicatedStore.GetAllocator()) TSChangeHandler(
         replicatedStore,
@@ -817,7 +816,7 @@ NTSTATUS TSChangeHandler::Create(
     return S_OK;
 }
 
-void TSChangeHandler::TryRegister(__in TxnReplicator::IStateProvider2 & stateProvider)
+void TSChangeHandler::TryRegister(TxnReplicator::IStateProvider2 & stateProvider)
 {
     if (innerStore_.RawPtr() == nullptr)
     {
@@ -848,8 +847,8 @@ void TSChangeHandler::TryUnregister()
 }
 
 void TSChangeHandler::OnRebuilt(
-    __in TxnReplicator::ITransactionalReplicator & source,
-    __in Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>> & stateProviders)
+    TxnReplicator::ITransactionalReplicator & source,
+    Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>> & stateProviders)
 {
     // We only use a single transactional replicator
     //
@@ -875,10 +874,10 @@ void TSChangeHandler::OnRebuilt(
 }
 
 void TSChangeHandler::OnAdded(
-    __in TxnReplicator::ITransactionalReplicator &,
-    __in TxnReplicator::ITransaction const &,
-    __in KUri const & stateProviderName,
-    __in TxnReplicator::IStateProvider2 & stateProvider)
+    TxnReplicator::ITransactionalReplicator &,
+    TxnReplicator::ITransaction const &,
+    KUri const & stateProviderName,
+    TxnReplicator::IStateProvider2 & stateProvider)
 {
     WriteInfo(
         TraceComponent,
@@ -893,10 +892,10 @@ void TSChangeHandler::OnAdded(
 }
 
 void TSChangeHandler::OnRemoved(
-    __in TxnReplicator::ITransactionalReplicator &,
-    __in TxnReplicator::ITransaction const &,
-    __in KUri const & stateProviderName,
-    __in TxnReplicator::IStateProvider2 &)
+    TxnReplicator::ITransactionalReplicator &,
+    TxnReplicator::ITransaction const &,
+    KUri const & stateProviderName,
+    TxnReplicator::IStateProvider2 &)
 {
     WriteInfo(
         TraceComponent,
@@ -911,11 +910,11 @@ void TSChangeHandler::OnRemoved(
 }
 
 ktl::Awaitable<void> TSChangeHandler::OnAddedAsync(
-    __in TxnReplicator::TransactionBase const& replicatorTransaction,
-    __in KString::SPtr kKey,
-    __in KBuffer::SPtr kValue,
-    __in LONG64 sequenceNumber,
-    __in bool isPrimary) noexcept
+    TxnReplicator::TransactionBase const& replicatorTransaction,
+    KString::SPtr kKey,
+    KBuffer::SPtr kValue,
+    LONG64 sequenceNumber,
+    bool isPrimary) noexcept
 {
     (void)replicatorTransaction;
     (void)isPrimary;
@@ -962,11 +961,11 @@ ktl::Awaitable<void> TSChangeHandler::OnAddedAsync(
 }
 
 ktl::Awaitable<void> TSChangeHandler::OnUpdatedAsync(
-    __in TxnReplicator::TransactionBase const& replicatorTransaction,        
-    __in KString::SPtr kKey,
-    __in KBuffer::SPtr kValue,
-    __in LONG64 sequenceNumber,
-    __in bool isPrimary) noexcept
+    TxnReplicator::TransactionBase const& replicatorTransaction,
+    KString::SPtr kKey,
+    KBuffer::SPtr kValue,
+    LONG64 sequenceNumber,
+    bool isPrimary) noexcept
 {
     (void)replicatorTransaction;
     (void)isPrimary;
@@ -1011,10 +1010,10 @@ ktl::Awaitable<void> TSChangeHandler::OnUpdatedAsync(
 }
 
 ktl::Awaitable<void> TSChangeHandler::OnRemovedAsync(
-    __in TxnReplicator::TransactionBase const& replicatorTransaction,        
-    __in KString::SPtr kKey,
-    __in LONG64 sequenceNumber,
-    __in bool isPrimary) noexcept
+    TxnReplicator::TransactionBase const& replicatorTransaction,
+    KString::SPtr kKey,
+    LONG64 sequenceNumber,
+    bool isPrimary) noexcept
 {
     (void)replicatorTransaction;
     (void)isPrimary;
@@ -1064,7 +1063,7 @@ ktl::Awaitable<void> TSChangeHandler::OnRemovedAsync(
 }
 
 ktl::Awaitable<void> TSChangeHandler::OnRebuiltAsync(
-    __in IAsyncEnumerator<IKvsRebuildEntry> & enumerator) noexcept
+    IAsyncEnumerator<IKvsRebuildEntry> & enumerator) noexcept
 {
     bool shouldBuffer = this->ShouldBuffer();
 
@@ -1177,7 +1176,7 @@ void TSChangeHandler::DispatchRebuildBuffer()
     }
 }
 
-void TSChangeHandler::DispatchCopyCompletion(__in IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
+void TSChangeHandler::DispatchCopyCompletion(IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
 {
     rebuildBuffer_.clear();
 

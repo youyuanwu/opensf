@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 #include "Common/ErrorCode.h"
 #include "data/utilities/UtilityBase.h"
 #include "data/utilities/OperationData.h"

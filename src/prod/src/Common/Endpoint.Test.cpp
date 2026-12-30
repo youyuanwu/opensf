@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
+import opensf.win32.errors;
 #include <netinet/in.h>
 #include <sys/socket.h>
 #if defined(PLATFORM_UNIX)
-#include <SocketRecords.h>
+import opensf.win32.records;
 #endif
-#include <winerror.h>
 #include "Common/IpAddressPrefix.h"
 #include "Common/Socket.h"
 #include "Common/StringLiteral.h"
@@ -210,7 +210,7 @@ static void AddressConversion()
 
     for (auto input : {L"fe80::1%7", L"fe80::1%0", L"[::1]", L"127.0.0.1:80"})
     {
-        expect(Endpoint::TryParse(input, ep).IsWin32Error(WSAEINVAL)) << fatal;
+        expect(Endpoint::TryParse(input, ep).IsWin32Error(opensf::win32::SocketInvalidArgument)) << fatal;
         expect(ep.AddressFamily == AddressFamily::Unspecified) << fatal;
     }
 }

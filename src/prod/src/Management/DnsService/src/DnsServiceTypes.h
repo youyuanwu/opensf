@@ -2,7 +2,6 @@
 
 #include "DnsParserTypes.h"
 #include "DnsNetworkTypes.h"
-#include <sal.h>
 #include "StateMachineBase.h"
 
 struct IFabricPropertyManagementClient;

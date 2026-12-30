@@ -15,24 +15,24 @@ using namespace TxnReplicator;
 using namespace Data::Interop;
 
 HRESULT StateManagerChangeHandler::Create(
-    __in KAllocator& allocator,
-    __in ITransactionalReplicator *txnReplicator,
-    __in fnNotifyStateManagerChangeCallback callback,
-    __in fnCleanupContextCallback cleanupCallback,
-    __in void* ctx,
-    __out StateManagerChangeHandler::SPtr& result)
+    KAllocator& allocator,
+    ITransactionalReplicator *txnReplicator,
+    fnNotifyStateManagerChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void* ctx,
+    StateManagerChangeHandler::SPtr& result)
 {
     StateManagerChangeHandler* pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) StateManagerChangeHandler(txnReplicator, callback, cleanupCallback, ctx);
     if (!pointer)
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
 
     result = pointer;
     return S_OK;
 }
 
 void StateManagerChangeHandler::OnRebuilt(
-    __in ITransactionalReplicator & source,
-    __in Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>> & stateProviders)
+    ITransactionalReplicator & source,
+    Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>> & stateProviders)
 {
     CODING_ERROR_ASSERT(txnReplicator_ == &source);
 
@@ -43,10 +43,10 @@ void StateManagerChangeHandler::OnRebuilt(
 }
 
 void StateManagerChangeHandler::OnAdded(
-    __in ITransactionalReplicator & source,
-    __in ITransaction const & transaction,
-    __in KUri const & stateProviderName,
-    __in IStateProvider2 & stateProvider)
+    ITransactionalReplicator & source,
+    ITransaction const & transaction,
+    KUri const & stateProviderName,
+    IStateProvider2 & stateProvider)
 {
     CODING_ERROR_ASSERT(txnReplicator_ == &source);
 
@@ -69,10 +69,10 @@ void StateManagerChangeHandler::OnAdded(
 }
 
 void StateManagerChangeHandler::OnRemoved(
-    __in ITransactionalReplicator & source,
-    __in ITransaction const & transaction,
-    __in KUri const & stateProviderName,
-    __in IStateProvider2 & stateProvider)
+    ITransactionalReplicator & source,
+    ITransaction const & transaction,
+    KUri const & stateProviderName,
+    IStateProvider2 & stateProvider)
 {
     CODING_ERROR_ASSERT(txnReplicator_ == &source);
 
@@ -94,10 +94,10 @@ void StateManagerChangeHandler::OnRemoved(
 }
 
 StateManagerChangeHandler::StateManagerChangeHandler(
-    __in ITransactionalReplicator *txnReplicator,
-    __in fnNotifyStateManagerChangeCallback callback,
-    __in fnCleanupContextCallback cleanupCallback,
-    __in void *ctx)
+    ITransactionalReplicator *txnReplicator,
+    fnNotifyStateManagerChangeCallback callback,
+    fnCleanupContextCallback cleanupCallback,
+    void *ctx)
 {
     txnReplicator_ = txnReplicator;
     notifyStateManagerChangeCallback_ = callback;

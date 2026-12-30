@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <opensf/guid.h>
+#include "Common/Guid.h"
 
 namespace ServiceModel
 {
@@ -100,7 +100,7 @@ namespace ServiceModel
         {
             if (!ignoreMemberIdentifier)
             {
-                if (first.Identifier != second.Identifier)
+                if (Common::Guid(first.Identifier) != Common::Guid(second.Identifier))
                 {
                     return Common::ErrorCode(
                         Common::ErrorCodeValue::InvalidArgument,

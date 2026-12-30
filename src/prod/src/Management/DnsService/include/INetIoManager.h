@@ -8,9 +8,9 @@
 
 #if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
-#include <winerror.h>
-#define WSA_IO_PENDING (ERROR_IO_PENDING)
-#define WSA_OPERATION_ABORTED (WSAEINTR)
+import opensf.win32.errors;
+inline constexpr auto WSA_IO_PENDING = opensf::win32::IoPending;
+inline constexpr auto WSA_OPERATION_ABORTED = opensf::win32::SocketInterrupted;
 #endif
 
 namespace DNS

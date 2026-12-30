@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/CryptoUtility.Linux.h"
+import opensf.win32.scalars;
+import opensf.win32.certificates;
 #include <cerrno>
 #include <climits>
 #include <cstdio>
@@ -33,7 +35,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <unistd.h>
-#include <wincrypt.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/CryptoUtility.h"
@@ -1681,8 +1682,8 @@ void LinuxCryptUtil::LogInfo(std::string const& functionName, std::string const&
 int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, char const * usageIdentifier) const
 {
     int authType = 0;
-    char* clientIdentifier[] = {szOID_PKIX_KP_CLIENT_AUTH, "clientAuth", "TLS Web Client Authentication"};
-    char* serverIdentifier[] = {szOID_PKIX_KP_SERVER_AUTH, "serverAuth", "TLS Web Server Authentication"};
+    char const* clientIdentifier[] = {opensf::win32::ClientAuthOid, "clientAuth", "TLS Web Client Authentication"};
+    char const* serverIdentifier[] = {opensf::win32::ServerAuthOid, "serverAuth", "TLS Web Server Authentication"};
 
     int loc;
     BUF_MEM *bptr = NULL;
@@ -1947,7 +1948,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     if (!onlyCrlOfflineEncountered && certChainStatus) return ErrorCodeValue::OperationFailed;
 
     // Match Name-Issuer List
-    int authType = CertCheckEnhancedKeyUsage(id, cert, szOID_PKIX_KP_CLIENT_AUTH);
+    int authType = CertCheckEnhancedKeyUsage(id, cert, opensf::win32::ClientAuthOid);
     if (authType == AUTHTYPE_CLIENT)
     {
         string certCnA;

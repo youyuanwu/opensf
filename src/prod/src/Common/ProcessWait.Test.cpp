@@ -4,15 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
+import opensf.win32.scalars;
+import opensf.win32.security;
+import opensf.win32.records;
+import opensf.win32.errors;
 #include <ktl.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <HandleValues.h>
-#include <winerror.h>
-#include <winnt.h>
 #include "Common/Atomics.h"
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCode.h"
@@ -164,7 +165,7 @@ namespace Common
         pid_t peer;
         expect(read(ready[0], &peer, sizeof(peer)) == sizeof(peer)) << fatal;
         HandleUPtr handle;
-        expect(ProcessUtility::OpenProcess(SYNCHRONIZE, false, peer, handle).IsSuccess()) << fatal;
+        expect(ProcessUtility::OpenProcess(opensf::win32::Synchronize, false, peer, handle).IsSuccess()) << fatal;
         auto exited = make_shared<AutoResetEvent>();
         auto result = make_shared<ErrorCode>();
         auto callback = [exited, result](pid_t, ErrorCode const & error, DWORD)
@@ -222,8 +223,8 @@ namespace Common
         expect(errorReported->IsSuccess()) << fatal;
         expect(WIFSIGNALED(*exitCodeReported)) << fatal;
         expect(WTERMSIG(*exitCodeReported) == SIGKILL) << fatal;
-        expect(ProcessUtility::TryTerminateProcess(nullptr, 1).IsErrno(ERROR_INVALID_HANDLE));
-        expect(ProcessUtility::TryTerminateProcess(INVALID_HANDLE_VALUE, 1).IsErrno(ERROR_INVALID_HANDLE));
+        expect(ProcessUtility::TryTerminateProcess(nullptr, 1).IsErrno(opensf::win32::InvalidHandle));
+        expect(ProcessUtility::TryTerminateProcess(opensf::win32::InvalidHandleValue, 1).IsErrno(opensf::win32::InvalidHandle));
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }

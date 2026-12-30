@@ -7,7 +7,6 @@
 
 #include <map>
 #include <string>
-#include "Common/ComUnknownBase.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
@@ -26,7 +25,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CServiceGroupFactoryBuilder(__in IFabricCodePackageActivationContext * activationContext);
+        CServiceGroupFactoryBuilder(IFabricCodePackageActivationContext * activationContext);
         virtual ~CServiceGroupFactoryBuilder(void);
 
         BEGIN_COM_INTERFACE_LIST(CServiceGroupFactoryBuilder)
@@ -38,16 +37,16 @@ namespace ServiceGroup
         // IFabricServiceGroupFactoryBuilder methods.
         //
         STDMETHOD(AddStatelessServiceFactory)(
-            __in LPCWSTR memberServiceType, 
-            __in IFabricStatelessServiceFactory * factory);
+            LPCWSTR memberServiceType,
+            IFabricStatelessServiceFactory * factory);
         
         STDMETHOD(AddStatefulServiceFactory)(
-            __in LPCWSTR memberServiceType, 
-            __in IFabricStatefulServiceFactory * factory);
+            LPCWSTR memberServiceType,
+            IFabricStatefulServiceFactory * factory);
 
-        STDMETHOD(RemoveServiceFactory)(__in LPCWSTR memberServiceType);
+        STDMETHOD(RemoveServiceFactory)(LPCWSTR memberServiceType);
         
-        STDMETHOD(ToServiceGroupFactory)(__out IFabricServiceGroupFactory ** factory);
+        STDMETHOD(ToServiceGroupFactory)(IFabricServiceGroupFactory ** factory);
 
     protected:
         //

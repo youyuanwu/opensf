@@ -4,12 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlReader.h"
-#include <objidl.h>
 #include <stddef.h>
-#include <Unknwn.h>
-#include <winerror.h>
-#include <xmllite.h>
-#include "Common/ComPointer.h"
 #include "Common/ComProxyXmlLiteReader.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -28,7 +23,7 @@ using namespace Common;
 
 StringLiteral const TraceType_XmlReader = "XmlReader";
 
-ErrorCode XmlReader::Create(wstring const & fileName, __out XmlReaderUPtr & reader)
+ErrorCode XmlReader::Create(wstring const & fileName, XmlReaderUPtr & reader)
 {
     ComProxyXmlLiteReaderUPtr liteReader;
 
@@ -45,7 +40,7 @@ ErrorCode XmlReader::ReadXmlFile(
     wstring const & fileName, 
     wstring const & rootElementName,  
     wstring const & namespaceUri, 
-    __out wstring & xmlContent)
+    wstring & xmlContent)
 {
     auto error = ErrorCode(ErrorCodeValue::Success);
 
@@ -534,7 +529,7 @@ bool XmlReader::MoveToNextAttribute()
     return success;
 }
 
-bool XmlReader::Read(__out ::XmlNodeType & nodeType)
+bool XmlReader::Read(::XmlNodeType & nodeType)
 {
     bool isEOF;
     auto error = liteReader_->Read(nodeType, isEOF);

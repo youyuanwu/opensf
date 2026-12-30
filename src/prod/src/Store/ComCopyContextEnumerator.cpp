@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabrictypes;
 import opensf.fabricruntime;
 #include "Common/ActivityId.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
 #include "Common/KtlFabricSerializer.h"
 #include "Common/RetailSerialization.h"
 #include "Common/TextTraceComponent.h"
@@ -36,7 +34,7 @@ namespace Store
         DENY_COPY(ComCopyContextContext);
 
     public:
-        ComCopyContextContext(__in ComCopyContextEnumerator & owner) 
+        ComCopyContextContext(ComCopyContextEnumerator & owner)
             : owner_(owner)
         {
             WriteNoise(
@@ -55,7 +53,7 @@ namespace Store
                 static_cast<void*>(this));
         }
 
-        HRESULT STDMETHODCALLTYPE End(__out Common::ComPointer<ComReplicatedOperationData> & operation);
+        HRESULT STDMETHODCALLTYPE End(Common::ComPointer<ComReplicatedOperationData> & operation);
 
     protected:
         void OnStart(AsyncOperationSPtr const &);
@@ -103,8 +101,8 @@ namespace Store
     }
 
     HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::BeginGetNext(
-        __in IFabricAsyncOperationCallback * callback, 
-        __out IFabricAsyncOperationContext ** operationContext)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** operationContext)
     {
         if (callback == NULL || operationContext == NULL)
         {
@@ -126,8 +124,8 @@ namespace Store
     }
 
     HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::EndGetNext(
-        __in IFabricAsyncOperationContext * operationContext, 
-        __out IFabricOperationData ** result)
+        IFabricAsyncOperationContext * operationContext,
+        IFabricOperationData ** result)
     {
         if (operationContext == NULL || result == NULL)
         {
@@ -194,7 +192,7 @@ namespace Store
         TryComplete(proxySPtr, error.ToHResult());
     }
 
-    HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::ComCopyContextContext::End(__out ComPointer<ComReplicatedOperationData> & result)
+    HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::ComCopyContextContext::End(ComPointer<ComReplicatedOperationData> & result)
     {
         HRESULT hr = ComAsyncOperationContext::End();
         if (!SUCCEEDED(hr)) { return ComUtility::OnPublicApiReturn(hr); }

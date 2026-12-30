@@ -254,7 +254,7 @@ int NetIoManager::ReadInternal(
 )
 {
     bytesRead = 0;
-    int result = NOERROR;
+    int result = 0;
 
     KBuffer::SPtr spBuffer = overlapOp.GetBuffer();
     ISocketAddress::SPtr spAddress = overlapOp.GetAddress();
@@ -281,7 +281,7 @@ int NetIoManager::ReadAsync(
 )
 {
     int result = ReadInternal(socket, overlapOp, bytesRead);
-    if (result == NOERROR)
+    if (result == 0)
     {
         Tracer().Trace(DnsTraceLevel_Noise,
             "DNS NetIoManager ReadAsync, successfully read sync from socket {0} bytes read {1}",
@@ -298,7 +298,7 @@ int NetIoManager::ReadAsync(
             "DNS NetIoManager ReadAsync, failed to read internal socket {0} error {1}",
             socket, result);
 
-        return WSAEFAULT;
+        return opensf::win32::SocketFault;
     }
 
     // Nothing to read, completion callback will occur
@@ -309,7 +309,7 @@ int NetIoManager::ReadAsync(
         if (STATUS_SUCCESS != _htSockets.Get(h, /*out*/queues))
         {
             Tracer().Trace(DnsTraceLevel_Warning, "DNS NetIoManager, failed to ReadAsync, socket not found in the map.");
-            return WSAEFAULT;
+            return opensf::win32::SocketFault;
         }
 
         if (!queues.ReadQueue->Enq(&overlapOp))
@@ -339,7 +339,7 @@ int NetIoManager::WriteInternal(
         return errno;
     }
     bytesWritten = static_cast<ULONG>(sent);
-    return NOERROR;
+    return 0;
 }
 
 int NetIoManager::WriteAsync(
@@ -354,7 +354,7 @@ int NetIoManager::WriteAsync(
     bytesWritten = 0;
 
     int result = WriteInternal(socket, buffer, count, address, /*out*/bytesWritten);
-    if (result == NOERROR)
+    if (result == 0)
     {
         Tracer().Trace(DnsTraceLevel_Noise,
             "DNS NetIoManager WriteAsync, successfully wrote sync to socket {0} bytes written {1}",
@@ -368,7 +368,7 @@ int NetIoManager::WriteAsync(
     if ((result != EAGAIN) && (result != EWOULDBLOCK))
     {
         Tracer().Trace(DnsTraceLevel_Warning, "DNS NetIoManager, failed to WriteAsync, error {0}", result);
-        return WSAEFAULT;
+        return opensf::win32::SocketFault;
     }
 
     K_LOCK_BLOCK(_lockSockets)
@@ -378,7 +378,7 @@ int NetIoManager::WriteAsync(
         if (STATUS_SUCCESS != _htSockets.Get(h, /*out*/queues))
         {
             Tracer().Trace(DnsTraceLevel_Warning, "DNS NetIoManager, failed to WriteAsync, socket not found in the map.");
-            return WSAEFAULT;
+            return opensf::win32::SocketFault;
         }
 
         if (!queues.WriteQueue->Enq(&overlapOp))
@@ -394,7 +394,7 @@ int NetIoManager::WriteAsync(
         if (s == -1)
         {
             Tracer().Trace(DnsTraceLevel_Warning, "DNS NetIoManager, failed to modify socket {0}, error {1}", socket, errno);
-            return WSAEFAULT;
+            return opensf::win32::SocketFault;
         }
 
         Tracer().Trace(DnsTraceLevel_Noise, "DNS NetIoManager WriteAsync, successfully scheduled socket {0} write op", socket);

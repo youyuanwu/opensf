@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/ErrorCode.h"
+import opensf.win32.errors;
 #include <stddef.h>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 #include "Common/Bique.h"
@@ -260,27 +260,27 @@ namespace Common
         "ErrorCodeTests/BasicErrorCodeTest"_test = [] { Cases().BasicErrorCodeTest(); };
         "ErrorCodeTests/LastErrorUsesTheSameCategoryAcrossHeadersAndModules"_test = []
         {
-            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(opensf::win32::InvalidParameter);
             auto error = ErrorCode::FromWin32Error();
-            expect(error.IsWin32Error(ERROR_INVALID_PARAMETER));
+            expect(error.IsWin32Error(opensf::win32::InvalidParameter));
             try
             {
-                CHK_WBOOL((opensf::os::set_last_error(ERROR_INVALID_PARAMETER), false));
+                CHK_WBOOL((opensf::os::set_last_error(opensf::win32::InvalidParameter), false));
                 expect(false) << "CHK_WBOOL did not throw";
             }
             catch (std::system_error const & failure)
             {
-                expect(failure.code() == opensf::os::windows_error_code(ERROR_INVALID_PARAMETER));
+                expect(failure.code() == opensf::os::windows_error_code(opensf::win32::InvalidParameter));
             }
 
             try
             {
-                CHK_W32(ERROR_ACCESS_DENIED);
+                CHK_W32(opensf::win32::AccessDenied);
                 expect(false) << "CHK_W32 did not throw";
             }
             catch (std::system_error const & failure)
             {
-                expect(failure.code() == opensf::os::windows_error_code(ERROR_ACCESS_DENIED));
+                expect(failure.code() == opensf::os::windows_error_code(opensf::win32::AccessDenied));
             }
         };
         "ErrorCodeTests/TransferErrorCodeTest"_test = [] { Cases().TransferErrorCodeTest(); };

@@ -5,15 +5,12 @@
 
 #pragma once 
 
+#include "Common/XmlImports.h"
 #include <memory>
 #include <string>
-#include <Unknwn.h>
-#include <winerror.h>
-#include <xmllite.h>
 #if !defined(PLATFORM_UNIX)
 #include <Shlwapi.h>
 #endif
-#include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
@@ -41,14 +38,14 @@ namespace Common
 #endif
 
         static ErrorCode Create(
-                __in std::wstring const & outputName,
-                __out ComProxyXmlLiteWriterUPtr & xmlLiteWriter, 
+                std::wstring const & outputName,
+                ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
                 bool writeByteOrderMark = true, 
                 bool indent = true);
 
         static ErrorCode Create(
                 ComPointer<IUnknown> const& output,
-                __out ComProxyXmlLiteWriterUPtr & xmlLiteWriter, 
+                ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
                 bool writeByteOrderMark = true, 
                 bool indent = true);
 

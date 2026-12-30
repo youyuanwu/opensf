@@ -9,7 +9,8 @@
 #include <string>
 #include <vector>
 #if defined(PLATFORM_UNIX)
-#include <winnt.h>
+import opensf.win32.scalars;
+import opensf.win32.security;
 #else
 #include <windows.h>
 #endif

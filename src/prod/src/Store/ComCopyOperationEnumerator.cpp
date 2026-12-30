@@ -3,15 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabrictypes;
 import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/KtlFabricSerializer.h"
@@ -51,11 +46,11 @@ namespace Store
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root);
 
-        static ErrorCode End(AsyncOperationSPtr const &, __out ComPointer<IFabricOperationData> &);
+        static ErrorCode End(AsyncOperationSPtr const &, ComPointer<IFabricOperationData> &);
 
     protected:
-        HRESULT BeginComAsyncOperation(__in IFabricAsyncOperationCallback *, __out IFabricAsyncOperationContext **);
-        HRESULT EndComAsyncOperation(__in IFabricAsyncOperationContext *);
+        HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback *, IFabricAsyncOperationContext **);
+        HRESULT EndComAsyncOperation(IFabricAsyncOperationContext *);
 
     private:
         ComPointer<IFabricOperationDataStream> copyContextCPtr_;
@@ -67,7 +62,7 @@ namespace Store
         DENY_COPY(ComCopyOperationContext);
 
     public:
-        ComCopyOperationContext(__in ComCopyOperationEnumerator & owner)
+        ComCopyOperationContext(ComCopyOperationEnumerator & owner)
             : copyOperation_()
             , waitForLsnRetryCount_(0)
             , stopwatch_()
@@ -93,11 +88,11 @@ namespace Store
                 static_cast<void*>(this));
         }
 
-        HRESULT STDMETHODCALLTYPE End(__out ComPointer<ComReplicatedOperationData> & operation);
+        HRESULT STDMETHODCALLTYPE End(ComPointer<ComReplicatedOperationData> & operation);
 
         // Internal usage
         //
-        ErrorCode GetNextCopyOperationForLocalApply(__out CopyOperation &);
+        ErrorCode GetNextCopyOperationForLocalApply(CopyOperation &);
 
     protected:
         void OnStart(AsyncOperationSPtr const &);
@@ -108,8 +103,8 @@ namespace Store
 
         ErrorCode InitializeCopyOperation(
             CopyContextData const & copyContext,
-            __out bool & doFullCopy,
-            __out ::FABRIC_SEQUENCE_NUMBER & copyStartSequenceNumber);
+            bool & doFullCopy,
+            ::FABRIC_SEQUENCE_NUMBER & copyStartSequenceNumber);
 
         void OnGetCopyContextComplete(AsyncOperationSPtr const &);
 
@@ -123,7 +118,7 @@ namespace Store
             ::FABRIC_SEQUENCE_NUMBER enumerationStartOperationLSN,
             CopyType::Enum);
 
-        ErrorCode CreateComReplicatedOperationData(__out ComPointer<ComReplicatedOperationData> & result);
+        ErrorCode CreateComReplicatedOperationData(ComPointer<ComReplicatedOperationData> & result);
 
         void ScheduleWaitForUpToOperationLSN(AsyncOperationSPtr const & proxySPtr);
 
@@ -131,26 +126,26 @@ namespace Store
 
         ErrorCode GetLowWatermark(
             ILocalStore::TransactionSPtr const&,
-            __out TombstoneLowWatermarkData &);
+            TombstoneLowWatermarkData &);
 
         bool TryGetCurrentEpochUpdate(
             ::FABRIC_SEQUENCE_NUMBER lastEnumeratedOperationLSN,
-            __out ReplicationOperation &,
-            __out ErrorCode &);
+            ReplicationOperation &,
+            ErrorCode &);
 
         ErrorCode GetCurrentEpochUpdate(
             size_t progressVectorIndex,
-            __out ReplicationOperation &);
+            ReplicationOperation &);
 
         bool TryGetEpochHistoryUpdate(
             ILocalStore::TransactionSPtr const&,
-            __out ReplicationOperation &,
-            __out ErrorCode &);
+            ReplicationOperation &,
+            ErrorCode &);
 
         bool TryGetLowWatermarkUpdate(
             ILocalStore::TransactionSPtr const&,
-            __out ReplicationOperation &,
-            __out ErrorCode &);
+            ReplicationOperation &,
+            ErrorCode &);
 
         ComPointer<ComCopyOperationEnumerator> owner_;
         CopyOperation copyOperation_;
@@ -163,7 +158,7 @@ namespace Store
     // **************************
 
     ComCopyOperationEnumerator::ComCopyOperationEnumerator(
-        __in ReplicatedStore & replicatedStore,
+        ReplicatedStore & replicatedStore,
         std::vector<ProgressVectorEntry> && progressVector,
         ::FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
         Common::ComPointer<IFabricOperationDataStream> const & copyContext,
@@ -198,7 +193,7 @@ namespace Store
     }
 
     ComCopyOperationEnumerator::ComCopyOperationEnumerator(
-        __in ReplicatedStore & replicatedStore,
+        ReplicatedStore & replicatedStore,
         ILocalStoreUPtr const & localStore,
         IStoreBase::TransactionSPtr && txSPtr,
         ::FABRIC_SEQUENCE_NUMBER copyStartSequenceNumber,
@@ -265,12 +260,12 @@ namespace Store
     }
 
     ErrorCode ComCopyOperationEnumerator::CreateForRemoteCopy(
-        __in ReplicatedStore & replicatedStore,
+        ReplicatedStore & replicatedStore,
         std::vector<ProgressVectorEntry> && progressVector,
         ::FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
         Common::ComPointer<IFabricOperationDataStream> const & copyContext,
         Common::ComponentRoot const & root,
-        __out ComPointer<ComCopyOperationEnumerator> & resultCPtr)
+        ComPointer<ComCopyOperationEnumerator> & resultCPtr)
     {
         resultCPtr.SetNoAddRef(new ComCopyOperationEnumerator(
             replicatedStore,
@@ -283,11 +278,11 @@ namespace Store
     }
 
     ErrorCode ComCopyOperationEnumerator::CreateForLocalCopy(
-        __in ReplicatedStore & replicatedStore,
+        ReplicatedStore & replicatedStore,
         ILocalStoreUPtr const & localStore,
         FABRIC_SEQUENCE_NUMBER copyStartSequenceNumber,
         Common::ComponentRoot const & root,
-        __out ComPointer<ComCopyOperationEnumerator> & resultCPtr)
+        ComPointer<ComCopyOperationEnumerator> & resultCPtr)
     {
         IStoreBase::TransactionSPtr txSPtr;
         auto error = replicatedStore.CreateLocalStoreTransaction(localStore, txSPtr);
@@ -323,8 +318,8 @@ namespace Store
     }
 
     HRESULT STDMETHODCALLTYPE ComCopyOperationEnumerator::BeginGetNext(
-        __in IFabricAsyncOperationCallback * callback,
-        __out IFabricAsyncOperationContext ** operationContext)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** operationContext)
     {
         if (callback == NULL || operationContext == NULL)
         {
@@ -346,8 +341,8 @@ namespace Store
     }
 
     HRESULT STDMETHODCALLTYPE ComCopyOperationEnumerator::EndGetNext(
-        __in IFabricAsyncOperationContext * operationContext,
-        __out IFabricOperationData ** result)
+        IFabricAsyncOperationContext * operationContext,
+        IFabricOperationData ** result)
     {
         if (operationContext == NULL || result == NULL)
         {
@@ -372,7 +367,7 @@ namespace Store
         }
     }
 
-    ErrorCode ComCopyOperationEnumerator::GetNextCopyOperationForLocalApply(__out CopyOperation & result)
+    ErrorCode ComCopyOperationEnumerator::GetNextCopyOperationForLocalApply(CopyOperation & result)
     {
         auto copyOperationContext = make_com<ComCopyOperationContext>(*this);
 
@@ -395,7 +390,7 @@ namespace Store
 
     ErrorCode ComCopyOperationEnumerator::ComGetCopyContextAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out ComPointer<IFabricOperationData> & result)
+        ComPointer<IFabricOperationData> & result)
     {
         auto casted = AsyncOperation::End<ComGetCopyContextAsyncOperation>(asyncOperation);
 
@@ -408,8 +403,8 @@ namespace Store
     }
 
     HRESULT ComCopyOperationEnumerator::ComGetCopyContextAsyncOperation::BeginComAsyncOperation(
-        __in IFabricAsyncOperationCallback * callback,
-        __out IFabricAsyncOperationContext ** operationContext)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** operationContext)
     {
         if (callback == NULL || operationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -417,7 +412,7 @@ namespace Store
     }
 
     HRESULT ComCopyOperationEnumerator::ComGetCopyContextAsyncOperation::EndComAsyncOperation(
-        __in IFabricAsyncOperationContext * operationContext)
+        IFabricAsyncOperationContext * operationContext)
     {
         if (operationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -681,8 +676,8 @@ namespace Store
 
     ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::InitializeCopyOperation(
         CopyContextData const & copyContext,
-        __out bool & doFullCopy,
-        __out ::FABRIC_SEQUENCE_NUMBER & copyStartSequenceNumber)
+        bool & doFullCopy,
+        ::FABRIC_SEQUENCE_NUMBER & copyStartSequenceNumber)
     {
         auto error = owner_->replicatedStore_.CreateLocalStoreTransaction(owner_->txSPtr_);
 
@@ -903,7 +898,7 @@ namespace Store
     }
 
     ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::GetNextCopyOperationForLocalApply(
-        __out CopyOperation & result)
+        CopyOperation & result)
     {
         auto error = EnumerateCopyOperations(
             owner_->txSPtr_,
@@ -1344,7 +1339,7 @@ namespace Store
         return error;
     }
 
-    ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::CreateComReplicatedOperationData(__out ComPointer<ComReplicatedOperationData> & result)
+    ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::CreateComReplicatedOperationData(ComPointer<ComReplicatedOperationData> & result)
     {
         ErrorCode error;
         Serialization::IFabricSerializableStreamUPtr serializedStreamUPtr;
@@ -1392,7 +1387,7 @@ namespace Store
         return error;
     }
 
-    HRESULT STDMETHODCALLTYPE ComCopyOperationEnumerator::ComCopyOperationContext::End(__out ComPointer<ComReplicatedOperationData> & result)
+    HRESULT STDMETHODCALLTYPE ComCopyOperationEnumerator::ComCopyOperationContext::End(ComPointer<ComReplicatedOperationData> & result)
     {
         HRESULT hr = ComAsyncOperationContext::End();
         if (!SUCCEEDED(hr)) { return hr; }
@@ -1429,8 +1424,8 @@ namespace Store
 
     bool ComCopyOperationEnumerator::ComCopyOperationContext::TryGetCurrentEpochUpdate(
         ::FABRIC_SEQUENCE_NUMBER lastEnumeratedOperationLSN,
-        __out ReplicationOperation & result,
-        __out ErrorCode & error)
+        ReplicationOperation & result,
+        ErrorCode & error)
     {
 #if defined(PLATFORM_UNIX)
         if (owner_->epochHistorySent_)
@@ -1466,7 +1461,7 @@ namespace Store
 
     ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::GetCurrentEpochUpdate(
         size_t progressVectorIndex,
-        __out ReplicationOperation & result)
+        ReplicationOperation & result)
     {
         CurrentEpochData currentEpoch(owner_->progressVector_[progressVectorIndex].Epoch);
 
@@ -1496,8 +1491,8 @@ namespace Store
 
     bool ComCopyOperationEnumerator::ComCopyOperationContext::TryGetEpochHistoryUpdate(
         ILocalStore::TransactionSPtr const & txSPtr,
-        __out ReplicationOperation & result,
-        __out ErrorCode & error)
+        ReplicationOperation & result,
+        ErrorCode & error)
     {
         if (!owner_->epochHistorySent_)
         {
@@ -1564,15 +1559,15 @@ namespace Store
 
     ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::GetLowWatermark(
         ILocalStore::TransactionSPtr const & txSPtr,
-        __out TombstoneLowWatermarkData & result)
+        TombstoneLowWatermarkData & result)
     {
         return owner_->replicatedStore_.GetTombstoneLowWatermark(txSPtr, result);
     }
 
     bool ComCopyOperationEnumerator::ComCopyOperationContext::TryGetLowWatermarkUpdate(
         ILocalStore::TransactionSPtr const & txSPtr,
-        __out ReplicationOperation & result,
-        __out ErrorCode & error)
+        ReplicationOperation & result,
+        ErrorCode & error)
     {
         if (owner_->lowWatermarkSent_)
         {

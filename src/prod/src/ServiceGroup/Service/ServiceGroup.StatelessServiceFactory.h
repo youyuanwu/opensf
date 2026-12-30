@@ -7,7 +7,6 @@
 
 #include <map>
 #include <string>
-#include "Common/ComUnknownBase.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "ServiceGroup.InternalPublic.h"
@@ -43,18 +42,18 @@ namespace ServiceGroup
         // IFabricStatelessServiceFactory methods.
         //
         STDMETHOD(CreateInstance)(
-            __in LPCWSTR serviceType,
-            __in LPCWSTR serviceName,
-            __in ULONG initializationDataLength,
-            __in const byte * initializationData,
-            __in FABRIC_PARTITION_ID partitionId,
-            __in FABRIC_INSTANCE_ID instanceId,
-            __out IFabricStatelessServiceInstance** serviceInstance
+            LPCWSTR serviceType,
+            LPCWSTR serviceName,
+            ULONG initializationDataLength,
+            const byte * initializationData,
+            FABRIC_PARTITION_ID partitionId,
+            FABRIC_INSTANCE_ID instanceId,
+            IFabricStatelessServiceInstance** serviceInstance
             );
         //
         // Initialize.
         //
-        HRESULT FinalConstruct(__in const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories);
+        HRESULT FinalConstruct(const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories);
 
     protected:
         //

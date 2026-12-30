@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/PerformanceCounterApi.h"
+import opensf.win32.scalars;
+#include "Common/HResultImports.h"
 
 #include <climits>
 #include <iterator>
 #include <memory>
 #include <utility>
-#include <sal.h>
-#include <winerror.h>
 #include "Common/Guid.h"
 #include "Common/ManagedPerformanceCounterSetWrapper.h"
 #include "Common/PerformanceCounter.h"
@@ -29,8 +29,8 @@ extern "C" {
 
 //Should be called before creating instances.
 HRESULT FabricPerfCounterCreateCounterSet(
-    __RPC__in PFABRIC_COUNTER_SET_INITIALIZER counterSetInitializer, 
-    __RPC__deref_out_opt HANDLE* handle)
+    PFABRIC_COUNTER_SET_INITIALIZER counterSetInitializer,
+    HANDLE* handle)
 {
     Common::Guid counterSetId(counterSetInitializer->CounterSetId);
     Common::PerformanceCounterSetDefinition counterSetDefinition(
@@ -80,11 +80,11 @@ HRESULT FabricPerfCounterCreateCounterSet(
 }
 
 HRESULT FabricPerfCounterCreateCounterSetInstance(
-    __RPC__in HANDLE hCounterSet, 
-    __RPC__in PCWSTR instanceName,
-    __RPC__deref_out_opt HANDLE* handle)
+    HANDLE hCounterSet,
+    PCWSTR instanceName,
+    HANDLE* handle)
 {
-    HRESULT hresult = E_NOTIMPL;
+    HRESULT hresult = Common::HResultValues::NotImplemented;
     PerformanceCounterSetInstance *instance = nullptr;
     ManagedPerformanceCounterSetWrapper *counterSetPtr = (ManagedPerformanceCounterSetWrapper *)hCounterSet;
     std::shared_ptr<Common::PerformanceCounterSet> counterSet = counterSetPtr->PerfCounterSet;
@@ -95,22 +95,22 @@ HRESULT FabricPerfCounterCreateCounterSetInstance(
 }
 
 HRESULT FabricPerfCounterSetPerformanceCounterRefValue(
-    __RPC__in HANDLE hCounterSetInstance,
-    __RPC__in PerformanceCounterId id,
-    __RPC__in void *counterAddress)
+    HANDLE hCounterSetInstance,
+    PerformanceCounterId id,
+    void *counterAddress)
 {
     Common::PerformanceCounterSetInstance *PerformanceCounterSetInstance = (Common::PerformanceCounterSetInstance *)hCounterSetInstance;
     return PerformanceCounterSetInstance->SetCounterRefValue(id, counterAddress);
 }
 
-HRESULT FabricPerfCounterDeleteCounterSetInstance(__RPC__in HANDLE hCounterSetInstance)
+HRESULT FabricPerfCounterDeleteCounterSetInstance(HANDLE hCounterSetInstance)
 {
     Common::PerformanceCounterSetInstance *genericCounterSetInstance = (Common::PerformanceCounterSetInstance*)hCounterSetInstance;
     delete genericCounterSetInstance;
     return S_OK;
 }
 
-HRESULT FabricPerfCounterDeleteCounterSet(__RPC__in HANDLE hCounterSet)
+HRESULT FabricPerfCounterDeleteCounterSet(HANDLE hCounterSet)
 {
     ManagedPerformanceCounterSetWrapper *counterSetPtr = (ManagedPerformanceCounterSetWrapper *)hCounterSet;
     delete counterSetPtr;

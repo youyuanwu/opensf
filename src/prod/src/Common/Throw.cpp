@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/Throw.h"
+import opensf.win32.errors;
 #include <exception>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/ProcessTerminationService.h"
 #include "Common/StackTrace.h"
@@ -28,7 +28,7 @@ namespace Common
 
     std::error_code detail::ArithmeticOverflowError() noexcept
     {
-        return WindowsError(ERROR_ARITHMETIC_OVERFLOW);
+        return WindowsError(opensf::win32::ArithmeticOverflow);
     }
 
     std::error_code detail::LastError() noexcept
@@ -50,12 +50,12 @@ namespace Common
         // 
         [[maybe_unused]] volatile void * assertingThreadId = p;
 #if defined(PLATFORM_UNIX)
-        ProcessTerminationService::ExitWithCode(ERROR_ASSERTION_FAILURE);
+        ProcessTerminationService::ExitWithCode(opensf::win32::AssertionFailure);
 #else
         DebugBreak(); //break in debugger or create crash dump
 
         // TODO: determine proper error codes to use in the assert statements
-        TerminateProcess(GetCurrentProcess(), ERROR_ASSERTION_FAILURE);
+        TerminateProcess(GetCurrentProcess(), opensf::win32::AssertionFailure);
         return 0;
 #endif
     }
@@ -78,7 +78,7 @@ namespace Common
         {
             // silently swallowing exceptions to ensure nothing interferes with final behavior
         }
-        throw std::system_error(opensf::os::windows_error_code(ERROR_ASSERTION_FAILURE), message);
+        throw std::system_error(opensf::os::windows_error_code(opensf::win32::AssertionFailure), message);
     }
 
     __declspec(noreturn) void fail_coding_error(std::string const & message)

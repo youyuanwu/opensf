@@ -4,11 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComProxyXmlLiteReader.h"
-#include <objidl.h>
 #include <stddef.h>
-#include <winerror.h>
-#include <xmllite.h>
-#include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
@@ -33,9 +29,9 @@ ComProxyXmlLiteReader::~ComProxyXmlLiteReader()
 {
 }
 ErrorCode ComProxyXmlLiteReader::Create(
-    __in std::wstring const & inputName,
-    __in IStream *inputStream,
-    __out ComProxyXmlLiteReaderUPtr & xmlLiteReader)
+    std::wstring const & inputName,
+    IStream *inputStream,
+    ComProxyXmlLiteReaderUPtr & xmlLiteReader)
 {
     if (inputStream == nullptr)
     {
@@ -81,8 +77,8 @@ ErrorCode ComProxyXmlLiteReader::Create(
 }
 
 ErrorCode ComProxyXmlLiteReader::Create(
-__in std::wstring const & inputName,
-__out ComProxyXmlLiteReaderUPtr & xmlLiteReader)
+std::wstring const & inputName,
+ComProxyXmlLiteReaderUPtr & xmlLiteReader)
 {
     ComPointer<IXmlReader> reader;
     auto hr = ::CreateXmlReader(
@@ -124,8 +120,8 @@ __out ComProxyXmlLiteReaderUPtr & xmlLiteReader)
 
 #if defined(PLATFORM_UNIX)
 ErrorCode ComProxyXmlLiteReader::Create(
-    __in const char *xmlString,
-    __out ComProxyXmlLiteReaderUPtr & xmlLiteReader)
+    const char *xmlString,
+    ComProxyXmlLiteReaderUPtr & xmlLiteReader)
 {
     ComPointer<IXmlReader> xmlReader;
     auto hr = XmlLiteReader::CreateXmlReader(xmlString, xmlReader.VoidInitializationAddress());
@@ -151,35 +147,35 @@ ErrorCode ComProxyXmlLiteReader::SetInput(wstring const & inputName, ComPointer<
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetAttributeCount(__out UINT & attributeCount)
+ErrorCode ComProxyXmlLiteReader::GetAttributeCount(UINT & attributeCount)
 {
     return ToErrorCode(
         reader_->GetAttributeCount(&attributeCount),
         L"GetAttributeCount");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetDepth(__out UINT & depth)
+ErrorCode ComProxyXmlLiteReader::GetDepth(UINT & depth)
 {
     return ToErrorCode(
         reader_->GetDepth(&depth),
         L"GetDepth");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetLineNumber(__out UINT & lineNumber)
+ErrorCode ComProxyXmlLiteReader::GetLineNumber(UINT & lineNumber)
 {
     return ToErrorCode(
         reader_->GetLineNumber(&lineNumber),
         L"GetLineNumber");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetLinePosition(__out UINT & linePosition)
+ErrorCode ComProxyXmlLiteReader::GetLinePosition(UINT & linePosition)
 {
     return ToErrorCode(
         reader_->GetLinePosition(&linePosition),
         L"GetLinePosition");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetLocalName(__out wstring & localName)
+ErrorCode ComProxyXmlLiteReader::GetLocalName(wstring & localName)
 {
     
     LPCWSTR outString;
@@ -190,7 +186,7 @@ ErrorCode ComProxyXmlLiteReader::GetLocalName(__out wstring & localName)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetNamespaceUri(__out wstring & namespaceUri)
+ErrorCode ComProxyXmlLiteReader::GetNamespaceUri(wstring & namespaceUri)
 {
     LPCWSTR outString;
     auto hr = reader_->GetNamespaceUri(&outString, NULL);
@@ -200,14 +196,14 @@ ErrorCode ComProxyXmlLiteReader::GetNamespaceUri(__out wstring & namespaceUri)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetNodeType(__out ::XmlNodeType & nodeType)
+ErrorCode ComProxyXmlLiteReader::GetNodeType(::XmlNodeType & nodeType)
 {
     return ToErrorCode(
         reader_->GetNodeType(&nodeType),
         L"GetNodeType");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetPrefix(__out wstring & prefix)
+ErrorCode ComProxyXmlLiteReader::GetPrefix(wstring & prefix)
 {
     LPCWSTR outString;
     auto hr = reader_->GetPrefix(&outString, NULL);
@@ -217,7 +213,7 @@ ErrorCode ComProxyXmlLiteReader::GetPrefix(__out wstring & prefix)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetQualifiedName(__out wstring & qualifiedName)
+ErrorCode ComProxyXmlLiteReader::GetQualifiedName(wstring & qualifiedName)
 {
     LPCWSTR outString;
     auto hr = reader_->GetQualifiedName(&outString, NULL);
@@ -227,7 +223,7 @@ ErrorCode ComProxyXmlLiteReader::GetQualifiedName(__out wstring & qualifiedName)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetValue(__out wstring & value)
+ErrorCode ComProxyXmlLiteReader::GetValue(wstring & value)
 {
     LPCWSTR outString;
     auto hr = reader_->GetValue(&outString, NULL);
@@ -247,7 +243,7 @@ bool ComProxyXmlLiteReader::IsEOF()
     return (reader_->IsEOF() != 0);
 }
 
-ErrorCode ComProxyXmlLiteReader::MoveToAttributeByName(wstring const & attrName, wstring const & namespaceUri, __out bool & attrFound)
+ErrorCode ComProxyXmlLiteReader::MoveToAttributeByName(wstring const & attrName, wstring const & namespaceUri, bool & attrFound)
 {
     HRESULT hr;
     if (namespaceUri.length() > 0)
@@ -284,7 +280,7 @@ ErrorCode ComProxyXmlLiteReader::MoveToElement()
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::MoveToFirstAttribute(__out bool & success)
+ErrorCode ComProxyXmlLiteReader::MoveToFirstAttribute(bool & success)
 {
     auto hr = reader_->MoveToFirstAttribute();
     if (hr == S_FALSE)
@@ -304,7 +300,7 @@ ErrorCode ComProxyXmlLiteReader::MoveToFirstAttribute(__out bool & success)
     }
 }
 
-ErrorCode ComProxyXmlLiteReader::MoveToNextAttribute(__out bool & success)
+ErrorCode ComProxyXmlLiteReader::MoveToNextAttribute(bool & success)
 {
     auto hr = reader_->MoveToNextAttribute();
     if (hr == S_FALSE)
@@ -324,7 +320,7 @@ ErrorCode ComProxyXmlLiteReader::MoveToNextAttribute(__out bool & success)
     }
 }
 
-ErrorCode ComProxyXmlLiteReader::Read(__out ::XmlNodeType & nodeType, __out bool & isEOF)
+ErrorCode ComProxyXmlLiteReader::Read(::XmlNodeType & nodeType, bool & isEOF)
 {
     ::XmlNodeType outNodeType;
 
@@ -383,7 +379,7 @@ ErrorCode ComProxyXmlLiteReader::OnReaderError(
     return ErrorCode::FromHResult(hr);
 }
 
-bool ComProxyXmlLiteReader::TryGetLineNumber(__out UINT & lineNumber)
+bool ComProxyXmlLiteReader::TryGetLineNumber(UINT & lineNumber)
 {
     UINT outUInt;
     auto hr = reader_->GetLineNumber(&outUInt);
@@ -393,7 +389,7 @@ bool ComProxyXmlLiteReader::TryGetLineNumber(__out UINT & lineNumber)
     return true;
 }
 
-bool  ComProxyXmlLiteReader::TryGetLinePosition(__out UINT & linePosition)
+bool  ComProxyXmlLiteReader::TryGetLinePosition(UINT & linePosition)
 {
     UINT outUInt;
     auto hr = reader_->GetLinePosition(&outUInt);

@@ -1,12 +1,11 @@
 #pragma once
 
+#include "Common/ComBaseImports.h"
 #include "AllocationTags.h"
 #include "common/TransactionTypes.h"
 #include "common/SettingsTypes.h"
 #include "FactoryTypes.h"
 #include "Common/ComponentRoot.h"
-#include <Unknwn.h>
-#include <sal.h>
 import opensf.fabrictypes.internal;
 import opensf.fabricruntime.internal;
 #include "Reliability/Replication/IReplicatorFactory.h"

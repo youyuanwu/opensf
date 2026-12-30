@@ -5,11 +5,10 @@
 
 #pragma once 
 
+#include "Common/XmlImports.h"
 #include <map>
 #include <memory>
 #include <string>
-#include <winerror.h>
-#include <xmllite.h>
 #include "Common/ComProxyXmlLiteReader.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
@@ -32,8 +31,8 @@ namespace Common
         DENY_COPY(XmlReader)
 
     public:
-        static ErrorCode Create(std::wstring const & fileName, __out XmlReaderUPtr & reader);
-        static Common::ErrorCode ReadXmlFile(std::wstring const & fileName, std::wstring const & rootElementName,  std::wstring const & namespaceUri, __out std::wstring & xmlContent);
+        static ErrorCode Create(std::wstring const & fileName, XmlReaderUPtr & reader);
+        static Common::ErrorCode ReadXmlFile(std::wstring const & fileName, std::wstring const & rootElementName,  std::wstring const & namespaceUri, std::wstring & xmlContent);
 
         XmlReader(ComProxyXmlLiteReaderUPtr & xmlLiteReader);
         ~XmlReader();
@@ -142,7 +141,7 @@ namespace Common
         bool MoveToFirstAttribute();
         bool MoveToNextAttribute();
         void Read();
-        bool Read(__out ::XmlNodeType & nodeType);
+        bool Read(::XmlNodeType & nodeType);
 
         // throw utility methods
         void ThrowUnexpectedEOF(std::wstring const & operationName);

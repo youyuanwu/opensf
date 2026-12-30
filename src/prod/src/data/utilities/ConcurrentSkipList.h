@@ -702,7 +702,7 @@ namespace Data
                     ASSERT_IFNOT(
                         lowLevelCount >= highLevelCount, 
                         "Lower level lists should be superset of higher level lists - low level count: {0}, high level count: {1}",
-                        lowLevelcount, highLevelCount);
+                        lowLevelCount, highLevelCount);
                 }
             }
 

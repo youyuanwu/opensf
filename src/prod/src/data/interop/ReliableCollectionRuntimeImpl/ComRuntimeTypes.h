@@ -1,10 +1,9 @@
 #pragma once
 
 #include "RuntimeTypes.h"
-#include "Common/ComContracts.h"
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime.internal;
 #include <KUnknown.h>
-#include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"
 #include "ComStateProviderFactory.h"
 #include "ConfigurationPackageChangeHandler.h"

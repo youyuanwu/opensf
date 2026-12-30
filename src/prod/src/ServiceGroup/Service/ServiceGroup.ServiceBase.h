@@ -8,7 +8,6 @@
 #include <map>
 #include <string>
 #include <utility>
-#include "Common/ComUnknownBase.h"
 #include "Common/Guid.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
@@ -23,9 +22,9 @@ namespace ServiceGroup
     static const GUID IID_IServiceGroupReport = {0xf168cf35,0xec9d,0x4662,{0xb5,0x79,0x46,0x47,0x1b,0xe2,0xc5,0x27}};
     struct IServiceGroupReport : public IUnknown
     {
-        virtual HRESULT STDMETHODCALLTYPE ReportLoad(__in FABRIC_PARTITION_ID partitionId, __in ULONG metricCount, __in const FABRIC_LOAD_METRIC* metrics) = 0;
-        virtual HRESULT STDMETHODCALLTYPE ReportFault(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_FAULT_TYPE faultType) = 0;
-        virtual HRESULT STDMETHODCALLTYPE ReportMoveCost(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_MOVE_COST MoveCost) = 0;
+        virtual HRESULT STDMETHODCALLTYPE ReportLoad(FABRIC_PARTITION_ID partitionId, ULONG metricCount, const FABRIC_LOAD_METRIC* metrics) = 0;
+        virtual HRESULT STDMETHODCALLTYPE ReportFault(FABRIC_PARTITION_ID partitionId, FABRIC_FAULT_TYPE faultType) = 0;
+        virtual HRESULT STDMETHODCALLTYPE ReportMoveCost(FABRIC_PARTITION_ID partitionId, FABRIC_MOVE_COST MoveCost) = 0;
     };
     //
     // Base class for stateless and stateful service groups.
@@ -49,10 +48,10 @@ namespace ServiceGroup
         // Refreshes load metric information based on new data.
         //
         HRESULT UpdateLoadMetrics(
-            __in FABRIC_PARTITION_ID partitionId, 
-            __in ULONG metricCount, 
-            __in const FABRIC_LOAD_METRIC* metrics,
-            __out FABRIC_LOAD_METRIC** computedMetrics);
+            FABRIC_PARTITION_ID partitionId,
+            ULONG metricCount,
+            const FABRIC_LOAD_METRIC* metrics,
+            FABRIC_LOAD_METRIC** computedMetrics);
 
     protected:
         //

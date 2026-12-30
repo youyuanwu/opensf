@@ -4,18 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
+import opensf.win32.certificates;
 #include "Common/CryptoUtility.h"
 #include <cstdio>
-#include "Common/ComContracts.h"
 #include <ktl.h>
 #include <pwd.h>
 #include <stddef.h>
-#include <winerror.h>
 #include <unistd.h>
-#include <wincrypt.h>
 #include "Common/Atomics.h"
 #include "Common/ByteBuffer.h"
-#include "Common/ComPointer.h"
 #include "Common/CryptoBitBlob.h"
 #include "Common/CryptoUtility.Linux.h"
 #include "Common/DateTime.h"
@@ -596,7 +595,7 @@ namespace Common
         InstallTestCertInScope c2;
 
         Trace.WriteInfo(TraceType, "test before AddError");
-        uint testFlag = CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT;  
+        uint testFlag = opensf::win32::CheckChainExcludeRoot;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
@@ -689,7 +688,7 @@ namespace Common
         InstallTestCertInScope c4;
         InstallTestCertInScope c5;
 
-        uint testFlag = CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT;  
+        uint testFlag = opensf::win32::CheckChainExcludeRoot;
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
         AutoResetEvent().WaitOne(TimeSpan::FromMilliseconds(1));
         cache.AddError(*(c2.Thumbprint()), c2.CertContext(), testFlag); 
@@ -740,7 +739,7 @@ namespace Common
         InstallTestCertInScope c3;
 
         Trace.WriteInfo(TraceType, "test before AddError");
-        uint testFlag = CERT_CHAIN_REVOCATION_CHECK_CHAIN;  
+        uint testFlag = opensf::win32::CheckChain;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true) == testFlag) << fatal;
@@ -934,7 +933,7 @@ namespace Common
         InstallTestCertInScope c5;
 
         Trace.WriteInfo(TraceType, "add in parallel"); 
-        const uint testFlag = CERT_CHAIN_REVOCATION_CHECK_END_CERT;
+        const uint testFlag = opensf::win32::CheckEndCert;
         const size_t thrCount = 12;
         atomic_uint64 completedThreads(0);
         AutoResetEvent allThreadsCompleted(false);

@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComAsyncOperationWaiter.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
 #include "Common/AssertWF.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/WaitHandle.h"
 
 namespace Common
@@ -38,7 +38,7 @@ namespace Common
         virtual void STDMETHODCALLTYPE ComAsyncOperationCallback::Invoke( 
             /* [in] */ IFabricAsyncOperationContext *context)
         {
-            ASSERT_IF(userCallback_ == nullptr, "UserCallback must be valid.");
+            ASSERT_IF(!userCallback_, "UserCallback must be valid.");
             userCallback_(context);
             userCallback_ = nullptr;
         }

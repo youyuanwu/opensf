@@ -5,13 +5,10 @@
 
 #pragma once 
 
+#include "Common/XmlImports.h"
 #include <memory>
 #include <sstream>
 #include <string>
-#include <sal.h>
-#include <Unknwn.h>
-#include <xmllite.h>
-#include "Common/ComPointer.h"
 #include "Common/ComProxyXmlLiteWriter.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
@@ -36,11 +33,11 @@ namespace Common
     public:
         XmlWriter(ComProxyXmlLiteWriterUPtr & xmlLiteWriter);
         ~XmlWriter();
-        static ErrorCode Create(std::wstring const & fileName, __out XmlWriterUPtr & writer, bool writeByteOrderMark = true, bool indent = true);
+        static ErrorCode Create(std::wstring const & fileName, XmlWriterUPtr & writer, bool writeByteOrderMark = true, bool indent = true);
 
         static ErrorCode Create(
                 Common::ComPointer<IUnknown> const& output, 
-                __out XmlWriterUPtr & writer, 
+                XmlWriterUPtr & writer,
                 bool writeByteOrderMark = true, 
                 bool indent = true);
 

@@ -4,9 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/TestPortHelper.h"
+import opensf.win32.scalars;
+import opensf.win32.errors;
 #include <netinet/in.h>
 #include <stddef.h>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/Environment.h"
@@ -208,7 +209,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
 
     ULONG buffSize = 0;
     DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
-    if (getSizeErr != ERROR_INSUFFICIENT_BUFFER)
+    if (getSizeErr != opensf::win32::InsufficientBuffer)
     {
         Trace.WriteWarning(
             TraceComponent,
@@ -224,9 +225,9 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     {
         buffer.resize(buffSize);
         DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
-        if (getTableErr == NO_ERROR) break;
+        if (getTableErr == opensf::win32::Success) break;
 
-        if ((getTableErr == ERROR_INSUFFICIENT_BUFFER) && (i < GetTcpTableRetryLimit)) continue;
+        if ((getTableErr == opensf::win32::InsufficientBuffer) && (i < GetTcpTableRetryLimit)) continue;
 
         Trace.WriteWarning(
             TraceComponent,
@@ -348,13 +349,13 @@ ULONG GetTcpTableImpl(
 
     if (!SizePointer)
     {
-        return ERROR_INVALID_PARAMETER;
+        return opensf::win32::InvalidParameter;
     }
 
     auto lines = ReadProcLines(procFile);
     if (lines.empty())
     {
-        return NO_ERROR;
+        return opensf::win32::Success;
     }
 
     size_t sizeNeeded = sizeof(TTcpTable) + (lines.size() - 1) * sizeof(TTcpRow);
@@ -362,7 +363,7 @@ ULONG GetTcpTableImpl(
     {
         // Request space larger than needed in case the number of rows grow for next call
         *SizePointer = sizeNeeded * 2;
-        return ERROR_INSUFFICIENT_BUFFER;
+        return opensf::win32::InsufficientBuffer;
     }
 
     TcpTable->dwNumEntries = 0;
@@ -380,7 +381,7 @@ ULONG GetTcpTableImpl(
         *SizePointer += sizeof(TTcpRow);
     }
 
-    return NO_ERROR;
+    return opensf::win32::Success;
 }
 
 ULONG GetTcpTable2(PMIB_TCPTABLE2 TcpTable, PULONG SizePointer, BOOL Order)

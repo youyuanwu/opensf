@@ -7,7 +7,9 @@
 #include "Common/FabricSerializationStatus.h"
 #include "Common/AssertWF.h"
 #include "Common/VariableArgument.h"
-#include <winerror.h>
+#include "Common/HResultImports.h"
+import opensf.win32.errors;
+import opensf.win32.scalars;
 #include "prebuilt/internal/SfStatus.h"
 
 import opensf.data.status;
@@ -39,13 +41,13 @@ constinit const ktl::StatusCode StatusConverter::TransactionAborted = SF_STATUS_
 constinit const ktl::StatusCode StatusConverter::MultithreadedTransactionsNotAllowed = SF_STATUS_MULTITHREADED_TRANSACTIONS_NOT_ALLOWED;
 
 // Wrap HRESULT in NTSTATUS by setting the FACILITY_NT_BIT
-#define NT_FROM_HRESULT(x) ((NTSTATUS) ((x) | FACILITY_NT_BIT))
+#define NT_FROM_HRESULT(x) ((NTSTATUS) ((x) | opensf::win32::NtFacilityBit))
 // Get the HRESULT in NTSTATUS by unsetting the FACILITY_NT_BIT
-#define HRESULT_IN_NT(x) ((HRESULT) ((x) & (~FACILITY_NT_BIT)))
+#define HRESULT_IN_NT(x) ((HRESULT) ((x) & (~opensf::win32::NtFacilityBit)))
 // Get the NTSTATUS wrapped in HRESULT x by unsetting the FACILITY_NT_BIT
-#define NT_IN_HRESULT(x) ((NTSTATUS) ((x) & (~FACILITY_NT_BIT)))
+#define NT_IN_HRESULT(x) ((NTSTATUS) ((x) & (~opensf::win32::NtFacilityBit)))
 // Return true if FACILITY_NT_BIT is set
-#define NT_BIT_SET(x) ((x) & FACILITY_NT_BIT)
+#define NT_BIT_SET(x) ((x) & opensf::win32::NtFacilityBit)
 
 bool StatusConverter::IsSFHResult(HRESULT hResult) noexcept
 {
@@ -230,7 +232,7 @@ HRESULT StatusConverter::ToHResult(NTSTATUS status) noexcept
     }
     else
     {
-        return HRESULT_FROM_NT(status);
+        return opensf::win32::FromNt(status);
     }
 }
 
@@ -243,25 +245,25 @@ bool StatusConverter::MapToNTStatus(
     case S_OK:
         status = STATUS_SUCCESS;
         return true;
-    case E_INVALIDARG:
+    case Common::HResultValues::InvalidArgument:
         status = STATUS_INVALID_PARAMETER;
         return true;
-    case E_ACCESSDENIED:
+    case Common::HResultValues::AccessDenied:
         status = STATUS_ACCESS_DENIED;
         return true;
-    case E_POINTER:
+    case Common::HResultValues::ArgumentNull:
         status = Common::K_STATUS_NULL_REF_POINTER;
         return true;
-    case E_ABORT:
+    case Common::HResultValues::OperationCanceled:
         status = STATUS_CANCELLED;
         return true;
-    case E_FAIL:
+    case Common::HResultValues::OperationFailed:
         status = STATUS_UNSUCCESSFUL;
         return true;
-    case E_OUTOFMEMORY:
+    case Common::HResultValues::OutOfMemory:
         status = STATUS_INSUFFICIENT_RESOURCES;
         return true;
-    case E_NOTIMPL:
+    case Common::HResultValues::NotImplemented:
         status = STATUS_NOT_IMPLEMENTED;
         return true;
     }
@@ -295,25 +297,25 @@ bool StatusConverter::MapToHResult(
     case STATUS_INVALID_PARAMETER_10:
     case STATUS_INVALID_PARAMETER_11:
     case STATUS_INVALID_PARAMETER_12:
-        hResult = E_INVALIDARG;
+        hResult = Common::HResultValues::InvalidArgument;
         return true;
     case STATUS_ACCESS_DENIED:
-        hResult = E_ACCESSDENIED;
+        hResult = Common::HResultValues::AccessDenied;
         return true;
     case Common::K_STATUS_NULL_REF_POINTER:
-        hResult = E_POINTER;
+        hResult = Common::HResultValues::ArgumentNull;
         return true;
     case STATUS_CANCELLED:
-        hResult = E_ABORT;
+        hResult = Common::HResultValues::OperationCanceled;
         return true;
     case STATUS_UNSUCCESSFUL:
-        hResult = E_FAIL;
+        hResult = Common::HResultValues::OperationFailed;
         return true;
     case STATUS_INSUFFICIENT_RESOURCES:
-        hResult = E_OUTOFMEMORY;
+        hResult = Common::HResultValues::OutOfMemory;
         return true;
     case STATUS_NOT_IMPLEMENTED:
-        hResult = E_NOTIMPL;
+        hResult = Common::HResultValues::NotImplemented;
         return true;
     }
 
@@ -334,24 +336,24 @@ bool StatusConverter::TryConvertWin32ErrorCode(
     switch (errorCode)
     {
         // Convert to NTStatus 
-    case ERROR_DISK_FULL:
+    case opensf::win32::DiskFull:
         status = STATUS_DISK_FULL;
         return true;
-    case ERROR_ACCESS_DENIED:
+    case opensf::win32::AccessDenied:
         status = STATUS_ACCESS_DENIED;
         return true;
-    case ERROR_OUTOFMEMORY:
-    case ERROR_NOT_ENOUGH_MEMORY:
+    case opensf::win32::OutOfMemory:
+    case opensf::win32::NotEnoughMemory:
         status = STATUS_INSUFFICIENT_RESOURCES;
         return true;
-    case ERROR_OPEN_FAILED:
+    case opensf::win32::OpenFailed:
         status = STATUS_OPEN_FAILED;
         return true;
         // Convert to SFStatus 
-    case ERROR_FILE_NOT_FOUND:
+    case opensf::win32::FileNotFound:
         status = SF_STATUS_FILE_NOT_FOUND;
         return true;
-    case ERROR_PATH_NOT_FOUND:
+    case opensf::win32::PathNotFound:
         status = SF_STATUS_DIRECTORY_NOT_FOUND;
         return true;
     }

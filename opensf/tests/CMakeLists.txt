@@ -13,6 +13,7 @@ target_link_libraries(Federation.Test PRIVATE opensf::os_module)
 target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/StoreMerge.Test.cpp ktl/BufferOperations.Test.cpp
     ktl/ProviderMetadata.Test.cpp)
 target_link_libraries(tstore.test PRIVATE ReliableCollectionRuntimeImpl)
+opensf_eager_sources(ktl/BufferOperations.Test.cpp ktl/ProviderMetadata.Test.cpp)
 target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/LogRecords.Test.cpp
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)

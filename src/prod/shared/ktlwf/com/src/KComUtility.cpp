@@ -44,5 +44,5 @@ KComUtility::ToHRESULT(NTSTATUS FromNtStatus)
         return static_cast<HRESULT>(FromNtStatus);
     }
 
-    return HRESULT_FROM_NT(FromNtStatus);
+    return opensf::win32::FromNt(FromNtStatus);
 }

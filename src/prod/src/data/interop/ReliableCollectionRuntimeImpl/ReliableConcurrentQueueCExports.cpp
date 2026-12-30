@@ -79,16 +79,16 @@ ktl::Task ConcurrentQueueEnqueueAsyncInternal(
 }
 
 extern "C" HRESULT ConcurrentQueue_EnqueueAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in size_t objectHandle,
-    __in void* bytes,
-    __in uint32_t bytesLength,
-    __in int64_t timeout,
-    __out CancellationTokenSourceHandle* cts,
-    __in fnNotifyAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    size_t objectHandle,
+    void* bytes,
+    uint32_t bytesLength,
+    int64_t timeout,
+    CancellationTokenSourceHandle* cts,
+    fnNotifyAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
@@ -96,7 +96,7 @@ extern "C" HRESULT ConcurrentQueue_EnqueueAsync(
     auto rcq = dynamic_cast<IReliableConcurrentQueue<KBuffer::SPtr>*>(stateProvider);
 
     if (rcq == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     ConcurrentQueueEnqueueAsyncInternal(
         rcq,
@@ -187,23 +187,23 @@ ktl::Task ConcurrentQueueTryDequeueAsyncInternal(
 }
 
 extern "C" HRESULT ConcurrentQueue_TryDequeueAsync(
-    __in StateProviderHandle stateProviderHandle,
-    __in TransactionHandle txn,
-    __in int64_t timeout,
-    __out size_t* objectHandle,
-    __out Buffer* value,
-    __out CancellationTokenSourceHandle* cts,
-    __out BOOL* succeeded,
-    __in fnNotifyTryDequeueAsyncCompletion callback,
-    __in void* ctx,
-    __out BOOL* synchronousComplete)
+    StateProviderHandle stateProviderHandle,
+    TransactionHandle txn,
+    int64_t timeout,
+    size_t* objectHandle,
+    Buffer* value,
+    CancellationTokenSourceHandle* cts,
+    BOOL* succeeded,
+    fnNotifyTryDequeueAsyncCompletion callback,
+    void* ctx,
+    BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
     auto stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     auto rcq = dynamic_cast<IReliableConcurrentQueue<KBuffer::SPtr>*>(stateProvider);
     if (rcq == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     ConcurrentQueueTryDequeueAsyncInternal(
         rcq,
@@ -222,15 +222,15 @@ extern "C" HRESULT ConcurrentQueue_TryDequeueAsync(
 }
 
 extern "C" HRESULT ConcurrentQueue_GetCount(
-    __in StateProviderHandle stateProviderHandle,
-    __out int64_t* count)
+    StateProviderHandle stateProviderHandle,
+    int64_t* count)
 {
     NTSTATUS status = STATUS_SUCCESS;
 
     auto stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     auto rcq = dynamic_cast<IReliableConcurrentQueue<KBuffer::SPtr>*>(stateProvider);
     if (rcq == nullptr)
-        return E_INVALIDARG;
+        return Common::HResultValues::InvalidArgument;
 
     EXCEPTION_TO_STATUS(*count = rcq->GetQueueCount(), status);
 

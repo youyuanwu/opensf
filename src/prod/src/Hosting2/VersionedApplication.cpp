@@ -33,7 +33,7 @@ StringLiteral const TraceType("VersionedApplication");
 //
 class VersionedApplication::OpenAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(OpenAsyncOperation)
 
@@ -423,7 +423,7 @@ private:
 //
 class VersionedApplication::SwitchAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(SwitchAsyncOperation)
 
@@ -569,7 +569,7 @@ private:
 //
 class VersionedApplication::ServicePackageInstancesAsyncOperationBase
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ServicePackageInstancesAsyncOperationBase)
 
@@ -752,7 +752,7 @@ private:
 //
 class VersionedApplication::ActivateServicePackageInstanceAsyncOperation
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(ActivateServicePackageInstanceAsyncOperation)
 
@@ -984,7 +984,7 @@ private:
 //
 class VersionedApplication::UpgradeServicePackageInstanceAsyncOperation
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(UpgradeServicePackageInstanceAsyncOperation)
 
@@ -1112,7 +1112,7 @@ private:
 //
 class VersionedApplication::DeactivateServicePackageInstanceAsyncOperation
     : public AsyncOperation,
-    protected TextTraceComponent<TraceTaskCodes::Hosting>
+    protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(DeactivateServicePackageInstanceAsyncOperation)
 
@@ -1279,7 +1279,7 @@ private:
 //
 class VersionedApplication::UpgradeServicePackagesAsyncOperation
     : public AsyncOperation
-    , protected TextTraceComponent<TraceTaskCodes::Hosting>
+    , protected Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(UpgradeServicePackagesAsyncOperation)
 
@@ -1590,7 +1590,7 @@ protected:
 //
 class VersionedApplication::CloseAsyncOperation
     : public AsyncOperation,
-    private TextTraceComponent<TraceTaskCodes::Hosting>
+    private Common::TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(CloseAsyncOperation)
 

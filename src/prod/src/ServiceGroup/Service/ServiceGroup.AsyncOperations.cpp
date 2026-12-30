@@ -70,7 +70,7 @@ BOOLEAN STDMETHODCALLTYPE COperationContext::CompletedSynchronously()
     return completedSynchronously_;
 }
 
-STDMETHODIMP COperationContext::set_Callback(__in IFabricAsyncOperationCallback* state)
+STDMETHODIMP COperationContext::set_Callback(IFabricAsyncOperationCallback* state)
 {
     if (NULL == state)
     {
@@ -81,7 +81,7 @@ STDMETHODIMP COperationContext::set_Callback(__in IFabricAsyncOperationCallback*
     return S_OK;
 }
 
-STDMETHODIMP COperationContext::get_Callback(__out IFabricAsyncOperationCallback** state)
+STDMETHODIMP COperationContext::get_Callback(IFabricAsyncOperationCallback** state)
 {
     if (NULL == state)
     {
@@ -107,13 +107,13 @@ STDMETHODIMP COperationContext::set_IsCompleted(void)
     return Common::ComUtility::OnPublicApiReturn(wait_.Set().ToHResult());
 }
 
-STDMETHODIMP COperationContext::set_CompletedSynchronously(__in BOOLEAN completedSynchronously)
+STDMETHODIMP COperationContext::set_CompletedSynchronously(BOOLEAN completedSynchronously)
 {
     completedSynchronously_ = completedSynchronously;
     return S_OK;
 }
 
-STDMETHODIMP COperationContext::Wait(__in DWORD dwMilliseconds)
+STDMETHODIMP COperationContext::Wait(DWORD dwMilliseconds)
 {
     auto waitResult = wait_.Wait(dwMilliseconds);
     return Common::ComUtility::OnPublicApiReturn(waitResult.ToHResult());
@@ -122,7 +122,7 @@ STDMETHODIMP COperationContext::Wait(__in DWORD dwMilliseconds)
 //
 // IFabricAsyncOperationCallback methods.
 //
-void STDMETHODCALLTYPE COperationContext::Invoke(__in IFabricAsyncOperationContext* context)
+void STDMETHODCALLTYPE COperationContext::Invoke(IFabricAsyncOperationContext* context)
 {
     (void)context;
 }
@@ -150,7 +150,7 @@ CGetOperationAsyncOperationContext::~CGetOperationAsyncOperationContext(void)
 //
 // Overrides.
 //
-STDMETHODIMP CGetOperationAsyncOperationContext::set_Callback(__in IFabricAsyncOperationCallback* state)
+STDMETHODIMP CGetOperationAsyncOperationContext::set_Callback(IFabricAsyncOperationCallback* state)
 {
     if (NULL != state)
     {
@@ -160,7 +160,7 @@ STDMETHODIMP CGetOperationAsyncOperationContext::set_Callback(__in IFabricAsyncO
     return S_OK;
 }
 
-STDMETHODIMP CGetOperationAsyncOperationContext::get_Callback(__out IFabricAsyncOperationCallback** state)
+STDMETHODIMP CGetOperationAsyncOperationContext::get_Callback(IFabricAsyncOperationCallback** state)
 {
     if (NULL != state_)
     {
@@ -173,7 +173,7 @@ STDMETHODIMP CGetOperationAsyncOperationContext::get_Callback(__out IFabricAsync
 //
 // Additional methods.
 //
-STDMETHODIMP CGetOperationAsyncOperationContext::set_Operation(__in HRESULT errorCode, __in_opt IFabricOperation* operation)
+STDMETHODIMP CGetOperationAsyncOperationContext::set_Operation(HRESULT errorCode, IFabricOperation* operation)
 {
     if (NULL != operation)
     {
@@ -184,7 +184,7 @@ STDMETHODIMP CGetOperationAsyncOperationContext::set_Operation(__in HRESULT erro
     return S_OK;
 }
 
-STDMETHODIMP CGetOperationAsyncOperationContext::get_Operation(__out IFabricOperation** operation)
+STDMETHODIMP CGetOperationAsyncOperationContext::get_Operation(IFabricOperation** operation)
 {
     if (NULL == operation)
     {
@@ -236,7 +236,7 @@ CGetOperationDataAsyncOperationContext::~CGetOperationDataAsyncOperationContext(
 //
 // Overrides.
 //
-STDMETHODIMP CGetOperationDataAsyncOperationContext::set_Callback(__in IFabricAsyncOperationCallback* state)
+STDMETHODIMP CGetOperationDataAsyncOperationContext::set_Callback(IFabricAsyncOperationCallback* state)
 {
     if (NULL != state)
     {
@@ -246,7 +246,7 @@ STDMETHODIMP CGetOperationDataAsyncOperationContext::set_Callback(__in IFabricAs
     return S_OK;
 }
 
-STDMETHODIMP CGetOperationDataAsyncOperationContext::get_Callback(__out IFabricAsyncOperationCallback** state)
+STDMETHODIMP CGetOperationDataAsyncOperationContext::get_Callback(IFabricAsyncOperationCallback** state)
 {
     if (NULL != state_)
     {
@@ -259,7 +259,7 @@ STDMETHODIMP CGetOperationDataAsyncOperationContext::get_Callback(__out IFabricA
 //
 // Additional methods.
 //
-STDMETHODIMP CGetOperationDataAsyncOperationContext::set_OperationData(__in HRESULT errorCode, __in_opt IFabricOperationData* operationData)
+STDMETHODIMP CGetOperationDataAsyncOperationContext::set_OperationData(HRESULT errorCode, IFabricOperationData* operationData)
 {
     if (NULL != operationData)
     {
@@ -270,7 +270,7 @@ STDMETHODIMP CGetOperationDataAsyncOperationContext::set_OperationData(__in HRES
     return S_OK;
 }
 
-STDMETHODIMP CGetOperationDataAsyncOperationContext::get_OperationData(__out IFabricOperationData** operationData)
+STDMETHODIMP CGetOperationDataAsyncOperationContext::get_OperationData(IFabricOperationData** operationData)
 {
     if (NULL == operationData)
     {
@@ -302,7 +302,7 @@ STDMETHODIMP CGetOperationDataAsyncOperationContext::FinalDestruct(void)
 //
 // Constructor/Destructor.
 //
-CBaseAsyncOperation::CBaseAsyncOperation(__in_opt CBaseAsyncOperation* parent)
+CBaseAsyncOperation::CBaseAsyncOperation(CBaseAsyncOperation* parent)
 {
     parentOperation_ = parent;
     errorCode_ = S_OK;
@@ -331,11 +331,11 @@ STDMETHODIMP CBaseAsyncOperation::set_IsCompleted(void)
 //
 STDMETHODIMP CBaseAsyncOperation::End(void)
 {
-    COperationContext::Wait(INFINITE);
+    COperationContext::Wait(opensf::win32::Infinite);
     return errorCode_;
 }
 
-STDMETHODIMP CBaseAsyncOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CBaseAsyncOperation::Complete(IFabricAsyncOperationContext* context)
 {
     (void)context;
 
@@ -351,7 +351,7 @@ BOOLEAN CBaseAsyncOperation::HasStartedSuccessfully(void)
 //
 // Constructor/Destructor.
 //
-CCompositeAsyncOperation::CCompositeAsyncOperation(__in_opt CBaseAsyncOperation* parent) :
+CCompositeAsyncOperation::CCompositeAsyncOperation(CBaseAsyncOperation* parent) :
     CBaseAsyncOperation(parent)
 {
     WriteNoise(TraceSubComponentCompositeAsyncOperation, "this={0} - ctor", this);
@@ -418,7 +418,7 @@ STDMETHODIMP CCompositeAsyncOperation::Begin(void)
 
 STDMETHODIMP CCompositeAsyncOperation::End(void)
 {
-    HRESULT hr = COperationContext::Wait(INFINITE);
+    HRESULT hr = COperationContext::Wait(opensf::win32::Infinite);
     ASSERT_IF(FAILED(hr), "Unexpected composite operation termination");
     for (BaseAsyncOperation_Iterator iterateEach = asyncOperations_.begin(); asyncOperations_.end() != iterateEach; iterateEach++)
     {
@@ -434,7 +434,7 @@ STDMETHODIMP CCompositeAsyncOperation::End(void)
 //
 // Additional methods.
 //
-STDMETHODIMP CCompositeAsyncOperation::Compose(__in CBaseAsyncOperation* operation)
+STDMETHODIMP CCompositeAsyncOperation::Compose(CBaseAsyncOperation* operation)
 {
     if (NULL == operation)
     {
@@ -452,7 +452,7 @@ STDMETHODIMP CCompositeAsyncOperation::Compose(__in CBaseAsyncOperation* operati
 //
 // Constructor/Destructor.
 //
-CCompositeAsyncOperationAsync::CCompositeAsyncOperationAsync(__in_opt CBaseAsyncOperation* parent, __in FABRIC_PARTITION_ID partitionId) 
+CCompositeAsyncOperationAsync::CCompositeAsyncOperationAsync(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId)
     : CCompositeAsyncOperation(parent), partitionId_(partitionId)
 {
     WriteNoise(TraceSubComponentCompositeAsyncOperationAsync, "this={0} - ctor", this);
@@ -538,7 +538,7 @@ STDMETHODIMP CCompositeAsyncOperationAsync::End(void)
 //
 // Constructor/Destructor.
 //
-CSingleAsyncOperation::CSingleAsyncOperation(__in_opt CBaseAsyncOperation* parent) : 
+CSingleAsyncOperation::CSingleAsyncOperation(CBaseAsyncOperation* parent) :
     CBaseAsyncOperation(parent)
 {
 }
@@ -550,7 +550,7 @@ CSingleAsyncOperation::~CSingleAsyncOperation(void)
 //
 // Overrides from CAsyncOperationContext.
 //
-void STDMETHODCALLTYPE CSingleAsyncOperation::Invoke(__in IFabricAsyncOperationContext* context)
+void STDMETHODCALLTYPE CSingleAsyncOperation::Invoke(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     if (!context->CompletedSynchronously())
@@ -563,8 +563,8 @@ void STDMETHODCALLTYPE CSingleAsyncOperation::Invoke(__in IFabricAsyncOperationC
 // Constructor/Destructor.
 //
 CStatefulAsyncOperation::CStatefulAsyncOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStatefulServiceReplica* serviceReplica
+    CBaseAsyncOperation* parent,
+    IFabricStatefulServiceReplica* serviceReplica
     ) : CSingleAsyncOperation(parent)
 {
     if (NULL != serviceReplica)
@@ -586,10 +586,10 @@ CStatefulAsyncOperation::~CStatefulAsyncOperation(void)
 // Constructor/Destructor.
 //
 CStatefulOpenOperation::CStatefulOpenOperation(
-        __in_opt CBaseAsyncOperation* parent,
-        __in FABRIC_REPLICA_OPEN_MODE openMode,
-        __in IFabricStatefulServiceReplica* serviceReplica,
-        __in IFabricStatefulServicePartition* servicePartition
+        CBaseAsyncOperation* parent,
+        FABRIC_REPLICA_OPEN_MODE openMode,
+        IFabricStatefulServiceReplica* serviceReplica,
+        IFabricStatefulServicePartition* servicePartition
     ) : CStatefulAsyncOperationAsync(parent, serviceReplica)
 {
     WriteNoise(TraceSubComponentSingleStatefulOpenOperationAsync, "this={0} - ctor", this);
@@ -648,7 +648,7 @@ STDMETHODIMP CStatefulOpenOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CStatefulOpenOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatefulOpenOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = serviceReplica_->EndOpen(context, &replicator_);
@@ -658,7 +658,7 @@ STDMETHODIMP CStatefulOpenOperation::Complete(__in_opt IFabricAsyncOperationCont
 //
 // Additional methods.
 //
-STDMETHODIMP CStatefulOpenOperation::get_Replicator(__out IFabricReplicator** replicator)
+STDMETHODIMP CStatefulOpenOperation::get_Replicator(IFabricReplicator** replicator)
 {
     if (NULL == replicator)
     {
@@ -681,8 +681,8 @@ STDMETHODIMP CStatefulOpenOperation::get_Replicator(__out IFabricReplicator** re
 // Constructor/Destructor.
 //
 CStatefulAsyncOperationAsync::CStatefulAsyncOperationAsync(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStatefulServiceReplica* serviceReplica
+    CBaseAsyncOperation* parent,
+    IFabricStatefulServiceReplica* serviceReplica
     ) : CStatefulAsyncOperation(parent, serviceReplica)
 {
     WriteNoise(TraceSubComponentSingleStatefulOperationAsync, "this={0} - ctor", this);
@@ -696,7 +696,7 @@ CStatefulAsyncOperationAsync::~CStatefulAsyncOperationAsync(void)
 //
 // Overrides from CBaseAsyncOperation.
 //
-STDMETHODIMP CStatefulAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatefulAsyncOperationAsync::Complete(IFabricAsyncOperationContext* context)
 {
     (void)context;
 
@@ -724,8 +724,8 @@ STDMETHODIMP CStatefulAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperati
 // Constructor/Destructor.
 //
 CStatefulCloseOperation::CStatefulCloseOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStatefulServiceReplica* serviceReplica
+    CBaseAsyncOperation* parent,
+    IFabricStatefulServiceReplica* serviceReplica
     ) : CStatefulAsyncOperationAsync(parent, serviceReplica)
 {
     WriteNoise(TraceSubComponentSingleStatefulCloseOperationAsync, "this={0} - ctor", this);
@@ -765,7 +765,7 @@ STDMETHODIMP CStatefulCloseOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CStatefulCloseOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatefulCloseOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = serviceReplica_->EndClose(context);
@@ -776,10 +776,10 @@ STDMETHODIMP CStatefulCloseOperation::Complete(__in_opt IFabricAsyncOperationCon
 // Constructor/Destructor.
 //
 CStatefulChangeRoleOperation::CStatefulChangeRoleOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in std::wstring const & serviceName,
-    __in IFabricStatefulServiceReplica* serviceReplica,
-    __in FABRIC_REPLICA_ROLE newReplicaRole
+    CBaseAsyncOperation* parent,
+    std::wstring const & serviceName,
+    IFabricStatefulServiceReplica* serviceReplica,
+    FABRIC_REPLICA_ROLE newReplicaRole
     ) : CStatefulAsyncOperationAsync(parent, serviceReplica)
       , serviceName_(serviceName)
 {
@@ -832,7 +832,7 @@ STDMETHODIMP CStatefulChangeRoleOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CStatefulChangeRoleOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatefulChangeRoleOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = serviceReplica_->EndChangeRole(context, &serviceEndpoint_);
@@ -842,7 +842,7 @@ STDMETHODIMP CStatefulChangeRoleOperation::Complete(__in_opt IFabricAsyncOperati
 //
 // Additional methods.
 //
-STDMETHODIMP CStatefulChangeRoleOperation::get_ServiceEndpoint(__out IFabricStringResult** serviceEndpoint)
+STDMETHODIMP CStatefulChangeRoleOperation::get_ServiceEndpoint(IFabricStringResult** serviceEndpoint)
 {
     ASSERT_IF(FAILED(errorCode_), "Unexpected call");
     if (NULL == serviceEndpoint)
@@ -880,8 +880,8 @@ STDMETHODIMP CStatefulChangeRoleOperation::get_ServiceEndpoint(__out IFabricStri
 // Constructor/Destructor.
 //
 CStatelessAsyncOperation::CStatelessAsyncOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStatelessServiceInstance* serviceInstance
+    CBaseAsyncOperation* parent,
+    IFabricStatelessServiceInstance* serviceInstance
     ) : CSingleAsyncOperation(parent)
 {
     if (NULL != serviceInstance)
@@ -903,8 +903,8 @@ CStatelessAsyncOperation::~CStatelessAsyncOperation(void)
 // Constructor/Destructor.
 //
 CStatelessAsyncOperationAsync::CStatelessAsyncOperationAsync(
-    __in_opt CBaseAsyncOperation* parent,
-            __in IFabricStatelessServiceInstance* serviceInstance
+    CBaseAsyncOperation* parent,
+            IFabricStatelessServiceInstance* serviceInstance
     ) : CStatelessAsyncOperation(parent, serviceInstance)
 {
     WriteNoise(TraceSubComponentSingleStatelessOperationAsync, "this={0} - ctor", this);
@@ -918,7 +918,7 @@ CStatelessAsyncOperationAsync::~CStatelessAsyncOperationAsync(void)
 //
 // Overrides from CBaseAsyncOperation.
 //
-STDMETHODIMP CStatelessAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatelessAsyncOperationAsync::Complete(IFabricAsyncOperationContext* context)
 {
     (void)context;
 
@@ -935,10 +935,10 @@ STDMETHODIMP CStatelessAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperat
 // Constructor/Destructor.
 //
 CStatelessOpenOperation::CStatelessOpenOperation(
-        __in_opt CBaseAsyncOperation* parent,
-        __in std::wstring const & serviceName,
-        __in IFabricStatelessServiceInstance* serviceInstance,
-        __in IFabricStatelessServicePartition* servicePartition
+        CBaseAsyncOperation* parent,
+        std::wstring const & serviceName,
+        IFabricStatelessServiceInstance* serviceInstance,
+        IFabricStatelessServicePartition* servicePartition
     ) : CStatelessAsyncOperationAsync(parent, serviceInstance), serviceName_(serviceName)
 {
     WriteNoise(TraceSubComponentSingleStatelessOpenOperationAsync, "this={0} - ctor", this);
@@ -995,7 +995,7 @@ STDMETHODIMP CStatelessOpenOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CStatelessOpenOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatelessOpenOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = serviceInstance_->EndOpen(context, &serviceEndpoint_);
@@ -1005,7 +1005,7 @@ STDMETHODIMP CStatelessOpenOperation::Complete(__in_opt IFabricAsyncOperationCon
 //
 // Additional methods.
 //
-STDMETHODIMP CStatelessOpenOperation::get_ServiceEndpoint(__out IFabricStringResult** serviceEndpoint)
+STDMETHODIMP CStatelessOpenOperation::get_ServiceEndpoint(IFabricStringResult** serviceEndpoint)
 {
     ASSERT_IF(FAILED(errorCode_), "Unexpected call");
     if (NULL == serviceEndpoint)
@@ -1043,8 +1043,8 @@ STDMETHODIMP CStatelessOpenOperation::get_ServiceEndpoint(__out IFabricStringRes
 // Constructor/Destructor.
 //
 CStatelessCloseOperation::CStatelessCloseOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStatelessServiceInstance* serviceInstance
+    CBaseAsyncOperation* parent,
+    IFabricStatelessServiceInstance* serviceInstance
     ) : CStatelessAsyncOperationAsync(parent, serviceInstance)
 {
     WriteNoise(TraceSubComponentSingleStatelessCloseOperationAsync, "this={0} - ctor", this);
@@ -1084,7 +1084,7 @@ STDMETHODIMP CStatelessCloseOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CStatelessCloseOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatelessCloseOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = serviceInstance_->EndClose(context);
@@ -1094,7 +1094,7 @@ STDMETHODIMP CStatelessCloseOperation::Complete(__in_opt IFabricAsyncOperationCo
 //
 // Constructor/Destructor.
 //
-CStatelessCompositeOpenOperation::CStatelessCompositeOpenOperation(__in_opt CBaseAsyncOperation* parent, __in FABRIC_PARTITION_ID partitionId)
+CStatelessCompositeOpenOperation::CStatelessCompositeOpenOperation(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId)
     : CCompositeAsyncOperationAsync(parent, partitionId)
 {
     WriteNoise(TraceSubComponentStatelessCompositeOpenOperationAsync, "this={0} - ctor", this);
@@ -1108,7 +1108,7 @@ CStatelessCompositeOpenOperation::~CStatelessCompositeOpenOperation(void)
 //
 // Additional methods.
 //
-STDMETHODIMP CStatelessCompositeOpenOperation::get_ServiceEndpoint(__out IFabricStringResult** serviceEndpoint)
+STDMETHODIMP CStatelessCompositeOpenOperation::get_ServiceEndpoint(IFabricStringResult** serviceEndpoint)
 {
     ASSERT_IF(FAILED(errorCode_), "Unexpected call");
     if (NULL == serviceEndpoint)
@@ -1153,7 +1153,7 @@ STDMETHODIMP CStatelessCompositeOpenOperation::get_ServiceEndpoint(__out IFabric
 //
 // Constructor/Destructor.
 //
-CStatefulCompositeChangeRoleOperation::CStatefulCompositeChangeRoleOperation(__in_opt CBaseAsyncOperation* parent,  __in FABRIC_PARTITION_ID partitionId, __in FABRIC_REPLICA_ROLE newReplicaRole)
+CStatefulCompositeChangeRoleOperation::CStatefulCompositeChangeRoleOperation(CBaseAsyncOperation* parent,  FABRIC_PARTITION_ID partitionId, FABRIC_REPLICA_ROLE newReplicaRole)
     : CCompositeAsyncOperationAsync(parent, partitionId)
 {
     WriteNoise(TraceSubComponentStatefulCompositeChangeRoleOperationAsync, "this={0} - ctor", this);
@@ -1169,7 +1169,7 @@ CStatefulCompositeChangeRoleOperation::~CStatefulCompositeChangeRoleOperation(vo
 //
 // Additional methods.
 //
-STDMETHODIMP CStatefulCompositeChangeRoleOperation::get_ServiceEndpoint(__out IFabricStringResult** serviceEndpoint)
+STDMETHODIMP CStatefulCompositeChangeRoleOperation::get_ServiceEndpoint(IFabricStringResult** serviceEndpoint)
 {
     ASSERT_IF(FAILED(errorCode_), "Unexpected call");
     if (NULL == serviceEndpoint)
@@ -1211,7 +1211,7 @@ STDMETHODIMP CStatefulCompositeChangeRoleOperation::get_ServiceEndpoint(__out IF
     return S_OK;
 }
 
-STDMETHODIMP CStatefulCompositeChangeRoleOperation::get_ReplicaRole(__out FABRIC_REPLICA_ROLE* newReplicaRole)
+STDMETHODIMP CStatefulCompositeChangeRoleOperation::get_ReplicaRole(FABRIC_REPLICA_ROLE* newReplicaRole)
 {
 
     if (NULL == newReplicaRole)
@@ -1249,8 +1249,8 @@ LPCWSTR STDMETHODCALLTYPE CCompositeServiceEndpoint::get_String(void)
 // Additional methods.
 //
 STDMETHODIMP CCompositeServiceEndpoint::Compose(
-    __in IFabricStringResult* serviceEndpoint,
-    __in std::wstring const & serviceName)
+    IFabricStringResult* serviceEndpoint,
+    std::wstring const & serviceName)
 {
     HRESULT hr = S_OK;
     if (NULL == serviceEndpoint)
@@ -1280,8 +1280,8 @@ STDMETHODIMP CCompositeServiceEndpoint::Compose(
 // Constructor/Destructor.
 //
 CStateProviderAsyncOperationAsync::CStateProviderAsyncOperationAsync(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStateProvider* stateProvider
+    CBaseAsyncOperation* parent,
+    IFabricStateProvider* stateProvider
     ) : CSingleAsyncOperation(parent)
 {
     WriteNoise(TraceSubComponentSingleStateProviderOperationAsync, "this={0} - ctor", this);
@@ -1303,7 +1303,7 @@ CStateProviderAsyncOperationAsync::~CStateProviderAsyncOperationAsync(void)
     }
 }
 
-STDMETHODIMP CStateProviderAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStateProviderAsyncOperationAsync::Complete(IFabricAsyncOperationContext* context)
 {
     (void)context;
 
@@ -1331,8 +1331,8 @@ STDMETHODIMP CStateProviderAsyncOperationAsync::Complete(__in_opt IFabricAsyncOp
 // Constructor/Destructor.
 //
 CStatefulOnDataLossOperation::CStatefulOnDataLossOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStateProvider* stateProvider
+    CBaseAsyncOperation* parent,
+    IFabricStateProvider* stateProvider
     ) : CStateProviderAsyncOperationAsync(parent, stateProvider)
 {
     WriteNoise(TraceSubComponentSingleStatefulOnDataLossOperationAsync, "this={0} - ctor", this);
@@ -1372,7 +1372,7 @@ STDMETHODIMP CStatefulOnDataLossOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CStatefulOnDataLossOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatefulOnDataLossOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = stateProvider_->EndOnDataLoss(context, &isStateChanged_);
@@ -1382,7 +1382,7 @@ STDMETHODIMP CStatefulOnDataLossOperation::Complete(__in_opt IFabricAsyncOperati
 //
 // Additional methods.
 //
-STDMETHODIMP CStatefulOnDataLossOperation::get_IsStateChanged(__out BOOLEAN* isStateChanged)
+STDMETHODIMP CStatefulOnDataLossOperation::get_IsStateChanged(BOOLEAN* isStateChanged)
 {
     if (NULL == isStateChanged)
     {
@@ -1396,7 +1396,7 @@ STDMETHODIMP CStatefulOnDataLossOperation::get_IsStateChanged(__out BOOLEAN* isS
 //
 // Constructor/Destructor.
 //
-CStatefulCompositeOnDataLossOperation::CStatefulCompositeOnDataLossOperation( __in_opt CBaseAsyncOperation* parent, __in FABRIC_PARTITION_ID partitionId) :
+CStatefulCompositeOnDataLossOperation::CStatefulCompositeOnDataLossOperation( CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId) :
     CCompositeAsyncOperationAsync(parent, partitionId)
 {
     WriteNoise(TraceSubComponentStatefulCompositeOnDataLossOperationAsync, "this={0} - ctor", this);
@@ -1410,7 +1410,7 @@ CStatefulCompositeOnDataLossOperation::~CStatefulCompositeOnDataLossOperation(vo
 //
 // Additional methods.
 //
-STDMETHODIMP CStatefulCompositeOnDataLossOperation::get_IsStateChanged(__out BOOLEAN* isStateChanged)
+STDMETHODIMP CStatefulCompositeOnDataLossOperation::get_IsStateChanged(BOOLEAN* isStateChanged)
 {
     if (NULL == isStateChanged)
     {
@@ -1455,8 +1455,8 @@ CEmptyOperationDataAsyncEnumerator::~CEmptyOperationDataAsyncEnumerator(void)
 // IFabricOperationDataStream methods.
 //
 STDMETHODIMP CEmptyOperationDataAsyncEnumerator::BeginGetNext(
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -1497,8 +1497,8 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::BeginGetNext(
 }
 
 STDMETHODIMP CEmptyOperationDataAsyncEnumerator::EndGetNext( 
-    __in IFabricAsyncOperationContext* context,
-    __out IFabricOperationData** operationData
+    IFabricAsyncOperationContext* context,
+    IFabricOperationData** operationData
     )
 {
     if (NULL == context || NULL == operationData)
@@ -1515,7 +1515,7 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::EndGetNext(
         asyncContext
         );
 
-    asyncContext->Wait(INFINITE);
+    asyncContext->Wait(opensf::win32::Infinite);
 
     ServiceGroupReplicationEventSource::GetEvents().Info_1_EmptyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
 
@@ -1558,11 +1558,11 @@ STDMETHODIMP CCompositeAtomicGroupCommitRollbackOperation::Begin(void)
 // Constructor/Destructor.
 //
 CAtomicGroupCommitRollbackOperation::CAtomicGroupCommitRollbackOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
-    __in BOOLEAN isCommit,
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in FABRIC_SEQUENCE_NUMBER sequenceNumber
+    CBaseAsyncOperation* parent,
+    IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
+    BOOLEAN isCommit,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    FABRIC_SEQUENCE_NUMBER sequenceNumber
     ) : CSingleAsyncOperation(parent)
 {
     WriteNoise(TraceSubComponentSingleAtomicGroupCommitRollbackOperation, "this={0} - ctor", this);
@@ -1618,7 +1618,7 @@ STDMETHODIMP CAtomicGroupCommitRollbackOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CAtomicGroupCommitRollbackOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CAtomicGroupCommitRollbackOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     if (isCommit_)
@@ -1636,9 +1636,9 @@ STDMETHODIMP CAtomicGroupCommitRollbackOperation::Complete(__in_opt IFabricAsync
 // Constructor/Destructor.
 //
 CAtomicGroupUndoProgressOperation::CAtomicGroupUndoProgressOperation(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
-    __in FABRIC_SEQUENCE_NUMBER sequenceNumber
+    CBaseAsyncOperation* parent,
+    IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
+    FABRIC_SEQUENCE_NUMBER sequenceNumber
     ) : CStateProviderAsyncOperationAsync(parent, NULL)
 {
     WriteNoise(TraceSubComponentSingleAtomicGroupUndoProgressOperationAsync, "this={0} - ctor", this);
@@ -1690,7 +1690,7 @@ STDMETHODIMP CAtomicGroupUndoProgressOperation::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CAtomicGroupUndoProgressOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CAtomicGroupUndoProgressOperation::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = atomicGroupStateProvider_->EndUndoProgress(context);
@@ -1701,10 +1701,10 @@ STDMETHODIMP CAtomicGroupUndoProgressOperation::Complete(__in_opt IFabricAsyncOp
 // Constructor/Destructor.
 //
 CUpdateEpochOperationAsync::CUpdateEpochOperationAsync(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricStateProvider* stateProvider,
-    __in FABRIC_EPOCH const & epoch,
-    __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber
+    CBaseAsyncOperation* parent,
+    IFabricStateProvider* stateProvider,
+    FABRIC_EPOCH const & epoch,
+    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber
     ) : CStateProviderAsyncOperationAsync(parent, stateProvider)
 {
     WriteNoise(TraceSubComponentSingleUpdateEpochOperationAsync, "this={0} - ctor", this);
@@ -1747,7 +1747,7 @@ STDMETHODIMP CUpdateEpochOperationAsync::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CUpdateEpochOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CUpdateEpochOperationAsync::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     errorCode_ = stateProvider_->EndUpdateEpoch(context);
@@ -1777,8 +1777,8 @@ CCopyOperationDataAsyncEnumerator::~CCopyOperationDataAsyncEnumerator()
 }
 
 HRESULT CCopyOperationDataAsyncEnumerator::FinalConstruct(
-    __in Common::Guid const & serviceGroupGuid,
-    __in std::map<Common::Guid, IFabricOperationDataStream*> & copyOperationEnumerators
+    Common::Guid const & serviceGroupGuid,
+    std::map<Common::Guid, IFabricOperationDataStream*> & copyOperationEnumerators
     )
 {
     serviceGroupGuid_ = serviceGroupGuid;
@@ -1789,8 +1789,8 @@ HRESULT CCopyOperationDataAsyncEnumerator::FinalConstruct(
 }
 
 HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -1877,8 +1877,8 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
 }
 
 STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
-    __in IFabricAsyncOperationContext* context,
-    __out IFabricOperationData** operationData
+    IFabricAsyncOperationContext* context,
+    IFabricOperationData** operationData
     )
 {
     if (NULL == context || NULL == operationData)
@@ -1896,7 +1896,7 @@ STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
     HRESULT hr = S_OK;
 
     CCopyOperationCallbackContext* outerCallbackContext = (CCopyOperationCallbackContext*)context;
-    outerCallbackContext->Wait(INFINITE);
+    outerCallbackContext->Wait(opensf::win32::Infinite);
 
     IFabricAsyncOperationContext* serviceContext = NULL;
     hr = outerCallbackContext->get_OperationContext(&serviceContext);
@@ -1957,7 +1957,7 @@ STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
 }
 
 BOOLEAN CCopyOperationDataAsyncEnumerator::IsEmptyOperationData(
-    __in IFabricOperationData* operationData
+    IFabricOperationData* operationData
     )
 {
     if (NULL == operationData)
@@ -1980,9 +1980,9 @@ BOOLEAN CCopyOperationDataAsyncEnumerator::IsEmptyOperationData(
 }
 
 HRESULT CCopyOperationDataAsyncEnumerator::GetExtendedOperationDataBuffer(
-    __in IFabricOperationData* operationData,
-    __in Common::Guid const & partitionId,
-    __out IFabricOperationData** extendedOperationData
+    IFabricOperationData* operationData,
+    Common::Guid const & partitionId,
+    IFabricOperationData** extendedOperationData
     )
 {
     if (NULL == extendedOperationData)
@@ -2055,7 +2055,7 @@ CCopyOperationCallbackContext::~CCopyOperationCallbackContext(void)
 // Override from COperationContext.
 //
 void STDMETHODCALLTYPE CCopyOperationCallbackContext::Invoke(
-    __in IFabricAsyncOperationContext* context
+    IFabricAsyncOperationContext* context
     )
 {
     ASSERT_IF(NULL == context, "Unexpected context");
@@ -2083,7 +2083,7 @@ void STDMETHODCALLTYPE CCopyOperationCallbackContext::Invoke(
 }
 
 CCopyContextOperationData::CCopyContextOperationData(
-    __in IFabricOperationData* operationData
+    IFabricOperationData* operationData
     )
 {
     WriteNoise(TraceSubComponentCopyContextOperationData, "this={0} - ctor", this);
@@ -2103,8 +2103,8 @@ CCopyContextOperationData::~CCopyContextOperationData()
 }
 
 STDMETHODIMP CCopyContextOperationData::GetData(
-    __out ULONG * count,
-    __out const FABRIC_OPERATION_DATA_BUFFER ** buffers
+    ULONG * count,
+    const FABRIC_OPERATION_DATA_BUFFER ** buffers
     )
 {
     HRESULT hr = S_OK;
@@ -2136,7 +2136,7 @@ STDMETHODIMP CCopyContextOperationData::GetData(
 //
 // Constructor/Destructor.
 //
-CStatefulCompositeOpenUndoCloseAsyncOperationAsync::CStatefulCompositeOpenUndoCloseAsyncOperationAsync(__in_opt CBaseAsyncOperation* parent, __in FABRIC_PARTITION_ID partitionId) 
+CStatefulCompositeOpenUndoCloseAsyncOperationAsync::CStatefulCompositeOpenUndoCloseAsyncOperationAsync(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId)
     : CCompositeAsyncOperationAsync(parent, partitionId)
 {
     WriteNoise(TraceSubComponentStatefulCompositeOpenUndoCloseOperationAsync, "this={0} - ctor", this);
@@ -2446,9 +2446,9 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::End(void)
 }
 
 HRESULT CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Register(
-    __in CCompositeAsyncOperationAsync* openOperationAsync,
-    __in_opt CCompositeAsyncOperationAsync* undoOperationAsync,
-    __in CCompositeAsyncOperationAsync* closeOperationAsync
+    CCompositeAsyncOperationAsync* openOperationAsync,
+    CCompositeAsyncOperationAsync* undoOperationAsync,
+    CCompositeAsyncOperationAsync* closeOperationAsync
     )
 {
     openOperationAsync_ = openOperationAsync;
@@ -2460,7 +2460,7 @@ HRESULT CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Register(
 //
 // Constructor/Destructor.
 //
-CStatefulCompositeOnDataLossUndoAsyncOperationAsync::CStatefulCompositeOnDataLossUndoAsyncOperationAsync(__in_opt CBaseAsyncOperation* parent, __in FABRIC_PARTITION_ID partitionId)
+CStatefulCompositeOnDataLossUndoAsyncOperationAsync::CStatefulCompositeOnDataLossUndoAsyncOperationAsync(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId)
     : CCompositeAsyncOperationAsync(parent, partitionId)
 {
 
@@ -2675,8 +2675,8 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
 // Addtional methods.
 //
 HRESULT CStatefulCompositeOnDataLossUndoAsyncOperationAsync::Register(
-    __in CStatefulCompositeOnDataLossOperation* dataLossOperationAsync,
-    __in_opt CCompositeAsyncOperationAsync* undoOperationAsync
+    CStatefulCompositeOnDataLossOperation* dataLossOperationAsync,
+    CCompositeAsyncOperationAsync* undoOperationAsync
     )
 {
 
@@ -2685,7 +2685,7 @@ HRESULT CStatefulCompositeOnDataLossUndoAsyncOperationAsync::Register(
     return S_OK;
 }
 
-STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::get_IsStateChanged(__out BOOLEAN* isStateChanged)
+STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::get_IsStateChanged(BOOLEAN* isStateChanged)
 {
     return dataLossOperationAsync_->get_IsStateChanged(isStateChanged);
 }
@@ -2694,11 +2694,11 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::get_IsStateCha
 // Constructor/Destructor.
 //
 CStatefulCompositeRollbackUpdateEpochOperationAsync::CStatefulCompositeRollbackUpdateEpochOperationAsync(
-    __in CStatefulServiceGroup* owner,
-    __in_opt CBaseAsyncOperation* parent, 
-    __in FABRIC_PARTITION_ID partitionId,
-    __in FABRIC_EPOCH const & epoch,
-    __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber)
+    CStatefulServiceGroup* owner,
+    CBaseAsyncOperation* parent,
+    FABRIC_PARTITION_ID partitionId,
+    FABRIC_EPOCH const & epoch,
+    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber)
     : CStatefulCompositeRollbackWithPostProcessingOperationAsync(
         owner, 
         parent, 
@@ -2730,9 +2730,9 @@ void CStatefulCompositeRollbackUpdateEpochOperationAsync::OnRollbackCompleted()
 // Constructor/Destructor.
 //
 CStatefulCompositeRollbackChangeRoleOperationAsync::CStatefulCompositeRollbackChangeRoleOperationAsync(
-    __in CStatefulServiceGroup* owner,
-    __in_opt CBaseAsyncOperation* parent, 
-    __in FABRIC_PARTITION_ID partitionId
+    CStatefulServiceGroup* owner,
+    CBaseAsyncOperation* parent,
+    FABRIC_PARTITION_ID partitionId
     )
     : CStatefulCompositeRollbackWithPostProcessingOperationAsync(
         owner, 
@@ -2752,14 +2752,14 @@ CStatefulCompositeRollbackChangeRoleOperationAsync::~CStatefulCompositeRollbackC
 //
 // Additional methods.
 //
-STDMETHODIMP CStatefulCompositeRollbackChangeRoleOperationAsync::get_ServiceEndpoint(__out IFabricStringResult** serviceEndpoint)
+STDMETHODIMP CStatefulCompositeRollbackChangeRoleOperationAsync::get_ServiceEndpoint(IFabricStringResult** serviceEndpoint)
 {
     ASSERT_IF(NULL == postProcessingOperationAsync_, "Unexpected operation");
 
     return ((CStatefulCompositeChangeRoleOperation*)postProcessingOperationAsync_)->get_ServiceEndpoint(serviceEndpoint);
 }
 
-STDMETHODIMP CStatefulCompositeRollbackChangeRoleOperationAsync::get_ReplicaRole(__out FABRIC_REPLICA_ROLE* newReplicaRole)
+STDMETHODIMP CStatefulCompositeRollbackChangeRoleOperationAsync::get_ReplicaRole(FABRIC_REPLICA_ROLE* newReplicaRole)
 {
     ASSERT_IF(NULL == postProcessingOperationAsync_, "Unexpected operation");
 
@@ -2780,9 +2780,9 @@ void CStatefulCompositeRollbackChangeRoleOperationAsync::OnRollbackCompleted()
 // Constructor/Destructor.
 //
 CStatefulCompositeRollbackCloseOperationAsync::CStatefulCompositeRollbackCloseOperationAsync(
-    __in CStatefulServiceGroup* owner,
-    __in_opt CBaseAsyncOperation* parent, 
-    __in FABRIC_PARTITION_ID partitionId)
+    CStatefulServiceGroup* owner,
+    CBaseAsyncOperation* parent,
+    FABRIC_PARTITION_ID partitionId)
     : CStatefulCompositeRollbackWithPostProcessingOperationAsync(
         owner, 
         parent, 
@@ -2812,11 +2812,11 @@ void CStatefulCompositeRollbackCloseOperationAsync::OnRollbackCompleted()
 // Constructor/Destructor.
 //
 CStatefulCompositeRollbackWithPostProcessingOperationAsync::CStatefulCompositeRollbackWithPostProcessingOperationAsync(
-    __in CStatefulServiceGroup* owner,
-    __in_opt CBaseAsyncOperation* parent, 
-    __in FABRIC_PARTITION_ID partitionId,
-    __in Common::StringLiteral const & traceType,
-    __in std::wstring const & operationName)
+    CStatefulServiceGroup* owner,
+    CBaseAsyncOperation* parent,
+    FABRIC_PARTITION_ID partitionId,
+    Common::StringLiteral const & traceType,
+    std::wstring const & operationName)
     : CCompositeAsyncOperationAsync(parent, partitionId)
     , traceType_(traceType)
     , operationName_(operationName)
@@ -3045,8 +3045,8 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
 // Addtional methods.
 //
 HRESULT CStatefulCompositeRollbackWithPostProcessingOperationAsync::Register(
-    __in_opt CCompositeAsyncOperationAsync* rollbackOperationAsync,
-    __in CCompositeAsyncOperationAsync* postProcessingOperationAsync
+    CCompositeAsyncOperationAsync* rollbackOperationAsync,
+    CCompositeAsyncOperationAsync* postProcessingOperationAsync
     )
 {
     rollbackOperationAsync_ = rollbackOperationAsync;
@@ -3058,8 +3058,8 @@ HRESULT CStatefulCompositeRollbackWithPostProcessingOperationAsync::Register(
 // Constructor/Destructor.
 //
 CStatelessCompositeOpenCloseAsyncOperationAsync::CStatelessCompositeOpenCloseAsyncOperationAsync(
-    __in_opt CBaseAsyncOperation* parent,
-    __in FABRIC_PARTITION_ID partitionId
+    CBaseAsyncOperation* parent,
+    FABRIC_PARTITION_ID partitionId
     ) : CCompositeAsyncOperationAsync(parent, partitionId)
 {
     WriteNoise(TraceSubComponentStatelessCompositeOpenCloseOperationAsync, "this={0} - ctor", this);
@@ -3259,14 +3259,14 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
 //
 // Addtional methods.
 //
-HRESULT CStatelessCompositeOpenCloseAsyncOperationAsync::get_ServiceEndpoint(__out IFabricStringResult** serviceEndpoint)
+HRESULT CStatelessCompositeOpenCloseAsyncOperationAsync::get_ServiceEndpoint(IFabricStringResult** serviceEndpoint)
 {
     return openOperationAsync_->get_ServiceEndpoint(serviceEndpoint);
 }
 
 HRESULT CStatelessCompositeOpenCloseAsyncOperationAsync::Register(
-    __in CStatelessCompositeOpenOperation* openOperationAsync,
-    __in CCompositeAsyncOperationAsync* closeOperationAsync
+    CStatelessCompositeOpenOperation* openOperationAsync,
+    CCompositeAsyncOperationAsync* closeOperationAsync
     )
 {
     openOperationAsync_ = openOperationAsync;
@@ -3278,11 +3278,11 @@ HRESULT CStatelessCompositeOpenCloseAsyncOperationAsync::Register(
 // Constructor/Destructor.
 //
 CAtomicGroupCommitRollbackOperationAsync::CAtomicGroupCommitRollbackOperationAsync(
-    __in_opt CBaseAsyncOperation* parent,
-    __in IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
-    __in BOOLEAN isCommit,
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in FABRIC_SEQUENCE_NUMBER sequenceNumber
+    CBaseAsyncOperation* parent,
+    IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
+    BOOLEAN isCommit,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    FABRIC_SEQUENCE_NUMBER sequenceNumber
     ) : CStateProviderAsyncOperationAsync(parent, NULL)
 {
 
@@ -3341,7 +3341,7 @@ STDMETHODIMP CAtomicGroupCommitRollbackOperationAsync::Begin(void)
 //
 // Overrides from CSingleAsyncOperation.
 //
-STDMETHODIMP CAtomicGroupCommitRollbackOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
+STDMETHODIMP CAtomicGroupCommitRollbackOperationAsync::Complete(IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     if (isCommit_)
@@ -3360,10 +3360,10 @@ STDMETHODIMP CAtomicGroupCommitRollbackOperationAsync::Complete(__in_opt IFabric
 // Constructor/Destructor.
 //
 CCompositeAtomicGroupCommitRollbackOperationAsync::CCompositeAtomicGroupCommitRollbackOperationAsync(
-    __in CStatefulServiceGroup* owner,
-    __in FABRIC_PARTITION_ID partitionId,
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in BOOLEAN isCommit
+    CStatefulServiceGroup* owner,
+    FABRIC_PARTITION_ID partitionId,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    BOOLEAN isCommit
     ) : CCompositeAsyncOperationAsync(NULL, partitionId)
 {
     WriteNoise(TraceSubComponentCompositeAtomicGroupCommitRollbackOperationAsync, "this={0} - ctor", this);

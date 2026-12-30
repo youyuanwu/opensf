@@ -37,9 +37,17 @@ target_include_directories(opensf_com_module INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/compat/sdk")
 opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
+opensf_sdk_module(win32.scalars)
+opensf_sdk_module(win32.errors)
+opensf_sdk_module(win32.records opensf::win32_scalars_module)
+opensf_sdk_module(win32.security opensf::win32_scalars_module)
+opensf_sdk_module(win32.certificates opensf::win32_scalars_module)
+opensf_sdk_module(common.xml.interfaces opensf::win32_scalars_module)
+opensf_sdk_module(data.runtime)
 include(cmake/FabricTypes.cmake)
 include(cmake/FabricIdl.cmake)
-opensf_sdk_module(common.com opensf::fabriccommon_module)
+opensf_sdk_module(common.com opensf::fabriccommon_module opensf::win32_errors_module opensf::win32_scalars_module)
+opensf_sdk_module(common.com.config opensf::fabriccommon_internal_module)
 opensf_sdk_module(lease.types)
 
 add_library(SfComponentModules STATIC)
@@ -56,7 +64,8 @@ target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWO
 add_library(SfFormattingImports INTERFACE)
 target_link_libraries(SfFormattingImports INTERFACE SfFormatting)
 target_link_libraries(SfComponentModules PUBLIC opensf::common_com_module opensf::lease_types_module
-    PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module)
+    PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module
+        opensf::win32_records_module opensf::win32_security_module)
 opensf_import_fabric_types(SfComponentModules)
 
 opensf_sdk_module(async opensf::com_module opensf::stdexec_module opensf::fabriccommon_module Threads::Threads)

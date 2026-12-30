@@ -5,13 +5,10 @@
 
 #include "Common/Serializable.h"
 #include "Common/ServiceInfoUtility.h"
-#include "Common/ComUnknownBase.h"
 import opensf.common.json;
-#include <winerror.h>
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceGroup.StatefulService.h"
-#include "Common/ComUtility.h"
 #include "Common/FabricSerializer.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
@@ -58,8 +55,8 @@ COperationDataAsyncEnumeratorWrapper::~COperationDataAsyncEnumeratorWrapper(void
 }
 
 STDMETHODIMP COperationDataAsyncEnumeratorWrapper::BeginGetNext(
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     WriteNoise(TraceSubComponentOperationDataAsyncEnumeratorWrapper, "this={0} - BeginGetNext", this);
@@ -67,8 +64,8 @@ STDMETHODIMP COperationDataAsyncEnumeratorWrapper::BeginGetNext(
 }
 
 STDMETHODIMP COperationDataAsyncEnumeratorWrapper::EndGetNext( 
-    __in IFabricAsyncOperationContext* context,
-    __out IFabricOperationData** operationData
+    IFabricAsyncOperationContext* context,
+    IFabricOperationData** operationData
     )
 {
     WriteNoise(TraceSubComponentOperationDataAsyncEnumeratorWrapper, "this={0} - EndGetNext", this);
@@ -113,13 +110,13 @@ CStatefulServiceGroupFactory::~CStatefulServiceGroupFactory()
 // IFabricStatefulServiceFactory methods.
 //
 STDMETHODIMP CStatefulServiceGroupFactory::CreateReplica(
-    __in LPCWSTR serviceType,
-    __in LPCWSTR serviceName,
-    __in ULONG initializationDataLength,
-    __in const byte* initializationData,
-    __in FABRIC_PARTITION_ID partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __out IFabricStatefulServiceReplica** serviceReplica
+    LPCWSTR serviceType,
+    LPCWSTR serviceName,
+    ULONG initializationDataLength,
+    const byte* initializationData,
+    FABRIC_PARTITION_ID partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    IFabricStatefulServiceReplica** serviceReplica
     )
 {
     HRESULT hr = S_OK;
@@ -191,9 +188,9 @@ STDMETHODIMP CStatefulServiceGroupFactory::CreateReplica(
 // Initialize.
 //
 HRESULT CStatefulServiceGroupFactory::FinalConstruct(
-    __in const std::map<std::wstring, IFabricStatefulServiceFactory*>& statefulServiceFactories,
-    __in const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories,
-    __in IFabricCodePackageActivationContext * activationContext
+    const std::map<std::wstring, IFabricStatefulServiceFactory*>& statefulServiceFactories,
+    const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories,
+    IFabricCodePackageActivationContext * activationContext
     )
 {
     if (statefulServiceFactories.empty())
@@ -295,11 +292,11 @@ CStatefulServiceGroup::~CStatefulServiceGroup(void)
 // Initialize the service group.
 //
 STDMETHODIMP CStatefulServiceGroup::FinalConstruct(
-    __in CServiceGroupDescription* serviceGroupActivationInfo,
-    __in const std::map<std::wstring, IFabricStatefulServiceFactory*>& statefulServiceFactories,
-    __in const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories,
-    __in IFabricCodePackageActivationContext * activationContext,
-    __in LPCWSTR serviceTypeName
+    CServiceGroupDescription* serviceGroupActivationInfo,
+    const std::map<std::wstring, IFabricStatefulServiceFactory*>& statefulServiceFactories,
+    const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories,
+    IFabricCodePackageActivationContext * activationContext,
+    LPCWSTR serviceTypeName
     )
 {
     (void)statelessServiceFactories;
@@ -502,7 +499,7 @@ STDMETHODIMP CStatefulServiceGroup::FinalDestruct(void)
 //
 // IFabricStatefulServicePartition methods.
 //
-STDMETHODIMP CStatefulServiceGroup::GetPartitionInfo(__out const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue)
+STDMETHODIMP CStatefulServiceGroup::GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue)
 {
     if (NULL == bufferedValue)
     {
@@ -533,7 +530,7 @@ STDMETHODIMP CStatefulServiceGroup::GetPartitionInfo(__out const FABRIC_SERVICE_
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatefulServiceGroup::ReportLoad(__in ULONG metricCount, __in const FABRIC_LOAD_METRIC* metrics)
+STDMETHODIMP CStatefulServiceGroup::ReportLoad(ULONG metricCount, const FABRIC_LOAD_METRIC* metrics)
 {
     if (NULL == metrics)
     {
@@ -568,7 +565,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportLoad(__in ULONG metricCount, __in cons
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatefulServiceGroup::ReportFault(__in FABRIC_FAULT_TYPE faultType)
+STDMETHODIMP CStatefulServiceGroup::ReportFault(FABRIC_FAULT_TYPE faultType)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -594,7 +591,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportFault(__in FABRIC_FAULT_TYPE faultType
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(__in FABRIC_MOVE_COST moveCost)
+STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(FABRIC_MOVE_COST moveCost)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -620,7 +617,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(__in FABRIC_MOVE_COST moveCos
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetReadStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* readStatus)
+STDMETHODIMP CStatefulServiceGroup::GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* readStatus)
 {
     if (NULL == readStatus)
     {
@@ -651,7 +648,7 @@ STDMETHODIMP CStatefulServiceGroup::GetReadStatus(__out FABRIC_SERVICE_PARTITION
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetWriteStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* writeStatus)
+STDMETHODIMP CStatefulServiceGroup::GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* writeStatus)
 {
     if (NULL == writeStatus)
     {
@@ -683,10 +680,10 @@ STDMETHODIMP CStatefulServiceGroup::GetWriteStatus(__out FABRIC_SERVICE_PARTITIO
 }
 
 STDMETHODIMP CStatefulServiceGroup::CreateReplicator(
-    __in IFabricStateProvider* stateProvider, 
-    __in_opt FABRIC_REPLICATOR_SETTINGS const* replicatorSettings,
-    __out IFabricReplicator** replicator, 
-    __out IFabricStateReplicator** stateReplicator
+    IFabricStateProvider* stateProvider,
+    FABRIC_REPLICATOR_SETTINGS const* replicatorSettings,
+    IFabricReplicator** replicator,
+    IFabricStateReplicator** stateReplicator
     )
 {
     //
@@ -746,12 +743,12 @@ STDMETHODIMP CStatefulServiceGroup::CreateReplicator(
 //
 // IFabricStatefulServicePartition2 methods.
 //
-STDMETHODIMP CStatefulServiceGroup::ReportReplicaHealth(__in const FABRIC_HEALTH_INFORMATION* healthInformation)
+STDMETHODIMP CStatefulServiceGroup::ReportReplicaHealth(const FABRIC_HEALTH_INFORMATION* healthInformation)
 {
     return ReportReplicaHealth2(healthInformation, nullptr);
 }
 
-STDMETHODIMP CStatefulServiceGroup::ReportPartitionHealth(__in const FABRIC_HEALTH_INFORMATION* healthInformation)
+STDMETHODIMP CStatefulServiceGroup::ReportPartitionHealth(const FABRIC_HEALTH_INFORMATION* healthInformation)
 {
     return ReportPartitionHealth2(healthInformation, nullptr);
 }
@@ -761,8 +758,8 @@ STDMETHODIMP CStatefulServiceGroup::ReportPartitionHealth(__in const FABRIC_HEAL
 // IFabricStatefulServicePartition3 methods.
 //
 STDMETHODIMP CStatefulServiceGroup::ReportReplicaHealth2(
-    __in const FABRIC_HEALTH_INFORMATION* healthInformation,
-    __in const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
+    const FABRIC_HEALTH_INFORMATION* healthInformation,
+    const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -789,8 +786,8 @@ STDMETHODIMP CStatefulServiceGroup::ReportReplicaHealth2(
 }
 
 STDMETHODIMP CStatefulServiceGroup::ReportPartitionHealth2(
-    __in const FABRIC_HEALTH_INFORMATION* healthInformation,
-    __in const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
+    const FABRIC_HEALTH_INFORMATION* healthInformation,
+    const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -824,9 +821,9 @@ STDMETHODIMP CStatefulServiceGroup::ReportPartitionHealth2(
 // Local (in-proc) name resolution provided by the special service group partition.
 //
 STDMETHODIMP CStatefulServiceGroup::ResolveMember(
-    __in FABRIC_URI name,
-    __in REFIID riid,
-    __out void ** member)
+    FABRIC_URI name,
+    REFIID riid,
+    void ** member)
 {
     if (NULL == name || NULL == member)
     {
@@ -918,7 +915,7 @@ STDMETHODIMP CStatefulServiceGroup::ResolveMember(
 //
 // Helper methods.
 //
-HRESULT CStatefulServiceGroup::DoOpen(__in IFabricAsyncOperationCallback* callback, __out IFabricAsyncOperationContext** context)
+HRESULT CStatefulServiceGroup::DoOpen(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext** context)
 {
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupOpen(
         partitionIdString_,
@@ -1149,7 +1146,7 @@ HRESULT CStatefulServiceGroup::DoOpen(__in IFabricAsyncOperationCallback* callba
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::DoClose(__in IFabricAsyncOperationCallback* callback, __out IFabricAsyncOperationContext** context)
+HRESULT CStatefulServiceGroup::DoClose(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext** context)
 {
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupClose(
         partitionIdString_,
@@ -1322,9 +1319,9 @@ HRESULT CStatefulServiceGroup::DoClose(__in IFabricAsyncOperationCallback* callb
 }
 
 HRESULT CStatefulServiceGroup::DoChangeRole(
-    __in FABRIC_REPLICA_ROLE newReplicaRole,
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_REPLICA_ROLE newReplicaRole,
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupChangeRole(
@@ -1599,10 +1596,10 @@ HRESULT CStatefulServiceGroup::DoChangeRole(
 }
 
 HRESULT CStatefulServiceGroup::DoUpdateEpoch(
-    __in FABRIC_EPOCH const & epoch, 
-    __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_EPOCH const & epoch,
+    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     HRESULT hr = S_OK;
@@ -1827,7 +1824,7 @@ HRESULT CStatefulServiceGroup::DoUpdateEpoch(
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::DoOnDataLoss(__in IFabricAsyncOperationCallback* callback, __out IFabricAsyncOperationContext** context)
+HRESULT CStatefulServiceGroup::DoOnDataLoss(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext** context)
 {
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupOnDataLoss(
         partitionIdString_,
@@ -1981,7 +1978,7 @@ HRESULT CStatefulServiceGroup::DoOnDataLoss(__in IFabricAsyncOperationCallback* 
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::GetCopyContextEnumerators(__out std::map<Common::Guid, IFabricOperationDataStream*>& copyContextEnumerators)
+HRESULT CStatefulServiceGroup::GetCopyContextEnumerators(std::map<Common::Guid, IFabricOperationDataStream*>& copyContextEnumerators)
 {
     HRESULT hr = S_OK;
     BOOLEAN allEmpty = true;
@@ -2117,7 +2114,7 @@ HRESULT CStatefulServiceGroup::GetCopyContextEnumerators(__out std::map<Common::
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::DoGetCopyContext(__out IFabricOperationDataStream** copyContextEnumerator)
+HRESULT CStatefulServiceGroup::DoGetCopyContext(IFabricOperationDataStream** copyContextEnumerator)
 {
     ServiceGroupReplicationEventSource::GetEvents().Info_3_StatefulServiceGroupCopyContext(
         partitionIdString_,
@@ -2160,9 +2157,9 @@ HRESULT CStatefulServiceGroup::DoGetCopyContext(__out IFabricOperationDataStream
 }
 
 HRESULT CStatefulServiceGroup::GetCopyStateEnumerators(
-    __in FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    __in std::map<Common::Guid, COperationDataStream*>& serviceCopyContextEnumerators,
-    __out std::map<Common::Guid, IFabricOperationDataStream*>& serviceCopyStateEnumerators
+    FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+    std::map<Common::Guid, COperationDataStream*>& serviceCopyContextEnumerators,
+    std::map<Common::Guid, IFabricOperationDataStream*>& serviceCopyStateEnumerators
     )
 {
     HRESULT hr = S_OK;
@@ -2459,9 +2456,9 @@ HRESULT CStatefulServiceGroup::GetCopyStateEnumerators(
 }
 
 HRESULT CStatefulServiceGroup::DoGetCopyState(
-    __in FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    __in IFabricOperationDataStream* copyContextEnumerator,
-    __out IFabricOperationDataStream** copyStateEnumerator
+    FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+    IFabricOperationDataStream* copyContextEnumerator,
+    IFabricOperationDataStream** copyStateEnumerator
     )
 {
     ServiceGroupReplicationEventSource::GetEvents().Info_10_StatefulServiceGroupCopyState(
@@ -2657,10 +2654,10 @@ HRESULT CStatefulServiceGroup::DoGetCopyState(
 // IFabricStatefulServiceReplica methods.
 //
 STDMETHODIMP CStatefulServiceGroup::BeginOpen(
-    __in FABRIC_REPLICA_OPEN_MODE openMode,
-    __in IFabricStatefulServicePartition* partition,
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_REPLICA_OPEN_MODE openMode,
+    IFabricStatefulServicePartition* partition,
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     HRESULT hr = S_OK;
@@ -2791,8 +2788,8 @@ void CStatefulServiceGroup::FixUpFailedOpen(void)
 }
 
 STDMETHODIMP CStatefulServiceGroup::EndOpen(
-    __in IFabricAsyncOperationContext* context,
-    __out IFabricReplicator** replicator
+    IFabricAsyncOperationContext* context,
+    IFabricReplicator** replicator
     )
 {
     if (NULL == context || NULL == replicator)
@@ -2861,9 +2858,9 @@ STDMETHODIMP CStatefulServiceGroup::EndOpen(
 }
 
 STDMETHODIMP CStatefulServiceGroup::BeginChangeRole(
-    __in FABRIC_REPLICA_ROLE newRole,
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_REPLICA_ROLE newRole,
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -2874,8 +2871,8 @@ STDMETHODIMP CStatefulServiceGroup::BeginChangeRole(
 }
 
 STDMETHODIMP CStatefulServiceGroup::EndChangeRole(
-    __in IFabricAsyncOperationContext* context,
-    __out IFabricStringResult** serviceEndpoint
+    IFabricAsyncOperationContext* context,
+    IFabricStringResult** serviceEndpoint
     )
 {
     if (NULL == context || NULL == serviceEndpoint)
@@ -2962,8 +2959,8 @@ STDMETHODIMP CStatefulServiceGroup::EndChangeRole(
 }
 
 STDMETHODIMP CStatefulServiceGroup::BeginClose(
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -2973,7 +2970,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginClose(
     return DoClose(callback, context);
 }
 
-STDMETHODIMP CStatefulServiceGroup::EndClose(__in IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatefulServiceGroup::EndClose(IFabricAsyncOperationContext* context)
 {
     if (NULL == context)
     {
@@ -3059,10 +3056,10 @@ STDMETHODIMP_(void) CStatefulServiceGroup::Abort()
 // IFabricStateReplicator methods.
 //
 STDMETHODIMP CStatefulServiceGroup::BeginReplicate(
-    __in IFabricOperationData* operationData,
-    __in IFabricAsyncOperationCallback* callback,
-    __out FABRIC_SEQUENCE_NUMBER* sequenceNumber,
-    __out IFabricAsyncOperationContext** context
+    IFabricOperationData* operationData,
+    IFabricAsyncOperationCallback* callback,
+    FABRIC_SEQUENCE_NUMBER* sequenceNumber,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == operationData || NULL == sequenceNumber || NULL == context)
@@ -3104,7 +3101,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicate(
     return hr;
 }
 
-STDMETHODIMP CStatefulServiceGroup::EndReplicate(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* sequenceNumber)
+STDMETHODIMP CStatefulServiceGroup::EndReplicate(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* sequenceNumber)
 {
     if (NULL == context)
     {
@@ -3140,7 +3137,7 @@ STDMETHODIMP CStatefulServiceGroup::EndReplicate(__in IFabricAsyncOperationConte
     return hr;
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetCopyStream(__out IFabricOperationStream**)
+STDMETHODIMP CStatefulServiceGroup::GetCopyStream(IFabricOperationStream**)
 {
     {
         Common::AcquireWriteLock lockReplicator(lock_);
@@ -3195,7 +3192,7 @@ STDMETHODIMP CStatefulServiceGroup::GetCopyStream(__out IFabricOperationStream**
     return DrainOperationStream(true);
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationStream**)
+STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(IFabricOperationStream**)
 {
     {
         Common::AcquireWriteLock lockReplicator(lock_);
@@ -3299,18 +3296,18 @@ STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationS
     return S_OK;
 }
 
-STDMETHODIMP CStatefulServiceGroup::UpdateReplicatorSettings(__in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
+STDMETHODIMP CStatefulServiceGroup::UpdateReplicatorSettings(FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
 {
     (void)replicatorSettings;
     return E_NOTIMPL;
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetReplicatorSettings(__out IFabricReplicatorSettingsResult** replicatorSettingsResult)
+STDMETHODIMP CStatefulServiceGroup::GetReplicatorSettings(IFabricReplicatorSettingsResult** replicatorSettingsResult)
 {
     return outerStateReplicator_->GetReplicatorSettings(replicatorSettingsResult);
 }
 
-HRESULT CStatefulServiceGroup::DrainOperationStream(__in BOOLEAN isCopy)
+HRESULT CStatefulServiceGroup::DrainOperationStream(BOOLEAN isCopy)
 {
     HRESULT hr = S_OK;
     IFabricAsyncOperationContext* context = NULL;
@@ -3390,8 +3387,8 @@ HRESULT CStatefulServiceGroup::DrainOperationStream(__in BOOLEAN isCopy)
 }
 
 HRESULT CStatefulServiceGroup::CompleteStreamOperation(
-    __in IFabricAsyncOperationContext* context, 
-    __in BOOLEAN isCopy
+    IFabricAsyncOperationContext* context,
+    BOOLEAN isCopy
     )
 {
     if (isCopy)
@@ -3621,7 +3618,7 @@ HRESULT CStatefulServiceGroup::StartOperationStreams(void)
 }
 
 HRESULT CStatefulServiceGroup::CompleteCopyOperation(
-    __in IFabricAsyncOperationContext* context
+    IFabricAsyncOperationContext* context
     )
 {
     ASSERT_IF(NULL == context, "Unexpected context");
@@ -3935,10 +3932,10 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
 }
 
 HRESULT CStatefulServiceGroup::CompleteSingleCopyOperation(
-    __in const Common::Guid& serviceGroupUnitPartition,
-    __in FABRIC_OPERATION_TYPE operationType,
-    __in CStatefulServiceUnit* statefulServiceUnit,
-    __in IFabricOperation* operation
+    const Common::Guid& serviceGroupUnitPartition,
+    FABRIC_OPERATION_TYPE operationType,
+    CStatefulServiceUnit* statefulServiceUnit,
+    IFabricOperation* operation
     )
 {
     CIncomingOperationExtendedBuffer* incomingOperationExtendedBuffer = new (std::nothrow) CIncomingOperationExtendedBuffer();
@@ -3974,12 +3971,12 @@ HRESULT CStatefulServiceGroup::CompleteSingleCopyOperation(
 }
 
 HRESULT CStatefulServiceGroup::CompleteAtomicGroupReplicationOperation(
-    __in const Common::Guid& serviceGroupUnitParticipantPartition,
-    __in FABRIC_OPERATION_TYPE operationType,
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in LONGLONG sequenceNumber,
-    __in CStatefulServiceUnit* statefulServiceUnit,
-    __in IFabricOperation* operation
+    const Common::Guid& serviceGroupUnitParticipantPartition,
+    FABRIC_OPERATION_TYPE operationType,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    LONGLONG sequenceNumber,
+    CStatefulServiceUnit* statefulServiceUnit,
+    IFabricOperation* operation
     )
 {
     HRESULT hr = S_OK;
@@ -4151,7 +4148,7 @@ HRESULT CStatefulServiceGroup::CompleteAtomicGroupReplicationOperation(
 }
 
 HRESULT CStatefulServiceGroup::CompleteReplicationOperation(
-    __in IFabricAsyncOperationContext* context
+    IFabricAsyncOperationContext* context
     )
 {
     ASSERT_IF(NULL == context, "Unexpected context");
@@ -4382,10 +4379,10 @@ HRESULT CStatefulServiceGroup::CompleteReplicationOperation(
 }
 
 HRESULT CStatefulServiceGroup::CompleteSingleReplicationOperation(
-    __in const Common::Guid& serviceGroupUnitPartition,
-    __in FABRIC_OPERATION_TYPE operationType,
-    __in CStatefulServiceUnit* statefulServiceUnit,
-    __in IFabricOperation* operation
+    const Common::Guid& serviceGroupUnitPartition,
+    FABRIC_OPERATION_TYPE operationType,
+    CStatefulServiceUnit* statefulServiceUnit,
+    IFabricOperation* operation
     )
 {
     CIncomingOperationExtendedBuffer* incomingOperationExtendedBuffer = new (std::nothrow) CIncomingOperationExtendedBuffer();
@@ -4424,10 +4421,10 @@ HRESULT CStatefulServiceGroup::CompleteSingleReplicationOperation(
 // IFabricStateProvider methods.
 //
 STDMETHODIMP CStatefulServiceGroup::BeginUpdateEpoch(
-    __in FABRIC_EPOCH const* epoch, 
-    __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_EPOCH const* epoch,
+    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (epoch == NULL || NULL == callback || NULL == context)
@@ -4443,7 +4440,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginUpdateEpoch(
 }
 
 STDMETHODIMP CStatefulServiceGroup::EndUpdateEpoch(
-    __in IFabricAsyncOperationContext* context
+    IFabricAsyncOperationContext* context
     )
 {
     if (NULL == context)
@@ -4498,7 +4495,7 @@ STDMETHODIMP CStatefulServiceGroup::EndUpdateEpoch(
     return S_OK;
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetLastCommittedSequenceNumber(__out FABRIC_SEQUENCE_NUMBER* sequenceNumber)
+STDMETHODIMP CStatefulServiceGroup::GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER* sequenceNumber)
 {
     if (NULL == sequenceNumber)
     {
@@ -4551,8 +4548,8 @@ STDMETHODIMP CStatefulServiceGroup::GetLastCommittedSequenceNumber(__out FABRIC_
 }
 
 STDMETHODIMP CStatefulServiceGroup::BeginOnDataLoss(
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -4563,8 +4560,8 @@ STDMETHODIMP CStatefulServiceGroup::BeginOnDataLoss(
 }
 
 STDMETHODIMP CStatefulServiceGroup::EndOnDataLoss(
-    __in IFabricAsyncOperationContext* context,
-    __out BOOLEAN* isStateChanged
+    IFabricAsyncOperationContext* context,
+    BOOLEAN* isStateChanged
     )
 {
     if (NULL == context || NULL == isStateChanged)
@@ -4621,7 +4618,7 @@ STDMETHODIMP CStatefulServiceGroup::EndOnDataLoss(
     return hr;
 }
 
-STDMETHODIMP CStatefulServiceGroup::GetCopyContext(__out IFabricOperationDataStream** copyContextEnumerator)
+STDMETHODIMP CStatefulServiceGroup::GetCopyContext(IFabricOperationDataStream** copyContextEnumerator)
 {
     if (NULL == copyContextEnumerator)
     {
@@ -4632,9 +4629,9 @@ STDMETHODIMP CStatefulServiceGroup::GetCopyContext(__out IFabricOperationDataStr
 }
 
 STDMETHODIMP CStatefulServiceGroup::GetCopyState(
-    __in FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    __in IFabricOperationDataStream* copyContextEnumerator,
-    __out IFabricOperationDataStream** copyStateEnumerator
+    FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+    IFabricOperationDataStream* copyContextEnumerator,
+    IFabricOperationDataStream** copyStateEnumerator
     )
 {
     if (NULL == copyStateEnumerator)
@@ -4647,7 +4644,7 @@ STDMETHODIMP CStatefulServiceGroup::GetCopyState(
 //
 // IFabricAtomicGroupStateReplicator methods.
 //
-STDMETHODIMP CStatefulServiceGroup::CreateAtomicGroup(__out FABRIC_ATOMIC_GROUP_ID* atomicGroupId)
+STDMETHODIMP CStatefulServiceGroup::CreateAtomicGroup(FABRIC_ATOMIC_GROUP_ID* atomicGroupId)
 {
     if (NULL == atomicGroupId)
     {
@@ -4668,11 +4665,11 @@ STDMETHODIMP CStatefulServiceGroup::CreateAtomicGroup(__out FABRIC_ATOMIC_GROUP_
 }
 
 STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupOperation(
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in IFabricOperationData* operationData,
-    __in IFabricAsyncOperationCallback* callback,
-    __out FABRIC_SEQUENCE_NUMBER* operationSequenceNumber,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    IFabricOperationData* operationData,
+    IFabricAsyncOperationCallback* callback,
+    FABRIC_SEQUENCE_NUMBER* operationSequenceNumber,
+    IFabricAsyncOperationContext** context
     )
 {
     COutgoingOperationDataExtendedBuffer* outgoingOperationData = (COutgoingOperationDataExtendedBuffer*)operationData;
@@ -4912,7 +4909,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupOperation(
     return hr;
 }
 
-STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupOperation(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* outOperationSequenceNumber)
+STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupOperation(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* outOperationSequenceNumber)
 {
     IFabricAsyncOperationContext* systemContext = NULL;
     CAtomicGroupAsyncOperationContext* operationAsyncContext = (CAtomicGroupAsyncOperationContext*)context;
@@ -5000,10 +4997,10 @@ STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupOperation(__in IFabri
 }
 
 STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupCommit(
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in IFabricAsyncOperationCallback* callback,
-    __out FABRIC_SEQUENCE_NUMBER* commitSequenceNumber,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    IFabricAsyncOperationCallback* callback,
+    FABRIC_SEQUENCE_NUMBER* commitSequenceNumber,
+    IFabricAsyncOperationContext** context
     )
 {
     (void)atomicGroupId;
@@ -5014,7 +5011,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupCommit(
     Common::Assert::CodingError("Unexpected call");
 }
 
-STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupCommit(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* commitSequenceNumber)
+STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupCommit(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* commitSequenceNumber)
 {
     IFabricAsyncOperationContext* systemContext = NULL;
     CAtomicGroupAsyncOperationContext* operationAsyncContext = (CAtomicGroupAsyncOperationContext*)context;
@@ -5093,10 +5090,10 @@ STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupCommit(__in IFabricAs
 }
 
 STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupRollback(
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    __in IFabricAsyncOperationCallback* callback,
-    __out FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber,
-    __out IFabricAsyncOperationContext** context
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    IFabricAsyncOperationCallback* callback,
+    FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber,
+    IFabricAsyncOperationContext** context
     )
 {
     (void)atomicGroupId;
@@ -5107,7 +5104,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupRollback(
     Common::Assert::CodingError("Unexpected call");
 }
 
-STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupRollback(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber)
+STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupRollback(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber)
 {
     IFabricAsyncOperationContext* systemContext = NULL;
     CAtomicGroupAsyncOperationContext* operationAsyncContext = (CAtomicGroupAsyncOperationContext*)context;
@@ -5189,11 +5186,11 @@ STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupRollback(__in IFabric
 // Helper routines.
 //
 HRESULT CStatefulServiceGroup::CreateAtomicGroupCommitRollbackOperation(
-    __in BOOLEAN isCommit, 
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, 
-    __in FABRIC_SEQUENCE_NUMBER sequenceNumber,
-    __in_opt CBaseAsyncOperation* parent,
-    __out CCompositeAsyncOperationAsync** operation)
+    BOOLEAN isCommit,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    FABRIC_SEQUENCE_NUMBER sequenceNumber,
+    CBaseAsyncOperation* parent,
+    CCompositeAsyncOperationAsync** operation)
 {
     // this function needs to be called under lockAtomicGroups_
 
@@ -5296,9 +5293,9 @@ HRESULT CStatefulServiceGroup::CreateAtomicGroupCommitRollbackOperation(
 }
 
 HRESULT CStatefulServiceGroup::DoAtomicGroupCommitRollback(
-    __in BOOLEAN isCommit, 
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, 
-    __in FABRIC_SEQUENCE_NUMBER sequenceNumber
+    BOOLEAN isCommit,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    FABRIC_SEQUENCE_NUMBER sequenceNumber
     )
 {
     HRESULT hr = S_OK;
@@ -5409,11 +5406,11 @@ HRESULT CStatefulServiceGroup::DoAtomicGroupCommitRollback(
 }
 
 HRESULT CStatefulServiceGroup::RefreshAtomicGroup(
-    __in FABRIC_OPERATION_TYPE operationType,
-    __in OperationStatus operationStatus,
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, 
-    __in const Common::Guid & participant,
-    __in const std::wstring & participantName
+    FABRIC_OPERATION_TYPE operationType,
+    OperationStatus operationStatus,
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    const Common::Guid & participant,
+    const std::wstring & participantName
     )
 {
     HRESULT hr = S_OK;
@@ -5944,7 +5941,7 @@ void CStatefulServiceGroup::RemoveAtomicGroupsOnUpdateEpoch(FABRIC_EPOCH const &
     }
 }
 
-HRESULT CStatefulServiceGroup::ErrorFixupAtomicGroup(__in FABRIC_ATOMIC_GROUP_ID atomicGroupId, __in const Common::Guid& participant, __in const std::wstring & participantName)
+HRESULT CStatefulServiceGroup::ErrorFixupAtomicGroup(FABRIC_ATOMIC_GROUP_ID atomicGroupId, const Common::Guid& participant, const std::wstring & participantName)
 {
     HRESULT hr = S_OK;
 
@@ -5995,9 +5992,9 @@ HRESULT CStatefulServiceGroup::ErrorFixupAtomicGroup(__in FABRIC_ATOMIC_GROUP_ID
 }
 
 HRESULT CStatefulServiceGroup::CreateRollbackAtomicGroupsOperation(
-    __in FABRIC_SEQUENCE_NUMBER sequenceNumber, 
-    __in_opt CBaseAsyncOperation* parent,
-    __out CCompositeAsyncOperationAsync** operation)
+    FABRIC_SEQUENCE_NUMBER sequenceNumber,
+    CBaseAsyncOperation* parent,
+    CCompositeAsyncOperationAsync** operation)
 {
     ASSERT_IF(NULL == operation, "Unexpected operation");
 
@@ -6083,7 +6080,7 @@ HRESULT CStatefulServiceGroup::CreateRollbackAtomicGroupsOperation(
     return hr;
 }
 
-HRESULT CStatefulServiceGroup::RemoveAtomicGroup(__in FABRIC_ATOMIC_GROUP_ID atomicGroupId, __in OperationStatus operationStatus)
+HRESULT CStatefulServiceGroup::RemoveAtomicGroup(FABRIC_ATOMIC_GROUP_ID atomicGroupId, OperationStatus operationStatus)
 {
     //
     // Remove a committed or rolled back atomic group.
@@ -6123,13 +6120,13 @@ HRESULT CStatefulServiceGroup::RemoveAtomicGroup(__in FABRIC_ATOMIC_GROUP_ID ato
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::RemoveAtomicGroupOnCommitRollback(__in FABRIC_ATOMIC_GROUP_ID atomicGroupId)
+HRESULT CStatefulServiceGroup::RemoveAtomicGroupOnCommitRollback(FABRIC_ATOMIC_GROUP_ID atomicGroupId)
 {
     Common::AcquireWriteLock lockAtomicGroups(lockAtomicGroups_);
     return RemoveAtomicGroup(atomicGroupId, REPLICATED);
 }
 
-void CStatefulServiceGroup::UpdateLastCommittedLSN(__in LONGLONG lsn)
+void CStatefulServiceGroup::UpdateLastCommittedLSN(LONGLONG lsn)
 {
     if (lastCommittedLSN_ < lsn)
     {
@@ -6158,9 +6155,9 @@ void CStatefulServiceGroup::UpdateLastCommittedLSN(__in LONGLONG lsn)
 }
 
 void CStatefulServiceGroup::SetAtomicGroupSequenceNumber(
-    __in FABRIC_ATOMIC_GROUP_ID atomicGroupId, 
-    __in const Common::Guid& participant,
-    __in LONGLONG sequenceNumber
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    const Common::Guid& participant,
+    LONGLONG sequenceNumber
     )
 {
     AtomicGroup_AtomicState_Iterator iterateAtomicGroup = atomicGroups_.find(atomicGroupId);
@@ -6197,7 +6194,7 @@ void CStatefulServiceGroup::SetAtomicGroupSequenceNumber(
 //
 // IServiceGroupReport methods.
 //
-STDMETHODIMP CStatefulServiceGroup::ReportLoad(__in FABRIC_PARTITION_ID partitionId, __in ULONG metricCount, __in const FABRIC_LOAD_METRIC* metrics)
+STDMETHODIMP CStatefulServiceGroup::ReportLoad(FABRIC_PARTITION_ID partitionId, ULONG metricCount, const FABRIC_LOAD_METRIC* metrics)
 {
     FABRIC_LOAD_METRIC* computedMetrics = NULL;
     HRESULT hr = UpdateLoadMetrics(partitionId, metricCount, metrics, &computedMetrics);
@@ -6209,7 +6206,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportLoad(__in FABRIC_PARTITION_ID partitio
     return hr;
 }
 
-STDMETHODIMP CStatefulServiceGroup::ReportFault(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_FAULT_TYPE faultType)
+STDMETHODIMP CStatefulServiceGroup::ReportFault(FABRIC_PARTITION_ID partitionId, FABRIC_FAULT_TYPE faultType)
 {
     AddRef();
     try
@@ -6267,7 +6264,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportFault(__in FABRIC_PARTITION_ID partiti
     return S_OK;
 }
 
-STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_MOVE_COST moveCost)
+STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(FABRIC_PARTITION_ID partitionId, FABRIC_MOVE_COST moveCost)
 {
     (void)partitionId;
 
@@ -6280,8 +6277,8 @@ STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(__in FABRIC_PARTITION_ID part
 }
 
 void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageAdded( 
-    __in IFabricCodePackageActivationContext *source,
-    __in IFabricConfigurationPackage *configPackage)
+    IFabricCodePackageActivationContext *source,
+    IFabricConfigurationPackage *configPackage)
 {
     ServiceGroupStatefulEventSource::GetEvents().Info_2_StatefulServiceGroupPackage(
         partitionIdString_,
@@ -6377,24 +6374,24 @@ void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageAdded(
 }
 
 void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageRemoved( 
-    __in IFabricCodePackageActivationContext *source,
-    __in IFabricConfigurationPackage *configPackage)
+    IFabricCodePackageActivationContext *source,
+    IFabricConfigurationPackage *configPackage)
 {
     (void)source;
     (void)configPackage;
 }
 
 void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageModified( 
-    __in IFabricCodePackageActivationContext *source,
-    __in IFabricConfigurationPackage *previousConfigPackage,
-    __in IFabricConfigurationPackage *configPackage)
+    IFabricCodePackageActivationContext *source,
+    IFabricConfigurationPackage *previousConfigPackage,
+    IFabricConfigurationPackage *configPackage)
 {
     (void)previousConfigPackage;
 
     this->OnPackageAdded(source, configPackage);
 }
 
-void CStatefulServiceGroup::InternalAbort(__in FABRIC_PARTITION_ID partitionId, __in BOOLEAN isReportFault)
+void CStatefulServiceGroup::InternalAbort(FABRIC_PARTITION_ID partitionId, BOOLEAN isReportFault)
 {
     Common::Guid faultingReplicaId(partitionId);
 
@@ -6548,7 +6545,7 @@ void CStatefulServiceGroup::InternalAbort(__in FABRIC_PARTITION_ID partitionId, 
     }
 }
 
-HRESULT CStatefulServiceGroup::GetStatefulServiceUnit(__in const Common::Guid & id, __out CStatefulServiceUnit** unit)
+HRESULT CStatefulServiceGroup::GetStatefulServiceUnit(const Common::Guid & id, CStatefulServiceUnit** unit)
 {
     if (NULL == unit)
     {
@@ -6594,8 +6591,8 @@ CAtomicGroupStateOperationDataAsyncEnumerator::~CAtomicGroupStateOperationDataAs
 // IFabricOperationDataStream methods.
 //
 STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::BeginGetNext(
-    __in IFabricAsyncOperationCallback* callback,
-    __out IFabricAsyncOperationContext** context
+    IFabricAsyncOperationCallback* callback,
+    IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -6639,8 +6636,8 @@ STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::BeginGetNext(
 }
 
 STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::EndGetNext( 
-    __in IFabricAsyncOperationContext* context,
-    __out IFabricOperationData** operationData
+    IFabricAsyncOperationContext* context,
+    IFabricOperationData** operationData
     )
 {
     if (NULL == context || NULL == operationData)
@@ -6658,7 +6655,7 @@ STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::EndGetNext(
         asyncContext
         );
 
-    asyncContext->Wait(INFINITE);
+    asyncContext->Wait(opensf::win32::Infinite);
 
     if (done_)
     {
@@ -6688,7 +6685,7 @@ STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::EndGetNext(
 //
 // Initialization.
 //
-STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator:: FinalConstruct(__in const AtomicGroupCopyState& atomicGroupCopyState)
+STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator:: FinalConstruct(const AtomicGroupCopyState& atomicGroupCopyState)
 {
     operationData_ = new (std::nothrow) CAtomicGroupStateOperationData();
     if (NULL == operationData_)
@@ -6716,7 +6713,7 @@ CAtomicGroupStateOperationData::~CAtomicGroupStateOperationData(void)
 //
 // IFabricOperationData methods.
 //
-STDMETHODIMP CAtomicGroupStateOperationData::GetData(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER** buffers)
+STDMETHODIMP CAtomicGroupStateOperationData::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
     if (NULL == count || NULL == buffers)
     {
@@ -6732,7 +6729,7 @@ STDMETHODIMP CAtomicGroupStateOperationData::GetData(__out ULONG* count, __out c
 //
 // Initialization for this operation data.
 //
-STDMETHODIMP CAtomicGroupStateOperationData::FinalConstruct(__in const AtomicGroupCopyState& atomicGroupCopyState)
+STDMETHODIMP CAtomicGroupStateOperationData::FinalConstruct(const AtomicGroupCopyState& atomicGroupCopyState)
 {
     Common::ErrorCode error = Common::FabricSerializer::Serialize(&atomicGroupCopyState, buffer_);
     if (!error.IsSuccess())
@@ -6742,7 +6739,7 @@ STDMETHODIMP CAtomicGroupStateOperationData::FinalConstruct(__in const AtomicGro
 
     if (!std::in_range<ULONG>(buffer_.size()))
     {
-        return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+        return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
     }
 
     ASSERT_IF(buffer_.empty(), "Unexpected length");
@@ -6753,9 +6750,9 @@ STDMETHODIMP CAtomicGroupStateOperationData::FinalConstruct(__in const AtomicGro
 }
 
 CCopyContextStreamDispatcher::CCopyContextStreamDispatcher(
-    __in Common::Guid const & serviceGroupGuid,
-    __in IFabricOperationDataStream* systemCopyContextEnumerator,
-    __in std::map<Common::Guid, COperationDataStream*> & serviceCopyContextEnumerators)
+    Common::Guid const & serviceGroupGuid,
+    IFabricOperationDataStream* systemCopyContextEnumerator,
+    std::map<Common::Guid, COperationDataStream*> & serviceCopyContextEnumerators)
 {
     WriteNoise(TraceSubComponentCopyContextStreamDispatcher, "this={0} - ctor", this);
 
@@ -6824,7 +6821,7 @@ HRESULT CCopyContextStreamDispatcher::Dispatch()
 }
 
 void STDMETHODCALLTYPE CCopyContextStreamDispatcher::Invoke(
-    __in IFabricAsyncOperationContext* context)
+    IFabricAsyncOperationContext* context)
 {
     if (!context->CompletedSynchronously())
     {
@@ -6882,8 +6879,8 @@ HRESULT CCopyContextStreamDispatcher::FinishDispatch(HRESULT errorCode)
 }
 
 HRESULT CCopyContextStreamDispatcher::DispatchOperationData(
-    __in IFabricAsyncOperationContext* context,
-    __out BOOLEAN* isLast)
+    IFabricAsyncOperationContext* context,
+    BOOLEAN* isLast)
 {
     ASSERT_IF(NULL == context, "context");
 
@@ -6964,7 +6961,7 @@ HRESULT CCopyContextStreamDispatcher::DispatchOperationData(
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStreamsReason reason, __in FABRIC_REPLICA_ROLE newReplicaRole)
+HRESULT CStatefulServiceGroup::UpdateOperationStreams(UpdateOperationStreamsReason reason, FABRIC_REPLICA_ROLE newReplicaRole)
 {
     ASSERT_IF(FABRIC_REPLICA_ROLE_PRIMARY == currentReplicaRole_, "Unexpected replica role");
     if (NULL == outerReplicationOperationStream_)
@@ -7139,7 +7136,7 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
     return S_OK;
 }
 
-HRESULT CStatefulServiceGroup::GetReplicatorSettingsFromActivationContext(__in ServiceGroup::ReplicatorSettings & replicatorSettings)
+HRESULT CStatefulServiceGroup::GetReplicatorSettingsFromActivationContext(ServiceGroup::ReplicatorSettings & replicatorSettings)
 {
     useReplicatorSettingsFromConfigPackage_ = false;
 
@@ -7270,7 +7267,7 @@ HRESULT CStatefulServiceGroup::UnregisterConfigurationChangeHandler()
 //
 // Constructor/Destructor.
 //
-CStatefulCompositeUndoProgressOperation::CStatefulCompositeUndoProgressOperation( __in_opt CBaseAsyncOperation* parent, __in FABRIC_PARTITION_ID partitionId)
+CStatefulCompositeUndoProgressOperation::CStatefulCompositeUndoProgressOperation( CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId)
     : CCompositeAsyncOperationAsync(parent, partitionId)
 {
     WriteNoise(TraceSubComponentStatefulCompositeUndoProgressOperation, "this={0} - ctor", this);
@@ -7394,7 +7391,7 @@ STDMETHODIMP CStatefulCompositeUndoProgressOperation::Begin(void)
 //
 // Additional methods.
 //
-HRESULT CStatefulCompositeUndoProgressOperation::Register(__in CStatefulServiceUnit* statefulServiceUnit)
+HRESULT CStatefulCompositeUndoProgressOperation::Register(CStatefulServiceUnit* statefulServiceUnit)
 {
     HRESULT hr = S_OK;
     try { statefulServiceUnits_.push_back(statefulServiceUnit); }
@@ -7414,7 +7411,7 @@ HRESULT CStatefulCompositeUndoProgressOperation::Register(__in CStatefulServiceU
     return S_OK;
 }
 
-void ServiceGroup::AtomicGroupStatus::WriteToTextWriter(__in Common::TextWriter & w, Enum val)
+void ServiceGroup::AtomicGroupStatus::WriteToTextWriter(Common::TextWriter & w, Enum val)
 {
     w.Write(ATOMIC_GROUP_STATUS_TEXT(val));
 }

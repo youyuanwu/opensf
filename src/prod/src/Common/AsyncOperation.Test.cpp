@@ -4,12 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncOperation.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"

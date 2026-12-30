@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon;
 #include <stddef.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
+#include "Common/ComponentRoot.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
@@ -37,8 +36,8 @@ namespace Common
     ComAsyncOperationContext::~ComAsyncOperationContext() { }
 
     HRESULT STDMETHODCALLTYPE ComAsyncOperationContext::Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
         rootSPtr_ = rootSPtr;
 
@@ -61,7 +60,7 @@ namespace Common
     }
 
     HRESULT STDMETHODCALLTYPE ComAsyncOperationContext::get_Callback(
-        __out IFabricAsyncOperationCallback ** state)
+        IFabricAsyncOperationCallback ** state)
     {
         if (state == NULL)
         {
