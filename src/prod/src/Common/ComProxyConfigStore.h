@@ -7,8 +7,7 @@
 
 #include <functional>
 #include <string>
-#include <FabricCommon_.h>
-#include <windows.h>
+#include "Common/InternalComContracts.h"
 #include "Common/ComPointer.h"
 #include "Common/ConfigStore.h"
 #include "Common/ErrorCode.h"

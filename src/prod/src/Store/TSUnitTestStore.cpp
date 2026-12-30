@@ -89,7 +89,7 @@ IReplicatedStoreUPtr TSUnitTestStore::Create(wstring const & workingDirectory)
 
 ErrorCode TSUnitTestStore::InitializeLocalStoreForUnittests(bool databaseShouldExist)
 {
-    UNREFERENCED_PARAMETER(databaseShouldExist);
+    (void)databaseShouldExist;
 
     auto workingDirectory = Path::Combine(workingDirectory_, L"TSUnitTestStore");
     auto nodeConfig = make_shared<FabricNodeConfig>();
@@ -155,7 +155,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     __in std::wstring const & type,
     __in std::wstring const & keyStart,
     __out std::vector<::byte> & value,
-    __out __int64 & operationLsn)
+    __out int64 & operationLsn)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
         txSPtr,
@@ -170,7 +170,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     __in std::wstring const & type,
     __in std::wstring const & keyStart,
     __out std::vector<::byte> & value,
-    __out __int64 & operationLsn,
+    __out int64 & operationLsn,
     __out FILETIME & lastModified)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
@@ -217,7 +217,7 @@ ErrorCode TSUnitTestStore::Update(
     __in TransactionSPtr const & txSPtr,
     __in std::wstring const & type,
     __in std::wstring const & key,
-    __in _int64 checkOperationNumber,
+    __in int64 checkOperationNumber,
     __in std::wstring const & newKey,
     __in_opt void const * newValue,
     __in size_t valueSizeInBytes)
@@ -236,7 +236,7 @@ ErrorCode TSUnitTestStore::Delete(
     __in TransactionSPtr const & txSPtr,
     __in std::wstring const & type,
     __in std::wstring const & key,
-    __in _int64 checkOperationNumber)
+    __in int64 checkOperationNumber)
 {
     return localStore_->Test_GetReplicatedStore()->Delete(
         txSPtr,

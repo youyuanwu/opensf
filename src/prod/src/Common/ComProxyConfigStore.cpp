@@ -4,10 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComProxyConfigStore.h"
-#include <FabricCommon.h>
-#include <FabricCommon_.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
@@ -61,7 +58,7 @@ public:
             return ComUtility::OnPublicApiReturn(E_POINTER);
         }
 
-        *isProcessed = FALSE;
+        *isProcessed = false;
 
         {
             AcquireReadLock lock(lock_);
@@ -71,7 +68,7 @@ public:
                 auto comProxyConfigStore = static_cast<ComProxyConfigStore*>(owner.get());
                 if (comProxyConfigStore->DispatchUpdate(wstring(section), wstring(key)))
                 {
-                    *isProcessed = TRUE;
+                    *isProcessed = true;
                 }
             }
         }
@@ -91,7 +88,7 @@ public:
             return ComUtility::OnPublicApiReturn(E_POINTER);
         }
 
-        *canUpdate = FALSE;
+        *canUpdate = false;
 
         {
             AcquireReadLock lock(lock_);
@@ -99,9 +96,9 @@ public:
             if (owner)
             {
                 auto comProxyConfigStore = static_cast<ComProxyConfigStore*>(owner.get());
-                if (comProxyConfigStore->DispatchCheckUpdate(wstring(section), wstring(key), wstring(value), (isEncrypted == TRUE)))
+                if (comProxyConfigStore->DispatchCheckUpdate(wstring(section), wstring(key), wstring(value), (isEncrypted == true)))
                 {
-                    *canUpdate = TRUE;
+                    *canUpdate = true;
                 }
             }
         }
@@ -137,7 +134,7 @@ bool ComProxyConfigStore::GetIgnoreUpdateFailures() const
 
 void ComProxyConfigStore::SetIgnoreUpdateFailures(bool value)
 {
-    this->store_->set_IgnoreUpdateFailures(value ? TRUE : FALSE);
+    this->store_->set_IgnoreUpdateFailures(value);
 }
 
 wstring ComProxyConfigStore::ReadString(
@@ -147,13 +144,13 @@ wstring ComProxyConfigStore::ReadString(
 {
     HRESULT hr;
     ComPointer<IFabricStringResult> result;
-    BOOLEAN isEncryptedValue = FALSE;
+    BOOLEAN isEncryptedValue = false;
 
     hr = store_->ReadString(section.c_str(), key.c_str(), &isEncryptedValue, result.InitializationAddress());
     
     if (SUCCEEDED(hr))
     {
-        isEncrypted = isEncryptedValue ? true : false;
+        isEncrypted = isEncryptedValue;
         return wstring(result->get_String());
     }
 

@@ -11,7 +11,6 @@
 #include <ctype.h>
 #include <string.h>
 #include <wchar.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
@@ -294,7 +293,7 @@ namespace Common
             // add an assert because caller does the argument check, and does not expect failure of function.
             //
             //
-            UNREFERENCED_PARAMETER(buffer);
+            (void)buffer;
             ASSERT_IF(!ppszBuffer, "Invalid buffer");
             ASSERT_IF(!(*ppszBuffer), "Invalid buffer");
 

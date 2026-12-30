@@ -1,9 +1,9 @@
 module;
 
-#include <FabricRuntime.h>
 #include "Common/ComPointer.h"
 
 export module opensf.store.runtime;
+import opensf.fabricruntime;
 
 export using ::IFabricOperationDataStream;
 export using ::IFabricReplicator;

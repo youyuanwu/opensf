@@ -26,6 +26,12 @@ target_include_directories(opensf_runtime INTERFACE "${PROJECT_SOURCE_DIR}/src/p
 target_link_libraries(opensf_runtime INTERFACE opensf::async FabricRuntimeShared PkgConfig::ICU_UC)
 
 function(opensf_sdk_module name)
+    cmake_parse_arguments(SDK "GENERATED" "" "" ${ARGN})
+    if(SDK_GENERATED)
+        set(root "${CMAKE_CURRENT_BINARY_DIR}/modules")
+    else()
+        set(root "${CMAKE_CURRENT_SOURCE_DIR}/modules")
+    endif()
     string(REPLACE "." "/" path "${name}")
     string(REPLACE "." "_" module_name "${name}")
     set(target "opensf_${module_name}_module")
@@ -39,9 +45,8 @@ function(opensf_sdk_module name)
         target_compile_options(${target} PRIVATE -Wno-builtin-macro-redefined -U__cpp_pack_indexing)
     endif()
     target_sources(${target} PUBLIC FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
-        FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/${path}.cppm")
-    target_link_libraries(${target} PUBLIC ${ARGN})
+        BASE_DIRS "${root}" FILES "${root}/${path}.cppm")
+    target_link_libraries(${target} PUBLIC ${SDK_UNPARSED_ARGUMENTS})
 endfunction()
 
 opensf_sdk_module(stdexec STDEXEC::stdexec)
@@ -65,6 +70,8 @@ opensf_sdk_module(fabrictypes)
 opensf_export_fabric_types(opensf_fabrictypes_module "${PROJECT_SOURCE_DIR}/src/prebuilt/sdk/FabricTypes.h")
 opensf_sdk_module(fabrictypes.internal opensf::fabrictypes_module)
 opensf_export_fabric_types(opensf_fabrictypes_internal_module "${PROJECT_SOURCE_DIR}/src/prebuilt/internal/FabricTypes_.h")
+include(cmake/FabricIdl.cmake)
+opensf_prepare_sdk_imports()
 
 add_library(SfComponentModules STATIC)
 set_target_properties(SfComponentModules PROPERTIES

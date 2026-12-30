@@ -3,9 +3,10 @@
 #include "StoreInterfaceTypes.h"
 #include "TSSettingsTypes.h"
 #include "TSTransactionTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include <sal.h>
 #include "Common/ComPointer.h"
+import opensf.fabrictypes.internal;
+import opensf.fabricruntime.internal;
 #include <FabricAsyncContextBase.h>
 #include <SfStatus.h>
 #include "api/definitions/IDataLossHandler.h"
@@ -13,9 +14,9 @@
 
 namespace TxnReplicator
 {
-    interface ITransactionalReplicator;
-    interface ITransactionChangeHandler;
-    interface IBackupCallbackHandler;
+    struct ITransactionalReplicator;
+    struct ITransactionChangeHandler;
+    struct IBackupCallbackHandler;
     class BackupInfo;
 }
 

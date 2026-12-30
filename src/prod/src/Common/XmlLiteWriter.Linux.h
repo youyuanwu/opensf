@@ -8,9 +8,8 @@
 #include <atomic>
 #include <libxml/tree.h>
 #include <objidl.h>
-#include <rpc.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 
 #define U_HAVE_INT64_T  1
@@ -29,7 +28,7 @@ namespace Common
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
                 REFIID riid,
-                _COM_Outptr_ void __RPC_FAR *__RPC_FAR *ppvObject);
+                _COM_Outptr_ void **ppvObject);
         virtual ULONG STDMETHODCALLTYPE AddRef( void);
         virtual ULONG STDMETHODCALLTYPE Release( void);
 
@@ -98,7 +97,7 @@ namespace Common
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
                 REFIID riid,
-                _COM_Outptr_ void __RPC_FAR *__RPC_FAR *ppvObject);
+                _COM_Outptr_ void **ppvObject);
         virtual ULONG STDMETHODCALLTYPE AddRef( void);
         virtual ULONG STDMETHODCALLTYPE Release( void);
 

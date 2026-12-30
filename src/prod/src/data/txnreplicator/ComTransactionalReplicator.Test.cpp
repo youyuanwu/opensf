@@ -151,7 +151,7 @@ namespace TransactionalReplicatorTests
                 &txnReplicatorSettings,
                 nullptr,
                 *codePackage,
-                TRUE,
+                true,
                 move(healthClient),
                 comFactory.GetRawPointer(),
                 comProxyDataLossHandler.GetRawPointer(),
@@ -412,7 +412,7 @@ namespace TransactionalReplicatorTests
             FABRIC_SEQUENCE_NUMBER version = -1;
             SyncAwait(testStateProvider.GetAsync(version, value));
             CODING_ERROR_ASSERT(version == 1);
-            CODING_ERROR_ASSERT(value->IsEmpty() == TRUE);
+            CODING_ERROR_ASSERT(value->IsEmpty() == true);
 
             {
                 Transaction::SPtr txn;
@@ -617,10 +617,10 @@ namespace TransactionalReplicatorTests
             }
 
             KString::SPtr expectedValue1;
-            FABRIC_SEQUENCE_NUMBER expectedVersion1 = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER expectedVersion1 = opensf::invalid_sequence_number;
             SyncAwait(testStateProvider.GetAsync(expectedVersion1, expectedValue1));
-            CODING_ERROR_ASSERT(expectedVersion1 != FABRIC_INVALID_SEQUENCE_NUMBER)
-            CODING_ERROR_ASSERT(expectedValue1->IsEmpty() == FALSE)
+            CODING_ERROR_ASSERT(expectedVersion1 != opensf::invalid_sequence_number)
+            CODING_ERROR_ASSERT(expectedValue1->IsEmpty() == false)
 
             // Take checkpoint when next transaction committed
             transactionalReplicator_->Test_RequestCheckpointAfterNextTransaction();
@@ -639,11 +639,11 @@ namespace TransactionalReplicatorTests
             }
 
             KString::SPtr expectedValue2;
-            FABRIC_SEQUENCE_NUMBER expectedVersion2 = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER expectedVersion2 = opensf::invalid_sequence_number;
 
             SyncAwait(testStateProvider.GetAsync(expectedVersion2, expectedValue2));
-            CODING_ERROR_ASSERT(expectedVersion2 != FABRIC_INVALID_SEQUENCE_NUMBER)
-            CODING_ERROR_ASSERT(expectedValue2->IsEmpty() == FALSE)
+            CODING_ERROR_ASSERT(expectedVersion2 != opensf::invalid_sequence_number)
+            CODING_ERROR_ASSERT(expectedValue2->IsEmpty() == false)
 
             Close();
             Destruct();
@@ -664,7 +664,7 @@ namespace TransactionalReplicatorTests
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider2 = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
             KString::SPtr value;
-            FABRIC_SEQUENCE_NUMBER version = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER version = opensf::invalid_sequence_number;
             SyncAwait(testStateProvider2.GetAsync(version, value));
 
             ASSERT_IFNOT(
@@ -786,10 +786,10 @@ namespace TransactionalReplicatorTests
             }
 
             KString::SPtr expectedValue1;
-            FABRIC_SEQUENCE_NUMBER expectedVersion1 = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER expectedVersion1 = opensf::invalid_sequence_number;
             SyncAwait(testStateProvider.GetAsync(expectedVersion1, expectedValue1));
-            CODING_ERROR_ASSERT(expectedVersion1 != FABRIC_INVALID_SEQUENCE_NUMBER)
-            CODING_ERROR_ASSERT(expectedValue1->IsEmpty() == FALSE);
+            CODING_ERROR_ASSERT(expectedVersion1 != opensf::invalid_sequence_number)
+            CODING_ERROR_ASSERT(expectedValue1->IsEmpty() == false);
 
             // Take checkpoint when next transaction committed
             transactionalReplicator_->Test_RequestCheckpointAfterNextTransaction();
@@ -808,11 +808,11 @@ namespace TransactionalReplicatorTests
             }
 
             KString::SPtr expectedValue2;
-            FABRIC_SEQUENCE_NUMBER expectedVersion2 = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER expectedVersion2 = opensf::invalid_sequence_number;
 
             SyncAwait(testStateProvider.GetAsync(expectedVersion2, expectedValue2));
-            CODING_ERROR_ASSERT(expectedVersion2 != FABRIC_INVALID_SEQUENCE_NUMBER);
-            CODING_ERROR_ASSERT(expectedValue2->IsEmpty() == FALSE);
+            CODING_ERROR_ASSERT(expectedVersion2 != opensf::invalid_sequence_number);
+            CODING_ERROR_ASSERT(expectedValue2->IsEmpty() == false);
 
             Close();
             Destruct();
@@ -833,7 +833,7 @@ namespace TransactionalReplicatorTests
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider2 = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
             KString::SPtr value;
-            FABRIC_SEQUENCE_NUMBER version = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER version = opensf::invalid_sequence_number;
             SyncAwait(testStateProvider2.GetAsync(version, value));
 
             ASSERT_IFNOT(
@@ -919,7 +919,7 @@ namespace TransactionalReplicatorTests
             ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
             // Test 0: Test that before any operation, GetVisibilitySequenceNumberAsync
-            FABRIC_SEQUENCE_NUMBER vsn0 = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER vsn0 = opensf::invalid_sequence_number;
             {
                 Transaction::SPtr txn;
                 transactionalReplicator_->CreateTransaction(txn);
@@ -929,7 +929,7 @@ namespace TransactionalReplicatorTests
                 // Visibility sequence number needs to be greater than zero.
                 expect(vsn0 > 0) << fatal;
 
-                FABRIC_SEQUENCE_NUMBER duplicateVsn = FABRIC_INVALID_SEQUENCE_NUMBER;
+                FABRIC_SEQUENCE_NUMBER duplicateVsn = opensf::invalid_sequence_number;
                 SyncAwait(txn->GetVisibilitySequenceNumberAsync(duplicateVsn));
 
                 expect(vsn0 == duplicateVsn) << fatal;
@@ -955,7 +955,7 @@ namespace TransactionalReplicatorTests
             }
 
             // Test 1: Verify that when there are other operations, VSN increases.
-            FABRIC_SEQUENCE_NUMBER vsn1 = FABRIC_INVALID_SEQUENCE_NUMBER;
+            FABRIC_SEQUENCE_NUMBER vsn1 = opensf::invalid_sequence_number;
             {
                 Transaction::SPtr txn;
                 transactionalReplicator_->CreateTransaction(txn);
@@ -966,7 +966,7 @@ namespace TransactionalReplicatorTests
                 // Visibility sequence number needs to be greater than zero.
                 expect(vsn1 > vsn0) << fatal;
 
-                FABRIC_SEQUENCE_NUMBER duplicateVsn = FABRIC_INVALID_SEQUENCE_NUMBER;
+                FABRIC_SEQUENCE_NUMBER duplicateVsn = opensf::invalid_sequence_number;
                 SyncAwait(txn->GetVisibilitySequenceNumberAsync(duplicateVsn));
 
                 expect(vsn1 == duplicateVsn) << fatal;
@@ -1078,10 +1078,10 @@ namespace TransactionalReplicatorTests
             e.ConfigurationNumber = 10;
             ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
-            BOOLEAN isStateChanged = FALSE;
+            BOOLEAN isStateChanged = false;
             OnDataLoss(&isStateChanged);
 
-            CODING_ERROR_ASSERT(isStateChanged == FALSE);
+            CODING_ERROR_ASSERT(isStateChanged == false);
 
             Close();
             Destruct();
@@ -1181,7 +1181,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
 
@@ -1219,7 +1219,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
 
@@ -1257,7 +1257,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
 
@@ -1295,7 +1295,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
     KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1332,7 +1332,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1369,7 +1369,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
 
@@ -1408,7 +1408,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1446,7 +1446,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1484,7 +1484,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1522,7 +1522,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1563,7 +1563,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1602,7 +1602,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1639,7 +1639,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1677,7 +1677,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(
@@ -1715,7 +1715,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem.SetStrictAllocationChecks(TRUE);
+        underlyingSystem.SetStrictAllocationChecks(true);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
         TR_Test_InitializeKtlConfig(

@@ -5,7 +5,11 @@
 
 #include <queue>
 #include <unordered_map>
-#include <FabricRuntime.h>
+#include <sal.h>
+#include <Unknwn.h>
+#include <winerror.h>
+import opensf.fabrictypes;
+import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComUtility.h"
@@ -1697,7 +1701,7 @@ namespace Store
         std::wstring const & newKey, 
         __in void const * value,
         size_t valueSizeInBytes,
-        _int64 operationLsn,
+        int64 operationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
     {
         auto const & localStore = this->GetCurrentLocalStore();
@@ -1724,7 +1728,7 @@ namespace Store
         }
         else if (error.IsError(ErrorCodeValue::StoreRecordAlreadyExists))
         {
-            _int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
+            int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
             error = localStore->GetOperationLSN(txSPtr, type, key, currentOperationLsn);
 
             if (error.IsSuccess())
@@ -1765,7 +1769,7 @@ namespace Store
         std::wstring const & newKey, 
         __in void const * value,
         size_t valueSizeInBytes,
-        _int64 operationLsn,
+        int64 operationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
     {
         auto const & localStore = this->GetCurrentLocalStore();
@@ -1778,7 +1782,7 @@ namespace Store
         }
 #endif
 
-        _int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
+        int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
         auto error = localStore->GetOperationLSN(txSPtr, type, key, currentOperationLsn);
         
         if (error.IsError(ErrorCodeValue::StoreRecordNotFound))
@@ -1835,8 +1839,8 @@ namespace Store
         std::wstring const & newKey, 
         __in void const * value,
         size_t valueSizeInBytes,
-        _int64 operationLsn,
-        _int64 currentOperationLsn,
+        int64 operationLsn,
+        int64 currentOperationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
     {
         // Support multiple updates to the same key within the same transaction
@@ -1891,7 +1895,7 @@ namespace Store
         }
 #endif
 
-        _int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
+        int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
         auto error = localStore->GetOperationLSN(txSPtr, type, key, currentOperationLsn);
 
         // Delete operation LSN can potentially be less than the live entry LSN

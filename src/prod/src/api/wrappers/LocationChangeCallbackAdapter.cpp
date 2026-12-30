@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "api/wrappers/FabricClientTypes.h"
+#include "api/definitions/InterfacePointers.h"
 #include "Common/ActivityId.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/FabricSerialization.h"
@@ -13,6 +13,7 @@
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/reliability/failover/FaultType.h"
 #include "ServiceModel/naming/partitionkey.h"
+#include "api/wrappers/ComInternalClientResultTypes.h"
 
 namespace Naming
 {

@@ -6,12 +6,12 @@
 module;
 
 #include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
 #include "Common/ComStringResult.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
+import opensf.fabriccommon.internal;
 
 import std;
 import opensf.common.tracing;
@@ -456,14 +456,14 @@ HRESULT ComFabricDeploymentSpecification::GetQueryTraceFolder(
 HRESULT ComFabricDeploymentSpecification::GetEnableCircularTraceSession(
     /* [retval][out] */ BOOLEAN *result)
 {
-    *result = fabricDeployment_.EnableCircularTraceSession ? TRUE : FALSE;
+    *result = fabricDeployment_.EnableCircularTraceSession;
     return S_OK;
 }
 
 HRESULT ComFabricDeploymentSpecification::SetEnableCircularTraceSession(
     /* [in] */ BOOLEAN value)
 {
-    fabricDeployment_.EnableCircularTraceSession = value != FALSE;
+    fabricDeployment_.EnableCircularTraceSession = value != 0;
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }

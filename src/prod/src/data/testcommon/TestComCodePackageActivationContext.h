@@ -5,6 +5,13 @@
 
 #pragma once
 
+struct IFabricCodePackage;
+struct IFabricCodePackageChangeHandler;
+struct IFabricConfigurationPackageChangeHandler;
+struct IFabricDataPackage;
+struct IFabricDataPackageChangeHandler;
+struct IFabricStringListResult;
+
 namespace Data
 {
     namespace TestCommon

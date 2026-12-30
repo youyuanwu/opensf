@@ -128,11 +128,11 @@ namespace TransactionalReplicatorTests
         KtlSystem* CreateKtlSystem()
         {
             KtlSystem* underlyingSystem;
-            NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+            NTSTATUS status = KtlSystem::Initialize(false, &underlyingSystem);
 
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            underlyingSystem->SetStrictAllocationChecks(TRUE);
+            underlyingSystem->SetStrictAllocationChecks(true);
 
             return underlyingSystem;
         }
@@ -148,11 +148,11 @@ namespace TransactionalReplicatorTests
     void Cases::Life_CreateOpenAndClose_Success()
     {
         KtlSystem* underlyingSystem;
-        NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+        NTSTATUS status = KtlSystem::Initialize(false, &underlyingSystem);
 
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-        underlyingSystem->SetStrictAllocationChecks(TRUE);
+        underlyingSystem->SetStrictAllocationChecks(true);
 
         {
             KAllocator& allocator = underlyingSystem->NonPagedAllocator();

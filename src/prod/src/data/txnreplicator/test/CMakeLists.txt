@@ -15,6 +15,7 @@ if(BUILD_SF_NATIVE)
     set_target_properties(txnreplicator.test PROPERTIES
         CXX_COMPILER_LAUNCHER "")
     target_link_libraries(txnreplicator.test PRIVATE txnreplicator.testcommon)
+    target_compile_definitions(txnreplicator.test PRIVATE OPENSF_IMPORT_STORAGE_OPERATIONS)
     set_tests_properties(txnreplicator.test PROPERTIES TIMEOUT 300 RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

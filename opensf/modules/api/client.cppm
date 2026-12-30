@@ -1,6 +1,6 @@
 module;
 
-#include <FabricClient_.h>
+#include "api/wrappers/FabricClientTypes.h"
 #include "Common/ActivityId.h"
 #include "../common/AsyncCallback.h"
 #include "Common/ComComponentRoot.h"
@@ -25,6 +25,28 @@ module;
 #include "Management/RepairManager/UpdateRepairTaskHealthPolicyMessageBody.h"
 
 export module opensf.api.client;
+export import opensf.fabricclient;
+
+export using ::IFabricComposeDeploymentUpgradeProgressResult;
+export using ::IFabricGetAclResult;
+export using ::IFabricGetComposeDeploymentStatusListResult;
+export using ::IFabricResolvedServicePartitionResult;
+export using ::IFabricSecretReferencesResult;
+export using ::IFabricSecretsResult;
+export using ::IFabricServiceManagementClient;
+export using ::IFabricServicePartitionResolutionChangeHandler;
+export using ::IInternalFabricQueryResult;
+export using ::IInternalFabricQueryResult2;
+export using ::IInternalFabricResolvedServicePartition;
+export using ::IID_IFabricComposeDeploymentUpgradeProgressResult;
+export using ::IID_IFabricGetAclResult;
+export using ::IID_IFabricGetComposeDeploymentStatusListResult;
+export using ::IID_IFabricResolvedServicePartitionResult;
+export using ::IID_IFabricSecretReferencesResult;
+export using ::IID_IFabricSecretsResult;
+export using ::IID_IInternalFabricQueryResult;
+export using ::IID_IInternalFabricQueryResult2;
+export using ::IID_IInternalFabricResolvedServicePartition;
 
 export namespace Common { using ::Common::ActivityId; }
 export namespace Reliability { using ::Reliability::ServiceNotificationFilterSPtr; }
@@ -51,6 +73,10 @@ export namespace Management::RepairManager::RepairTaskState
 
 export namespace Api
 {
+    using ::Api::ComFabricClient;
+    using ::Api::ITentativeFabricServiceClient;
+    using ::Api::LocationChangeCallbackAdapterSPtr;
+
     Common::ComponentRootSPtr CreateClientRoot(Common::ComPointer<IUnknown> && client)
     {
         return std::make_shared<Common::ComComponentRoot<IUnknown>>(std::move(client));

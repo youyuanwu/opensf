@@ -9,6 +9,7 @@
 #include "data/utilities/StatusConverter.h"
 #include "OperationDataStream.h"
 #include "OperationDataStreamContext.h"
+#include <winerror.h>
 
 import std;
 

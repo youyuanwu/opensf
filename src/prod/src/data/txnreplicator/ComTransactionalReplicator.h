@@ -154,16 +154,16 @@ namespace TxnReplicator
             __in IFabricAsyncOperationCallback * callback,
             __out IFabricAsyncOperationContext ** context)override
         {
-            UNREFERENCED_PARAMETER(operationData);
-            UNREFERENCED_PARAMETER(callback);
-            UNREFERENCED_PARAMETER(context);
+            (void)operationData;
+            (void)callback;
+            (void)context;
             return E_FAIL;
         }
 
         STDMETHOD_(HRESULT, EndReplicateBatch)(
             __in IFabricAsyncOperationContext * operationData)override
         {
-            UNREFERENCED_PARAMETER(operationData);
+            (void)operationData;
             return E_FAIL;
         }
 
@@ -171,15 +171,15 @@ namespace TxnReplicator
             __in BOOLEAN alwaysReserveWhenPrimary,
             __out FABRIC_SEQUENCE_NUMBER * sequenceNumber)override
         {
-            UNREFERENCED_PARAMETER(alwaysReserveWhenPrimary);
-            UNREFERENCED_PARAMETER(sequenceNumber);
+            (void)alwaysReserveWhenPrimary;
+            (void)sequenceNumber;
             return E_FAIL;
         }
 
         STDMETHOD_(HRESULT, GetBatchReplicationStream)(
             __in IFabricBatchOperationStream **batchStream)override
         {
-            UNREFERENCED_PARAMETER(batchStream);
+            (void)batchStream;
             return E_FAIL;
         }
 

@@ -5,7 +5,6 @@
 
 #include <cwchar>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/ComPointer.h"
@@ -806,7 +805,7 @@ namespace Common
     {
     public:
         TestObjectInt64AsNum() {}
-        TestObjectInt64AsNum(unsigned __int64 v1, __int64 v2)
+        TestObjectInt64AsNum(uint64 v1, int64 v2)
         {
             uint64_ = v1;
             int64_ = v2;
@@ -822,15 +821,15 @@ namespace Common
             return int64_ == other.int64_ && uint64_ == other.uint64_;
         }
 
-        unsigned __int64 uint64_;
-        __int64 int64_;
+        uint64 uint64_;
+        int64 int64_;
     };
     
     class ObjectWithNums : public Common::IFabricJsonSerializable
     {
     public:
         ObjectWithNums() {}
-        ObjectWithNums(byte i, int j, unsigned int k, LONG l, ULONG m, __int64 n, unsigned __int64 o)
+        ObjectWithNums(byte i, int j, unsigned int k, LONG l, ULONG m, int64 n, uint64 o)
         {
             byte_ = i;
             int_ = j;
@@ -867,8 +866,8 @@ namespace Common
         unsigned int uint_;
         LONG long_;
         ULONG ulong_;
-        __int64 int64_;
-        unsigned __int64 uint64_;
+        int64 int64_;
+        uint64 uint64_;
     };
 
 
@@ -1820,8 +1819,8 @@ namespace Common
     {
         {
             wstring jsonOutput;
-            unsigned __int64 value1 = 5000000000;
-            __int64 value2 = 5000000000;
+            uint64 value1 = 5000000000;
+            int64 value2 = 5000000000;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1840,8 +1839,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            unsigned __int64 value1 = 10;
-            __int64 value2 = 20;
+            uint64 value1 = 10;
+            int64 value2 = 20;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1860,8 +1859,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            unsigned __int64 value1 = 18446744073709551615;
-            __int64 value2 = -9223372036854775807 - 1;
+            uint64 value1 = 18446744073709551615;
+            int64 value2 = -9223372036854775807 - 1;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1875,8 +1874,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            unsigned __int64 value1 = 18446744073709551615;
-            __int64 value2 = 9223372036854775807;
+            uint64 value1 = 18446744073709551615;
+            int64 value2 = 9223372036854775807;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1890,8 +1889,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            unsigned __int64 value1 = 10;
-            __int64 value2 = -20;
+            uint64 value1 = 10;
+            int64 value2 = -20;
 
             TestObjectInt64AsNum object(value1, value2);
 

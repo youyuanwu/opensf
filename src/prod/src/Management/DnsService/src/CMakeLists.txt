@@ -46,12 +46,6 @@ include_directories("StateMachine")
 
 add_library(objects_DnsService OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
-    add_library(SfDnsContracts OBJECT)
-    set_property(TARGET SfDnsContracts PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_sources(SfDnsContracts PUBLIC FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/dns/contracts.cppm")
-    target_link_libraries(objects_DnsService PRIVATE SfDnsContracts)
     target_include_directories(objects_DnsService PRIVATE .)
     set_target_properties(objects_DnsService PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
@@ -66,7 +60,8 @@ add_library(${lib_DnsService} STATIC $<TARGET_OBJECTS:objects_DnsService>)
 if(BUILD_SF_NATIVE)
     pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
     target_link_libraries(objects_DnsService PRIVATE Common objects_DnsServiceConfig PkgConfig::ICU_UC opensf::asio_module)
-    target_link_libraries(DnsService PUBLIC DnsServiceConfig SfDnsContracts PRIVATE PkgConfig::ICU_UC opensf::asio_module)
+    target_link_libraries(DnsService PUBLIC DnsServiceConfig PRIVATE PkgConfig::ICU_UC opensf::asio_module
+        opensf::fabricclient_internal_module opensf::fabricruntime_module)
     target_include_directories(DnsService INTERFACE ../include ../linux_include ../config)
 endif()
 

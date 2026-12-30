@@ -136,9 +136,9 @@ ServiceOpenCloseAdapter::OnOperationCompleted(
     __in KAsyncServiceBase& Service,
     __in NTSTATUS OpStatus)
 {
-    UNREFERENCED_PARAMETER(Parent);
-    UNREFERENCED_PARAMETER(Service);
-    UNREFERENCED_PARAMETER(OpStatus);
+    (void)Parent;
+    (void)Service;
+    (void)OpStatus;
 
     ProcessOperationCompleted();
 }

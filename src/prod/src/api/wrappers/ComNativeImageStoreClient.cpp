@@ -3,9 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricImageStore_.h>
-#include "Common/AsyncOperation.h"
+#include <HandleValues.h>
 #include "Common/ComStringResult.h"
+import opensf.fabrictypes.internal;
+import opensf.fabricimagestore.internal;
+#include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricSerialization.h"
 #include "Common/JsonReaderHelper.h"
@@ -165,7 +167,7 @@ HRESULT ComNativeImageStoreClient::CopyContent(
         this->GetTimeSpan(timeoutMilliseconds),
         shared_ptr<vector<wstring>>(new vector<wstring>(nativeSkipFiles)),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag),
-        checkMarkFile != FALSE);
+        checkMarkFile != 0);
     
     if (!error.IsSuccess())
     {
@@ -324,7 +326,7 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
     Management::FileStoreService::StoreContentInfo content;
     auto error = client_->ListContent(
         location,
-        isRecursive != FALSE,
+        isRecursive != 0,
         this->GetTimeSpan(timeoutMilliseconds),
         content);
 
@@ -455,7 +457,7 @@ HRESULT ComNativeImageStoreClient::DoesContentExist(
 
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
 
-    *result = (innerResult ? TRUE : FALSE);
+    *result = innerResult;
 
     return S_OK;
 }

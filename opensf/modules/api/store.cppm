@@ -8,9 +8,14 @@ module;
 #include "Common/Guid.h"
 #include "Common/ScopedHeap.h"
 
+namespace Common { class NamingUri; }
 namespace Store { class RestoreSettings; }
 
 #include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IDataLossHandler.h"
+#include "api/definitions/IStateProvider.h"
+#include "api/definitions/IStatelessServiceFactory.h"
+#include "api/definitions/IStatelessServiceInstance.h"
 #include "api/definitions/IEseLocalStoreSettingsResult.h"
 #include "api/definitions/IKeyValueStoreItemMetadataResult.h"
 #include "api/definitions/IKeyValueStoreItemResult.h"
@@ -35,25 +40,38 @@ namespace Store { class RestoreSettings; }
 #include "api/wrappers/ComStatefulServiceReplica.h"
 #include "api/wrappers/ComStatefulServiceReplicaStatusResult.h"
 #include "api/wrappers/ComStoreEventHandler.h"
+#include "api/wrappers/ComDataLossHandler.h"
+#include "api/wrappers/ComProxyStatelessServiceFactory.h"
+#include "api/wrappers/ComStateProvider.h"
+#include "api/wrappers/ComStatelessServiceFactory.h"
+#include "api/wrappers/ComStatelessServiceInstance.h"
 
 export module opensf.api.store;
 
 export using ::IFabricAsyncOperationCallback;
 export using ::IFabricAsyncOperationContext;
+export using ::IFabricDataLossHandler;
 export using ::IFabricKeyValueStoreItemMetadataResult;
 export using ::IFabricKeyValueStoreItemResult;
 export using ::IFabricKeyValueStoreReplica;
+export using ::IFabricOperationDataStream;
 export using ::IFabricReplicator;
 export using ::IFabricSecondaryEventHandler;
+export using ::IFabricStateProvider;
 export using ::IFabricStatefulServiceFactory;
 export using ::IFabricStatefulServicePartition;
 export using ::IFabricStatefulServiceReplica;
 export using ::IFabricStatefulServiceReplicaStatusResult;
+export using ::IFabricStatelessServiceFactory;
+export using ::IFabricStatelessServiceInstance;
+export using ::IFabricStatelessServicePartition;
 export using ::IFabricStoreEventHandler;
 export using ::IFabricStoreEventHandler2;
 export using ::IFabricStringResult;
+export using ::IID_IFabricOperationDataStream;
 export using ::IID_IFabricReplicator;
 export using ::IID_IFabricStatefulServiceReplica;
+export using ::IID_IFabricStatelessServiceInstance;
 export using ::IID_IFabricStoreEventHandler2;
 export using ::IID_IFabricStringResult;
 
@@ -96,6 +114,12 @@ export namespace Common
 
 export namespace Api
 {
+    using ::Api::ComDataLossHandler;
+    using ::Api::ComProxyStatelessServiceFactory;
+    using ::Api::ComStateProvider;
+    using ::Api::ComStatelessServiceFactory;
+    using ::Api::ComStatelessServiceInstance;
+    using ::Api::IStatelessServiceFactory;
     using ::Api::ComEseLocalStoreSettingsResult;
     using ::Api::ComKeyValueStoreItemMetadataResult;
     using ::Api::ComKeyValueStoreItemResult;

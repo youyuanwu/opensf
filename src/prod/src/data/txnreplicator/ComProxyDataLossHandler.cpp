@@ -37,9 +37,9 @@ NTSTATUS ComProxyDataLossHandler::Create(
 
 Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(__in CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
-    BOOLEAN result = FALSE;
+    BOOLEAN result = false;
 
     AsyncDataLossContext::SPtr context = _new(COM_PROXY_DATALOSS_HANDLER_TAG, GetThisAllocator()) AsyncDataLossContext();
     if (!context)
@@ -55,7 +55,7 @@ Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(__in CancellationToken co
         throw Exception(status);
     }
 
-    co_return result == TRUE;
+    co_return result == true;
 }
 
 Awaitable<NTSTATUS> ComProxyDataLossHandler::AsyncDataLossContext::DataLossAsync(__out BOOLEAN * isStateChanged)
@@ -108,7 +108,7 @@ HRESULT ComProxyDataLossHandler::AsyncDataLossContext::OnEnd(__in IFabricAsyncOp
 
 // Callout adapter
 ComProxyDataLossHandler::AsyncDataLossContext::AsyncDataLossContext()
-    : isStateChanged_(FALSE)
+    : isStateChanged_(false)
     , parent_()
     , tcs_()
 {

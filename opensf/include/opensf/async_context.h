@@ -20,7 +20,7 @@ namespace opensf::detail
 
     // Never downcast a foreign COM context. Check the private IID, operation
     // type and originating service before transferring a result.
-    struct DECLSPEC_UUID("b8cfa29c-8efd-4a19-acb2-b60c30883f58") async_result : IUnknown
+    struct __declspec(uuid("b8cfa29c-8efd-4a19-acb2-b60c30883f58")) async_result : IUnknown
     {
         virtual HRESULT STDMETHODCALLTYPE take(void const * key, IUnknown * owner, void * result) noexcept = 0;
     };

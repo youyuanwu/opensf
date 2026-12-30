@@ -23,6 +23,7 @@ include_directories("../../../ktllogger/sys/inc")
 add_library(objects_TransactionalReplicator OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
+    target_compile_definitions(objects_TransactionalReplicator PRIVATE OPENSF_IMPORT_STORAGE_OPERATIONS)
     opensf_storage_policy_objects(objects_TransactionalReplicatorCore
         ../ITransactionalReplicatorFactory.cpp ../TransactionalReplicator.cpp)
     opensf_replicator_includes(objects_TransactionalReplicatorCore)
@@ -35,6 +36,7 @@ endif()
 add_library(${lib_TransactionalReplicator} STATIC $<TARGET_OBJECTS:objects_TransactionalReplicator>)
 if(BUILD_SF_NATIVE)
     target_sources(${lib_TransactionalReplicator} PRIVATE $<TARGET_OBJECTS:objects_TransactionalReplicatorCore>)
+    target_link_libraries(${lib_TransactionalReplicator} $<LINK_ONLY:opensf::fabricruntime_internal_module>)
 endif()
 target_link_libraries(${lib_TransactionalReplicator}
     ${lib_statemanager}

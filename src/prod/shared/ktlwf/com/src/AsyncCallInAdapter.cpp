@@ -12,7 +12,7 @@ using namespace Ktl::Com;
 
 //** Common KTL-centric COM (IFabricAsyncOperationContext) adapter implementation
 AsyncCallInAdapterBase::AsyncCallInAdapterBase() 
-    :   _Completed(FALSE)
+    :   _Completed(false)
 {
 }
 
@@ -29,7 +29,7 @@ AsyncCallInAdapterBase::IsCompleted()
 BOOLEAN STDMETHODCALLTYPE 
 AsyncCallInAdapterBase::CompletedSynchronously()
 {
-    return FALSE;
+    return false;
 }
 
 HRESULT STDMETHODCALLTYPE 
@@ -60,8 +60,8 @@ AsyncCallInAdapterBase::ProcessOperationCompleted()
 {
     K_LOCK_BLOCK(_ThisLock)
     {
-        ASSERT_IF(TRUE == _Completed, "an operation cannot be completed more than once");
-        _Completed = TRUE;
+        ASSERT_IF(true == _Completed, "an operation cannot be completed more than once");
+        _Completed = true;
 
         if (_WaitHandle)
         {
@@ -115,7 +115,7 @@ AsyncCallInAdapterBase::WaitCompleted()
         _WaitHandle->WaitUntilSet();
     }
 
-    ASSERT_IFNOT(TRUE == _Completed, "operation is not complete after event is set");
+    ASSERT_IFNOT(true == _Completed, "operation is not complete after event is set");
 
     //
     // Always return success, even if the underlying operation failed.
@@ -168,7 +168,7 @@ AsyncCallInAdapter::OnOperationCompleted(
     __in KAsyncContextBase * const Parent,
     __in KAsyncContextBase& Context)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    (void)Parent;
 
     if (_InnerOperation == nullptr)
     {

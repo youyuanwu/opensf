@@ -149,7 +149,7 @@ namespace Naming
         HRESULT STDMETHODCALLTYPE UpdateReplicatorSettings(
             __in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
         {
-            UNREFERENCED_PARAMETER(replicatorSettings);
+            (void)replicatorSettings;
             return E_NOTIMPL;
         }
 
@@ -158,16 +158,16 @@ namespace Naming
             /* [in] */ IFabricAsyncOperationCallback * callback,
             /* [out, retval] */ IFabricAsyncOperationContext ** context)
         {
-            UNREFERENCED_PARAMETER(operationData);
-            UNREFERENCED_PARAMETER(callback);
-            UNREFERENCED_PARAMETER(context);
+            (void)operationData;
+            (void)callback;
+            (void)context;
             return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE EndReplicateBatch(
             /* [in] */ IFabricAsyncOperationContext * context)
         {
-            UNREFERENCED_PARAMETER(context);
+            (void)context;
             return E_NOTIMPL;
         }
 
@@ -175,15 +175,15 @@ namespace Naming
             /* [in] */ BOOLEAN alwaysReserveWhenPrimary,
             /* [out, retval] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber)
         {
-            UNREFERENCED_PARAMETER(alwaysReserveWhenPrimary);
-            UNREFERENCED_PARAMETER(sequenceNumber);
+            (void)alwaysReserveWhenPrimary;
+            (void)sequenceNumber;
             return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE GetBatchReplicationStream(
             /* [out, retval] */ IFabricBatchOperationStream **batchStream)
         {
-            UNREFERENCED_PARAMETER(batchStream);
+            (void)batchStream;
             return E_NOTIMPL;
         }
 

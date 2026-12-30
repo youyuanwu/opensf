@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include <sal.h>
+#include <Unknwn.h>
+#include <winerror.h>
+import opensf.fabrictypes;
+import opensf.fabricruntime;
 #include "Common/ActivityId.h"
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/FabricSerializer.h"

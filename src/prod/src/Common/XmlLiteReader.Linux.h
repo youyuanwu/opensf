@@ -9,9 +9,8 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <rpc.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 
 #define U_HAVE_INT64_T  1
@@ -31,7 +30,7 @@ namespace Common
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
                 /* [in] */ REFIID riid,
-                /* [iid_is][out] */ _COM_Outptr_ void __RPC_FAR *__RPC_FAR *ppvObject);
+                /* [iid_is][out] */ _COM_Outptr_ void **ppvObject);
 
         virtual ULONG STDMETHODCALLTYPE AddRef( void);
 

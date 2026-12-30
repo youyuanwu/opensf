@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
 #include "Common/AsyncOperation.h"
-#include <FabricCommon.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
@@ -912,7 +910,7 @@ namespace Common
         
         ASSERT_IFNOT(SUCCEEDED(hrParentStart), "Parent StartAndDetach failed");
         ASSERT_IFNOT(childWasCanceled, "Child was not canceled");
-        ASSERT_IF(parentCleanup->IsCompleted() == TRUE, "Parent should not complete on cancel");
+        ASSERT_IF(parentCleanup->IsCompleted() == true, "Parent should not complete on cancel");
 
         // call second time to esnure oncancel is called once
         parentCleanup->Cancel();
@@ -921,7 +919,7 @@ namespace Common
         SkipCompleteOnCancelOperation* skipCompleteOnCancelOp = static_cast<SkipCompleteOnCancelOperation *>(childOp.get());
         skipCompleteOnCancelOp->Complete();
 
-        ASSERT_IFNOT(parentCleanup->IsCompleted() == TRUE, "Parent should be completed");
+        ASSERT_IFNOT(parentCleanup->IsCompleted() == true, "Parent should be completed");
     }
 
     void Cases::ComCancelParentInStart()
@@ -983,13 +981,13 @@ namespace Common
 
         ASSERT_IFNOT(SUCCEEDED(hrParentStart), "Parent StartAndDetach failed");
         ASSERT_IFNOT(childWasCanceled, "Child should be canceled");
-        ASSERT_IF(parentCleanup->IsCompleted() == TRUE, "Parent should not complete on cancel");
+        ASSERT_IF(parentCleanup->IsCompleted() == true, "Parent should not complete on cancel");
 
         // Now complete the child
         SkipCompleteOnCancelOperation* skipCompleteOnCancelOp = static_cast<SkipCompleteOnCancelOperation *>(childOp.get());
         skipCompleteOnCancelOp->Complete();
 
-        ASSERT_IFNOT(parentCleanup->IsCompleted() == TRUE, "Parent should be completed");
+        ASSERT_IFNOT(parentCleanup->IsCompleted() == true, "Parent should be completed");
     }
 
     static const boost::ut::suite<"TestAsyncOperationSuite"> tests = []

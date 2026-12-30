@@ -149,8 +149,8 @@ void DnsHealthMonitor::CheckEnvironment()
     info.SourceId = SourceId;
     info.Property = PropertyEnvironment;
     info.RemoveWhenExpired = false;
-    info.TimeToLiveSeconds = opensf::dns::health_report_infinite_ttl;
-    info.SequenceNumber = opensf::dns::auto_sequence_number;
+    info.TimeToLiveSeconds = FABRIC_HEALTH_REPORT_INFINITE_TTL;
+    info.SequenceNumber = FABRIC_AUTO_SEQUENCE_NUMBER;
 
     if (found)
     {

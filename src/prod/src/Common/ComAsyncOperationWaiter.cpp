@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComAsyncOperationWaiter.h"
-#include <FabricCommon.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/WaitHandle.h"

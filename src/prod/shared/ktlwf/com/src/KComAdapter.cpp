@@ -247,9 +247,9 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::SetSize(
     __in bool PreserveOldContents,
     __in ULONG AllocationTag)
 {
-    UNREFERENCED_PARAMETER(NewSize);
-    UNREFERENCED_PARAMETER(PreserveOldContents);
-    UNREFERENCED_PARAMETER(AllocationTag);
+    (void)NewSize;
+    (void)PreserveOldContents;
+    (void)AllocationTag;
     return STATUS_NOT_IMPLEMENTED;
 }
 
@@ -299,8 +299,8 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::CloneFrom(
     __in KBuffer const& SourceBuffer,
     __in ULONG AllocationTag)
 {
-    UNREFERENCED_PARAMETER(SourceBuffer);
-    UNREFERENCED_PARAMETER(AllocationTag);
+    (void)SourceBuffer;
+    (void)AllocationTag;
     return STATUS_NOT_IMPLEMENTED;
 }
 
@@ -325,7 +325,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(__in KBuffer const& 
 {
     if (QuerySize() != Right.QuerySize())
     {
-        return FALSE;
+        return false;
     }
 
     return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;

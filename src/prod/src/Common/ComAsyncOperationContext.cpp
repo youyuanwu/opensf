@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/ComAsyncOperationContext.h"
-#include <FabricCommon.h>
 #include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ComPointer.h"

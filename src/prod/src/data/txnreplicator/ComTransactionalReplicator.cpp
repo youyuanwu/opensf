@@ -667,12 +667,12 @@ void ComTransactionalReplicator::ComAsyncOpenContext::OnStart()
         return;
     }
 
-    OnFinishV1ReplicatorOpen(context.GetRawPointer(), TRUE);
+    OnFinishV1ReplicatorOpen(context.GetRawPointer(), true);
 }
 
 void ComTransactionalReplicator::ComAsyncOpenContext::Invoke(__in IFabricAsyncOperationContext *context)
 {
-    OnFinishV1ReplicatorOpen(context, FALSE);
+    OnFinishV1ReplicatorOpen(context, false);
 }
 
 void ComTransactionalReplicator::ComAsyncOpenContext::OnFinishV1ReplicatorOpen(__in IFabricAsyncOperationContext *context, __in BOOLEAN expectCompletedSynchronously)
@@ -748,12 +748,12 @@ void ComTransactionalReplicator::ComAsyncCloseContext::OnStart()
         return;
     }
 
-    OnFinishV1ReplicatorClose(context.GetRawPointer(), TRUE);
+    OnFinishV1ReplicatorClose(context.GetRawPointer(), true);
 }
 
 void ComTransactionalReplicator::ComAsyncCloseContext::Invoke(__in IFabricAsyncOperationContext *context)
 {
-    OnFinishV1ReplicatorClose(context, FALSE);
+    OnFinishV1ReplicatorClose(context, false);
 }
 
 void ComTransactionalReplicator::ComAsyncCloseContext::OnFinishV1ReplicatorClose(
@@ -847,12 +847,12 @@ void ComTransactionalReplicator::ComAsyncChangeRoleContext::OnStart()
         return;
     }
 
-    OnFinishV1ReplicatorChangeRole(context.GetRawPointer(), TRUE);
+    OnFinishV1ReplicatorChangeRole(context.GetRawPointer(), true);
 }
 
 void ComTransactionalReplicator::ComAsyncChangeRoleContext::Invoke(__in IFabricAsyncOperationContext *context)
 {
-    OnFinishV1ReplicatorChangeRole(context, FALSE);
+    OnFinishV1ReplicatorChangeRole(context, false);
 }
 
 void ComTransactionalReplicator::ComAsyncChangeRoleContext::OnFinishV1ReplicatorChangeRole(

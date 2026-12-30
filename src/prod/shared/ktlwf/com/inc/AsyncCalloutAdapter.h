@@ -112,7 +112,7 @@ namespace Ktl
         AsyncCallOutAdapter<OperationToImplement>::Invoke(__in IFabricAsyncOperationContext* Context)
         {
             // Callback from COM operation. Attempt to complete the operation.
-            TryCompleteOperation(*Context, FALSE);
+            TryCompleteOperation(*Context, false);
         }
 
         template <class OperationToImplement>
@@ -128,7 +128,7 @@ namespace Ktl
             this->Start(ParentAsyncContext, CallbackPtr);
 
             // The COM operation may complete synchronously.
-            TryCompleteOperation(Context, TRUE);
+            TryCompleteOperation(Context, true);
         }
 
         template <class OperationToImplement>
