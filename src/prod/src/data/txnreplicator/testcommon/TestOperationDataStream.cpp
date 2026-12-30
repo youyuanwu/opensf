@@ -17,11 +17,11 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent = "TestOperationDataStream";
 
 TestOperationDataStream::SPtr TestOperationDataStream::Create(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_SEQUENCE_NUMBER checkpointLSN,
-    __in VersionedState const & data,
-    __in KAllocator & allocator) noexcept
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    FABRIC_STATE_PROVIDER_ID stateProviderId,
+    FABRIC_SEQUENCE_NUMBER checkpointLSN,
+    VersionedState const & data,
+    KAllocator & allocator) noexcept
 {
     SPtr result = _new(TEST_OPERATION_DATA_STREAM_TAG, allocator) TestOperationDataStream(traceId, stateProviderId, checkpointLSN, data);
 
@@ -41,13 +41,13 @@ TestOperationDataStream::SPtr TestOperationDataStream::Create(
     return result;
 }
 
-ktl::Awaitable<NTSTATUS> TestOperationDataStream::GetNextAsync(
-    __in ktl::CancellationToken const & cancellationToken,
-    __out Data::Utilities::OperationData::CSPtr & result) noexcept
+ktl::Awaitable<ktl::StatusCode> TestOperationDataStream::GetNextAsync(
+    ktl::CancellationToken const & cancellationToken,
+    Data::Utilities::OperationData::CSPtr & result) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     ASSERT_IFNOT(
         isDisposed_ == false,
@@ -142,10 +142,10 @@ void TestOperationDataStream::Dispose()
 }
 
 TestOperationDataStream::TestOperationDataStream(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_SEQUENCE_NUMBER checkpointLSN,              // prepare checkpoint LSN of the last completed checkpoint.
-    __in VersionedState const & data) noexcept
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    FABRIC_STATE_PROVIDER_ID stateProviderId,
+    FABRIC_SEQUENCE_NUMBER checkpointLSN,              // prepare checkpoint LSN of the last completed checkpoint.
+    VersionedState const & data) noexcept
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceId)
     , stateProviderId_(stateProviderId)

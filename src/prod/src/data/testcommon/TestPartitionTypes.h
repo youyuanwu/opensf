@@ -1,5 +1,7 @@
 #pragma once
 
+#include <KComAdapter.h>
+
 #include "data/txnreplicator/common/TransactionTypes.h"
 #include "Common/Random.h"
 #include "Common/Directory.h"

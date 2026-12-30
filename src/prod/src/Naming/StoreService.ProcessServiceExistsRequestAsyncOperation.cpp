@@ -22,8 +22,8 @@ namespace Naming
 
     StoreService::ProcessServiceExistsRequestAsyncOperation::ProcessServiceExistsRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -167,8 +167,8 @@ namespace Naming
     }
 
     ErrorCode StoreService::ProcessServiceExistsRequestAsyncOperation::GetUserServiceMetadata(
-        __out UserServiceState::Enum & serviceState,
-        __out PartitionedServiceDescriptor & psdResult)
+        UserServiceState::Enum & serviceState,
+        PartitionedServiceDescriptor & psdResult)
     {
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -185,7 +185,7 @@ namespace Naming
         }
 
         PartitionedServiceDescriptor psd;
-        _int64 psdSequenceNumber;
+        int64 psdSequenceNumber;
         error = this->Store.TryReadData(txSPtr, Constants::UserServiceDataType, this->NameString, psd, psdSequenceNumber);
 
         if (!error.IsSuccess())
@@ -207,10 +207,10 @@ namespace Naming
     
     ErrorCode StoreService::ProcessServiceExistsRequestAsyncOperation::InternalGetUserServiceStateAtNameOwner(
         TransactionSPtr const & txSPtr,
-        __out UserServiceState::Enum & serviceState)
+        UserServiceState::Enum & serviceState)
     {
         NameData nameOwnerEntry;
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
         ErrorCode error = this->Store.TryReadData(
             txSPtr,
             Constants::NonHierarchyNameEntryType,

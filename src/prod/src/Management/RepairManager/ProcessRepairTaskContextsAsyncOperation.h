@@ -16,7 +16,7 @@ namespace Management
         public:
 
             ProcessRepairTaskContextsAsyncOperation(
-                __in RepairManagerServiceReplica & owner,
+                RepairManagerServiceReplica & owner,
                 std::vector<std::shared_ptr<RepairTaskContext>> && tasks,
                 Store::ReplicaActivityId const & activityId,
                 Common::AsyncCallback const & callback,

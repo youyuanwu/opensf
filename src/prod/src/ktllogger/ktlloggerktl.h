@@ -18,6 +18,8 @@ namespace KtlLogger
         K_FORCE_SHARED_WITH_INHERITANCE(KtlLoggerInitializationContext);
 
         public:
+            static constexpr std::uint32_t WorkDirectoryCapacity = 1024;
+
             static ktl::StatusCode Create(
                 KAllocator& Allocator,
                 std::uint32_t AllocationTag,
@@ -99,7 +101,6 @@ namespace KtlLogger
             KtlLogManager::MemoryThrottleLimits _MemoryLimits;
             KtlLogManager::SharedLogContainerSettings _SharedLogSettings;
             KtlLogManager::AcceleratedFlushLimits _AccelerateFlushLimits;
-            static constexpr std::uint32_t WorkDirectoryCapacity = 1024;
             wchar_t _NodeWorkDirectory[WorkDirectoryCapacity];
 
             //

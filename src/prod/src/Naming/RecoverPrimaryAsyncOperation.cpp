@@ -21,8 +21,8 @@ namespace Naming
     StringLiteral const TraceComponent("RecoverPrimaryAsyncOperation");
 
     RecoverPrimaryAsyncOperation::RecoverPrimaryAsyncOperation(
-        __in StoreService & replica,
-        __in NamingStore & store,
+        StoreService & replica,
+        NamingStore & store,
         StoreServiceProperties const & properties,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & root)
@@ -73,7 +73,7 @@ namespace Naming
             L"" /*operationMetadata*/,
             NamingConfig::GetConfig().NamingServiceProcessOperationHealthDuration);
                 
-        LONG pendingRequestCount = replica_.PendingRequestCount;
+        Common::Win32Long pendingRequestCount = replica_.PendingRequestCount;
         if (pendingRequestCount > 0)
         {
             WriteInfo(
@@ -269,7 +269,7 @@ namespace Naming
             else if (authorityEntry.ServiceState == UserServiceState::Creating)
             {
                 PartitionedServiceDescriptor psd;
-                __int64 unused;
+                int64 unused;
                 error = store_.TryReadData(
                     txSPtr,
                     Constants::UserServiceRecoveryDataType,
@@ -298,7 +298,7 @@ namespace Naming
             else if (authorityEntry.ServiceState == UserServiceState::Updating)
             {
                 ServiceUpdateDescription updateDescription;
-                __int64 unused;
+                int64 unused;
                 error = store_.TryReadData(
                     txSPtr,
                     Constants::UserServiceUpdateDataType,
@@ -412,7 +412,7 @@ namespace Naming
 
     void RecoverPrimaryAsyncOperation::StartRecoveryOperations(AsyncOperationSPtr const & thisSPtr)
     {
-        pendingRecoveryOperationCount_ += static_cast<LONG>(pendingRecoveryRequests_.size());
+        pendingRecoveryOperationCount_ += static_cast<Common::Win32Long>(pendingRecoveryRequests_.size());
 
         WriteInfo(
             TraceComponent,

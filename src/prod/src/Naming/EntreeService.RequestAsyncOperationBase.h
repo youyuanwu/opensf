@@ -13,14 +13,14 @@ namespace Naming
     {
     public:
         RequestAsyncOperationBase(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
         RequestAsyncOperationBase(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Common::NamingUri const & name,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan const timeout,
@@ -31,7 +31,7 @@ namespace Naming
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
 
     protected:
         __declspec(property(get=get_Properties)) GatewayProperties & Properties;
@@ -104,7 +104,7 @@ namespace Naming
             // no-op by default
             // The reply is modified by EntreeService.ForwardToServiceOperation
             // to put the ServiceLocation in case the message is a ListReply
-            UNREFERENCED_PARAMETER(reply);
+            (void)reply;
         }
 
     private:

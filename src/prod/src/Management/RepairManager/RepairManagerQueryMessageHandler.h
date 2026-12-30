@@ -13,8 +13,8 @@ namespace Management
         {
         public:
             RepairManagerQueryMessageHandler(
-                __in RepairManagerServiceReplica &,
-                __in Query::QueryMessageHandler & queryMessageHandler,
+                RepairManagerServiceReplica &,
+                Query::QueryMessageHandler & queryMessageHandler,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,

@@ -19,7 +19,7 @@ namespace
 
         SnapshotFixture()
         {
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             auto& allocator = system->NonPagedAllocator();
             partition.CreateNew();
             auto trace = Data::Utilities::PartitionedReplicaId::Create(partition, 1, allocator);
@@ -32,7 +32,7 @@ namespace
             system->Shutdown();
         }
 
-        Metadata::SPtr Create(LPCWSTR uri, LONG64 id, MetadataMode::Enum mode, bool transient = false)
+        Metadata::SPtr Create(wchar_t const * uri, std::int64_t id, MetadataMode::Enum mode, bool transient = false)
         {
             auto& allocator = system->NonPagedAllocator();
             KUri::CSPtr name;
@@ -128,7 +128,7 @@ namespace
             expect(ktl::status::succeeded(CheckpointFileBlocks::Create({0x8000, 0x12345678}, allocator, blocks))) << fatal;
             Data::Utilities::BinaryWriter writer(allocator);
             blocks->Write(writer);
-            constexpr BYTE expected[] = {2, 0, 0, 0, 0, 0x80, 0, 0, 0x78, 0x56, 0x34, 0x12};
+            constexpr unsigned char expected[] = {2, 0, 0, 0, 0, 0x80, 0, 0, 0x78, 0x56, 0x34, 0x12};
             expect(writer.Position == sizeof(expected)) << fatal;
             expect(std::memcmp(writer.GetBuffer(0)->GetBuffer(), expected, sizeof(expected)) == 0);
         };

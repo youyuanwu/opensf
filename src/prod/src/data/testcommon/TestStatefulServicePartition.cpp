@@ -4,7 +4,8 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "TestPartitionTypes.h"
+#include "data/utilities/OperationTypes.h"
+#include "TestStatefulServicePartition.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,7 +15,7 @@ using namespace Data::TestCommon;
 
 #define TESTSTATEFULPARTITION_TAG 'PFST'
 
-TestStatefulServicePartition::TestStatefulServicePartition(__in KGuid partitionId)
+TestStatefulServicePartition::TestStatefulServicePartition(KGuid partitionId)
 {
     Common::Guid guid(partitionId);
     singletonPartitionInfo_.Id = guid.AsGUID();
@@ -29,14 +30,14 @@ TestStatefulServicePartition::~TestStatefulServicePartition()
 {
 }
 
-TestStatefulServicePartition::SPtr TestStatefulServicePartition::Create(__in KAllocator & allocator)
+TestStatefulServicePartition::SPtr TestStatefulServicePartition::Create(KAllocator & allocator)
 {
     KGuid guid;
     guid.CreateNew();
     return Create(guid, allocator);
 }
 
-TestStatefulServicePartition::SPtr TestStatefulServicePartition::Create(__in KGuid partitionId, __in KAllocator & allocator)
+TestStatefulServicePartition::SPtr TestStatefulServicePartition::Create(KGuid partitionId, KAllocator & allocator)
 {
     TestStatefulServicePartition * pointer = _new(TESTSTATEFULPARTITION_TAG, allocator)TestStatefulServicePartition(partitionId);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -44,27 +45,27 @@ TestStatefulServicePartition::SPtr TestStatefulServicePartition::Create(__in KGu
     return SPtr(pointer);
 }
 
-NTSTATUS TestStatefulServicePartition::GetPartitionInfo(__out const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue)
+ktl::StatusCode TestStatefulServicePartition::GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue)
 {
     *BufferedValue = &partitionInfo_;
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TestStatefulServicePartition::GetReadStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* ReadStatus)
+ktl::StatusCode TestStatefulServicePartition::GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* ReadStatus)
 {
     *ReadStatus = readStatus_;
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TestStatefulServicePartition::GetWriteStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* WriteStatus)
+ktl::StatusCode TestStatefulServicePartition::GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* WriteStatus)
 {
     *WriteStatus = writeStatus_;
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TestStatefulServicePartition::ReportFault(__in FABRIC_FAULT_TYPE FaultType)
+ktl::StatusCode TestStatefulServicePartition::ReportFault(FABRIC_FAULT_TYPE FaultType)
 {
-    UNREFERENCED_PARAMETER(FaultType);
+    (void)FaultType;
     return STATUS_SUCCESS;
 }
 

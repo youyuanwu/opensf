@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ktllogger/KtlLoggerPointers.h"
+
 namespace Store
 {
     class TSUnitTestStore : public IReplicatedStore

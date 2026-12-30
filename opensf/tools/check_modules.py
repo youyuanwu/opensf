@@ -29,7 +29,8 @@ SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_format
                            "objects_txnreplicator_monitoring", "objects_statemanager_dispatch",
                            "objects_TStoreCore", "objects_ReliableCollectionMetadata", "objects_KtlLoggerConstants"}
 SDK_INTERNAL_TYPES_ONLY_TARGETS = {
-    "objects_txnreplicator_backup", "objects_statemanager", "objects_LoggingReplicatorBackup",
+    "objects_txnreplicator_backup", "objects_txnreplicator_settings",
+    "objects_statemanager", "objects_LoggingReplicatorBackup",
     "objects_TransactionalReplicatorCore", "objects_TStoreProvider",
     "objects_ReliableConcurrentQueue", "objects_ReliableCollectionProviders",
 }
@@ -44,10 +45,8 @@ STORAGE_ADAPTERS = {
     "objects_KtlLoggerNode": {"KtlLoggerConfig", "KtlLoggerNode", "SharedLogSettings"},
     "objects_kcomadapter": {"KComAdapter", "KComUtility", "AsyncCallInAdapter", "FabricAsyncContextBase",
                             "FabricAsyncServiceBase", "AsyncCalloutAdapter"},
-    "objects_data_utilities": {"ComOperationData", "ComProxyOperationData", "Partition",
-                               "StatusConverter", "StorageFile"},
-    "objects_txnreplicator_common": {"IOperationDataStream", "OperationDataStream", "SLInternalSettings",
-                                     "TRInternalSettings"},
+    "objects_data_utilities": {"ComOperationData", "Partition", "StatusConverter", "StorageFile"},
+    "objects_txnreplicator_common": {"IOperationDataStream", "OperationDataStream"},
     "objects_LoggingReplicator": {"IStateProvider", "StateProvider"},
     "objects_TransactionalReplicator": {
         "ComOperationDataStream", "ComProxyDataLossHandler", "ComProxyOperation", "ComProxyOperationDataStream",
@@ -194,13 +193,25 @@ REPLICATION_ADAPTERS = (
 )
 STORE_RUNTIME_ADAPTERS = {
     "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
-    "EseLocalStoreSettings.cpp", "KeyValueStoreReplica.cpp", "KeyValueStoreReplicaFactory.cpp",
+    "EseLocalStoreSettings.cpp", "KeyValueStoreReplica.cpp",
     "ReplicatedStore.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
-    "ReplicatedStore.TransactionReplicator.cpp", "StoreFactory.cpp", "TSChangeHandler.cpp",
-    "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSReplicatedStoreSettings.cpp", "TSUnitTestStore.cpp",
+    "ReplicatedStore.TransactionReplicator.cpp", "TSChangeHandler.cpp",
+    "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSUnitTestStore.cpp",
+}
+NATIVE_REPLICA_TARGETS = {
+    "objects_StoreService", "objects_HealthManager", "objects_ClusterManager",
+    "objects_ManagementRepairManager", "objects_CentralSecretService",
+}
+TEST_COM_ADAPTERS = {
+    "objects_data_testcommon": {"ComAsyncOperationCallbackTestHelper.cpp", "TestComCodePackageActivationContext.cpp",
+                                "TestComStatefulServicePartition.cpp"},
+    "objects_txnreplicator_testcommon": {"TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp",
+                                         "TestComStateProviderFactory.cpp"},
 }
 FILE_STORE_RECORD_ADAPTERS = {"FileAsyncOperation.cpp", "ImpersonatedSMBCopyContext.cpp", "Utility.cpp"}
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/TestStateProvider.Test.cpp.o", "/ktl/MetadataSnapshots.Test.cpp.o",
+    "/KtlLoggerConfig.cpp.o", "/store/NativeSettings.Test.cpp.o", "/FauxStore.cpp.o",
     "/filestore/NativeRecords.Test.cpp.o", "/NativeImageStore.cpp.o", "/ImageStoreFactory.cpp.o",
     "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
     "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
@@ -347,6 +358,9 @@ def check_map(build, obj, sdk_imports, target):
         yield f"{obj}: native replication interfaces depend on COM operations"
     if obj.endswith("/filestore/NativeRecords.Test.cpp.o") and "opensf.store.runtime" in files:
         yield f"{obj}: FileStore records depend on the Store runtime module"
+    if "opensf.store.runtime" in files and obj.endswith((
+            "/TSReplicatedStoreSettings.cpp.o", "/KtlLoggerConfig.cpp.o", "/SharedLogSettings.cpp.o")):
+        yield f"{obj}: settings depend on the Store runtime module"
     if target in SDK_HEADER_FREE_TARGETS:
         allowed = set() if target in SDK_FREE_TARGETS else {"opensf.fabrictypes", "opensf.win32types"}
         if target in SDK_INTERNAL_TYPES_ONLY_TARGETS:
@@ -411,6 +425,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 # Only the routing agent and resolver use Federation's lease ABI.
                 sdk_header_free = not obj.endswith(("/ServiceRoutingAgent.cpp.o", "/SystemServiceResolver.cpp.o"))
             if target == "objects_store" and Path(source).name not in STORE_RUNTIME_ADAPTERS:
+                sdk_header_free = True
+            if target in TEST_COM_ADAPTERS and Path(source).name not in TEST_COM_ADAPTERS[target]:
                 sdk_header_free = True
             if target == "objects_FileStoreService" and Path(source).name not in FILE_STORE_RECORD_ADAPTERS:
                 sdk_header_free = not source.endswith("/FileStoreServiceFactory.cpp")
@@ -492,6 +508,9 @@ def main():
             forbidden += ("/compat/sdk/windows.h",)
             if source.name != "ServiceDirectMessagingAgentMessage.cpp":
                 forbidden += ("/Common/ErrorCodeDetails.h", "/systemservices/DirectMessagingFailureBody.h")
+        if target == "objects_EntreeService" or (target == "Naming.Test" and source.name in (
+                "Caching.test.cpp", "ServiceNotificationManager.test.cpp")):
+            forbidden += ("/compat/sdk/rpc.h", "/FabricClient.h", "/FabricClient_.h")
         if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
@@ -504,6 +523,16 @@ def main():
             forbidden += ("/FabricRuntime_.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
         if target == "SfStoreRuntime":
             forbidden += ("/FabricRuntime_.h", "/Store/ReplicatedStoreTypes.h", "/Store/TSSettingsTypes.h")
+        native_replica = target in NATIVE_REPLICA_TARGETS and source.name not in (
+            "RepairManagerServiceFactory.cpp", "CentralSecretServiceFactory.cpp")
+        store_settings = source.name in (
+            "TSReplicatedStoreSettings.cpp", "KeyValueStoreReplicaFactory.cpp", "NativeSettings.Test.cpp")
+        if native_replica or store_settings or target == "objects_KtlLoggerNode" or source.name in (
+                "StoreFactory.cpp", "FauxStore.cpp"):
+            forbidden += ("/compat/sdk/rpc.h", "/FabricRuntime.h", "/FabricRuntime_.h",
+                          "/Common/ComPointer.h", "/api/wrappers/ComSharedLogSettingsResult.h")
+        if store_settings:
+            forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/ktllogger/sys/inc/ktllogger.h")
         if target == "objects_FileStoreService" and source.name != "FileStoreServiceFactory.cpp":
             forbidden += ("/FabricRuntime.h", "/FabricRuntime_.h", "/Store/KeyValueReplicaTypes.h",
                           "/FileStoreService/FileReplicaTypes.h", "/FileStoreService/FileStoreServiceFactory.h")
@@ -554,12 +583,19 @@ def main():
                 "objects_data_testcommon", "objects_txnreplicator_testcommon", "tstore.test", "txnreplicator.test"):
             errors.append(f"{obj}: unclassified storage target")
         if storage_source and target in SDK_HEADER_FREE_TARGETS:
-            forbidden += ("/data/utilities/OperationTypes.h", "/txnreplicator/FactoryTypes.h",
+            forbidden += ("/data/utilities/ComOperationTypes.h", "/txnreplicator/FactoryTypes.h",
                           "/txnreplicator/common/TransactionTypes.h", "/txnreplicator/common/ReplicationTypes.h",
-                          "/txnreplicator/common/SettingsTypes.h", "/loggingreplicator/LoggingReplicator.Internal.h",
+                          "/loggingreplicator/LoggingReplicator.Internal.h",
                           "/loggingreplicator/LogManagerTypes.h", "/RuntimeApiTypes.h", "/FabricAsyncContextBase.h",
                           "/KComAdapter.h", "/Common/ComPointer.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/SfStatus.h")
+            if target != "objects_txnreplicator_settings":
+                forbidden += ("/txnreplicator/common/SettingsTypes.h",)
+        if storage_source and (target in SDK_HEADER_FREE_TARGETS or target == "objects_txnreplicator_common"):
+            if source.name != "ComProxyOperationData.cpp":
+                forbidden += ("/data/utilities/OperationTypes.h",)
+        if target == "objects_data_utilities" and source.name in ("ComOperationData.cpp", "Partition.cpp"):
+            forbidden += ("/FabricRuntime_.h", "/KComAdapter.h")
         if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
             if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
@@ -588,7 +624,7 @@ def main():
                           "/txnreplicator/common/SettingsTypes.h", "/txnreplicator/common/MonitoringTypes.h")
         if target in TRANSACTION_CORE_TARGETS or target in (
                 "objects_data_utilities_native", "objects_data_utilities_formatting", "objects_txnreplicator_common"):
-            forbidden += ("/data/utilities/OperationTypes.h", "/KComAdapter.h", "/SfStatus.h")
+            forbidden += ("/data/utilities/ComOperationTypes.h", "/KComAdapter.h", "/SfStatus.h")
             if target != "objects_txnreplicator_common":
                 forbidden += ("/Common/ComPointer.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if target == "objects_Common" and source.name in (

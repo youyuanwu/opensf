@@ -12,16 +12,16 @@ namespace Naming
     public:
         ProcessCreateNameRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
-            __in StoreServiceProperties &,
+            NamingStore &,
+            StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
 
         ProcessCreateNameRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
-            __in StoreServiceProperties &,
+            NamingStore &,
+            StoreServiceProperties &,
             bool isExplicitRequest,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
@@ -111,7 +111,7 @@ namespace Naming
 
         void FinishCreateName(Common::AsyncOperationSPtr const &);
 
-        Common::ErrorCode PrepareWriteCurrentName(__out TransactionSPtr & txSPtr);
+        Common::ErrorCode PrepareWriteCurrentName(TransactionSPtr & txSPtr);
 
         bool IsInitialName(std::wstring const & nameString) const;
 

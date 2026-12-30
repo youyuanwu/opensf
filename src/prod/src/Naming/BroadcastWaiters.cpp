@@ -226,7 +226,7 @@ namespace Naming
 
     bool BroadcastWaiters::WaiterEntry::ShouldNotify(
         std::vector<ConsistencyUnitId> const & cuids,
-        __out std::vector<ConsistencyUnitId> & relevantCuids) const
+        std::vector<ConsistencyUnitId> & relevantCuids) const
     {
         if (cuid_.IsInvalid)
         {

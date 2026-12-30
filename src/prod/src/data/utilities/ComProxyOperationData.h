@@ -19,11 +19,11 @@ namespace Data
 
             // Copies the memory from the native buffers to a ktl based OperationData
             // TODO: We could avoid the copy in the future
-            static NTSTATUS Create(
-                __in ULONG count,
-                __in FABRIC_OPERATION_DATA_BUFFER const * const buffers,
-                __in KAllocator & allocator,
-                __out OperationData::CSPtr & result);
+            static ktl::StatusCode Create(
+                std::uint32_t count,
+                FABRIC_OPERATION_DATA_BUFFER const * const buffers,
+                KAllocator & allocator,
+                OperationData::CSPtr & result);
         };
     }
 }

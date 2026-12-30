@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessInnerDeleteServiceRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
-            __in StoreServiceProperties &,
+            NamingStore &,
+            StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);

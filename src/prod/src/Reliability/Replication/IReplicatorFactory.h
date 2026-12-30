@@ -5,6 +5,10 @@
 
 #pragma once
 
+struct IFabricStatefulServicePartition;
+struct IFabricStateProvider;
+struct IFabricStateReplicator;
+
 namespace Reliability
 {
     namespace ReplicationComponent

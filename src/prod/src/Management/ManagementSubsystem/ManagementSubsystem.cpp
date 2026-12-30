@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <FabricRuntime.h>
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"

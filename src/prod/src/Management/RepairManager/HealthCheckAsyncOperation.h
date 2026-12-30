@@ -31,21 +31,21 @@ namespace Management
 
         private:
 
-            void PerformHealthCheck(__in Common::AsyncOperationSPtr const & thisSPtr);            
+            void PerformHealthCheck(Common::AsyncOperationSPtr const & thisSPtr);
             void OnPerformHealthCheckComplete(
-                __in Common::AsyncOperationSPtr const & operation,
-                __in bool expectedCompletedSynchronously);
+                Common::AsyncOperationSPtr const & operation,
+                bool expectedCompletedSynchronously);
 
             bool HealthCheckAsyncOperation::ModifyHealthCheckStoreData(
-                __in Common::ErrorCode clusterHealthError,
-                __in bool isClusterHealthy,
-                __inout HealthCheckStoreData & healthCheckStoreData);
+                Common::ErrorCode clusterHealthError,
+                bool isClusterHealthy,
+                HealthCheckStoreData & healthCheckStoreData);
 
             void OnCommitComplete(
-                __in Common::AsyncOperationSPtr const & operation,
-                __in bool expectedCompletedSynchronously);
+                Common::AsyncOperationSPtr const & operation,
+                bool expectedCompletedSynchronously);
 
-            void UpdateStore(__in Common::AsyncOperationSPtr const & thisSPtr, __in Common::ErrorCode clusterHealthError, __in bool isClusterHealthy);
+            void UpdateStore(Common::AsyncOperationSPtr const & thisSPtr, Common::ErrorCode clusterHealthError, bool isClusterHealthy);
 
             bool IsHealthCheckNeeded();
 

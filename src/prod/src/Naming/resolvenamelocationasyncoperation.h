@@ -13,7 +13,7 @@ namespace Naming
     {
     public:
         ResolveNameLocationAsyncOperation(
-            __in Reliability::ServiceResolver & serviceResolver,
+            Reliability::ServiceResolver & serviceResolver,
             Common::NamingUri const & toResolve,
             Reliability::CacheMode::Enum refreshMode,
             ServiceLocationVersion const & previousVersionUsed,
@@ -28,8 +28,8 @@ namespace Naming
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out SystemServices::SystemServiceLocation & locationResult,
-            __out ServiceLocationVersion & partitionLocationVersionUsed);
+            SystemServices::SystemServiceLocation & locationResult,
+            ServiceLocationVersion & partitionLocationVersionUsed);
 
     private:
         void OnResolveServiceComplete(

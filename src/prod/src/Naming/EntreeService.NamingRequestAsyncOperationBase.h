@@ -11,14 +11,14 @@ namespace Naming
     {
     public:
         NamingRequestAsyncOperationBase(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback, 
             Common::AsyncOperationSPtr const & parent);
 
         NamingRequestAsyncOperationBase(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Common::NamingUri const & name,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan const timeout,

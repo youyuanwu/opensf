@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessNameExistsRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
-            __in StoreServiceProperties &,
+            NamingStore &,
+            StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
@@ -26,6 +26,6 @@ namespace Naming
         void PerformRequest(Common::AsyncOperationSPtr const &);  
 
     private:
-        Common::ErrorCode GetNonHierarchyName(__out NameData &);
+        Common::ErrorCode GetNonHierarchyName(NameData &);
     };
 }

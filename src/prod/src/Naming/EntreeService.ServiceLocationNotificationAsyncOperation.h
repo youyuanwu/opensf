@@ -12,7 +12,7 @@ namespace Naming
     {
     public:
         ServiceLocationNotificationAsyncOperation(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback, 

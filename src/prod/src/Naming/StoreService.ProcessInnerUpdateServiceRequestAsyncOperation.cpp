@@ -24,8 +24,8 @@ namespace Naming
 
     StoreService::ProcessInnerUpdateServiceRequestAsyncOperation::ProcessInnerUpdateServiceRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -212,7 +212,7 @@ namespace Naming
         this->TryComplete(thisSPtr, error);
     }
 
-    ErrorCode StoreService::ProcessInnerUpdateServiceRequestAsyncOperation::GetUserServiceMetadata(__out PartitionedServiceDescriptor & psdResult)
+    ErrorCode StoreService::ProcessInnerUpdateServiceRequestAsyncOperation::GetUserServiceMetadata(PartitionedServiceDescriptor & psdResult)
     {
         TransactionSPtr txSPtr;
         auto error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -223,7 +223,7 @@ namespace Naming
         }
 
         NameData nameOwnerEntry;
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
         error = this->Store.TryReadData(
             txSPtr,
             Constants::NonHierarchyNameEntryType,
@@ -247,7 +247,7 @@ namespace Naming
         }
 
         PartitionedServiceDescriptor psd;
-        _int64 psdSequenceNumber = -1;
+        int64 psdSequenceNumber = -1;
         error = this->Store.TryReadData(txSPtr, Constants::UserServiceDataType, this->NameString, psd, psdSequenceNumber);
 
         if (!error.IsSuccess())
@@ -265,7 +265,7 @@ namespace Naming
         return error;
     }
 
-    ErrorCode StoreService::ProcessInnerUpdateServiceRequestAsyncOperation::TryUpdateServiceDescription(__out bool & updated)
+    ErrorCode StoreService::ProcessInnerUpdateServiceRequestAsyncOperation::TryUpdateServiceDescription(bool & updated)
     {
         ErrorCode error(ErrorCodeValue::Success);
 

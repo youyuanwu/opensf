@@ -17,8 +17,8 @@ using namespace Data;
 using namespace Data::Utilities;
 
 TestBackupCallbackHandler::SPtr TestBackupCallbackHandler::Create(
-    __in KString const & externalBackupFolderPath,
-    __in KAllocator & allocator)
+    KString const & externalBackupFolderPath,
+    KAllocator & allocator)
 {
     TestBackupCallbackHandler * result = _new(TEST_BACKUP_CALLBACK_HANDLER_TAG, allocator) TestBackupCallbackHandler(externalBackupFolderPath);
 
@@ -29,15 +29,15 @@ TestBackupCallbackHandler::SPtr TestBackupCallbackHandler::Create(
 }
 
 ktl::Awaitable<bool> TestBackupCallbackHandler::UploadBackupAsync(
-    __in BackupInfo backupInfo,
-    __in CancellationToken const & cancellationToken)
+    BackupInfo backupInfo,
+    CancellationToken const & cancellationToken)
 {
     if (backupCallbackACSSPtr_ != nullptr)
     {
         co_await backupCallbackACSSPtr_->GetAwaitable();
     }
 
-    NTSTATUS status = backupInfoArray_.Append(backupInfo);
+    ktl::StatusCode status = backupInfoArray_.Append(backupInfo);
     THROW_ON_FAILURE(status);
 
     std::wstring backupDirectory(backupInfo.BackupId.ToString());
@@ -50,13 +50,13 @@ ktl::Awaitable<bool> TestBackupCallbackHandler::UploadBackupAsync(
 }
 
 void TestBackupCallbackHandler::SetBackupCallbackACS(
-    __in AwaitableCompletionSource<void> & acs) noexcept
+    AwaitableCompletionSource<void> & acs) noexcept
 {
     backupCallbackACSSPtr_ = &acs;
 }
 
 TestBackupCallbackHandler::TestBackupCallbackHandler(
-    __in KString const & externalBackupFolderPath)
+    KString const & externalBackupFolderPath)
     : externalBackupFolderPath_(&externalBackupFolderPath)
     , backupInfoArray_(GetThisAllocator())
 {

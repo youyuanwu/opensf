@@ -26,8 +26,8 @@ namespace Naming
 
     StoreService::ProcessCreateServiceRequestAsyncOperation::ProcessCreateServiceRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)

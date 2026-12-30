@@ -24,7 +24,7 @@ namespace Api
             IStoreEventHandlerPtr const & storeEventHandler,
             ISecondaryEventHandlerPtr const & secondaryEventHandler,
             IClientFactoryPtr const &,
-            __out IKeyValueStoreReplicaPtr & keyValueStoreReplica) = 0;
+            IKeyValueStoreReplicaPtr & keyValueStoreReplica) = 0;
 
         virtual Common::ErrorCode CreateKeyValueStoreReplica_V2(
             Common::Guid const & partitionId,
@@ -33,6 +33,6 @@ namespace Api
             FABRIC_REPLICATOR_SETTINGS const & replicatorSettings,
             Api::IStoreEventHandlerPtr const & storeEventHandler,
             Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
-            __out Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica) = 0;
+            Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica) = 0;
     };
 }

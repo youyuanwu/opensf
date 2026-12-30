@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "OperationTypes.h"
+#include "ComOperationTypes.h"
 
 import std;
 import opensf.common.tracing;

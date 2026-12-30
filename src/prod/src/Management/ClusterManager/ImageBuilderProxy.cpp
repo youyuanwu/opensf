@@ -4853,14 +4853,7 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
 
     CServiceGroupDescription cServiceGroupDescription;
 
-    if (! description.IsStateful)
-    {
-        cServiceGroupDescription.HasPersistedState = FALSE;
-    }
-    else
-    {
-        cServiceGroupDescription.HasPersistedState = TRUE;
-    }
+    cServiceGroupDescription.HasPersistedState = description.IsStateful ? 1 : 0;
 
     cServiceGroupDescription.ServiceGroupMemberData.resize(description.ServiceGroupMembers.size());
     for (int i = 0; i < description.ServiceGroupMembers.size(); i++)
@@ -5394,8 +5387,8 @@ wstring ImageBuilderProxy::GetServiceManifestFileName(
     wstring const &serviceManName,
     wstring const &serviceManVersion)
 {
-    UNREFERENCED_PARAMETER(appTypeName);
-    UNREFERENCED_PARAMETER(serviceManVersion);
+    (void)appTypeName;
+    (void)serviceManVersion;
     return layout.GetServiceManifestFile(serviceManName);
 }
 

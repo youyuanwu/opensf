@@ -1,4 +1,5 @@
 #include "data/tstore/StoreTestTypes.h"
+#include <SfStatus.h>
 #include "data/reliableconcurrentqueue/QueueInterfaces.h"
 #include "data/reliableconcurrentqueue/ConcurrentQueue.h"
 

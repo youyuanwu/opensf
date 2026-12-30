@@ -22,7 +22,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.NamingRequest");
 
     EntreeService::NamingRequestAsyncOperationBase::NamingRequestAsyncOperationBase(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 
@@ -33,7 +33,7 @@ namespace Naming
     }
 
     EntreeService::NamingRequestAsyncOperationBase::NamingRequestAsyncOperationBase(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         NamingUri const & name,
         FabricActivityHeader const & activityHeader,
         TimeSpan const timeout,

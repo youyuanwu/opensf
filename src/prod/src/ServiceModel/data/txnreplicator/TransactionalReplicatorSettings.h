@@ -5,7 +5,12 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include "Common/ComPointerFwd.h"
+#include "Common/Win32Types.h"
+
+struct IFabricCodePackageActivationContext;
+struct IFabricConfigurationPackage;
+struct IFabricTransactionalReplicatorSettingsResult;
 
 namespace TxnReplicator
 {
@@ -23,26 +28,26 @@ namespace TxnReplicator
         // Gets the min log size in MB.
         // 0 MinLogSizeInMB indicates that CheckpointThresholdInMB / DefaultMinLogDivider needs to be used.
         static Common::ErrorCode GetMinLogSizeInMB(
-            __in Common::StringWriter & messageWriter,
-            __in int64 checkpointThresholdinMB,
-            __out int64 & minLogSizeInMB);
+            Common::StringWriter & messageWriter,
+            int64 checkpointThresholdinMB,
+            int64 & minLogSizeInMB);
 
         // Load settings from public API
         static Common::ErrorCode FromPublicApi(
-            __in TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
-            __out TransactionalReplicatorSettingsUPtr & output);
+            TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
+            TransactionalReplicatorSettingsUPtr & output);
 
         // Load settings from config object
         static Common::ErrorCode FromConfig(
-            __in TRConfigBase const & trConfig,
-            __out TransactionalReplicatorSettingsUPtr & output);
+            TRConfigBase const & trConfig,
+            TransactionalReplicatorSettingsUPtr & output);
 
         // Factory method that loads the settings from configuration package.
-        static HRESULT FromConfig(
-            __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-            __in std::wstring const & configurationPackageName,
-            __in std::wstring const & sectionName,
-            __out IFabricTransactionalReplicatorSettingsResult ** replicatorSettings);
+        static Common::SfResult FromConfig(
+            Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+            std::wstring const & configurationPackageName,
+            std::wstring const & sectionName,
+            IFabricTransactionalReplicatorSettingsResult ** replicatorSettings);
 
         __declspec(property(get = get_Flags)) uint64 Flags;
         uint64 get_Flags() const
@@ -55,7 +60,7 @@ namespace TxnReplicator
         // Define config properties
         DEFINE_TR_OVERRIDEABLE_CONFIG_PROPERTIES();
 
-        void ToPublicApi(__out TRANSACTIONAL_REPLICATOR_SETTINGS & transactionalReplicatorSettings);
+        void ToPublicApi(TRANSACTIONAL_REPLICATOR_SETTINGS & transactionalReplicatorSettings);
 
     private:
 
@@ -63,37 +68,37 @@ namespace TxnReplicator
         TransactionalReplicatorSettings(TransactionalReplicatorSettings const&);
 
         static Common::ErrorCode ReadFromConfigurationPackage(
-            __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __out TransactionalReplicatorSettingsUPtr & output);
+            Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            TransactionalReplicatorSettingsUPtr & output);
 
         static Common::ErrorCode MoveIfValid(
-            __in TransactionalReplicatorSettingsUPtr && toBeValidated,
-            __out TransactionalReplicatorSettingsUPtr & output);
+            TransactionalReplicatorSettingsUPtr && toBeValidated,
+            TransactionalReplicatorSettingsUPtr & output);
 
         static int64 GetThrottleThresholdInMB(
-            __in int64 throttleThresholdFactor,
-            __in int64 checkpointThresholdInMB,
-            __in int64 minLogSizeInMb);
+            int64 throttleThresholdFactor,
+            int64 checkpointThresholdInMB,
+            int64 minLogSizeInMb);
 
         static Common::ErrorCode ValidateMinLogSize(
-            __in Common::StringWriter & messageWriter,
-            __in TransactionalReplicatorSettingsUPtr & toBeValidated,
-            __in std::shared_ptr<TRConfigValues> & defaultValues);
+            Common::StringWriter & messageWriter,
+            TransactionalReplicatorSettingsUPtr & toBeValidated,
+            std::shared_ptr<TRConfigValues> & defaultValues);
 
         static Common::ErrorCode ValidateLoggerSettings(
-            __in Common::StringWriter & messageWriter,
-            __in TransactionalReplicatorSettingsUPtr & toBeValidated);
+            Common::StringWriter & messageWriter,
+            TransactionalReplicatorSettingsUPtr & toBeValidated);
 
         static Common::ErrorCode ValidateLogIOHealthReportSettings(
-            __in Common::StringWriter & messageWriter,
-            __in TransactionalReplicatorSettingsUPtr & toBeValidated,
-            __in std::shared_ptr<TRConfigValues> & defaultValues);
+            Common::StringWriter & messageWriter,
+            TransactionalReplicatorSettingsUPtr & toBeValidated,
+            std::shared_ptr<TRConfigValues> & defaultValues);
 
-        static bool IsMultipleOf4(__in int64 value);
+        static bool IsMultipleOf4(int64 value);
 
-        static bool IsTRSettingsEx1FlagsUsed(__in uint64 const & flags);
+        static bool IsTRSettingsEx1FlagsUsed(uint64 const & flags);
 
         uint64 flags_;
 

@@ -20,13 +20,13 @@ namespace Naming
 
     GatewayProperties::GatewayProperties(
         Federation::NodeInstance const & nodeInstance,
-        __in Federation::IRouter & router,
-        __in Reliability::ServiceAdminClient & adminClient,
-        __in Reliability::ServiceResolver & resolver,
-        __in Query::QueryGateway & queryGateway,
+        Federation::IRouter & router,
+        Reliability::ServiceAdminClient & adminClient,
+        Reliability::ServiceResolver & resolver,
+        Query::QueryGateway & queryGateway,
         SystemServices::SystemServiceResolverSPtr const & systemServiceResolver,
-        __in Naming::ServiceNotificationManager & serviceNotificationManager,
-        __in IGateway & gateway,
+        Naming::ServiceNotificationManager & serviceNotificationManager,
+        IGateway & gateway,
         GatewayEventSource const & trace,
         Common::FabricNodeConfigSPtr const& nodeConfig,
         Transport::SecuritySettings const & zombieModeFabricClientSecuritySettings,
@@ -59,7 +59,7 @@ namespace Naming
         absolutePathToStartStopFile_ = Path::Combine(nodeConfig_->WorkingDir, nodeConfig_->StartStopFileName);    
     }
 
-    bool GatewayProperties::TryGetTvsCuid(__out Common::Guid & cuid)
+    bool GatewayProperties::TryGetTvsCuid(Common::Guid & cuid)
     {
         AcquireReadLock lock(tvsCuidLock_);
 

@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "TestPartitionTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/txnreplicator/common/IRuntimeFolders.h"
+#include "TestRuntimeFolders.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,12 +16,12 @@ using namespace Data::TestCommon;
 
 #define TESTRUNTIMEFOLDER 'FtRT'
 
-TestRuntimeFolders::TestRuntimeFolders(__in LPCWSTR workingDirectory)
+TestRuntimeFolders::TestRuntimeFolders(wchar_t const * workingDirectory)
     : KObject()
     , KShared()
     , workDirectory_()
 {
-    NTSTATUS status = KString::Create(workDirectory_, GetThisAllocator(), workingDirectory);
+    ktl::StatusCode status = KString::Create(workDirectory_, GetThisAllocator(), workingDirectory);
     THROW_ON_FAILURE(status);
 }
 
@@ -28,8 +30,8 @@ TestRuntimeFolders::~TestRuntimeFolders()
 }
 
 TxnReplicator::IRuntimeFolders::SPtr TestRuntimeFolders::Create(
-    __in LPCWSTR workingDirectory,
-    __in KAllocator & allocator)
+    wchar_t const * workingDirectory,
+    KAllocator & allocator)
 {
     TestRuntimeFolders * pointer = _new(TESTRUNTIMEFOLDER, allocator) TestRuntimeFolders(workingDirectory);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -37,7 +39,7 @@ TxnReplicator::IRuntimeFolders::SPtr TestRuntimeFolders::Create(
     return TxnReplicator::IRuntimeFolders::SPtr(pointer);
 }
 
-LPCWSTR TestRuntimeFolders::get_WorkDirectory() const
+wchar_t const * TestRuntimeFolders::get_WorkDirectory() const
 {
     return *workDirectory_;
 }

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <FabricClient.h>
 #include "Common/AsyncFabricComponent.h"
 #include "Common/FabricNodeConfig.h"
 #include "Hosting2/HostingPointers.h"

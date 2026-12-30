@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         ProcessQueryAsyncOperation(
-            __in EntreeService & owner,
+            EntreeService & owner,
             Query::QueryNames::Enum queryName,
             ServiceModel::QueryArgumentMap const & queryArgs,
             Common::ActivityId const & activityId,
@@ -21,7 +21,7 @@ namespace Naming
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out Transport::MessageUPtr &reply);
+            Transport::MessageUPtr &reply);
 
     protected:
          void OnStart(Common::AsyncOperationSPtr const & thisSPtr);

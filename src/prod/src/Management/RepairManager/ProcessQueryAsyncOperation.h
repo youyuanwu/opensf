@@ -17,7 +17,7 @@ namespace Management
         public:
 
             ProcessQueryAsyncOperation(
-                __in RepairManagerServiceReplica &owner,
+                RepairManagerServiceReplica &owner,
                 Query::QueryNames::Enum queryName, 
                 ServiceModel::QueryArgumentMap const & queryArgs, 
                 Common::ActivityId const & activityId,
@@ -36,7 +36,7 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out Transport::MessageUPtr &reply);
+                Transport::MessageUPtr &reply);
 
         protected:
 

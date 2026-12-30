@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TSReplicaTypes.h"
+#include "Common/ComUnknownBase.h"
 #include <KUnknown.h>
 #include "Common/Threadpool.h"
 #include "Reliability/Replication/SettingsTypes.h"

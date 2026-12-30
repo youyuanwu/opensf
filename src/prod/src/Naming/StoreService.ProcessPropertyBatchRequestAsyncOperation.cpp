@@ -24,8 +24,8 @@ namespace Naming
 
     StoreService::ProcessPropertyBatchRequestAsyncOperation::ProcessPropertyBatchRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -49,7 +49,7 @@ namespace Naming
         //
         if (NamingConfig::GetConfig().EnableTStore || StoreConfig::GetConfig().EnableTStore)
         {
-            sequenceNumberCache_ = make_unique<unordered_map<wstring, _int64>>();
+            sequenceNumberCache_ = make_unique<unordered_map<wstring, int64>>();
         }
     }
 
@@ -225,7 +225,7 @@ namespace Naming
         // This has the effect of serializing write property batches on a per name basis
         // but is necessary to be consistent with name deletion.
         //
-        _int64 currentSequenceNumber = -1;
+        int64 currentSequenceNumber = -1;
         EnumerationSPtr nameEnumSPtr;
 
         if (error.IsSuccess())
@@ -441,10 +441,10 @@ namespace Naming
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         NamePropertyMetadata metadata(
-            propertyName, propertyTypeId, static_cast<ULONG>(valueSize), operation.CustomTypeId);
+            propertyName, propertyTypeId, static_cast<Common::Win32ULong>(valueSize), operation.CustomTypeId);
         NamePropertyStoreData property(std::move(metadata), std::move(propertyValue));
 
-        _int64 sequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
+        int64 sequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
         ErrorCode error = Store.TryWriteDataAndGetCurrentSequenceNumber<NamePropertyStoreData>(
             txSPtr, 
             property, 
@@ -494,7 +494,7 @@ namespace Naming
         wstring const & storeType = Constants::NamedPropertyType;
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
-        _int64 currentSequenceNumber = -1;
+        int64 currentSequenceNumber = -1;
         ErrorCode error = Store.TryGetCurrentSequenceNumber(txSPtr, storeType, storeKey, currentSequenceNumber);
 
         if (!error.IsSuccess())
@@ -536,7 +536,7 @@ namespace Naming
         wstring const & storeType = Constants::NamedPropertyType;
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
-        _int64 unusedLsn;
+        int64 unusedLsn;
         auto error = Store.TryGetCurrentSequenceNumber(txSPtr, storeType, storeKey, unusedLsn);
 
         if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
@@ -571,13 +571,13 @@ namespace Naming
         size_t operationIndex)
     {
         wstring const & propertyName = operation.PropertyName;
-        _int64 expected = operation.Int64Param;
+        int64 expected = operation.Int64Param;
 
         wstring const & storeType = Constants::NamedPropertyType;
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         ErrorCode error = ErrorCodeValue::Success;
-        _int64 currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
+        int64 currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
 
         if (sequenceNumberCache_.get() != nullptr)
         {

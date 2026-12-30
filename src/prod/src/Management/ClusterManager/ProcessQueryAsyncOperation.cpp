@@ -76,7 +76,7 @@ void ProcessQueryAsyncOperation::MakeRequest(AsyncOperationSPtr const &thisSPtr)
 
 void ProcessQueryAsyncOperation::OnTimeout(AsyncOperationSPtr const & thisSPtr)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     this->CancelRetryTimer();
 }

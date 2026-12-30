@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
+struct IFabricCodePackageActivationContext;
+
 namespace Store
 {
     class EseLocalStoreSettings 
@@ -98,14 +102,14 @@ namespace Store
 		void set_AssertOnFatalError(bool value) { assertOnFatalError_ = value; }
         void set_EnableOverwriteOnUpdate(bool value) { enableOverwriteOnUpdate_ = value; }
 
-        static HRESULT FromConfig(
-            __in IFabricCodePackageActivationContext const * codePackageActivationContext,
-            __in LPCWSTR configurationPackageName,
-            __in LPCWSTR sectionName,
-            __out Api::IEseLocalStoreSettingsResultPtr & internalSettings);
+        static Common::SfResult FromConfig(
+            IFabricCodePackageActivationContext const * codePackageActivationContext,
+            wchar_t const * configurationPackageName,
+            wchar_t const * sectionName,
+            Api::IEseLocalStoreSettingsResultPtr & internalSettings);
 
         Common::ErrorCode FromPublicApi(FABRIC_ESE_LOCAL_STORE_SETTINGS const &);
-        void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_ESE_LOCAL_STORE_SETTINGS &) const;
+        void ToPublicApi(Common::ScopedHeap &, FABRIC_ESE_LOCAL_STORE_SETTINGS &) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

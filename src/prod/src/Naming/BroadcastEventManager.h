@@ -16,8 +16,8 @@ namespace Naming
         BroadcastWaiters const & get_NotificationRequests() { return pendingLocationNotificationRequests_; }
                 
         BroadcastEventManager(
-            __in Reliability::ServiceResolver & resolver, 
-            __in GatewayPsdCache & psdCache,
+            Reliability::ServiceResolver & resolver,
+            GatewayPsdCache & psdCache,
             GatewayEventSource const & trace,
             std::wstring const & gatewayTraceId);
         

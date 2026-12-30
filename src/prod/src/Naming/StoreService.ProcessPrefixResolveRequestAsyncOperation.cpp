@@ -22,8 +22,8 @@ namespace Naming
 
     StoreService::ProcessPrefixResolveRequestAsyncOperation::ProcessPrefixResolveRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -201,7 +201,7 @@ namespace Naming
             nameString = currentPrefix_.ToString())
         {
             HierarchyNameData nameData;
-            __int64 nameSequenceNumber = -1;
+            int64 nameSequenceNumber = -1;
 
             error = this->Store.TryReadData(
                 txSPtr,

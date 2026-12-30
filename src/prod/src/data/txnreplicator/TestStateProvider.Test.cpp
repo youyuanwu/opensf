@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ComReplicatorTypes.h"
-#include "TestHeaders.h"
+#include "Common/CommonConfig.h"
+#include "testcommon/ProviderTestTypes.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -27,9 +27,9 @@ namespace TransactionalReplicatorTests
 
     public:
         void Test_UndoOperationData(
-            __in KString const & value,
-            __in FABRIC_SEQUENCE_NUMBER version,
-            __in KAllocator & allocator);
+            KString const & value,
+            FABRIC_SEQUENCE_NUMBER version,
+            KAllocator & allocator);
 
     private:
         KtlSystem * underlyingSystem_;
@@ -38,22 +38,22 @@ namespace TransactionalReplicatorTests
         KtlSystem * CreateKtlSystem()
         {
             KtlSystem* underlyingSystem;
-            NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+            ktl::StatusCode status = KtlSystem::Initialize(false, &underlyingSystem);
 
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            underlyingSystem->SetStrictAllocationChecks(TRUE);
+            underlyingSystem->SetStrictAllocationChecks(true);
 
             return underlyingSystem;
         }
     };
 
     void TestStateProviderTests::Test_UndoOperationData(
-        __in KString const & value,
-        __in FABRIC_SEQUENCE_NUMBER version,
-        __in KAllocator & allocator)
+        KString const & value,
+        FABRIC_SEQUENCE_NUMBER version,
+        KAllocator & allocator)
     {
-        NTSTATUS status;
+        ktl::StatusCode status;
 
         KGuid partitionId; 
         partitionId.CreateNew();
@@ -88,9 +88,9 @@ namespace TransactionalReplicatorTests
     void Cases::Undo_Empty_0_SUCCess()
     {
         KtlSystem* underlyingSystem;
-        NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+        ktl::StatusCode status = KtlSystem::Initialize(false, &underlyingSystem);
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem->SetStrictAllocationChecks(TRUE);
+        underlyingSystem->SetStrictAllocationChecks(true);
 
         KFinally([&] { KtlSystem::Shutdown(); });
         {
@@ -107,9 +107,9 @@ namespace TransactionalReplicatorTests
     void Cases::Undo_NotEmoty_10000_SUCCess()
     {
         KtlSystem* underlyingSystem;
-        NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+        ktl::StatusCode status = KtlSystem::Initialize(false, &underlyingSystem);
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem->SetStrictAllocationChecks(TRUE);
+        underlyingSystem->SetStrictAllocationChecks(true);
 
         KFinally([&] { KtlSystem::Shutdown(); });
         {
@@ -129,9 +129,9 @@ namespace TransactionalReplicatorTests
     void Cases::Undo_Large_MAX_SUCCess()
     {
         KtlSystem* underlyingSystem;
-        NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+        ktl::StatusCode status = KtlSystem::Initialize(false, &underlyingSystem);
         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-        underlyingSystem->SetStrictAllocationChecks(TRUE);
+        underlyingSystem->SetStrictAllocationChecks(true);
 
         KFinally([&] { KtlSystem::Shutdown(); });
         {

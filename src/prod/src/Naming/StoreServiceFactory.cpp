@@ -22,9 +22,9 @@ namespace Naming
     StringLiteral const TraceComponent("Factory");
 
     StoreServiceFactory::StoreServiceFactory(
-        __in Reliability::FederationWrapper & federation, 
-        __in Reliability::ServiceAdminClient & adminClient,
-        __in Reliability::ServiceResolver & serviceResolver,
+        Reliability::FederationWrapper & federation,
+        Reliability::ServiceAdminClient & adminClient,
+        Reliability::ServiceResolver & serviceResolver,
         Api::IClientFactoryPtr const & clientFactory,
         std::wstring const & replicatorAddress,
         SecuritySettings const& securitySettings,
@@ -65,7 +65,7 @@ namespace Naming
         vector<byte> const & initializationData, 
         Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId,
-        __out Api::IStatefulServiceReplicaPtr & serviceReplica)
+        Api::IStatefulServiceReplicaPtr & serviceReplica)
     {
         ASSERT_IF(serviceType != ServiceModel::ServiceTypeIdentifier::NamingStoreServiceTypeId->ServiceTypeName, "StoreServiceFactory cannot create service of type '{0}'", serviceType);
         ASSERT_IF(serviceName.ToString() != ServiceModel::SystemServiceApplicationNameHelper::PublicNamingServiceName, "StoreServiceFactory cannot create service '{0}'", serviceName);

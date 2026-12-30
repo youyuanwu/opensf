@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessEnumeratePropertiesRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
-            __in StoreServiceProperties &,
+            NamingStore &,
+            StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
@@ -29,7 +29,7 @@ namespace Naming
     private:
         Common::ErrorCode InitializeEnumeration(
             TransactionSPtr const &,
-            __out EnumerationSPtr &);
+            EnumerationSPtr &);
 
         Common::ErrorCode EnumerateProperties(
             EnumerationSPtr const &);
@@ -40,7 +40,7 @@ namespace Naming
         std::wstring storeKeyPrefix_;
         std::vector<NamePropertyResult> propertyResults_;
         std::wstring lastEnumeratedPropertyName_;
-        __int64 propertiesVersion_;
+        int64 propertiesVersion_;
         FABRIC_ENUMERATION_STATUS enumerationStatus_;
         size_t replySizeThreshold_;
         size_t replyItemsSizeEstimate_;

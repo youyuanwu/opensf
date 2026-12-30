@@ -1,5 +1,6 @@
 #include "data/utilities/OperationTypes.h"
 #include "data/utilities/FileTypes.h"
+#include <KComAdapter.h>
 
 import std;
 import boost.ut;

@@ -12,7 +12,7 @@ import opensf.common.tracing;
 using namespace TxnReplicator::TestCommon;
 
 NoopStateProviderFactory::SPtr NoopStateProviderFactory::Create(
-    __in KAllocator& allocator)
+    KAllocator& allocator)
 {
     SPtr result = _new(TEST_STATE_PROVIDER_FACTORY_TAG, allocator) NoopStateProviderFactory();
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -21,9 +21,9 @@ NoopStateProviderFactory::SPtr NoopStateProviderFactory::Create(
     return result;
 }
 
-NTSTATUS NoopStateProviderFactory::Create(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+ktl::StatusCode NoopStateProviderFactory::Create(
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     KString::CSPtr typeName = factoryArguments.TypeName;
 

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <winerror.h>
 #include "LoggerNodeTypes.h"
 #include "Common/NtStatusInterop.h"
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/Threadpool.h"
 #include "Common/BoundedString.h"
-#include <winerror.h>
 
 import std;
 import opensf.common.tracing;
@@ -27,7 +27,7 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
     public:
     InitializeKtlLoggerAsyncOperation(
         KtlLoggerInitializationContext& asyncContext,
-        BOOLEAN useInprocLogger,
+        bool useInprocLogger,
         KtlLogManager::MemoryThrottleLimits const & memoryLimit,
         KtlLogManager::AcceleratedFlushLimits const & accelerateFlushLimit,
         KtlLogManager::SharedLogContainerSettings const & sharedLogSettings,
@@ -52,9 +52,9 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
     }
 
     private:
-    NTSTATUS StartKtlAsyncOperation(
-        __in KAsyncContextBase * const parentAsyncContext,
-        __in KAsyncContextBase::CompletionCallback callback)
+    Common::SfStatus StartKtlAsyncOperation(
+        KAsyncContextBase * const parentAsyncContext,
+        KAsyncContextBase::CompletionCallback callback) override
     {
         //
         // Call into the KTL async
@@ -73,7 +73,7 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
 
 private:   
     KtlLoggerInitializationContext::SPtr asyncContext_;
-    BOOLEAN useInprocLogger_;
+    bool useInprocLogger_;
     KtlLogManager::MemoryThrottleLimits memoryLimits_;  
     KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits_;   
     KtlLogManager::SharedLogContainerSettings sharedLogSettings_;
@@ -85,16 +85,14 @@ private:
 //
 void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
-    NTSTATUS status;
+    Common::SfStatus status;
     KtlLoggerInitializationContext::SPtr ktlLoggerInitContext;
-    BOOL b;
     
 #if !defined(PLATFORM_UNIX)          // TODO: Determine size of memory
     MEMORYSTATUSEX memoryStatusEx;
 
     memoryStatusEx.dwLength = sizeof(memoryStatusEx);
-    b = GlobalMemoryStatusEx(&memoryStatusEx);
-    if (!b)
+    if (!GlobalMemoryStatusEx(&memoryStatusEx))
     {
         Common::ErrorCode error = Common::ErrorCode::FromWin32Error(GetLastError());
         WriteError("KtlLoggerNode", "Line: {0}, Error {1}", __LINE__, error);
@@ -105,7 +103,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
     if (!owner_.useGlobalKtlSystem_)
     {
-        owner_.ktlSystem_->Activate(static_cast<ULONG>(timeoutHelper_.GetRemainingTime().TotalPositiveMilliseconds()));
+        owner_.ktlSystem_->Activate(static_cast<Common::Win32ULong>(timeoutHelper_.GetRemainingTime().TotalPositiveMilliseconds()));
         status = owner_.ktlSystem_->Status();
         if (! ktl::status::succeeded(status))
         {
@@ -116,7 +114,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
         // NOTE: This is needed for high performance of v2 replicator stack as more threads 
         // are used to perform completions of awaitables
-        owner_.ktlSystem_->SetDefaultSystemThreadPoolUsage(FALSE);
+        owner_.ktlSystem_->SetDefaultSystemThreadPoolUsage(false);
     }
 
 #if defined(UDRIVER)
@@ -155,28 +153,27 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     //
     // Configure SharedLogSettings
     //
-    BOOLEAN automaticMemoryConfiguration;
     KtlLoggerConfig& config = KtlLoggerConfig::GetConfig();
     ServiceModel::ServiceModelConfig& smConfig = ServiceModel::ServiceModelConfig::GetConfig();
     KtlLogManager::MemoryThrottleLimits memoryLimits;
     KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits;
 
-    static const LONGLONG oneKB = 1024;
-    static const LONG oneKBL = 1024;
-    LONGLONG value;
-    LONG valueL;
+    static const int64 oneKB = 1024;
+    static const Common::Win32Long oneKBL = 1024;
+    int64 value;
+    Common::Win32Long valueL;
 
     applicationSharedLogSettings_ = make_unique<KtlLogManager::SharedLogContainerSettings>();
     systemServicesSharedLogSettings_ = make_unique<KtlLogManager::SharedLogContainerSettings>();
 
-    const LONGLONG oneMB = 1024 * 1024;
-    ULONG valueU;
+    const int64 oneMB = 1024 * 1024;
+    Common::Win32ULong valueU;
     bool sharedLogIdOk = true;
     Guid g;
 
     std::wstring sharedLogPath;
     std::wstring sharedLogId;
-    LONGLONG sharedLogSizeInMB;
+    int64 sharedLogSizeInMB;
 
     //
     // NodeType settings take precidence over global settings
@@ -201,7 +198,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
     if (sharedLogId != L"")
     {
-        if (sharedLogId.size() < MAX_PATH)
+        if (sharedLogId.size() < KtlLoggerInitializationContext::WorkDirectoryCapacity)
         {
             //
             // get rid of { and } if present
@@ -268,9 +265,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
     CopyToFixedBuffer(applicationSharedLogSettings_->Path, sharedLogPath.c_str());
 
-    ::GUID const& gg = g.AsGUID();
-    KGuid kg = gg;
-    applicationSharedLogSettings_->LogContainerId = kg;
+    applicationSharedLogSettings_->LogContainerId = g.ToKGuid();
 
     value = sharedLogSizeInMB;
     applicationSharedLogSettings_->LogSize = value * oneMB;
@@ -279,7 +274,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     applicationSharedLogSettings_->MaximumNumberStreams = valueL;
 
     valueL = smConfig.SharedLogMaximumRecordSizeInKB;
-    applicationSharedLogSettings_->MaximumRecordSize = (ULONG)(valueL * oneKBL);
+    applicationSharedLogSettings_->MaximumRecordSize = static_cast<Common::Win32ULong>(valueL * oneKBL);
 
     valueU = smConfig.SharedLogCreateFlags;
     applicationSharedLogSettings_->Flags = valueU;
@@ -340,20 +335,10 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     //
     // Configure memory limits
     //
-    value = config.AutomaticMemoryConfiguration;
-    if (value == 0)
-    {
-        automaticMemoryConfiguration = FALSE;
-    }
-    else
-    {
-        automaticMemoryConfiguration = TRUE;
-    }
-
 #if !defined(PLATFORM_UNIX)
-    if (automaticMemoryConfiguration)
+    if (config.AutomaticMemoryConfiguration != 0)
     {
-        LONGLONG memorySizeInBytes = memoryStatusEx.ullTotalPhys;
+        int64 memorySizeInBytes = memoryStatusEx.ullTotalPhys;
 
         memoryLimits.WriteBufferMemoryPoolMin = memorySizeInBytes / 8;
         if (memoryLimits.WriteBufferMemoryPoolMin < KtlLogManager::MemoryThrottleLimits::_DefaultWriteBufferMemoryPoolMinMin)
@@ -377,7 +362,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         // longer latency than throttling. Note that the usable shared
         // log size is discounted by an eighth to account for padding.
         //
-        LONGLONG usablesharedlogsizeinbytes = (sharedLogSizeInMB * oneMB) - (sharedLogSizeInMB * (128 * oneKB));
+        int64 usablesharedlogsizeinbytes = (sharedLogSizeInMB * oneMB) - (sharedLogSizeInMB * (128 * oneKB));
 
         if (memoryLimits.WriteBufferMemoryPoolMin > usablesharedlogsizeinbytes)
         {
@@ -452,13 +437,13 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     int64 valueI64;
 
     valueI64 = config.PeriodicFlushTime.TotalSeconds();
-    memoryLimits.PeriodicFlushTimeInSec = (ULONG)valueI64;
+    memoryLimits.PeriodicFlushTimeInSec = static_cast<Common::Win32ULong>(valueI64);
 
     valueI64 = config.PeriodicTimerInterval.TotalSeconds();
-    memoryLimits.PeriodicTimerIntervalInSec = (ULONG)valueI64;
+    memoryLimits.PeriodicTimerIntervalInSec = static_cast<Common::Win32ULong>(valueI64);
 
     valueI64 = config.AllocationTimeout.TotalMilliseconds();
-    memoryLimits.AllocationTimeoutInMs = (ULONG)valueI64;
+    memoryLimits.AllocationTimeoutInMs = static_cast<Common::Win32ULong>(valueI64);
 
     value = config.SharedLogThrottleLimitInPercentUsed;
     if (value == 0)
@@ -474,7 +459,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     }
     else 
     {
-        memoryLimits.SharedLogThrottleLimit = (ULONG)value;
+        memoryLimits.SharedLogThrottleLimit = static_cast<Common::Win32ULong>(value);
     }
 
 
@@ -485,7 +470,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     {
         accelerateFlushLimits.AccelerateFlushActiveTimerInMs = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushActiveTimerInMs;
     } else {
-        accelerateFlushLimits.AccelerateFlushActiveTimerInMs = (ULONG)value;
+        accelerateFlushLimits.AccelerateFlushActiveTimerInMs = static_cast<Common::Win32ULong>(value);
     }
     
     value = config.AccelerateFlushPassiveTimerInMs;
@@ -494,7 +479,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     {
         accelerateFlushLimits.AccelerateFlushPassiveTimerInMs = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushPassiveTimerInMs;
     } else {
-        accelerateFlushLimits.AccelerateFlushPassiveTimerInMs = (ULONG)value;
+        accelerateFlushLimits.AccelerateFlushPassiveTimerInMs = static_cast<Common::Win32ULong>(value);
     }
     
     value = config.AccelerateFlushActivePercent;
@@ -503,7 +488,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     {
         accelerateFlushLimits.AccelerateFlushActivePercent = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushActivePercent;
     } else {
-        accelerateFlushLimits.AccelerateFlushActivePercent = (ULONG)value;
+        accelerateFlushLimits.AccelerateFlushActivePercent = static_cast<Common::Win32ULong>(value);
     }
     
     value = config.AccelerateFlushPassivePercent;
@@ -512,16 +497,16 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     {
         accelerateFlushLimits.AccelerateFlushPassivePercent = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushPassivePercent;
     } else {
-        accelerateFlushLimits.AccelerateFlushPassivePercent = (ULONG)value;
+        accelerateFlushLimits.AccelerateFlushPassivePercent = static_cast<Common::Win32ULong>(value);
     }   
     
     auto operation = shared_ptr<InitializeKtlLoggerAsyncOperation>(
         new(owner_.GetAllocator()) InitializeKtlLoggerAsyncOperation(
             *ktlLoggerInitContext,
 #if defined(PLATFORM_UNIX)
-            TRUE,
+            true,
 #else
-            FALSE,
+            false,
 #endif
             memoryLimits,
             accelerateFlushLimits,
@@ -625,7 +610,7 @@ AsyncOperationSPtr KtlLoggerNode::OnBeginOpen(
         parent);    
 }
 
-ErrorCode KtlLoggerNode::OnEndOpen(__in AsyncOperationSPtr const & asyncOperation)
+ErrorCode KtlLoggerNode::OnEndOpen(AsyncOperationSPtr const & asyncOperation)
 {
     std::unique_ptr<KtlLogManager::SharedLogContainerSettings> applicationSharedLogSettings;
     std::unique_ptr<KtlLogManager::SharedLogContainerSettings> systemServicesSharedLogSettings;
@@ -672,13 +657,13 @@ void KtlLoggerNode::TryUnregister()
 #endif  
 }
 
-NTSTATUS KtlLoggerNode::TryDeactivateKtlSystem(TimeSpan const timeout)
+Common::SfStatus KtlLoggerNode::TryDeactivateKtlSystem(TimeSpan const timeout)
 {
     if (!useGlobalKtlSystem_ && ktlSystem_)
     {
-        NTSTATUS status;
+        Common::SfStatus status;
         
-        ktlSystem_->Deactivate(static_cast<ULONG>(timeout.TotalPositiveMilliseconds()));
+        ktlSystem_->Deactivate(static_cast<Common::Win32ULong>(timeout.TotalPositiveMilliseconds()));
         status = ktlSystem_->Status();
         if (! ktl::status::succeeded(status))
         {
@@ -717,12 +702,12 @@ KtlSystem & KtlLoggerNode::get_KtlSystem() const
     return *ktlSystem_;
 }
 
-void KtlLoggerNode::WriteTraceInfo(ULONG A, ULONG B, ULONG C)
+void KtlLoggerNode::WriteTraceInfo(Common::Win32ULong A, Common::Win32ULong B, Common::Win32ULong C)
 {
     WriteInfo("KtlLoggerNode", "Ktl: {0}, {1}, {2}", A, B, C);
 }
 
-void KtlLoggerNode::WriteTraceError(ULONG A, ULONG B, NTSTATUS Status)
+void KtlLoggerNode::WriteTraceError(Common::Win32ULong A, Common::Win32ULong B, Common::SfStatus Status)
 {
     WriteError("KtlLoggerNode", "Ktl: {0}, {1}, Status {2}", A, B, Status);
 }
@@ -734,6 +719,5 @@ void KtlLoggerInitializationContext::TraceError(std::uint32_t line, ktl::StatusC
 
 void KtlLoggerInitializationContext::TraceDirectoryError(std::uint32_t line, bool missing) const
 {
-    static_assert(WorkDirectoryCapacity == MAX_PATH);
     TraceError(line, missing ? E_INVALIDARG : HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER));
 }

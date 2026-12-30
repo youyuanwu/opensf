@@ -60,7 +60,7 @@ namespace Naming
             void Cancel();
             bool ShouldNotify(
                 std::vector<Reliability::ConsistencyUnitId> const & cuids,
-                __out std::vector<Reliability::ConsistencyUnitId> & relevantCuids) const;
+                std::vector<Reliability::ConsistencyUnitId> & relevantCuids) const;
             void Notify(UserServiceCuidMap const & changedCuids);
 
         private:

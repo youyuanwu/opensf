@@ -5096,7 +5096,7 @@ ErrorCode ClusterManagerReplica::ProcessServiceGroupFromTemplate(
 
 ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartition> const & servicePartition)
 {
-    UNREFERENCED_PARAMETER(servicePartition);
+    (void)servicePartition;
 
 #ifndef SF_NATIVE_IMAGE_BUILDER
     auto setupError = imageBuilder_.VerifyImageBuilderSetup();

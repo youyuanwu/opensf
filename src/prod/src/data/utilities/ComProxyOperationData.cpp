@@ -7,17 +7,16 @@
 #include "OperationTypes.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data;
 using namespace Data::Utilities;
 
-NTSTATUS ComProxyOperationData::Create(
-    __in ULONG count,
-    __in FABRIC_OPERATION_DATA_BUFFER const * const buffers,
-    __in KAllocator & allocator,
-    __out OperationData::CSPtr & result)
+ktl::StatusCode ComProxyOperationData::Create(
+    std::uint32_t count,
+    FABRIC_OPERATION_DATA_BUFFER const * const buffers,
+    KAllocator & allocator,
+    OperationData::CSPtr & result)
 {
     if (!buffers)
     {

@@ -34,16 +34,16 @@ namespace TxnReplicator
 
         public:
             static SPtr Create(
-                __in Data::StateManager::FactoryArguments const & factoryArguments,
-                __in KAllocator & allocator);
+                Data::StateManager::FactoryArguments const & factoryArguments,
+                KAllocator & allocator);
 
             // Note: Add this ctor for Backup and Restore back compatible test to avoid throwing file not exist exception of the wrapper.
             // In the managed code, reliable dictionary is a wrapper of tsore, so when we do the back compatible test, dataStore is one 
             // actually restored from the file and we should ignore the wrapper.
             static SPtr Create(
-                __in Data::StateManager::FactoryArguments const & factoryArguments,
-                __in bool backCompatibleTest,
-                __in KAllocator & allocator);
+                Data::StateManager::FactoryArguments const & factoryArguments,
+                bool backCompatibleTest,
+                KAllocator & allocator);
 
         public: // Test Properties
             __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
@@ -57,39 +57,39 @@ namespace TxnReplicator
             
         public: // Test APIs
             ktl::Awaitable<void> GetAsync(
-                __out FABRIC_SEQUENCE_NUMBER & version,
-                __out KString::SPtr & value);
+                FABRIC_SEQUENCE_NUMBER & version,
+                KString::SPtr & value);
 
             ktl::Awaitable<void> GetAsync(
-                __in Common::TimeSpan const & timeout,
-                __out FABRIC_SEQUENCE_NUMBER & version,
-                __out KString::SPtr & value);
+                Common::TimeSpan const & timeout,
+                FABRIC_SEQUENCE_NUMBER & version,
+                KString::SPtr & value);
 
             ktl::Awaitable<bool> TryUpdateAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __in KStringView const & newValue,
-                __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-                __in_opt FABRIC_SEQUENCE_NUMBER oldVersion);
+                TxnReplicator::Transaction & transaction,
+                KStringView const & newValue,
+                FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+                FABRIC_SEQUENCE_NUMBER oldVersion);
 
             ktl::Awaitable<bool> TryUpdateAsync(
-                __in Common::TimeSpan const & timeout,
-                __in TxnReplicator::Transaction & transaction,
-                __in KStringView const & newValue,
-                __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-                __in_opt FABRIC_SEQUENCE_NUMBER oldVersion);
+                Common::TimeSpan const & timeout,
+                TxnReplicator::Transaction & transaction,
+                KStringView const & newValue,
+                FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+                FABRIC_SEQUENCE_NUMBER oldVersion);
 
             ktl::Awaitable<bool> TryRemoveMyself(
-                __in TxnReplicator::Transaction & transaction,
-                __in TxnReplicator::ITransactionalReplicator & replicator,
-                __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-                __in_opt FABRIC_SEQUENCE_NUMBER oldVersion);
+                TxnReplicator::Transaction & transaction,
+                TxnReplicator::ITransactionalReplicator & replicator,
+                FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+                FABRIC_SEQUENCE_NUMBER oldVersion);
 
             ktl::Awaitable<bool> TryRemoveMyself(
-                __in Common::TimeSpan const & timeout,
-                __in TxnReplicator::Transaction & transaction,
-                __in TxnReplicator::ITransactionalReplicator & replicator,
-                __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-                __in_opt FABRIC_SEQUENCE_NUMBER oldVersion);
+                Common::TimeSpan const & timeout,
+                TxnReplicator::Transaction & transaction,
+                TxnReplicator::ITransactionalReplicator & replicator,
+                FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+                FABRIC_SEQUENCE_NUMBER oldVersion);
 
         public: // Test Verify initialization parameters
             Data::Utilities::OperationData::CSPtr GetInitializationParameters() const;
@@ -97,106 +97,106 @@ namespace TxnReplicator
         public: // IStateProvider APIs.
             KUriView const GetName() const override;
 
-            KArray<StateProviderInfo> GetChildren(__in KUriView const & rootName) override;
+            KArray<StateProviderInfo> GetChildren(KUriView const & rootName) override;
 
         public: // State Provider Life cycle operations
-            VOID Initialize(
-                __in KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
-                __in KStringView const & workFolder,
-                __in_opt KSharedArray<IStateProvider2::SPtr> const * const children) override;
+            void Initialize(
+                KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
+                KStringView const & workFolder,
+                KSharedArray<IStateProvider2::SPtr> const * const children) override;
 
-            ktl::Awaitable<void> OpenAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<void> OpenAsync(ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> ChangeRoleAsync(
-                __in FABRIC_REPLICA_ROLE newRole,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                FABRIC_REPLICA_ROLE newRole,
+                ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<void> CloseAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<void> CloseAsync(ktl::CancellationToken const & cancellationToken) override;
             void Abort() noexcept override;
 
         public: // IStateProvide2 persisted state related APIs.
-            void PrepareCheckpoint(__in FABRIC_SEQUENCE_NUMBER checkpointLSN) override;
+            void PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN) override;
 
             ktl::Awaitable<void> PerformCheckpointAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> CompleteCheckpointAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RecoverCheckpointAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> BackupCheckpointAsync(
-                __in KString const & backupDirectory,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                KString const & backupDirectory,
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RestoreCheckpointAsync(
-                __in KString const & backupDirectory,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                KString const & backupDirectory,
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RemoveStateAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             OperationDataStream::SPtr GetCurrentState() override;
 
             ktl::Awaitable<void> BeginSettingCurrentStateAsync() override;
 
             ktl::Awaitable<void> SetCurrentStateAsync(
-                __in LONG64 stateRecordNumber,
-                __in Data::Utilities::OperationData const & operationData,
-                __in ktl::CancellationToken const& cancellationToken) override;
+                std::int64_t stateRecordNumber,
+                Data::Utilities::OperationData const & operationData,
+                ktl::CancellationToken const& cancellationToken) override;
 
             ktl::Awaitable<void> EndSettingCurrentStateAsync(
-                __in ktl::CancellationToken const& cancellationToken) override;
+                ktl::CancellationToken const& cancellationToken) override;
 
         public: // Remove State Provider operations. Table lock.
             ktl::Awaitable<void> PrepareForRemoveAsync(
-                __in TransactionBase const & transactionBase,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                TransactionBase const & transactionBase,
+                ktl::CancellationToken const & cancellationToken) override;
 
         public: // State Provider Operations
             ktl::Awaitable<OperationContext::CSPtr> ApplyAsync(
-                __in LONG64 logicalSequenceNumber,
-                __in TransactionBase const & transactionBase,
-                __in ApplyContext::Enum applyContext,
-                __in_opt Data::Utilities::OperationData const * const metadataPtr,
-                __in_opt Data::Utilities::OperationData const * const dataPtr) override;
+                std::int64_t logicalSequenceNumber,
+                TransactionBase const & transactionBase,
+                ApplyContext::Enum applyContext,
+                Data::Utilities::OperationData const * const metadataPtr,
+                Data::Utilities::OperationData const * const dataPtr) override;
 
-            void Unlock(__in OperationContext const & operationContext) override;
+            void Unlock(OperationContext const & operationContext) override;
 
         public:
             TestStateProvider(
-                __in Data::StateManager::FactoryArguments const & factoryArguments,
-                __in bool isBackCompatibleTest);
+                Data::StateManager::FactoryArguments const & factoryArguments,
+                bool isBackCompatibleTest);
             
         private:
             ktl::Awaitable<void> AcquireLock(
-                __in Common::TimeSpan const & timeout,
+                Common::TimeSpan const & timeout,
                 std::wstring const & caller);
 
             // CheckpointFile will save the CurrentVersion and CurrentValue
             ktl::Awaitable<void> CreateCheckpointFileAsync(
-                __in KString const & value,
-                __in FABRIC_SEQUENCE_NUMBER version,
-                __in bool writeCurrentFile);
+                KString const & value,
+                FABRIC_SEQUENCE_NUMBER version,
+                bool writeCurrentFile);
 
-            ktl::Awaitable<bool> OpenCheckpointFileAsync(__in KWString & filePath);
+            ktl::Awaitable<bool> OpenCheckpointFileAsync(KWString & filePath);
 
             ktl::Awaitable<void> SafeFileReplaceAsync(
-                __in KString const & checkpointFileName,
-                __in KString const & temporaryCheckpointFileName,
-                __in KString const & backupCheckpointFileName,
-                __in ktl::CancellationToken const & cancellationToken,
-                __in KAllocator & allocator);
+                KString const & checkpointFileName,
+                KString const & temporaryCheckpointFileName,
+                KString const & backupCheckpointFileName,
+                ktl::CancellationToken const & cancellationToken,
+                KAllocator & allocator);
 
             // Helper function to concat fileName to the workDirectory 
-            KString::CSPtr GetCheckpointFilePath(__in KStringView const & fileName);
+            KString::CSPtr GetCheckpointFilePath(KStringView const & fileName);
 
             void ThrowIfNotReadable() const;
 
             void TraceAndThrowOnFailure(
-                __in NTSTATUS status,
-                __in std::wstring const & traceInfo) const;
+                ktl::StatusCode status,
+                std::wstring const & traceInfo) const;
 
             KString::SPtr ReadInitializationParamaters();
 

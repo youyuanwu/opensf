@@ -125,7 +125,7 @@ namespace Naming
             Common::ComponentRoot const & root,
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId,
-            __in Reliability::FederationWrapper & federation);
+            Reliability::FederationWrapper & federation);
 
         virtual ~StoreServiceHealthMonitor();
 

@@ -17,7 +17,7 @@ using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
 void TestRestoreAsyncOperation::OnStart(
-    __in Common::AsyncOperationSPtr const & proxySPtr)
+    Common::AsyncOperationSPtr const & proxySPtr)
 {
     Common::Threadpool::Post([this, proxySPtr]()
     {
@@ -26,7 +26,7 @@ void TestRestoreAsyncOperation::OnStart(
 }
 
 void TestRestoreAsyncOperation::DoRestore(
-    __in Common::AsyncOperationSPtr const & operation)
+    Common::AsyncOperationSPtr const & operation)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -43,7 +43,7 @@ void TestRestoreAsyncOperation::DoRestore(
 }
 
 Common::ErrorCode TestRestoreAsyncOperation::End(
-    __in Common::AsyncOperationSPtr const & operation)
+    Common::AsyncOperationSPtr const & operation)
 {
     return AsyncOperation::End<TestRestoreAsyncOperation>(operation)->Error;
 }

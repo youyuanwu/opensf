@@ -24,7 +24,7 @@ namespace Naming
 
     StoreService::ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
+        NamingStore & namingStore,
         StoreServiceProperties & properties,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -49,7 +49,7 @@ namespace Naming
         stopwatch_.Start();
     }
 
-    ErrorCode StoreService::ProcessRequestAsyncOperation::End(AsyncOperationSPtr const & operation, __out MessageUPtr & result)
+    ErrorCode StoreService::ProcessRequestAsyncOperation::End(AsyncOperationSPtr const & operation, MessageUPtr & result)
     {
         auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
         result = std::move(casted->replyResult_);
@@ -380,7 +380,7 @@ namespace Naming
 
     ErrorCode StoreService::ProcessRequestAsyncOperation::EndRequestReplyToPeer(
         AsyncOperationSPtr const & requestOperation,
-        __out MessageUPtr & reply)
+        MessageUPtr & reply)
     {
         ErrorCode error = properties_.Router.EndRequestReplyToPeer(requestOperation, reply);
         if (!error.IsSuccess())
@@ -417,7 +417,7 @@ namespace Naming
 
     ErrorCode StoreService::ProcessRequestAsyncOperation::EndResolveNameLocation(
         AsyncOperationSPtr const & asyncOperation,
-        __out SystemServiceLocation & locationResult)
+        SystemServiceLocation & locationResult)
     {
         return ResolveNameLocationAsyncOperation::End(asyncOperation, locationResult, lastNameLocationVersion_);
     }  

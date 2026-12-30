@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         CompletedRequestAsyncOperation(
-            __in GatewayProperties & properties,
+            GatewayProperties & properties,
             Transport::FabricActivityHeader const & activityHeader,
             Common::ErrorCode const & error,
             Common::AsyncCallback const & callback, 

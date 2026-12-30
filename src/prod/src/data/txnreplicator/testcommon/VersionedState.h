@@ -17,9 +17,9 @@ namespace TxnReplicator
 
         public:
             static VersionedState::CSPtr Create(
-                __in FABRIC_SEQUENCE_NUMBER version,
-                __in KString const & value,
-                __in KAllocator & allocator) noexcept;
+                FABRIC_SEQUENCE_NUMBER version,
+                KString const & value,
+                KAllocator & allocator) noexcept;
 
         public:
             // Expose the IsStateChanged property for testing
@@ -31,8 +31,8 @@ namespace TxnReplicator
 
         private:
             VersionedState(
-                __in FABRIC_SEQUENCE_NUMBER version,
-                __in KString const & value);
+                FABRIC_SEQUENCE_NUMBER version,
+                KString const & value);
 
         private:
             FABRIC_SEQUENCE_NUMBER const version_;

@@ -9,4 +9,7 @@
 #include "FullCopyMode.h"
 #include "ReplicatedStoreSettings.h"
 #include "StoreConfig.h"
+
+import opensf.store.runtime;
+
 #include "KeyValueReplicaBaseTypes.h"

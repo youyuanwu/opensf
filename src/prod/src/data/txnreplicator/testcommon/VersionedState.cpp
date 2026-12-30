@@ -15,9 +15,9 @@ using namespace ktl;
 using namespace Data::Utilities;
 
 VersionedState::CSPtr VersionedState::Create(
-    __in FABRIC_SEQUENCE_NUMBER version,
-    __in KString const & value,
-    __in KAllocator & allocator) noexcept
+    FABRIC_SEQUENCE_NUMBER version,
+    KString const & value,
+    KAllocator & allocator) noexcept
 {
     CSPtr pointer = _new(KTL_TAG_TEST, allocator) VersionedState(version, value);
     ASSERT_IF(pointer == nullptr, "OOM while allocating VersionedState");
@@ -37,8 +37,8 @@ KString::CSPtr VersionedState::get_Value() const
 }
 
 VersionedState::VersionedState(
-    __in FABRIC_SEQUENCE_NUMBER version,
-    __in KString const & value)
+    FABRIC_SEQUENCE_NUMBER version,
+    KString const & value)
     : KObject()
     , KShared()
     , version_(version)

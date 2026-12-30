@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TSReplicaTypes.h"
+#include "Common/ComUnknownBase.h"
 #include "TSLocalStoreTypes.h"
 #include <kstream.h>
 #include <winerror.h>

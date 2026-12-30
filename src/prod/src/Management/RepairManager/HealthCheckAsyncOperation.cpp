@@ -83,7 +83,7 @@ bool HealthCheckAsyncOperation::IsHealthCheckNeeded()
     return needed;
 }
 
-void HealthCheckAsyncOperation::PerformHealthCheck(__in AsyncOperationSPtr const & thisSPtr)
+void HealthCheckAsyncOperation::PerformHealthCheck(AsyncOperationSPtr const & thisSPtr)
 {
     ClusterHealthQueryDescription clusterHealthQueryDescription;
 
@@ -100,8 +100,8 @@ void HealthCheckAsyncOperation::PerformHealthCheck(__in AsyncOperationSPtr const
 }
 
 void HealthCheckAsyncOperation::OnPerformHealthCheckComplete(
-    __in AsyncOperationSPtr const & operation,
-    __in bool expectedCompletedSynchronously)
+    AsyncOperationSPtr const & operation,
+    bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -130,7 +130,7 @@ void HealthCheckAsyncOperation::OnPerformHealthCheckComplete(
     UpdateStore(thisSPtr, error, isClusterHealthy);
 }
 
-void HealthCheckAsyncOperation::UpdateStore(__in AsyncOperationSPtr const & thisSPtr, __in ErrorCode clusterHealthError, __in bool isClusterHealthy)
+void HealthCheckAsyncOperation::UpdateStore(AsyncOperationSPtr const & thisSPtr, ErrorCode clusterHealthError, bool isClusterHealthy)
 {
     auto storeTx = owner_.CreateTransaction(this->ActivityId);
 
@@ -173,9 +173,9 @@ void HealthCheckAsyncOperation::UpdateStore(__in AsyncOperationSPtr const & this
 /// The return value indicates if any modification actually happened.
 /// </summary>
 bool HealthCheckAsyncOperation::ModifyHealthCheckStoreData(
-    __in ErrorCode clusterHealthError,
-    __in bool isClusterHealthy,
-    __inout HealthCheckStoreData & healthCheckStoreData)
+    ErrorCode clusterHealthError,
+    bool isClusterHealthy,
+    HealthCheckStoreData & healthCheckStoreData)
 {
     auto now = DateTime::Now();    
     auto expiry = RepairManagerConfig::GetConfig().HealthCheckSampleValidDuration;
@@ -234,8 +234,8 @@ bool HealthCheckAsyncOperation::ModifyHealthCheckStoreData(
 }
 
 void HealthCheckAsyncOperation::OnCommitComplete(
-    __in AsyncOperationSPtr const & operation,
-    __in bool expectedCompletedSynchronously)
+    AsyncOperationSPtr const & operation,
+    bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously)
     {

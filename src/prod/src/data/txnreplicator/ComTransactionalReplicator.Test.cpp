@@ -6,6 +6,8 @@
 #include "ComReplicatorTypes.h"
 #include "ktllogger/SharedLogSettings.h"
 #include "TestHeaders.h"
+#include "testcommon/TransactionalReplicator.TestCommon.Public.h"
+#include <SfStatus.h>
 
 import boost.ut;
 import opensf.common.tracing;

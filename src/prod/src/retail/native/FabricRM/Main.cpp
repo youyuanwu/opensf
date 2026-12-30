@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
 #include "Management/RepairManager/RepairReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
-#include <FabricRuntime_.h>
 #include "Hosting2/ApplicationHostContainer.h"
 #include "Common/TraceTextFileSink.h"
 #include "retail/native/ServiceHost.h"

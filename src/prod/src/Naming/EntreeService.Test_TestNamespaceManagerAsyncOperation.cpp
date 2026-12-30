@@ -33,7 +33,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("Test_TestNamespaceManager");
 
 EntreeService::Test_TestNamespaceManagerAsyncOperation::Test_TestNamespaceManagerAsyncOperation(
-    __in GatewayProperties & properties,
+    GatewayProperties & properties,
     MessageUPtr && request,
     TimeSpan timeout,
     AsyncCallback const & callback,

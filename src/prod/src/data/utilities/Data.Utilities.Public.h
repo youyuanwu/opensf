@@ -19,5 +19,5 @@
 #include "../data.public.h"
 
 #include "FileTypes.h"
-#include "OperationTypes.h"
+#include "ComOperationTypes.h"
 #include "LockTypes.h"
