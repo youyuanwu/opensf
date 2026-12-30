@@ -702,8 +702,8 @@ types remain shared with header-based callers. This is separate from
 Native process-only Hosting builds without including PAL headers. This
 includes `Hosting2`, its module providers (`SfHostingGuest` and
 `SfHostingNetwork` included), `Hosting2.Test` and `FabricHost`. The shared
-`SfComponentModules` target still compiles four interfaces against the
-upstream platform headers. It must not include Hosting2 headers:
+`SfComponentModules` target compiles four interfaces without SDK compatibility
+headers. It must not include Hosting2 headers:
 
 - [Common components](../../opensf/modules/common/components.cppm) supplies
   configuration, async operations, process and account APIs, tracing,
@@ -1299,17 +1299,19 @@ commands and Ninja dependencies of every native object, including module
 providers and tests. There are no per-target allowances. The diagnostic
 `--snapshot-pal-headers` output should be empty.
 
-The native build permits Linux [SDK headers](../../opensf/compat/sdk) only
-in the listed module providers, generated C interface IDs and Lease driver
-and API adapters. `check_modules.py` rejects direct and transitive SDK headers
-in all other sources, including new targets and each compilation of shared
-test sources. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
+The native build gives the Linux [SDK include directory](../../opensf/compat/sdk)
+only to ABI module providers, generated C interface IDs and Lease driver and API
+adapters. Use `opensf_module` for ordinary interfaces and `opensf_sdk_module`
+only for providers that need the private SDK include path. In mixed Lease
+targets the path is scoped to individual sources. `check_modules.py` rejects
+unused SDK include paths and checks direct and transitive headers for every
+compilation of each source. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
 from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
 `check_modules.py` rejects `windows.h` outside RPC consumers, the public
-Lease API and the file record and storage path providers. Import
+Lease API and the Win32 record provider. Import
 `opensf.win32.scalars` for ABI aliases and `opensf.win32.errors` for typed
 error codes. `opensf::win32::FromWin32` and `FromNt` preserve the SDK's
 HRESULT encodings. Use `Common::NtStatusInterop`
@@ -3447,6 +3449,9 @@ Common file adapter and HRESULT conversion implementation using modules.
 behavior of `Common::File::Delete`. Keep the lock
 exceptions `StatusConverter::ObjectClosed` and `StatusConverter::Timeout`
 in the SF status domain; KTL timeout and closed statuses are not equivalent.
+Use `opensf.data.paths` for storage path limits and file errors. Its private
+`opensf.win32.records` and `opensf.win32.errors` dependencies appear in
+consumer module maps, but storage core sources cannot import them directly.
 
 `txnreplicator.common` builds completion tasks, lock and operation contexts,
 recovery flags and state provider metadata without SDK headers or modules.

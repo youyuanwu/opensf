@@ -1,10 +1,9 @@
 module;
 
-#include "Common/ComContracts.h"
 import opensf.fabricruntime.internal;
-#include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"
 #include "api/definitions/InterfacePointers.h"
+#include "Common/ComBaseImports.h"
 #include "api/wrappers/ComEseLocalStoreSettingsResult.h"
 #include "api/wrappers/ComKeyValueStoreReplicaSettingsResult.h"
 #include "api/wrappers/ComKeyValueStoreReplicaSettings_V2Result.h"

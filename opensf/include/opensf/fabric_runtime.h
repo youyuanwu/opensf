@@ -2,10 +2,12 @@
 
 #include <chrono>
 #include <vector>
-#include <opensf/async_com.h>
 #include <opensf/stateful_service.h>
 #include <opensf/stateless_service.h>
+import opensf.async;
 import opensf.fabricruntime;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 
 namespace opensf
 {
@@ -18,7 +20,7 @@ namespace opensf
                 [end](auto context, com_ptr<Interface> & result)
                 {
                     auto hr = end(context, result.put_void());
-                    return SUCCEEDED(hr) && !result ? E_UNEXPECTED : hr;
+                    return hr >= 0 && !result ? win32::Unexpected : hr;
                 });
         }
 
@@ -38,7 +40,7 @@ namespace opensf
                 [instance = instance_, name = std::move(name), factory = std::move(factory), begin]
                 (DWORD milliseconds, auto callback, auto context) -> HRESULT
                 {
-                    if (!instance || name.empty() || !factory) { return E_POINTER; }
+                    if (!instance || name.empty() || !factory) { return Common::HResultValues::ArgumentNull; }
                     return (instance.get()->*begin)(name.data(), factory.get(), milliseconds, callback, context);
                 },
                 [instance = instance_, end](auto context) { return (instance.get()->*end)(context); });
@@ -59,7 +61,7 @@ namespace opensf
                 [](auto context, runtime & result)
                 {
                     auto hr = FabricEndCreateRuntime(context, result.instance_.put_void());
-                    return SUCCEEDED(hr) && !result.instance_ ? E_UNEXPECTED : hr;
+                    return hr >= 0 && !result.instance_ ? win32::Unexpected : hr;
                 });
         }
 

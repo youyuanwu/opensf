@@ -1,7 +1,5 @@
 module;
 
-#include <HandleValues.h>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
 #include "Common/KtlFabricSerializer.h"
@@ -37,7 +35,6 @@ module;
 #include "Common/Environment.h"
 #include "Common/FileWriter.h"
 #include "Common/SecurityUtility.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/AsyncOperationWaiter.h"
 #include "Common/TraceSession.h"
 #include "Common/ContainerEnvironment.h"
@@ -60,12 +57,6 @@ module;
 #include "Common/ParallelVectorAsyncOperation.h"
 #include "Common/ParameterValidator.h"
 #include "Common/ReaderQueue.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComAsyncOperationWaiter.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComCompletedAsyncOperationContext.h"
 using std::make_unique;
 #include "Common/Serializable.h"
 import opensf.common.json;
@@ -73,7 +64,6 @@ import opensf.common.json;
 #include "Common/JobHandle.h"
 #include "Common/WorkstationHandle.h"
 #include "Common/CompletedAsyncOperation.h"
-#include "Common/ComProxyConfigStore.h"
 #include "Common/X509PubKey.h"
 #include "Common/FileWriterLock.h"
 #include "Common/FileReaderLock.h"
@@ -92,6 +82,10 @@ import opensf.common.json;
 
 export module opensf.common.components;
 export import opensf.fabrictypes.internal;
+import opensf.common.com;
+import opensf.common.com.config;
+import opensf.win32.errors;
+import opensf.win32.records;
 
 export using ::ArrayPair;
 export using ::ArrayUtility;
@@ -567,12 +561,12 @@ export namespace opensf::abi
     inline constexpr auto NotSupported = STATUS_NOT_SUPPORTED;
     inline constexpr auto Pending = STATUS_PENDING;
     inline constexpr auto Unsuccessful = STATUS_UNSUCCESSFUL;
-    inline constexpr auto SocketInvalidArgument = WSAEINVAL;
-    inline constexpr auto AddressFamilyNotSupported = WSAEAFNOSUPPORT;
-    inline constexpr auto ConnectionAborted = WSAECONNABORTED;
-    inline constexpr auto OperationAborted = ERROR_OPERATION_ABORTED;
-    inline constexpr auto FalseResult = S_FALSE;
-    inline const auto InvalidHandle = INVALID_HANDLE_VALUE;
+    inline constexpr auto SocketInvalidArgument = opensf::win32::SocketInvalidArgument;
+    inline constexpr auto AddressFamilyNotSupported = opensf::win32::AddressFamilyNotSupported;
+    inline constexpr auto ConnectionAborted = opensf::win32::ConnectionAborted;
+    inline constexpr auto OperationAborted = opensf::win32::OperationAborted;
+    inline constexpr auto FalseResult = opensf::win32::FalseResult;
+    inline const auto InvalidHandle = opensf::win32::InvalidHandleValue;
     inline constexpr auto DebugPrivilege = opensf::win32::DebugPrivilege;
     inline constexpr auto ReadControl = opensf::win32::ReadControl;
     inline constexpr auto WriteDac = opensf::win32::WriteDac;
@@ -584,20 +578,20 @@ export namespace opensf::abi
     inline constexpr auto GenericExecute = opensf::win32::GenericExecute;
     inline constexpr auto FileGenericRead = opensf::win32::FileGenericRead;
     inline constexpr auto FileAllAccess = opensf::win32::FileAllAccess;
-    inline constexpr auto ControlCError = ERROR_CONTROL_C_EXIT;
+    inline constexpr auto ControlCError = opensf::win32::ControlCExit;
     inline constexpr auto ControlCStatus = STATUS_CONTROL_C_EXIT;
     inline constexpr auto Synchronize = opensf::win32::Synchronize;
     inline constexpr int DirectoryLink = 0x1;
     inline constexpr auto GroupDomainId = opensf::win32::GroupDomainId;
     inline constexpr auto UserDomainId = opensf::win32::UserDomainId;
-    inline constexpr auto Infinite = INFINITE;
+    inline constexpr auto Infinite = opensf::win32::Infinite;
     inline constexpr auto ProcessQueryInformation = 0x0400;
     inline constexpr auto ProcessQueryLimitedInformation = opensf::win32::ProcessQueryLimitedInformation;
     inline constexpr auto UserIdIndex = opensf::win32::UserIdIndex;
-    inline constexpr auto ErrorInvalidParameter = ERROR_INVALID_PARAMETER;
-    inline constexpr auto ErrorRetry = ERROR_RETRY;
-    inline constexpr auto ErrorFileNotFound = ERROR_FILE_NOT_FOUND;
-    inline constexpr auto ErrorPathNotFound = ERROR_PATH_NOT_FOUND;
-    inline constexpr auto ErrorInvalidName = ERROR_INVALID_NAME;
+    inline constexpr auto ErrorInvalidParameter = opensf::win32::InvalidParameter;
+    inline constexpr auto ErrorRetry = opensf::win32::Retry;
+    inline constexpr auto ErrorFileNotFound = opensf::win32::FileNotFound;
+    inline constexpr auto ErrorPathNotFound = opensf::win32::PathNotFound;
+    inline constexpr auto ErrorInvalidName = opensf::win32::InvalidName;
     inline constexpr int DetachedProcess = 0x00000008;
 }

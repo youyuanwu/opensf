@@ -6,8 +6,9 @@
 #include <exec/static_thread_pool.hpp>
 #include <exec/task.hpp>
 #include <unicode/ustring.h>
-#include <opensf/async_context.h>
+import opensf.async;
 import opensf.fabricruntime;
+import opensf.win32.scalars;
 
 namespace opensf
 {
@@ -31,12 +32,12 @@ namespace opensf
         {
             std::u16string input;
             while (*text) { input.push_back(*text++); }
-            if (input.size() > INT32_MAX / 3) { throw hresult_error(E_INVALIDARG); }
+            if (input.size() > INT32_MAX / 3) { throw hresult_error(Common::HResultValues::InvalidArgument); }
             std::string result(3 * input.size(), '\0');
             int32_t length = 0;
             UErrorCode error = U_ZERO_ERROR;
             u_strToUTF8(result.data(), result.size(), &length, input.data(), input.size(), &error);
-            if (U_FAILURE(error)) { throw hresult_error(E_INVALIDARG); }
+            if (U_FAILURE(error)) { throw hresult_error(Common::HResultValues::InvalidArgument); }
             result.resize(length);
             return result;
         }
@@ -48,18 +49,18 @@ namespace opensf
             {
                 if (text.size() > INT32_MAX || text.find('\0') != std::string::npos)
                 {
-                    throw hresult_error(E_INVALIDARG);
+                    throw hresult_error(Common::HResultValues::InvalidArgument);
                 }
                 std::u16string buffer(text.size(), u'\0');
                 int32_t length = 0;
                 UErrorCode error = U_ZERO_ERROR;
                 u_strFromUTF8(buffer.data(), buffer.size(), &length, text.data(), text.size(), &error);
-                if (U_FAILURE(error)) { throw hresult_error(E_INVALIDARG); }
+                if (U_FAILURE(error)) { throw hresult_error(Common::HResultValues::InvalidArgument); }
                 value_.assign(buffer.data(), buffer.data() + length);
                 value_.push_back(0);
             }
 
-            LPCWSTR STDMETHODCALLTYPE get_String() noexcept override { return value_.data(); }
+            LPCWSTR __cdecl get_String() noexcept override { return value_.data(); }
 
         private:
             std::vector<WCHAR> value_;
@@ -73,14 +74,14 @@ namespace opensf
         HRESULT end_address(IFabricAsyncOperationContext * context, IFabricStringResult ** address,
             IUnknown * owner) noexcept
         {
-            if (!address) { return E_POINTER; }
+            if (!address) { return Common::HResultValues::ArgumentNull; }
             *address = nullptr;
             std::string text;
             auto hr = end_async<std::string, Tag>(context, &text, owner);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
             try { *address = make<string_result>(text).detach(); }
             catch (...) { return exception_hresult(std::current_exception()); }
-            return S_OK;
+            return Common::HResultValues::Success;
         }
 
         template<class Service>
@@ -100,19 +101,19 @@ namespace opensf
             service_adapter(Scheduler scheduler, auto const & create, service_context context)
                 : scheduler_(std::move(scheduler)), service_(create(std::move(context))) {}
 
-            HRESULT STDMETHODCALLTYPE BeginClose(IFabricAsyncOperationCallback * callback,
+            HRESULT __cdecl BeginClose(IFabricAsyncOperationCallback * callback,
                 IFabricAsyncOperationContext ** context) noexcept final
             {
                 return begin_async<void, close_operation>(scheduler_,
                     [this] { return service_.close(); }, callback, context, this);
             }
 
-            HRESULT STDMETHODCALLTYPE EndClose(IFabricAsyncOperationContext * context) noexcept final
+            HRESULT __cdecl EndClose(IFabricAsyncOperationContext * context) noexcept final
             {
                 return end_async<void, close_operation>(context, nullptr, this);
             }
 
-            void STDMETHODCALLTYPE Abort() noexcept final { service_.abort(); }
+            void __cdecl Abort() noexcept final { service_.abort(); }
 
         protected:
             Scheduler scheduler_;
@@ -126,7 +127,7 @@ namespace opensf
             factory_adapter(LPCWSTR type, Scheduler scheduler, Create create)
                 : scheduler_(std::move(scheduler)), create_(std::move(create))
             {
-                if (!type) { throw hresult_error(E_POINTER); }
+                if (!type) { throw hresult_error(Common::HResultValues::ArgumentNull); }
                 type_ = to_utf8(type);
             }
 
@@ -134,16 +135,16 @@ namespace opensf
             HRESULT create(LPCWSTR type, FABRIC_URI name, ULONG size, ::byte const * data,
                 FABRIC_PARTITION_ID partition, std::int64_t id, typename Adapter::default_interface ** result) noexcept
             {
-                if (!result) { return E_POINTER; }
+                if (!result) { return Common::HResultValues::ArgumentNull; }
                 *result = nullptr;
-                if (!type || !name || (size && !data)) { return E_POINTER; }
+                if (!type || !name || (size && !data)) { return Common::HResultValues::ArgumentNull; }
                 try
                 {
-                    if (to_utf8(type) != type_) { return E_INVALIDARG; }
+                    if (to_utf8(type) != type_) { return Common::HResultValues::InvalidArgument; }
                     service_context info{partition, id, to_utf8(name), {}};
                     if (size) { info.initialization_data.assign(data, data + size); }
                     *result = make<Adapter>(scheduler_, create_, std::move(info)).detach();
-                    return S_OK;
+                    return Common::HResultValues::Success;
                 }
                 catch (...) { return exception_hresult(std::current_exception()); }
             }

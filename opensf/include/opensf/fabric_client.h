@@ -2,8 +2,10 @@
 
 #include <chrono>
 #include <span>
-#include <opensf/async_com.h>
+import opensf.async;
 import opensf.fabricclient;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 
 namespace opensf
 {
@@ -15,7 +17,7 @@ namespace opensf
         explicit node_list(com_ptr<IFabricGetNodeListResult> result) : result_(std::move(result))
         {
             auto list = result_ ? result_->get_NodeList() : nullptr;
-            if (!list || (list->Count && !list->Items)) { throw hresult_error(E_UNEXPECTED); }
+            if (!list || (list->Count && !list->Items)) { throw hresult_error(win32::Unexpected); }
         }
 
         auto begin() const noexcept { return items().begin(); }
@@ -49,7 +51,7 @@ namespace opensf
             return detail::timed_async_com<node_list>(timeout,
                 [client = query_](DWORD milliseconds, auto callback, auto context) -> HRESULT
                 {
-                    if (!client) { return E_POINTER; }
+                    if (!client) { return Common::HResultValues::ArgumentNull; }
                     FABRIC_NODE_QUERY_DESCRIPTION query{};
                     return client->BeginGetNodeList(&query, milliseconds, callback, context);
                 },
@@ -57,7 +59,7 @@ namespace opensf
                 {
                     com_ptr<IFabricGetNodeListResult> result;
                     auto hr = client->EndGetNodeList(context, result.put());
-                    if (SUCCEEDED(hr)) { nodes = node_list(std::move(result)); }
+                    if (hr >= 0) { nodes = node_list(std::move(result)); }
                     return hr;
                 });
         }

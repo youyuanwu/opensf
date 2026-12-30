@@ -18,6 +18,9 @@ include_directories("../../inc/public")
 
 add_library(objects_Lease OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
+    set_property(SOURCE ../Api.cpp ../isvalid.cpp ../LeaseLayerIo.cpp ../LeaseTransport.cpp
+        ../LeasLayr.cpp ../Leases.cpp ../LeaseAgent.cpp ../leaseapp.cpp
+        APPEND PROPERTY INCLUDE_DIRECTORIES "${OPENSF_SDK_DIR}")
     set_property(TARGET objects_Lease PROPERTY CXX_SCAN_FOR_MODULES ON)
 else()
     target_sources(objects_Lease PRIVATE ../stdafx.cpp)

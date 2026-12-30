@@ -7,11 +7,8 @@ using std::make_unique;
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
-#include <wincrypt.h>
-#include "Common/ComContracts.h"
+import opensf.win32.certificates;
 import opensf.fabricruntime.internal;
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/CommonEventSource.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Serializable.h"
@@ -28,6 +25,7 @@ import opensf.fabrictypes.internal;
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/Claim.h"
 #include "ServiceModel/transport/SecuritySettings.h"
+#include "Common/ComBaseImports.h"
 #include "ServiceModel/transport/ComSecurityCredentialsResult.h"
 #include "ServiceModel/transport/ClaimsRetrievalMetadata.h"
 #include "ServiceModel/AccessControl/ResourceType.h"
@@ -57,7 +55,7 @@ export using ::CERT_ALT_NAME_ENTRY;
 
 export namespace opensf::abi
 {
-    inline constexpr auto DnsAltName = CERT_ALT_NAME_DNS_NAME;
+    inline constexpr auto DnsAltName = opensf::win32::DnsName;
 }
 
 export namespace Common

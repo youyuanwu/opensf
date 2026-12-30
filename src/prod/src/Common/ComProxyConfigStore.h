@@ -7,12 +7,12 @@
 
 #include <functional>
 #include <string>
-#include "Common/InternalComContracts.h"
-#include "Common/ComPointer.h"
 #include "Common/ConfigStore.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/StringCollection.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon.internal;
 
 namespace Common
 {
@@ -34,7 +34,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            __out bool & isEncrypted) const; 
+            bool & isEncrypted) const;
        
         virtual void GetSections(
             Common::StringCollection & sectionNames, 
@@ -47,7 +47,7 @@ namespace Common
 
         static ConfigStoreSPtr Create();
         static ConfigStoreSPtr Create(GetConfigStoreImpl const & getConfigStore);
-        static ErrorCode FabricGetConfigStoreEnvironmentVariable(__out std::wstring & envVarName, __out std::wstring & envVarValue);
+        static ErrorCode FabricGetConfigStoreEnvironmentVariable(std::wstring & envVarName, std::wstring & envVarValue);
 
     private:
         bool DispatchUpdate(std::wstring const & section, std::wstring const & key);

@@ -33,10 +33,9 @@ PROVIDER_HEADERS = {target: IDL_HEADERS[name] for target, name in IDL_PROVIDERS.
 SDK_MODULE_SOURCES = {
     str(OPENSF_ROOT / "modules" / (name + ".cppm"))
     for name in (
-        "async", "client", "com", "runtime", "common/com", "common/com/config", "common/components",
-        "common/json/interfaces", "common/xml/interfaces", "data/paths", "data/runtime", "fabricclient/callbacks",
-        "fabricruntime/settings", "lease/types", "servicemodel/events", "servicemodel/replication",
-        "servicemodel/security", "store/runtime", "win32types", "win32/certificates", "win32/errors",
+        "com", "common/com",
+        "common/json/interfaces", "common/xml/interfaces", "data/runtime", "lease/types",
+        "win32types", "win32/certificates", "win32/errors",
         "win32/records", "win32/scalars", "win32/security",
     )
 }
@@ -258,9 +257,6 @@ NATIVE_REPLICA_TARGETS = {
 TRANSACTION_RUNTIME_FIXTURES = {
     "TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp", "TestComStateProviderFactory.cpp",
 }
-WINDOWS_ADAPTERS = (
-    "/opensf/modules/win32/records.cppm", "/opensf/modules/data/paths.cppm",
-)
 FILE_ADAPTERS = (
     "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
     "/Common/ComXmlFileStream.cpp", "/Common/RealConsole.Linux.cpp",
@@ -355,6 +351,11 @@ def check_map(build, obj, tracked_imports, target, module_files):
         allowed = set() if target in SDK_FREE_TARGETS else {"opensf.fabrictypes", "opensf.win32types"}
         if target in SDK_INTERNAL_TYPES_ONLY_TARGETS:
             allowed.add("opensf.fabrictypes.internal")
+        # CMake maps the path provider's dependencies, but storage must not import them itself.
+        if target not in SDK_FREE_TARGETS and "opensf.data.paths" in files:
+            direct = {item["logical-name"] for rule in scan["rules"] for item in rule.get("requires", [])}
+            if "opensf.data.paths" in direct:
+                allowed.update({"opensf.win32.errors", "opensf.win32.records"} - direct)
         for name in files.keys() & ((SDK_IMPORTS.keys() | {"opensf.com"}) - allowed):
             yield f"{obj}: unexpected SDK module dependency on {name}"
     for rule in scan["rules"]:
@@ -388,7 +389,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
-            target, source, forbidden = objects[obj]
+            target, source, forbidden, sdk_include = objects[obj]
             if obj in serialization_importers and (
                     "/Common/FabricSerialization.h" not in record or target in (
                         "objects_Common", "OpenSF.SerializationFields.Test") or obj.endswith((
@@ -410,8 +411,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             if not lease_api and target != "opensf_lease_types_module":
                 forbidden += ("/Lease/inc/public/leaselayerinc.h", "/Lease/inc/public/leaselayerpublic.h")
             if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
-                if not lease_api and not source.endswith(WINDOWS_ADAPTERS):
-                    yield f"{obj}: windows.h outside RPC, lease and file/path adapters"
+                if not lease_api and target != "opensf_win32_records_module":
+                    yield f"{obj}: windows.h outside RPC, lease and the record provider"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
             if ("/compat/sdk/winnt.h" in record and target != "opensf_win32_security_module"
@@ -424,6 +425,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                     and target != "opensf_win32_records_module"):
                 yield f"{obj}: wtypes.h outside generated SDK types and record provider"
             uses_pal = False
+            uses_sdk = False
             sdk_header_free = not (midl or iid or lease_api or source in SDK_MODULE_SOURCES)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
@@ -433,14 +435,18 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if sdk_header_free and path.lstrip().startswith(abi_prefixes):
-                    yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
+                if not uses_sdk and path.lstrip().startswith(abi_prefixes):
+                    uses_sdk = True
+                    if sdk_header_free:
+                        yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
                 if not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True
                     if not snapshot or obj in native_values:
                         yield f"{obj}: unexpected PAL dependency on {path.strip()}"
             if uses_pal:
                 pal_counts[target] += 1
+            if sdk_include and not uses_sdk:
+                yield f"{obj}: unused SDK include directory in native compiler command"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
 
@@ -483,8 +489,6 @@ def main():
             errors.append(f"{obj}: SDK overlay must be private to IDL providers")
         if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):
             errors.append(f"{obj}: raw MIDL include directory in native compiler command")
-        if (target in SDK_HEADER_FREE_TARGETS or "/ktl/src/tools/" in obj) and "compat/sdk" in command:
-            errors.append(f"{obj}: SDK include directory in native compiler command")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
         if target == "opensf_win32types_module":
@@ -638,7 +642,7 @@ def main():
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")
         if target != "opensf_common_xml_interfaces_module":
             forbidden += ("/xmllite.h",)
-        if target != "opensf_win32_certificates_module" and not source.as_posix().endswith("/servicemodel/security.cppm"):
+        if target != "opensf_win32_certificates_module":
             forbidden += ("/wincrypt.h",)
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
@@ -727,7 +731,7 @@ def main():
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in tracked_imports[name]:
                     forbidden += wrappers
-        objects[obj] = (target, source.as_posix(), forbidden)
+        objects[obj] = (target, source.as_posix(), forbidden, "compat/sdk" in command)
 
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")

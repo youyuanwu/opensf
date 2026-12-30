@@ -10,6 +10,8 @@ set(LEASE_TEST_SOURCES
 )
 
 if(BUILD_SF_NATIVE)
+    set_property(SOURCE ../LeaseLayerApi.Test.cpp "${OPENSF_TEST_DIR}/lease/LeaseWire.Linux.Test.cpp"
+        APPEND PROPERTY INCLUDE_DIRECTORIES "${OPENSF_SDK_DIR}")
     add_sf_test(Lease.Test ${LEASE_TEST_SOURCES} CONFIG "${OPENSF_TEST_DIR}/lease/Lease.Test.exe.cfg")
     target_link_libraries(Lease.Test PRIVATE Lease opensf::asio_module opensf::os_module)
     # Duration negotiation alone waits 49 seconds per address family.

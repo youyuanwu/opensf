@@ -18,6 +18,8 @@ add_library(objects_LeaseAgent OBJECT ${LINUX_SOURCES})
 add_library(${lib_LeaseAgent} STATIC $<TARGET_OBJECTS:objects_LeaseAgent>)
 
 if(BUILD_SF_NATIVE)
+    set_property(SOURCE ../DummyLeaseDriver.cpp ../LeaseAgent.cpp ../LeasePartner.cpp
+        APPEND PROPERTY INCLUDE_DIRECTORIES "${OPENSF_SDK_DIR}")
     set_property(TARGET objects_LeaseAgent PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_LeaseAgent PROPERTY CXX_SCAN_FOR_MODULES ON)
     target_sources(objects_LeaseAgent PRIVATE FILE_SET CXX_MODULES

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <opensf/service.h>
+import opensf.win32.errors;
 
 namespace opensf
 {
@@ -38,12 +39,12 @@ namespace opensf
         public:
             using service_adapter<IFabricStatefulServiceReplica, Service, Scheduler>::service_adapter;
 
-            HRESULT STDMETHODCALLTYPE BeginOpen(FABRIC_REPLICA_OPEN_MODE mode, IFabricStatefulServicePartition * partition,
+            HRESULT __cdecl BeginOpen(FABRIC_REPLICA_OPEN_MODE mode, IFabricStatefulServicePartition * partition,
                 IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) noexcept override
             {
-                if (!context) { return E_POINTER; }
+                if (!context) { return Common::HResultValues::ArgumentNull; }
                 *context = nullptr;
-                if (!partition) { return E_POINTER; }
+                if (!partition) { return Common::HResultValues::ArgumentNull; }
                 stateful_partition retained;
                 retained.copy_from(partition);
                 return begin_async<replicator, open_operation>(this->scheduler_,
@@ -51,20 +52,20 @@ namespace opensf
                     callback, context, this);
             }
 
-            HRESULT STDMETHODCALLTYPE EndOpen(IFabricAsyncOperationContext * context,
+            HRESULT __cdecl EndOpen(IFabricAsyncOperationContext * context,
                 IFabricReplicator ** result) noexcept override
             {
-                if (!result) { return E_POINTER; }
+                if (!result) { return Common::HResultValues::ArgumentNull; }
                 *result = nullptr;
                 replicator value;
                 auto hr = end_async<replicator, open_operation>(context, &value, this);
-                if (FAILED(hr)) { return hr; }
-                if (!value) { return E_UNEXPECTED; }
+                if (hr < 0) { return hr; }
+                if (!value) { return win32::Unexpected; }
                 *result = value.detach();
-                return S_OK;
+                return Common::HResultValues::Success;
             }
 
-            HRESULT STDMETHODCALLTYPE BeginChangeRole(FABRIC_REPLICA_ROLE role, IFabricAsyncOperationCallback * callback,
+            HRESULT __cdecl BeginChangeRole(FABRIC_REPLICA_ROLE role, IFabricAsyncOperationCallback * callback,
                 IFabricAsyncOperationContext ** context) noexcept override
             {
                 return begin_async<std::string, role_operation>(this->scheduler_,
@@ -72,7 +73,7 @@ namespace opensf
                     callback, context, this);
             }
 
-            HRESULT STDMETHODCALLTYPE EndChangeRole(IFabricAsyncOperationContext * context,
+            HRESULT __cdecl EndChangeRole(IFabricAsyncOperationContext * context,
                 IFabricStringResult ** address) noexcept override
             {
                 return end_address<role_operation>(context, address, this);
@@ -87,7 +88,7 @@ namespace opensf
             using factory_adapter<IFabricStatefulServiceFactory,
                 stateful_adapter<Service, Scheduler>, Scheduler, Create>::factory_adapter;
 
-            HRESULT STDMETHODCALLTYPE CreateReplica(LPCWSTR type, FABRIC_URI name, ULONG size, ::byte const * data,
+            HRESULT __cdecl CreateReplica(LPCWSTR type, FABRIC_URI name, ULONG size, ::byte const * data,
                 FABRIC_PARTITION_ID partition, FABRIC_REPLICA_ID id, IFabricStatefulServiceReplica ** result) noexcept override
             {
                 return this->create(type, name, size, data, partition, id, result);

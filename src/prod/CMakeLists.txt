@@ -230,8 +230,8 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(shared/serialization)
     target_include_directories(objects_serialization PRIVATE ktl/src/inc ktl/src/linuxinc)
 
+    set(OPENSF_SDK_DIR "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
     include_directories(. src shared shared/serialization/inc
-        "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
         ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
 
@@ -245,6 +245,8 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/Federation/lib)
     add_subdirectory(src/retail/native/FabricUUID)
     add_subdirectory(src/retail/native/InternalFabricUUID)
+    target_include_directories(objects_FabricUUID PRIVATE "${OPENSF_SDK_DIR}")
+    target_include_directories(objects_InternalFabricUUID PRIVATE "${OPENSF_SDK_DIR}")
     add_subdirectory(src/api)
     target_link_libraries(objects_ApiDefinitions PRIVATE ServiceModel)
     target_link_libraries(ApiDefinitions PUBLIC ServiceModel)
@@ -474,7 +476,8 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(FabricTransport PRIVATE opensf::fabrictransport_internal_module)
     target_link_libraries(objects_ReliableCollectionRuntimeImpl PRIVATE opensf::data_runtime_module)
     target_link_libraries(SfFormatting PRIVATE opensf::common_xml_interfaces_module opensf::common_com_module)
-    target_link_libraries(SfServiceModelModules PRIVATE opensf::win32_security_module)
+    target_link_libraries(SfServiceModelModules PRIVATE opensf::win32_security_module
+        opensf::win32_certificates_module opensf::common_com_module)
     target_link_libraries(objects_FileStoreService PRIVATE opensf::win32_security_module)
     target_link_libraries(objects_Common PRIVATE opensf::common_xml_interfaces_module)
     target_link_libraries(FabricCommonStatic PRIVATE opensf::common_com_config_module)

@@ -42,13 +42,17 @@ export namespace opensf::win32
     inline constexpr auto NotEnoughMemory = ERROR_NOT_ENOUGH_MEMORY;
     inline constexpr auto NotFound = ERROR_NOT_FOUND;
     inline constexpr auto OpenFailed = ERROR_OPEN_FAILED;
+    inline constexpr auto OperationAborted = ERROR_OPERATION_ABORTED;
     inline constexpr auto OutOfMemory = ERROR_OUTOFMEMORY;
     inline constexpr auto PathNotFound = ERROR_PATH_NOT_FOUND;
     inline constexpr auto ProcessAborted = ERROR_PROCESS_ABORTED;
+    inline constexpr auto Retry = ERROR_RETRY;
     inline constexpr auto SharingViolation = ERROR_SHARING_VIOLATION;
     inline constexpr auto Timeout = ERROR_TIMEOUT;
     inline constexpr auto UnhandledException = ERROR_UNHANDLED_EXCEPTION;
     inline constexpr auto WriteFault = ERROR_WRITE_FAULT;
+    inline constexpr auto AddressFamilyNotSupported = WSAEAFNOSUPPORT;
+    inline constexpr auto ConnectionAborted = WSAECONNABORTED;
     inline constexpr auto SocketFault = WSAEFAULT;
     inline constexpr auto SocketInterrupted = WSAEINTR;
     inline constexpr auto SocketInvalidArgument = WSAEINVAL;
