@@ -136,7 +136,7 @@ void CentralSecretServiceReplica::AddHandler(
 
 ErrorCode CentralSecretServiceReplica::OnOpen(ComPointer<IFabricStatefulServicePartition> const & servicePartition)
 {
-    UNREFERENCED_PARAMETER(servicePartition);
+    (void)servicePartition;
 
     // Cache service location since it will not change after open
     serviceLocation_ = SystemServiceLocation(
@@ -323,7 +323,7 @@ void CentralSecretServiceReplica::OnProcessMessageComplete(
     AsyncOperationSPtr const & asyncOperation,
     bool expectedCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(messageId);
+    (void)messageId;
 
     if (asyncOperation->CompletedSynchronously != expectedCompletedSynchronously)
     {
@@ -349,7 +349,7 @@ ErrorCode CentralSecretServiceReplica::QuerySecretResourceMetadata(
     __in Common::ActivityId const & activityId,
     __out ResourceMetadata & metadata)
 {
-    UNREFERENCED_PARAMETER(activityId);
+    (void)activityId;
 
     vector<SecretReference> secretRefs;
     vector<Secret> secrets;

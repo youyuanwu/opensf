@@ -22,8 +22,8 @@ namespace Naming
 
     StoreService::ProcessInnerDeleteNameRequestAsyncOperation::ProcessInnerDeleteNameRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -81,7 +81,7 @@ namespace Naming
         }
 
         // Can't delete a name that doesn't exist
-        _int64 currentSequenceNumber = -1;
+        int64 currentSequenceNumber = -1;
         error = this->Store.TryGetCurrentSequenceNumber(
             txSPtr,
             dataType,

@@ -32,7 +32,7 @@ namespace Store
             Api::IStoreEventHandlerPtr const & storeEventHandler,
             Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
             Api::IClientFactoryPtr const & clientFactory,
-            __out Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica) override;
+            Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica) override;
 
         Common::ErrorCode CreateKeyValueStoreReplica_V2(
             Common::Guid const & partitionId,
@@ -41,7 +41,7 @@ namespace Store
             FABRIC_REPLICATOR_SETTINGS const & replicatorSettings,
             Api::IStoreEventHandlerPtr const & storeEventHandler,
             Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
-            __out Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica) override;
+            Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica) override;
 
     private:
 
@@ -57,7 +57,7 @@ namespace Store
             Api::IStoreEventHandlerPtr const & storeEventHandler,
             Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
             Api::IClientFactoryPtr const & clientFactory,
-            __out Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica);
+            Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica);
 
         Common::ErrorCode ForceCreateKeyValueStoreReplica_V2(
             Common::Guid const & partitionId,
@@ -68,11 +68,11 @@ namespace Store
             void * publicLocalStoreSettings,
             Api::IStoreEventHandlerPtr const & storeEventHandler,
             Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
-            __out Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica);
+            Api::IKeyValueStoreReplicaPtr & keyValueStoreReplica);
 
         Common::ErrorCode GetEseLocalStoreSettings(
             FABRIC_LOCAL_STORE_KIND storeKind,
             void * publicLocalStoreSettings,
-            __out EseLocalStoreSettings &);
+            EseLocalStoreSettings &);
     };
 }

@@ -3213,12 +3213,16 @@ owns all 31 registrations.
 without either concrete engine or the generated runtime headers. Use
 `StoreDataTypes.h` for records and transactions. `KeyValueReplicaBaseTypes.h`
 declares the settings used by reference or pointer; `KeyValueReplicaTypes.h`
-also includes the concrete settings. Native replica consumers import
-`opensf.store.runtime` for COM pointer members. Keep `FabricRuntime_.h` in
+also includes the concrete settings and imports `opensf.store.runtime` for
+COM pointer members. Link `SfStoreRuntime` for these consumers. Keep `FabricRuntime_.h` in
 the adapters that call internal interfaces. For TStore adapters use `TSComponentTypes.h`
 for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
 `TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
-These three bundles work without SDK headers. Use `Common::SfStatus` for
+These bundles work without SDK headers. `TSSettingsTypes.h` uses the
+[shared-log configuration](../../src/prod/src/ServiceModel/data/txnreplicator/SharedLogConfigTypes.h)
+without the KTL log container or the COM result wrapper. The wrapper belongs
+in `opensf.servicemodel.replication`. `ClusterManager.SingleNode.Test` checks
+the V2 settings round trip and rejects a missing shared log. Use `Common::SfStatus` for
 NT status values, `Common::SfResult` for HRESULTs and `int64` for LSNs.
 `TSReplicaTypes.h` adds the state provider and change handler interfaces;
 `TSLocalStoreTypes.h` supplies the node logger and local store declarations.
@@ -3348,7 +3352,9 @@ Common's error and GUID declarations need `opensf.fabrictypes` and
 checks the include paths, Ninja dependencies and module maps for both targets.
 
 Use [SharedLogSettings.h](../../src/prod/src/ktllogger/SharedLogSettings.h)
-for the serializable record. Conversion from Service Model and trace
+for the serializable record. `SharedLogSettingsTypes.h` combines that record
+with the Service Model configuration without generated runtime interfaces.
+Conversion from Service Model and trace
 formatting live in `KtlLoggerNode`, outside the native log interfaces.
 `OpenSF.LogicalLog.Test` checks the full 512-unit UTF-16 path, GUIDs and
 size fields, plus an append, flush and read through the file-backed log.

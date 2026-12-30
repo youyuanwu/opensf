@@ -92,8 +92,8 @@ namespace Store
     ErrorCode StoreFactory::CreateEseLocalStore(StoreFactoryParameters const & parameters, ILocalStoreSPtr & store)
     {
 #ifdef PLATFORM_UNIX
-        UNREFERENCED_PARAMETER(parameters);
-        UNREFERENCED_PARAMETER(store);
+        (void)parameters;
+        (void)store;
 
         return ErrorCode(ErrorCodeValue::NotImplemented, L"ESE not supported in Linux for RA");
 #else
@@ -163,7 +163,7 @@ namespace Store
     ErrorCode StoreFactory::HandleTStoreMigration(StoreFactoryParameters const & parameters)
     {
 #ifdef PLATFORM_UNIX
-        UNREFERENCED_PARAMETER(parameters);
+        (void)parameters;
 
         return ErrorCodeValue::Success;
 #else

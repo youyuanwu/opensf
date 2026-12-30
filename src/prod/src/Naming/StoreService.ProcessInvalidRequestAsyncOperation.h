@@ -13,8 +13,8 @@ namespace Naming
     public:
         ProcessInvalidRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore & namingStore,
-            __in StoreServiceProperties & properties,
+            NamingStore & namingStore,
+            StoreServiceProperties & properties,
             Common::ErrorCode const & error,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,

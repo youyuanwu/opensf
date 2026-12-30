@@ -25,8 +25,8 @@ namespace Naming
 
     StoreService::ProcessEnumeratePropertiesRequestAsyncOperation::ProcessEnumeratePropertiesRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -139,9 +139,9 @@ namespace Naming
 
     ErrorCode StoreService::ProcessEnumeratePropertiesRequestAsyncOperation::InitializeEnumeration(
         TransactionSPtr const & txSPtr,
-        __out EnumerationSPtr & enumSPtr)
+        EnumerationSPtr & enumSPtr)
     {
-        __int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
         EnumerationSPtr nameEnumSPtr;
 
         ErrorCode error = Store.CreateEnumeration(txSPtr, Constants::NonHierarchyNameEntryType, this->Name.Name, nameEnumSPtr);

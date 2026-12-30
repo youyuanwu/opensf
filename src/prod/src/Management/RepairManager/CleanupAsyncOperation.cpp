@@ -23,7 +23,7 @@ using namespace Management::RepairManager;
 StringLiteral const TraceComponent("CleanupAsyncOperation");
 
 CleanupAsyncOperation::CleanupAsyncOperation(
-    __in RepairManagerServiceReplica & owner,
+    RepairManagerServiceReplica & owner,
     Store::ReplicaActivityId const & activityId,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)

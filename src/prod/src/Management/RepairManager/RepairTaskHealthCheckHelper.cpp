@@ -20,13 +20,13 @@ StringLiteral const TraceComponent("RepairTaskHealthCheckHelper");
 /// a few more parameters just for unit-testability.
 /// <summary>
 RepairTaskHealthCheckState::Enum RepairTaskHealthCheckHelper::ComputeHealthCheckState(
-    __in Store::ReplicaActivityId const & replicaActivityId,
-    __in wstring const & taskId,
-    __in DateTime const & lastErrorAt,
-    __in DateTime const & lastHealthyAt,
-    __in DateTime const & healthCheckStart,
-    __in DateTime const & windowStart,
-    __in TimeSpan const & timeout)
+    Store::ReplicaActivityId const & replicaActivityId,
+    wstring const & taskId,
+    DateTime const & lastErrorAt,
+    DateTime const & lastHealthyAt,
+    DateTime const & healthCheckStart,
+    DateTime const & windowStart,
+    TimeSpan const & timeout)
 {    
     auto healthCheckState = RepairTaskHealthCheckState::InProgress;
     auto now = DateTime::Now();    

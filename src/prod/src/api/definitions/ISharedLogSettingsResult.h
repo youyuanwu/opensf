@@ -12,6 +12,6 @@ namespace Api
     public:
         virtual ~ISharedLogSettingsResult() {};
 
-        virtual void ToPublicApi(__in Common::ScopedHeap &, __out KTLLOGGER_SHARED_LOG_SETTINGS &) const = 0;
+        virtual void ToPublicApi(Common::ScopedHeap &, KTLLOGGER_SHARED_LOG_SETTINGS &) const = 0;
     };
 }

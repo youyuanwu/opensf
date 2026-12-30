@@ -13,7 +13,7 @@ namespace Management
         {
         public:
             UpdateRepairTaskHealthPolicyAsyncOperation(
-                __in RepairManagerServiceReplica &,
+                RepairManagerServiceReplica &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,
@@ -21,7 +21,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
 
             UpdateRepairTaskHealthPolicyAsyncOperation(
-                __in RepairManagerServiceReplica &,
+                RepairManagerServiceReplica &,
                 UpdateRepairTaskHealthPolicyMessageBody &&,
                 Common::ActivityId const &,
                 Common::TimeSpan const,

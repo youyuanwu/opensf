@@ -19,8 +19,8 @@ using namespace std;
 using namespace Management::RepairManager;
 
 RepairManagerQueryMessageHandler::RepairManagerQueryMessageHandler(
-    __in RepairManagerServiceReplica & owner,
-    __in QueryMessageHandler & queryMessageHandler,
+    RepairManagerServiceReplica & owner,
+    QueryMessageHandler & queryMessageHandler,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
     TimeSpan const timeout,
@@ -43,7 +43,7 @@ AsyncOperationSPtr RepairManagerQueryMessageHandler::BeginAcceptRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
+    (void)clientRequest;
     return queryMessageHandler_.BeginProcessQueryMessage(Request, timespan, callback, parent);
 }
 

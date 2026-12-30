@@ -12,7 +12,7 @@ namespace Naming
     public:
         ProcessDeleteServiceRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
+            NamingStore &,
             StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,

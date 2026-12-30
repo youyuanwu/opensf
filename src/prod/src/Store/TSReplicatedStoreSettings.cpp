@@ -96,7 +96,7 @@ namespace Store
 
     ErrorCode TSReplicatedStoreSettings::FromPublicApi(
         FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 const & publicSettings,
-        __out unique_ptr<TSReplicatedStoreSettings> & result)
+        unique_ptr<TSReplicatedStoreSettings> & result)
     {
         result = make_unique<TSReplicatedStoreSettings>();
 
@@ -120,8 +120,8 @@ namespace Store
     }
 
     void TSReplicatedStoreSettings::ToPublicApi(
-        __in ScopedHeap & heap, 
-        __out FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 & publicSettings) const
+        ScopedHeap & heap,
+        FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 & publicSettings) const
     {
         if (sharedLogSettings_.get() != nullptr)
         {

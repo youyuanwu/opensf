@@ -22,8 +22,8 @@ namespace Naming
 
     StoreService::ProcessCreateNameRequestAsyncOperation::ProcessCreateNameRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -44,8 +44,8 @@ namespace Naming
 
     StoreService::ProcessCreateNameRequestAsyncOperation::ProcessCreateNameRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         bool isExplicitRequest,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -447,7 +447,7 @@ namespace Naming
             this->Error);
     }
 
-    Common::ErrorCode StoreService::ProcessCreateNameRequestAsyncOperation::PrepareWriteCurrentName(__out TransactionSPtr & outTxSPtr)
+    Common::ErrorCode StoreService::ProcessCreateNameRequestAsyncOperation::PrepareWriteCurrentName(TransactionSPtr & outTxSPtr)
     {
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -462,7 +462,7 @@ namespace Naming
         wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
 
         HierarchyNameData parentNameData;
-        _int64 parentNameSequenceNumber = -1;
+        int64 parentNameSequenceNumber = -1;
 
         // All hierarchy names must be created by extending a parent name in the hierarchy. 
         // Doing this has the effect of serializing subname and property writes but 
@@ -511,7 +511,7 @@ namespace Naming
             UserServiceState::None, 
             DateTime::Now().Ticks); // base store version acts as instance id across deletes
 
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
         error = Store.TryReadData(txSPtr, dataType, nameString, nameData, nameSequenceNumber);
        
         if (error.IsSuccess())

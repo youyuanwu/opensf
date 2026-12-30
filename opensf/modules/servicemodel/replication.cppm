@@ -32,6 +32,7 @@ module;
 #include "ServiceModel/data/txnreplicator/SLConfigValues.h"
 #include "ServiceModel/data/txnreplicator/KvsSystemServiceConfig.h"
 #include "ServiceModel/data/txnreplicator/KtlLoggerSharedLogSettings.h"
+#include "api/wrappers/ComSharedLogSettingsResult.h"
 
 export module opensf.servicemodel.replication;
 

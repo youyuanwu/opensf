@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <winerror.h>
 #include "RolloutOperationTypes.h"
 #include "Common/FabricEnvironment.h"
 #include "ProcessFabricProvisionContextAsyncOperation.h"

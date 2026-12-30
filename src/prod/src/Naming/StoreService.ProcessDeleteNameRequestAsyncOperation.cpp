@@ -23,8 +23,8 @@ namespace Naming
 
     StoreService::ProcessDeleteNameRequestAsyncOperation::ProcessDeleteNameRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -46,8 +46,8 @@ namespace Naming
 
     StoreService::ProcessDeleteNameRequestAsyncOperation::ProcessDeleteNameRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         bool isExplicitRequest,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -528,7 +528,7 @@ namespace Naming
             this->NameString);
     }
         
-    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::PrepareDeleteCurrentName(__out TransactionSPtr & outTxSPtr)
+    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::PrepareDeleteCurrentName(TransactionSPtr & outTxSPtr)
     {
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -542,7 +542,7 @@ namespace Naming
         wstring const & nameString = tentativeNames_.CurrentNameString;
         
         // Can't delete a name that doesn't exist
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
         EnumerationSPtr enumSPtr(nullptr);
         error = this->Store.TryGetCurrentSequenceNumber(
             txSPtr,
@@ -620,7 +620,7 @@ namespace Naming
         //            
         if (tentativeNames_.IsCurrentNameCompletePending)
         {
-            _int64 parentNameSequenceNumber = -1;
+            int64 parentNameSequenceNumber = -1;
             wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
             error = this->Store.TryGetCurrentSequenceNumber(
                 txSPtr,
@@ -680,7 +680,7 @@ namespace Naming
         return error;
     }
 
-    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CreateRevertDeleteTransaction(__out TransactionSPtr & txSPtr)
+    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CreateRevertDeleteTransaction(TransactionSPtr & txSPtr)
     {
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
 
@@ -691,7 +691,7 @@ namespace Naming
 
         EnumerationSPtr enumSPtr = nullptr;
 
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
         wstring const & dataType = Constants::HierarchyNameEntryType;
         wstring const & nameString = tentativeNames_.CurrentNameString;
         error = Store.TryGetCurrentSequenceNumber(txSPtr, dataType, nameString, nameSequenceNumber, enumSPtr);
@@ -718,7 +718,7 @@ namespace Naming
     }
 
     ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CheckNameCanBeDeleted(
-        __in EnumerationSPtr & enumSPtr, 
+        EnumerationSPtr & enumSPtr,
         NamingUri const & name,
         wstring const & nameString,
         HierarchyNameData const & nameData)

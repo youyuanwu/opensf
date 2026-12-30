@@ -13,7 +13,7 @@ namespace Management
         {
         public:
             DeleteRepairRequestAsyncOperation(
-                __in RepairManagerServiceReplica &,
+                RepairManagerServiceReplica &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,
@@ -21,7 +21,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
 
             DeleteRepairRequestAsyncOperation(
-                __in RepairManagerServiceReplica &,
+                RepairManagerServiceReplica &,
                 DeleteRepairTaskMessageBody &&,
                 Common::ActivityId const &,
                 Common::TimeSpan const,

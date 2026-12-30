@@ -451,6 +451,18 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/retail/native/FabricDnsService)
     # OpenSF clients use the same SDK declarations and link helpers as retail tools.
     add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
+    # KeyValueReplicaTypes.h stores runtime interface pointers by value.
+    foreach(target IN ITEMS objects_StoreService objects_ManagementRepairManager
+            objects_CentralSecretService objects_HealthManager objects_ClusterManager
+            objects_ManagementSubsystem objects_FabricRuntime objects_FabricNode
+            Fabric FileStoreServiceExe FabricRM FabricCSS)
+        target_link_libraries(${target} PRIVATE SfStoreRuntime)
+    endforeach()
+    if(BUILD_TESTING)
+        foreach(target IN ITEMS Naming.Test ClusterManager.SingleNode.Test OpenSF.ManagementSubsystem.Test FabricNode.Test)
+            target_link_libraries(${target} PRIVATE SfStoreRuntime)
+        endforeach()
+    endif()
     opensf_prepare_sdk_imports()
     set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)

@@ -5,6 +5,13 @@
 
 #pragma once
 
+struct IFabricCodePackageActivationContext;
+struct IFabricDataLossHandler;
+struct IFabricPrimaryReplicator;
+struct IFabricStatefulServicePartition;
+struct IFabricStateProvider2Factory;
+struct IFabricTransactionalReplicatorRuntimeConfigurations;
+
 namespace TxnReplicator
 {
     class ITransactionalReplicatorFactory

@@ -2594,7 +2594,7 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validH
         expectedUpgradeMode);
 
     VERIFY(
-        policyDescription->ForceRestart == TRUE,
+        policyDescription->ForceRestart == 1,
         "ForceRestart mismatch {0} != {1}",
         policyDescription->ForceRestart,
         true);
@@ -2660,7 +2660,7 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validH
         auto healthPolicy = reinterpret_cast<FABRIC_APPLICATION_HEALTH_POLICY *>(policyDescriptionEx->HealthPolicy);
 
         VERIFY(
-            healthPolicy->ConsiderWarningAsError == (internalDescription.HealthPolicy.ConsiderWarningAsError ? TRUE : FALSE),
+            healthPolicy->ConsiderWarningAsError == (internalDescription.HealthPolicy.ConsiderWarningAsError ? 1 : 0),
             "Health Policy ConsiderWarningAsError mismatch {0} != {1}",
             healthPolicy->ConsiderWarningAsError,
             internalDescription.HealthPolicy.ConsiderWarningAsError);
@@ -3057,7 +3057,7 @@ void ClusterManagerTest::FabricUpgradeDescriptionUnitTestHelper(bool validHealth
         expectedUpgradeMode);
 
     VERIFY(
-        policyDescription->ForceRestart == TRUE,
+        policyDescription->ForceRestart == 1,
         "ForceRestart mismatch {0} != {1}",
         policyDescription->ForceRestart,
         true);
@@ -3118,7 +3118,7 @@ void ClusterManagerTest::FabricUpgradeDescriptionUnitTestHelper(bool validHealth
     auto policyDescriptionEx2 = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX2 *>(policyDescriptionEx->Reserved);
 
     VERIFY(
-        policyDescriptionEx2->EnableDeltaHealthEvaluation == (internalDescription.EnableDeltaHealthEvaluation ? TRUE : FALSE),
+        policyDescriptionEx2->EnableDeltaHealthEvaluation == (internalDescription.EnableDeltaHealthEvaluation ? 1 : 0),
         "EnableDeltaHealthEvaluation mismatch {0} != {1}",
         policyDescriptionEx2->EnableDeltaHealthEvaluation,
         internalDescription.EnableDeltaHealthEvaluation);
@@ -3605,7 +3605,7 @@ shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescripti
     }
     __if_not_exists (TPublicUpdateDescription::ApplicationName)
     {
-        UNREFERENCED_PARAMETER(name);
+        (void)name;
         publicDescription.UpgradeKind = FABRIC_UPGRADE_KIND_ROLLING;
 
         policyDescriptionEx2.UpgradeHealthPolicy = &upgradeHealthPolicy;
@@ -3653,8 +3653,8 @@ shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescripti
         FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_FORCE_RESTART,
         policyDescription,
         ForceRestart,
-        FALSE,
-        static_cast<int>(TRUE)+1)
+        0,
+        2)
 
     SET_UPDATE_DESCRIPTION_VALUE(
         FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_REPLICA_SET_CHECK_TIMEOUT,
@@ -3777,7 +3777,7 @@ void ClusterManagerTest::VerifyUpdateDescription(
     }
     __if_not_exists (TUpdateDescription::ApplicationName)
     {
-        UNREFERENCED_PARAMETER(name);
+        (void)name;
     }
 
     VERIFY_UPDATE_DESCRIPTION_VALUE(
@@ -3863,7 +3863,7 @@ void ClusterManagerTest::VerifyApplicationHealthPoliciesEqual(ApplicationHealthP
 void ClusterManagerTest::VerifyClusterHealthPolicy(FABRIC_CLUSTER_HEALTH_POLICY const & publicPolicy, ClusterHealthPolicy const & internalPolicy)
 {
     VERIFY(
-        publicPolicy.ConsiderWarningAsError == (internalPolicy.ConsiderWarningAsError ? TRUE : FALSE),
+        publicPolicy.ConsiderWarningAsError == (internalPolicy.ConsiderWarningAsError ? 1 : 0),
         "Health Policy ConsiderWarningAsError mismatch {0} != {1}",
         publicPolicy.ConsiderWarningAsError,
         internalPolicy.ConsiderWarningAsError);

@@ -108,8 +108,8 @@ ErrorCode TestImageBuilder::BuildManifestContexts(
     __out std::vector<StoreDataApplicationManifest> &,
     __out std::vector<StoreDataServiceManifest> &)
 {
-    UNREFERENCED_PARAMETER(applicationTypeContexts);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)applicationTypeContexts;
+    (void)timeout;
 
     return ErrorCode::Success();
 }
@@ -126,9 +126,9 @@ ErrorCode TestImageBuilder::Test_BuildApplicationType(
     __out ApplicationHealthPolicy &,
     __out map<wstring, wstring> &)
 {
-    UNREFERENCED_PARAMETER(activityId);
-    UNREFERENCED_PARAMETER(buildPath);
-    UNREFERENCED_PARAMETER(downloadPath);
+    (void)activityId;
+    (void)buildPath;
+    (void)downloadPath;
 
     auto itName = sharedState_->AppTypeServiceManifests.find(typeName);
     if (itName != sharedState_->AppTypeServiceManifests.end())
@@ -152,9 +152,9 @@ ErrorCode TestImageBuilder::Test_BuildApplication(
     TimeSpan const,
     __out DigestedApplicationDescription & appDescription)
 {
-    UNREFERENCED_PARAMETER(typeName);
-    UNREFERENCED_PARAMETER(typeVersion);
-    UNREFERENCED_PARAMETER(parameters);
+    (void)typeName;
+    (void)typeVersion;
+    (void)parameters;
 
     {
         auto iter = sharedState_->AppPackageMap.find(appName);
@@ -224,9 +224,9 @@ ErrorCode TestImageBuilder::GetFabricVersionInfo(
     Common::TimeSpan const timeout,
     __out Common::FabricVersion &)
 {
-    UNREFERENCED_PARAMETER(codeFilepath);
-    UNREFERENCED_PARAMETER(clusterManifestFilepath);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)codeFilepath;
+    (void)clusterManifestFilepath;
+    (void)timeout;
 
     return GetNextError();
 }
@@ -236,9 +236,9 @@ ErrorCode TestImageBuilder::ProvisionFabric(
     std::wstring const & clusterManifestFilepath,
     TimeSpan const timeout)
 {
-    UNREFERENCED_PARAMETER(codeFilepath);
-    UNREFERENCED_PARAMETER(clusterManifestFilepath);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)codeFilepath;
+    (void)clusterManifestFilepath;
+    (void)timeout;
 
     return GetNextError();
 }
@@ -257,10 +257,10 @@ ErrorCode TestImageBuilder::UpgradeFabric(
     TimeSpan const timeout,
     __out bool & isConfigOnly)
 {
-    UNREFERENCED_PARAMETER(currentVersion);
-    UNREFERENCED_PARAMETER(targetVersion);
-    UNREFERENCED_PARAMETER(timeout);
-    UNREFERENCED_PARAMETER(isConfigOnly);
+    (void)currentVersion;
+    (void)targetVersion;
+    (void)timeout;
+    (void)isConfigOnly;
 
     return GetNextError();
 }
@@ -270,9 +270,9 @@ ErrorCode TestImageBuilder::Test_CleanupApplication(
     ServiceModelApplicationId const & appId,
     TimeSpan const timeout)
 {
-    UNREFERENCED_PARAMETER(appTypeName);
-    UNREFERENCED_PARAMETER(appId);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)appTypeName;
+    (void)appId;
+    (void)timeout;
 
     return GetNextError();
 }
@@ -293,7 +293,7 @@ ErrorCode TestImageBuilder::CleanupApplicationType(
     bool isLastApplicationType,
     TimeSpan const timeout)
 {
-    UNREFERENCED_PARAMETER(timeout);
+    (void)timeout;
         
     for (auto it = manifests.begin(); it != manifests.end(); ++it)
     {
@@ -359,8 +359,8 @@ ErrorCode TestImageBuilder::CleanupFabricVersion(
     FabricVersion const & version,
     TimeSpan const timeout)
 {
-    UNREFERENCED_PARAMETER(version);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)version;
+    (void)timeout;
 
     return GetNextError();
 }
@@ -369,8 +369,8 @@ ErrorCode TestImageBuilder::CleanupApplicationPackage(
     std::wstring const & buildPath,
     Common::TimeSpan const timeout)
 {
-    UNREFERENCED_PARAMETER(buildPath);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)buildPath;
+    (void)timeout;
 
     return GetNextError();
 }
@@ -413,7 +413,7 @@ void TestImageBuilder::MockProvision(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion)
 {
-    UNREFERENCED_PARAMETER(buildPath);
+    (void)buildPath;
 
     auto findType = sharedState_->ProvisionedAppTypes.find(typeName);
     if (findType == sharedState_->ProvisionedAppTypes.end())

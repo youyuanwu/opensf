@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/ComPointerFwd.h"
+
+struct IFabricRuntime;
+
 namespace Hosting2
 {
     // Provides a way to share runtime within fabric for various Fabric services

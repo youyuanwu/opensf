@@ -5,9 +5,14 @@
 
 #pragma once
 
-#include "../../../api/definitions/ISharedLogSettingsResult.h"
-#include "../../../api/definitions/InterfacePointers.h"
-#include "../../../api/wrappers/ComSharedLogSettingsResult.h"
+#include "Common/ComPointerFwd.h"
+#include "Common/Win32Types.h"
+#include "api/definitions/ISharedLogSettingsResult.h"
+#include "api/definitions/InterfacePointers.h"
+
+struct IFabricCodePackageActivationContext;
+struct IFabricConfigurationPackage;
+struct IFabricSharedLogSettingsResult;
 
 namespace TxnReplicator
 {
@@ -28,31 +33,31 @@ namespace TxnReplicator
 
         // Load settings from public API
         static Common::ErrorCode FromPublicApi(
-            __in KTLLOGGER_SHARED_LOG_SETTINGS const &,
-            __out KtlLoggerSharedLogSettingsUPtr &);
+            KTLLOGGER_SHARED_LOG_SETTINGS const &,
+            KtlLoggerSharedLogSettingsUPtr &);
 
         void ToPublicApi(
-            __in Common::ScopedHeap &,
-            __out KTLLOGGER_SHARED_LOG_SETTINGS &) const override;
+            Common::ScopedHeap &,
+            KTLLOGGER_SHARED_LOG_SETTINGS &) const override;
 
         static Common::ErrorCode FromConfig(
-            __in SLConfigBase const &,
-            __out KtlLoggerSharedLogSettingsUPtr &);
+            SLConfigBase const &,
+            KtlLoggerSharedLogSettingsUPtr &);
 
         // Factory method that loads the settings from configuration package.
-        static HRESULT FromConfig(
-            __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-            __in std::wstring const & configurationPackageName,
-            __in std::wstring const & sectionName,
-            __out IFabricSharedLogSettingsResult ** sharedLogSettings);
+        static Common::SfResult FromConfig(
+            Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+            std::wstring const & configurationPackageName,
+            std::wstring const & sectionName,
+            IFabricSharedLogSettingsResult ** sharedLogSettings);
 
         static Common::ErrorCode CreateForSystemService(
-            __in SLConfigBase const &,
+            SLConfigBase const &,
             std::wstring const & workingDirectory,
             std::wstring const & sharedLogDirectory,
             std::wstring const & sharedLogFilename,
             Common::Guid const & logId,
-            __out KtlLoggerSharedLogSettingsUPtr &);
+            KtlLoggerSharedLogSettingsUPtr &);
 
         static Api::ISharedLogSettingsResultPtr GetKeyValueStoreReplicaDefaultSettings(
             std::wstring const & workingDirectory,
@@ -72,23 +77,23 @@ namespace TxnReplicator
         KtlLoggerSharedLogSettings();
 
         static Common::ErrorCode ReadFromConfigurationPackage(
-            __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __out KtlLoggerSharedLogSettingsUPtr & output);
+            Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            KtlLoggerSharedLogSettingsUPtr & output);
 
         static Common::ErrorCode GetSharedLogFullPath(
             std::wstring const & workingDirectory,
             std::wstring const & sharedLogDirectory,
             std::wstring const & sharedLogFilename,
-            __out std::wstring & sharedLogPath);
+            std::wstring & sharedLogPath);
 
         static void GetDefaultSettingsFromClusterConfig(
-            __out KtlLoggerSharedLogSettings& ktlLoggerSharedLogSettings);
+            KtlLoggerSharedLogSettings& ktlLoggerSharedLogSettings);
 
         static Common::ErrorCode MoveIfValid(
-            __in KtlLoggerSharedLogSettingsUPtr && toBeValidated,
-            __out KtlLoggerSharedLogSettingsUPtr & output);
+            KtlLoggerSharedLogSettingsUPtr && toBeValidated,
+            KtlLoggerSharedLogSettingsUPtr & output);
 
         DEFINE_SL_PRIVATE_CONFIG_MEMBERS();
     };    

@@ -7,6 +7,8 @@
 
 #include "Common/ComPointerFwd.h"
 
+struct IFabricServicePartitionResolutionChangeHandler;
+
 namespace Naming
 {
     typedef Common::ComPointer<IFabricServicePartitionResolutionChangeHandler> IFabricServicePartitionResolutionChangeHandlerCPtr;

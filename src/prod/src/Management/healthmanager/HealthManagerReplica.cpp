@@ -352,14 +352,14 @@ HealthManagerReplica::HealthManagerReplica(
     HMEvents::Trace->ReplicaCtor(
         this->PartitionedReplicaId.TraceId,
         federation_.Instance,
-        reinterpret_cast<__int64>(static_cast<void*>(this)));
+        reinterpret_cast<int64>(static_cast<void*>(this)));
 }
 
 HealthManagerReplica::~HealthManagerReplica()
 {
     HMEvents::Trace->ReplicaDtor(
         this->PartitionedReplicaId.TraceId,
-        reinterpret_cast<__int64>(static_cast<void*>(this)));
+        reinterpret_cast<int64>(static_cast<void*>(this)));
 }
 
 // *****************

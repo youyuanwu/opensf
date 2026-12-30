@@ -22,8 +22,8 @@ namespace Naming
 
     StoreService::ProcessInnerCreateNameRequestAsyncOperation::ProcessInnerCreateNameRequestAsyncOperation(
         MessageUPtr && request,
-        __in NamingStore & namingStore,
-        __in StoreServiceProperties & properties,
+        NamingStore & namingStore,
+        StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -85,7 +85,7 @@ namespace Naming
 
         // Check for pre-existing name
         NameData nameData(UserServiceState::None, DateTime::Now().Ticks);
-        _int64 unusedSequenceNumber = -1;
+        int64 unusedSequenceNumber = -1;
         error = this->Store.TryReadData(txSPtr, dataType, this->NameString, nameData, unusedSequenceNumber);
 
         if (error.IsSuccess())

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ktllogger/SharedLogSettingsTypes.h"
+#include "ServiceModel/data/txnreplicator/SharedLogConfigTypes.h"
 #include "ServiceModel/data/txnreplicator/TRConfigPointers.h"
 #include "ServiceModel/data/txnreplicator/TRConfigMacros.h"
 #include "ServiceModel/data/txnreplicator/TransactionalReplicatorSettings.h"

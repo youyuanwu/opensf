@@ -1,5 +1,7 @@
 #pragma once
 
+struct IFabricRuntime;
+
 #include "ServiceModel/federation/NodeInstance.h"
 #include "Common/RootedObjectHolderT.h"
 #include "Common/FabricNodeConfig.h"

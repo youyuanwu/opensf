@@ -472,7 +472,7 @@ void ProcessApplicationContextAsyncOperation::OnReportApplicationPolicyComplete(
     AsyncOperationSPtr const & thisSPtr, 
     ErrorCode const & error)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     if (error.IsSuccess())
     {

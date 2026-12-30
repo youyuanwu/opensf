@@ -36,7 +36,7 @@ namespace Naming
 
         virtual Common::ErrorCode EndDispatchGatewayMessage(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            __out Transport::MessageUPtr & reply) = 0;
+            Transport::MessageUPtr & reply) = 0;
 
     };
 }

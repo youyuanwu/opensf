@@ -194,13 +194,18 @@ REPLICATION_ADAPTERS = (
 )
 STORE_RUNTIME_ADAPTERS = {
     "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
-    "EseLocalStoreSettings.cpp", "KeyValueStoreReplica.cpp", "KeyValueStoreReplicaFactory.cpp",
+    "EseLocalStoreSettings.cpp", "KeyValueStoreReplica.cpp",
     "ReplicatedStore.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
-    "ReplicatedStore.TransactionReplicator.cpp", "StoreFactory.cpp", "TSChangeHandler.cpp",
-    "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSReplicatedStoreSettings.cpp", "TSUnitTestStore.cpp",
+    "ReplicatedStore.TransactionReplicator.cpp", "TSChangeHandler.cpp",
+    "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSUnitTestStore.cpp",
+}
+NATIVE_REPLICA_TARGETS = {
+    "objects_StoreService", "objects_HealthManager", "objects_ClusterManager",
+    "objects_ManagementRepairManager", "objects_CentralSecretService",
 }
 FILE_STORE_RECORD_ADAPTERS = {"FileAsyncOperation.cpp", "ImpersonatedSMBCopyContext.cpp", "Utility.cpp"}
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/KtlLoggerConfig.cpp.o", "/store/NativeSettings.Test.cpp.o", "/FauxStore.cpp.o",
     "/filestore/NativeRecords.Test.cpp.o", "/NativeImageStore.cpp.o", "/ImageStoreFactory.cpp.o",
     "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
     "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
@@ -347,6 +352,9 @@ def check_map(build, obj, sdk_imports, target):
         yield f"{obj}: native replication interfaces depend on COM operations"
     if obj.endswith("/filestore/NativeRecords.Test.cpp.o") and "opensf.store.runtime" in files:
         yield f"{obj}: FileStore records depend on the Store runtime module"
+    if "opensf.store.runtime" in files and obj.endswith((
+            "/TSReplicatedStoreSettings.cpp.o", "/KtlLoggerConfig.cpp.o", "/SharedLogSettings.cpp.o")):
+        yield f"{obj}: settings depend on the Store runtime module"
     if target in SDK_HEADER_FREE_TARGETS:
         allowed = set() if target in SDK_FREE_TARGETS else {"opensf.fabrictypes", "opensf.win32types"}
         if target in SDK_INTERNAL_TYPES_ONLY_TARGETS:
@@ -504,6 +512,16 @@ def main():
             forbidden += ("/FabricRuntime_.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
         if target == "SfStoreRuntime":
             forbidden += ("/FabricRuntime_.h", "/Store/ReplicatedStoreTypes.h", "/Store/TSSettingsTypes.h")
+        native_replica = target in NATIVE_REPLICA_TARGETS and source.name not in (
+            "RepairManagerServiceFactory.cpp", "CentralSecretServiceFactory.cpp")
+        store_settings = source.name in (
+            "TSReplicatedStoreSettings.cpp", "KeyValueStoreReplicaFactory.cpp", "NativeSettings.Test.cpp")
+        if native_replica or store_settings or target == "objects_KtlLoggerNode" or source.name in (
+                "StoreFactory.cpp", "FauxStore.cpp"):
+            forbidden += ("/compat/sdk/rpc.h", "/FabricRuntime.h", "/FabricRuntime_.h",
+                          "/Common/ComPointer.h", "/api/wrappers/ComSharedLogSettingsResult.h")
+        if store_settings:
+            forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/ktllogger/sys/inc/ktllogger.h")
         if target == "objects_FileStoreService" and source.name != "FileStoreServiceFactory.cpp":
             forbidden += ("/FabricRuntime.h", "/FabricRuntime_.h", "/Store/KeyValueReplicaTypes.h",
                           "/FileStoreService/FileReplicaTypes.h", "/FileStoreService/FileStoreServiceFactory.h")

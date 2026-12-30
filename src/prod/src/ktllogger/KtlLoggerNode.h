@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace KtlLogger
 {
     class KtlLoggerNode : public Common::AsyncFabricComponent,
@@ -29,8 +31,8 @@ namespace KtlLogger
         __declspec(property(get = get_KtlSystem)) KtlSystem & KtlSystemObject;
         KtlSystem & get_KtlSystem() const;
 
-        void WriteTraceInfo(ULONG A, ULONG B, ULONG C);
-        void WriteTraceError(ULONG A, ULONG B, NTSTATUS Status);
+        void WriteTraceInfo(Common::Win32ULong A, Common::Win32ULong B, Common::Win32ULong C);
+        void WriteTraceError(Common::Win32ULong A, Common::Win32ULong B, Common::SfStatus Status);
 
         
     protected:
@@ -39,7 +41,7 @@ namespace KtlLogger
             Common::AsyncCallback const &, 
             Common::AsyncOperationSPtr const &) override ;
 
-        Common::ErrorCode OnEndOpen(__in Common::AsyncOperationSPtr const &) override;
+        Common::ErrorCode OnEndOpen(Common::AsyncOperationSPtr const &) override;
 
         Common::AsyncOperationSPtr OnBeginClose(
             Common::TimeSpan,
@@ -52,7 +54,7 @@ namespace KtlLogger
 
     private:
         void TryUnregister();
-        NTSTATUS TryDeactivateKtlSystem(Common::TimeSpan const timeout);
+        Common::SfStatus TryDeactivateKtlSystem(Common::TimeSpan const timeout);
         KAllocator & GetAllocator();
         void PostThreadDeactivateKtlLoggerAndSystem(Common::TimeSpan const timeout);
     
@@ -98,9 +100,9 @@ namespace KtlLogger
             }
 
             static Common::ErrorCode End(
-                __in Common::AsyncOperationSPtr const & operation,
-                __out std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& applicationSharedLogSettings,
-                __out std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& systemServicesSharedLogSettings)
+                Common::AsyncOperationSPtr const & operation,
+                std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& applicationSharedLogSettings,
+                std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& systemServicesSharedLogSettings)
             {
                 auto thisPtr = Common::AsyncOperation::End<OpenAsyncOperation>(operation);
                 

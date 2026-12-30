@@ -3,6 +3,9 @@
 #include "StoreInterfaceTypes.h"
 #include "TSSettingsTypes.h"
 #include "TSTransactionTypes.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComPointer.h"
 #include <FabricAsyncContextBase.h>
 #include <SfStatus.h>
 #include "api/definitions/IDataLossHandler.h"

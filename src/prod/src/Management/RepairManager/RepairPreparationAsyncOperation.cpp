@@ -78,7 +78,7 @@ void RepairPreparationAsyncOperation::OnStart(AsyncOperationSPtr const& thisSPtr
 /// <summary>
 /// Updates the preparing health check start time of the repair task in the replicated store.
 /// </summary>
-void RepairPreparationAsyncOperation::UpdateHealthCheckStartInfo(__in AsyncOperationSPtr const & thisSPtr)
+void RepairPreparationAsyncOperation::UpdateHealthCheckStartInfo(AsyncOperationSPtr const & thisSPtr)
 {
     if (context_.Task.PreparingHealthCheckState == RepairTaskHealthCheckState::NotStarted)
     {
@@ -117,8 +117,8 @@ void RepairPreparationAsyncOperation::UpdateHealthCheckStartInfo(__in AsyncOpera
 }
 
 void RepairPreparationAsyncOperation::OnUpdateHealthCheckStartInfoComplete(
-    __in AsyncOperationSPtr const & operation,
-    __in bool expectedCompletedSynchronously)
+    AsyncOperationSPtr const & operation,
+    bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -140,7 +140,7 @@ void RepairPreparationAsyncOperation::OnUpdateHealthCheckStartInfoComplete(
     UpdateHealthCheckEndInfo(thisSPtr);
 }
 
-void RepairPreparationAsyncOperation::UpdateHealthCheckEndInfo(__in AsyncOperationSPtr const & thisSPtr)
+void RepairPreparationAsyncOperation::UpdateHealthCheckEndInfo(AsyncOperationSPtr const & thisSPtr)
 {    
     if (context_.Task.PreparingHealthCheckState == RepairTaskHealthCheckState::InProgress)
     {
@@ -204,7 +204,7 @@ void RepairPreparationAsyncOperation::UpdateHealthCheckEndInfo(__in AsyncOperati
     }
 }
 
-void RepairPreparationAsyncOperation::UpdateHealthCheckResultInStore(__in AsyncOperationSPtr const & thisSPtr)
+void RepairPreparationAsyncOperation::UpdateHealthCheckResultInStore(AsyncOperationSPtr const & thisSPtr)
 {
     auto storeTx = StoreTransaction::Create(owner_.ReplicatedStore, owner_.PartitionedReplicaId, this->ActivityId);
 
@@ -232,8 +232,8 @@ void RepairPreparationAsyncOperation::UpdateHealthCheckResultInStore(__in AsyncO
 }
 
 void RepairPreparationAsyncOperation::OnHealthCheckEndComplete(
-    __in AsyncOperationSPtr const & operation,
-    __in bool expectedCompletedSynchronously)
+    AsyncOperationSPtr const & operation,
+    bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -439,7 +439,7 @@ void RepairPreparationAsyncOperation::OnApprovalComplete(
 }
 
 ErrorCode RepairPreparationAsyncOperation::CreateDeactivateNodesRequest(
-    __out map<NodeId, NodeDeactivationIntent::Enum> & request) const
+    map<NodeId, NodeDeactivationIntent::Enum> & request) const
 {
     map<NodeId, NodeDeactivationIntent::Enum> nodesMap;
 
@@ -474,7 +474,7 @@ ErrorCode RepairPreparationAsyncOperation::CreateDeactivateNodesRequest(
 
 ErrorCode RepairPreparationAsyncOperation::GetDeactivationIntent(
     NodeImpactLevel::Enum const impactLevel,
-    __out NodeDeactivationIntent::Enum & intent) const
+    NodeDeactivationIntent::Enum & intent) const
 {
     switch (impactLevel)
     {
@@ -502,7 +502,7 @@ ErrorCode RepairPreparationAsyncOperation::GetDeactivationIntent(
     return ErrorCode::Success();
 }
 
-ErrorCode RepairPreparationAsyncOperation::GetNodeId(wstring & nodeName, __out NodeId & nodeId) const
+ErrorCode RepairPreparationAsyncOperation::GetNodeId(wstring & nodeName, NodeId & nodeId) const
 {
     if (NodeId::TryParse(nodeName, nodeId))
     {

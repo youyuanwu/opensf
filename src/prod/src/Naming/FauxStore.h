@@ -42,7 +42,7 @@ namespace Naming
 
         bool ServiceExists(Common::NamingUri const & name);
 
-        __int64 GetStoreVersion();
+        int64 GetStoreVersion();
 
         void IncrementStoreVersion();
 
@@ -64,7 +64,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &) { return Common::AsyncOperationSPtr(); }
         virtual Common::ErrorCode EndRequestReplyToPeer(
             Common::AsyncOperationSPtr const &,
-            __out Transport::MessageUPtr &) { return Common::ErrorCodeValue::NotImplemented; }
+            Transport::MessageUPtr &) { return Common::ErrorCodeValue::NotImplemented; }
 
         virtual bool ShouldAbortProcessing() { return false; }
 
@@ -83,7 +83,7 @@ namespace Naming
             PropertyData(
                 std::wstring const & name, 
                 std::wstring const & customTypeId,
-                LONGLONG sequenceNumber,
+                int64 sequenceNumber,
                 ::FABRIC_PROPERTY_TYPE_ID typeId,
                 std::vector<byte> && propertyValue)
                 : Name(name)
@@ -96,12 +96,12 @@ namespace Naming
 
             std::wstring Name;
             std::wstring CustomTypeId;
-            LONGLONG SequenceNumber;
+            int64 SequenceNumber;
             ::FABRIC_PROPERTY_TYPE_ID TypeId;
             std::vector<byte> PropertyValue;
         };
 
-        bool TryGetProperty(Common::NamingUri const & name, std::wstring const & propName, __out PropertyData & propData);
+        bool TryGetProperty(Common::NamingUri const & name, std::wstring const & propName, PropertyData & propData);
 
     private:
 
@@ -116,11 +116,11 @@ namespace Naming
 
         std::map<Common::NamingUri, std::vector<PropertyData>> stuff_;
         std::map<Common::NamingUri, PartitionedServiceDescriptor> services_;
-        __int64 storeVersion_;
+        int64 storeVersion_;
 
         // Lock that protects the maps and the store version
         mutable Common::RwLock lock_;
 
-        static LONGLONG OperationSequenceNumber;
+        static int64 OperationSequenceNumber;
     };
 }

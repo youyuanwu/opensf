@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessPropertyBatchRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            __in NamingStore &,
-            __in StoreServiceProperties &,
+            NamingStore &,
+            StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
@@ -79,6 +79,6 @@ namespace Naming
         Common::NamingUri nameWithoutFragment_;
         bool lockAcquired_;
         bool containsCheckOperation_;
-        std::unique_ptr<std::unordered_map<std::wstring, _int64>> sequenceNumberCache_;
+        std::unique_ptr<std::unordered_map<std::wstring, int64>> sequenceNumberCache_;
     };
 }
