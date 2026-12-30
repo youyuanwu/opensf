@@ -7,6 +7,7 @@
 #include "QueryTypes.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -110,7 +111,7 @@ OperationQueue && ReplicationQueueManager::get_Queue()
     ASSERT_IFNOT(replicationQueue_.LastSequenceNumber == replicationQueue_.LastCommittedSequenceNumber, "{0}: Primary had non committed operations during swap", endpointUniqueId_);
 
     if (config_->MaxSecondaryReplicationQueueSize !=0 &&
-        replicationQueue_.OperationCount > static_cast<ULONGLONG>(config_->MaxSecondaryReplicationQueueSize))
+        replicationQueue_.OperationCount > static_cast<uint64>(config_->MaxSecondaryReplicationQueueSize))
     {
         FABRIC_SEQUENCE_NUMBER completeUpto = replicationQueue_.LastRemovedSequenceNumber + config_->MaxSecondaryReplicationQueueSize;
 
@@ -125,16 +126,16 @@ OperationQueue && ReplicationQueueManager::get_Queue()
         replicationQueue_.Complete(completeUpto);
 
         TESTASSERT_IFNOT(
-            replicationQueue_.OperationCount == static_cast<ULONGLONG>(config_->MaxSecondaryReplicationQueueSize), "{0}: MaxSecondary queue size is {1}, but operation count is {2} during demotion",
+            replicationQueue_.OperationCount == static_cast<uint64>(config_->MaxSecondaryReplicationQueueSize), "{0}: MaxSecondary queue size is {1}, but operation count is {2} during demotion",
             endpointUniqueId_,
             replicationQueue_.OperationCount,
             config_->MaxSecondaryReplicationQueueSize);
     }
 
     if (config_->MaxSecondaryReplicationQueueMemorySize != 0 &&
-        replicationQueue_.TotalMemorySize > static_cast<ULONGLONG>(config_->MaxSecondaryReplicationQueueMemorySize))
+        replicationQueue_.TotalMemorySize > static_cast<uint64>(config_->MaxSecondaryReplicationQueueMemorySize))
     {
-        while(replicationQueue_.TotalMemorySize > static_cast<ULONGLONG>(config_->MaxSecondaryReplicationQueueMemorySize))
+        while(replicationQueue_.TotalMemorySize > static_cast<uint64>(config_->MaxSecondaryReplicationQueueMemorySize))
         {
             ReplicatorEventSource::Events->PrimaryDemoteOperationQueueMemory(
                 partitionId_,
@@ -168,9 +169,9 @@ void ReplicationQueueManager::ResetQueue(
 }
 
 bool ReplicationQueueManager::GetPendingOperationsToSendDuringBuild(
-    __in bool stateproviderSupportsBuildUntilLatestLsn,
-    __out FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
-    __out ComOperationRawPtrVector & pendingOperations) const 
+    bool stateproviderSupportsBuildUntilLatestLsn,
+    FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
+    ComOperationRawPtrVector & pendingOperations) const
 {
     // If state provider is V2 replicator which supports copying until latest LSN (unlike KVS), do so
     if (stateproviderSupportsBuildUntilLatestLsn)
@@ -201,7 +202,7 @@ bool ReplicationQueueManager::GetPendingOperationsToSendDuringBuild(
 
 bool ReplicationQueueManager::GetOperations(
     FABRIC_SEQUENCE_NUMBER start,
-    __out ComOperationRawPtrVector & pendingOperations) const 
+    ComOperationRawPtrVector & pendingOperations) const
 {
     return replicationQueue_.GetOperations(
         start,
@@ -245,7 +246,7 @@ FABRIC_SEQUENCE_NUMBER ReplicationQueueManager::GetLastSequenceNumber() const
 }
 
 ErrorCode ReplicationQueueManager::GetReplicationQueueCounters(
-    __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     counters.operationCount = replicationQueue_.OperationCount;
     counters.queueSizeBytes = replicationQueue_.TotalMemorySize;
@@ -255,9 +256,9 @@ ErrorCode ReplicationQueueManager::GetReplicationQueueCounters(
 }
 
 ErrorCode ReplicationQueueManager::GetReplicatorStatus(
-    __in std::vector<ReplicationSessionSPtr> inBuildReplicas,
-    __in std::vector<ReplicationSessionSPtr> readyReplicas,
-    __out ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    std::vector<ReplicationSessionSPtr> inBuildReplicas,
+    std::vector<ReplicationSessionSPtr> readyReplicas,
+    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     result = move(PrimaryReplicator::GetReplicatorStatusQueryResult(inBuildReplicas, readyReplicas, replicationQueue_));
     return ErrorCode();
@@ -282,12 +283,12 @@ void ReplicationQueueManager::UpdateCatchupCompletionLSN()
 void ReplicationQueueManager::UpdateQueue(
     FABRIC_SEQUENCE_NUMBER committedLSN,
     FABRIC_SEQUENCE_NUMBER completedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
-    __out bool & removedItemsFromQueue)
+    FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
+    FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
+    bool & removedItemsFromQueue)
 {
     removedItemsFromQueue = false;
-    ULONGLONG initialItemCount = replicationQueue_.OperationCount;
+    uint64 initialItemCount = replicationQueue_.OperationCount;
 
     oldCommittedLSN = replicationQueue_.LastCommittedSequenceNumber;
     if (committedLSN == Constants::NonInitializedLSN)
@@ -324,10 +325,10 @@ void ReplicationQueueManager::UpdateQueue(
 void ReplicationQueueManager::GetQueueProgressForCatchup(
     FABRIC_SEQUENCE_NUMBER replicasCommitted,
     FABRIC_SEQUENCE_NUMBER replicasCompleted,
-    __out FABRIC_SEQUENCE_NUMBER & committed,
-    __out FABRIC_SEQUENCE_NUMBER & completed,
-    __out FABRIC_SEQUENCE_NUMBER & latest,
-    __out FABRIC_SEQUENCE_NUMBER & previousLast) const
+    FABRIC_SEQUENCE_NUMBER & committed,
+    FABRIC_SEQUENCE_NUMBER & completed,
+    FABRIC_SEQUENCE_NUMBER & latest,
+    FABRIC_SEQUENCE_NUMBER & previousLast) const
 {
     // Look at the queue and see what progress 
     // would be achieved based on the passed in numbers
@@ -363,7 +364,7 @@ void ReplicationQueueManager::GetQueueProgressForCatchup(
 }
 
 void ReplicationQueueManager::CheckWithCatchupLsn(
-    __inout FABRIC_SEQUENCE_NUMBER & sequenceNumber)
+    FABRIC_SEQUENCE_NUMBER & sequenceNumber)
 {
     if (sequenceNumber >= previousConfigCatchupLsn_)
     {
@@ -374,7 +375,7 @@ void ReplicationQueueManager::CheckWithCatchupLsn(
 ErrorCode ReplicationQueueManager::Enqueue(
     ComPointer<IFabricOperationData> && comOperationDataPointer,
     FABRIC_EPOCH const & epoch,
-    __out ComOperationCPtr & operationComPtr)
+    ComOperationCPtr & operationComPtr)
 {
     ASSERT_IF(
         nextSequenceNumber_ <= replicationQueue_.LastSequenceNumber, 
@@ -386,8 +387,8 @@ ErrorCode ReplicationQueueManager::Enqueue(
     FABRIC_OPERATION_METADATA metadata;
     metadata.Type = FABRIC_OPERATION_TYPE_NORMAL;
     metadata.SequenceNumber = nextSequenceNumber_;
-    metadata.AtomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
-    metadata.Reserved = NULL;
+    metadata.AtomicGroupId = opensf::invalid_atomic_group_id;
+    metadata.Reserved = nullptr;
     
     ComOperationCPtr opPointer = make_com<ComUserDataOperation, ComOperation>(
         move(comOperationDataPointer), 

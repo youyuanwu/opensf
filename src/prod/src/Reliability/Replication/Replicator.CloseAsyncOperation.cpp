@@ -24,7 +24,7 @@ using Common::ErrorCode;
 using std::move;
 
 Replicator::CloseAsyncOperation::CloseAsyncOperation(
-    __in Replicator & parent,
+    Replicator & parent,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)
     :   AsyncOperation(callback, state, true),

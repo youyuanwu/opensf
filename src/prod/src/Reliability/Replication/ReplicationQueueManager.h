@@ -35,11 +35,11 @@ namespace Reliability
             __declspec(property(get=get_Queue)) OperationQueue && Queue;
             OperationQueue && get_Queue();
 
-            __declspec (property(get=get_Mask)) ULONGLONG const & Mask;
-            ULONGLONG const & get_Mask() const { return replicationQueue_.Mask; }
+            __declspec (property(get=get_Mask)) uint64 const & Mask;
+            uint64 const & get_Mask() const { return replicationQueue_.Mask; }
             
-            __declspec (property(get=get_ReplicationOperationCount)) ULONGLONG OperationCount;
-            ULONGLONG get_ReplicationOperationCount() const { return replicationQueue_.OperationCount; }
+            __declspec (property(get=get_ReplicationOperationCount)) uint64 OperationCount;
+            uint64 get_ReplicationOperationCount() const { return replicationQueue_.OperationCount; }
 
             __declspec (property(get=get_FirstLSNInReplicationQueue)) FABRIC_SEQUENCE_NUMBER FirstLSNInReplicationQueue;
             FABRIC_SEQUENCE_NUMBER get_FirstLSNInReplicationQueue() const { return replicationQueue_.NextToBeCompletedSequenceNumber; }
@@ -52,48 +52,48 @@ namespace Reliability
             Common::ErrorCode Enqueue(
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
                 FABRIC_EPOCH const & epoch,
-                __out ComOperationCPtr & operationRawPtr);
+                ComOperationCPtr & operationRawPtr);
                 
             FABRIC_SEQUENCE_NUMBER GetCurrentProgress() const;
             FABRIC_SEQUENCE_NUMBER GetCatchUpCapability() const;
             FABRIC_SEQUENCE_NUMBER GetLastSequenceNumber() const;
             
             Common::ErrorCode GetReplicationQueueCounters(
-                __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
+                FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
 
             Common::ErrorCode GetReplicatorStatus(
-                __in std::vector<ReplicationSessionSPtr> inBuildReplicas,
-                __in std::vector<ReplicationSessionSPtr> readyReplicas,
-                __out ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+                std::vector<ReplicationSessionSPtr> inBuildReplicas,
+                std::vector<ReplicationSessionSPtr> readyReplicas,
+                ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
             void UpdateQueue(
                 FABRIC_SEQUENCE_NUMBER committedLSN,
                 FABRIC_SEQUENCE_NUMBER completedLSN,
-                __out FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
-                __out FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
-                __out bool & removedItemsFromQueue);
+                FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
+                FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
+                bool & removedItemsFromQueue);
 
             void UpdateCatchupCompletionLSN();
                 
             void CheckWithCatchupLsn(
-                __inout FABRIC_SEQUENCE_NUMBER & sequenceNumber);
+                FABRIC_SEQUENCE_NUMBER & sequenceNumber);
 
             void GetQueueProgressForCatchup(
                 FABRIC_SEQUENCE_NUMBER replicasCommitted,
                 FABRIC_SEQUENCE_NUMBER replicasCompleted,
-                __out FABRIC_SEQUENCE_NUMBER & committed,
-                __out FABRIC_SEQUENCE_NUMBER & completed,
-                __out FABRIC_SEQUENCE_NUMBER & last,
-                __out FABRIC_SEQUENCE_NUMBER & previousLast) const;
+                FABRIC_SEQUENCE_NUMBER & committed,
+                FABRIC_SEQUENCE_NUMBER & completed,
+                FABRIC_SEQUENCE_NUMBER & last,
+                FABRIC_SEQUENCE_NUMBER & previousLast) const;
 
             bool GetOperations(
                 FABRIC_SEQUENCE_NUMBER start,
-                __out ComOperationRawPtrVector & pendingOperations) const; 
+                ComOperationRawPtrVector & pendingOperations) const;
 
             bool GetPendingOperationsToSendDuringBuild(
-                __in bool stateproviderSupportsBuildUntilLatestLsn,
-                __out FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
-                __out ComOperationRawPtrVector & pendingOperations) const; 
+                bool stateproviderSupportsBuildUntilLatestLsn,
+                FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
+                ComOperationRawPtrVector & pendingOperations) const;
             
         private:
 

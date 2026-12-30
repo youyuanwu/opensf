@@ -8,6 +8,7 @@
 #include "Common/CompletedAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -65,7 +66,7 @@ public:
     
     bool ProcessJob(ReplicaManager & replicaManager)
     {
-        UNREFERENCED_PARAMETER(replicaManager);
+        (void)replicaManager;
 
         operation_->TryComplete(operation_);
 
@@ -87,7 +88,7 @@ protected:
         onFinishEvent_.Set();
     }
 public:
-    static ErrorCode Create(std::wstring const & name, ReplicaManager & root, int threadCount, _Out_ CompleteReplicateJobQueueUPtr & ptr)
+    static ErrorCode Create(std::wstring const & name, ReplicaManager & root, int threadCount, CompleteReplicateJobQueueUPtr & ptr)
     {
         ptr = std::unique_ptr<CompleteReplicateJobQueue>(new CompleteReplicateJobQueue(name, root, threadCount));
         return ErrorCode();
@@ -126,7 +127,7 @@ struct ComReplicateJobPtr
     
     bool ProcessJob(ReplicaManager & replicaManager)
     {
-        UNREFERENCED_PARAMETER(replicaManager);
+        (void)replicaManager;
 
         // Multicast the operation to all replicas (Active & idle)
         // The operation will not be completed until 
@@ -157,7 +158,7 @@ class ReplicaManager::BeginReplicateJobQueue
     DENY_COPY(BeginReplicateJobQueue);
 
 public:
-    static void Create(std::wstring const & name, ReplicaManager & root, int threadCount, _Out_ BeginReplicateJobQueueUPtr & ptr)
+    static void Create(std::wstring const & name, ReplicaManager & root, int threadCount, BeginReplicateJobQueueUPtr & ptr)
     {
         ptr = std::unique_ptr<BeginReplicateJobQueue>(new BeginReplicateJobQueue(name, root, threadCount));
     }
@@ -258,7 +259,7 @@ public:
     // A replica is considered slow if its ack duration is greater than 2*StdDev + Mean of other replicas in the quorum
     static ReplicationSessionSPtr GetSlowestReplicaIfPresent(
         ReplicationSessionVector const & replicas,
-        ULONG writeQuorum,
+        Common::Win32ULong writeQuorum,
         StandardDeviation & avgDuration)
     {
         auto receiveAckDurationSorted = AscendingSortAckDuration(replicas, true /*useReceiveAck*/);
@@ -353,11 +354,11 @@ public:
     static void GetReplicasProgress(
         FABRIC_SEQUENCE_NUMBER completedLsn,
         ReplicationSessionVector const & replicas,
-        ULONG writeQuorum,
+        Common::Win32ULong writeQuorum,
         ReplicationEndpointId const & description,
-        __out FABRIC_SEQUENCE_NUMBER & committedLSN,
-        __out FABRIC_SEQUENCE_NUMBER & allAckedLSN,
-        __out FABRIC_SEQUENCE_NUMBER & completedLSN)
+        FABRIC_SEQUENCE_NUMBER & committedLSN,
+        FABRIC_SEQUENCE_NUMBER & allAckedLSN,
+        FABRIC_SEQUENCE_NUMBER & completedLSN)
     {
         if (writeQuorum <= 1)
         {
@@ -433,9 +434,9 @@ public:
 
     static vector<FABRIC_SEQUENCE_NUMBER> GetSortedLSNList(
         FABRIC_SEQUENCE_NUMBER completedLsn,
-        __in ReplicationSessionVector const & replicas,
+        ReplicationSessionVector const & replicas,
         bool useReceiveAck,
-        __in std::function < bool(FABRIC_SEQUENCE_NUMBER left, FABRIC_SEQUENCE_NUMBER right)> comparisionFunc)
+        std::function < bool(FABRIC_SEQUENCE_NUMBER left, FABRIC_SEQUENCE_NUMBER right)> comparisionFunc)
     {
         vector<FABRIC_SEQUENCE_NUMBER> sortedLSNs;
         
@@ -457,8 +458,8 @@ public:
     }
 
     static bool RestartSlowActiveSecondaryConfigEnabled(
-        __in bool hasPersistedState,
-        __in REInternalSettingsSPtr const & config)
+        bool hasPersistedState,
+        REInternalSettingsSPtr const & config)
     {
         if (hasPersistedState)
         {
@@ -469,8 +470,8 @@ public:
     }
 
     static bool RestartSlowIdleConfigEnabled(
-        __in bool hasPersistedState,
-        __in REInternalSettingsSPtr const & config)
+        bool hasPersistedState,
+        REInternalSettingsSPtr const & config)
     {
         if (hasPersistedState)
         {
@@ -481,7 +482,7 @@ public:
     }
 
     static void CloseReliableOperationSenders(
-        __in ReplicationSessionVector & sessions)
+        ReplicationSessionVector & sessions)
     {
         for (auto const & r : sessions)
         {
@@ -490,8 +491,8 @@ public:
     }
 
     static bool UpdateLastReplicationLSNsForIdleReplicas(
-        __in ReplicationSessionVector const & idleReplicas,
-        __in FABRIC_SEQUENCE_NUMBER lastReplicationSequenceNumber)
+        ReplicationSessionVector const & idleReplicas,
+        FABRIC_SEQUENCE_NUMBER lastReplicationSequenceNumber)
     {
         ASSERT_IF(idleReplicas.empty(), "UpdateLastReplicationLSNsForIdleReplicas contains no replicas");
         bool ret = false;
@@ -507,13 +508,13 @@ public:
     }
 
     static wstring GetHealthReportWarningDescription(
-        __in ReplicationSessionVector const & cc,
-        __in ReplicationSessionVector const & idle,
-        __in ReplicationSessionVector const & pc,
-        __in FABRIC_SEQUENCE_NUMBER const & firstLsn,
-        __in FABRIC_SEQUENCE_NUMBER const & lastLsn,
-        __in uint const & queueUsage,
-        __in uint const & queueUsageThreshold)
+        ReplicationSessionVector const & cc,
+        ReplicationSessionVector const & idle,
+        ReplicationSessionVector const & pc,
+        FABRIC_SEQUENCE_NUMBER const & firstLsn,
+        FABRIC_SEQUENCE_NUMBER const & lastLsn,
+        uint const & queueUsage,
+        uint const & queueUsageThreshold)
     {
         std::wstring content;
         Common::StringWriter writer(content);
@@ -734,7 +735,7 @@ ErrorCode ReplicaManager::Open()
                 if (!isActive_)
                     return;
 
-                if (lastTraceWatch_.Elapsed > config_->TraceInterval)
+                if (lastTraceWatch_.get_Elapsed() > config_->TraceInterval)
                 {
                     ReplicatorEventSource::Events->PrimaryConfiguration(
                         partitionId_,
@@ -746,7 +747,7 @@ ErrorCode ReplicaManager::Open()
                     lastTraceWatch_.Restart();
                 }
 
-                if (idleReplicaBuildCompleteLsnUpdatedWatch_.Elapsed > config_->IdleReplicaMaxLagDurationBeforePromotion)
+                if (idleReplicaBuildCompleteLsnUpdatedWatch_.get_Elapsed() > config_->IdleReplicaMaxLagDurationBeforePromotion)
                 {
                     for (auto const & r : idleReplicas_)
                     {
@@ -1027,7 +1028,7 @@ ErrorCode ReplicaManager::ResetReplicationQueue(FABRIC_SEQUENCE_NUMBER newProgre
 }
 
 ErrorCode ReplicaManager::GetCurrentProgress(
-    __out FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const
+    FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const
 {
     AcquireReadLock lock(lock_);
     if (!isActive_)
@@ -1039,7 +1040,7 @@ ErrorCode ReplicaManager::GetCurrentProgress(
 }
 
 ErrorCode ReplicaManager::GetCatchUpCapability(
-    __out FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const
+    FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const
 {
     AcquireReadLock lock(lock_);
     if (!isActive_)
@@ -1051,7 +1052,7 @@ ErrorCode ReplicaManager::GetCatchUpCapability(
 }
 
 ErrorCode ReplicaManager::GetLastSequenceNumber(
-    __out FABRIC_SEQUENCE_NUMBER & sequenceNumber) const
+    FABRIC_SEQUENCE_NUMBER & sequenceNumber) const
 {
     AcquireReadLock lock(lock_);
     if (!isActive_)
@@ -1063,12 +1064,12 @@ ErrorCode ReplicaManager::GetLastSequenceNumber(
 }
 
 bool ReplicaManager::GetQueueProgressForCatchup(
-    __out bool & hasEnoughReplicasForQuorum,
-    __out FABRIC_SEQUENCE_NUMBER & quorumAckLSN,
-    __out FABRIC_SEQUENCE_NUMBER & allAckLSN,
-    __out FABRIC_SEQUENCE_NUMBER & latestLSN,
-    __out FABRIC_SEQUENCE_NUMBER & previousConfigCatchupLsn,
-    __out FABRIC_SEQUENCE_NUMBER & lowestLSNAmongstMustCatchupReplicas) const
+    bool & hasEnoughReplicasForQuorum,
+    FABRIC_SEQUENCE_NUMBER & quorumAckLSN,
+    FABRIC_SEQUENCE_NUMBER & allAckLSN,
+    FABRIC_SEQUENCE_NUMBER & latestLSN,
+    FABRIC_SEQUENCE_NUMBER & previousConfigCatchupLsn,
+    FABRIC_SEQUENCE_NUMBER & lowestLSNAmongstMustCatchupReplicas) const
 {
     AcquireReadLock lock(lock_);
     if (!isActive_)
@@ -1108,7 +1109,7 @@ bool ReplicaManager::GetQueueProgressForCatchup(
 }
 
 ErrorCode ReplicaManager::GetReplicationQueueCounters(
-    __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     AcquireReadLock grab(lock_);
     if (!isActive_)
@@ -1118,7 +1119,7 @@ ErrorCode ReplicaManager::GetReplicationQueueCounters(
 }
 
 ErrorCode ReplicaManager::GetReplicatorStatus(
-    __out ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     AcquireReadLock grab(lock_);
 
@@ -1145,8 +1146,8 @@ ErrorCode ReplicaManager::GetReplicatorStatus(
 // *****************************
 ErrorCode ReplicaManager::TryAddIdleReplica(
     ReplicaInformation const & replica,
-    __out ReplicationSessionSPtr & session,
-    __out FABRIC_SEQUENCE_NUMBER & replicationStartSeq)
+    ReplicationSessionSPtr & session,
+    FABRIC_SEQUENCE_NUMBER & replicationStartSeq)
 {
     FABRIC_SEQUENCE_NUMBER currentCompletedLsn = Constants::InvalidLSN;
     ComOperationRawPtrVector pendingOperations;
@@ -1223,7 +1224,7 @@ ReplicationSessionSPtr ReplicaManager::CreateReplica(
 
 bool ReplicaManager::GetPendingOperationsCallerHoldsLock(
     ReplicationSessionSPtr const & session,
-    __out ReplicationSessionPendingOperationsMap & secondariesWithPendingOps)
+    ReplicationSessionPendingOperationsMap & secondariesWithPendingOps)
 {
     FABRIC_SEQUENCE_NUMBER last = session->GetLastApplyLsn(replicationQueueManager_.FirstLSNInReplicationQueue - 1);
     // Check whether the replica needs to be caught up - 
@@ -1247,9 +1248,9 @@ bool ReplicaManager::GetPendingOperationsCallerHoldsLock(
 
 ErrorCode ReplicaManager::UpdateConfiguration(
     ReplicaInformationVector const & previousReplicas, 
-    ULONG previousWriteQuorum,
+    Common::Win32ULong previousWriteQuorum,
     ReplicaInformationVector const & currentReplicas, 
-    ULONG currentWriteQuorum,
+    Common::Win32ULong currentWriteQuorum,
     bool updatingCatchUpReplicaSetConfiguration,
     bool testOnly)
 {
@@ -1354,7 +1355,7 @@ ErrorCode ReplicaManager::UpdateConfiguration(
 
 bool ReplicaManager::HasEnoughReplicas(
     ReplicationSessionVector const & replicas, 
-    ULONG writeQuorum)
+    Common::Win32ULong writeQuorum)
 {
     if (writeQuorum > 1)
     {
@@ -1389,7 +1390,7 @@ bool ReplicaManager::ValidateReplicas(
         [replicaId] (ReplicationSessionSPtr const & r)->bool { 
             return r->ReplicaId == replicaId; });
 
-        if (itActive != activeReplicas_.end() || it->CurrentProgress != FABRIC_INVALID_SEQUENCE_NUMBER)
+        if (itActive != activeReplicas_.end() || it->CurrentProgress != opensf::invalid_sequence_number)
         {
             // Replica is already in the active list or the progress information is not known by the system
             continue;
@@ -1416,10 +1417,10 @@ bool ReplicaManager::ValidateReplicas(
 }
 
 bool ReplicaManager::TryUpdateReplicasCallerHoldsLock(
-    ULONG previousWriteQuorum,
+    Common::Win32ULong previousWriteQuorum,
     ReplicaInformationVector const & previousReplicas, 
     ReplicaInformationVector const & currentReplicas, 
-    __out ReplicationSessionPendingOperationsMap & secondariesWithPendingOps)
+    ReplicationSessionPendingOperationsMap & secondariesWithPendingOps)
 {
     ReplicationSessionVector possibleReplicasToClose;
     bool changeCurrentReplicas = false;
@@ -1677,9 +1678,9 @@ bool ReplicaManager::ProcessActiveReplicaCallerHoldsLock(
     ReplicaInformationVector const & currentReplicas, 
     ReplicationSessionSPtr const & session,
     bool previousReplicasDone,
-    __inout vector<bool> & processedReplicas,
-    __inout vector<bool> & processedPreviousReplicas,
-    __inout ReplicationSessionVector & possibleReplicasToClose)
+    vector<bool> & processedReplicas,
+    vector<bool> & processedPreviousReplicas,
+    ReplicationSessionVector & possibleReplicasToClose)
 {
     bool closeReplica = true;
     bool changeCurrentReplicas = false;
@@ -1733,8 +1734,8 @@ bool ReplicaManager::ProcessIdleReplicaCallerHoldsLock(
     ReplicaInformationVector const & currentReplicas,
     ReplicaInformationVector const & previousReplicas,
     ReplicationSessionSPtr const & session,
-    __inout vector<bool> & processedReplicas,
-    __inout vector<bool> & processedPreviousReplicas)
+    vector<bool> & processedReplicas,
+    vector<bool> & processedPreviousReplicas)
 {
     bool pcChanged = false;
     bool ccChanged = false;
@@ -1839,8 +1840,8 @@ bool ReplicaManager::RemoveReplica(FABRIC_REPLICA_ID replicaId)
 ErrorCode ReplicaManager::AddReplicateOperation(
     AsyncOperationSPtr const & thisSPtr,
     ComPointer<IFabricOperationData> && comOperationPointer,
-    __out bool & operationCommitted,
-    __out ComOperationCPtr & opComPtr)
+    bool & operationCommitted,
+    ComOperationCPtr & opComPtr)
 {
     uint replicationQueueUsagePercent = 0;
     
@@ -2080,9 +2081,9 @@ void ReplicaManager::FaultSlowIdleReplicasIfPossible(uint replicationQueueUsageP
 ErrorCode ReplicaManager::AddReplicateOperationPrivate(
     AsyncOperationSPtr const & thisSPtr,
     ComPointer<IFabricOperationData> && comOperationPointer,
-    __out uint & replicationQueueUsagePercent,
-    __out bool & operationCommitted,
-    __out ComOperationCPtr & opComPtr)
+    uint & replicationQueueUsagePercent,
+    bool & operationCommitted,
+    ComOperationCPtr & opComPtr)
 {
     vector<AsyncOperationSPtr> operationsToComplete;
     ReplicationSessionVector sessions;
@@ -2132,7 +2133,7 @@ ErrorCode ReplicaManager::AddReplicateOperationPrivate(
             if (error.IsError(Common::ErrorCodeValue::REQueueFull))
             {
                 // Use the config always as it could have changed (dynamic config)
-                if (lastQueueFullTraceWatch_.Elapsed > config_->QueueFullTraceInterval)
+                if (lastQueueFullTraceWatch_.get_Elapsed() > config_->QueueFullTraceInterval)
                 {
                     lastQueueFullTraceWatch_.Restart();
 
@@ -2191,7 +2192,7 @@ ErrorCode ReplicaManager::AddReplicateOperationPrivate(
 ReplicationSessionSPtr ReplicaManager::GetReplica(
     std::wstring const & address,
     ReplicationEndpointId const & endpointUniqueId,
-    __out FABRIC_REPLICA_ROLE & role)
+    FABRIC_REPLICA_ROLE & role)
 {
     AcquireReadLock lock(lock_);
     if (!isActive_)
@@ -2280,12 +2281,12 @@ void ReplicaManager::CompleteReplicateOperationsCallerHoldsLock(
 
 // Used by ReplicaManager CIT
 bool ReplicaManager::Test_TryGetProgress(
-    __out wstring & currentActiveReplicas,
-    __out wstring & previousActiveReplicas,
-    __out wstring & idleReplicas,
-    __out FABRIC_SEQUENCE_NUMBER & committedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & completedLSN,
-    __out bool & replicationAckProcessingInProgress)
+    wstring & currentActiveReplicas,
+    wstring & previousActiveReplicas,
+    wstring & idleReplicas,
+    FABRIC_SEQUENCE_NUMBER & committedLSN,
+    FABRIC_SEQUENCE_NUMBER & completedLSN,
+    bool & replicationAckProcessingInProgress)
 {
     AcquireWriteLock lock(lock_); // The GetProgressCallerHoldsLock updates some state
     replicationAckProcessingInProgress = false;
@@ -2330,7 +2331,7 @@ bool ReplicaManager::Test_TryGetProgress(
 }
 
 bool ReplicaManager::TryGetAndUpdateProgressCallerHoldsLock(
-    __out vector<Common::AsyncOperationSPtr> & operationsToComplete)
+    vector<Common::AsyncOperationSPtr> & operationsToComplete)
 {
     if (!hasEnoughReplicasForQuorum_)
     {
@@ -2415,8 +2416,8 @@ bool ReplicaManager::TryGetAndUpdateProgressCallerHoldsLock(
 }
 
 void ReplicaManager::GetProgressCallerHoldsLock(
-    __out FABRIC_SEQUENCE_NUMBER & committedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & completedLSN)
+    FABRIC_SEQUENCE_NUMBER & committedLSN,
+    FABRIC_SEQUENCE_NUMBER & completedLSN)
 {
     if (!hasEnoughReplicasForQuorum_)
     {
@@ -2531,9 +2532,9 @@ void ReplicaManager::GetProgressCallerHoldsLock(
 void ReplicaManager::UpdateProgressInQueueCallerHoldsLock(
     FABRIC_SEQUENCE_NUMBER committedLSN,
     FABRIC_SEQUENCE_NUMBER completedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
-    __out bool & removedItemsFromQueue)
+    FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
+    FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
+    bool & removedItemsFromQueue)
 {
     ReplicatorEventSource::Events->PrimaryUpdateReplQueue(
         partitionId_,
@@ -2552,7 +2553,7 @@ void ReplicaManager::UpdateProgressInQueueCallerHoldsLock(
 // *****************************
 // Helper methods
 // *****************************
-void ReplicaManager::GetReplicasImpactingQueueUsageCallerHoldsLock(__out ReplicationSessionVector & sessions) const
+void ReplicaManager::GetReplicasImpactingQueueUsageCallerHoldsLock(ReplicationSessionVector & sessions) const
 {
     for (auto const & r : activeReplicas_)
     {
@@ -2620,7 +2621,7 @@ wstring ReplicaManager::ToString() const
     return content;
 }
 
-void ReplicaManager::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicaManager::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     // Don't acquire any locks as the trace call is under the lock
     ReplicationSessionVector nonFaultedReplicas;

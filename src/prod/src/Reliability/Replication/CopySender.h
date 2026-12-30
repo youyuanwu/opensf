@@ -40,13 +40,13 @@ namespace Reliability
             }
 
             void GetCopyProgress(
-                __out FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-                __out FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
-                __out Common::TimeSpan & avgCopyReceiveAckDuration,
-                __out Common::TimeSpan & avgCopyApplyAckDuration,
-                __out FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
-                __out FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
-                __out Common::DateTime & lastCopyAckProcessedTime)  const;
+                FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+                FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
+                Common::TimeSpan & avgCopyReceiveAckDuration,
+                Common::TimeSpan & avgCopyApplyAckDuration,
+                FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
+                FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
+                Common::DateTime & lastCopyAckProcessedTime)  const;
 
             Common::AsyncOperationSPtr BeginCopy(
                 ComProxyAsyncEnumOperationData && asyncEnumOperationData,
@@ -83,7 +83,7 @@ namespace Reliability
 
             std::wstring ToString() const;
             
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             
         private:
             // Struct that follows the state of the copy operation:

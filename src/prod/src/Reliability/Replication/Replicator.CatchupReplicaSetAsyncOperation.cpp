@@ -20,7 +20,7 @@ namespace ReplicationComponent {
     using Common::ErrorCode;
 
     Replicator::CatchupReplicaSetAsyncOperation::CatchupReplicaSetAsyncOperation(
-        __in Replicator & parent,
+        Replicator & parent,
         FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

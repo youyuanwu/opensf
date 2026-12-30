@@ -17,13 +17,12 @@ namespace ReplicationComponent {
     using Common::AsyncCallback;
     using Common::AsyncOperation;
     using Common::AsyncOperationSPtr;
-    using Common::ComPointer;
     using Common::ErrorCode;
 
     using std::move;
 
     PrimaryReplicator::CatchupAsyncOperation::CatchupAsyncOperation(
-        __in PrimaryReplicator & parent,
+        PrimaryReplicator & parent,
         FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

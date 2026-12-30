@@ -8,6 +8,7 @@
 #include "Common/Threadpool.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -233,8 +234,8 @@ bool CopyAsyncOperation::TryEnqueue(
         FABRIC_OPERATION_METADATA metadata;
         metadata.Type =  isLast ? FABRIC_OPERATION_TYPE_END_OF_STREAM : FABRIC_OPERATION_TYPE_NORMAL;
         metadata.SequenceNumber = seq;
-        metadata.AtomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
-        metadata.Reserved = NULL;
+        metadata.AtomicGroupId = opensf::invalid_atomic_group_id;
+        metadata.Reserved = nullptr;
 
         opPointer = Common::make_com<ComUserDataOperation, ComOperation>(
             move(opDataPointer), 
@@ -403,13 +404,13 @@ wstring CopyAsyncOperation::GetOperationSenderProgress() const
 }
 
 void CopyAsyncOperation::GetCopyProgress(
-    __out FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
-    __out Common::TimeSpan & avgCopyReceiveAckDuration,
-    __out Common::TimeSpan & avgCopyApplyAckDuration,
-    __out FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
-    __out FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
-    __out Common::DateTime & lastAckProcessedTime)
+    FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+    FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
+    Common::TimeSpan & avgCopyReceiveAckDuration,
+    Common::TimeSpan & avgCopyApplyAckDuration,
+    FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
+    FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
+    Common::DateTime & lastAckProcessedTime)
 {
     copyOperations_.GetProgress(copyReceivedLSN, copyAppliedLSN, lastAckProcessedTime);
     avgCopyReceiveAckDuration = copyOperations_.AverageReceiveAckDuration;

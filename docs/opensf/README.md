@@ -3154,10 +3154,15 @@ settings, ACK sender, monitoring, counters, Store settings and related
 health and trace tests are checked for transitive SDK headers and full COM
 pointer definitions by `check_modules.py`.
 
-`QueueTypes.h` and `TransportTypes.h` use opaque operation pointers. Import
-`opensf.replication.operations` in the queue, sender and transport
-implementations for the COM operation definitions, not in these headers.
-The module uses the public `FabricRuntime.h`, not `FabricRuntime_.h`.
+`ReplicatorTypes.h` and `SenderTypes.h` import `opensf.replication.proxies`
+for the state provider, partition and copy enumerator stored by value.
+Keep `PrimaryTypes.h`, `SecondaryTypes.h`, `QueueTypes.h` and `TransportTypes.h`
+independent of concrete COM operations. Import `opensf.replication.operations`
+only in implementations that construct or access operations. Both modules
+use the public `FabricRuntime.h`, not `FabricRuntime_.h`. The operations
+module exposes `opensf::invalid_atomic_group_id` for operation metadata.
+`check_modules.py` rejects SDK headers across the native engine except for
+COM adapters, copy context enumeration and operation validation.
 `NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
 messages without either runtime header or the operations module.
 

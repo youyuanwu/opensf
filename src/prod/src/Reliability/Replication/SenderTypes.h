@@ -1,10 +1,13 @@
 #pragma once
 
 #include "HealthTypes.h"
-#include "OperationTypes.h"
 #include "QueueTypes.h"
-#include "ComProxyStatefulServicePartition.h"
-#include "ComProxyAsyncEnumOperation.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Stopwatch.h"
+#include "Common/Timer.h"
+
+import opensf.replication.proxies;
+
 #include "DecayAverage.h"
 #include "ReliableOperationSender.h"
 #include "CopySender.h"

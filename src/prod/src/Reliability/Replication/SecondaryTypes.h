@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ReplicatorTypes.h"
-#include "OperationTypes.h"
 #include "QueueTypes.h"
 #include "HealthTypes.h"
 #include "Common/Atomics.h"

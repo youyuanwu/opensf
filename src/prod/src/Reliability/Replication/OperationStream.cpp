@@ -18,7 +18,6 @@ using Common::Assert;
 using Common::AsyncCallback;
 using Common::AsyncOperation;
 using Common::AsyncOperationSPtr;
-using Common::ComPointer;
 using Common::ComponentRoot;
 using Common::ErrorCode;
 
@@ -64,13 +63,13 @@ AsyncOperationSPtr OperationStream::BeginGetOperation(
 
 ErrorCode OperationStream::EndGetOperation(
     AsyncOperationSPtr const & asyncOperation, 
-    __out IFabricOperation * & operation)
+    IFabricOperation * & operation)
 {
     return GetOperationAsyncOperation::End(asyncOperation, operation);
 }
 
 ErrorCode OperationStream::ReportFault(
-    __in FABRIC_FAULT_TYPE faultType)
+    FABRIC_FAULT_TYPE faultType)
 {
     if (!supportsFaults_)
     {
@@ -84,8 +83,8 @@ ErrorCode OperationStream::ReportFault(
 }
 
 ErrorCode OperationStream::ReportFaultInternal(
-    __in FABRIC_FAULT_TYPE faultType,
-    __in std::wstring const & errorMessage)
+    FABRIC_FAULT_TYPE faultType,
+    std::wstring const & errorMessage)
 {
     secondary_->OnStreamFault(faultType, errorMessage);
     return ErrorCode();

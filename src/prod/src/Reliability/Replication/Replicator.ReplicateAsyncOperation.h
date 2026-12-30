@@ -16,7 +16,7 @@ namespace Reliability
 
         public:
             ReplicateAsyncOperation(
-                __in Replicator & parent,
+                Replicator & parent,
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);

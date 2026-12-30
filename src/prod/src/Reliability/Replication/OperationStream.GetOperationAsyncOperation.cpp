@@ -4,10 +4,12 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "Common/ReaderQueue.h"
 #include "Common/Threadpool.h"
 #include "OperationStream.GetOperationAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -24,12 +26,12 @@ using Common::ErrorCode;
 using std::move;
 
 OperationStream::GetOperationAsyncOperation::GetOperationAsyncOperation(
-    __in OperationStream & parent,
+    OperationStream & parent,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)
     :   AsyncOperation(callback, state),
         parent_(parent),
-        operation_(NULL)
+        operation_(nullptr)
 {
 }
 
@@ -189,7 +191,7 @@ void OperationStream::GetOperationAsyncOperation::FinishUpdateSecondaryEpoch(
 
 ErrorCode OperationStream::GetOperationAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    __out IFabricOperation * & operation)
+    IFabricOperation * & operation)
 {
     auto casted = AsyncOperation::End<GetOperationAsyncOperation>(asyncOperation);
     operation = casted->operation_;

@@ -12,6 +12,7 @@
 #include "RemoteSession.EstablishCopyAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 
 namespace Reliability {
@@ -30,7 +31,6 @@ using Common::ComponentRoot;
 using Common::ComponentRootSPtr;
 using Common::ErrorCode;
 using Common::TimeSpan;
-using Common::make_com;
 
 using Common::DateTime;
 using Common::StringUtility;
@@ -104,7 +104,7 @@ ReplicationEndpointId RemoteSession::GetEndpointUniqueId(std::wstring const & re
     Common::Assert::CodingError("Can't parse endpoint, it is in an incorrect format: {0}", replicatorAddress);
 }
 
-void RemoteSession::OnOpen(__in SendOperationCallback const & replicationOperationSendCallback)
+void RemoteSession::OnOpen(SendOperationCallback const & replicationOperationSendCallback)
 {
     replicationOperations_.Open<ComponentRootSPtr>(
         CreateComponentRoot(),
@@ -259,9 +259,9 @@ bool RemoteSession::HasEndpoint(std::wstring const & address, ReplicationEndpoin
 }
 
 void RemoteSession::OnStartCopy(
-    __in ComOperationCPtr const & startCopyOp,
-    __in ReliableOperationSenderSPtr & startCopyOpsSender,
-    __in Transport::SendStatusCallback const & sendStatusCallback)
+    ComOperationCPtr const & startCopyOp,
+    ReliableOperationSenderSPtr & startCopyOpsSender,
+    Transport::SendStatusCallback const & sendStatusCallback)
 {
     // To keep session alive when session is removed after timer fires and before the message is sent out
     auto sessionRoot = CreateComponentRoot();
@@ -270,7 +270,7 @@ void RemoteSession::OnStartCopy(
         startCopyOpsSender->CreateComponentRoot(),
         [this, sessionRoot, sendStatusCallback](ComOperationCPtr const & op, bool requestAck, FABRIC_SEQUENCE_NUMBER completedSeqNumber)
         {
-            UNREFERENCED_PARAMETER(completedSeqNumber);
+            (void)completedSeqNumber;
             ASSERT_IF(requestAck, "{0}->{1}: StartCopy shouldn't ask for Ack", primaryEndpointUniqueId_, replicaId_);
             return SendStartCopyMessage(op->SequenceNumber, sendStatusCallback);
         });
@@ -403,7 +403,7 @@ AsyncOperationSPtr RemoteSession::BeginCopy(
     SendOperationCallback copySendCallback = 
         [this](ComOperationCPtr const & op, bool requestAck, FABRIC_SEQUENCE_NUMBER completedSeqNumber)
         {
-            UNREFERENCED_PARAMETER(completedSeqNumber);
+            (void)completedSeqNumber;
 
             if (requestAck)
             {
@@ -644,7 +644,7 @@ void RemoteSession::AckProcessor(
             {
                 replicationAckProcessingInProgress_ = false;
 
-                if (lastAckTraceWatch_.Elapsed >= config_->QueueFullTraceInterval)
+                if (lastAckTraceWatch_.get_Elapsed() >= config_->QueueFullTraceInterval)
                 {
                     lastAckTraceWatch_.Restart();
                     shouldTrace = true;
@@ -711,7 +711,7 @@ bool RemoteSession::ProcessCopyContext(
 }
 
 void RemoteSession::CreateCopyContext(
-    __out Common::ComPointer<IFabricOperationDataStream> & context)
+    Common::ComPointer<IFabricOperationDataStream> & context)
 {
     // Create copy context manager to buffer
     // the copy context messages from the replica.

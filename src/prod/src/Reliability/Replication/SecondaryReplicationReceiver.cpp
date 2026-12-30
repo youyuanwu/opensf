@@ -4,9 +4,11 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "Common/ReaderQueue.h"
 #include "QueryTypes.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -328,8 +330,8 @@ void SecondaryReplicationReceiver::MarkEOSOperationACK(bool ackIgnored)
 }
 
 void SecondaryReplicationReceiver::GetAck(
-    __out FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN, 
-    __out FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN)
+    FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
+    FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN)
 {
     if (replicationQueue_)
     {
@@ -348,7 +350,7 @@ void SecondaryReplicationReceiver::GetAck(
 void SecondaryReplicationReceiver::ProcessStartCopyOperation(
     FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber,
     FABRIC_EPOCH const & startCopyEpoch,
-    __out bool & progressDone)
+    bool & progressDone)
 {
     progressDone = false;
     
@@ -361,7 +363,7 @@ void SecondaryReplicationReceiver::ProcessStartCopyOperation(
 bool SecondaryReplicationReceiver::ProcessReplicationOperation(
     std::vector<ComOperationCPtr> && batchOperation,
     FABRIC_SEQUENCE_NUMBER completedSequenceNumber,
-    __out bool & checkForceSendAck)
+    bool & checkForceSendAck)
 {
     checkForceSendAck = false;
     bool progressMade = false;
@@ -481,7 +483,7 @@ void SecondaryReplicationReceiver::DispatchReplicationOperation(ComOperationCPtr
 
 void SecondaryReplicationReceiver::UpdateEpochIfNeededCallerHoldsLock(
     ComOperationCPtr const & operation,
-    __out bool & needFullBarrier)
+    bool & needFullBarrier)
 {
     needFullBarrier = false;
     FABRIC_EPOCH const & operationEpoch = operation->Epoch;
@@ -533,7 +535,7 @@ void SecondaryReplicationReceiver::UpdateEpochIfNeededCallerHoldsLock(
 
 bool SecondaryReplicationReceiver::OnAckReplicationOperation(
     ComOperation const & operation,
-    __out ProgressVectorEntryUPtr & pendingUpdateEpoch)
+    ProgressVectorEntryUPtr & pendingUpdateEpoch)
 {
     // The operations can be acked out of order.
     // Complete will inspect if operations with lower LSN
@@ -723,7 +725,7 @@ void SecondaryReplicationReceiver::SetReplicationCallback(bool shouldEnable)
 }
 
 bool SecondaryReplicationReceiver::TryDispatchReplication(
-    __out bool & checkForceSendAck)
+    bool & checkForceSendAck)
 {
     checkForceSendAck = false;
     if (requireServiceAck_)
@@ -801,9 +803,9 @@ void SecondaryReplicationReceiver::OnStreamReportFault(Common::ComponentRoot con
 }
 
 wstring SecondaryReplicationReceiver::GetHealthReportWarningDescription(
-    __in OperationQueueUPtr const & queue,
-    __in uint const & queueUsage,
-    __in uint const & queueUsageThreshold)
+    OperationQueueUPtr const & queue,
+    uint const & queueUsage,
+    uint const & queueUsageThreshold)
 {
     std::wstring content;
     Common::StringWriter writer(content);

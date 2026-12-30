@@ -49,13 +49,13 @@ namespace Reliability
             std::wstring GetOperationSenderProgress() const;
 
             void GetCopyProgress(
-                __out FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-                __out FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
-                __out Common::TimeSpan & avgCopyReceiveAckDuration,
-                __out Common::TimeSpan & avgCopyApplyAckDuration,
-                __out FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
-                __out FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
-                __out Common::DateTime & lastAckProcessedTime);
+                FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+                FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
+                Common::TimeSpan & avgCopyReceiveAckDuration,
+                Common::TimeSpan & avgCopyApplyAckDuration,
+                FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
+                FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
+                Common::DateTime & lastAckProcessedTime);
             
             bool TryCompleteWithSuccessIfCopyDone(Common::AsyncOperationSPtr const & thisSPtr);
             

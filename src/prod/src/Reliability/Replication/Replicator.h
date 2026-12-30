@@ -69,7 +69,7 @@ namespace Reliability
             Common::AsyncOperationSPtr BeginOpen(
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
-            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const &, __out std::wstring & endpoint);
+            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const &, std::wstring & endpoint);
 
             // Closes the replication engine, which closes the inner
             // objects (primary or secondary).
@@ -109,13 +109,13 @@ namespace Reliability
             // Gets the sequence numbers available for catchup and 
             // the most advanced one. 
             Common::ErrorCode GetCurrentProgress(
-                __out FABRIC_SEQUENCE_NUMBER & lastSequenceNumber);
+                FABRIC_SEQUENCE_NUMBER & lastSequenceNumber);
             Common::ErrorCode GetCatchUpCapability(
-                __out FABRIC_SEQUENCE_NUMBER & firstSequenceNumber);
+                FABRIC_SEQUENCE_NUMBER & firstSequenceNumber);
 
             // Update replicator settings
             Common::ErrorCode UpdateSecuritySettings(
-                __in Transport::SecuritySettings const & securitySettings);
+                Transport::SecuritySettings const & securitySettings);
 
             // *****************************
             // IFabricPrimaryReplicator methods
@@ -124,9 +124,9 @@ namespace Reliability
             // replicas except the current one.
             Common::ErrorCode UpdateCatchUpReplicaSetConfiguration(
                 ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-                ULONG previousWriteQuorum,
+                Common::Win32ULong previousWriteQuorum,
                 ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-                ULONG currentWriteQuorum);
+                Common::Win32ULong currentWriteQuorum);
 
             // Wait for catchup to be done - either full or quorum.
             // Quorum: After a reconfiguration, 
@@ -142,7 +142,7 @@ namespace Reliability
 
             Common::ErrorCode UpdateCurrentReplicaSetConfiguration(
                 ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-                ULONG currentWriteQuorum);
+                Common::Win32ULong currentWriteQuorum);
 
             // Build an idle replica.
             // The replica is a new one, that doesn't exist in a 
@@ -162,7 +162,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const & state);
             Common::ErrorCode EndOnDataLoss(
                 Common::AsyncOperationSPtr const &, 
-                __out BOOLEAN & isStateChanged);
+                unsigned char & isStateChanged);
 
             // *****************************
             // IFabricStateReplicator methods
@@ -175,7 +175,7 @@ namespace Reliability
             // Returns the sequence number replication associated with the operation.
             Common::AsyncOperationSPtr BeginReplicate(
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
-                __out FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+                FABRIC_SEQUENCE_NUMBER & sequenceNumber,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
             Common::ErrorCode EndReplicate(
@@ -186,7 +186,7 @@ namespace Reliability
             // Should be called on non-primary partition.
             // It's the store responsibility to apply the operations retrieved in the correct order.
             Common::ErrorCode GetReplicationStream(
-                __out OperationStreamSPtr & stream);
+                OperationStreamSPtr & stream);
             
             // Get the copy stream. 
             // The stream contains the copy operations to be applied on the store asynchronously.
@@ -196,30 +196,30 @@ namespace Reliability
             // of copy and replication operations,
             // it should take all copy operations before getting any of the replication operations.
             Common::ErrorCode GetCopyStream(
-                __out OperationStreamSPtr & stream);
+                OperationStreamSPtr & stream);
 
             // IFabricInternalStateReplicator Methods
             Common::ErrorCode ReserveSequenceNumber(
-                __in bool alwaysReserveWhenPrimary,
-                __out FABRIC_SEQUENCE_NUMBER * sequenceNumber);
+                bool alwaysReserveWhenPrimary,
+                FABRIC_SEQUENCE_NUMBER * sequenceNumber);
 
             Common::ErrorCode GetReplicationQueueCounters(
-                __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
+                FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
 
             // IFabricInternalReplicator Methods
             Common::ErrorCode GetReplicatorStatus(
-                __out ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+                ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
             // *****************************
             // MessageProcessor methods
             // *****************************
-            void ProcessMessage(__in Transport::Message & request, __out Transport::ReceiverContextUPtr & from);
+            void ProcessMessage(Transport::Message & request, Transport::ReceiverContextUPtr & from);
 
             // General methods
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
             std::wstring ToString() const;
-            void WriteTo(__in Common::TextWriter &, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
 
             static void ReportFault(
                 ComProxyStatefulServicePartition const & partition,
@@ -260,17 +260,17 @@ namespace Reliability
 
             void CreateMessageProcessorCallerHoldsLock();
             bool VerifyIsPrimaryCallerHoldsLock(
-                __in std::wstring const & checkReason,
-                __out Common::ErrorCode & error);
+                std::wstring const & checkReason,
+                Common::ErrorCode & error);
             bool VerifyIsSecondaryCallerHoldsLock(
-                __in std::wstring const & checkReason,
-                __out Common::ErrorCode & error);
-            bool VerifyAccessGranted(__out Common::ErrorCode & error);
+                std::wstring const & checkReason,
+                Common::ErrorCode & error);
+            bool VerifyAccessGranted(Common::ErrorCode & error);
             bool VerifyIsPrimaryAndAccessGrantedCallerHoldsLock(
-                __in std::wstring const & checkReason, 
-                __in bool alwaysGrantAccessWhenPrimary, 
-                __out Common::ErrorCode & error);
-            void ProcessMessageInternal(__in Transport::MessageUPtr && request);
+                std::wstring const & checkReason,
+                bool alwaysGrantAccessWhenPrimary,
+                Common::ErrorCode & error);
+            void ProcessMessageInternal(Transport::MessageUPtr && request);
             
             REInternalSettingsSPtr const config_;
             REPerformanceCountersSPtr perfCounters_;

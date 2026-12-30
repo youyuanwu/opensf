@@ -5,12 +5,12 @@
 
 #pragma once
 
-#include "ComOperationDataAsyncEnumerator.h"
-
 namespace Reliability
 {
     namespace ReplicationComponent
     {
+        class ComOperationDataAsyncEnumerator;
+
         // Keeps track of the progress of copy context operations;
         // Used on primary to take the live operations coming from secondary
         // and serving them to the state provider.
@@ -32,15 +32,15 @@ namespace Reliability
             bool get_AllOperationsReceived() const { return allOperationsReceived_; }
             
             void GetStateAndSetLastAck(
-                __out FABRIC_SEQUENCE_NUMBER & lastCompletedSequenceNumber,
-                __out int & errorCodeValue);
+                FABRIC_SEQUENCE_NUMBER & lastCompletedSequenceNumber,
+                int & errorCodeValue);
 
             void Open(SendCallback const & copySendCallback);
 
             void Close(Common::ErrorCode const error);
 
             void CreateEnumerator(
-                __out Common::ComPointer<IFabricOperationDataStream> & context);
+                Common::ComPointer<IFabricOperationDataStream> & context);
 
             bool ProcessCopyContext(
                 ComOperationCPtr && op,

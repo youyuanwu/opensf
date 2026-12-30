@@ -74,20 +74,20 @@ namespace Reliability
             bool ProcessCopyOperation(
                 ComOperationCPtr && operation, 
                 bool isLast,
-                __out bool & progressDone,
-                __out bool & shouldCloseDispatchQueue,
-                __out bool & checkForceSendAck,
-                __out bool & checkCopySender);
+                bool & progressDone,
+                bool & shouldCloseDispatchQueue,
+                bool & checkForceSendAck,
+                bool & checkCopySender);
             
             void GetAck(
-                __out FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
-                __out FABRIC_SEQUENCE_NUMBER & copyCompletedLSN);
+                FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
+                FABRIC_SEQUENCE_NUMBER & copyCompletedLSN);
 
             FABRIC_SEQUENCE_NUMBER GetAckProgress();
 
             bool OnAckCopyOperation(
                 ComOperation const & operation,
-                __out bool & checkCopySender);
+                bool & checkCopySender);
 
             void OnAckEndOfStreamOperation(ComOperation const & operation);
 
@@ -101,7 +101,7 @@ namespace Reliability
 
             bool HasCommittedOperations() const { return copyQueue_ && copyQueue_->HasCommittedOperations(); }
             void DispatchCopyOperation(ComOperationCPtr const & operation);
-            bool TryDispatchCopy(__out bool & checkForceSendAck);
+            bool TryDispatchCopy(bool & checkForceSendAck);
 
             void MarkEOSOperationACK(bool ackIgnored=false);
             void DiscardOutOfOrderOperations();

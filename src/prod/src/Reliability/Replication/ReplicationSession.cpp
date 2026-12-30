@@ -9,6 +9,7 @@
 #include "CopyContextReceiver.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 
 namespace Reliability {
@@ -350,8 +351,8 @@ void ReplicationSession::StartCopy(
     FABRIC_OPERATION_METADATA metadata;
     metadata.SequenceNumber = replicationStartSeq;
     metadata.Type = FABRIC_OPERATION_TYPE_NORMAL;
-    metadata.AtomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
-    metadata.Reserved = NULL;
+    metadata.AtomicGroupId = opensf::invalid_atomic_group_id;
+    metadata.Reserved = nullptr;
     auto startCopyOp = make_com<ComStartCopyOperation,ComOperation>(metadata);
    
     auto startCopyOpsSenderCopy = std::make_shared<ReliableOperationSender>(
@@ -548,7 +549,7 @@ wstring ReplicationSession::ToString() const
     return content;
 }
 
-void ReplicationSession::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicationSession::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "\r\n{0}->{1}: {2}\t{3} acksSkipped={4} IsIdleFaultedDueToSlowProgress={5} IsActiveFaultedDueToSlowProgress={6}\r\n",

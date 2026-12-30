@@ -4,9 +4,11 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "Common/ReaderQueue.h"
 #include "QueryTypes.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -15,9 +17,7 @@ namespace ReplicationComponent {
 
 using Common::Assert;
 using Common::AsyncCallback;
-using Common::ComPointer;
 using Common::ErrorCode;
-using Common::make_com;
 using std::make_unique;
 using Common::ReaderQueue;
 using Common::StringWriter;
@@ -163,8 +163,8 @@ void SecondaryCopyReceiver::DiscardOutOfOrderOperations()
 }
 
 void SecondaryCopyReceiver::GetAck(
-    __out FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & copyCompletedLSN)
+    FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
+    FABRIC_SEQUENCE_NUMBER & copyCompletedLSN)
 {
     if (copyQueue_)
     {
@@ -191,10 +191,10 @@ void SecondaryCopyReceiver::GetAck(
 bool SecondaryCopyReceiver::ProcessCopyOperation(
     ComOperationCPtr && operation,
     bool isLast,
-    __out bool & progressDone,
-    __out bool & shouldCloseDispatchQueue,
-    __out bool & checkForceSendAck,
-    __out bool & checkCopySender)
+    bool & progressDone,
+    bool & shouldCloseDispatchQueue,
+    bool & checkForceSendAck,
+    bool & checkCopySender)
 {
     progressDone = false;
     shouldCloseDispatchQueue = false;
@@ -306,7 +306,7 @@ void SecondaryCopyReceiver::DispatchCopyOperation(ComOperationCPtr const & opera
 
 bool SecondaryCopyReceiver::OnAckCopyOperation(
     ComOperation const & operation,
-    __out bool & checkCopySender)
+    bool & checkCopySender)
 {
     checkCopySender = false;
     
@@ -413,7 +413,7 @@ void SecondaryCopyReceiver::CreateCopyQueue()
     copyQueue_ = move(queue);
 }
 
-bool SecondaryCopyReceiver::TryDispatchCopy(__out bool & checkForceSendAck)
+bool SecondaryCopyReceiver::TryDispatchCopy(bool & checkForceSendAck)
 {
     checkForceSendAck = false;
     if (requireServiceAck_)

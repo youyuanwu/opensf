@@ -5,23 +5,29 @@
 
 #pragma once
 
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_OPERATION_TYPE const & val);
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_OPERATION_METADATA const & val);
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_SERVICE_PARTITION_ACCESS_STATUS const & val);
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_REPLICA_SET_QUORUM_MODE const & val);
-Common::TextWriter& operator << (__in Common::TextWriter & w, FABRIC_EPOCH const & val);
+#include "Common/ComPointerFwd.h"
+#include "Common/Win32Types.h"
+
+struct IFabricOperationData;
+struct IFabricBatchOperationData;
+
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_OPERATION_TYPE const & val);
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_OPERATION_METADATA const & val);
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_SERVICE_PARTITION_ACCESS_STATUS const & val);
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_REPLICA_SET_QUORUM_MODE const & val);
+Common::TextWriter& operator << (Common::TextWriter & w, FABRIC_EPOCH const & val);
 
 bool operator == (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b);
 bool operator != (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b);
 bool operator < (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b);
 bool operator <= (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b);
 
-HRESULT ValidateOperation(
+Common::SfResult ValidateOperation(
     Common::ComPointer<IFabricOperationData> const & operationPointer, 
-    LONG maxSize,
-    __out_opt std::wstring & errorMessage);
+    Common::Win32Long maxSize,
+    std::wstring & errorMessage);
 
-HRESULT ValidateBatchOperation(
+Common::SfResult ValidateBatchOperation(
     Common::ComPointer<IFabricBatchOperationData> const & batchOperationPointer, 
-    LONG maxSize,
-    __out_opt std::wstring & errorMessage);
+    Common::Win32Long maxSize,
+    std::wstring & errorMessage);

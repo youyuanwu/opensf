@@ -10,8 +10,16 @@ module;
 #include "Reliability/Replication/Constants.h"
 #include "Reliability/Replication/ComOperation.h"
 #include "Reliability/Replication/ComFromBytesOperation.h"
+#include "Reliability/Replication/ComStartCopyOperation.h"
+#include "Reliability/Replication/ComUpdateEpochOperation.h"
+#include "Reliability/Replication/ComUserDataOperation.h"
 
 export module opensf.replication.operations;
+
+export namespace opensf
+{
+    inline constexpr FABRIC_ATOMIC_GROUP_ID invalid_atomic_group_id = FABRIC_INVALID_ATOMIC_GROUP_ID;
+}
 
 export namespace Common
 {
@@ -24,4 +32,7 @@ export namespace Reliability::ReplicationComponent
 {
     using ::Reliability::ReplicationComponent::ComOperation;
     using ::Reliability::ReplicationComponent::ComFromBytesOperation;
+    using ::Reliability::ReplicationComponent::ComStartCopyOperation;
+    using ::Reliability::ReplicationComponent::ComUpdateEpochOperation;
+    using ::Reliability::ReplicationComponent::ComUserDataOperation;
 }
