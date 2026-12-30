@@ -3,6 +3,12 @@
 #include <unordered_set>
 #include "StoreInterfaceTypes.h"
 #include "Common/SystemHealthReportCode.h"
+#include "Common/Win32Types.h"
+
+import opensf.store.runtime;
+
+struct IFabricInternalStateReplicator;
+
 #include "api/definitions/IStateProvider.h"
 #include "api/definitions/IKeyValueStoreReplicaSettingsResult.h"
 
@@ -16,7 +22,7 @@ namespace Store
     using IRepairPolicySPtr = std::shared_ptr<IRepairPolicy>;
     class ReplicatedStorePerformanceCounters;
     using ReplicatedStorePerformanceCountersSPtr = std::shared_ptr<ReplicatedStorePerformanceCounters>;
-    namespace StoreBackupType { enum Enum : ULONG; }
+    namespace StoreBackupType { enum Enum : Common::Win32ULong; }
     class TombstoneLowWatermarkData;
 }
 

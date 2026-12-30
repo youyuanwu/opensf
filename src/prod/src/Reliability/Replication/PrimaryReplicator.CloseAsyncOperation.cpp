@@ -22,7 +22,7 @@ namespace ReplicationComponent {
     using Common::TimeSpan;
 
     PrimaryReplicator::CloseAsyncOperation::CloseAsyncOperation(
-        __in PrimaryReplicator & parent,
+        PrimaryReplicator & parent,
         bool isCreatingSecondary,
         TimeSpan const & waitForQuorumTimeout,
         AsyncCallback const & callback, 

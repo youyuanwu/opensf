@@ -15,7 +15,7 @@ namespace Reliability
 
         public:
             DrainQueueAsyncOperation(
-                __in SecondaryReplicator & parent,
+                SecondaryReplicator & parent,
                 bool requireServiceAck,
                 DispatchQueueSPtr const & dispatchQueue,
                 bool isCopyQueue,

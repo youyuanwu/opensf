@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FileReplicaTypes.h"
+#include "NativeReplicaTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -16,7 +16,6 @@ using namespace Store;
 using namespace Management::FileStoreService;
 using namespace Serialization;
 using namespace Api;
-using namespace Naming;
 
 StringLiteral const TraceComponent("ReplicatedStoreWrapper");
 
@@ -64,7 +63,7 @@ ErrorCode ReplicatedStoreWrapper::CreateSimpleTransaction(ActivityId const & act
     }
 }
 
-ErrorCode ReplicatedStoreWrapper::ReadExact(ActivityId const & activityId, __inout Store::StoreData & storeData)
+ErrorCode ReplicatedStoreWrapper::ReadExact(ActivityId const & activityId, Store::StoreData & storeData)
 {
     StoreTransactionUPtr tx;
     auto error = this->CreateTransaction(activityId, tx);
@@ -81,7 +80,7 @@ ErrorCode ReplicatedStoreWrapper::ReadExact(ActivityId const & activityId, __ino
 
 ErrorCode ReplicatedStoreWrapper::ReadExact(
     Store::StoreTransaction const & storeTx, 
-    __inout Store::StoreData & storeData)
+    Store::StoreData & storeData)
 {
     if (FileStoreServiceConfig::GetConfig().EnableTStore || Store::StoreConfig::GetConfig().EnableTStore)
     {
@@ -100,7 +99,7 @@ ErrorCode ReplicatedStoreWrapper::ReadExact(
 
 ErrorCode ReplicatedStoreWrapper::ReadExactImpl(
     Store::StoreTransaction const & storeTx, 
-    __inout Store::StoreData & storeData)
+    Store::StoreData & storeData)
 {
     return storeTx.ReadExact(storeData);
 }
@@ -109,8 +108,8 @@ ErrorCode ReplicatedStoreWrapper::ReadExactImpl(
 ErrorCode ReplicatedStoreWrapper::TryReadOrInsertIfNotFound(
     ActivityId const & activityId, 
     Store::StoreTransaction const & storeTx, 
-    __inout Store::StoreData & result, 
-    __out bool & readExisting)
+    Store::StoreData & result,
+    bool & readExisting)
 {
     ErrorCode error = this->ReadExact(storeTx, result);
 

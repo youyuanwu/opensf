@@ -155,37 +155,37 @@ namespace Store
             }, 1);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentOperationLSN(__out _int64 & lsn)
+    ErrorCode ReplicatedStore::Enumeration::CurrentOperationLSN(int64 & lsn)
     {
         return this->CheckAndPerform([this, &lsn]() { return innerEnumeration_->CurrentOperationLSN(lsn); }, 2);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentLastModifiedFILETIME(__out FILETIME & fileTime)
+    ErrorCode ReplicatedStore::Enumeration::CurrentLastModifiedFILETIME(FILETIME & fileTime)
     {
         return this->CheckAndPerform([this, &fileTime]() { return innerEnumeration_->CurrentLastModifiedFILETIME(fileTime); }, 3);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentType(__out wstring & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentType(wstring & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentType(buffer); }, 4);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentKey(__out wstring & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentKey(wstring & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentKey(buffer); }, 5);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentValue(__out vector<byte> & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentValue(vector<byte> & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentValue(buffer); }, 6);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentValueSize(__out size_t & size)
+    ErrorCode ReplicatedStore::Enumeration::CurrentValueSize(size_t & size)
     {
         return this->CheckAndPerform([this, &size]() { return innerEnumeration_->CurrentValueSize(size); }, 7);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentLastModifiedOnPrimaryFILETIME(__out FILETIME & fileTime)
+    ErrorCode ReplicatedStore::Enumeration::CurrentLastModifiedOnPrimaryFILETIME(FILETIME & fileTime)
     {
         return this->CheckAndPerform([this, &fileTime]() { return innerEnumeration_->CurrentLastModifiedOnPrimaryFILETIME(fileTime); }, 8);
     }
@@ -220,7 +220,7 @@ namespace Store
         return error;
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CheckReadAccess(__out TransactionBaseSPtr & txSPtr)
+    ErrorCode ReplicatedStore::Enumeration::CheckReadAccess(TransactionBaseSPtr & txSPtr)
     {
         if (creationError_ != ErrorCodeValue::Success)
         {

@@ -73,7 +73,7 @@ namespace Management
             __declspec(property(get = get_ApplicationHealthPolicies)) ServiceModel::ApplicationHealthPolicyMapSPtr const & ApplicationHealthPolicies;
             ServiceModel::ApplicationHealthPolicyMapSPtr const & get_ApplicationHealthPolicies() const;
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_05(healthPolicyString_, stateFlags_, attributeFlags_, upgradeHealthPolicyString_, applicationHealthPoliciesString_);

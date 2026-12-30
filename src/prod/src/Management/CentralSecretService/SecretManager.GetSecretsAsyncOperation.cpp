@@ -160,7 +160,7 @@ void SecretManager::GetSecretsAsyncOperation::OnStart(AsyncOperationSPtr const &
 
 ErrorCode SecretManager::GetSecretsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    __out vector<Secret> & secrets)
+    vector<Secret> & secrets)
 {
     auto getOperation = AsyncOperation::End<SecretManager::GetSecretsAsyncOperation>(operationSPtr);
 

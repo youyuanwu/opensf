@@ -1,16 +1,6 @@
 #pragma once
 
-#include "Common/PerformanceCounterAverageTimerData.h"
-#include "FileRecordTypes.h"
 #include "Management/Common/ServiceReplicaTypes.h"
-#include "FileShareTypes.h"
-#include "Common/JobQueue.h"
-#include "Common/StateMachine.h"
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
-#include "FileStoreService.PerformanceCounters.h"
-#include "StoreTransactionAsyncOperation.h"
-#include "RequestManager.h"
-#include "ReplicationManager.h"
+#include "FileManagerTypes.h"
 #include "FileStoreServiceFactory.h"
 #include "FileStoreServiceReplica.h"

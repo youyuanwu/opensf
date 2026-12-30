@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "QueueTypes.h"
+#include "OperationTypes.h"
 #include "SettingsTypes.h"
 #include "Common/Random.h"
 #include "ReplicatorTypes.h"

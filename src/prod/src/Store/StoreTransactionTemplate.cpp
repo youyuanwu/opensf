@@ -31,7 +31,7 @@ public:
 
     CommitAsyncOperation(
         StoreTransactionTemplate<TReplicatedStore> && storeTx,
-        __in StoreData & storeData,
+        StoreData & storeData,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -96,7 +96,7 @@ private:
     private:
         DENY_COPY(StoreDataHolder)
     public:
-        explicit StoreDataHolder(__in StoreData & storeData) : StoreDataObj(storeData) {}
+        explicit StoreDataHolder(StoreData & storeData) : StoreDataObj(storeData) {}
         StoreData & StoreDataObj;
     };
 
@@ -163,7 +163,7 @@ StoreTransactionTemplate<TReplicatedStore> & StoreTransactionTemplate<TReplicate
 
 template <class TReplicatedStore>
 StoreTransactionTemplate<TReplicatedStore>::StoreTransactionTemplate(
-    __in TReplicatedStore * store,
+    TReplicatedStore * store,
     bool isValid,
     bool isSimpleTransaction,
     Store::PartitionedReplicaId const & partitionedReplicaId,
@@ -189,16 +189,16 @@ StoreTransactionTemplate<TReplicatedStore>::StoreTransactionTemplate(
 
 template <class TReplicatedStore>
 StoreTransactionTemplate<TReplicatedStore> StoreTransactionTemplate<TReplicatedStore>::CreateInvalid(
-    __in TReplicatedStore * store,
-    __in Store::PartitionedReplicaId const & partitionedReplicaId)
+    TReplicatedStore * store,
+    Store::PartitionedReplicaId const & partitionedReplicaId)
 {
     return StoreTransactionTemplate(store, false, false, partitionedReplicaId, Common::ActivityId());
 }
 
 template <class TReplicatedStore>
 StoreTransactionTemplate<TReplicatedStore> StoreTransactionTemplate<TReplicatedStore>::Create(
-    __in TReplicatedStore * store,
-    __in Store::PartitionedReplicaId const & partitionedReplicaId,
+    TReplicatedStore * store,
+    Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId)
 {
     return StoreTransactionTemplate(store, true, false, partitionedReplicaId, activityId);
@@ -206,8 +206,8 @@ StoreTransactionTemplate<TReplicatedStore> StoreTransactionTemplate<TReplicatedS
 
 template <class TReplicatedStore>
 StoreTransactionTemplate<TReplicatedStore> StoreTransactionTemplate<TReplicatedStore>::CreateSimpleTransaction(
-    __in TReplicatedStore * store,
-    __in Store::PartitionedReplicaId const & partitionedReplicaId,
+    TReplicatedStore * store,
+    Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId)
 {
     return StoreTransactionTemplate(store, true, true, partitionedReplicaId, activityId);
@@ -298,7 +298,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::Exists(
 
 template <class TReplicatedStore>
 ErrorCode StoreTransactionTemplate<TReplicatedStore>::ReadExact(
-    __inout StoreData & result) const
+    StoreData & result) const
 {
     return InternalReadExact(result.Type, result.Key, &result);
 }
@@ -307,12 +307,12 @@ template <class TReplicatedStore>
 ErrorCode StoreTransactionTemplate<TReplicatedStore>::InternalReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    __inout StoreData * result) const
+    StoreData * result) const
 {
     if (!storeError_.IsSuccess()) { return storeError_; }
 
     vector<byte> buffer;
-    __int64 operationLsn = -1;
+    int64 operationLsn = -1;
 
     auto error = this->OnReadExact(type, key, buffer, operationLsn);
     if (!error.IsSuccess()) { return error; } 
@@ -340,7 +340,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::InternalReadExact(
 }
 
 template <class TReplicatedStore>
-ErrorCode StoreTransactionTemplate<TReplicatedStore>::TryReadOrInsertIfNotFound(__inout StoreData & result, __out bool & readExisting) const
+ErrorCode StoreTransactionTemplate<TReplicatedStore>::TryReadOrInsertIfNotFound(StoreData & result, bool & readExisting) const
 {
     if (!storeError_.IsSuccess()) { return storeError_; }
 
@@ -360,7 +360,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::TryReadOrInsertIfNotFound(
 }
 
 template <class TReplicatedStore>
-ErrorCode StoreTransactionTemplate<TReplicatedStore>::InsertIfNotFound(__in StoreData & data, __out bool & inserted) const
+ErrorCode StoreTransactionTemplate<TReplicatedStore>::InsertIfNotFound(StoreData & data, bool & inserted) const
 {
     if (!storeError_.IsSuccess()) { return storeError_; }
 
@@ -380,14 +380,14 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::InsertIfNotFound(__in Stor
 }
 
 template <class TReplicatedStore>
-ErrorCode StoreTransactionTemplate<TReplicatedStore>::InsertIfNotFound(__in StoreData & data) const
+ErrorCode StoreTransactionTemplate<TReplicatedStore>::InsertIfNotFound(StoreData & data) const
 {
     bool unused;
     return this->InsertIfNotFound(data, unused);
 }
 
 template <class TReplicatedStore>
-ErrorCode StoreTransactionTemplate<TReplicatedStore>::DeleteIfFound(__in StoreData & data) const
+ErrorCode StoreTransactionTemplate<TReplicatedStore>::DeleteIfFound(StoreData & data) const
 {
     if (!storeError_.IsSuccess()) { return storeError_; }
 
@@ -406,7 +406,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::DeleteIfFound(__in StoreDa
 }
 
 template <class TReplicatedStore>
-ErrorCode StoreTransactionTemplate<TReplicatedStore>::UpdateOrInsertIfNotFound(__in StoreData & data) const
+ErrorCode StoreTransactionTemplate<TReplicatedStore>::UpdateOrInsertIfNotFound(StoreData & data) const
 {
     bool inserted;
     ErrorCode error = this->InsertIfNotFound(data, inserted);
@@ -470,7 +470,7 @@ AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
 template <class TReplicatedStore>
 AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
     StoreTransactionTemplate<TReplicatedStore> && storeTx,
-    __in StoreData & storeData,
+    StoreData & storeData,
     TimeSpan const timeout, 
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & root)
@@ -486,7 +486,7 @@ AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
 template <class TReplicatedStore>
 AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
     StoreTransactionTemplate<TReplicatedStore> && storeTx,
-    __in StoreData & storeData,
+    StoreData & storeData,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & root)
 {
@@ -527,7 +527,7 @@ TimeSpan StoreTransactionTemplate<TReplicatedStore>::GetRandomizedOperationRetry
 template <>
 ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnInsert(
     StoreData const & storeData,
-    __in KBuffer & buffer) const
+    KBuffer & buffer) const
 {
     return store_->InternalInsert(
         txSPtr_, 
@@ -540,7 +540,7 @@ ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnInsert(
 template <>
 ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnInsert(
     StoreData const & storeData,
-    __in KBuffer & buffer) const
+    KBuffer & buffer) const
 {
     return store_->Insert(
         txSPtr_, 
@@ -554,7 +554,7 @@ template <>
 ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnUpdate(
     StoreData const & storeData,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-    __in KBuffer & buffer) const
+    KBuffer & buffer) const
 {
     return store_->InternalUpdate(
         txSPtr_, 
@@ -570,7 +570,7 @@ template <>
 ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnUpdate(
     StoreData const & storeData,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-    __in KBuffer & buffer) const
+    KBuffer & buffer) const
 {
     return store_->Update(
         txSPtr_, 
@@ -610,7 +610,7 @@ template<>
 ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnCreateEnumeration(
     std::wstring const & type,
     std::wstring const & key,
-    __out IStoreBase::EnumerationSPtr & enumSPtr) const
+    IStoreBase::EnumerationSPtr & enumSPtr) const
 {
     auto casted = dynamic_pointer_cast<ReplicatedStore::Transaction>(txSPtr_);
     if (!casted)
@@ -642,7 +642,7 @@ template<>
 ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnCreateEnumeration(
     std::wstring const & type,
     std::wstring const & key,
-    __out IStoreBase::EnumerationSPtr & enumSPtr) const
+    IStoreBase::EnumerationSPtr & enumSPtr) const
 {
     return store_->CreateEnumerationByTypeAndKey(
         txSPtr_, 
@@ -655,8 +655,8 @@ template<>
 ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    __out vector<byte> & buffer,
-    __out __int64 & operationLsn) const
+    vector<byte> & buffer,
+    int64 & operationLsn) const
 {
 
     return store_->InternalReadExact(txSPtr_, type, key, buffer, operationLsn);
@@ -666,8 +666,8 @@ template<>
 ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    __out vector<byte> & buffer,
-    __out __int64 & operationLsn) const
+    vector<byte> & buffer,
+    int64 & operationLsn) const
 {
 
     return store_->ReadExact(txSPtr_, type, key, buffer, operationLsn);

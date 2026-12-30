@@ -77,8 +77,8 @@ namespace Management
 
         typedef std::function<Common::ErrorCode(
             Store::ReplicaActivityId const & replicaActivityId,
-            __out Store::IStoreBase::TransactionSPtr & tx)> PrepareTransactionCallback;
-        typedef std::function<void(__in IHealthJobItem & jobItem, Common::AsyncOperationSPtr const & operation)> TransactionCompletedCallback;
+            Store::IStoreBase::TransactionSPtr & tx)> PrepareTransactionCallback;
+        typedef std::function<void(IHealthJobItem & jobItem, Common::AsyncOperationSPtr const & operation)> TransactionCompletedCallback;
 
         typedef std::function<void(HealthEntitySPtr const & entity)> EntityWorkCallback;
     }

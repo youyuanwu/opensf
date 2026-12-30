@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -15,15 +17,15 @@ namespace Reliability
             DENY_COPY(SecondaryReplicatorTraceHandler)
 
         public:
-            SecondaryReplicatorTraceHandler(ULONG64 const & batchSize);
+            SecondaryReplicatorTraceHandler(uint64 const & batchSize);
 
             // Return current size of pending trace messages vector
             __declspec(property(get = get_Size)) int Size;
             int get_Size() const { return (int)pendingTraceMessages_.size(); }
 
             // Return current index into pending trace messages vector
-            __declspec(property(get = get_Index)) ULONG64 Index;
-            ULONG64 get_Index() const { return pendingTraceMessageIndex_; }
+            __declspec(property(get = get_Index)) uint64 Index;
+            uint64 get_Index() const { return pendingTraceMessageIndex_; }
 
             // Add element from batch operation to the array of messages
             // Note : This method is NOT thread safe and the caller must ensure GetTraceMessages is not executed simultaneously
@@ -43,7 +45,7 @@ namespace Reliability
             std::vector<SecondaryReplicatorTraceInfo> GetTraceMessages();
 
             Common::ErrorCode Test_GetLsnAtIndex(
-                ULONG64 index,
+                uint64 index,
                 FABRIC_SEQUENCE_NUMBER & lowLsn,
                 FABRIC_SEQUENCE_NUMBER & highLsn);
 
@@ -55,8 +57,8 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER const & lowLSN,
                 FABRIC_SEQUENCE_NUMBER const & highLSN);
 
-            ULONG64 const secondaryReplicatorBatchTracingArraySize_;
-            ULONG64 pendingTraceMessageIndex_;
+            uint64 const secondaryReplicatorBatchTracingArraySize_;
+            uint64 pendingTraceMessageIndex_;
             std::vector<SecondaryReplicatorTraceInfo> pendingTraceMessages_;
         }; // end SecondaryReplicatorTraceHandler
     } // end namespace ReplicationComponent

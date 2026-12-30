@@ -162,7 +162,7 @@ namespace Common
         VERIFY_ARE_EQUAL2(value, L"FabricLogRoot");
         VerifyRegistryKeyExistence(true);
 
-        BOOLEAN bValue;
+        bool bValue;
         error = FabricEnvironment::GetEnableCircularTraceSession(bValue);
         VERIFY_IS_TRUE(error.IsSuccess());
         VERIFY_IS_TRUE_FMT(bValue == TRUE, "Env value 1 should be treated as true.");

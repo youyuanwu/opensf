@@ -6,8 +6,9 @@
 #pragma once
 
 #include "Transport/ClaimsHandlers.h"
+#include "Common/NativeHandle.h"
 #ifndef OPENSF_IMPORT_COMPONENTS
-#include <windows.h>
+#include "Common/RwLock.h"
 #include "Common/StopwatchTime.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #endif
@@ -28,6 +29,12 @@ namespace Transport
         DENY_COPY(TransportSecurity);
 
     public:
+#if defined(PLATFORM_UNIX)
+        using SecurityDescriptorPointer = void *;
+#else
+        using SecurityDescriptorPointer = PSECURITY_DESCRIPTOR;
+#endif
+
         TransportSecurity(bool isClientOnly = false);
         ~TransportSecurity();
 
@@ -61,8 +68,8 @@ namespace Transport
         std::wstring const & LocalWindowsIdentity();
         bool RunningAsMachineAccount();
 
-        PSECURITY_DESCRIPTOR ConnectionAuthSecurityDescriptor() const;
-        PSECURITY_DESCRIPTOR AdminRoleSecurityDescriptor() const;
+        SecurityDescriptorPointer ConnectionAuthSecurityDescriptor() const;
+        SecurityDescriptorPointer AdminRoleSecurityDescriptor() const;
 
         bool SessionExpirationEnabled() const;
         void DisableSecureSessionExpiration() { sessionExpirationEnabled_ = false; }
@@ -75,7 +82,7 @@ namespace Transport
         // Create self-relative security descriptor from owner token and allowed Windows identities.
         // The DACL will contain allowed ACE for the owner SID and each identity in allowedList.
         static Common::ErrorCode CreateSecurityDescriptorFromAllowedList(
-            HANDLE ownerToken,
+            Common::NativeHandle ownerToken,
             bool allowOwner,
             SecuritySettings::IdentitySet const & allowedList,
             Common::Win32ULong allowedAccess,
@@ -137,13 +144,13 @@ namespace Transport
         Common::Win32ULong securityRequirements_;
         ProtectionLevel::Enum messageHeaderProtectionLevel_;
         ProtectionLevel::Enum messageBodyProtectionLevel_;
-        std::unique_ptr<std::vector<byte>> authenticationData_;
+        std::unique_ptr<std::vector<unsigned char>> authenticationData_;
 
         Common::SecurityDescriptorSPtr adminRoleSecurityDescriptor_; // For assigning admin role to clients
 
         // Windows credential specific settings
-        HANDLE localTokenHandle_;
-        std::vector<byte> localUserToken_;
+        Common::NativeHandle localTokenHandle_;
+        std::vector<unsigned char> localUserToken_;
         std::wstring localWindowsIdentity_;
         bool runningAsMachineAccount_;
         Common::SecurityDescriptorSPtr connectionAuthSecurityDescriptor_; // For incoming connection authorization

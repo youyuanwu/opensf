@@ -15,7 +15,7 @@ namespace Management
 
         public:
             ProcessCopyRequestAsyncOperation(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 CopyRequest && copyMessage,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -32,7 +32,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                __out Transport::MessageUPtr & reply,
+                Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);
 
         private:

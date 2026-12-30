@@ -224,10 +224,10 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation, 
-        __out BOOLEAN & isStateChanged)
+        bool & isStateChanged)
     {
         auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
-        isStateChanged = casted->isStateChanged_;
+        isStateChanged = (casted->isStateChanged_ == TRUE);
         return casted->Error;
     }
 
@@ -271,7 +271,7 @@ Common::AsyncOperationSPtr ComProxyStateProvider::BeginOnDataLoss(
 
 Common::ErrorCode ComProxyStateProvider::EndOnDataLoss(
     Common::AsyncOperationSPtr const & asyncOperation,
-    __out BOOLEAN & isStateChanged) const
+    bool & isStateChanged) const
 {
     return OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
 }

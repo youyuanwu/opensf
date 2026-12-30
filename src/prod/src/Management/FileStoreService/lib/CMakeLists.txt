@@ -47,6 +47,7 @@ add_library(objects_FileStoreService OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set_target_properties(objects_FileStoreService PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_link_libraries(objects_FileStoreService PRIVATE SfStoreRuntime)
     target_sources(objects_FileStoreService PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/filestore/metadata.cppm")

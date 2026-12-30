@@ -1341,14 +1341,14 @@ ErrorCode KeyValueStoreReplica::TryGetMetadata(
 ErrorCode KeyValueStoreReplica::Contains(
     ITransactionBasePtr const & transaction,
     wstring const & key,
-    __out BOOLEAN & result)
+    bool & result)
 {
     IKeyValueStoreItemMetadataResultPtr itemMetadataResult;
     auto error = this->TryGetMetadata(transaction, key, itemMetadataResult);
     
     if (error.IsSuccess())
     {
-        result = (itemMetadataResult.get() != nullptr ? TRUE : FALSE);
+        result = itemMetadataResult.get() != nullptr;
     } 
 
     return error;

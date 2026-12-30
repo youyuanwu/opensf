@@ -20,7 +20,7 @@ namespace Naming
 
     WriteServiceAtNameOwnerAsyncOperation::WriteServiceAtNameOwnerAsyncOperation(
         NamingUri const & name,
-        __in NamingStore & store,
+        NamingStore & store,
         bool isCreationComplete,
         bool shouldUpdatePsd,
         PartitionedServiceDescriptor const & psd,
@@ -49,7 +49,7 @@ namespace Naming
 
     ErrorCode WriteServiceAtNameOwnerAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out FABRIC_SEQUENCE_NUMBER & result)
+        FABRIC_SEQUENCE_NUMBER & result)
     {
         auto casted = AsyncOperation::End<WriteServiceAtNameOwnerAsyncOperation>(operation);
         
@@ -90,7 +90,7 @@ namespace Naming
         auto nameString = name_.ToString();
 
         NameData nameData;
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
 
         if (error.IsSuccess())
         {

@@ -1131,7 +1131,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetEnableUnsupportedPreviewFeatures(enableUnsupportedPreviewFeatures, machineName);
+    ErrorCode error = FabricEnvironment::SetEnableUnsupportedPreviewFeatures(enableUnsupportedPreviewFeatures != FALSE, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1147,7 +1147,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(isSFVolumeDiskServiceEnabled, machineName);
+    ErrorCode error = FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(isSFVolumeDiskServiceEnabled != FALSE, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1163,7 +1163,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetEnableCircularTraceSession(enableCircularTraceSession, machineName);
+    ErrorCode error = FabricEnvironment::SetEnableCircularTraceSession(enableCircularTraceSession != FALSE, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1179,7 +1179,9 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::GetEnableCircularTraceSession(machineName, *enableCircularTraceSession);
+    bool enabled = false;
+    ErrorCode error = FabricEnvironment::GetEnableCircularTraceSession(machineName, enabled);
+    *enableCircularTraceSession = enabled ? TRUE : FALSE;
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 

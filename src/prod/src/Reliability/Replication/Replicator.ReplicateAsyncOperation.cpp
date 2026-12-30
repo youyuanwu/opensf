@@ -23,7 +23,7 @@ namespace ReplicationComponent {
     using std::move;
 
     Replicator::ReplicateAsyncOperation::ReplicateAsyncOperation(
-       __in Replicator & parent,
+       Replicator & parent,
        ComPointer<IFabricOperationData> && comOperationPointer,
        AsyncCallback const & callback, 
        AsyncOperationSPtr const & state)

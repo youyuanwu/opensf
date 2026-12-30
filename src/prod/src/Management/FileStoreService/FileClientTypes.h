@@ -11,7 +11,6 @@
 #include "Transport/DatagramTypes.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IFileStoreServiceClientProgressEventHandler.h"
-#include "Store/StoreDataTypes.h"
 #include "FileStorePointers.h"
 #include "Constants.h"
 #include "FileStoreServiceConfig.h"

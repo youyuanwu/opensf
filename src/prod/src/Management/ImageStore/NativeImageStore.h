@@ -31,14 +31,14 @@ namespace Management
                 bool const isInternal,                
                 std::wstring const & workingDirectory,
                 Api::IClientFactoryPtr const & clientFactory,
-                __out Api::INativeImageStoreClientPtr &);
+                Api::INativeImageStoreClientPtr &);
 
             static Common::ErrorCode CreateNativeImageStoreClient(
                 bool const isInternal,
                 std::wstring const & imageCacheDirectory,
                 std::wstring const & workingDirectory,
                 Api::IClientFactoryPtr const & clientFactory,                
-                __out ImageStoreUPtr &);
+                ImageStoreUPtr &);
 
             // Marks completion of a directory upload
             static Common::GlobalWString DirectoryMarkerFileName;            
@@ -79,14 +79,14 @@ namespace Management
                 Common::TimeSpan const timeout,
                 std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
                 CopyFlag::Enum const & copyFlag,
-                BOOLEAN const & checkMarkFile);
+                bool checkMarkFile);
 
             Common::AsyncOperationSPtr BeginCopyContent(
                 std::wstring const & remoteSource,
                 std::wstring const & remoteDestination,
                 std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
                 Management::ImageStore::CopyFlag::Enum copyFlag,
-                BOOLEAN checkMarkFile,
+                bool checkMarkFile,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
@@ -109,25 +109,25 @@ namespace Management
 
             Common::ErrorCode ListContent(
                 std::wstring const & remoteLocation,
-                BOOLEAN const & isRecursive,
+                bool isRecursive,
                 Common::TimeSpan const timeout,
-                __out Management::FileStoreService::StoreContentInfo & result);          
+                Management::FileStoreService::StoreContentInfo & result);
 
             Common::ErrorCode ListPagedContent(
                 Management::ImageStore::ImageStoreListDescription const & listDescription,
                 Common::TimeSpan const timeout,
-                __out Management::FileStoreService::StorePagedContentInfo & result);
+                Management::FileStoreService::StorePagedContentInfo & result);
 
             Common::AsyncOperationSPtr BeginListContent(
                 std::wstring const & remoteLocation,
-                BOOLEAN const & isRecursive,
+                bool isRecursive,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndListContent(
                 Common::AsyncOperationSPtr const &,
-                __out Management::FileStoreService::StoreContentInfo & result);
+                Management::FileStoreService::StoreContentInfo & result);
 
             Common::AsyncOperationSPtr BeginListPagedContent(
                 Management::ImageStore::ImageStoreListDescription const & listDescription,
@@ -137,12 +137,12 @@ namespace Management
 
             Common::ErrorCode EndListPagedContent(
                 Common::AsyncOperationSPtr const &,
-                __out Management::FileStoreService::StorePagedContentInfo & result);
+                Management::FileStoreService::StorePagedContentInfo & result);
 
             Common::ErrorCode DoesContentExist(
                 std::wstring const & remoteLocation,
                 Common::TimeSpan const timeout,
-                __out bool & result);
+                bool & result);
 
             Common::ErrorCode DeleteContent(
                 std::wstring const & remoteLocation,
@@ -180,7 +180,7 @@ namespace Management
              
             Common::ErrorCode EndListUploadSession(
                 Common::AsyncOperationSPtr const & operation,
-                __out Management::FileStoreService::UploadSession & result);
+                Management::FileStoreService::UploadSession & result);
 
             Common::AsyncOperationSPtr BeginDeleteUploadSession(
                 Common::Guid const & sessionId,
@@ -220,7 +220,7 @@ namespace Management
             virtual Common::ErrorCode OnDoesContentExistInStore(
                 std::vector<std::wstring> const & remoteObjects,
                 Common::TimeSpan const timeout,
-                __out std::map<std::wstring, bool> & objectExistsMap);
+                std::map<std::wstring, bool> & objectExistsMap);
 
             virtual Common::ErrorCode OnRemoveObjectFromStore(
                 std::vector<std::wstring> const & remoteObjects,
@@ -259,7 +259,7 @@ namespace Management
             static Common::ErrorCode GetFileStoreClient(
                 bool const isInternal,
                 Api::IClientFactoryPtr const & clientFactory,                 
-                __out std::shared_ptr<FileStoreService::IFileStoreClient> & fileStoreClient);
+                std::shared_ptr<FileStoreService::IFileStoreClient> & fileStoreClient);
 
             std::wstring RemoveSchemaTag(std::wstring const & uri);
 
@@ -269,14 +269,14 @@ namespace Management
                 Api::INativeImageStoreProgressEventHandlerPtr const & progressHandler,
                 Common::TimeSpan const timeout,
                 CopyFlag::Enum const flag,
-                __out bool & uploaded);
+                bool & uploaded);
 
             Common::ErrorCode SynchronousUpload(
                 std::wstring const & src,
                 std::wstring const & dest,
                 Common::TimeSpan const timeout,
                 CopyFlag::Enum const flag,
-                __out bool & uploaded);
+                bool & uploaded);
 
             Common::ErrorCode SynchronousUpload(
                 std::vector<std::wstring> const & sources,
@@ -289,9 +289,9 @@ namespace Management
                 std::wstring const & dest,
                 std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
                 CopyFlag::Enum const flag,
-                BOOLEAN const & checkMarkFile,
+                bool checkMarkFile,
                 Common::TimeSpan const timeout,
-                __out bool & copied);
+                bool & copied);
 
             Common::ErrorCode SynchronousDownload(
                 std::wstring const & src,
@@ -299,7 +299,7 @@ namespace Management
                 CopyFlag::Enum const flag,
                 Api::INativeImageStoreProgressEventHandlerPtr const &,
                 Common::TimeSpan const timeout,
-                __out bool & result);
+                bool & result);
 
             Common::ErrorCode SynchronousDownload(
                 std::vector<std::wstring> const & sources,
@@ -309,29 +309,29 @@ namespace Management
 
             Common::ErrorCode SynchronousList(
                 std::wstring const & target,
-                BOOLEAN const & isRecursive,
+                bool isRecursive,
                 Common::TimeSpan const timeout,
-                __out Management::FileStoreService::StoreContentInfo & result);
+                Management::FileStoreService::StoreContentInfo & result);
 
             Common::ErrorCode SynchronousList(
                 Management::ImageStore::ImageStoreListDescription const & listDescription,
                 Common::TimeSpan const timeout,
-                __out Management::FileStoreService::StorePagedContentInfo & result);
+                Management::FileStoreService::StorePagedContentInfo & result);
 
             Common::ErrorCode SynchronousExists(
                 std::wstring const & target,
                 Common::TimeSpan const timeout,
-                __out bool & exists);
+                bool & exists);
 
             Common::ErrorCode SynchronousExists(
                 std::vector<std::wstring> const & targets,
                 Common::TimeSpan const timeout,
-                __out std::map<std::wstring, bool> & exists);
+                std::map<std::wstring, bool> & exists);
 
             Common::ErrorCode SynchronousDelete(
                 std::wstring const & target,
                 Common::TimeSpan const timeout,
-                __out bool & result);
+                bool & result);
 
             Common::ErrorCode SynchronousDelete(
                 std::vector<std::wstring> const & target,
@@ -350,7 +350,7 @@ namespace Management
                 std::wstring const & remoteLocation,
                 Common::Guid const & sessionId,
                 Common::TimeSpan const timeout,
-                __out Management::FileStoreService::UploadSession & result);
+                Management::FileStoreService::UploadSession & result);
 
             Common::ErrorCode SynchronousDeleteUploadSession(
                 Common::Guid const & sessionId,

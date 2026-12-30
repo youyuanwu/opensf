@@ -390,7 +390,7 @@ AsyncOperationSPtr FileStoreClient::BeginCheckExistence(
 
 ErrorCode FileStoreClient::EndCheckExistence(
     Common::AsyncOperationSPtr const &operation,
-    __out bool & result)
+    bool & result)
 {
     return internalFileStoreClient_->EndCheckExistence(operation, result);
 }
@@ -398,8 +398,8 @@ ErrorCode FileStoreClient::EndCheckExistence(
 AsyncOperationSPtr FileStoreClient::BeginList(
     wstring const & storeRelativePath,
     wstring const & continuationToken,
-    BOOLEAN const & shouldIncludeDetails,
-    BOOLEAN const & isRecursive,
+    bool shouldIncludeDetails,
+    bool isRecursive,
     bool isPaging,
     TimeSpan const timeout,
     AsyncCallback const &callback,
@@ -418,10 +418,10 @@ AsyncOperationSPtr FileStoreClient::BeginList(
 
 ErrorCode FileStoreClient::EndList(
     AsyncOperationSPtr const &operation,
-    __out StoreFileInfoMap & availableFiles,
-    __out vector<StoreFolderInfo> & availableFolders,
-    __out vector<wstring> & availableShares,
-    __out wstring & continuationToken)
+    StoreFileInfoMap & availableFiles,
+    vector<StoreFolderInfo> & availableFolders,
+    vector<wstring> & availableShares,
+    wstring & continuationToken)
 {
     return internalFileStoreClient_->EndList(operation, availableFiles, availableFolders, availableShares, continuationToken);
 }
@@ -461,7 +461,7 @@ AsyncOperationSPtr FileStoreClient::BeginListUploadSession(
 
 ErrorCode FileStoreClient::EndListUploadSession(
     Common::AsyncOperationSPtr const & operation,
-    __out UploadSession & uploadSession)
+    UploadSession & uploadSession)
 {
     return internalFileStoreClient_->EndListUploadSession(operation, uploadSession);
 }

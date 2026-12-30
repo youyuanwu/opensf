@@ -456,14 +456,14 @@ HRESULT ComFabricDeploymentSpecification::GetQueryTraceFolder(
 HRESULT ComFabricDeploymentSpecification::GetEnableCircularTraceSession(
     /* [retval][out] */ BOOLEAN *result)
 {
-    *result = fabricDeployment_.EnableCircularTraceSession;
+    *result = fabricDeployment_.EnableCircularTraceSession ? TRUE : FALSE;
     return S_OK;
 }
 
 HRESULT ComFabricDeploymentSpecification::SetEnableCircularTraceSession(
     /* [in] */ BOOLEAN value)
 {
-    fabricDeployment_.EnableCircularTraceSession = value;
+    fabricDeployment_.EnableCircularTraceSession = value != FALSE;
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }

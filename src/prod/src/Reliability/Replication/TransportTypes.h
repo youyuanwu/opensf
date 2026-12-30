@@ -1,6 +1,10 @@
 #pragma once
 
-#include "RuntimeTypes.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Win32Types.h"
+#include "ReplicationPointers.h"
+#include "Constants.h"
 #include "EndpointTypes.h"
 #include "Common/FabricSerializer.h"
 #include "Common/RetailSerialization.h"

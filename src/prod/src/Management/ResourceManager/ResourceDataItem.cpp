@@ -35,9 +35,9 @@ ResourceDataItem::ResourceDataItem(ResourceIdentifier const & resourceId)
 {
 }
 
-void ResourceDataItem::WriteTo(__in TextWriter & w, FormatOptions const & options) const
+void ResourceDataItem::WriteTo(TextWriter & w, FormatOptions const & options) const
 {
-	UNREFERENCED_PARAMETER(options);
+	(void)options;
 
 	w.Write("RessourceDataItem:{0}", this->Name);
 }

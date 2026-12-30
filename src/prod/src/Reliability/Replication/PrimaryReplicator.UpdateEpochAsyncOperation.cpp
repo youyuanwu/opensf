@@ -16,13 +16,12 @@ namespace ReplicationComponent {
     using Common::AsyncCallback;
     using Common::AsyncOperation;
     using Common::AsyncOperationSPtr;
-    using Common::ComPointer;
     using Common::ErrorCode;
 
     using std::move;
 
     PrimaryReplicator::UpdateEpochAsyncOperation::UpdateEpochAsyncOperation(
-        __in PrimaryReplicator & parent,
+        PrimaryReplicator & parent,
         FABRIC_EPOCH const & epoch,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

@@ -119,7 +119,7 @@ protected:
 
 private:
 
-    ErrorCode GetUploadSessionMapEntry(__inout UploadSessionMetadataSPtr &uploadSessionMetadata)
+    ErrorCode GetUploadSessionMapEntry(UploadSessionMetadataSPtr &uploadSessionMetadata)
     {
         auto error = this->requestManager_.UploadSessionMap->GetUploadSessionMapEntry(this->sessionId_, uploadSessionMetadata);
         if (!error.IsSuccess())
@@ -135,7 +135,7 @@ private:
         return error;
     }
 
-    ErrorCode GetSortedStagingLocation(__out std::vector<std::wstring> & sortedStagingLocation, __out uint64 & fileSize)
+    ErrorCode GetSortedStagingLocation(std::vector<std::wstring> & sortedStagingLocation, uint64 & fileSize)
     {
         fileSize = 0;
         UploadSessionMetadataSPtr metadata;
@@ -370,7 +370,7 @@ private:
 };
 
 ProcessCommitUploadSessionRequestAsyncOperation::ProcessCommitUploadSessionRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     UploadSessionRequest && request,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -415,7 +415,7 @@ AsyncOperationSPtr ProcessCommitUploadSessionRequestAsyncOperation::BeginOperati
 }
 
 ErrorCode ProcessCommitUploadSessionRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = CommitUploadSessionAsyncOperation::End(asyncOperation);

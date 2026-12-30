@@ -55,7 +55,7 @@ SecretDataItem::~SecretDataItem()
     opensf::os::secure_erase(std::as_writable_bytes(std::span(value_)));
 }
 
-void SecretDataItem::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void SecretDataItem::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("Secret:{1}#{2}#[{0}]", this->Key, this->Name, this->Version);
 }

@@ -15,9 +15,9 @@ namespace Store
 
     public:
         TransactionBase(
-            __in Store::ReplicatedStore & store,
+            Store::ReplicatedStore & store,
             std::shared_ptr<TransactionReplicator> const &,
-            __in Common::ActivityId const & activityId);
+            Common::ActivityId const & activityId);
 
         virtual ~TransactionBase();
 
@@ -42,7 +42,7 @@ namespace Store
         __declspec(property(get=get_IsEnumerationSupported)) bool IsEnumerationSupported;
         virtual bool get_IsEnumerationSupported() const = 0;
 
-        virtual Common::ErrorCode TryGetInnerTransaction(__out TransactionSPtr &) = 0;
+        virtual Common::ErrorCode TryGetInnerTransaction(TransactionSPtr &) = 0;
         virtual bool TryForceReleaseInnerTransaction();
         virtual bool TryReleaseInnerTransaction() = 0;
 
@@ -55,7 +55,7 @@ namespace Store
         virtual bool ContainsOperation(std::wstring const & type, std::wstring const & key) = 0;
         virtual std::vector<ReplicationOperation> && MoveReplicationOperations() = 0;
 
-        Common::ErrorCode Commit(__out ::FABRIC_SEQUENCE_NUMBER &, Common::TimeSpan const timeout) override;
+        Common::ErrorCode Commit(::FABRIC_SEQUENCE_NUMBER &, Common::TimeSpan const timeout) override;
         void Rollback() override;
         void Abort() override;
         Common::ErrorCode CheckAborted() override;
@@ -72,7 +72,7 @@ namespace Store
         {
         public:
             ReplicateAsyncOperation(
-                __in TDerivedTransaction & owner,
+                TDerivedTransaction & owner,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent)
@@ -85,7 +85,7 @@ namespace Store
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const &, 
-                __out ::FABRIC_SEQUENCE_NUMBER &);
+                ::FABRIC_SEQUENCE_NUMBER &);
 
             void OnStart(Common::AsyncOperationSPtr const &);
 

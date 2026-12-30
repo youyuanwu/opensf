@@ -17,7 +17,7 @@ namespace Management
 
         public:
             ProcessDeleteUploadSessionRequestAsyncOperation(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 DeleteUploadSessionRequest && deleteRequest,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -27,7 +27,7 @@ namespace Management
 
             virtual ~ProcessDeleteUploadSessionRequestAsyncOperation();
 
-            virtual void WriteTrace(__in Common::ErrorCode const &error) override;
+            virtual void WriteTrace(Common::ErrorCode const &error) override;
 
         protected:
 
@@ -36,7 +36,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                __out Transport::MessageUPtr & reply,
+                Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);
 
             Common::ErrorCode ValidateRequest();

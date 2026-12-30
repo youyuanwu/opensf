@@ -20,7 +20,7 @@ namespace Naming
 
     UpdateServiceAtAuthorityAsyncOperation::UpdateServiceAtAuthorityAsyncOperation(
         NamingUri const & name,
-        __in NamingStore & store,
+        NamingStore & store,
         bool isUpdateComplete,
         ServiceUpdateDescription const & updateDescription,
         FabricActivityHeader const & activityHeader,
@@ -80,7 +80,7 @@ namespace Naming
         auto nameString = name_.ToString();
 
         HierarchyNameData nameData;
-        __int64 nameSequenceNumber = -1; 
+        int64 nameSequenceNumber = -1;
 
         if (error.IsSuccess())
         {
@@ -154,7 +154,7 @@ namespace Naming
                 // time after the timeout. As long as the replication is pending, the underlying
                 // database transaction is still open, so conflicting writes will still fail.
                 //
-                _int64 seqNumber = -1;
+                int64 seqNumber = -1;
                 error = store_.TryGetCurrentSequenceNumber(
                     txSPtr,
                     userServiceUpdateDataType,

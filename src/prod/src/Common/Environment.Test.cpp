@@ -216,10 +216,10 @@ namespace Common
             expect(key.GetValue(L"Count", count) && count == 12345u);
 
             expect(key.SetValue(*FabricConstants::EnableCircularTraceSessionRegKeyName, wstring(L"0x10\n"))) << fatal;
-            unsigned char enabled = 0;
-            expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && enabled == 1);
-            expect(FabricEnvironment::SetEnableCircularTraceSession(0, nullptr).IsSuccess());
-            expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && enabled == 0);
+            bool enabled = false;
+            expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && enabled);
+            expect(FabricEnvironment::SetEnableCircularTraceSession(false, nullptr).IsSuccess());
+            expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && !enabled);
         };
 #endif
     };

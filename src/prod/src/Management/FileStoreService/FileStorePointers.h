@@ -9,8 +9,6 @@ namespace Management
 {
     namespace FileStoreService
     {  
-        typedef std::unique_ptr<Store::StoreTransaction> StoreTransactionUPtr;
-
         class IFileStoreClient;
         typedef std::unique_ptr<IFileStoreClient> IFileStoreClientUPtr;
 

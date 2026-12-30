@@ -27,8 +27,8 @@ namespace Management
 
 			static Common::ErrorCode End(
 				Common::AsyncOperationSPtr const & asyncOperation,
-				__out Transport::MessageUPtr & replyMsg,
-				__out TReceiverContextUPtr & receiverContext);
+				Transport::MessageUPtr & replyMsg,
+				TReceiverContextUPtr & receiverContext);
 
 		protected:
 			// RequestMsg

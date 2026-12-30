@@ -15,7 +15,7 @@ namespace Management
 
         public:
             ProcessListRequestAsyncOperation(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 ListRequest && listMessage,                
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -30,7 +30,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                __out Transport::MessageUPtr & reply,
+                Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);      
 
         private:     
@@ -43,8 +43,8 @@ namespace Management
         private:            
             StorePagedContentInfo content_;
             std::wstring continuationToken_;
-            BOOLEAN shouldIncludeDetails_;
-            BOOLEAN isRecursive_;
+            bool shouldIncludeDetails_;
+            bool isRecursive_;
             bool isPaging_;
         };
     }

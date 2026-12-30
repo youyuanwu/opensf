@@ -15,6 +15,7 @@
 #include "PrimaryReplicator.UpdateEpochAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 
 namespace Reliability {
@@ -244,7 +245,7 @@ void PrimaryReplicator::CreateSecondary(
     REPerformanceCountersSPtr const & perfCounters,
     IReplicatorHealthClientSPtr const & healthClient,                
     ApiMonitoringWrapperSPtr const & apiMonitor,
-    __out SecondaryReplicatorSPtr & secondary)
+    SecondaryReplicatorSPtr & secondary)
 {
     secondary = SecondaryReplicator::CreateSecondary(
         config_,
@@ -313,7 +314,7 @@ void PrimaryReplicator::Abort()
     AsyncOperationSPtr asyncOp = replicaManagerSPtr_->BeginWaitForReplicateOperationsCallbacksToComplete(
         [&](AsyncOperationSPtr const & asyncOp)
         {
-            UNREFERENCED_PARAMETER(asyncOp);
+            (void)asyncOp;
             waitForReplicateOperationsToCompleteEvent.Set();
         },
         nullptr);
@@ -329,7 +330,7 @@ void PrimaryReplicator::Abort()
 
 // ******* GetStatus *******
 ErrorCode PrimaryReplicator::GetCurrentProgress(
-    __out FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const
+    FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const
 {
     if (CheckReportedFault())
     {
@@ -339,7 +340,7 @@ ErrorCode PrimaryReplicator::GetCurrentProgress(
 }
 
 ErrorCode PrimaryReplicator::GetCatchUpCapability(
-    __out FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const
+    FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const
 {
     if (CheckReportedFault())
     {
@@ -351,9 +352,9 @@ ErrorCode PrimaryReplicator::GetCatchUpCapability(
 // ******* UpdateCatchUpConfiguration *******
 ErrorCode PrimaryReplicator::UpdateCatchUpReplicaSetConfiguration(
     ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-    ULONG previousWriteQuorum,
+    Common::Win32ULong previousWriteQuorum,
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    ULONG currentWriteQuorum)
+    Common::Win32ULong currentWriteQuorum)
 {
     ReplicatorEventSource::Events->PrimaryUpdateCatchUpConfig(
         partitionId_,
@@ -440,7 +441,7 @@ ErrorCode PrimaryReplicator::EndWaitForCatchUpQuorum(AsyncOperationSPtr const & 
 // ******* UpdateCurrentReplicaSetConfiguration *******
 ErrorCode PrimaryReplicator::UpdateCurrentReplicaSetConfiguration(
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    ULONG currentWriteQuorum)
+    Common::Win32ULong currentWriteQuorum)
 {
     ReplicatorEventSource::Events->PrimaryUpdateCurrentConfig(
         partitionId_,
@@ -519,7 +520,7 @@ ErrorCode PrimaryReplicator::ResetReplicationQueue(FABRIC_SEQUENCE_NUMBER newPro
 // ******* Replicate *******
 AsyncOperationSPtr PrimaryReplicator::BeginReplicate(
      ComPointer<IFabricOperationData> && comOperationPointer,
-     __out FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+     FABRIC_SEQUENCE_NUMBER & sequenceNumber,
      AsyncCallback const & callback, 
      AsyncOperationSPtr const & state)
 {
@@ -542,7 +543,7 @@ ErrorCode PrimaryReplicator::EndReplicate(
 
 // ******* UpdateEpoch *******
 AsyncOperationSPtr PrimaryReplicator::BeginUpdateEpoch(
-     __in FABRIC_EPOCH epoch,
+     FABRIC_EPOCH epoch,
      AsyncCallback const & callback, 
      AsyncOperationSPtr const & state)
 {
@@ -561,7 +562,7 @@ ErrorCode PrimaryReplicator::EndUpdateEpoch(
 
 // ******* Message handler *******
 void PrimaryReplicator::CopyContextMessageHandler(
-    __in Message & message, 
+    Message & message,
     ReplicationFromHeader const & fromHeader)
 {
     wstring const & toAddress = fromHeader.Address;
@@ -641,7 +642,7 @@ void PrimaryReplicator::CopyContextMessageHandler(
 }
 
 void PrimaryReplicator::ReplicationAckMessageHandler(
-    __in Message & message, 
+    Message & message,
     ReplicationFromHeader const & fromHeader,
     PrimaryReplicatorWPtr primaryReplicatorWPtr)
 {
@@ -845,7 +846,7 @@ void PrimaryReplicator::UpdateCatchupOperation()
 }
 
 ErrorCode PrimaryReplicator::GetReplicationQueueCounters(
-    __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     if (CheckReportedFault())
     {
@@ -856,7 +857,7 @@ ErrorCode PrimaryReplicator::GetReplicationQueueCounters(
 }
 
 ErrorCode PrimaryReplicator::GetReplicatorStatus(
-    __out ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     return replicaManagerSPtr_->GetReplicatorStatus(result);
 }

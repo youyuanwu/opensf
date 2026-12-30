@@ -24,7 +24,7 @@ using Common::Threadpool;
 using std::move;
 
 Replicator::UpdateEpochAsyncOperation::UpdateEpochAsyncOperation(
-    __in Replicator & parent,
+    Replicator & parent,
     FABRIC_EPOCH const & epoch,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)

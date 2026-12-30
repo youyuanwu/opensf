@@ -16,7 +16,7 @@ namespace Reliability
 
         public:
             UpdateEpochAsyncOperation(
-                __in Replicator & parent,
+                Replicator & parent,
                 FABRIC_EPOCH const & epoch,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);

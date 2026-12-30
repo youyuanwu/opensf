@@ -16,7 +16,7 @@ using namespace Transport;
 using namespace Management::FileStoreService;
 
 ProcessDeleteRequestAsyncOperation::ProcessDeleteRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     ImageStoreBaseRequest && deleteRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -62,7 +62,7 @@ AsyncOperationSPtr ProcessDeleteRequestAsyncOperation::BeginOperation(
 }
 
 ErrorCode ProcessDeleteRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = FileAsyncOperation::End(asyncOperation);

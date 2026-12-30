@@ -20,7 +20,7 @@ namespace Naming
 
     RemoveServiceAtNameOwnerAsyncOperation::RemoveServiceAtNameOwnerAsyncOperation(
         NamingUri const & name,
-        __in NamingStore & store,
+        NamingStore & store,
         bool isDeletionComplete,
         FabricActivityHeader const & activityHeader,
         TimeSpan const timeout,
@@ -45,7 +45,7 @@ namespace Naming
 
     ErrorCode RemoveServiceAtNameOwnerAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out FABRIC_SEQUENCE_NUMBER & result)
+        FABRIC_SEQUENCE_NUMBER & result)
     {
         auto casted = AsyncOperation::End<RemoveServiceAtNameOwnerAsyncOperation>(operation);
 
@@ -93,7 +93,7 @@ namespace Naming
         auto nameString = name_.ToString();
 
         NameData nameData;
-        _int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
 
         error = store_.TryReadData(
             txSPtr,
@@ -160,7 +160,7 @@ namespace Naming
         if (error.IsSuccess() && isDeletionComplete_)
         {
             wstring const & storeType = Constants::UserServiceDataType;
-            _int64 psdSequenceNumber = -1;
+            int64 psdSequenceNumber = -1;
 
             error = store_.TryGetCurrentSequenceNumber(txSPtr, storeType, nameString, psdSequenceNumber);
 

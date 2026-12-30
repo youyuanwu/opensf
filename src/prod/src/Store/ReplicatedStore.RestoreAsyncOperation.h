@@ -15,7 +15,7 @@ namespace Store
         
     public:
         RestoreAsyncOperation(
-            __in ReplicatedStore & owner,
+            ReplicatedStore & owner,
             std::wstring const & backupDir,
             RestoreSettings const & restoreSettings,
             Common::AsyncCallback const & callback,

@@ -16,7 +16,7 @@ using namespace Management::HealthManager;
 GlobalWString HealthManagerMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
 
 void HealthManagerMessage::SetHeaders(
-    __in Message & message, 
+    Message & message,
     wstring const & action,
     Common::ActivityId const & activityId)
 {

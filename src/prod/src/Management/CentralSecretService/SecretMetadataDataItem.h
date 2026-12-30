@@ -28,7 +28,7 @@ namespace Management
 
             std::wstring const & get_Type() const override { return Constants::StoreType::SecretsMetadata; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const override;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const override;
 
             SecretReference ToSecretReference() const override;
             Secret ToSecret() const override;

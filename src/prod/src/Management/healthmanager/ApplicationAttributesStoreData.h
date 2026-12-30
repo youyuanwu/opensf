@@ -56,7 +56,7 @@ namespace Management
             std::wstring const get_ApplicationDefinitionKind() const { return applicationDefinitionKind_; }
             void set_ApplicationDefinitionKind(std::wstring const & value) { applicationDefinitionKind_ = value; attributeFlags_.SetApplicationDefinitionKind(); }
 
-            Common::ErrorCode GetAppHealthPolicy(__inout ServiceModel::ApplicationHealthPolicySPtr & policy) const;
+            Common::ErrorCode GetAppHealthPolicy(ServiceModel::ApplicationHealthPolicySPtr & policy) const;
             
             // Called only from the ctor of the ApplicationEntity.
             void SetAppHealthPolicy(ServiceModel::ApplicationHealthPolicy && policy);
@@ -66,7 +66,7 @@ namespace Management
             // Set when attributes are read from store, before creating or assigning them to an entity.
             virtual void OnCompleteLoadFromStore() override;
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_07(applicationId_, instanceId_, appHealthPolicyString_, stateFlags_, attributeFlags_, applicationTypeName_, applicationDefinitionKind_);

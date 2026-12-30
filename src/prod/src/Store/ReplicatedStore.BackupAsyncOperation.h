@@ -15,14 +15,14 @@ namespace Store
         
     public:
         BackupAsyncOperation(
-            __in ReplicatedStore & owner,            
-            __in Common::ErrorCode createError,
-            __in std::wstring const & backupDir,
-            __in StoreBackupOption::Enum backupOption,
-            __in Api::IStorePostBackupHandlerPtr const & postBackupHandler,
-            __in StoreBackupRequester::Enum backupRequester,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent)
+            ReplicatedStore & owner,
+            Common::ErrorCode createError,
+            std::wstring const & backupDir,
+            StoreBackupOption::Enum backupOption,
+            Api::IStorePostBackupHandlerPtr const & postBackupHandler,
+            StoreBackupRequester::Enum backupRequester,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent)
             : Common::AsyncOperation(callback, parent, true)
             , owner_(owner)            
             , createError_(createError)
@@ -51,13 +51,13 @@ namespace Store
     private:        
         void InvokeUserPostBackupHandler(Common::AsyncOperationSPtr const & operation);
 
-        void OnUserPostBackupCompleted(__in Common::AsyncOperationSPtr const & operation);
+        void OnUserPostBackupCompleted(Common::AsyncOperationSPtr const & operation);
         
         void DoBackup(Common::AsyncOperationSPtr const & operation);
 
         Common::ErrorCode DisableIncrementalBackup();
         Common::ErrorCode EnableIncrementalBackup();
-        Common::ErrorCode PrepareForPostBackup(__out bool & invokeUserPostBackupHandler);
+        Common::ErrorCode PrepareForPostBackup(bool & invokeUserPostBackupHandler);
 
         ReplicatedStore & owner_;
         Common::ErrorCode createError_;
@@ -67,7 +67,7 @@ namespace Store
         Api::IStorePostBackupHandlerPtr postBackupHandler_;        
         ScopedActiveBackupStateSPtr activeBackupState_;
         Common::Guid backupChainGuid_;
-        ULONG backupIndex_;
+        Common::Win32ULong backupIndex_;
         ::FABRIC_STORE_BACKUP_INFO backupInfo_;
         ::FABRIC_STORE_BACKUP_INFO_EX1 backupInfoEx1_;
     };

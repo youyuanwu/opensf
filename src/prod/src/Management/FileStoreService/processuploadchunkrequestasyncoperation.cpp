@@ -141,7 +141,7 @@ private:
 
 
 ProcessUploadChunkRequestAsyncOperation::ProcessUploadChunkRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     UploadChunkRequest && uploadChunkRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -207,7 +207,7 @@ AsyncOperationSPtr ProcessUploadChunkRequestAsyncOperation::BeginOperation(
 }
 
 ErrorCode ProcessUploadChunkRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = UploadChunkAsyncOperation::End(asyncOperation);
@@ -219,7 +219,7 @@ ErrorCode ProcessUploadChunkRequestAsyncOperation::EndOperation(
     return errorCode;
 }
 
-void ProcessUploadChunkRequestAsyncOperation::OnRequestCompleted(__inout ErrorCode & error)
+void ProcessUploadChunkRequestAsyncOperation::OnRequestCompleted(ErrorCode & error)
 {
     ProcessRequestAsyncOperation::OnRequestCompleted(error);
 

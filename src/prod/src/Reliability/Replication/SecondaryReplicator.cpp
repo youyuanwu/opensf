@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "Common/ReaderQueue.h"
 #include "PrimaryTypes.h"
 #include "TransportTypes.h"
 #include "QueryTypes.h"
@@ -15,6 +16,7 @@
 #include "SecondaryReplicator.UpdateEpochAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 
 namespace Reliability {
@@ -58,7 +60,7 @@ public:
     
     bool ProcessJob(SecondaryReplicator & replicator)
     {
-        UNREFERENCED_PARAMETER(replicator);
+        (void)replicator;
         dispatchQueue_->Dispatch();
         return true;
     }
@@ -73,7 +75,7 @@ class SecondaryReplicator::OperationDispatchJobQueue
     DENY_COPY(OperationDispatchJobQueue);
 
 public:
-    static void Create(std::wstring const & name, SecondaryReplicator & root, int threadCount, _Out_ OperationDispatchJobQueueUPtr & ptr)
+    static void Create(std::wstring const & name, SecondaryReplicator & root, int threadCount, OperationDispatchJobQueueUPtr & ptr)
     {
         ptr = std::unique_ptr<OperationDispatchJobQueue>(new OperationDispatchJobQueue(name, root, threadCount));
     }
@@ -232,8 +234,8 @@ SecondaryReplicator::SecondaryReplicator(
         dispatchJobQueue_(nullptr),
         replicationAckHeadersSPtr_(),
         copyContextHeadersSPtr_(),
-        replicationTraceHandler_(static_cast<ULONG64>(config->SecondaryReplicatorBatchTracingArraySize)),
-        copyTraceHandler_(static_cast<ULONG64>(config->SecondaryReplicatorBatchTracingArraySize))
+        replicationTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize)),
+        copyTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize))
 {
     // Do not create the replication queue 
     // because we don't know the starting sequence number.
@@ -320,8 +322,8 @@ SecondaryReplicator::SecondaryReplicator(
         dispatchJobQueue_(nullptr),
         replicationAckHeadersSPtr_(),
         copyContextHeadersSPtr_(),
-        replicationTraceHandler_(static_cast<ULONG64>(config->SecondaryReplicatorBatchTracingArraySize)),
-        copyTraceHandler_(static_cast<ULONG64>(config->SecondaryReplicatorBatchTracingArraySize))
+        replicationTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize)),
+        copyTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize))
 {
     ReplicatorEventSource::Events->SecondaryCtor(
         partitionId_, 
@@ -383,7 +385,7 @@ void SecondaryReplicator::CreatePrimary(
     REPerformanceCountersSPtr const & perfCounters,
     IReplicatorHealthClientSPtr const & healthClient,
     ApiMonitoringWrapperSPtr const & apiMonitor,
-    __out PrimaryReplicatorSPtr & primary)
+    PrimaryReplicatorSPtr & primary)
 {
     primary = PrimaryReplicator::CreatePrimary(
         config_,
@@ -564,7 +566,7 @@ void SecondaryReplicator::CloseDispatchQueues(bool abortCopy, bool abortRepl)
 
 // ******* GetStatus *******
 ErrorCode SecondaryReplicator::GetCurrentProgress(
-    __out FABRIC_SEQUENCE_NUMBER & lastSequenceNumber)
+    FABRIC_SEQUENCE_NUMBER & lastSequenceNumber)
 {
     if (CheckReportedFault())
     {
@@ -598,7 +600,7 @@ ErrorCode SecondaryReplicator::GetCurrentProgress(
 }
 
 ErrorCode SecondaryReplicator::GetCatchUpCapability(
-    __out FABRIC_SEQUENCE_NUMBER & firstSequenceNumber)
+    FABRIC_SEQUENCE_NUMBER & firstSequenceNumber)
 {
     if (CheckReportedFault())
     {
@@ -632,7 +634,7 @@ ErrorCode SecondaryReplicator::GetCatchUpCapability(
 }
 
 ErrorCode SecondaryReplicator::GetReplicatorStatus(
-    __out ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     ServiceModel::ReplicatorQueueStatusSPtr replicationQueueStatus;
     ServiceModel::ReplicatorQueueStatusSPtr copyQueueStatus;
@@ -806,16 +808,16 @@ bool SecondaryReplicator::SendCopyContextOperation(
 }
 
 void SecondaryReplicator::GetAck(
-    __out FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN, 
-    __out FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN, 
-    __out FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
-    __out FABRIC_SEQUENCE_NUMBER & copyCompletedLSN,
-    __out wstring & primaryTarget,
-    __out KBuffer::SPtr & headersStream,
-    __out ISendTarget::SPtr & target,
-    __out int & errorCodeValue,
-    __out std::vector<SecondaryReplicatorTraceInfo> & pendingReplOpMessages,
-    __out std::vector<SecondaryReplicatorTraceInfo> & pendingCopyOpMessages)
+    FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
+    FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN,
+    FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
+    FABRIC_SEQUENCE_NUMBER & copyCompletedLSN,
+    wstring & primaryTarget,
+    KBuffer::SPtr & headersStream,
+    ISendTarget::SPtr & target,
+    int & errorCodeValue,
+    std::vector<SecondaryReplicatorTraceInfo> & pendingReplOpMessages,
+    std::vector<SecondaryReplicatorTraceInfo> & pendingCopyOpMessages)
 {
     AcquireWriteLock lock(queuesLock_);
     // Look at the copy and replication queues 
@@ -838,7 +840,7 @@ void SecondaryReplicator::GetAck(
 
 // ******* Process Start Copy Message *******
 void SecondaryReplicator::StartCopyMessageHandler(
-    __in Message & message,
+    Message & message,
     ReplicationFromHeader const & fromHeader)
 {
     FABRIC_EPOCH epoch;
@@ -930,8 +932,8 @@ bool SecondaryReplicator::ProcessStartCopy(
     FABRIC_EPOCH const & primaryEpoch,
     FABRIC_REPLICA_ID replicaId,
     FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber,
-    __out bool & progressDone,
-    __out bool & startCopyContext)
+    bool & progressDone,
+    bool & startCopyContext)
 {
     progressDone = false;
     startCopyContext = false;
@@ -1112,7 +1114,7 @@ void SecondaryReplicator::BeginCopyContext(CopySenderSPtr copySender)
     SendOperationCallback copySendCallback = 
         [this, copySender](ComOperationCPtr const & op, bool requestAck, FABRIC_SEQUENCE_NUMBER completedSeqNumber)
         {
-            UNREFERENCED_PARAMETER(completedSeqNumber);
+            (void)completedSeqNumber;
 
             ASSERT_IF(requestAck, "{0}: Secondary CopyCONTEXT shouldn't ask for Ack", endpointUniqueId_);
             bool isLast;
@@ -1136,7 +1138,7 @@ void SecondaryReplicator::BeginCopyContext(CopySenderSPtr copySender)
 
 // ******* Process Copy Context Ack Message *******
 void SecondaryReplicator::CopyContextAckMessageHandler(
-    __in Message & message, 
+    Message & message,
     ReplicationFromHeader const & fromHeader)
 {
     wstring const & toAddress = fromHeader.Address;
@@ -1225,10 +1227,10 @@ void SecondaryReplicator::CopyContextAckMessageHandler(
 
 // ******* Process Request Ack Message *******
 void SecondaryReplicator::RequestAckMessageHandler(
-    __in Message & message, 
+    Message & message,
     ReplicationFromHeader const & fromHeader)
 {
-    UNREFERENCED_PARAMETER(message);
+    (void)message;
 
     {
         AcquireReadLock queuesLock(queuesLock_);
@@ -1276,7 +1278,7 @@ void SecondaryReplicator::RequestAckMessageHandler(
 
 // ******* Process Replication Operation *******
 void SecondaryReplicator::ReplicationOperationMessageHandler(
-    __in Message & message, 
+    Message & message,
     ReplicationFromHeader const & fromHeader)
 {
     std::vector<ComOperationCPtr> batchOperation;
@@ -1410,7 +1412,7 @@ bool SecondaryReplicator::ProcessReplicationOperation(
 
 // ******* Process Copy Operation *******
 void SecondaryReplicator::CopyOperationMessageHandler(
-    __in Message & message, 
+    Message & message,
     ReplicationFromHeader const & fromHeader)
 {
     ComOperationCPtr operation;
@@ -1458,7 +1460,7 @@ bool SecondaryReplicator::ProcessCopyOperation(
     FABRIC_REPLICA_ID replicaId, 
     FABRIC_EPOCH const & primaryEpoch,
     bool isLast,
-    __out bool & progressDone)
+    bool & progressDone)
 {
     progressDone = false;
     if (replicaId != replicaId_)
@@ -2293,10 +2295,10 @@ void SecondaryReplicator::OnStreamFault(FABRIC_FAULT_TYPE faultType, std::wstrin
 }
 
 void SecondaryReplicator::InduceFaultMessageHandler(
-    __in Transport::Message & message,
+    Transport::Message & message,
     ReplicationFromHeader const & fromHeader)
 {
-    UNREFERENCED_PARAMETER(fromHeader);
+    (void)fromHeader;
     FABRIC_REPLICA_ID replicaId;
     Common::Guid incarnationId;
     wstring reason;

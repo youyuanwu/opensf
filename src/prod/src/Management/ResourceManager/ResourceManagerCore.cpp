@@ -43,7 +43,7 @@ StoreTransaction ResourceManagerCore::CreateStoreTransaction(ActivityId const & 
 }
 
 AsyncOperationSPtr ResourceManagerCore::RegisterResources(
-    __in vector<wstring> const & resourceNames,
+    vector<wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -82,7 +82,7 @@ AsyncOperationSPtr ResourceManagerCore::RegisterResources(
 }
 
 AsyncOperationSPtr ResourceManagerCore::RegisterResource(
-    __in wstring const & resourceName,
+    wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -140,7 +140,7 @@ ErrorCode ResourceManagerCore::InternalUnregisterResource(
 }
 
 AsyncOperationSPtr ResourceManagerCore::UnregisterResource(
-    __in wstring const & resourceName,
+    wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -168,7 +168,7 @@ AsyncOperationSPtr ResourceManagerCore::UnregisterResource(
 }
 
 AsyncOperationSPtr ResourceManagerCore::UnregisterResources(
-    __in vector<wstring> const & resourceNames,
+    vector<wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -205,7 +205,7 @@ AsyncOperationSPtr ResourceManagerCore::UnregisterResources(
 }
 
 AsyncOperationSPtr ResourceManagerCore::ClaimResource(
-    __in Claim const & claim,
+    Claim const & claim,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -248,7 +248,7 @@ AsyncOperationSPtr ResourceManagerCore::ClaimResource(
 }
 
 AsyncOperationSPtr ResourceManagerCore::ReleaseResource(
-    __in Claim const & claim,
+    Claim const & claim,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,

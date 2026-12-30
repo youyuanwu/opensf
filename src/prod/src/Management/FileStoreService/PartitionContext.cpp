@@ -208,7 +208,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out StagingLocationInfo & stagingLocationInfo)
+        StagingLocationInfo & stagingLocationInfo)
     {
         auto thisSPtr = AsyncOperation::End<GetStagingLocationAsyncOperation>(operation);
         stagingLocationInfo = thisSPtr->newInfo_;
@@ -363,7 +363,7 @@ Common::AsyncOperationSPtr PartitionContext::BeginGetStagingLocation(
 
 Common::ErrorCode PartitionContext::EndGetStagingLocation(
     Common::AsyncOperationSPtr const & operation,
-    __out StagingLocationInfo & stagingLocationInfo)
+    StagingLocationInfo & stagingLocationInfo)
 {
     return GetStagingLocationAsyncOperation::End(operation, stagingLocationInfo);
 }
@@ -371,7 +371,7 @@ Common::ErrorCode PartitionContext::EndGetStagingLocation(
 bool PartitionContext::DoesMatchPartition(uint64 const partitionKey) const
 {
     // Partitioned service not supported yet
-    UNREFERENCED_PARAMETER(partitionKey);
+    (void)partitionKey;
     return true;
 }
 

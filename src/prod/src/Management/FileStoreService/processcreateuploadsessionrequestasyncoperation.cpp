@@ -67,7 +67,7 @@ private:
 };
 
 ProcessCreateUploadSessionRequestAsyncOperation::ProcessCreateUploadSessionRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     CreateUploadSessionRequest && createRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -123,7 +123,7 @@ AsyncOperationSPtr ProcessCreateUploadSessionRequestAsyncOperation::BeginOperati
 }
 
 ErrorCode ProcessCreateUploadSessionRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = CreateUploadSessionAsyncOperation::End(asyncOperation);
@@ -135,7 +135,7 @@ ErrorCode ProcessCreateUploadSessionRequestAsyncOperation::EndOperation(
     return errorCode;
 }
 
-void ProcessCreateUploadSessionRequestAsyncOperation::WriteTrace(__in Common::ErrorCode const &error)
+void ProcessCreateUploadSessionRequestAsyncOperation::WriteTrace(Common::ErrorCode const &error)
 {
     if (!error.IsSuccess())
     {

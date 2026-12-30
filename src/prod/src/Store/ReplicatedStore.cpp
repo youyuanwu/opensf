@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
 #include "TransactionTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/Directory.h"

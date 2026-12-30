@@ -95,10 +95,10 @@ namespace Common
             wchar_t const * machineName, std::wstring &);
 
         static Common::ErrorCode GetEnableCircularTraceSession(
-            unsigned char &);
+            bool &);
 
         static Common::ErrorCode GetEnableCircularTraceSession(
-            wchar_t const * machineName, unsigned char &);
+            wchar_t const * machineName, bool &);
 
         static Common::ErrorCode GetFabricDnsServerIPAddress(
             std::wstring &);
@@ -155,16 +155,16 @@ namespace Common
             const std::wstring &, wchar_t const * machineName);
 
         static Common::ErrorCode SetEnableCircularTraceSession(
-            unsigned char, wchar_t const * machineName);
+            bool, wchar_t const * machineName);
 
         static Common::ErrorCode SetEnableUnsupportedPreviewFeatures(
-            unsigned char, wchar_t const * machineName);
+            bool, wchar_t const * machineName);
 
         static Common::ErrorCode GetEnableUnsupportedPreviewFeatures(
             bool &);
 
         static Common::ErrorCode SetIsSFVolumeDiskServiceEnabled(
-            unsigned char, wchar_t const * machineName);
+            bool, wchar_t const * machineName);
 
         static Common::ErrorCode GetIsSFVolumeDiskServiceEnabled(
             bool &);

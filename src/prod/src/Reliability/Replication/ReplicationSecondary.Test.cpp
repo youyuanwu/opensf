@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "OperationTypes.h"
 #include "Common/Random.h"
 #include "TransportTypes.h"
 #include "ReplicationFromHeader.h"

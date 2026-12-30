@@ -41,7 +41,7 @@ DeployedApplicationHealthStatisticsFilter::~DeployedApplicationHealthStatisticsF
 
 ErrorCode DeployedApplicationHealthStatisticsFilter::FromPublicApi(FABRIC_DEPLOYED_APPLICATION_HEALTH_STATISTICS_FILTER const & publicFilter)
 {
-    SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics);
+    SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics == 1);
 
     return ErrorCode::Success();
 }

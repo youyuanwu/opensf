@@ -15,7 +15,7 @@ namespace Reliability
 
         public:
             CloseAsyncOperation(
-                __in PrimaryReplicator & parent,
+                PrimaryReplicator & parent,
                 bool isCreatingSecondary,
                 Common::TimeSpan const & waitForQuorumTimeout,
                 Common::AsyncCallback const & callback, 

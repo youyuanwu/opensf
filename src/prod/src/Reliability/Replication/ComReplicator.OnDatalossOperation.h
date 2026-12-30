@@ -44,7 +44,7 @@ namespace Reliability
 
             void FinishOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation);
 
-            BOOLEAN isStateChanged_;
+            bool isStateChanged_;
         };
      } // end namespace ReplicationComponent
 } // end namespace Reliability

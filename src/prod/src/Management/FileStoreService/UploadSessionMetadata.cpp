@@ -27,7 +27,7 @@ UploadSessionMetadata::~UploadSessionMetadata()
 {
 }
 
-void UploadSessionMetadata::GetNextExpectedRanges(__out std::vector<UploadSessionInfo::ChunkRangePair> & nextExpectedRanges)
+void UploadSessionMetadata::GetNextExpectedRanges(std::vector<UploadSessionInfo::ChunkRangePair> & nextExpectedRanges)
 {
     uint64 startPosition = 0;
     if (fileSize_ == 0)
@@ -62,7 +62,7 @@ void UploadSessionMetadata::GetNextExpectedRanges(__out std::vector<UploadSessio
     }
 }
 
-ErrorCode UploadSessionMetadata::GetSortedStagingLocation(__out std::vector<std::wstring> & sortedStagingLocation)
+ErrorCode UploadSessionMetadata::GetSortedStagingLocation(std::vector<std::wstring> & sortedStagingLocation)
 {
     if ((this->fileSize_ != 0) && (this->edges_.size() != 1 
         || this->edges_.begin()->first != 0
@@ -77,7 +77,7 @@ ErrorCode UploadSessionMetadata::GetSortedStagingLocation(__out std::vector<std:
     return ErrorCodeValue::Success;
 }
 
-void UploadSessionMetadata::GetStagingLocation(__out std::vector<std::wstring> & stagingLocation)
+void UploadSessionMetadata::GetStagingLocation(std::vector<std::wstring> & stagingLocation)
 {
     for (auto const & chunk : this->receivedChunks_)
     {

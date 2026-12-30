@@ -20,7 +20,7 @@ namespace Naming
 
     RemoveServiceAtAuthorityAsyncOperation::RemoveServiceAtAuthorityAsyncOperation(
         NamingUri const & name,
-        __in NamingStore & store,
+        NamingStore & store,
         bool isDeletionComplete,
         bool isForceDelete,
         FabricActivityHeader const & activityHeader,
@@ -46,7 +46,7 @@ namespace Naming
 
     ErrorCode RemoveServiceAtAuthorityAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out bool & isForceDelete)
+        bool & isForceDelete)
     {
         auto casted = AsyncOperation::End<RemoveServiceAtAuthorityAsyncOperation>(operation);
 
@@ -96,7 +96,7 @@ namespace Naming
         auto nameString = name_.ToString();
 
         HierarchyNameData nameData;
-        __int64 nameSequenceNumber = -1;
+        int64 nameSequenceNumber = -1;
 
         error = store_.TryReadData(
             txSPtr,

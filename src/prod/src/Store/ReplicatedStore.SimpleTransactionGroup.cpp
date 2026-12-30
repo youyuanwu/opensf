@@ -9,6 +9,7 @@
 #include "ReplicatedStore.SimpleTransaction.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -21,9 +22,9 @@ namespace Store
     StringLiteral const TraceComponent("SimpleTransactionGroup");
 
     ReplicatedStore::SimpleTransactionGroup::SimpleTransactionGroup(
-        __in Store::ReplicatedStore & store,
+        Store::ReplicatedStore & store,
         shared_ptr<TransactionReplicator> const & txReplicator,
-        __in TransactionSPtr && innerTransaction,
+        TransactionSPtr && innerTransaction,
         IReplicatedStoreTxEventHandlerWPtr const & txEventHandler,
         Common::ActivityId const & activityId,
         int commitBatchingSizeLimit)
@@ -227,7 +228,7 @@ namespace Store
 
         auto const & thisSPtr = operation->Parent;
 
-        ::FABRIC_SEQUENCE_NUMBER operationLSN = FABRIC_INVALID_SEQUENCE_NUMBER;
+        ::FABRIC_SEQUENCE_NUMBER operationLSN = opensf::invalid_sequence_number;
 
         auto error = txReplicatorSPtr_->EndReplicate(operation, operationLSN);
 
@@ -292,14 +293,14 @@ namespace Store
             TimeSpan::FromMilliseconds(store.CommitBatchingPeriod));
     }
 
-    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransaction(__out TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransaction(TransactionSPtr & txSPtr)
     {
         AcquireWriteLock lock(transactionLock_);
 
         return this->TryGetInnerTransactionCallerHoldsLock(txSPtr);
     }
 
-    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransactionCallerHoldsLock(__out TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransactionCallerHoldsLock(TransactionSPtr & txSPtr)
     {
         txSPtr = innerTransactionSPtr_;
 

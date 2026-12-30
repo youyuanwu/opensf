@@ -5,14 +5,18 @@
 
 #include "SettingsTypes.h"
 #include "EndpointTypes.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Stopwatch.h"
 #include "Common/Timer.h"
 #include "QueueTypes.h"
 #include "DecayAverage.h"
 #include "ReliableOperationSender.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.replication.events;
+import opensf.replication.operations;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -31,13 +35,13 @@ using std::list;
 using std::move;
 using std::wstring;
 
-ULONGLONG const ReliableOperationSender::DEFAULT_MAX_SWS_WHEN_0 = 1024;
+uint64 const ReliableOperationSender::DEFAULT_MAX_SWS_WHEN_0 = 1024;
 int const ReliableOperationSender::DEFAULT_MAX_SWS_FACTOR_WHEN_0 = 4;
 
 ReliableOperationSender::ReliableOperationSender(
     REInternalSettingsSPtr const & config,
-    ULONGLONG startSendWindowSize,
-    ULONGLONG maxSendWindowSize,
+    uint64 startSendWindowSize,
+    uint64 maxSendWindowSize,
     Common::Guid const & partitionId,
     std::wstring const & purpose,
     ReplicationEndpointId const & endpointUniqueId,
@@ -154,10 +158,10 @@ FABRIC_SEQUENCE_NUMBER ReliableOperationSender::get_LastAckedSequenceNumber() co
 }
 
 void ReliableOperationSender::GetProgress(
-    __out FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
-    __out FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
-    __out DateTime & lastAckProcessedTime,
-    __in FABRIC_SEQUENCE_NUMBER completedLsn)
+    FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
+    FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
+    DateTime & lastAckProcessedTime,
+    FABRIC_SEQUENCE_NUMBER completedLsn)
 {
     AcquireWriteLock lock(lock_);
 
@@ -486,14 +490,14 @@ void ReliableOperationSender::RemoveOperationsCallerHoldsLock(FABRIC_SEQUENCE_NU
     //
     // Tracks the removed range
     //
-    FABRIC_SEQUENCE_NUMBER from = FABRIC_INVALID_SEQUENCE_NUMBER;
-    FABRIC_SEQUENCE_NUMBER to = FABRIC_INVALID_SEQUENCE_NUMBER;
+    FABRIC_SEQUENCE_NUMBER from = opensf::invalid_sequence_number;
+    FABRIC_SEQUENCE_NUMBER to = opensf::invalid_sequence_number;
 
     //
     // Tracks the remaining range
     //
-    FABRIC_SEQUENCE_NUMBER remainingFrom = FABRIC_INVALID_SEQUENCE_NUMBER;
-    FABRIC_SEQUENCE_NUMBER remainingTo = FABRIC_INVALID_SEQUENCE_NUMBER;
+    FABRIC_SEQUENCE_NUMBER remainingFrom = opensf::invalid_sequence_number;
+    FABRIC_SEQUENCE_NUMBER remainingTo = opensf::invalid_sequence_number;
 
     if (pendingOperations_.empty())
     {
@@ -513,7 +517,7 @@ void ReliableOperationSender::RemoveOperationsCallerHoldsLock(FABRIC_SEQUENCE_NU
             pendingOperations_.end(),
             [&](RawOperationPair it)
             { 
-                if (FABRIC_INVALID_SEQUENCE_NUMBER == from)
+                if (opensf::invalid_sequence_number == from)
                 {
                     from = it.first->SequenceNumber;
                 }
@@ -524,13 +528,13 @@ void ReliableOperationSender::RemoveOperationsCallerHoldsLock(FABRIC_SEQUENCE_NU
             }),
         pendingOperations_.end());
 
-    if (FABRIC_INVALID_SEQUENCE_NUMBER == from)
+    if (opensf::invalid_sequence_number == from)
     {
         remainingFrom = pendingOperations_.front().first->SequenceNumber;
         remainingTo = pendingOperations_.back().first->SequenceNumber;
     }
 
-    if (FABRIC_INVALID_SEQUENCE_NUMBER != from)
+    if (opensf::invalid_sequence_number != from)
     {
         ReplicatorEventSource::Events->OpSenderRemoveOps(
             partitionId_, 
@@ -714,8 +718,8 @@ bool ReliableOperationSender::ProcessOnAck(
 // If no operations exist, send requestACK if there are pending quorum ACKs.
 // Otherwise, disable timer.
 void ReliableOperationSender::GetNextSendAndSetTimerCallerHoldsLock(
-    __out bool & requestAck,
-    __out std::vector<ComOperationCPtr> & operationsToSend)
+    bool & requestAck,
+    std::vector<ComOperationCPtr> & operationsToSend)
 {
     requestAck = false;
     
@@ -727,7 +731,7 @@ void ReliableOperationSender::GetNextSendAndSetTimerCallerHoldsLock(
     averageReceiveAckDuration_.UpdateDecayFactor(config_->SecondaryProgressRateDecayFactor, config_->SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation);
     averageApplyAckDuration_.UpdateDecayFactor(config_->SecondaryProgressRateDecayFactor, config_->SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation);
     
-    if (timeSinceLastAverageUpdate_.Elapsed > config_->RetryInterval)
+    if (timeSinceLastAverageUpdate_.get_Elapsed() > config_->RetryInterval)
     {
         updateAverageDurations = true;
 
@@ -838,7 +842,7 @@ void ReliableOperationSender::GetNextSendAndSetTimerCallerHoldsLock(
     return content;
 }
 
-void ReliableOperationSender::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ReliableOperationSender::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     AcquireReadLock lock(lock_);
     FABRIC_SEQUENCE_NUMBER notReceivedCount = NotReceivedCountCallerHoldsLock();
@@ -891,9 +895,9 @@ void ReliableOperationSender::FillEventData(Common::TraceEventContext & context)
 
 // Used by CITs only
 void ReliableOperationSender::Test_GetPendingOperationsCopy(
-    __out std::list<RawOperationPair> & ops,
-    __out bool & timerActive,
-    __out size_t & sendWindowSize)
+    std::list<RawOperationPair> & ops,
+    bool & timerActive,
+    size_t & sendWindowSize)
 {
     AcquireWriteLock lock(lock_);
     for (auto op : pendingOperations_)
@@ -976,8 +980,8 @@ void ReliableOperationSender::OperationLatencyList::ComputeAverageAckDuration(
     TimeSpan& receiveAckDuration,
     TimeSpan& applyAckDuration)
 {
-    LONGLONG receiveDurationOpCount = 0;
-    LONGLONG applyDurationOpCount = 0;
+    int64 receiveDurationOpCount = 0;
+    int64 applyDurationOpCount = 0;
 
     items_.erase(
         std::remove_if(
@@ -985,10 +989,10 @@ void ReliableOperationSender::OperationLatencyList::ComputeAverageAckDuration(
             items_.end(),
             [&](LSNSendTimePair it)
             {
-                UpdateAverageTime(it.second.first.ElapsedTicks, receiveAckDuration, receiveDurationOpCount);
-                UpdateAverageTime(it.second.second.ElapsedTicks, applyAckDuration, applyDurationOpCount);
+                UpdateAverageTime(it.second.first.get_ElapsedTicks(), receiveAckDuration, receiveDurationOpCount);
+                UpdateAverageTime(it.second.second.get_ElapsedTicks(), applyAckDuration, applyDurationOpCount);
 
-                return it.second.first.IsRunning == false && it.second.second.IsRunning == false;
+                return !it.second.first.get_IsRunning() && !it.second.second.get_IsRunning();
             }),
         items_.end());
 }

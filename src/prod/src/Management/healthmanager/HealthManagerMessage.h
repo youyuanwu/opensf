@@ -56,7 +56,7 @@ namespace Management
                 Common::ActivityId const & activityId);
 
             static void SetHeaders(
-                __in Transport::Message & message, 
+                Transport::Message & message,
                 std::wstring const & action,
                 Common::ActivityId const & activityId);
         };

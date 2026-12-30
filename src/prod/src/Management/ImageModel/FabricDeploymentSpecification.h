@@ -79,14 +79,14 @@ namespace Management
             std::wstring const & get_LogRoot() const { return logRoot_; }
             void set_LogRoot(std::wstring const & value) { logRoot_.assign(value); }
 
-            _declspec(property(get=get_EnableCircularTraceSession, put=set_EnableCircularTraceSession)) unsigned char & EnableCircularTraceSession;
-            unsigned char const & get_EnableCircularTraceSession() const { return enableCircularTraceSession_; }
-            void set_EnableCircularTraceSession(unsigned char const & value) { enableCircularTraceSession_ = value; }
+            _declspec(property(get=get_EnableCircularTraceSession, put=set_EnableCircularTraceSession)) bool EnableCircularTraceSession;
+            bool get_EnableCircularTraceSession() const { return enableCircularTraceSession_; }
+            void set_EnableCircularTraceSession(bool value) { enableCircularTraceSession_ = value; }
 
         private:
             std::wstring dataRoot_;
             std::wstring logRoot_;
-            unsigned char enableCircularTraceSession_;
+            bool enableCircularTraceSession_ = false;
         };
     }
 }

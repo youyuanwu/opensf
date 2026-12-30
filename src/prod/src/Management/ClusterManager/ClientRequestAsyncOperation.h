@@ -6,6 +6,7 @@
 #pragma once
 
 #include "ClientRequestMacros.h"
+#include "Common/IntegerTypes.h"
 
 namespace Management
 {
@@ -47,11 +48,11 @@ namespace Management
                 Federation::RequestReceiverContextUPtr & requestContext);
 
             __declspec(property(get=get_Timeout)) Common::TimeSpan Timeout;
-            __declspec(property(get=get_RequestInstance)) __int64 RequestInstance;
+            __declspec(property(get=get_RequestInstance)) int64 RequestInstance;
             __declspec(property(get=get_RequestMessageId)) Transport::MessageId const & RequestMessageId;
 
             Common::TimeSpan get_Timeout() const { return this->OriginalTimeout; }
-            __int64 get_RequestInstance() const { return requestInstance_; }
+            int64 get_RequestInstance() const { return requestInstance_; }
             Transport::MessageId get_RequestMessageId() const { return request_->MessageId; }
 
             void SetReply(Transport::MessageUPtr &&);
@@ -97,7 +98,7 @@ namespace Management
             Transport::MessageUPtr request_;
             Transport::MessageUPtr reply_;
             Federation::RequestReceiverContextUPtr requestContext_;
-            __int64 requestInstance_;
+            int64 requestInstance_;
             Common::TimerSPtr retryTimer_;
             Common::ExclusiveLock timerLock_;
             bool isLocalRetry_;

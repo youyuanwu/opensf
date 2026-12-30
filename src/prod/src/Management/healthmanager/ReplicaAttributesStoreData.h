@@ -55,13 +55,13 @@ namespace Management
             __declspec (property(get = get_Kind)) FABRIC_SERVICE_KIND Kind;
             FABRIC_SERVICE_KIND get_Kind() const { return (this->UseInstance) ? FABRIC_SERVICE_KIND_STATEFUL : FABRIC_SERVICE_KIND_STATELESS;}
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             Common::ErrorCode TryAcceptHealthReport(
                 ServiceModel::HealthReport const & healthReport,
-                __inout bool & skipLsnCheck,
-                __out bool & replaceAttributesMetadata) const;
+                bool & skipLsnCheck,
+                bool & replaceAttributesMetadata) const;
 
             FABRIC_FIELDS_06(replicaId_, instanceId_, nodeId_, nodeInstanceId_, stateFlags_, attributeFlags_);
 

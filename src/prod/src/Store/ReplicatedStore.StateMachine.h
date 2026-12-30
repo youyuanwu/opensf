@@ -99,8 +99,8 @@ namespace Store
 
         StateMachine(Store::PartitionedReplicaId const &);
 
-        __declspec(property(get=get_TransactionCount)) LONG TransactionCount;
-        LONG get_TransactionCount() const { return transactionCount_; }
+        __declspec(property(get=get_TransactionCount)) Common::Win32Long TransactionCount;
+        Common::Win32Long get_TransactionCount() const { return transactionCount_; }
 
         __declspec(property(get=get_StateLock)) Common::ExclusiveLock & StateLock;
         Common::ExclusiveLock & get_StateLock() { return stateLock_; }
@@ -108,7 +108,7 @@ namespace Store
         bool IsClosed();
 
         void Abort();
-        Common::ErrorCode StartTransactionEvent(__out ReplicatedStoreState::Enum &);
+        Common::ErrorCode StartTransactionEvent(ReplicatedStoreState::Enum &);
         void PostOpenEvent(StateMachineCallback const &, Common::ComponentRootSPtr const &);
         void PostChangeRoleEvent(::FABRIC_REPLICA_ROLE, StateMachineCallback const &, Common::ComponentRootSPtr const &);
         void PostCloseEvent(StateMachineCallback const &, Common::ComponentRootSPtr const &);
@@ -127,10 +127,10 @@ namespace Store
         Common::ErrorCode ProcessCloseEvent();
 
         void ChangeState(Store::ReplicatedStoreState::Enum);
-        LONG DecrementTransactionCount();
+        Common::Win32Long DecrementTransactionCount();
 
         Store::ReplicatedStoreState::Enum state_;
-        LONG transactionCount_;
+        Common::Win32Long transactionCount_;
         RWLOCK(StoreStateMachine, stateLock_);
     };
 }

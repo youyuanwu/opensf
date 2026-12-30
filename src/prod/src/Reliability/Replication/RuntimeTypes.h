@@ -11,8 +11,6 @@
 #include "Common/Stopwatch.h"
 #include "Common/VariableArgument.h"
 
-namespace Common { template<class T> class ReaderQueue; }
-
 #include "ReplicationPointers.h"
 #include "Constants.h"
 #include "EnumOperators.h"

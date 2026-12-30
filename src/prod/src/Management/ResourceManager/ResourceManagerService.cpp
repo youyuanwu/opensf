@@ -86,8 +86,8 @@ void ResourceManagerService<TReceiverContext>::InitializeRequestHandlers()
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::Handle(
-    __in MessageUPtr request,
-    __in unique_ptr<TReceiverContext> requestContext,
+    MessageUPtr request,
+    unique_ptr<TReceiverContext> requestContext,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -131,7 +131,7 @@ void ResourceManagerService<TReceiverContext>::GetSupportedActions(vector<wstrin
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResource(
-    __in wstring const & resourceName,
+    wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -142,7 +142,7 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResource(
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResources(
-    __in vector<wstring> const & resourceNames,
+    vector<wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -154,7 +154,7 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResources(
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::UnregisterResource(
-    __in wstring const & resourceName,
+    wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -165,7 +165,7 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::UnregisterResource(
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::UnregisterResources(
-    __in vector<wstring> const & resourceNames,
+    vector<wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,

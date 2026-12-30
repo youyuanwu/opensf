@@ -4,11 +4,13 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "Common/ReaderQueue.h"
 #include "CopySender.h"
 #include "SecondaryReplicator.CloseAsyncOperation2.h"
 #include "SecondaryReplicator.DrainQueueAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -26,7 +28,7 @@ using Common::Threadpool;
 using std::make_unique;
 
 SecondaryReplicator::CloseAsyncOperation2::CloseAsyncOperation2(
-    __in SecondaryReplicator & parent,
+    SecondaryReplicator & parent,
     bool isPromoting,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)

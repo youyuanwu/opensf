@@ -72,8 +72,8 @@ namespace Management
             virtual Common::AsyncOperationSPtr BeginList(
                 std::wstring const & storeRelativePath,
                 std::wstring const & continuationToken,
-                unsigned char const & shouldIncludeDetails,
-                unsigned char const & isRecursive,
+                bool shouldIncludeDetails,
+                bool isRecursive,
                 bool isPaging,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const &callback,

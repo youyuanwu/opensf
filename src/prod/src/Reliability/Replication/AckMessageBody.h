@@ -22,7 +22,7 @@ namespace Reliability
             __declspec(property(get=get_SequenceNumber)) FABRIC_SEQUENCE_NUMBER const & SequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_SequenceNumber() const { return sequenceNumber_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const 
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("{0}", sequenceNumber_);
             }

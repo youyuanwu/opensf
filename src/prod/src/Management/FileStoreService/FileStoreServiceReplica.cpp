@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FileReplicaTypes.h"
+#include "NativeReplicaTypes.h"
 #include "FileStorePartitionInfo.h"
+#include "api/definitions/IClientFactory.h"
 #include "api/definitions/IStoreEnumerator.h"
 #include "ServiceModel/naming/NamingTypes.h"
 #include "api/definitions/IPropertyManagementClient.h"
@@ -32,7 +33,7 @@ FileStoreServiceReplica::FileStoreServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     wstring const & serviceName,
-    __in ServiceRoutingAgentProxy & routingAgentProxy,
+    ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     NodeInfo const & nodeInfo,
     FileStoreServiceFactoryHolder const & factoryHolder)
@@ -84,7 +85,7 @@ FileStoreServiceReplica::~FileStoreServiceReplica()
 
 ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServicePartition> const & servicePartition)
 {
-    UNREFERENCED_PARAMETER(servicePartition);    
+    (void)servicePartition;
 
     auto error = clientFactory_->CreateInternalFileStoreServiceClient(fileStoreClient_);
     if(!error.IsSuccess())
@@ -133,7 +134,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
     // A copy of this data is used to regiter the service location
     // to naming whenever this replica ChangeRoles to primary
     FileStorePartitionInfo info(serviceLocation_.Location);
-    vector<BYTE> serializedData;
+    vector<unsigned char> serializedData;
     error = FabricSerializer::Serialize(&info, serializedData);
     if(!error.IsSuccess())
     {
@@ -194,7 +195,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, __out wstring & serviceLocation)
+ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
 {
     WriteInfo(
         TraceComponent,
@@ -364,8 +365,8 @@ void FileStoreServiceReplica::OnAbort()
 //
 
 AsyncOperationSPtr FileStoreServiceReplica::BeginOnDataLoss(
-    __in AsyncCallback const & callback,
-    __in AsyncOperationSPtr const & parent)
+    AsyncCallback const & callback,
+    AsyncOperationSPtr const & parent)
 {
     RequestManagerSPtr requestManager;
     {
@@ -385,8 +386,8 @@ AsyncOperationSPtr FileStoreServiceReplica::BeginOnDataLoss(
 }
 
 ErrorCode FileStoreServiceReplica::EndOnDataLoss(
-    __in AsyncOperationSPtr const & operation,
-    __out bool & isStateChanged)
+    AsyncOperationSPtr const & operation,
+    bool & isStateChanged)
 {
     RequestManagerSPtr requestManager;
     {
@@ -539,7 +540,7 @@ void FileStoreServiceReplica::RequestMessageHandler(
     }
 }
 
-ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(__out int64 & sequenceNumber)
+ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(int64 & sequenceNumber)
 {
     ErrorCode error;
     ManualResetEvent operationDone;
@@ -589,7 +590,7 @@ ErrorCode FileStoreServiceReplica::RegisterServiceLocation(int64 const sequenceN
     ManualResetEvent operationDone;
     
     // make a copy of the serialized data
-    vector<BYTE> serializedData = serializedInfo_;
+    vector<unsigned char> serializedData = serializedInfo_;
 
     NamingUri serviceName(this->serviceName_);
     NamePropertyOperationBatch propertyOperationBatch(serviceName);

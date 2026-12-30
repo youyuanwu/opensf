@@ -14,7 +14,7 @@ namespace Management
             DENY_COPY(GroupHealthStateCount)
 
         public:
-            explicit GroupHealthStateCount(BYTE maxPercentUnhealthy)
+            explicit GroupHealthStateCount(unsigned char maxPercentUnhealthy)
                 : MaxPercentUnhealthy(maxPercentUnhealthy)
                 , Count()
                 , AggregatedHealthState(FABRIC_HEALTH_STATE_UNKNOWN)
@@ -66,7 +66,7 @@ namespace Management
                 return HealthCount::FilterUnhealthy(entries_, AggregatedHealthState);
             }
 
-            BYTE MaxPercentUnhealthy;
+            unsigned char MaxPercentUnhealthy;
             HealthCount Count;
             FABRIC_HEALTH_STATE AggregatedHealthState;
 

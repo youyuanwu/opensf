@@ -7,6 +7,7 @@
 #include "PrimaryReplicator.ReplicateAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 
 namespace Reliability {
@@ -21,7 +22,7 @@ namespace ReplicationComponent {
     using std::move;
 
     PrimaryReplicator::ReplicateAsyncOperation::ReplicateAsyncOperation(
-        __in PrimaryReplicator & parent,
+        PrimaryReplicator & parent,
         ComPointer<IFabricOperationData> && comOperationPointer,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

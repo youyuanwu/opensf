@@ -11,11 +11,11 @@ namespace Store
     {
     public:
         OnDataLossAsyncOperation(
-            __in Api::IStoreEventHandlerPtr const & storeEventHandler,
+            Api::IStoreEventHandlerPtr const & storeEventHandler,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, __out bool & isStateChanged);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, bool & isStateChanged);
 
     protected:
         void OnStart(Common::AsyncOperationSPtr const & thisSPtr);

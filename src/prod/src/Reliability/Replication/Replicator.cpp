@@ -172,7 +172,7 @@ AsyncOperationSPtr Replicator::BeginOpen(
         state); 
 }
 
-ErrorCode Replicator::EndOpen(AsyncOperationSPtr const & asyncOperation, __out wstring & endpoint)
+ErrorCode Replicator::EndOpen(AsyncOperationSPtr const & asyncOperation, wstring & endpoint)
 {
     return OpenAsyncOperation::End(asyncOperation, endpoint);
 }
@@ -309,7 +309,7 @@ ErrorCode Replicator::EndUpdateEpoch(
 
 // ******* GetStatus *******
 ErrorCode Replicator::GetCurrentProgress(
-    __out FABRIC_SEQUENCE_NUMBER & lastSequenceNumber)
+    FABRIC_SEQUENCE_NUMBER & lastSequenceNumber)
 {
     bool needStateProviderCurrentProgress = false;
         
@@ -378,13 +378,13 @@ ErrorCode Replicator::GetCurrentProgress(
 }
 
 ErrorCode Replicator::UpdateSecuritySettings(
-    __in SecuritySettings const & securitySettings)
+    SecuritySettings const & securitySettings)
 {
     return transport_->SetSecurity(securitySettings);
 }
 
 ErrorCode Replicator::GetCatchUpCapability(
-    __out FABRIC_SEQUENCE_NUMBER & firstSequenceNumber)
+    FABRIC_SEQUENCE_NUMBER & firstSequenceNumber)
 {
     AcquireReadLock lock(lock_);
     switch(state_.Value)
@@ -411,9 +411,9 @@ ErrorCode Replicator::GetCatchUpCapability(
 // ******* UpdateCatchUpConfiguration *******
 ErrorCode Replicator::UpdateCatchUpReplicaSetConfiguration(
     ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-    ULONG previousWriteQuorum,
+    Common::Win32ULong previousWriteQuorum,
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    ULONG currentWriteQuorum)
+    Common::Win32ULong currentWriteQuorum)
 {
     ErrorCode error;
     PrimaryReplicatorSPtr primaryCopy;
@@ -455,7 +455,7 @@ ErrorCode Replicator::EndWaitForCatchUpQuorum(AsyncOperationSPtr const & asyncOp
 
 ErrorCode Replicator::UpdateCurrentReplicaSetConfiguration(
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    ULONG currentWriteQuorum)
+    Common::Win32ULong currentWriteQuorum)
 {
     ErrorCode error;
     PrimaryReplicatorSPtr primaryCopy;
@@ -526,7 +526,7 @@ AsyncOperationSPtr Replicator::BeginOnDataLoss(
 
 ErrorCode Replicator::EndOnDataLoss(
     Common::AsyncOperationSPtr const & asyncOperation, 
-    __out BOOLEAN & isStateChanged)
+    bool & isStateChanged)
 {
     return OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
 }
@@ -536,7 +536,7 @@ ErrorCode Replicator::EndOnDataLoss(
 // *****************************
 AsyncOperationSPtr Replicator::BeginReplicate(
      ComPointer<IFabricOperationData> && comOperationPointer,
-     __out FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+     FABRIC_SEQUENCE_NUMBER & sequenceNumber,
      AsyncCallback const & callback, 
      AsyncOperationSPtr const & state)
 {
@@ -559,7 +559,7 @@ ErrorCode Replicator::EndReplicate(
 
 // ******* Get Copy and Replication Streams *******
 ErrorCode Replicator::GetCopyStream(
-    __out OperationStreamSPtr & stream)
+    OperationStreamSPtr & stream)
 {
     ErrorCode error;
     AcquireWriteLock lock(lock_);
@@ -572,7 +572,7 @@ ErrorCode Replicator::GetCopyStream(
 }
 
 ErrorCode Replicator::GetReplicationStream(
-    __out OperationStreamSPtr & stream)
+    OperationStreamSPtr & stream)
 {
     ErrorCode error;
     AcquireWriteLock lock(lock_);
@@ -585,7 +585,7 @@ ErrorCode Replicator::GetReplicationStream(
 }
 
 ErrorCode Replicator::GetReplicationQueueCounters(
-    __out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     ErrorCode error;
 
@@ -600,7 +600,7 @@ ErrorCode Replicator::GetReplicationQueueCounters(
 }
 
 ErrorCode Replicator::GetReplicatorStatus(
-    __out ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     PrimaryReplicatorSPtr primaryCopy;
     SecondaryReplicatorSPtr secondaryCopy;
@@ -630,14 +630,14 @@ ErrorCode Replicator::GetReplicatorStatus(
 // called by the ReplicationTransport
 // when messages are received
 // *****************************
-void Replicator::ProcessMessage(__in Message & message, __out ReceiverContextUPtr &)
+void Replicator::ProcessMessage(Message & message, ReceiverContextUPtr &)
 {
     ASSERT_IFNOT(messageProcessorJobQueueUPtr_, "{0}:{1} Message processor queue is null", partitionId_, endpointUniqueId_);
     MessageJobItem tmp(move(message.Clone()));
     messageProcessorJobQueueUPtr_->Enqueue(move(tmp));
 }
 
-void Replicator::ProcessMessageInternal(__in MessageUPtr && message)
+void Replicator::ProcessMessageInternal(MessageUPtr && message)
 {
     wstring const & action = message->Action;
 
@@ -788,7 +788,7 @@ wstring Replicator::ToString() const
     return content;
 }
 
-void Replicator::WriteTo(__in TextWriter & writer, FormatOptions const &) const
+void Replicator::WriteTo(TextWriter & writer, FormatOptions const &) const
 {
     writer << endpointUniqueId_ << ":" << state_;
 }
@@ -813,7 +813,7 @@ void Replicator::FillEventData(Common::TraceEventContext & context) const
 // Helper methods
 bool Replicator::VerifyIsPrimaryCallerHoldsLock(
     std::wstring const & checkReason,
-    __out ErrorCode & error)
+    ErrorCode & error)
 {
     if (!(ReplicatorState::Primary == state_.Value))
     {
@@ -857,7 +857,7 @@ bool Replicator::VerifyIsPrimaryCallerHoldsLock(
 
 bool Replicator::VerifyIsSecondaryCallerHoldsLock(
     std::wstring const & checkReason,
-    __out ErrorCode & error)
+    ErrorCode & error)
 {
     // Accept operations in secondary state, but also in 
     // ChangingState and Closing
@@ -901,7 +901,7 @@ bool Replicator::VerifyIsSecondaryCallerHoldsLock(
     return true;
 }
 
-bool Replicator::VerifyAccessGranted(__out ErrorCode & error)
+bool Replicator::VerifyAccessGranted(ErrorCode & error)
 {
     FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus = partition_.GetWriteStatus();
     switch(writeStatus)
@@ -923,9 +923,9 @@ bool Replicator::VerifyAccessGranted(__out ErrorCode & error)
 }
 
 bool Replicator::VerifyIsPrimaryAndAccessGrantedCallerHoldsLock(
-    __in std::wstring const & checkReason, 
-    __in bool alwaysGrantAccessWhenPrimary, 
-    __out Common::ErrorCode & error)
+    std::wstring const & checkReason,
+    bool alwaysGrantAccessWhenPrimary,
+    Common::ErrorCode & error)
 {
     if (VerifyIsPrimaryCallerHoldsLock(checkReason, error))
     {

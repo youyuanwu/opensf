@@ -25,7 +25,7 @@ namespace Reliability
             __declspec(property(get=get_ErrorCodeValue)) int ErrorCodeValue;
             int get_ErrorCodeValue() const { return errorCodeValue_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const 
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w << errorCodeValue_;
             }

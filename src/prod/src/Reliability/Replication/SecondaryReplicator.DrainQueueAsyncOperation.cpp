@@ -4,10 +4,12 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include "Common/ReaderQueue.h"
 #include "Common/AsyncWaitHandle.h"
 #include "SecondaryReplicator.DrainQueueAsyncOperation.h"
 
 import std;
+import opensf.replication.operations;
 import opensf.common.tracing;
 import opensf.replication.events;
 
@@ -20,14 +22,13 @@ using Common::Assert;
 using Common::AsyncCallback;
 using Common::AsyncOperation;
 using Common::AsyncOperationSPtr;
-using Common::ComPointer;
 using Common::ErrorCode;
 using Common::Threadpool;
 
 using std::move;
 
 SecondaryReplicator::DrainQueueAsyncOperation::DrainQueueAsyncOperation(
-    __in SecondaryReplicator & parent,
+    SecondaryReplicator & parent,
     bool requireServiceAck,
     DispatchQueueSPtr const & dispatchQueue,
     bool isCopyQueue,

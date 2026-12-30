@@ -9,6 +9,7 @@
 #include "SecondaryReplicatorTraceHandler.h"
 
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using boost::ut::expect;
@@ -19,7 +20,6 @@ namespace ReplicationUnitTest
     using namespace Common;
     using namespace std;
     using namespace Reliability::ReplicationComponent;
-    using namespace Transport;
     static Common::StringLiteral const SecondaryTraceHandlerTestSource("SecondaryTraceHandlerTest");
     int const BatchMessageLength = 4;
 
@@ -35,10 +35,9 @@ namespace ReplicationUnitTest
 
         bool TestSecondaryTraceHandler::Setup()
         {
-            root_ = std::make_shared<DummyRoot>();
             config_ = REInternalSettings::Create(nullptr, std::make_shared<REConfig>());
 
-            traceHandler_ = std::make_shared<SecondaryReplicatorTraceHandler>(static_cast<ULONG64>(config_->SecondaryReplicatorBatchTracingArraySize));
+            traceHandler_ = std::make_shared<SecondaryReplicatorTraceHandler>(static_cast<uint64>(config_->SecondaryReplicatorBatchTracingArraySize));
 
             return true;
         }
@@ -61,14 +60,14 @@ namespace ReplicationUnitTest
         }
 
         void AddPendingTraceMessages(
-            __in LONG64 numberOfOperations,
-            __in FABRIC_SEQUENCE_NUMBER startingLsn)
+            int64 numberOfOperations,
+            FABRIC_SEQUENCE_NUMBER startingLsn)
         {
-            LONG64 operationsToAdd = numberOfOperations;
+            int64 operationsToAdd = numberOfOperations;
             currentLsn_ = startingLsn;
             FABRIC_SEQUENCE_NUMBER batchLowLsn;
             FABRIC_SEQUENCE_NUMBER batchHighLsn;
-            LONG64 lastIndex;
+            int64 lastIndex;
 
             while(operationsToAdd > 0)
             {
@@ -99,8 +98,8 @@ namespace ReplicationUnitTest
                     traceHandler_->AddOperation(currentLsn_);
                 }
 
-                LONG64 lowLsn;
-                LONG64 highLsn;
+                FABRIC_SEQUENCE_NUMBER lowLsn;
+                FABRIC_SEQUENCE_NUMBER highLsn;
                 ErrorCode err;
                 lastIndex = traceHandler_->Index > 0 ?
                     traceHandler_->Index - 1 :
@@ -134,18 +133,6 @@ namespace ReplicationUnitTest
             }
         }
 
-        void TestSecondaryTraceHandler::ReplicationAckCallback(ComOperation & op)
-        {
-            UNREFERENCED_PARAMETER(op);
-        }
-
-        class DummyRoot : public Common::ComponentRoot
-        {
-        public:
-            ~DummyRoot() {}
-        };
-
-        std::shared_ptr<DummyRoot> root_;
         REInternalSettingsSPtr config_;
         std::shared_ptr<SecondaryReplicatorTraceHandler> traceHandler_;
         FABRIC_SEQUENCE_NUMBER currentLsn_;
@@ -239,8 +226,8 @@ namespace ReplicationUnitTest
             expect(messages.front().LowLsn == first);
             expect(messages.front().HighLsn == first + 3);
             messages.front().Reset();
-            expect(messages.front().LowLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
-            expect(messages.front().HighLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+            expect(messages.front().LowLsn == opensf::invalid_sequence_number);
+            expect(messages.front().HighLsn == opensf::invalid_sequence_number);
         };
         "TestSecondaryTraceHandlerSuite/Populate_LessThanOrEqualTo_MaxConfiguredValue"_test = [] { Cases().Populate_LessThanOrEqualTo_MaxConfiguredValue(); };
         "TestSecondaryTraceHandlerSuite/Populate_Overflow_MaxConfiguredValue"_test = [] { Cases().Populate_Overflow_MaxConfiguredValue(); };

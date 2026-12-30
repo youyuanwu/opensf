@@ -68,7 +68,7 @@ namespace Management
 
             std::wstring const & get_Type() const override = 0;
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const override = 0;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const override = 0;
 
             virtual SecretReference ToSecretReference() const = 0;
             virtual Secret ToSecret() const = 0;

@@ -168,7 +168,7 @@ private:
                 return error;
             }
 
-            DWORD bytesWritten;
+            Common::Win32ULong bytesWritten;
             error = fileUptr->TryWrite2(uploadChunkContentRequest_.ChunkContent.data(), static_cast<int>(uploadChunkContentRequest_.ChunkContent.size()), bytesWritten);
             if (!error.IsSuccess())
             {
@@ -270,7 +270,7 @@ private:
 
 
 ProcessUploadChunkContentRequestAsyncOperation::ProcessUploadChunkContentRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     Management::FileStoreService::UploadChunkContentRequest && uploadChunkContentRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -331,7 +331,7 @@ AsyncOperationSPtr ProcessUploadChunkContentRequestAsyncOperation::BeginOperatio
 }
 
 ErrorCode ProcessUploadChunkContentRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = UploadChunkContentAsyncOperation::End(asyncOperation);
@@ -343,7 +343,7 @@ ErrorCode ProcessUploadChunkContentRequestAsyncOperation::EndOperation(
     return errorCode;
 }
 
-void ProcessUploadChunkContentRequestAsyncOperation::OnRequestCompleted(__inout ErrorCode & error)
+void ProcessUploadChunkContentRequestAsyncOperation::OnRequestCompleted(ErrorCode & error)
 {
     ProcessRequestAsyncOperation::OnRequestCompleted(error);
 

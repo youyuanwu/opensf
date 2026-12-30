@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include "Common/IntegerTypes.h"
+
 namespace Api
 {
     class IStoreItemMetadata
@@ -12,7 +14,7 @@ namespace Api
     public:
         virtual ~IStoreItemMetadata() {};
 
-        virtual _int64 GetOperationLSN() const = 0;
+        virtual int64 GetOperationLSN() const = 0;
         virtual std::wstring const & GetType() const = 0;
         virtual std::wstring const & GetKey() const = 0;
         virtual Common::DateTime GetLastModifiedUtc() const = 0;

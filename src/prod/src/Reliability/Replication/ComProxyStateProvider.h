@@ -53,7 +53,7 @@ namespace Reliability
 
             Common::ErrorCode EndOnDataLoss(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out BOOLEAN & isStateChanged) const;
+                bool & isStateChanged) const;
             
         private:
             class OnDataLossAsyncOperation;

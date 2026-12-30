@@ -15,13 +15,13 @@ namespace Reliability
 
         public:
             OnDataLossAsyncOperation(
-                __in Replicator & parent,
+                Replicator & parent,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
            
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                __out BOOLEAN & isStateChanged);
+                bool & isStateChanged);
 
         protected:
             virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr);
@@ -31,7 +31,7 @@ namespace Reliability
             void FinishOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation, Common::ApiMonitoring::ApiCallDescriptionSPtr callDesc);
 
             Replicator & parent_;
-            BOOLEAN isStateChanged_;
+            bool isStateChanged_;
             Common::ApiMonitoring::ApiNameDescription apiNameDesc_;
         };
     } // end namespace ReplicationComponent

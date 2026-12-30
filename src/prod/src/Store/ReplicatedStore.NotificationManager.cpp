@@ -48,7 +48,7 @@ class ReplicatedStore::NotificationManager::StoreItemMetadata
 {
 public:
     StoreItemMetadata(
-        _int64 lsn,
+        int64 lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -63,7 +63,7 @@ public:
     {
     }
 
-    _int64 GetOperationLSN() const { return lsn_; }
+    int64 GetOperationLSN() const { return lsn_; }
     wstring const & GetType() const { return type_; }
     wstring const & GetKey() const { return key_; }
     DateTime GetLastModifiedUtc() const { return fileTime_; }
@@ -77,7 +77,7 @@ public:
     {
         auto sPtr = make_shared<KeyValueStoreItemMetadataResult>(
             key_,
-            static_cast<LONG>(valueSize_),
+            static_cast<Common::Win32Long>(valueSize_),
             lsn_,
             Common::DateTimeInterop::ToFileTime(fileTime_),
             Common::DateTimeInterop::ToFileTime(fileTimeOnPrimary_));
@@ -85,7 +85,7 @@ public:
     }
 
 private:
-    _int64 lsn_;
+    int64 lsn_;
     wstring type_;
     wstring key_;
     DateTime fileTime_;
@@ -99,7 +99,7 @@ class ReplicatedStore::NotificationManager::StoreItem
 {
 public:
     StoreItem(
-        _int64 lsn,
+        int64 lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -130,7 +130,7 @@ public:
 
     shared_ptr<StoreItemMetadata> const & GetMetadata() const { return metadata_; }
 
-    _int64 GetOperationLSN() const { return metadata_->GetOperationLSN(); }
+    int64 GetOperationLSN() const { return metadata_->GetOperationLSN(); }
     wstring const & GetType() const { return metadata_->GetType(); }
     wstring const & GetKey() const { return metadata_->GetKey(); }
     DateTime GetLastModifiedUtc() const { return metadata_->GetLastModifiedUtc(); }
@@ -235,7 +235,7 @@ public:
             return error; 
         }
 
-        _int64 lsn = 0;
+        int64 lsn = 0;
         error = enumSPtr_->CurrentOperationLSN(lsn);
         if (!error.IsSuccess()) 
         { 
@@ -315,8 +315,8 @@ public:
     }
 
     void GetQueryStatus(
-        __out wstring & prefix,
-        __out size_t & progress)
+        wstring & prefix,
+        size_t & progress)
     {
         AcquireReadLock lock(metadataLock_);
 
@@ -344,7 +344,7 @@ class ReplicatedStore::NotificationManager::StoreItemEnumerator
 {
 public:
     StoreItemEnumerator(
-        __in ReplicatedStore::NotificationManager::IScopedEnumerator const & owner,
+        ReplicatedStore::NotificationManager::IScopedEnumerator const & owner,
         wstring const & keyPrefix,
         bool strictPrefix,
         EnumerationSPtr const & enumSPtr)
@@ -435,7 +435,7 @@ public:
         return items_.size();
     }
 
-    _int64 GetOperationLSN() const
+    int64 GetOperationLSN() const
     {
         if (!items_.empty())
         {
@@ -515,7 +515,7 @@ class ReplicatedStore::NotificationManager::StoreEnumerator
 {
 public:
     StoreEnumerator(
-        __in ReplicatedStore::NotificationManager & owner, 
+        ReplicatedStore::NotificationManager & owner,
         TransactionSPtr && txSPtr,
         ComponentRoot const & root)
         : owner_(owner)
@@ -544,7 +544,7 @@ public:
         txSPtr_.reset();
     }
 
-    ErrorCode GetTransaction(__out TransactionSPtr & txSPtr)
+    ErrorCode GetTransaction(TransactionSPtr & txSPtr)
     {
         AcquireReadLock lock(lock_);
 
@@ -569,7 +569,7 @@ public:
         std::wstring const & type,
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out Api::IStoreItemEnumeratorPtr & itemEnumerator)
+        Api::IStoreItemEnumeratorPtr & itemEnumerator)
     {
         TransactionSPtr txSPtr;
         auto error = this->GetTransaction(txSPtr);
@@ -595,7 +595,7 @@ public:
         std::wstring const & type,
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out Api::IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
+        Api::IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
     {
         TransactionSPtr txSPtr;
         auto error = this->GetTransaction(txSPtr);
@@ -620,7 +620,7 @@ public:
     ErrorCode EnumerateKeyValueStore(
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out Api::IStoreItemEnumeratorPtr & itemEnumerator)
+        Api::IStoreItemEnumeratorPtr & itemEnumerator)
     {
         return this->Enumerate(*Constants::KeyValueStoreItemType, keyPrefix, strictPrefix, itemEnumerator);
     }
@@ -628,14 +628,14 @@ public:
     ErrorCode EnumerateKeyValueStoreMetadata(
         std::wstring const & keyPrefix,
         bool strictPrefix,
-        __out Api::IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
+        Api::IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
     {
         return this->EnumerateMetadata(*Constants::KeyValueStoreItemType, keyPrefix, strictPrefix, itemMetadataEnumerator);
     }
 
     void GetQueryStatus(
-        __out shared_ptr<wstring> & copyNotificationPrefix,
-        __out size_t & copyNotificationProgress)
+        shared_ptr<wstring> & copyNotificationPrefix,
+        size_t & copyNotificationProgress)
     {
         shared_ptr<StoreItemMetadataEnumerator> enumeratorSPtr;
         {
@@ -666,7 +666,7 @@ private:
 // *******************
 
 ReplicatedStore::NotificationManager::NotificationManager(
-    __in ReplicatedStore & owner,
+    ReplicatedStore & owner,
     Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
     SecondaryNotificationMode::Enum notificationMode)
     : PartitionedReplicaTraceComponent(owner) 
@@ -721,7 +721,7 @@ ErrorCode ReplicatedStore::NotificationManager::CreateEnumeration(
     TransactionSPtr const & txSPtr,
     wstring const & type,
     wstring const & keyPrefix,
-    __out EnumerationSPtr & enumSPtr)
+    EnumerationSPtr & enumSPtr)
 {
     return replicatedStore_.LocalStore->CreateEnumerationByTypeAndKey(
         txSPtr,
@@ -1048,8 +1048,8 @@ void ReplicatedStore::NotificationManager::DrainNotifications()
 }
 
 void ReplicatedStore::NotificationManager::GetQueryStatus(
-    __out std::shared_ptr<std::wstring> & copyNotificationPrefix,
-    __out size_t & copyNotificationProgress)
+    std::shared_ptr<std::wstring> & copyNotificationPrefix,
+    size_t & copyNotificationProgress)
 {
     shared_ptr<StoreEnumerator> enumeratorSPtr;
     {

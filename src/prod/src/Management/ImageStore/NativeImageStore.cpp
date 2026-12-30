@@ -180,7 +180,7 @@ public:
         shared_ptr<IFileStoreClient> const & client,
         wstring const & target,
         wstring const & continuationToken,
-        BOOLEAN const & isRecursive,
+        bool isRecursive,
         bool isPaging,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -197,7 +197,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out Management::FileStoreService::StoreContentInfo & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, Management::FileStoreService::StoreContentInfo & result)
     {
         auto casted = AsyncOperation::End<ListFileAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -209,7 +209,7 @@ public:
         return casted->Error;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out Management::FileStoreService::StorePagedContentInfo & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, Management::FileStoreService::StorePagedContentInfo & result)
     {
         auto casted = AsyncOperation::End<ListFileAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -284,7 +284,7 @@ private:
 
     std::wstring target_;
     std::wstring continuationToken_;
-    BOOLEAN isRecursive_;
+    bool isRecursive_;
     bool isPaging_;
     vector<StoreFolderInfo> storeFolders_;
     vector<StoreFileInfo> storeFiles_;
@@ -308,7 +308,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & exists)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & exists)
     {
         auto casted = AsyncOperation::End<FileExistsAsyncOperation>(operation);
 
@@ -649,7 +649,7 @@ public:
         return AsyncOperation::End<UploadFileAsyncOperation>(operation)->Error;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & uploaded)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & uploaded)
     {
         auto casted = AsyncOperation::End<UploadFileAsyncOperation>(operation);
 
@@ -868,8 +868,8 @@ protected:
         wstring const & dest,
         AsyncOperationSPtr const & operation)
     {
-        UNREFERENCED_PARAMETER(src);
-        UNREFERENCED_PARAMETER(dest);
+        (void)src;
+        (void)dest;
 
         return OperationBaseAsyncOperation::End(operation);
     }
@@ -897,7 +897,7 @@ protected:
         }
         else
         {
-            pendingCount_.store(static_cast<LONG>(destinations_.size()));
+            pendingCount_.store(static_cast<Common::Win32Long>(destinations_.size()));
 
             auto delay = TimeSpan::FromMilliseconds(ImageStoreServiceConfig::GetConfig().ClientOperationDelayMilliseconds);
 
@@ -1129,7 +1129,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & uploaded)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & uploaded)
     {
         auto casted = AsyncOperation::End<UploadDirectoryAsyncOperation>(operation);
 
@@ -1463,7 +1463,7 @@ public:
         return AsyncOperation::End<UploadObjectAsyncOperation>(operation)->Error;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & uploaded)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & uploaded)
     {
         auto casted = AsyncOperation::End<UploadObjectAsyncOperation>(operation);
 
@@ -2128,7 +2128,7 @@ public:
         return AsyncOperation::End<CopyFileAsyncOperation>(operation)->Error;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & copied)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & copied)
     {
         auto casted = AsyncOperation::End<CopyFileAsyncOperation>(operation);
 
@@ -2296,7 +2296,7 @@ public:
         return AsyncOperation::End<CopyDirectoryAsyncOperation>(operation)->Error;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & copied)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & copied)
     {
         auto casted = AsyncOperation::End<CopyDirectoryAsyncOperation>(operation);
 
@@ -2512,7 +2512,7 @@ public:
         wstring const & destStoreRelativePath,
         shared_ptr<vector<wstring>> const & skipFiles,
         CopyFlag::Enum flag,
-        BOOLEAN checkMarkFile,
+        bool checkMarkFile,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -2538,7 +2538,7 @@ public:
         return AsyncOperation::End<CopyObjectAsyncOperation>(operation)->Error;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & copied)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & copied)
     {
         auto casted = AsyncOperation::End<CopyObjectAsyncOperation>(operation);
 
@@ -2787,7 +2787,7 @@ private:
     wstring const destStoreRelativePath_;
     shared_ptr<vector<wstring>> skipFiles_;
     CopyFlag::Enum const flag_;
-    BOOLEAN const checkMakeFile_;
+    bool const checkMakeFile_;
 
     StoreFileInfoMap versions_;
     bool copied_;
@@ -2910,7 +2910,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out map<wstring, bool> & exists)
+    static ErrorCode End(AsyncOperationSPtr const & operation, map<wstring, bool> & exists)
     {
         auto casted = AsyncOperation::End<ParallelExistsAsyncOperation>(operation);
 
@@ -2932,8 +2932,8 @@ protected:
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
     {
-        UNREFERENCED_PARAMETER(src);
-        UNREFERENCED_PARAMETER(flag);
+        (void)src;
+        (void)flag;
         
         return AsyncOperation::CreateAndStart<ObjectExistsAsyncOperation>(
             this->GetClient(),
@@ -2945,7 +2945,7 @@ protected:
 
     ErrorCode OnEndOperation(wstring const & src, wstring const & dest, AsyncOperationSPtr const & operation)
     {
-        UNREFERENCED_PARAMETER(src);
+        (void)src;
 
         bool exists = false;
         auto error = ObjectExistsAsyncOperation::End(operation, exists);
@@ -3016,8 +3016,8 @@ protected:
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
     {
-        UNREFERENCED_PARAMETER(src);
-        UNREFERENCED_PARAMETER(flag);
+        (void)src;
+        (void)flag;
 
         return AsyncOperation::CreateAndStart<DeleteAsyncOperation>(
             this->GetClient(),
@@ -3046,7 +3046,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out UploadSession & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, UploadSession & result)
     {
         auto casted = AsyncOperation::End<ListUploadSessionAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -3529,7 +3529,7 @@ ErrorCode NativeImageStore::CreateNativeImageStoreClient(
     wstring const & imageCacheDirectory,
     wstring const & workingDirectory,    
     Api::IClientFactoryPtr const & clientFactory,
-    __out ImageStoreUPtr & imageStoreClientUPtr)
+    ImageStoreUPtr & imageStoreClientUPtr)
 {
     shared_ptr<FileStoreService::IFileStoreClient> fileStoreClient;
     auto error = GetFileStoreClient(isInternal, clientFactory, fileStoreClient);
@@ -3551,7 +3551,7 @@ ErrorCode NativeImageStore::CreateNativeImageStoreClient(
     bool const isInternal,
     wstring const & workingDirectory,
     Api::IClientFactoryPtr const & clientFactory,
-    __out Api::INativeImageStoreClientPtr & imageStoreClient)
+    Api::INativeImageStoreClientPtr & imageStoreClient)
 {
     shared_ptr<FileStoreService::IFileStoreClient> fileStoreClient;
     auto error = GetFileStoreClient(isInternal, clientFactory, fileStoreClient);
@@ -3576,7 +3576,7 @@ ErrorCode NativeImageStore::CreateNativeImageStoreClient(
 ErrorCode NativeImageStore::GetFileStoreClient(
     bool const isInternal, 
     IClientFactoryPtr const & clientFactory,    
-    __out shared_ptr<FileStoreService::IFileStoreClient> & fileStoreClient)
+    shared_ptr<FileStoreService::IFileStoreClient> & fileStoreClient)
 {        
     if(isInternal)
     {
@@ -3680,7 +3680,7 @@ Common::AsyncOperationSPtr NativeImageStore::BeginCopyContent(
     std::wstring const & remoteDestination,
     std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
     CopyFlag::Enum copyFlag,
-    BOOLEAN checkMarkFile,
+    bool checkMarkFile,
     Common::TimeSpan const timeout,
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
@@ -3712,7 +3712,7 @@ ErrorCode NativeImageStore::CopyContent(
     Common::TimeSpan const timeout,
     std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
     CopyFlag::Enum const & copyFlag,
-    BOOLEAN const & checkMarkFile)
+    bool checkMarkFile)
 {
     // src, dest
     bool result = false;
@@ -3759,9 +3759,9 @@ ErrorCode NativeImageStore::DownloadContent(
 
 ErrorCode NativeImageStore::ListContent(
     std::wstring const & remoteLocation,
-    BOOLEAN const & isRecursive,
+    bool isRecursive,
     Common::TimeSpan const timeout,
-    __out Management::FileStoreService::StoreContentInfo & result)
+    Management::FileStoreService::StoreContentInfo & result)
 {
     return this->SynchronousList(remoteLocation, isRecursive, timeout, result);
 }
@@ -3769,14 +3769,14 @@ ErrorCode NativeImageStore::ListContent(
 ErrorCode NativeImageStore::ListPagedContent(
     Management::ImageStore::ImageStoreListDescription const & listDescription,
     Common::TimeSpan const timeout,
-    __out Management::FileStoreService::StorePagedContentInfo & result)
+    Management::FileStoreService::StorePagedContentInfo & result)
 {
     return this->SynchronousList(listDescription, timeout, result);
 }
 
 Common::AsyncOperationSPtr NativeImageStore::BeginListContent(
     std::wstring const & remoteLocation,
-    BOOLEAN const & isRecursive,
+    bool isRecursive,
     Common::TimeSpan const timeout,
     AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
@@ -3830,7 +3830,7 @@ ErrorCode NativeImageStore::EndListPagedContent(
 ErrorCode NativeImageStore::DoesContentExist(
     std::wstring const & remoteLocation,
     Common::TimeSpan const timeout,
-    __out bool & result)
+    bool & result)
 {
     return this->SynchronousExists(remoteLocation, timeout, result);
 }
@@ -3940,7 +3940,7 @@ Common::AsyncOperationSPtr NativeImageStore::BeginListUploadSession(
 
 Common::ErrorCode NativeImageStore::EndListUploadSession(
     Common::AsyncOperationSPtr const & operation,
-    __out Management::FileStoreService::UploadSession & result)
+    Management::FileStoreService::UploadSession & result)
 {
     ErrorCode error = ListUploadSessionAsyncOperation::End(operation, result);
     return error;
@@ -3995,7 +3995,7 @@ ErrorCode NativeImageStore::OnDownloadFromStore(
 ErrorCode NativeImageStore::OnDoesContentExistInStore(
     std::vector<std::wstring> const & remoteObjects,
     Common::TimeSpan const timeout,
-    __out std::map<std::wstring, bool> & objectExistsMap)
+    std::map<std::wstring, bool> & objectExistsMap)
 {
     return this->SynchronousExists(remoteObjects, timeout, objectExistsMap);
 }
@@ -4012,7 +4012,7 @@ ErrorCode NativeImageStore::SynchronousUpload(
     wstring const & dest,
     Common::TimeSpan timeout,
     CopyFlag::Enum const flag,
-    __out bool & uploaded)
+    bool & uploaded)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4042,7 +4042,7 @@ ErrorCode NativeImageStore::SynchronousUpload(
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
     Common::TimeSpan timeout,
     CopyFlag::Enum const flag,
-    __out bool & uploaded)
+    bool & uploaded)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4076,9 +4076,9 @@ ErrorCode NativeImageStore::SynchronousCopy(
     wstring const & dest,
     shared_ptr<vector<wstring>> const & skipFiles,
     CopyFlag::Enum const flag,
-    BOOLEAN const & checkMarkFile,
+    bool checkMarkFile,
     Common::TimeSpan const timeout,
-    __out bool & copied)
+    bool & copied)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4137,7 +4137,7 @@ ErrorCode NativeImageStore::SynchronousDownload(
     CopyFlag::Enum const flag,
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
     Common::TimeSpan timeout,
-    __out bool & result)
+    bool & result)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4198,7 +4198,7 @@ ErrorCode NativeImageStore::SynchronousDownload(
 ErrorCode NativeImageStore::SynchronousExists(
     wstring const & target,
     Common::TimeSpan const timeout,
-    __out bool & exists)
+    bool & exists)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4221,9 +4221,9 @@ ErrorCode NativeImageStore::SynchronousExists(
 
 ErrorCode NativeImageStore::SynchronousList(
     std::wstring const & target,
-    BOOLEAN const & isRecursive,
+    bool isRecursive,
     Common::TimeSpan const timeout,
-    __out Management::FileStoreService::StoreContentInfo & result)
+    Management::FileStoreService::StoreContentInfo & result)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4249,7 +4249,7 @@ ErrorCode NativeImageStore::SynchronousList(
 ErrorCode NativeImageStore::SynchronousList(
     Management::ImageStore::ImageStoreListDescription const & listDescription,
     Common::TimeSpan const timeout,
-    __out Management::FileStoreService::StorePagedContentInfo & result)
+    Management::FileStoreService::StorePagedContentInfo & result)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4275,7 +4275,7 @@ ErrorCode NativeImageStore::SynchronousList(
 ErrorCode NativeImageStore::SynchronousExists(
     vector<wstring> const & targets,
     Common::TimeSpan const timeout,
-    __out map<wstring, bool> & exists)
+    map<wstring, bool> & exists)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4299,7 +4299,7 @@ ErrorCode NativeImageStore::SynchronousExists(
 ErrorCode NativeImageStore::SynchronousDelete(
     wstring const & target,
     Common::TimeSpan const timeout,
-    __out bool & result)
+    bool & result)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4385,7 +4385,7 @@ ErrorCode NativeImageStore::SynchronousListUploadSession(
     std::wstring const & remoteLocation,
     Common::Guid const & sessionId,
     Common::TimeSpan const timeout,
-    __out Management::FileStoreService::UploadSession & result)
+    Management::FileStoreService::UploadSession & result)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {

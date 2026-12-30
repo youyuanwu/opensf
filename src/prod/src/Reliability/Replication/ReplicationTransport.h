@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/ByteBufferTypes.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 
 namespace Reliability
@@ -50,8 +51,8 @@ namespace Reliability
                 }
             }
 
-            __declspec(property(put=set_MaxPendingUnsentBytes)) ULONG MaxPendingUnsentBytes;
-            void set_MaxPendingUnsentBytes(ULONG value)
+            __declspec(property(put=set_MaxPendingUnsentBytes)) Common::Win32ULong MaxPendingUnsentBytes;
+            void set_MaxPendingUnsentBytes(Common::Win32ULong value)
             {
                 // We want to maintain increasing value setting, but also ensure once its set to 
                 // max, we dont change it again
@@ -95,14 +96,14 @@ namespace Reliability
             Common::ErrorCode SetSecurity(Transport::SecuritySettings const& securitySettings);
 
             template <class T>
-            void RegisterMessageProcessor(__in T & messageProcessor);
+            void RegisterMessageProcessor(T & messageProcessor);
 
             template <class T>
-            void UnregisterMessageProcessor(__in T & messageProcessor);
+            void UnregisterMessageProcessor(T & messageProcessor);
 
             Common::ErrorCode Start(
-                __in std::wstring const & publishAddress,
-                __in_opt Transport::SecuritySettings const & securitySettings = Transport::SecuritySettings());
+                std::wstring const & publishAddress,
+                Transport::SecuritySettings const & securitySettings = Transport::SecuritySettings());
 
             void Stop();
 
@@ -112,7 +113,7 @@ namespace Reliability
                 KBuffer const & buffer,
                 Common::Guid const & partitionId,
                 Transport::ISendTarget::SPtr const & receiverTarget, 
-                __in Transport::MessageUPtr && message, Common::TimeSpan const & messageExpiration) const;
+                Transport::MessageUPtr && message, Common::TimeSpan const & messageExpiration) const;
 
             KBuffer::SPtr CreateSharedHeaders(
                 ReplicationEndpointId const & sendActor,
@@ -131,22 +132,22 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER completedSequenceNumber = Constants::InvalidLSN);
 
             static bool GetReplicationBatchOperationFromMessage(
-                __in Transport::Message & message, 
+                Transport::Message & message,
                 OperationAckCallback const & ackCallback,
-                __out std::vector<ComOperationCPtr> & batchOperation, 
-                __out FABRIC_EPOCH & epoch,
-                __out FABRIC_SEQUENCE_NUMBER & completedSequenceNumber);
+                std::vector<ComOperationCPtr> & batchOperation,
+                FABRIC_EPOCH & epoch,
+                FABRIC_SEQUENCE_NUMBER & completedSequenceNumber);
 
             template <class T>
             static bool ReadInBodyOperationHeader(
-                __in Transport::Message & message,
-                __inout std::vector<Common::const_buffer> & msgBuffers,
-                __out T & header);
+                Transport::Message & message,
+                std::vector<Common::const_buffer> & msgBuffers,
+                T & header);
 
             static bool ReadOperationHeaderInBodyBytes(
-                __in Transport::Message & message,
-                __inout std::vector<Common::const_buffer> & msgBuffers,
-                __out std::vector<::byte> & bodyHeaderBytes);
+                Transport::Message & message,
+                std::vector<Common::const_buffer> & msgBuffers,
+                Common::ByteBuffer & bodyHeaderBytes);
 
             static Transport::MessageUPtr CreateCopyOperationMessage(
                 ComOperationCPtr const & operation,
@@ -156,21 +157,21 @@ namespace Reliability
                 bool enableReplicationOperationHeaderInBody);
 
             static bool GetCopyOperationFromMessage(
-                __in Transport::Message & message, 
+                Transport::Message & message,
                 OperationAckCallback const & ackCallback,
-                __out ComOperationCPtr & operation, 
-                __out FABRIC_REPLICA_ID & replicaId, 
-                __out FABRIC_EPOCH & epoch,
-                __out bool & isLast);
+                ComOperationCPtr & operation,
+                FABRIC_REPLICA_ID & replicaId,
+                FABRIC_EPOCH & epoch,
+                bool & isLast);
 
             static Transport::MessageUPtr CreateCopyContextOperationMessage(
                 ComOperationCPtr const & operation,
                 bool isLast);
 
             static bool GetCopyContextOperationFromMessage(
-                __in Transport::Message & message, 
-                __out ComOperationCPtr & operation, 
-                __out bool & isLast);
+                Transport::Message & message,
+                ComOperationCPtr & operation,
+                bool & isLast);
 
             static Transport::MessageUPtr CreateStartCopyMessage(
                 FABRIC_EPOCH const & epoch,
@@ -178,10 +179,10 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber);
             
             static void GetStartCopyFromMessage(
-                __in Transport::Message & message, 
-                __out FABRIC_EPOCH & epoch,
-                __out FABRIC_REPLICA_ID & replicaId, 
-                __out FABRIC_SEQUENCE_NUMBER & replicationStartSequenceNumber);
+                Transport::Message & message,
+                FABRIC_EPOCH & epoch,
+                FABRIC_REPLICA_ID & replicaId,
+                FABRIC_SEQUENCE_NUMBER & replicationStartSequenceNumber);
             
             static Transport::MessageUPtr CreateInduceFaultMessage(
                 FABRIC_REPLICA_ID targetReplicaId, 
@@ -189,10 +190,10 @@ namespace Reliability
                 std::wstring const & reason);
 
             static void GetInduceFaultFromMessage(
-                __in Transport::Message & message, 
-                __out FABRIC_REPLICA_ID & targetReplicaId, 
-                __out Common::Guid & targetReplicaIncarnationId, 
-                __out std::wstring & reason);
+                Transport::Message & message,
+                FABRIC_REPLICA_ID & targetReplicaId,
+                Common::Guid & targetReplicaIncarnationId,
+                std::wstring & reason);
            
             static Transport::MessageUPtr CreateAckMessage(
                 FABRIC_SEQUENCE_NUMBER replicationReceivedLSN, 
@@ -202,27 +203,27 @@ namespace Reliability
                 int errorCodeValue = 0);
 
             static void GetAckFromMessage(
-                __in Transport::Message & message, 
-                __out FABRIC_SEQUENCE_NUMBER & replicationReceivedLSN, 
-                __out FABRIC_SEQUENCE_NUMBER & replicationQuorumLSN, 
-                __out FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-                __out FABRIC_SEQUENCE_NUMBER & copyQuorumLSN,
-                __out int & errorCodeValue);
+                Transport::Message & message,
+                FABRIC_SEQUENCE_NUMBER & replicationReceivedLSN,
+                FABRIC_SEQUENCE_NUMBER & replicationQuorumLSN,
+                FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+                FABRIC_SEQUENCE_NUMBER & copyQuorumLSN,
+                int & errorCodeValue);
 
             static Transport::MessageUPtr CreateCopyContextAckMessage(
                 FABRIC_SEQUENCE_NUMBER sequenceNumber,
                 int errorCodeValue);
 
             static void GetCopyContextAckFromMessage(
-                __in Transport::Message & message, 
-                __out FABRIC_SEQUENCE_NUMBER & sequenceNumber,
-                __out int & errorCodeValue);
+                Transport::Message & message,
+                FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+                int & errorCodeValue);
 
             static Transport::MessageUPtr CreateRequestAckMessage();
 
             void GeneratePublishEndpoint(
                 ReplicationEndpointId const & uniqueId,
-                __out std::wstring & endpoint) const;
+                std::wstring & endpoint) const;
 
         private:
             ReplicationTransport(
@@ -237,7 +238,7 @@ namespace Reliability
 
             static Transport::MessageUPtr CreateMessageFromCopyOperation(
                 ComOperationCPtr const & operation,
-                std::vector<ULONG> & segmentSizes);
+                std::vector<Common::Win32ULong> & segmentSizes);
 
             Transport::IDatagramTransportSPtr unicastTransport_;
             std::wstring endpoint_;
@@ -248,11 +249,11 @@ namespace Reliability
             // Maximum size of a single replication message
             int maxMessageSize_;
             // Maximum size of pending unsent bytes
-            LONGLONG maxPendingUnsentBytes_;
+            int64 maxPendingUnsentBytes_;
         }; // end class ReplicationTransport
                 
         template <class T>
-        void ReplicationTransport::RegisterMessageProcessor(__in T & messageProcessor)
+        void ReplicationTransport::RegisterMessageProcessor(T & messageProcessor)
         {
             ReplicatorEventSource::Events->TransportRegister(
                 endpoint_,
@@ -271,12 +272,12 @@ namespace Reliability
 
         template <class T>
         bool ReplicationTransport::ReadInBodyOperationHeader(
-            __in Transport::Message & message,
-            __inout std::vector<Common::const_buffer> & msgBuffers,
-            __out T & header)
+            Transport::Message & message,
+            std::vector<Common::const_buffer> & msgBuffers,
+            T & header)
         {
             bool bodyHeaderDetected = false;
-            std::vector<::byte> bodyHeaderBytes;
+            Common::ByteBuffer bodyHeaderBytes;
 
             bodyHeaderDetected = ReadOperationHeaderInBodyBytes(message, msgBuffers, bodyHeaderBytes);
 
@@ -301,7 +302,7 @@ namespace Reliability
 
         template <class T>
         void ReplicationTransport::UnregisterMessageProcessor(
-            __in T & messageProcessor)
+            T & messageProcessor)
         {
             ReplicatorEventSource::Events->TransportUnregister(
                 endpoint_,

@@ -208,6 +208,18 @@ namespace ImageModelTests
     static const boost::ut::suite<"FabricDeploymentSpecificationTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "FabricDeploymentSpecificationTestSuite/CircularTraceSettingIsCopied"_test = []
+        {
+            FabricDeploymentSpecification original;
+            expect(!original.EnableCircularTraceSession);
+            original.EnableCircularTraceSession = true;
+            FabricDeploymentSpecification copy(original);
+            FabricDeploymentSpecification assigned;
+            assigned = original;
+            original.EnableCircularTraceSession = false;
+            expect(copy.EnableCircularTraceSession);
+            expect(assigned.EnableCircularTraceSession);
+        };
         "FabricDeploymentSpecificationTestSuite/SpecifyingFabricDataRootOnlyOnConstructor"_test = [] { Cases().SpecifyingFabricDataRootOnlyOnConstructor(); };
         "FabricDeploymentSpecificationTestSuite/SpecifyingFabricDataRootAndLogRootOnConstructor"_test = [] { Cases().SpecifyingFabricDataRootAndLogRootOnConstructor(); };
         "FabricDeploymentSpecificationTestSuite/EmptyConstructorUsingFabricDataRootOnly"_test = [] { Cases().EmptyConstructorUsingFabricDataRootOnly(); };

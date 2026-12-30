@@ -47,7 +47,7 @@ namespace Management
             std::wstring const & get_ServiceName() const { return serviceName_; }
             void set_ServiceName(std::wstring const & value) { serviceName_ = value; attributeFlags_.SetServiceName(); }
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_04(partitionId_, serviceName_, stateFlags_, attributeFlags_);

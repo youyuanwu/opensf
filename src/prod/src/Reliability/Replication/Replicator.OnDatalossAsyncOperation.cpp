@@ -22,12 +22,12 @@ using Common::AsyncOperationSPtr;
 using Common::ErrorCode;
 
 Replicator::OnDataLossAsyncOperation::OnDataLossAsyncOperation(
-    __in Replicator & parent,
+    Replicator & parent,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)
     :   AsyncOperation(callback, state, true),
         parent_(parent),
-        isStateChanged_(FALSE),
+        isStateChanged_(false),
         apiNameDesc_(Common::ApiMonitoring::ApiNameDescription(Common::ApiMonitoring::InterfaceName::IStateProvider, Common::ApiMonitoring::ApiName::OnDataLoss, L""))
 {
 }
@@ -100,7 +100,7 @@ void Replicator::OnDataLossAsyncOperation::FinishOnDataLoss(
         return;
     }
 
-    if (isStateChanged_ == TRUE)
+    if (isStateChanged_)
     {
         // Get the latest status from state provider 
         // and clean up the replication queue
@@ -143,7 +143,7 @@ void Replicator::OnDataLossAsyncOperation::FinishOnDataLoss(
 
 ErrorCode Replicator::OnDataLossAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation, 
-    __out BOOLEAN & isStateChanged)
+    bool & isStateChanged)
 {
     auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
     isStateChanged = casted->isStateChanged_;

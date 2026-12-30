@@ -89,7 +89,7 @@ private:
 
 
 ProcessDeleteUploadSessionRequestAsyncOperation::ProcessDeleteUploadSessionRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     DeleteUploadSessionRequest && deleteRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -128,7 +128,7 @@ AsyncOperationSPtr ProcessDeleteUploadSessionRequestAsyncOperation::BeginOperati
 }
 
 ErrorCode ProcessDeleteUploadSessionRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = DeleteUploadSessionAsyncOperation::End(asyncOperation);
@@ -140,7 +140,7 @@ ErrorCode ProcessDeleteUploadSessionRequestAsyncOperation::EndOperation(
     return errorCode;
 }
 
-void ProcessDeleteUploadSessionRequestAsyncOperation::WriteTrace(__in Common::ErrorCode const &error)
+void ProcessDeleteUploadSessionRequestAsyncOperation::WriteTrace(Common::ErrorCode const &error)
 {
     if (!error.IsSuccess())
     {

@@ -32,7 +32,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     protected:
-        void SetExcludeHealthStatistics(unsigned char value) { excludeHealthStatistics_ = (value == 1); }
+        void SetExcludeHealthStatistics(bool value) { excludeHealthStatistics_ = value; }
 
     private:
         bool excludeHealthStatistics_;

@@ -44,9 +44,9 @@ ProcessRequestAsyncOperation::~ProcessRequestAsyncOperation()
 }
 
 ErrorCode ProcessRequestAsyncOperation::End(AsyncOperationSPtr const & asyncOperation,
-                                            __out IpcReceiverContextUPtr & receiverContext,
-                                            __out MessageUPtr & reply,
-                                            __out Common::ActivityId & activityId)
+                                            IpcReceiverContextUPtr & receiverContext,
+                                            MessageUPtr & reply,
+                                            Common::ActivityId & activityId)
 {
     auto thisSPtr = AsyncOperation::End<ProcessRequestAsyncOperation>(asyncOperation);    
 
@@ -153,7 +153,7 @@ void ProcessRequestAsyncOperation::CompleteOperation(AsyncOperationSPtr const & 
     TryComplete(thisSPtr, errorCode);
 }
 
-void ProcessRequestAsyncOperation::OnRequestCompleted(__inout ErrorCode & error)
+void ProcessRequestAsyncOperation::OnRequestCompleted(ErrorCode & error)
 {
     // 'NotPrimary' ErrorCode is converted to 'OperationCanceled' ErrorCode by Gateway and returned to the client 
     // since other system service cannot handle it. However, for FileStoreService, the operation can be retried on 
@@ -177,7 +177,7 @@ void ProcessRequestAsyncOperation::OnRequestCompleted(__inout ErrorCode & error)
     }
 }
 
-void ProcessRequestAsyncOperation::ConvertObjectClosedErrorCode(__inout ErrorCode & error)
+void ProcessRequestAsyncOperation::ConvertObjectClosedErrorCode(ErrorCode & error)
 {
     //The "ReconfigurationPending" will be converted to "OperationCanceled" at the naming gateway before returning to the client.
     //The most async operations at the image store client take the "OperationCanceled" as retryable. 

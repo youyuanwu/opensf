@@ -24,7 +24,7 @@ namespace ReplicationComponent {
     using std::vector;
     
     PrimaryReplicator::BuildIdleAsyncOperation::BuildIdleAsyncOperation(
-        __in PrimaryReplicator & parent,
+        PrimaryReplicator & parent,
         ReplicaInformation const & replica,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

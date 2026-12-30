@@ -72,7 +72,7 @@ DigestedApplicationDescription::DigestedApplicationDescription(
     }
 }
 
-bool DigestedApplicationDescription::TryValidate(__out wstring & errorDetails)
+bool DigestedApplicationDescription::TryValidate(wstring & errorDetails)
 {
     ErrorCode error;
     
@@ -178,10 +178,10 @@ vector<StoreDataServicePackage> DigestedApplicationDescription::ComputeAddedServ
 
 ErrorCode DigestedApplicationDescription::ComputeAffectedServiceTypes(
     DigestedApplicationDescription const & targetDescription,
-    __out vector<StoreDataServicePackage> & affectedTypesResult,
-    __out vector<StoreDataServicePackage> & movedTypesResult,
-    __out CodePackageNameMap & codePackagesResult,
-    __out bool & shouldRestartPackagesResult)
+    vector<StoreDataServicePackage> & affectedTypesResult,
+    vector<StoreDataServicePackage> & movedTypesResult,
+    CodePackageNameMap & codePackagesResult,
+    bool & shouldRestartPackagesResult)
 {
     vector<StoreDataServicePackage> affectedTypes;
     vector<StoreDataServicePackage> movedTypes;
@@ -373,7 +373,7 @@ bool DigestedApplicationDescription::HasCodePackageChange(
     ServiceModelPackageName const & servicePackageName,
     std::vector<ServiceModel::DigestedCodePackageDescription> const & current, 
     std::vector<ServiceModel::DigestedCodePackageDescription> const & target,
-    __inout CodePackageNameMap & codePackages)
+    CodePackageNameMap & codePackages)
 {
     bool hasCodePackageChange = false;
 
@@ -415,7 +415,7 @@ bool DigestedApplicationDescription::HasCodePackageChange(
 
 void DigestedApplicationDescription::AddAllCodePackages(
     ServiceModelPackageName const & packageName,
-    __inout CodePackageNameMap & codePackages)
+    CodePackageNameMap & codePackages)
 {
     for (auto const & pair : this->CodePackages)
     {
@@ -433,7 +433,7 @@ void DigestedApplicationDescription::AddAllCodePackages(
 }
 
 void DigestedApplicationDescription::AddCodePackage(
-    __inout CodePackageNameMap & codePackages,
+    CodePackageNameMap & codePackages,
     ServiceModelPackageName const & servicePackageName,
     wstring const & codePackageName)
 {

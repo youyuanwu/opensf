@@ -28,7 +28,7 @@ namespace Store
 
     StringLiteral const TraceComponent("FabricTimeController");
 
-    FabricTimeController::FabricTimeController(__in ReplicatedStore & replicatedStore)
+    FabricTimeController::FabricTimeController(ReplicatedStore & replicatedStore)
         :replicatedStore_(replicatedStore)
         ,root_(replicatedStore.Root.shared_from_this())
         ,PartitionedReplicaTraceComponent(replicatedStore.PartitionedReplicaId)
@@ -194,7 +194,7 @@ namespace Store
         }
     }
 
-    Common::ErrorCode FabricTimeController::GetCurrentStoreTime(__out int64 & currentStoreTime)
+    Common::ErrorCode FabricTimeController::GetCurrentStoreTime(int64 & currentStoreTime)
     {
         ErrorCode error(ErrorCodeValue::Success);
 

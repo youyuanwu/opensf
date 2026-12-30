@@ -24,8 +24,8 @@ using Common::AsyncOperationSPtr;
 using Common::ErrorCode;
 
 SecondaryReplicator::UpdateEpochAsyncOperation::UpdateEpochAsyncOperation(
-    __in SecondaryReplicator & parent,
-    __in FABRIC_EPOCH const & epoch,
+    SecondaryReplicator & parent,
+    FABRIC_EPOCH const & epoch,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)
     :   AsyncOperation(callback, state, true),

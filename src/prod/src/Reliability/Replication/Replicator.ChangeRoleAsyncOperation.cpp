@@ -26,7 +26,7 @@ using Common::Threadpool;
 using std::move;
 
 Replicator::ChangeRoleAsyncOperation::ChangeRoleAsyncOperation(
-    __in Replicator & parent,
+    Replicator & parent,
     FABRIC_EPOCH const & epoch,
     FABRIC_REPLICA_ROLE newRole,
     AsyncCallback const & callback, 

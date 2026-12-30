@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "RuntimeTypes.h"
 #include "SettingsTypes.h"
 #include "TransportTypes.h"
 #include "Common/ServiceInfoUtility.h"

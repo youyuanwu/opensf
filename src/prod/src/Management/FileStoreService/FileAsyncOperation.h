@@ -17,7 +17,7 @@ namespace Management
 
         public:
             FileAsyncOperation(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 bool useSimpleTx,
                 std::wstring const & relativeStorePath,                 
                 bool useTwoPhaseCommit,

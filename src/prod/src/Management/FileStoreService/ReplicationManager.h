@@ -34,12 +34,12 @@ namespace Management
             void TryRefreshShareLocations(std::wstring const & relativeStorePath);
             Common::ErrorCode IsFilePresentInPrimary(
                 std::wstring const & relativeStorePath, 
-                __out bool & isPresent,
-                __out FileState::Enum & fileState, 
-                __out StoreFileVersion & currentFileVersion, 
-                __out std::wstring & primaryStoreShare) const;
+                bool & isPresent,
+                FileState::Enum & fileState,
+                StoreFileVersion & currentFileVersion,
+                std::wstring & primaryStoreShare) const;
 
-            void GetReplicationFileAction(FileState::Enum, std::wstring const & key, __out bool & shouldCopy, __out bool & shouldDelete);
+            void GetReplicationFileAction(FileState::Enum, std::wstring const & key, bool & shouldCopy, bool & shouldDelete);
 
             __declspec(property(get=get_ReplicaObj)) FileStoreServiceReplica const & ReplicaObj;
             inline FileStoreServiceReplica const & get_ReplicaObj() const { return serviceReplicaHolder_.RootedObject; }

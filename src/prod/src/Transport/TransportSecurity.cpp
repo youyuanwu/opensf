@@ -279,7 +279,7 @@ SecuritySettings const & TransportSecurity::Settings() const
     return securitySettings_;
 }
 
-PSECURITY_DESCRIPTOR TransportSecurity::ConnectionAuthSecurityDescriptor() const
+TransportSecurity::SecurityDescriptorPointer TransportSecurity::ConnectionAuthSecurityDescriptor() const
 {
     return connectionAuthSecurityDescriptor_->PSecurityDescriptor;
 }
@@ -691,7 +691,7 @@ ErrorCode TransportSecurity::CreateSecurityDescriptorFromAllowedList(
     return error;
 }
 
-PSECURITY_DESCRIPTOR TransportSecurity::AdminRoleSecurityDescriptor() const
+TransportSecurity::SecurityDescriptorPointer TransportSecurity::AdminRoleSecurityDescriptor() const
 {
     return adminRoleSecurityDescriptor_->PSecurityDescriptor;
 }

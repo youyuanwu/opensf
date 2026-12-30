@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComponentRoot.h"
 #include "Common/EnumTrace.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
@@ -134,7 +135,7 @@ namespace Store
 
         auto castedEx1 = static_cast<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX1*>(publicSettings.Reserved);
 
-        enableCopyNotificationPrefetch_ = (castedEx1->EnableCopyNotificationPrefetch == TRUE);
+        enableCopyNotificationPrefetch_ = (castedEx1->EnableCopyNotificationPrefetch == 1);
 
         if (castedEx1->Reserved == nullptr)
         {
@@ -159,19 +160,19 @@ namespace Store
         return ErrorCodeValue::Success;
     }
 
-    void ReplicatedStoreSettings::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS & publicSettings) const
+    void ReplicatedStoreSettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS & publicSettings) const
     {
         publicSettings.SecondaryNotificationMode = SecondaryNotificationMode::ToPublicApi(secondaryNotificationMode_);
-        publicSettings.TransactionDrainTimeoutInSeconds = static_cast<DWORD>(transactionDrainTimeout_.TotalSeconds());
+        publicSettings.TransactionDrainTimeoutInSeconds = static_cast<Win32ULong>(transactionDrainTimeout_.TotalSeconds());
 
         auto castedEx1 = heap.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX1>();
-        castedEx1->EnableCopyNotificationPrefetch = (enableCopyNotificationPrefetch_ ? TRUE : FALSE);
+        castedEx1->EnableCopyNotificationPrefetch = enableCopyNotificationPrefetch_;
 
         auto castedEx2 = heap.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX2>();
         castedEx2->FullCopyMode = FullCopyMode::ToPublicApi(fullCopyMode_);
 
         auto castedEx3 = heap.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX3>();
-        castedEx3->LogTruncationIntervalInMinutes = static_cast<LONG>(logTruncationInterval_.TotalRoundedMinutes());
+        castedEx3->LogTruncationIntervalInMinutes = static_cast<Win32Long>(logTruncationInterval_.TotalRoundedMinutes());
 
         publicSettings.Reserved = castedEx1.GetRawPointer();
         castedEx1->Reserved = castedEx2.GetRawPointer();

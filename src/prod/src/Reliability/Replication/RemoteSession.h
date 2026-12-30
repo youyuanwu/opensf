@@ -93,7 +93,7 @@ namespace Reliability
             // that keeps the copy context operations received from secondary.
             // Should only be called when the service has persisted state.
             void CreateCopyContext(
-                __out Common::ComPointer<IFabricOperationDataStream> & context);
+                Common::ComPointer<IFabricOperationDataStream> & context);
 
             void CleanupCopyContextReceiver(Common::ErrorCode error);
 
@@ -161,14 +161,14 @@ namespace Reliability
             // 
             // Derived class must provide the callback for sending replication operations
             // 
-            void OnOpen(__in SendOperationCallback const & replicationOperationSendCallback);
+            void OnOpen(SendOperationCallback const & replicationOperationSendCallback);
             
             void OnClose();
 
             void OnStartCopy(
-                __in ComOperationCPtr const & startCopyOp_,
-                __in ReliableOperationSenderSPtr & startCopySender,
-                __in Transport::SendStatusCallback const & sendStatusCallback);
+                ComOperationCPtr const & startCopyOp_,
+                ReliableOperationSenderSPtr & startCopySender,
+                Transport::SendStatusCallback const & sendStatusCallback);
 
             virtual void StartCopy(FABRIC_SEQUENCE_NUMBER replicationStartSeq, Transport::SendStatusCallback const & sendStatusCallback) = 0;
 

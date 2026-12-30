@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
 #include "Common/PerformanceCounterSet.h"
 #include "Common/PerformanceProviderDefinition.h"
 #include "Common/SequenceNumber.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ReplicationPointers.h"
 #include "REPerformanceCounters.h"
 
 import std;

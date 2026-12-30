@@ -59,8 +59,8 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & operation,
-        __out std::wstring & stagingRelativePath,
-        __out StagingLocationInfo & stagingLocationInfo)
+        std::wstring & stagingRelativePath,
+        StagingLocationInfo & stagingLocationInfo)
     {
         auto casted = AsyncOperation::End<CopyToStagingLocationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -907,7 +907,7 @@ protected:
         TryComplete(operation->Parent, move(error));
     }
 
-    bool IsRetryable(ErrorCode const & error, __out bool & refreshPrimary)
+    bool IsRetryable(ErrorCode const & error, bool & refreshPrimary)
     {
         
         switch(error.ReadValue())
@@ -1259,7 +1259,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out bool & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, bool & result)
     {
         auto thisSPtr = AsyncOperation::End<CheckExistenceAsyncOperation>(operation);
         result = thisSPtr->result_;
@@ -1334,8 +1334,8 @@ public:
         InternalFileStoreClient & owner,
         wstring const & storeRelativePath,
         wstring const & continuationToken,
-        BOOLEAN const & shouldIncludeDetails,
-        BOOLEAN const & isRecursive,
+        bool shouldIncludeDetails,
+        bool isRecursive,
         bool isPaging,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -1358,10 +1358,10 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        __out StoreFileInfoMap & availableFiles, 
-        __out vector<StoreFolderInfo> & availableFolders, 
-        __out vector<wstring> & availableShares,
-        __out wstring & continuationToken)
+        StoreFileInfoMap & availableFiles,
+        vector<StoreFolderInfo> & availableFolders,
+        vector<wstring> & availableShares,
+        wstring & continuationToken)
     {
         auto thisSPtr = AsyncOperation::End<ListAsyncOperation>(operation);
 
@@ -1468,9 +1468,9 @@ private:
 
     wstring const storeRelativePath_;
     wstring continuationToken_;
-    BOOLEAN isRecursive_;
+    bool isRecursive_;
     bool isPaging_;
-    BOOLEAN shouldIncludeDetails_;
+    bool shouldIncludeDetails_;
     StoreFileInfoMap availableFiles_;
     vector<StoreFolderInfo> availableFolders_;
     vector<wstring> availableShares_;
@@ -1495,7 +1495,7 @@ public:
 
     ~ListUploadSessionAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out UploadSession & uploadSession)
+    static ErrorCode End(AsyncOperationSPtr const & operation, UploadSession & uploadSession)
     {
         auto thisSPtr = AsyncOperation::End<ListUploadSessionAsyncOperation>(operation);
         uploadSession = std::move(thisSPtr->uploadSession_);
@@ -2171,7 +2171,7 @@ AsyncOperationSPtr InternalFileStoreClient::BeginCheckExistence(
 
 ErrorCode InternalFileStoreClient::EndCheckExistence(
     Common::AsyncOperationSPtr const &operation,
-    __out bool & result)
+    bool & result)
 {
     return CheckExistenceAsyncOperation::End(operation, result);
 }
@@ -2179,8 +2179,8 @@ ErrorCode InternalFileStoreClient::EndCheckExistence(
 AsyncOperationSPtr InternalFileStoreClient::BeginList(
     wstring const & storeRelativePath,
     wstring const & continuationToken,
-    BOOLEAN	const & shouldIncludeDetails,
-    BOOLEAN const & isRecursive,
+    bool shouldIncludeDetails,
+    bool isRecursive,
     bool isPaging,
     TimeSpan const timeout,
     AsyncCallback const &callback,
@@ -2200,10 +2200,10 @@ AsyncOperationSPtr InternalFileStoreClient::BeginList(
 
 ErrorCode InternalFileStoreClient::EndList(
     AsyncOperationSPtr const &operation,
-    __out StoreFileInfoMap & availableFiles,
-    __out std::vector<StoreFolderInfo> & availableFolders,
-    __out std::vector<std::wstring> & availableShares,
-    __out wstring & continuationToken)
+    StoreFileInfoMap & availableFiles,
+    std::vector<StoreFolderInfo> & availableFolders,
+    std::vector<std::wstring> & availableShares,
+    wstring & continuationToken)
 {
     return ListAsyncOperation::End(operation, availableFiles, availableFolders, availableShares, continuationToken);
 }
@@ -2245,7 +2245,7 @@ AsyncOperationSPtr InternalFileStoreClient::BeginListUploadSession(
 
 ErrorCode InternalFileStoreClient::EndListUploadSession(
     Common::AsyncOperationSPtr const & operation,
-    __out UploadSession & uploadSession)
+    UploadSession & uploadSession)
 {
     return ListUploadSessionAsyncOperation::End(operation, uploadSession);
 }

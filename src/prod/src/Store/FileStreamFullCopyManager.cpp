@@ -52,7 +52,7 @@ public:
 
     ErrorCode TryCreateCopyContext_CallerHoldsLock(
         ActivityId const & activityId,
-        __out FileStreamFullCopyContextSPtr & result)
+        FileStreamFullCopyContextSPtr & result)
     {
         ReplicaActivityId traceId(this->PartitionedReplicaId, activityId);
 
@@ -115,7 +115,7 @@ public:
 
     ErrorCode TryReleaseCopyContext_CallerHoldsLock(
         ActivityId const & activityId,
-        __out size_t & usageCount)
+        size_t & usageCount)
     {
         ReplicaActivityId traceId(this->PartitionedReplicaId, activityId);
 
@@ -224,7 +224,7 @@ class FileStreamFullCopyManager::GetFileStreamCopyContextAsyncOperation
 public:
     GetFileStreamCopyContextAsyncOperation(
         Store::ReplicaActivityId const & traceId,
-        __in FileStreamFullCopyManager & owner,
+        FileStreamFullCopyManager & owner,
         ::FABRIC_SEQUENCE_NUMBER upToLsn,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -242,7 +242,7 @@ public:
     __declspec(property(get=get_UpToLsn)) ::FABRIC_SEQUENCE_NUMBER UpToLsn;
     ::FABRIC_SEQUENCE_NUMBER get_UpToLsn() const { return upToLsn_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out FileStreamFullCopyContextSPtr & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, FileStreamFullCopyContextSPtr & result)
     {
         auto casted = AsyncOperation::End<GetFileStreamCopyContextAsyncOperation>(operation);
 
@@ -583,7 +583,7 @@ private:
 // *** FileStreamFullCopyManager
 //
 
-FileStreamFullCopyManager::FileStreamFullCopyManager(__in ReplicatedStore & owner)
+FileStreamFullCopyManager::FileStreamFullCopyManager(ReplicatedStore & owner)
     : ComponentRoot()
     , PartitionedReplicaTraceComponent(owner.PartitionedReplicaId)
     , replicatedStore_(owner)
@@ -611,7 +611,7 @@ AsyncOperationSPtr FileStreamFullCopyManager::BeginGetFileStreamCopyContext(
 
 ErrorCode FileStreamFullCopyManager::EndGetFileStreamCopyContext(
     AsyncOperationSPtr const & operation,
-    __out shared_ptr<FileStreamFullCopyContext> & result)
+    shared_ptr<FileStreamFullCopyContext> & result)
 {
     return GetFileStreamCopyContextAsyncOperation::End(operation, result);
 }
