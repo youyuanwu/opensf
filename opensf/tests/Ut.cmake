@@ -6,6 +6,6 @@ find_file(ut_module boost/ut.cppm PATHS ${ut_includes} NO_DEFAULT_PATH REQUIRED)
 add_library(OpenSFTestModules STATIC "${CMAKE_CURRENT_LIST_DIR}/common/UtReporter.cpp")
 set_property(TARGET OpenSFTestModules PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_property(TARGET OpenSFTestModules PROPERTY CXX_COMPILER_LAUNCHER "")
-target_compile_options(OpenSFTestModules PRIVATE "$<$<CXX_COMPILER_ID:Clang>:-fno-delayed-template-parsing>")
+set_property(TARGET OpenSFTestModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
 target_sources(OpenSFTestModules PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS ${ut_includes} FILES "${ut_module}")

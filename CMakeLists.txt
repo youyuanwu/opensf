@@ -1,8 +1,4 @@
-cmake_minimum_required(VERSION 4.2)
-
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.3)
-    message(FATAL_ERROR "OpenSF requires CMake 4.2.x for its version-specific experimental import std support.")
-endif()
+cmake_minimum_required(VERSION 4.5)
 
 set(vcpkg_toolchain "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake")
 set(CMAKE_TOOLCHAIN_FILE "${vcpkg_toolchain}" CACHE FILEPATH "OpenSF dependency toolchain")
@@ -23,7 +19,7 @@ if(BUILD_TESTING)
     list(APPEND VCPKG_MANIFEST_FEATURES tests)
 endif()
 
-# CMake creates its standard library module targets during compiler detection.
+# Match the standard library module and its consumers during compiler detection.
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_compile_options(-fshort-wchar -fms-extensions -fno-builtin -fstack-protector-all
@@ -45,10 +41,9 @@ if(NOT CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS)
     message(FATAL_ERROR "C++23 modules require clang-scan-deps matching ${CMAKE_CXX_COMPILER}.")
 endif()
 
-if(NOT 23 IN_LIST CMAKE_CXX_COMPILER_IMPORT_STD)
+if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
     message(FATAL_ERROR "C++23 import std support was not detected. Install matching libc++ development files and run cmake --fresh --preset linux-dev.")
 endif()
-set(CMAKE_CXX_MODULE_STD ON)
 
 option(OPENSF_USE_SCCACHE "Cache native C and C++ compilations with sccache" OFF)
 if(OPENSF_USE_SCCACHE)
@@ -79,9 +74,8 @@ function(opensf_import_serialization)
 endfunction()
 
 add_compile_definitions(K_UseResumable)
-add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-fdelayed-template-parsing>")
 
 find_program(SF_LLD ld.lld REQUIRED)
 add_link_options(-stdlib=libc++ "--ld-path=${SF_LLD}")
 add_subdirectory(src/prod)
-opensf_configure_std_targets("${CMAKE_CURRENT_SOURCE_DIR}")
+opensf_configure_legacy_templates("${CMAKE_CURRENT_SOURCE_DIR}/src/prod")

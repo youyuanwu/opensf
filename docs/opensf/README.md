@@ -13,17 +13,19 @@ the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
 the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
-native tests with CMake 4.2.x, Ninja 1.11 or newer, Clang with
+native tests with CMake 4.5 or newer, Ninja 1.11 or newer, Clang with
 matching `clang-scan-deps`, and libc++ with its C++23 module sources and
 `libc++.modules.json` manifest.
 The native build uses C++23 by default, including for code that still uses headers.
 It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 
-On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
+On Ubuntu 26.04 x86-64, put [CMake 4.5](https://cmake.org/download/) or newer
+on `PATH` ahead of the distribution version. CI uses 4.5.2. Install the other
+prerequisites and run from the repository root:
 
 ```sh
-sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang lld libc++-dev libc++abi-dev \
+sudo apt install git curl zip unzip tar build-essential pkg-config ninja-build clang lld libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
     libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
@@ -31,7 +33,7 @@ cmake --build --preset linux-dev
 ctest --preset linux-dev --parallel
 ```
 
-When upgrading an existing build from the manual `std` provider, run
+When upgrading an existing build from CMake 4.2, run
 `cmake --fresh --preset linux-dev` once (or use `linux-release` for that
 build tree). CMake detects standard library modules during compiler setup.
 
@@ -88,10 +90,10 @@ The native build compiles libc++'s `std` interface,
 [opensf.common.serialization](../../opensf/modules/common/serialization.cppm) and
 [opensf.common.json](../../opensf/modules/common/json.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers.
-`CMAKE_CXX_MODULE_STD` is enabled by default. CMake builds `std` and
-`std.compat` from LLVM's `lib/libc++.modules.json`; OpenSF's own modules
-use `CXX_MODULES` file sets. The [experimental import std gate](../../opensf/cmake/ImportStd.cmake)
-is specific to CMake 4.2.x, so the native build requires that version series.
+CMake 4.5 supplies `import std` to targets with `CXX_SCAN_FOR_MODULES ON`
+using LLVM's `lib/libc++.modules.json`. Enable scanning on the target, not
+just an individual source, when importing `std`. OpenSF's own modules use
+`CXX_MODULES` file sets.
 For a nonstandard LLVM layout, pass
 `-DCMAKE_CXX_STDLIB_MODULES_JSON=/path/to/libc++.modules.json` on fresh configuration.
 
@@ -151,7 +153,12 @@ The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
 callers use the same types and symbols. The standard, error, formatting, strings, XML
-and tracing interfaces disable delayed template parsing. Targets providing module interfaces
+and tracing interfaces use eager template parsing. CMake propagates target
+compile options to the modules a target consumes. To share one compiled
+interface across targets, [ImportStd.cmake](../../opensf/cmake/ImportStd.cmake)
+applies legacy delayed parsing per source. Set `OPENSF_EAGER_TEMPLATES ON`
+for an entire native target, or use the source `COMPILE_OPTIONS` property
+for individual exceptions. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -293,7 +300,7 @@ imports `std` for the definition. Keep headers that supply macros such as
 `<cerrno>` for `errno`.
 
 Link the compiling target to `Common` and set `CXX_SCAN_FOR_MODULES ON`
-on the target or importing source in that target's CMake directory. See
+on the target in its CMake directory. See
 [ServiceModel](../../src/prod/src/ServiceModel/lib/CMakeLists.txt) and
 [ClientServerTransportType.cpp](../../src/prod/src/ServiceModel/ClientServerTransportType.cpp).
 CMake scans module interfaces automatically; other sources are not
@@ -841,13 +848,16 @@ import opensf.fabricruntime;
 import opensf.fabricclient;
 ```
 
-[FabricIdl.cmake](../../opensf/cmake/FabricIdl.cmake) generates one interface
-per COM header under `opensf/modules` **in the build tree**. `FabricRuntime.h`
-maps to `opensf.fabricruntime`, and `FabricRuntime_.h` maps to
-`opensf.fabricruntime.internal`. The generated interface uses the original
-MIDL declarations and exports their names, including IIDs, entry points and
-data records. It re-exports the modules for the header's prerequisites.
-The existing C sources still define the IIDs.
+Each MIDL header has a checked-in interface under `opensf/modules`.
+`FabricRuntime.h` maps to [opensf.fabricruntime](../../opensf/modules/fabricruntime.cppm)
+and `FabricRuntime_.h` to [opensf.fabricruntime.internal](../../opensf/modules/fabricruntime/internal.cppm).
+Include platform headers and prerequisite wrappers in the global module
+fragment, then `export import` each prerequisite and include the original
+MIDL header inside `export extern "C++"`. The linkage block keeps forward
+declarations and definitions attached to the global module, including
+definitions inside MIDL's own `extern "C"` blocks. This exports the header's
+declarations without copying them or maintaining a name list. The existing
+C sources still define the IIDs.
 
 `opensf_import_fabric_types` makes the public modules available to native
 COM consumers. Link internal modules privately on the adapters that need
@@ -855,8 +865,9 @@ them (for example `opensf::fabricruntime_internal_module`); the SDK-free
 and type-only target policies still exclude COM. Keep component modules for
 wrapper classes, implementation helpers and narrow application interfaces.
 
-MIDL headers use quoted sibling includes. In the C++-only `opensf/sdk-imports`
-overlay, `midl-FabricRuntime.h` links to the original, while `FabricRuntime.h`
+MIDL headers use quoted sibling includes. [FabricIdl.cmake](../../opensf/cmake/FabricIdl.cmake)
+links the corresponding targets and prepares the C++-only `opensf/sdk-imports`
+overlay in the build tree. `midl-FabricRuntime.h` links to the original, while `FabricRuntime.h`
 imports the compiled module and supplies legacy macros. This also redirects
 includes inside global module fragments. Enable module scanning even for
 sources that import only through a header. Non-module builds retain the SDK
@@ -1212,7 +1223,7 @@ cmake --build out/build/os-dev
 ctest --test-dir out/build/os-dev --output-on-failure
 ```
 
-For a standalone toolchain provide CMake 4.2.x, C++23 `import std`, Asio,
+For a standalone toolchain provide CMake 4.5 or newer, C++23 `import std`, Asio,
 reproc++, whereami and (for tests) bext-ut. The standalone project does not
 need stdexec or the Linux SF dependencies.
 
@@ -1910,11 +1921,10 @@ standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
 Use these imports **instead of** including the corresponding OpenSF, Asio,
 `stdexec/` or `exec/` headers in the same translation unit.
 
-[`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) includes the
-generated SDK header in the global module fragment. At configure time
-[FabricTypes.cmake](../../opensf/cmake/FabricTypes.cmake) generates `using`
-declarations for MIDL types and enumerators, not copies of their definitions.
-Object-like `FABRIC_` macros become `constexpr` values. This preserves the
+[`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) re-exports the
+generated SDK declarations directly. Named modules do not export macros,
+so [FabricTypes.cmake](../../opensf/cmake/FabricTypes.cmake) converts the
+object-like `FABRIC_` macros to `constexpr` values. This preserves the
 types used by header-based callers without importing PAL macros. Use
 `opensf.fabrictypes.internal` only for code that needs the internal SDK.
 See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.

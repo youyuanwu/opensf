@@ -1,16 +1,13 @@
-cmake_minimum_required(VERSION 4.2)
+cmake_minimum_required(VERSION 4.5)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_CXX_EXTENSIONS OFF)
     if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
         include(../cmake/ImportStd.cmake)
         add_link_options(-stdlib=libc++)
-    else()
-        set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
     endif()
     project(OpenSFOs LANGUAGES CXX)
     set(CMAKE_CXX_STANDARD 23)
-    set(CMAKE_CXX_MODULE_STD ON)
     include(CTest)
 endif()
 
@@ -29,7 +26,7 @@ set_target_properties(opensf_os_module PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
     CXX_COMPILER_LAUNCHER ""
     CXX_SCAN_FOR_MODULES ON)
-target_compile_options(opensf_os_module PRIVATE "$<$<CXX_COMPILER_ID:Clang>:-fno-delayed-template-parsing>")
+set_property(TARGET opensf_os_module PROPERTY OPENSF_EAGER_TEMPLATES ON)
 set(modules "${CMAKE_CURRENT_SOURCE_DIR}/../modules")
 target_sources(opensf_os_module
     PUBLIC FILE_SET CXX_MODULES BASE_DIRS "${modules}" FILES

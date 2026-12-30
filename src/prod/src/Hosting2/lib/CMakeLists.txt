@@ -311,7 +311,7 @@ if(BUILD_SF_NATIVE)
     target_sources(SfHostingGuest PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/guest.cppm")
-    target_compile_options(SfHostingGuest PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfHostingGuest PROPERTY OPENSF_EAGER_TEMPLATES ON)
 
     add_library(SfHostingNetwork OBJECT)
     target_link_libraries(SfHostingNetwork PRIVATE SfComponentModules)
@@ -320,7 +320,7 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/addresses.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/nat.cppm")
-    target_compile_options(SfHostingNetwork PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfHostingNetwork PROPERTY OPENSF_EAGER_TEMPLATES ON)
 
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
     target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 
@@ -23,7 +24,10 @@ INTERNAL_IDL = {name for name in IDL_HEADERS if name.endswith(".internal")}
 IDL_WRAPPERS = tuple("/sdk-imports/" + header for header in IDL_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in IDL_HEADERS.values())
-TYPE_PROVIDERS = {"opensf_fabrictypes_module", "opensf_fabrictypes_internal_module"}
+TYPE_PROVIDERS = {
+    "opensf_fabrictypes_module": "FabricTypes.h",
+    "opensf_fabrictypes_internal_module": "FabricTypes_.h",
+}
 SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser", "objects_KtlLoggerInit",
                     "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
@@ -381,7 +385,7 @@ def native_replication(target, source):
                             "/Store/ReplicatedStoreSettings.cpp", "/replication/NativeQueueTransport.Test.cpp"))
 
 
-def check_map(build, obj, sdk_imports, target):
+def check_map(build, obj, sdk_imports, target, module_files):
     # Use Clang's actual requirements, including imports from headers and the
     # implicit primary interface dependency of a module implementation unit.
     scan_path = build / (obj + ".ddi")
@@ -390,9 +394,16 @@ def check_map(build, obj, sdk_imports, target):
         yield f"{obj}: missing Clang scan or CMake module map; build the target first"
         return
     scan = json.loads(scan_path.read_text())
-    mapping = map_path.read_text().splitlines()
-    files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
-                 for line in mapping if line.startswith("-fmodule-file="))
+    mapping = shlex.split(map_path.read_text())
+    files = {}
+    for flag in mapping:
+        if not flag.startswith("-fmodule-file="):
+            continue
+        name, path = flag.removeprefix("-fmodule-file=").split("=", 1)
+        files[name] = path
+        previous = module_files.setdefault(name, path)
+        if previous != path:
+            yield f"{obj}: conflicting compiled interfaces for {name}: {previous} and {path}"
     internal = files.keys() & INTERNAL_IDL
     if target in IDL_PROVIDERS:
         name = IDL_PROVIDERS[target]
@@ -485,7 +496,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, source, forbidden = objects[obj]
             raw = [Path(path.strip()).name for path in dependencies if "/sdk-imports/midl-" in path]
-            expected = ["midl-" + IDL_HEADERS[IDL_PROVIDERS[target]]] if target in IDL_PROVIDERS else []
+            midl = IDL_HEADERS[IDL_PROVIDERS[target]] if target in IDL_PROVIDERS else TYPE_PROVIDERS.get(target)
+            expected = ["midl-" + midl] if midl else []
             if raw != expected:
                 yield f"{obj}: expected MIDL headers {expected}, found {raw}"
             if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
@@ -503,7 +515,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if ("/compat/sdk/rpc.h" in record or "/compat/sdk/rpcndr.h" in record) and not (
                     target in TYPE_PROVIDERS or target in IDL_PROVIDERS or source.endswith("_i.c")):
                 yield f"{obj}: RPC headers outside SDK providers and MIDL IID definitions"
-            if "/compat/sdk/wtypes.h" in record and not any(
+            if "/compat/sdk/wtypes.h" in record and target not in TYPE_PROVIDERS and not any(
                     path.endswith(SDK_HEADERS + ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
                     for path in dependencies):
                 yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
@@ -555,6 +567,7 @@ def main():
     errors = []
     seen = set()
     sdk_imports = {name: set() for name in SDK_IMPORTS}
+    module_files = {}
     native_values = set()
     for entry in commands:
         # PCHs are forbidden even on new targets and sources without module scans.
@@ -563,6 +576,9 @@ def main():
         if obj.endswith(PCH_FILES) or any(flag in command for flag in (
                 "-include-pch", "-emit-pch", "cmake_pch.")):
             errors.append(f"{obj}: compiler command uses a PCH")
+        # CMake lists the unused std.compat interface even when no source imports it.
+        if obj.endswith(".bmi") and Path(entry["file"]).name == "std.compat.cppm" and not (build / obj).is_file():
+            continue
         # Keep each compilation of shared sources, not just one per filename.
         forbidden = FORBIDDEN
         if "-DOPENSF_IMPORT_SERIALIZATION" in command:
@@ -571,7 +587,7 @@ def main():
         if not match:
             errors.append(f"{obj}: cannot identify CMake target")
             continue
-        target = match[1]
+        target = match[1].partition("@synth_")[0]
         seen.add(target)
         if target in SDK_HEADER_FREE_TARGETS and any(path in command for path in (
                 "compat/sdk", "/sdk-imports", "/prebuilt/sdk", "/prebuilt/internal")):
@@ -582,7 +598,7 @@ def main():
             forbidden += ("/internal/pal_common.h", "/internal/pal.h", "/internal/palrt.h")
         if ".modmap" in command:
             scanned += 1
-            errors.extend(check_map(build, obj, sdk_imports, target))
+            errors.extend(check_map(build, obj, sdk_imports, target, module_files))
         source = Path(entry["directory"]) / entry["file"]
         if target in COM_HEADER_FREE_TARGETS or (
                 target == "objects_ApiWrappers" and source.suffix == ".cpp"):
@@ -789,12 +805,10 @@ def main():
             errors.append(f"{obj}: PAL source or include directory in native compiler command")
         if target in TYPE_PROVIDERS:
             forbidden += ("/Unknwn.h",)
+        forbidden += SDK_HEADERS
         if not source.name.endswith("_i.c"):
             forbidden += RAW_IDL_HEADERS
-        if target == "opensf_fabrictypes_module":
-            forbidden += ("/prebuilt/internal/FabricTypes_.h",)
-        elif target != "opensf_fabrictypes_internal_module":
-            forbidden += SDK_HEADERS
+        if target not in TYPE_PROVIDERS:
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in sdk_imports[name]:
                     forbidden += wrappers

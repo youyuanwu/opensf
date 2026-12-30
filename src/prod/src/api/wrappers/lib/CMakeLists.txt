@@ -170,7 +170,7 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/api/transactions.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm")
-    target_compile_options(SfApiModules PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfApiModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
     target_link_libraries(SfApiModules PRIVATE SfComponentModules)
     set(api_contracts SfApiModules opensf::fabricruntime_internal_module opensf::fabriccommon_internal_module
         opensf::fabricclient_internal_module opensf::fabricimagestore_internal_module

@@ -16,7 +16,7 @@ if(BUILD_SF_NATIVE)
               "${CMAKE_SOURCE_DIR}/opensf/modules/data/monitoring.cppm"
               "${CMAKE_SOURCE_DIR}/opensf/modules/data/paths.cppm")
     target_link_libraries(SfDataDiagnostics PRIVATE SfFormatting)
-    target_compile_options(SfDataDiagnostics PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET SfDataDiagnostics PROPERTY OPENSF_EAGER_TEMPLATES ON)
     target_compile_definitions(SfDataDiagnostics PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
 
     function(opensf_storage_objects target)
