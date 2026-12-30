@@ -6,12 +6,12 @@
 module;
 
 #include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
 #include "Common/ComStringResult.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
+import opensf.imagemodel.contracts;
 
 import std;
 import opensf.common.tracing;

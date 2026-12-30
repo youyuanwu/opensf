@@ -30,12 +30,14 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel.cppm")
     target_sources(objects_ImageModel PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/names.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/names.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/contracts.cppm")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/names.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_ImageModel PROPERTY CXX_SCAN_FOR_MODULES ON)
-    target_link_libraries(objects_ImageModel PRIVATE SfImageModelModules)
-    target_link_libraries(${lib_ImageModel} PUBLIC SfImageModelModules)
+    target_compile_definitions(objects_ImageModel PRIVATE OPENSF_IMPORT_COMMON_CONTRACTS)
+    target_link_libraries(objects_ImageModel PRIVATE SfImageModelModules SfCommonContracts)
+    target_link_libraries(${lib_ImageModel} PUBLIC SfImageModelModules PRIVATE SfCommonContracts)
 else()
     add_precompiled_header(objects_ImageModel ../stdafx.h)
 endif()
