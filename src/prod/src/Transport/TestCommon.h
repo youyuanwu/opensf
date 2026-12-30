@@ -5,11 +5,7 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ComponentRoot.h"
-#include "Common/WaitHandle.h"
-#endif
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/RequestReply.h"
 #include "Transport/DuplexRequestReply.h"
 #include "Transport/LTMessageHeader.h"

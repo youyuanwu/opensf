@@ -6,7 +6,7 @@
 module;
 
 #include "Common/ComponentImports.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/TraceEventMacros.h"
 
 namespace Transport { class MessageId; }
 namespace Federation

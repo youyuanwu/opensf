@@ -13,7 +13,7 @@
 #include "Hosting2/EndpointProviderTypes.h"
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
-#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ApplicationHostDeclarations.h"
 #include "Hosting2/ApplicationHostContainer.h"
 #include "Hosting2/LeaseMonitor.h"
 #include "Hosting2/CodePackageActivatorTypes.h"

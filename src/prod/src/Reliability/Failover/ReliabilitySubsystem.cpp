@@ -13,7 +13,7 @@ import opensf.fabricruntime;
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
 #include "Transport/IpcTypes.h"
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "Transport/TcpTransportUtility.h"
 #include "ServiceModel/hosting2/ApplicationHostClosedEventArgs.h"
 #include "ServiceModel/hosting2/RuntimeClosedEventArgs.h"

@@ -5,7 +5,7 @@
 
 #include "Transport/ComponentImports.h"
 #include "Common/ComponentConfigMacros.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/UnreliableTransport.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfiguration.h"

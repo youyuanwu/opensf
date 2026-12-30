@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/TransportSecurityTypes.h"
 
 import std;
 import opensf.common.tracing;

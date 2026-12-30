@@ -13,7 +13,7 @@
 #include "Common/TextTraceComponent.h"
 #include "Common/TimeoutHelper.h"
 #include "ServiceModel/federation/NodeInstance.h"
-#include "Transport/IDatagramTransport.h"
+#include "Transport/DatagramInterfaceTypes.h"
 #include "SystemServiceLocation.h"
 #include "SystemServiceResolver.h"
 

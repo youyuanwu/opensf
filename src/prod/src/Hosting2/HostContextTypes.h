@@ -1,13 +1,5 @@
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-import opensf.fabrictypes.internal;
-#include "Common/ComContracts.h"
-import opensf.fabricruntime;
-#include "Common/ComponentConfig.h"
-#include "Common/Path.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
-#endif
 #include "Hosting2/HostingPointers.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/ApplicationHostType.h"

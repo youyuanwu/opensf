@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/IFabricUpgradeImpl.h"

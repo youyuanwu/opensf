@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Hosting2/ApplicationHostTypes.h"
+#include "Common/ComUnknownBase.h"
 #include "Hosting2/ComFabricRuntime.h"
 #include "Hosting2/FabricNodeContext.h"
 #include "Federation/NodeActivityTraceComponent.h"

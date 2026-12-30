@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ServiceCommunicationMessageHandlerCollection.h"
+#include "Common/TimeSpan.h"
 #include "ServiceMethodCallDispatcher.h"
 
 import std;

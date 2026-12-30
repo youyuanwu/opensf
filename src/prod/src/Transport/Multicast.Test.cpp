@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/Message.h"
 #include "Transport/MessageHeadersCollection.h"
 #include "Transport/MulticastSendTarget.h"

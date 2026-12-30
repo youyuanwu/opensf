@@ -6,7 +6,7 @@
 #include "Common/RootedObject.h"
 #include "Common/TraceCorrelatedEvent.h"
 #include "Federation/FederationPointers.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Store/StorePointers.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/MessageTypes.h"

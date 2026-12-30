@@ -1,7 +1,11 @@
 #pragma once
 
-#include "Hosting2/HostContextTypes.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
+import opensf.fabrictypes.internal;
+#include "Common/ComContracts.h"
+import opensf.fabricruntime;
+#include "Common/ComponentConfig.h"
+#include "Common/Path.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
 #include "Common/AsyncFabricComponent.h"
 #include "Common/Atomics.h"
 #include "Common/ComPointer.h"
@@ -13,19 +17,7 @@
 #include "client/ClientPointers.h"
 #include "ktllogger/KtlLoggerPointers.h"
 #include "data/txnreplicator/TransactionalReplicatorPointers.h"
-#endif
-
-namespace Common
-{
-    template <class R> class CommonTimedJobQueue;
-}
-
-#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Reliability/Failover/FailoverPointers.h"
 #include "Reliability/Replication/ReplicationPointers.h"
-#endif
-#include "Hosting2/NodeHostClosedEventArgs.h"
-#include "Hosting2/IApplicationHost.h"
-#include "Hosting2/ApplicationHost.h"
-#include "Hosting2/FabricRuntimeContext.h"
-#include "Hosting2/FabricRuntimeImpl.h"
+#include "Hosting2/HostingPointerTypes.h"
+#include "Hosting2/ApplicationHostDeclarations.h"

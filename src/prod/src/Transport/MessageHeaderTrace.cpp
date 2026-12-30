@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Transport/MessageTypes.h"
+#include "Transport/MessageDeclarations.h"
 #include "Transport/MessageHeaderTrace.h"
 
 import opensf.common.formatting;

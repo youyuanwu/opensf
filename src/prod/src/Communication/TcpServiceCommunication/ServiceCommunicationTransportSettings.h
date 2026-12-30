@@ -6,9 +6,6 @@
 #pragma once
 
 #include <climits>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/transport/SecuritySettings.h"
-#endif
 #include "TcpClientServerPointers.h"
 
 struct FABRIC_SERVICE_TRANSPORT_SETTINGS;

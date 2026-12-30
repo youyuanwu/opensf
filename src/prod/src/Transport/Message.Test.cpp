@@ -7,7 +7,7 @@
 #include "Common/MoveUPtr.h"
 #include "Common/NtStatusInterop.h"
 #include "Common/Stopwatch.h"
-#include "Transport/MessageTypes.h"
+#include "Transport/MessageDeclarations.h"
 #include "Transport/TcpTransportTypes.h"
 #include "TestCommon.h"
 #include <stdint.h>

@@ -6,9 +6,6 @@
 #pragma once
 
 #include "Federation/VoteProxy.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Store/StoreBase.h"
-#endif
 
 namespace Federation
 {

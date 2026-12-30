@@ -11,7 +11,7 @@ import opensf.fabricruntime;
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
 #include "Common/FabricEnvironment.h"
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "ServiceModel/QueryResponseTypes.h"
 #include "Reliability/Failover/fm/CreateServiceReplyMessageBody.h"
 #include "ServiceModel/management/ImageStore/Constants.h"

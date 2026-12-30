@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "RepairMessageTypes.h"
+import opensf.servicemodel.naming;
+#include "ServiceMessageDeclarations.h"
+import opensf.node.services;
+#include "RepairManagerTcpMessage.h"
 
 import std;
 import opensf.common.tracing;

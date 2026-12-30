@@ -7,11 +7,6 @@
 
 #include "Transport/ClaimsHandlers.h"
 #include "Common/NativeHandle.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/RwLock.h"
-#include "Common/StopwatchTime.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#endif
 
 namespace Common
 {

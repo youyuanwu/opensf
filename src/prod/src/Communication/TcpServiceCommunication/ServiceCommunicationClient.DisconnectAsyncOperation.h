@@ -6,9 +6,6 @@
 #pragma once
 
 #include "ServiceCommunicationClient.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/TimedAsyncOperation.h"
-#endif
 
 namespace Communication
 {

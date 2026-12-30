@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComponentImports.h"
-#include "Common/flags.h"
+#include "Common/FlagsBase.h"
 #include "Transport/TransportFlags.h"
 
 import opensf.common.tracing;

@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 #include "Common/AsyncOperationFwd.h"
-#include "Transport/ISendTarget.h"
+#include "Transport/SendTargetTypes.h"
 
 namespace Common
 {

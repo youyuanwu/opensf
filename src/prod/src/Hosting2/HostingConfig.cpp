@@ -5,6 +5,7 @@
 
 #include <map>
 #include "Common/ComponentConfigMacros.h"
+#include "Common/Global.h"
 #include "Common/FormatHandler.h"
 #include "ServiceModel/PublicApiHelper.h"
 

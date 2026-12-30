@@ -5,12 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/RootedObject.h"
-#include "Common/TextTraceComponent.h"
-#include "Common/TimeSpan.h"
-#include "Common/TraceTaskCodes.h"
-#endif
 #include "Transport/TransportFwd.h"
 #include "api/definitions/InterfacePointers.h"
 #include "TcpClientServerPointers.h"

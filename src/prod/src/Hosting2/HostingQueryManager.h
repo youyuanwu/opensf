@@ -5,11 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/JobQueue.h"
-#include "ServiceModel/Query/QueryNames.h"
-#endif
-
 namespace Query { class QueryMessageHandler; }
 namespace ServiceModel
 {

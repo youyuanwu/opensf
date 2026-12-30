@@ -22,7 +22,7 @@
 #include "Store/ReplicatedStoreSettings.h"
 #include "Store/EseLocalStoreSettings.h"
 #include "ktllogger/KtlLoggerPointers.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingPointerTypes.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Reliability/Failover/IFederationWrapper.h"
 

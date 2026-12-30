@@ -6,7 +6,7 @@
 #include "Transport/ComponentImports.h"
 #include "Common/crc.h"
 #include "Transport/ConnectionTypes.h"
-#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TcpReceiveBuffer.h"
 
 import std;

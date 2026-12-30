@@ -565,7 +565,8 @@ def main():
     scanned = 0
     errors = []
     seen = set()
-    tracked_imports = {name: set() for name in (*SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json")}
+    tracked_imports = {name: set() for name in (
+        *SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json", "opensf.common.components")}
     module_files = {}
     native_values = set()
     for entry in commands:
@@ -599,6 +600,11 @@ def main():
         if ".modmap" in command:
             scanned += 1
             errors.extend(check_map(build, obj, tracked_imports, target, module_files))
+        if obj in tracked_imports["opensf.common.components"]:
+            forbidden += ("/Common/ComponentConfig.h", "/Common/StateMachine.h", "/Common/Serializable.h",
+                          "/Common/ComUnknownBase.h", "/Common/TraceEventWriter.h")
+        else:
+            forbidden += ("/Common/ComponentImports.h",)
         if obj not in tracked_imports["opensf.common.serialization"]:
             forbidden += ("/Common/FabricSerialization.h", "/Common/FabricSerializer.h")
         if not obj.endswith(("/common/serialization.cppm.o", "/FabricSerializer.cpp.o",

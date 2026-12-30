@@ -6,7 +6,7 @@
 #include "NotificationTypes.h"
 #include <winerror.h>
 #include "Common/CompletedAsyncOperation.h"
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "Transport/IpcTypes.h"
 #include "ProxyToEntreeServiceIpcChannel.h"
 #include "ServiceNotificationManagerProxy.h"

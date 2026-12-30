@@ -4,10 +4,6 @@
 // ------------------------------------------------------------
 
 #pragma once
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/StopwatchTime.h"
-#include "ServiceModel/federation/NodeId.h"
-#endif
 #include "Federation/NodePhase.h"
 
 namespace Federation

@@ -1,9 +1,6 @@
 #pragma once
 
 #include <functional>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ComPointer.h"
-#endif
 
 struct IFabricTransportMessage;
 

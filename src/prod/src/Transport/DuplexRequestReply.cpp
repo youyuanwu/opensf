@@ -5,7 +5,7 @@
 
 #include "Transport/ComponentImports.h"
 #include "Common/MoveUPtr.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/Message.h"
 #include "Transport/ReceiverContext.h"
 #include "Transport/RequestReply.h"

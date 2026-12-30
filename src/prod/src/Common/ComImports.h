@@ -10,4 +10,4 @@ import opensf.fabricruntime.contracts;
 using REFIID = IID const &;
 inline constexpr HRESULT E_POINTER = Common::HResultValues::ArgumentNull;
 inline constexpr HRESULT E_NOINTERFACE = opensf::abi::NoInterface;
-#include "Common/ComUnknownBase.h"
+#include "Common/ComInterfaceMacros.h"

@@ -233,6 +233,14 @@ labels and flag combinations. See [ActivityType.cpp](../../src/prod/src/Common/A
 and [RepairTaskFlags.cpp](../../src/prod/src/ServiceModel/management/RepairManager/RepairTaskFlags.cpp).
 Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
+`Common/ComponentImports.h` imports `opensf.common.components` and includes
+`ConfigEntryMacros.h`, `StateMachineMacros.h` and `SerializableMacros.h` for
+the macros that generate local members. Use `Common/ComImports.h` for COM
+interface lists and `Common/TraceEventMacros.h` for structured events.
+`check_modules.py` rejects the corresponding five Common declaration headers
+in component importers. Including an import header never switches the contents
+of another header.
+
 Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
 Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
 `FabricSerializer::EstimateSize` takes `IFabricSerializable` and counts stream
@@ -551,7 +559,10 @@ The native `Transport` library, `SfTransportModules`, `Transport.Test` and
 includes the counter and configuration registrations. Use
 `Common/ComponentImports.h` for Common declarations alone and
 `Transport/ComponentImports.h` for the ServiceModel security contracts and
-transport trace macros. The shared Common and ServiceModel security providers
+transport trace macros. For message bodies and headers, follow those imports
+with `Transport/MessageDeclarations.h`. Callers without the component imports
+use `Transport/MessageTypes.h`, which supplies the prerequisites for the same
+declarations. The shared Common and ServiceModel security providers
 still compile against platform headers. The module audit rejects reverse
 includes of Transport headers in those two providers.
 Keep the focused connection, buffer and
@@ -647,8 +658,10 @@ Native `Federation`, `SfFederationRanges`, `Federation.Test` and
 `FederationLoopback.Test` have zero PAL-header limits. Both test targets
 scan `SiteNodeHelper.cpp`. Only `IMessageFilter.cpp` skips module scanning
 in the library. `Federation/ComponentImports.h` supplies Transport and
-the failover node types. `SiteNodeTypes.h` imports `opensf.node.services`
-for Lease, Store and health reporting. Parse the library and tests eagerly
+the failover node types. `Federation/SiteNodeImports.h` adds `opensf.node.services`
+for Lease, Store and health reporting. The node services provider itself uses
+`Federation/SiteNodeTypes.h` to avoid a self-import. Both paths include
+`Federation/SiteNodeDeclarations.h`. Parse the library and tests eagerly
 so imported and textual Transport templates share one definition.
 The private [Federation event module](../../opensf/modules/federation/events.cppm)
 owns the site, arbitration, vote, broadcast and point-to-point trace sources.
@@ -687,8 +700,9 @@ upstream platform headers. It must not include Hosting2 headers:
 Include `Common/ComponentImports.h`, `Hosting2/DeploymentTypes.h` or
 `Hosting2/NodeServiceTypes.h` before the local declarations that need them.
 They import the upstream definitions and retain the textual macros that
-generate local class members. Other consumers of the same Hosting headers
-can still use their direct prerequisites. The shared interfaces and Hosting
+generate local class members. For shared Hosting bundles, use `*Declarations.h`
+after the imports or `*Types.h` for the same declarations with their textual
+prerequisites. The shared interfaces and Hosting
 providers parse templates eagerly; the shared interfaces omit the unused
 KTL legacy network serializer.
 
@@ -701,8 +715,9 @@ and Ctrl-C exit status. The Linux activator, startup worker, activation
 context and console redirector use native process IDs and exit codes
 without PAL headers. The private [configuration module](../../opensf/modules/hosting/config.cppm)
 supplies the singleton declarations, hosted-service map and COM settings
-result. Include `Common/ComponentConfigMacros.h` for singleton definitions
-without importing the configuration implementation headers.
+result. Include `Common/ComponentConfigMacros.h` for singleton definitions.
+Include `Common/Global.h` only when `opensf.common.components` does not already
+supply `Global` and `make_global`.
 
 The [IPC](../../opensf/modules/hosting/ipc.cppm),
 [activation](../../opensf/modules/hosting/activation.cppm) and
@@ -2713,11 +2728,13 @@ uses aligned stores when constructing the KTL logger's async operation.
 Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
 `Client.Test` build without PCHs. The transport owns
 [`opensf.client.protocol`](../../opensf/modules/client/protocol.cppm) for
-client version and file-upload headers. Its `*MessageTypes.h` headers group
+client version and file-upload headers. Its `*MessageDeclarations.h` headers group
 the concrete payloads needed by each family of inline message factories.
 `objects_ClientServerTransport`, including its protocol module, has a
-zero PAL-header limit. Include `Transport/ComponentImports.h` before the
-message groups to select their ServiceModel imports. The providers use
+zero PAL-header limit. Include `Transport/ComponentImports.h` and import the
+ServiceModel modules needed by the message family before its declarations.
+`NamingTcpMessageImports.h` groups the naming imports. Callers without those
+imports use `*MessageTypes.h` instead. The providers use
 [explicit serialization prerequisites](../../opensf/modules/servicemodel/Serialization.h)
 and eager parsing so clients can instantiate the message templates without
 KTL headers. Keep file listing flags byte-sized and the file transfer

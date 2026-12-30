@@ -4,7 +4,7 @@
 #include "QueueTypes.h"
 #include "HealthTypes.h"
 #include "Common/Atomics.h"
-#include "Transport/ISendTarget.h"
+#include "Transport/SendTargetTypes.h"
 #include "AckSender.h"
 #include "OperationStream.h"
 #include "SecondaryCopyReceiver.h"

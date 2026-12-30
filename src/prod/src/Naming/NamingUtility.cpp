@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/naming/NamingTypes.h"
-#include "Transport/IDatagramTransport.h"
+#include "Transport/DatagramInterfaceTypes.h"
 #include "Transport/MessageTypes.h"
 #include "client/ClientServerTransport/ClientProtocolVersionHeader.h"
 #include "systemservices/IpcFailureBody.h"

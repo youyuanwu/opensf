@@ -10,7 +10,7 @@
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
 #include "Transport/DatagramTypes.h"
-#include "Transport/Demuxer.h"
+#include "Transport/DemuxerTypes.h"
 #include "client/ClientConfig.h"
 #include "systemservices/SystemServiceResolver.h"
 #include "systemservices/ServiceDirectMessagingClient.h"

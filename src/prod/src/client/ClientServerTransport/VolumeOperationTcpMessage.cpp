@@ -3,7 +3,11 @@
 //------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "ClusterMessageTypes.h"
+import opensf.servicemodel.naming;
+import opensf.servicemodel.upgrades;
+import opensf.servicemodel.manifest;
+import opensf.servicemodel.modelv2;
+#include "ClusterMessageDeclarations.h"
 
 import std;
 import opensf.common.tracing;

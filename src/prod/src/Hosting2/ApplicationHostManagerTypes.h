@@ -1,10 +1,6 @@
 #pragma once
 
-#include "Hosting2/HostingSubsystemTypes.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ActivityDescription.h"
-#include "Common/ResourceHolder.h"
-#endif
+#include "Hosting2/HostingSubsystemDeclarations.h"
 
 namespace Hosting2
 {

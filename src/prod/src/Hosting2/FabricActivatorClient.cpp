@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/HostingHealthManager.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/FabricHostConfig.h"
 #include "Hosting2/Hosting.Protocol.h"
 #include "Hosting2/ProcessActivationMessages.h"

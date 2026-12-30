@@ -6,10 +6,6 @@
 #pragma once
 
 #include "ServiceCommunicationClient.h"
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/Stopwatch.h"
-#include "Common/TimeoutHelper.h"
-#endif
 #include "Transport/Message.h"
 #include "Transport/ReceiverContext.h"
 

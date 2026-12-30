@@ -2,7 +2,7 @@ module;
 
 #include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/FabricActivatorClientDeclarations.h"
 #include "Hosting2/SingleCodePackageApplicationHostProxy.h"
 #include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
 #include "Hosting2/CodePackageEventNotificationRequest.h"

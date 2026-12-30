@@ -28,10 +28,9 @@
 import opensf.common.components;
 
 // These declarations are imported. Only their code-generating macros are textual.
-#define OPENSF_IMPORT_COMPONENTS
-#include "Common/ComponentConfig.h"
-#include "Common/StateMachine.h"
-#include "Common/Serializable.h"
+#include "Common/ConfigEntryMacros.h"
+#include "Common/StateMachineMacros.h"
+#include "Common/SerializableMacros.h"
 
 inline constexpr HRESULT S_OK = Common::HResultValues::Success;
 inline constexpr bool FAILED(HRESULT result) { return result < 0; }

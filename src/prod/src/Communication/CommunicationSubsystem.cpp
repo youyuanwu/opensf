@@ -12,7 +12,7 @@
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "systemservices/ResolverTypes.h"
-#include "Naming/INamingMessageProcessor.h"
+#include "Naming/MessageProcessorTypes.h"
 #include "Naming/IGateway.h"
 #include "Naming/NamingPointers.h"
 #include "Naming/Constants.h"

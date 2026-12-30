@@ -7,10 +7,6 @@
 
 #include "Transport/IDatagramTransport.h"
 #include <memory>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/AsyncOperation.h"
-#include "Common/RootedObject.h"
-#endif
 #include "Transport/RequestTable.h"
 
 namespace Transport

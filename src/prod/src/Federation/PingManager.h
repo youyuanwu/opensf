@@ -28,9 +28,6 @@ namespace Federation
 		RWLOCK(Federation.PingManager, thisLock_);
         SiteNode & siteNode_;
         Common::TimerSPtr timerSPtr_;
-#ifndef OPENSF_IMPORT_COMPONENTS
-        _Guarded_by_(thisLock_)
-#endif
         bool stopped_;
     };
 }

@@ -2,7 +2,7 @@
 
 #include "Common/ComponentRoot.h"
 #include "Common/FabricNodeConfig.h"
-#include "INamingMessageProcessor.h"
+#include "MessageProcessorTypes.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IClientFactory.h"
 #include "client/ClientPointers.h"

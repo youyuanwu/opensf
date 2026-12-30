@@ -1,7 +1,7 @@
 module;
 
 #include "Transport/ComponentImports.h"
-#include "Transport/MessageTypes.h"
+#include "Transport/MessageDeclarations.h"
 #include "Transport/MessageHeadersCollection.h"
 #include "Transport/ClaimsMessage.h"
 #include "Transport/ClientRoleHeader.h"

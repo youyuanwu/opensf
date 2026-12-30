@@ -5,9 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/ComponentRoot.h"
-#endif
 #include "api/definitions/IServiceCommunicationClientFactory.h"
 #include "TcpClientServerPointers.h"
 

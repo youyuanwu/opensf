@@ -1,0 +1,15 @@
+#pragma once
+
+#include "Common/TextTraceComponent.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Serialization.h"
+#include "Common/Bique.h"
+#include "Common/KtlFabricSerializer.h"
+#include "Common/IoBuffers.h"
+#include "Transport/MessageIdTypes.h"
+#include "ServiceModel/transport/RoleMask.h"
+#include "Transport/Message.h"

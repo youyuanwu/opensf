@@ -1,7 +1,7 @@
 module;
 
 #include "Common/ComponentImports.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/TraceEventMacros.h"
 #include "Transport/Actor.h"
 
 namespace Transport { class MessageId; }

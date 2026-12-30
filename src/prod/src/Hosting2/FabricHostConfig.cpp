@@ -6,6 +6,7 @@
 #include <map>
 #include "Common/AssertWF.h"
 #include "Common/ComponentConfigMacros.h"
+#include "Common/Global.h"
 #include "Common/RwLock.h"
 #include "Common/StringUtility.h"
 

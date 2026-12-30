@@ -16,7 +16,7 @@
 #include "ServiceModel/QueryResponseTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "Transport/TransportFwd.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 
 import std;

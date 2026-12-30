@@ -5,12 +5,6 @@
 
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/Random.h"
-#include "Common/RwLock.h"
-#include "Common/StringCollection.h"
-#include "Common/TimeSpan.h"
-#endif
 #include "Transport/TransportFwd.h"
 
 namespace Transport

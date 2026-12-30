@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Transport/MessageHeaderTrace.h"
+#include "Transport/MessageHeaderTraceTypes.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "ResolverTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"

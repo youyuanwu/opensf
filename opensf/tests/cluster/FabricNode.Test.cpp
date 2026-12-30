@@ -16,7 +16,7 @@
 #include "api/definitions/IResolvedServicePartitionResult.h"
 #include "client/ClientApiTypes.h"
 #include "ktllogger/LoggerNodeTypes.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include "Management/ImageModel/RunLayoutSpecification.h"
 #include "Management/ImageModel/StoreLayoutSpecification.h"

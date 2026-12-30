@@ -7,7 +7,7 @@
 #include <netdb.h>
 #include <unistd.h>
 #include "Transport/ComponentImports.h"
-#include "Transport/DatagramTypes.h"
+#include "Transport/DatagramDeclarations.h"
 #include "Transport/Constants.h"
 #include "Transport/TransportConfig.h"
 

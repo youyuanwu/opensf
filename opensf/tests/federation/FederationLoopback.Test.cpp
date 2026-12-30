@@ -1,5 +1,4 @@
-#include "Federation/ComponentImports.h"
-#include "Federation/SiteNodeTypes.h"
+#include "Federation/SiteNodeImports.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
 

@@ -11,6 +11,10 @@
 #include "Transport/TcpTransportUtility.h"
 #include <sys/epoll.h>
 #include "Common/EventLoop.h"
+#include "Common/ByteBuffer.h"
+#include "Common/TimeSpan.h"
+#include "Transport/MessageBodyTypes.h"
+#include "ServiceModel/transport/SecurityProvider.h"
 #include "Transport/BufferTypes.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Transport/LTBufferFactory.h"

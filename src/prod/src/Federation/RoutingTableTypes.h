@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Federation/SiteNodeTypes.h"
+#include "Federation/SiteNodeImports.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/ThrottleManager.h"
 #include "Federation/GlobalTimeExchangeHeader.h"

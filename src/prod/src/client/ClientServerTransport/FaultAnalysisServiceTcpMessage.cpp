@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "FaultMessageTypes.h"
+import opensf.servicemodel.naming;
+import opensf.servicemodel.faultanalysis;
+import opensf.servicemodel.chaos;
+#include "FaultMessageDeclarations.h"
 
 import std;
 import opensf.common.tracing;

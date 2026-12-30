@@ -9,7 +9,7 @@
 
 #include "MockServiceTableEntryCache.h"
 #include "Transport/TransportConfig.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 
 import std;

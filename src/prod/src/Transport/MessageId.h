@@ -8,11 +8,6 @@
 #include "Common/IntegerTypes.h"
 
 #include <string>
-#ifndef OPENSF_IMPORT_COMPONENTS
-#include "Common/Atomics.h"
-#include "Common/FabricSerialization.h"
-#include "Common/Guid.h"
-#endif
 
 namespace Common
 {

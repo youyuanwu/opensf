@@ -1,16 +1,5 @@
 #pragma once
 
-#ifndef OPENSF_IMPORT_COMPONENTS
-import opensf.fabrictypes;
-#include <FabricRuntime.h>
-#include "Common/Atomics.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ErrorCode.h"
-#include "Common/Guid.h"
-#include "Common/TextTraceComponent.h"
-#endif
-
 namespace ServiceModel { struct EndpointDescription; }
 namespace Hosting2
 {

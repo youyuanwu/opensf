@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/DisableNodeRequest.h"
 #include "Hosting2/EnableNodeRequest.h"

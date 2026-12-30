@@ -36,7 +36,7 @@ import opensf.fabrictypes.internal;
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurement.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/HealthReportSendOptions.h"
-#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportTypes.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurementRequest.h"

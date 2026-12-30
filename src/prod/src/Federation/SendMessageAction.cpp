@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Federation/ComponentImports.h"
-#include "Federation/SiteNodeTypes.h"
+#include "Federation/SiteNodeImports.h"
 #include "Federation/StateMachineAction.h"
 #include "Federation/SendMessageAction.h"
 
