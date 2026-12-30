@@ -29,7 +29,8 @@ SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_format
                            "objects_txnreplicator_monitoring", "objects_statemanager_dispatch",
                            "objects_TStoreCore", "objects_ReliableCollectionMetadata", "objects_KtlLoggerConstants"}
 SDK_INTERNAL_TYPES_ONLY_TARGETS = {
-    "objects_txnreplicator_backup", "objects_statemanager", "objects_LoggingReplicatorBackup",
+    "objects_txnreplicator_backup", "objects_txnreplicator_settings",
+    "objects_statemanager", "objects_LoggingReplicatorBackup",
     "objects_TransactionalReplicatorCore", "objects_TStoreProvider",
     "objects_ReliableConcurrentQueue", "objects_ReliableCollectionProviders",
 }
@@ -46,8 +47,7 @@ STORAGE_ADAPTERS = {
                             "FabricAsyncServiceBase", "AsyncCalloutAdapter"},
     "objects_data_utilities": {"ComOperationData", "ComProxyOperationData", "Partition",
                                "StatusConverter", "StorageFile"},
-    "objects_txnreplicator_common": {"IOperationDataStream", "OperationDataStream", "SLInternalSettings",
-                                     "TRInternalSettings"},
+    "objects_txnreplicator_common": {"IOperationDataStream", "OperationDataStream"},
     "objects_LoggingReplicator": {"IStateProvider", "StateProvider"},
     "objects_TransactionalReplicator": {
         "ComOperationDataStream", "ComProxyDataLossHandler", "ComProxyOperation", "ComProxyOperationDataStream",
@@ -577,10 +577,12 @@ def main():
         if storage_source and target in SDK_HEADER_FREE_TARGETS:
             forbidden += ("/data/utilities/OperationTypes.h", "/txnreplicator/FactoryTypes.h",
                           "/txnreplicator/common/TransactionTypes.h", "/txnreplicator/common/ReplicationTypes.h",
-                          "/txnreplicator/common/SettingsTypes.h", "/loggingreplicator/LoggingReplicator.Internal.h",
+                          "/loggingreplicator/LoggingReplicator.Internal.h",
                           "/loggingreplicator/LogManagerTypes.h", "/RuntimeApiTypes.h", "/FabricAsyncContextBase.h",
                           "/KComAdapter.h", "/Common/ComPointer.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/SfStatus.h")
+            if target != "objects_txnreplicator_settings":
+                forbidden += ("/txnreplicator/common/SettingsTypes.h",)
         if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
             if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):

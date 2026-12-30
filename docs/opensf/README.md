@@ -3275,8 +3275,12 @@ recovery flags and state provider metadata without SDK headers or modules.
 `objects_txnreplicator_common_transactions` uses only public SDK type modules
 for transactions, atomic operations, state transitions and version records.
 Use `StatusConverter` for SF transaction failures, not KTL equivalents.
-`objects_txnreplicator_common` owns the COM callback bridge and configuration
-conversion. Monitoring and counter registration use public type modules;
+`objects_txnreplicator_common` owns the COM callback bridge.
+`objects_txnreplicator_settings` builds `SLInternalSettings` and
+`TRInternalSettings` with the internal SDK type module and no SDK headers.
+Keep generated runtime interfaces and COM wrappers out of
+`data/txnreplicator/common/SettingsTypes.h`.
+Monitoring and counter registration use public type modules;
 `BackupInfo` uses the internal backup option. The settings getters read the
 live configuration, while the conversion to configuration structs stays
 in the settings implementation.

@@ -22,9 +22,9 @@ GET_TR_CONFIG_METHOD_BODY()
 
 template<class T>
 inline void TRInternalSettings::TraceConfigUpdate(
-    __in std::wstring configName,
-    __in T previousConfig,
-    __in T newConfig)
+    std::wstring configName,
+    T previousConfig,
+    T newConfig)
 {
     Trace.WriteInfo(
         TraceComponent,
@@ -99,7 +99,7 @@ void TRInternalSettings::LoadDefaultsFromCodeIfInvalid()
 
 void TRInternalSettings::LoadUserSettingsCallerHoldsLock()
 {
-    DWORD64 flags = userSettings_->Flags;
+    auto const flags = userSettings_->Flags;
 
     if ((flags & FABRIC_TRANSACTIONAL_REPLICATOR_CHECKPOINT_THRESHOLD_MB) != 0) 
     {
@@ -822,7 +822,7 @@ std::wstring TRInternalSettings::ToString() const
     return content;
 }
 
-int TRInternalSettings::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+int TRInternalSettings::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     int i = 0;
 

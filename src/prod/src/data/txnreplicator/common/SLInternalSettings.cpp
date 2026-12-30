@@ -22,9 +22,9 @@ GET_SL_CONFIG_METHOD_BODY()
 
 template<class T>
 inline void SLInternalSettings::TraceConfigUpdate(
-    __in std::wstring configName,
-    __in T previousConfig,
-    __in T newConfig)
+    std::wstring configName,
+    T previousConfig,
+    T newConfig)
 {
     Trace.WriteInfo(
         TraceComponent,
@@ -127,7 +127,7 @@ std::wstring SLInternalSettings::ToString() const
     return content;
 }
 
-int SLInternalSettings::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+int SLInternalSettings::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     int i = 0;
 
