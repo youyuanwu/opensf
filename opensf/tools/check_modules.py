@@ -58,6 +58,7 @@ SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS | SDK_INTE
 SDK_HEADER_FREE_CONSUMERS = {
     "RA.Test", "objects_LoadBalancingCommon", "objects_LoadBalancing",
     "SfLoadBalancingModules", "LoadBalancing.Test",
+    "objects_ApiWrappers", "SfApiModules", "OpenSF.ComTransaction.Test",
 }
 STATE_MANAGER_CORE_TARGETS = {"objects_statemanager_native", "objects_statemanager_metadata"}
 LOGGING_CORE_TARGETS = {"objects_LoggingReplicatorNative", "objects_LoggingReplicatorLog"}
@@ -90,7 +91,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
-    "opensf_common_json_interfaces_module",
+    "opensf_common_json_interfaces_module", "opensf_common_com_module",
     "objects_KmUnitUser",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test", *IDL_PROVIDERS,
@@ -189,6 +190,7 @@ SDK_IMPORTS = {
     "opensf.api.client": ("/api/wrappers/ComInternalClientResultTypes.h",),
     "opensf.api.store": (),
     "opensf.api.transactions": (),
+    "opensf.common.com": ("/Common/ComBaseImports.h",),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
@@ -247,6 +249,7 @@ TEST_SDK_ADAPTERS = {
 }
 FILE_STORE_RECORD_ADAPTERS = {"FileAsyncOperation.cpp", "ImpersonatedSMBCopyContext.cpp", "Utility.cpp"}
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/ComUnknownBase.cpp.o", "/ComUtility.cpp.o", "/ComPointer.Test.cpp.o", "/ComUnknownBase.Test.cpp.o",
     "/TestStateProvider.Test.cpp.o", "/ktl/MetadataSnapshots.Test.cpp.o", "/IOMonitor.Test.cpp.o",
     "/KtlLoggerConfig.cpp.o", "/store/NativeSettings.Test.cpp.o", "/FauxStore.cpp.o",
     "/filestore/NativeRecords.Test.cpp.o", "/NativeImageStore.cpp.o", "/ImageStoreFactory.cpp.o",
@@ -349,7 +352,7 @@ SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS
 )
 WINDOWS_ADAPTERS = (
     "/Common/Path.cpp", "/Common/File.cpp", "/Common/Directory.cpp", "/opensf/modules/data/paths.cppm",
-    "/Common/ComUnknownBase.cpp", "/Common/ComXmlFileStream.cpp", "/Common/ComUnknownBase.Test.cpp",
+    "/Common/ComXmlFileStream.cpp",
     "/Common/MovePointer.test.cpp", "/opensf/tests/common/CommonPrimitives.Test.cpp",
     "/opensf/modules/com.cppm", "/opensf/modules/imagemodel.cppm",
 )
@@ -529,8 +532,6 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 sdk_header_free = True
             if target in TEST_SDK_ADAPTERS and Path(source).name not in TEST_SDK_ADAPTERS[target]:
                 sdk_header_free = True
-            if target in ("objects_ApiWrappers", "SfApiModules") and "/Common/ComImports.h" in record:
-                sdk_header_free = True
             if target == "objects_FileStoreService" and Path(source).name not in FILE_STORE_RECORD_ADAPTERS:
                 sdk_header_free = not source.endswith("/FileStoreServiceFactory.cpp")
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
@@ -618,6 +619,12 @@ def main():
             errors.append(f"{obj}: import opensf.fabrictypes or opensf.fabrictypes.internal directly")
         if target in IDL_PROVIDERS:
             forbidden += ("/ktl.h", "/KComAdapter.h", "/Common/ComPointer.h")
+        if target == "opensf_common_com_module":
+            forbidden += ("/ktl.h", "/Common/InternalComContracts.h", "/compat/sdk/windows.h")
+        if obj in tracked_imports["opensf.common.com"]:
+            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h", "/Common/ComUtility.h",
+                          "/Common/ComAsyncOperationContext.h", "/Common/ComProxyAsyncOperation.h",
+                          "/Common/ComComponentRoot.h", "/Common/ComStringResult.h")
         if target in ("objects_ApiWrappers", "SfApiModules"):
             forbidden += ("/FabricServiceCommunication_.h", "/FabricTransport_.h")
         if obj in tracked_imports["opensf.api.agents"]:
@@ -704,7 +711,7 @@ def main():
         if source.name in ("JobQueue.Test.cpp", "AsyncWorkJobQueue.Test.cpp", "JobQueueConfigSettingsHolder.cpp",
                            "ComProxyFabricTransportMessageHandler.cpp"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/Environment.h")
-        if source.name in ("ComPointer.Test.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
+        if source.name == "DesktopHandle.cpp" or source.as_posix().endswith(
                 ("/servicemodel/events.cppm", "/testability/TestabilitySubsystem.Test.cpp")):
             forbidden += ("/compat/sdk/windows.h",)
         if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):

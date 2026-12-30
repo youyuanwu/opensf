@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <winerror.h>
-#include "Common/ComPointer.h"
+#include "Common/ComBaseImports.h"
 import opensf.fabrictypes.internal;
 import opensf.fabricimagestore.internal;
 #include "Common/ComponentRoot.h"
@@ -51,7 +49,7 @@ ComProxyNativeImageStoreProgressEventHandler::~ComProxyNativeImageStoreProgressE
 {
 }
 
-ErrorCode ComProxyNativeImageStoreProgressEventHandler::GetUpdateInterval(__out TimeSpan & result)
+ErrorCode ComProxyNativeImageStoreProgressEventHandler::GetUpdateInterval(TimeSpan & result)
 {
     DWORD milliseconds = 0;
     auto hr = comImpl_->GetUpdateInterval(&milliseconds);

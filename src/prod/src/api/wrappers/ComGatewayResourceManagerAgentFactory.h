@@ -14,8 +14,8 @@ namespace Api
         virtual ~ComGatewayResourceManagerAgentFactory();
 
         /* [entry] */ HRESULT CreateFabricGatewayResourceManagerAgent(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [out, retval] */ __RPC__deref_out_opt void ** fabricGatewayResourceManagerAgent);
+            /* [in] */ REFIID riid,
+            /* [out, retval] */ void ** fabricGatewayResourceManagerAgent);
 
     private:
         IGatewayResourceManagerAgentFactoryPtr impl_;

@@ -19,9 +19,9 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndValidateToken(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out IFabricTokenClaimResult **) = 0;
+            IFabricTokenClaimResult **) = 0;
 
         virtual Common::ErrorCode GetTokenServiceMetadata(
-            __out IFabricTokenServiceMetadataResult **) = 0;
+            IFabricTokenServiceMetadataResult **) = 0;
     };
 }

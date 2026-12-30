@@ -14,8 +14,8 @@ namespace Api
         virtual ~ComTokenValidationServiceAgentFactory();
 
         /* [entry] */ HRESULT CreateFabricTokenValidationServiceAgent(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [out, retval] */ __RPC__deref_out_opt void ** fabricTokenValidationServiceAgent);
+            /* [in] */ REFIID riid,
+            /* [out, retval] */ void ** fabricTokenValidationServiceAgent);
 
     private:
         ITokenValidationServiceAgentFactoryPtr impl_;

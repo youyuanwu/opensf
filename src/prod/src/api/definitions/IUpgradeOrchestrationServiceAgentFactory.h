@@ -13,6 +13,6 @@ namespace Api
         virtual ~IUpgradeOrchestrationServiceAgentFactory() {};
 
         virtual Common::ErrorCode CreateUpgradeOrchestrationServiceAgent(
-            __out IUpgradeOrchestrationServiceAgentPtr &) = 0;
+            IUpgradeOrchestrationServiceAgentPtr &) = 0;
     };
 }

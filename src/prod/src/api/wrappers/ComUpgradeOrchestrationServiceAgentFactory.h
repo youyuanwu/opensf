@@ -14,8 +14,8 @@ namespace Api
         virtual ~ComUpgradeOrchestrationServiceAgentFactory();
 
         /* [entry] */ HRESULT CreateFabricUpgradeOrchestrationServiceAgent(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [out, retval] */ __RPC__deref_out_opt void ** fabricUpgradeOrchestrationServiceAgent);
+            /* [in] */ REFIID riid,
+            /* [out, retval] */ void ** fabricUpgradeOrchestrationServiceAgent);
 
     private:
         IUpgradeOrchestrationServiceAgentFactoryPtr impl_;

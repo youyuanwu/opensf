@@ -29,8 +29,8 @@ ComFaultAnalysisServiceAgentFactory::~ComFaultAnalysisServiceAgentFactory()
 }
 
 HRESULT ComFaultAnalysisServiceAgentFactory::CreateFabricFaultAnalysisServiceAgent(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricFaultAnalysisServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricFaultAnalysisServiceAgent)
 {
     if (riid != IID_IFabricFaultAnalysisServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricFaultAnalysisServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

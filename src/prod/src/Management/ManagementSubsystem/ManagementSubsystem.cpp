@@ -19,6 +19,7 @@ import opensf.fabricruntime;
 #include "client/ClientApiTypes.h"
 #include "api/definitions/IClientFactory.h"
 #include "api/definitions/IUpgradeProgressResult.h"
+#include "Common/ComUnknownBase.h"
 #include "api/wrappers/ComStatefulServiceFactory.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
 #include "client/ClientServerTransport/CreateComposeDeploymentRequestHeader.h"

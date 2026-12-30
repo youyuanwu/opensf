@@ -39,6 +39,7 @@ opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
 include(cmake/FabricTypes.cmake)
 include(cmake/FabricIdl.cmake)
+opensf_sdk_module(common.com opensf::fabriccommon_module)
 
 add_library(SfComponentModules STATIC)
 set_target_properties(SfComponentModules PROPERTIES
@@ -53,7 +54,8 @@ target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWO
 # Import Common's modules without archiving their object files a second time.
 add_library(SfFormattingImports INTERFACE)
 target_link_libraries(SfFormattingImports INTERFACE SfFormatting)
-target_link_libraries(SfComponentModules PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module)
+target_link_libraries(SfComponentModules PUBLIC opensf::common_com_module
+    PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module)
 opensf_import_fabric_types(SfComponentModules)
 
 opensf_sdk_module(async opensf::com_module opensf::stdexec_module opensf::fabriccommon_module Threads::Threads)

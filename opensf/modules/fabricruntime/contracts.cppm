@@ -4,6 +4,7 @@ module;
 
 export module opensf.fabricruntime.contracts;
 
+import opensf.common.com;
 import opensf.fabriccommon.internal;
 import opensf.fabricruntime.internal;
 import opensf.fabriccontaineractivatorservice.internal;
@@ -135,7 +136,7 @@ export using ::IID_IFabricStatelessServiceInstance;
 
 export namespace opensf::abi
 {
-    inline constexpr auto NoInterface = E_NOINTERFACE;
+    using ::opensf::abi::NoInterface;
     inline const auto StatelessGroupFactoryId = IID_InternalStatelessServiceGroupFactory;
     inline const auto StatefulGroupFactoryId = IID_InternalIStatefulServiceGroupFactory;
 }

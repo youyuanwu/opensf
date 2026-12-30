@@ -18,7 +18,7 @@ namespace Api
             ::FABRIC_PARTITION_ID,
             ::FABRIC_REPLICA_ID,
             ITokenValidationServicePtr const &,
-            __out std::wstring & serviceAddress) = 0;
+            std::wstring & serviceAddress) = 0;
 
         virtual void UnregisterTokenValidationService(
             ::FABRIC_PARTITION_ID,

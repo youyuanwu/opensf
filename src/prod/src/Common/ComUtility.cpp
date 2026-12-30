@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComUtility.h"
 #include <string>
-#include "Common/InternalComContracts.h"
 #if !defined(PLATFORM_UNIX)
 #include <objidl.h>
 #include <windows.h>
@@ -14,7 +12,9 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
 
+import opensf.common.com;
 import opensf.common.tracing;
+import opensf.fabriccommon.internal;
 
 using std::wstring;
 
@@ -132,7 +132,7 @@ namespace Common
 
     HRESULT ComUtility::OnPublicApiReturn(HRESULT hr, std::wstring && description)
     {
-        if (FAILED(hr)) 
+        if (hr < 0)
         { 
             ClearErrorInfo(); 
 

@@ -21,7 +21,7 @@ namespace Api
             ::FABRIC_PARTITION_ID,
             ::FABRIC_REPLICA_ID,
             IInfrastructureServicePtr const &,
-            __out std::wstring & serviceAddress) = 0;
+            std::wstring & serviceAddress) = 0;
 
         virtual void UnregisterInfrastructureService(
             ::FABRIC_PARTITION_ID,
@@ -50,6 +50,6 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndQueryInfrastructureTask(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ServiceModel::QueryResult &) = 0;
+            ServiceModel::QueryResult &) = 0;
     };
 }

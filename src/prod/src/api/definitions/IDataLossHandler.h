@@ -13,11 +13,11 @@ namespace Api
         virtual ~IDataLossHandler() {};
 
         virtual Common::AsyncOperationSPtr BeginOnDataLoss(
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & state) = 0;
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & state) = 0;
 
         virtual Common::ErrorCode EndOnDataLoss(
-            __in Common::AsyncOperationSPtr const & asyncOperation,
-            __out bool & isStateChanged) = 0;
+            Common::AsyncOperationSPtr const & asyncOperation,
+            bool & isStateChanged) = 0;
     };
 }

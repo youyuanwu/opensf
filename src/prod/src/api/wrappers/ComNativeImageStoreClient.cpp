@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <HandleValues.h>
-#include "Common/ComStringResult.h"
+#include <cstdint>
+#include "Common/ComBaseImports.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringCollection.h"
 import opensf.fabrictypes.internal;
 import opensf.fabricimagestore.internal;
 #include "Common/AsyncOperation.h"
@@ -315,10 +317,10 @@ HRESULT ComNativeImageStoreClient::ListPagedContent(
 }
 
 HRESULT ComNativeImageStoreClient::ListContentWithDetails(
-    __in LPCWSTR remoteLocation,
-    __in BOOLEAN isRecursive,
-    __in DWORD timeoutMilliseconds,
-    __out FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result)
+    LPCWSTR remoteLocation,
+    BOOLEAN isRecursive,
+    DWORD timeoutMilliseconds,
+    FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result)
 {
     std::wstring location;
     auto hr = StringUtility::LpcwstrToWstring(remoteLocation, true, location);
@@ -355,9 +357,9 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
 }
 
 HRESULT ComNativeImageStoreClient::ListPagedContentWithDetails(
-    __in const FABRIC_IMAGE_STORE_LIST_DESCRIPTION * listDescription,
-    __in DWORD timeoutMilliseconds,
-    __out FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result)
+    const FABRIC_IMAGE_STORE_LIST_DESCRIPTION * listDescription,
+    DWORD timeoutMilliseconds,
+    FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result)
 {
     Management::ImageStore::ImageStoreListDescription listDesc;
     ErrorCode error = listDesc.FromPublicApi(*listDescription);
@@ -494,5 +496,5 @@ HRESULT ComNativeImageStoreClient::EndDeleteContent(
 
 Common::TimeSpan ComNativeImageStoreClient::GetTimeSpan(DWORD timeoutMilliseconds)
 {
-    return timeoutMilliseconds == INFINITE ? Common::TimeSpan::MaxValue : TimeSpan::FromMilliseconds(static_cast<double>(timeoutMilliseconds));
+    return timeoutMilliseconds == UINT32_MAX ? Common::TimeSpan::MaxValue : TimeSpan::FromMilliseconds(static_cast<double>(timeoutMilliseconds));
 }

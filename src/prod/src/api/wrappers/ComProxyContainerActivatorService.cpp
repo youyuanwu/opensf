@@ -6,7 +6,7 @@
 module;
 
 #include "api/wrappers/ComAgentTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
@@ -45,7 +45,7 @@ namespace Api
 
         virtual Common::ErrorCode EndActivateContainer(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerId);
+            std::wstring & containerId);
 
         virtual Common::AsyncOperationSPtr BeginDeactivateContainer(
             Hosting2::ContainerDeactivationArgs const & deactivationArgs,
@@ -82,7 +82,7 @@ namespace Api
 
         virtual Common::ErrorCode EndInvokeContainerApi(
             Common::AsyncOperationSPtr const & operation,
-            __out Hosting2::ContainerApiExecutionResponse & apiExecResp);
+            Hosting2::ContainerApiExecutionResponse & apiExecResp);
 
         virtual Common::AsyncOperationSPtr BeginContainerUpdateRoutes(
             Hosting2::ContainerUpdateRoutesRequest const & updateRoutesRequest,
@@ -138,7 +138,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out std::wstring & containerId)
+        std::wstring & containerId)
     {
         auto thisPtr = AsyncOperation::End<ActivateContainerAsyncOperation>(operation);
 
@@ -564,7 +564,7 @@ AsyncOperationSPtr ComProxyContainerActivatorService::BeginActivateContainer(
 
 ErrorCode ComProxyContainerActivatorService::EndActivateContainer(
     AsyncOperationSPtr const & operation,
-    __out std::wstring & containerId)
+    std::wstring & containerId)
 {
     return ActivateContainerAsyncOperation::End(operation, containerId);
 }
@@ -653,7 +653,7 @@ AsyncOperationSPtr ComProxyContainerActivatorService::BeginInvokeContainerApi(
 
 ErrorCode ComProxyContainerActivatorService::EndInvokeContainerApi(
     AsyncOperationSPtr const & operation,
-    __out ContainerApiExecutionResponse & apiExecResp)
+    ContainerApiExecutionResponse & apiExecResp)
 {
     return InvokeContainerApiAsyncOperation::End(operation, apiExecResp);
 }

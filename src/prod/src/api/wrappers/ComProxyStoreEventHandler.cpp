@@ -5,9 +5,9 @@
 
 module;
 
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "api/definitions/IStoreEventHandler.h"
 

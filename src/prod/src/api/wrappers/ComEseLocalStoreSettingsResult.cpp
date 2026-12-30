@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ComMethods.h>
-
 import opensf.fabrictypes;
 import opensf.api.store;
 
@@ -20,7 +18,7 @@ ComEseLocalStoreSettingsResult::~ComEseLocalStoreSettingsResult()
 {
 }
 
-const FABRIC_ESE_LOCAL_STORE_SETTINGS * STDMETHODCALLTYPE ComEseLocalStoreSettingsResult::get_Settings()
+const FABRIC_ESE_LOCAL_STORE_SETTINGS * ComEseLocalStoreSettingsResult::get_Settings()
 {
     auto publicSettings = heap_.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS>();
     impl_->ToPublicApi(heap_, *publicSettings);

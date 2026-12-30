@@ -107,7 +107,7 @@ add_sf_test(OpenSF.SerializationFields.Test CUSTOM_MAIN serialization/Serializat
 opensf_eager_sources(serialization/SerializationFields.Test.cpp)
 add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
-target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules)
+target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules opensf::common_com_module)
 add_sf_test(OpenSF.TcpLoopback.Test CUSTOM_MAIN transport/TcpLoopback.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Transport/test/Transport.Test.exe.cfg")
 add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsystem.Test.cpp

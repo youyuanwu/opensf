@@ -29,8 +29,8 @@ ComInfrastructureServiceAgentFactory::~ComInfrastructureServiceAgentFactory()
 }
 
 HRESULT ComInfrastructureServiceAgentFactory::CreateFabricInfrastructureServiceAgent(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricInfrastructureServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricInfrastructureServiceAgent)
 {
     if (riid != IID_IFabricInfrastructureServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricInfrastructureServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

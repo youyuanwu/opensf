@@ -252,7 +252,7 @@ endif()
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
     find_package(magic_enum CONFIG REQUIRED)
-    target_link_libraries(${lib_Common} PRIVATE opensf::fabriccommon_internal_module)
+    target_link_libraries(${lib_Common} PRIVATE opensf::fabriccommon_internal_module opensf::common_com_module)
     add_library(SfFormatting OBJECT)
     target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
@@ -271,7 +271,7 @@ if(BUILD_SF_NATIVE)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules})
-    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module opensf::asio_module)
+    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::common_com_module opensf::os_module opensf::asio_module)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting PRIVATE opensf::asio_module)
     opensf_eager_sources(
         ../ActivityId.cpp
@@ -315,6 +315,7 @@ if(BUILD_SF_NATIVE)
         ../ComProxyConfigStore.cpp
         ../ComProxyXmlLiteReader.cpp
         ../ComProxyXmlLiteWriter.cpp
+        ../ComUnknownBase.cpp
         ../ComUtility.cpp
         ../ComXmlFileStream.cpp
         ../CommonName.cpp

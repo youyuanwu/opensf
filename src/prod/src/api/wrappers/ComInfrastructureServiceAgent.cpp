@@ -7,7 +7,7 @@ module;
 
 #include "api/wrappers/ComAgentTypes.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComComponentRoot.h"
+#include "Common/ComponentRoot.h"
 #include "Common/ActivityId.h"
 #include "Common/TimeSpan.h"
 #include "Common/StringUtility.h"
@@ -115,7 +115,7 @@ class ComInfrastructureServiceAgent::ComStartInfrastructureTaskAsyncOperation : 
    
 public:
     ComStartInfrastructureTaskAsyncOperation(
-        __in IInfrastructureServiceAgent & impl,
+        IInfrastructureServiceAgent & impl,
         FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION * taskDescription)
         : ComAsyncOperationContext()
         , impl_(impl)
@@ -127,9 +127,9 @@ public:
     virtual ~ComStartInfrastructureTaskAsyncOperation() { }
 
     HRESULT Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        DWORD timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
 
@@ -141,7 +141,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
         ComPointer<ComAsyncOperationContext> thisCPtr(context, IID_IFabricAsyncOperationContext);
@@ -180,7 +180,7 @@ class ComInfrastructureServiceAgent::ComFinishInfrastructureTaskAsyncOperation :
    
 public:
     ComFinishInfrastructureTaskAsyncOperation(
-        __in IInfrastructureServiceAgent & impl,
+        IInfrastructureServiceAgent & impl,
         wstring const & taskId,
         uint64 instanceId)
         : ComAsyncOperationContext()
@@ -194,9 +194,9 @@ public:
     virtual ~ComFinishInfrastructureTaskAsyncOperation() { }
 
     HRESULT Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        DWORD timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
 
@@ -208,7 +208,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
         ComPointer<ComAsyncOperationContext> thisCPtr(context, IID_IFabricAsyncOperationContext);
@@ -259,7 +259,7 @@ class ComInfrastructureServiceAgent::ComQueryInfrastructureTaskAsyncOperation : 
 
 public:
     ComQueryInfrastructureTaskAsyncOperation(
-        __in IInfrastructureServiceAgent & impl)
+        IInfrastructureServiceAgent & impl)
         : ComAsyncOperationContext()
         , impl_(impl)
         , timeout_(TimeSpan::Zero)
@@ -269,9 +269,9 @@ public:
     virtual ~ComQueryInfrastructureTaskAsyncOperation() { }
 
     HRESULT Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        DWORD timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
 
@@ -283,7 +283,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricInfrastructureTaskQueryResult ** result)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricInfrastructureTaskQueryResult ** result)
     {
         if ((context == NULL) || (result == NULL))
         {

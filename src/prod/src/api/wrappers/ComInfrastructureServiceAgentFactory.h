@@ -14,8 +14,8 @@ namespace Api
         virtual ~ComInfrastructureServiceAgentFactory();
 
         /* [entry] */ HRESULT CreateFabricInfrastructureServiceAgent(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [out, retval] */ __RPC__deref_out_opt void ** fabricInfrastructureServiceAgent);
+            /* [in] */ REFIID riid,
+            /* [out, retval] */ void ** fabricInfrastructureServiceAgent);
 
     private:
         IInfrastructureServiceAgentFactoryPtr impl_;

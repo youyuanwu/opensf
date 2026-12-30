@@ -6,9 +6,9 @@
 module;
 
 #include <climits>
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComStringResult.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComBaseImports.h"
+#include "Common/ComponentRoot.h"
 #include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
 #include "api/definitions/InterfacePointers.h"
@@ -97,7 +97,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndCallSystemServiceInternal(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __inout std::wstring & outputBlob);
+            std::wstring & outputBlob);
 
     private:
         class CallSystemServiceOperation;
@@ -121,9 +121,9 @@ class Api::ComProxySystemServiceBase<TComInterface>::CallSystemServiceOperation 
 
 public:
     CallSystemServiceOperation(
-        __in TComInterface & comImpl,
-        __in LPCWSTR action,
-        __in LPCWSTR inputBlob,
+        TComInterface & comImpl,
+        LPCWSTR action,
+        LPCWSTR inputBlob,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -212,7 +212,7 @@ AsyncOperationSPtr Api::ComProxySystemServiceBase<TComInterface>::BeginCallSyste
 template<class TComInterface>
 ErrorCode Api::ComProxySystemServiceBase<TComInterface>::EndCallSystemServiceInternal(
     AsyncOperationSPtr const & asyncOperation,
-    __inout std::wstring & outputBlob)
+    std::wstring & outputBlob)
 {
     ComPointer<IFabricStringResult> publicOutput;
     ErrorCode result = CallSystemServiceOperation::End(asyncOperation, publicOutput.InitializationAddress());

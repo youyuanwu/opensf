@@ -1,9 +1,10 @@
 module;
 
-#include "api/wrappers/FabricClientTypes.h"
+#include "Common/ComBaseImports.h"
+#include "api/wrappers/FabricClientDeclarations.h"
 #include "Common/ActivityId.h"
 #include "../common/AsyncCallback.h"
-#include "Common/ComComponentRoot.h"
+#include "Common/ComponentRoot.h"
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"

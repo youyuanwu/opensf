@@ -30,7 +30,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetClusterConfigurationUpgradeStatus(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out IFabricOrchestrationUpgradeStatusResult ** result) = 0;
+            IFabricOrchestrationUpgradeStatusResult ** result) = 0;
 
         // GetClusterConfiguration
         virtual Common::AsyncOperationSPtr BeginGetClusterConfiguration(
@@ -40,7 +40,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetClusterConfiguration(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out IFabricStringResult ** result) = 0;
+            IFabricStringResult ** result) = 0;
 
         // GetUpgradesPendingApproval
         virtual Common::AsyncOperationSPtr BeginGetUpgradesPendingApproval(
@@ -69,6 +69,6 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndCallSystemService(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __inout std::wstring & outputBlob) = 0;
+            std::wstring & outputBlob) = 0;
     };
 }

@@ -5,7 +5,7 @@
 
 module;
 
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "Common/DateTime.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IStoreItemMetadata.h"

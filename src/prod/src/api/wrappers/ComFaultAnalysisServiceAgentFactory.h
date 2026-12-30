@@ -14,8 +14,8 @@ namespace Api
         virtual ~ComFaultAnalysisServiceAgentFactory();
 
         /* [entry] */ HRESULT CreateFabricFaultAnalysisServiceAgent(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [out, retval] */ __RPC__deref_out_opt void ** fabricFaultAnalysisServiceAgent);
+            /* [in] */ REFIID riid,
+            /* [out, retval] */ void ** fabricFaultAnalysisServiceAgent);
 
     private:
         IFaultAnalysisServiceAgentFactoryPtr impl_;

@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/InternalComContracts.h"
 #include <map>
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
+import opensf.fabriccommon.internal;
 #include "Common/ScopedHeap.h"
 #include "api/wrappers/ComStringMapResult.h"
 

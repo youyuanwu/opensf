@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ComMethods.h>
-
 import opensf.fabrictypes;
 import opensf.api.store;
 
@@ -20,7 +18,7 @@ ComKeyValueStoreReplicaSettingsResult::~ComKeyValueStoreReplicaSettingsResult()
 {
 }
 
-const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS * STDMETHODCALLTYPE ComKeyValueStoreReplicaSettingsResult::get_Settings()
+const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS * ComKeyValueStoreReplicaSettingsResult::get_Settings()
 {
     auto publicSettings = heap_.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS>();
     impl_->ToPublicApi(heap_, *publicSettings);

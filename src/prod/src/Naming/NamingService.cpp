@@ -13,6 +13,7 @@ import opensf.fabricruntime;
 #include "Common/TimedAsyncOperation.h"
 #include "ktllogger/KtlLoggerPointers.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
+#include "Common/ComUnknownBase.h"
 #include "api/wrappers/ComStatefulServiceFactory.h"
 #include "Constants.h"
 #include "GatewayManagerWrapper.h"

@@ -1,11 +1,10 @@
-#include <winerror.h>
 #include "Common/AsyncOperation.h"
-#include "Common/ComPointer.h"
 #include "Common/Guid.h"
 #include "Common/TimeSpan.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/ITransactionBase.h"
 #include "api/definitions/ITransaction.h"
+#include "Common/ComBaseImports.h"
 
 import boost.ut;
 import opensf.fabrictypes;
@@ -63,6 +62,16 @@ namespace
 int main()
 {
     using namespace boost::ut;
+
+    "ComTransactionRejectsInvalidInterfaceRequests"_test = []
+    {
+        auto native = std::make_shared<Transaction>();
+        auto transaction = Api::CreateTransaction(Api::ITransactionPtr(native.get(), native));
+        expect(eq(transaction->QueryInterface(IID_IUnknown, nullptr), E_POINTER));
+        void * result = transaction.GetRawPointer();
+        expect(eq(transaction->QueryInterface(IID{}, &result), E_NOINTERFACE));
+        expect(result == nullptr);
+    };
 
     "ComTransactionPreservesNativeIdentityAndCommit"_test = []
     {

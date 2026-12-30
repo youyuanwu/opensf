@@ -235,8 +235,8 @@ Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
 `Common/ComponentImports.h` imports `opensf.common.components` and includes
 `ConfigEntryMacros.h`, `StateMachineMacros.h` and `SerializableMacros.h` for
-the macros that generate local members. Use `Common/ComImports.h` for COM
-interface lists and `Common/TraceEventMacros.h` for structured events.
+the macros that generate local members. Use `Common/ComBaseImports.h` for
+COM interface lists and `Common/TraceEventMacros.h` for structured events.
 `check_modules.py` rejects the corresponding five Common declaration headers
 in component importers. Including an import header never switches the contents
 of another header.
@@ -303,14 +303,20 @@ negative result means failure. The default `int64` and `uint64` properties
 use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
 opts a field into JSON numbers.
 
-On Linux, `Unknwn.h` declares `IUnknown` directly against `FabricAbi.h`.
-`Common/ComPointer.h` needs neither Windows macros nor RPC. Include the
-MIDL declarations only for generated interfaces and `winerror.h` for SDK
-result constants in adapters.
+Import [opensf.common.com](../../opensf/modules/common/com.cppm) for the native
+`Common::ComPointer`, `ComUnknownBase`, `ComUtility`, `make_com`, async bases
+and string results. Link `opensf::common_com_module`. The provider uses the
+original declarations, including `IUnknown` from `Unknwn.h`, so ownership
+and interface identity are shared with header-based callers. This is distinct
+from `opensf.com`, the standalone SDK smart-pointer API.
 
-For COM pointer aliases and reference parameters, include
-`Common/ComPointerFwd.h`. Include `Common/ComPointer.h` for owned members
-and `Common/ComUnknownBase.h` for `make_com` and COM interface lists.
+Use `Common/ComPointerFwd.h` for pointer aliases and reference parameters.
+For interface lists, include `Common/ComBaseImports.h` instead of importing
+the module directly. It adds the calling convention, interface macros and
+typed HRESULT helpers. Import generated interfaces from the relevant IDL
+module. `Common/ComImports.h` adds the broader component and runtime contracts
+for Transport and Hosting. Do not mix these imports with the Common COM
+implementation headers or SDK compatibility headers.
 
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
@@ -628,11 +634,9 @@ The [opensf.api.communication](../../opensf/modules/api/communication.cppm)
 module owns the request, open and close contexts, six callback proxies and the
 batch disposal operation. `SfApiModules` exposes the four factories to tests.
 Use `Common/ComImports.h` for the adapters: it imports the generated interfaces
-and IIDs from `opensf.fabricruntime.contracts` and the async bases and string
-results from `opensf.common.components`. Include `Transport/ComponentImports.h`
-first when using messages or transport settings. `check_modules.py` rejects
-generated transport and service communication headers in both API targets
-and SDK headers in their `ComImports.h` consumers.
+and IIDs from `opensf.fabricruntime.contracts` and the Common COM helpers.
+Include `Transport/ComponentImports.h` first when using messages or transport
+settings. Both API targets build without SDK compatibility headers.
 
 The service communication loopback test queries the message sender and uses
 it after releasing the client reference. `FragmentedHeaderAndSharedBodyLifetime` checks
@@ -1293,9 +1297,10 @@ dependencies and every compilation of shared test sources. For SDK error
 constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
 for KTL status conversions.
 
-`Common/ComContracts.h` imports `opensf.fabriccommon` for async callbacks,
-contexts and string results. Only the configuration, error and string-map
-adapters need `Common/InternalComContracts.h`.
+Header-based adapters use `Common/ComContracts.h` for async callbacks,
+contexts and string results. Module consumers that need the internal
+string-map or last-error interfaces import `opensf.fabriccommon.internal`
+directly instead of including `Common/InternalComContracts.h`.
 
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
@@ -2761,6 +2766,10 @@ entry points or exposing the legacy `WrapperFactory.h` dependency list.
 
 Native `objects_ApiWrappers` scans for modules target-wide and has no PCH.
 Only the `ComFabricClientFASResource.cpp` registration skips scanning.
+The wrappers and `SfApiModules` parse templates eagerly, except for the two
+`BatchJobQueue` consumers. `check_modules.py` rejects SDK compatibility
+headers in both targets, including their module interfaces, and rejects
+textual COM definitions in `opensf.common.com` importers.
 The [client module](../../opensf/modules/api/client.cppm) isolates KTL-backed
 repair and access-control declarations, notification filters and query map
 transfer. This lets `ComFabricClient.cpp` use eager template parsing with
@@ -2784,12 +2793,12 @@ only; do not include it from migrated code.
 
 Public client result wrappers use `ComClientResultTypes.h` to import the
 generated interfaces and IIDs from `opensf.fabricclient`.
-`check_modules.py` rejects RPC, Windows, SAL and generated client headers in
-these consumers. `ComInternalClientResultTypes.h` imports
+`ComInternalClientResultTypes.h` imports
 [opensf.api.client](../../opensf/modules/api/client.cppm) for the client,
-location callbacks and internal results. The provider owns the versioned
-`ComFabricClient` declaration and re-exports the public results. Both paths
-retain the existing class IDs. The native image store client and progress
+location callbacks and internal results. The provider shares the versioned
+`ComFabricClient` declaration in `FabricClientDeclarations.h` with the DLL's
+`FabricClientTypes.h` entry point and re-exports the public results. Both
+paths retain the existing class IDs. The native image store client and progress
 handler import `opensf.fabricimagestore.internal`.
 The private
 [conversion module](../../opensf/modules/api/conversion.cppm) owns the list

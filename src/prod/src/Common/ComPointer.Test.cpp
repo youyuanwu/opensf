@@ -3,14 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComPointer.h"
 #include <utility>
 #include <stddef.h>
-#include <Unknwn.h>
-#include <winerror.h>
-#include "Common/macro.h"
-
-#include "Common/AssertWF.h"
+#include "Common/ComBaseImports.h"
 
 import boost.ut;
 namespace Common

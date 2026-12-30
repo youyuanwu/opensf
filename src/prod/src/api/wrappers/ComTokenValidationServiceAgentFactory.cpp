@@ -29,8 +29,8 @@ ComTokenValidationServiceAgentFactory::~ComTokenValidationServiceAgentFactory()
 }
 
 HRESULT ComTokenValidationServiceAgentFactory::CreateFabricTokenValidationServiceAgent(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricTokenValidationServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricTokenValidationServiceAgent)
 {
     if (riid != IID_IFabricTokenValidationServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricTokenValidationServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

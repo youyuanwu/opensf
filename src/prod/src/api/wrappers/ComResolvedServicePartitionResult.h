@@ -31,11 +31,11 @@ namespace Api
         const FABRIC_RESOLVED_SERVICE_PARTITION * STDMETHODCALLTYPE get_Partition();
 
         HRESULT STDMETHODCALLTYPE GetEndpoint(
-            __out /* [out, retval] */ const FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpoint);
+            /* [out, retval] */ const FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpoint);
 
         HRESULT STDMETHODCALLTYPE CompareVersion(
-            __in /* [in] */ IFabricResolvedServicePartitionResult * other,
-            __out /* [out, retval] */ LONG * compareResult);
+            /* [in] */ IFabricResolvedServicePartitionResult * other,
+            /* [out, retval] */ LONG * compareResult);
 
         virtual /* [id][propget] */ HRESULT STDMETHODCALLTYPE get_FMVersion( 
             /* [out] */ LONGLONG *value);
