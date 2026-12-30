@@ -81,7 +81,8 @@ REQUIRED_TARGETS = {
     "objects_TcpServiceCommunication", "SfTcpProtocol", "TcpServiceCommunication.Test",
     "Hosting2", "Hosting2.Test", "objects_ApiWrappers", "SfApiModules",
     "SfComponentModules", "SfHostingGuest", "SfHostingNetwork", "FabricHost",
-    "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
+    "objects_DnsServiceConfig", "SfDnsContracts", "FabricDnsService",
+    "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
     "objects_replication", "SfReplicationModules", "Replication.Test", "objects_store", "SfStoreRuntime",
@@ -168,6 +169,7 @@ SDK_IMPORTS = {
     "opensf.api.store": (),
     "opensf.api.transactions": (),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
+    "opensf.dns.contracts": ("/DnsService/include/DnsComImports.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
@@ -365,6 +367,9 @@ def check_map(build, obj, sdk_imports, target):
     mapping = map_path.read_text().splitlines()
     files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
                  for line in mapping if line.startswith("-fmodule-file="))
+    if target == "objects_DnsService" and "opensf.dns.contracts" in files and not (
+            "/Fabric/" in obj or obj.endswith(("/DnsHealthMonitor.cpp.o", "/DnsService.cpp.o"))):
+        yield f"{obj}: DNS network code depends on Fabric COM contracts"
     if obj.endswith(("/NativeQueueTransport.Test.cpp.o", "/Replicator.ChangeRoleAsyncOperation.cpp.o",
                      "/replication/engine.cppm.o")) and "opensf.replication.operations" in files:
         yield f"{obj}: native replication interfaces depend on COM operations"
@@ -695,8 +700,13 @@ def main():
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
+        if target in ("objects_DnsService", "FabricDnsService"):
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h", "/FabricCommon_.h",
+                          "/FabricRuntime.h", "/FabricRuntime_.h", "/FabricClient.h", "/FabricClient_.h")
         if target == "objects_DnsService" and source.parent.name in ("DnsParser", "Transport"):
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
+            forbidden += ("/compat/sdk/sal.h",)
+        if target == "SfDnsContracts":
+            forbidden += ("/ktl.h", "/FabricRuntime_.h", "/FabricCommon_.h")
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

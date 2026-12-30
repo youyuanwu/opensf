@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "DnsServiceTypes.h"
+#include "DnsComImports.h"
 #include "DnsExchangeOp.h"
 #include "DnsService.h"
 #include "NetworkParams.h"
@@ -182,9 +183,9 @@ bool DnsService::Open(
     FABRIC_HEALTH_INFORMATION info;
     info.SourceId = SourceId;
     info.Property = PropertyId;
-    info.RemoveWhenExpired = FALSE;
-    info.TimeToLiveSeconds = FABRIC_HEALTH_REPORT_INFINITE_TTL;
-    info.SequenceNumber = FABRIC_AUTO_SEQUENCE_NUMBER;
+    info.RemoveWhenExpired = false;
+    info.TimeToLiveSeconds = opensf::dns::health_report_infinite_ttl;
+    info.SequenceNumber = opensf::dns::auto_sequence_number;
 
     std::wstring message;
     if (fListenerSuccessfullyStarted)
@@ -274,7 +275,7 @@ void DnsService::OnExchangeOpCompleted(
     __in KAsyncContextBase& instance
 )
 {
-    UNREFERENCED_PARAMETER(parent);
+    (void)parent;
 
     DnsExchangeOp* pDnsExchangeOp = static_cast<DnsExchangeOp*>(&instance);
     pDnsExchangeOp->Reuse();

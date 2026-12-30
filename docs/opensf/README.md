@@ -2839,6 +2839,14 @@ opening a socket. Each TXT chunk carries at most 255 octets, excluding
 its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
+The DNS resolver, health reporting and `FabricDnsService` host use
+`DnsComImports.h` to import [opensf.dns.contracts](../../opensf/modules/dns/contracts.cppm).
+Only the provider reads the generated client and runtime headers. Resolution
+needs `IInternalFabricServiceManagementClient2`; the runtime API is public.
+Keep `DnsServiceTypes.h` on forward declarations so the network operations
+do not import the COM module. UDP reads use `KtlSystem::InfiniteTime` to
+disable the timer.
+
 DNS listeners own `asio::ip::udp::socket` instances and share their manager's
 `io_context`. The existing epoll loop borrows descriptors for nonblocking
 I/O; no second event loop is needed. `OpenSF.DnsUdp.Test` exercises UDP

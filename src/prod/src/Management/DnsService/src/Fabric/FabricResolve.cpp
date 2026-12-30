@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "DnsServiceTypes.h"
+#include "DnsComImports.h"
 #include "FabricResolve.h"
 #include "FabricResolveOp.h"
 #include "FabricGetDnsNameOp.h"

@@ -178,7 +178,7 @@ void NetworkParams::GetSearchList(
                 }
 
                 KStringView suffix = str.LeftString(pos);
-                suffix = suffix.StripWs(TRUE /*StripLeading*/, TRUE/*StripTrailling*/);
+                suffix = suffix.StripWs(true /*StripLeading*/, true/*StripTrailling*/);
                 if (!suffix.IsEmpty())
                 {
                     KString::SPtr spSuffixStr;
@@ -197,7 +197,7 @@ void NetworkParams::GetSearchList(
                 if (str.Length() > (pos + 1))
                 {
                     str = str.RightString(str.Length() - (pos + 1));
-                    str = str.StripWs(TRUE /*StripLeading*/, TRUE/*StripTrailling*/);
+                    str = str.StripWs(true /*StripLeading*/, true/*StripTrailling*/);
                 }
                 else
                 {
@@ -246,7 +246,7 @@ void NetworkParams::GetSearchList(
             if (err == ERROR_SUCCESS)
             {
                 KStringViewA str(pFixedInfo->DomainName);
-                str = str.StripWs(TRUE /*StripLeading*/, TRUE/*StripTrailling*/);
+                str = str.StripWs(true /*StripLeading*/, true/*StripTrailling*/);
 
                 if (str.IsEmpty())
                 {
@@ -286,7 +286,7 @@ void NetworkParams::GetSearchList(
                     {
                         // pos + 1 because the dot has to be removed.
                         str = str.RightString(str.Length() - (pos + 1));
-                        str = str.StripWs(TRUE /*StripLeading*/, TRUE/*StripTrailling*/);
+                        str = str.StripWs(true /*StripLeading*/, true/*StripTrailling*/);
                     }
                     else
                     {
@@ -325,7 +325,7 @@ void NetworkParams::GetSearchList(
                 while (pCurrAddresses != NULL)
                 {
                     KStringView strSuffix(pCurrAddresses->DnsSuffix);
-                    strSuffix = strSuffix.StripWs(TRUE /*StripLeading*/, TRUE/*StripTrailling*/);
+                    strSuffix = strSuffix.StripWs(true /*StripLeading*/, true/*StripTrailling*/);
 
                     if (strSuffix.IsEmpty())
                     {

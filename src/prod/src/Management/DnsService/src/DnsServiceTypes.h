@@ -2,12 +2,15 @@
 
 #include "DnsParserTypes.h"
 #include "DnsNetworkTypes.h"
-#include "FabricClient_.h"
-#include "FabricCommon_.h"
-#include "FabricRuntime_.h"
+#include <sal.h>
 #include "StateMachineBase.h"
-#include "ComUnknown.h"
-#include "ComPointer.h"
+
+struct IFabricPropertyManagementClient;
+struct IFabricPropertyValueResult;
+struct IFabricResolvedServicePartitionResult;
+struct IFabricServiceManagementClient;
+struct IFabricStatelessServicePartition2;
+
 #include "IFabricResolve.h"
 #include "IDnsService.h"
 #include "INetworkParams.h"

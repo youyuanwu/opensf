@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "DnsServiceTypes.h"
+#include "DnsComImports.h"
 #include "FabricGetDnsNameOp.h"
 
 import std;

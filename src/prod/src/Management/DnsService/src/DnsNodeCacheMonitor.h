@@ -58,6 +58,8 @@ namespace DNS
         IDnsTracer& _tracer;
         IDnsCache& _cache;
 
+#if !defined(PLATFORM_UNIX)
         KLocalString<MAX_PATH> _strHostsFilePath;
+#endif
     };
 }

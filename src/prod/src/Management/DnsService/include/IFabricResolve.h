@@ -13,7 +13,7 @@ namespace DNS
         __in IDnsRecord& question,
         __in KArray<KString::SPtr>&)> FabricResolveCompletedCallback;
 
-    interface IFabricResolveOp
+    struct IFabricResolveOp
     {
         K_SHARED_INTERFACE(IFabricResolveOp);
 
@@ -28,7 +28,7 @@ namespace DNS
         virtual void CancelResolve() = 0;
     };
 
-    interface IFabricResolve
+    struct IFabricResolve
     {
         K_SHARED_INTERFACE(IFabricResolve);
 
@@ -52,7 +52,7 @@ namespace DNS
         ) = 0;
     };
 
-    interface IFabricData
+    struct IFabricData
     {
         K_SHARED_INTERFACE(IFabricData);
 
