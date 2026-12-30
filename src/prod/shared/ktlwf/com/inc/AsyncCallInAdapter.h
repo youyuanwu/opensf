@@ -295,14 +295,14 @@ namespace Ktl
             // Release is called in OnOperationCompleted() 
             // This must be done before starting the inner operation. Since it may complete immediately and Release this adapter. 
             adapter->AddRef();
-            KFinally([&adapter](){ if (adapter == TRUE) adapter->Release(); });
+            KFinally([&adapter](){ if (adapter == true) adapter->Release(); });
 
             //
             // Call the caller provided functor to start the operation.
             //
             __if_exists(Operation::IsFabricAsyncContextBase)
             {
-                adapter->_InnerOpIsFabricAsyncContextBase = TRUE;
+                adapter->_InnerOpIsFabricAsyncContextBase = true;
                 HRESULT started = StartOp(*adapter, static_cast<Operation&>(*adapter->_InnerOperation.RawPtr()), innerCallback);
                 if (!SUCCEEDED(started))
                 {
@@ -311,7 +311,7 @@ namespace Ktl
             }
             __if_not_exists(Operation::IsFabricAsyncContextBase)
             {
-                adapter->_InnerOpIsFabricAsyncContextBase = FALSE;
+                adapter->_InnerOpIsFabricAsyncContextBase = false;
                 NTSTATUS started = StartOp(*adapter, static_cast<Operation&>(*adapter->_InnerOperation.RawPtr()), innerCallback);
                 if (!ktl::status::succeeded(started))
                 {
@@ -334,7 +334,7 @@ namespace Ktl
             __in StartOperation const& StartOp,
             __in FactoryFunction const& InstanceFactory)
         {
-            return InternalCreateAndStart(TRUE, Allocator, ForOp, Callback, Context, StartOp, InstanceFactory);
+            return InternalCreateAndStart(true, Allocator, ForOp, Callback, Context, StartOp, InstanceFactory);
         }
 
         template <typename StartOperation, typename FactoryFunction>
@@ -347,7 +347,7 @@ namespace Ktl
             __in FactoryFunction const& InstanceFactory)
         {
             return InternalCreateAndStart<KAsyncContextBase>(
-                FALSE, 
+                false,
                 Allocator, 
                 KAsyncContextBase::SPtr(nullptr), 
                 Callback, 
@@ -365,7 +365,7 @@ namespace Ktl
             __out IFabricAsyncOperationContext** Context,
             __in StartOperation const& StartOp)
         {
-            return InternalCreateAndStart(TRUE, Allocator, ForOp, Callback, Context, StartOp, AsyncCallInAdapter::Create);
+            return InternalCreateAndStart(true, Allocator, ForOp, Callback, Context, StartOp, AsyncCallInAdapter::Create);
         }
 
         template <typename StartOperation>
@@ -377,7 +377,7 @@ namespace Ktl
             __in StartOperation const& StartOp)
         {
             return InternalCreateAndStart<KAsyncContextBase>(
-                FALSE, 
+                false,
                 Allocator, 
                 KAsyncContextBase::SPtr(nullptr), 
                 Callback, 

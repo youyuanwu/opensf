@@ -1,7 +1,9 @@
 #pragma once
 
 #include <ktl.h>
-#include <FabricRuntime_.h>
+#include <sal.h>
+import opensf.fabrictypes;
+import opensf.storage.operations;
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"

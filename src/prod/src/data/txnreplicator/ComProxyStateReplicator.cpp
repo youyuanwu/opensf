@@ -60,7 +60,7 @@ CompletionTask::SPtr ComProxyStateReplicator::ReplicateAsync(
     __in OperationData const & replicationData,
     __out LONG64 & logicalSequenceNumber)
 {
-    logicalSequenceNumber = FABRIC_INVALID_SEQUENCE_NUMBER;
+    logicalSequenceNumber = opensf::invalid_sequence_number;
     AsyncReplicateContext::SPtr context = _new(TRANSACTIONALREPLICATOR_TAG, GetThisAllocator()) AsyncReplicateContext();
     
     if (!context)
@@ -169,7 +169,7 @@ NTSTATUS ComProxyStateReplicator::GetOperationStream(
 // Callout adapter to invoke replicate API on v1 replicator
 //
 ComProxyStateReplicator::AsyncReplicateContext::AsyncReplicateContext()
-    : resultSequenceNumber_(FABRIC_INVALID_SEQUENCE_NUMBER)
+    : resultSequenceNumber_(opensf::invalid_sequence_number)
     , parent_()
     , task_(CompletionTask::Create(GetThisAllocator()))
 {
@@ -183,7 +183,7 @@ CompletionTask::SPtr ComProxyStateReplicator::AsyncReplicateContext::ReplicateAs
     __in Common::ComPointer<IFabricOperationData> comOperationData,
     __out LONG64 & logicalSequenceNumber)
 {
-    logicalSequenceNumber = FABRIC_INVALID_SEQUENCE_NUMBER;
+    logicalSequenceNumber = opensf::invalid_sequence_number;
     NTSTATUS status = STATUS_SUCCESS;
 
     //
@@ -234,7 +234,7 @@ CompletionTask::SPtr ComProxyStateReplicator::AsyncReplicateContext::ReplicateAs
 HRESULT ComProxyStateReplicator::AsyncReplicateContext::OnEnd(__in IFabricAsyncOperationContext & context)
 {
     ASSERT_IFNOT(
-        context.CompletedSynchronously() == FALSE,
+        context.CompletedSynchronously() == false,
         "Replicate Operation callback must only be invoked when not completed synchronously");
 
     HRESULT hr = parent_->comStateReplicator_->EndReplicate(

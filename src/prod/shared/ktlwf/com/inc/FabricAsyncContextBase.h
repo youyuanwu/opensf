@@ -19,7 +19,7 @@ namespace Ktl
             K_FORCE_SHARED_WITH_INHERITANCE(FabricAsyncContextBase)
 
         public:
-            const static BOOLEAN IsFabricAsyncContextBase = TRUE;   // Used for compile-time type check
+            const static BOOLEAN IsFabricAsyncContextBase = true;   // Used for compile-time type check
 
             inline HRESULT Result() { return _Result; }
 

@@ -41,7 +41,7 @@ namespace TxnReplicator
             TxnReplicator::IDataLossHandler::SPtr dataLossHandlerSPtr_ = nullptr;
 
             // Result
-            BOOLEAN isStateChanged_ = FALSE;
+            BOOLEAN isStateChanged_ = false;
         };
     }
 }

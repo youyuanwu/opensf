@@ -387,11 +387,11 @@ namespace TransactionalReplicatorTests
         KtlSystem * CreateKtlSystem()
         {
             KtlSystem* underlyingSystem;
-            NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+            NTSTATUS status = KtlSystem::Initialize(false, &underlyingSystem);
 
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            underlyingSystem->SetStrictAllocationChecks(TRUE);
+            underlyingSystem->SetStrictAllocationChecks(true);
 
             return underlyingSystem;
         }
@@ -814,7 +814,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN(L"Verify_FromPublicApi_SettingValidation")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
             Common::ScopedHeap heap;
 
             TRANSACTIONAL_REPLICATOR_SETTINGS config;                       // Public settings object
@@ -874,16 +874,16 @@ namespace TransactionalReplicatorTests
             VerifyPublicApiValidationStatus(config, output, false);         // MaxMetadataSizeInKB must be a multiple of 4
 
             GetDefaultApiSettings(&config);
-            config.EnableSecondaryCommitApplyAcknowledgement = TRUE;
+            config.EnableSecondaryCommitApplyAcknowledgement = true;
             VerifyPublicApiValidationStatus(config, output, true);          // EnableSecondaryCommitApplyAcknowledgement has no verification
 
             GetDefaultApiSettings(&config);
-            config.OptimizeLogForLowerDiskUsage = FALSE;
+            config.OptimizeLogForLowerDiskUsage = false;
             config.MaxRecordSizeInKB = DWord(262148);
             VerifyPublicApiValidationStatus(config, output, false);          // MaxStreamSizeInMB * 1024 must be larger or equal to MaxRecordSizeInKB * 16
 
             GetDefaultApiSettings(&config);
-            config.OptimizeLogForLowerDiskUsage = FALSE;
+            config.OptimizeLogForLowerDiskUsage = false;
             config.MaxStreamSizeInMB = DWord(2048);
             config.CheckpointThresholdInMB = DWord(4096);
             VerifyPublicApiValidationStatus(config, output, false);          // MaxStreamSizeInMB must be greater than CheckpointThresholdInMB when the log is not optimized for low disk usage.

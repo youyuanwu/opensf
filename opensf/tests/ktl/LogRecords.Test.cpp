@@ -1,6 +1,7 @@
 #include "data/utilities/OperationTypes.h"
 #include "data/txnreplicator/logrecordlib/CopyTypes.h"
 #include "data/txnreplicator/common/OperationDataStreamContext.h"
+#include <winerror.h>
 #include "data/txnreplicator/loggingreplicator/LogTypes.h"
 #include "data/txnreplicator/loggingreplicator/MemoryLog.h"
 

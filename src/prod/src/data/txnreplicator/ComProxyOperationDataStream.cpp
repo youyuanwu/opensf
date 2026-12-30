@@ -59,7 +59,7 @@ Awaitable<NTSTATUS> ComProxyOperationDataStream::GetNextAsync(
     __in CancellationToken const & cancellationToken,
     __out OperationData::CSPtr & result) noexcept
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
     AsyncGetNextContext::SPtr context = _new(TRANSACTIONALREPLICATOR_TAG, GetThisAllocator()) AsyncGetNextContext();
     if (!context)
     {

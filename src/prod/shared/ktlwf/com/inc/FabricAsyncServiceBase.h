@@ -26,7 +26,7 @@ namespace Ktl
             K_FORCE_SHARED_WITH_INHERITANCE(FabricAsyncServiceBase)
 
         public:
-            const static BOOLEAN IsFabricAsyncServiceBase = TRUE;   // Used for compile-time type check
+            const static BOOLEAN IsFabricAsyncServiceBase = true;   // Used for compile-time type check
 
             // HRESULT forms of KAsyncServiceBase open and close result status
             inline HRESULT OpenResult() { return _OpenResult; }
@@ -277,7 +277,7 @@ namespace Ktl
             // Release is called in OnOperationCompleted() 
             // This must be done before starting the inner operation. Since it may complete immediately and Release this adapter. 
             adapter->AddRef();
-            KFinally([&adapter](){ if (adapter == TRUE) adapter->Release(); });
+            KFinally([&adapter](){ if (adapter == true) adapter->Release(); });
 
             // Call the caller provided functor to start the operation.
             __if_exists(ServiceType::IsFabricAsyncServiceBase)

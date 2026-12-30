@@ -6,7 +6,14 @@
 #pragma once
 #if KTL_USER_MODE
 
+#ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
+#include <Unknwn.h>
+#include <sal.h>
+import opensf.fabrictypes;
+import opensf.storage.operations;
+#else
 #include <FabricRuntime_.h>
+#endif
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
@@ -365,16 +372,16 @@ Ktl::Com::KComBuffer<ComType>::operator==(__in KBuffer const& Right)
 {
     if (QuerySize() != Right.QuerySize())
     {
-        return FALSE;
+        return false;
     }
 
     size_t n = RtlCompareMemory(GetBuffer(), Right.GetBuffer(), QuerySize());
     if (n != QuerySize())
     {
-        return FALSE;
+        return false;
     }
 
-    return TRUE;
+    return true;
 }
 
 template <typename ComType>
