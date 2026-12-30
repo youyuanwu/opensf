@@ -1,6 +1,7 @@
 module;
 
-#include <FabricRuntime_.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime.internal;
 #include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"
 #include "api/definitions/InterfacePointers.h"

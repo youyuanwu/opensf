@@ -1,8 +1,7 @@
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime.internal;
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"

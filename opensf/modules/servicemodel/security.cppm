@@ -6,8 +6,8 @@ using std::make_unique;
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
 #include <wincrypt.h>
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime.internal;
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/CommonEventSource.h"

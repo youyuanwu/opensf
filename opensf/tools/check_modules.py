@@ -21,16 +21,17 @@ IDL_HEADERS = {
 }
 IDL_PROVIDERS = {name.replace(".", "_") + "_module": name for name in IDL_HEADERS}
 INTERNAL_IDL = {name for name in IDL_HEADERS if name.endswith(".internal")}
-IDL_WRAPPERS = tuple("/sdk-imports/" + header for header in IDL_HEADERS.values())
 TYPE_INCLUDE = re.compile(
     r'^\s*#\s*include\s*[<"](?:ServiceModel/)?(?:PublicFabricTypes|InternalFabricTypes|FabricTypes_?)\.h[>"]',
     re.MULTILINE)
-RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
-                        for directory in ("sdk", "internal") for header in IDL_HEADERS.values())
 TYPE_PROVIDERS = {
     "opensf_fabrictypes_module": "FabricTypes.h",
     "opensf_fabrictypes_internal_module": "FabricTypes_.h",
 }
+PROVIDER_HEADERS = {target: IDL_HEADERS[name] for target, name in IDL_PROVIDERS.items()} | TYPE_PROVIDERS
+MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
+RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
+                        for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser", "objects_KtlLoggerInit",
                     "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
@@ -181,7 +182,6 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/compat/sdk/ntdef.h", "/Common/ntincludes.h",
     "/ktl/src/inc/knt.h", "/ktl/src/inc/ksemaphore.h", "/ktl/src/inc/kthread.h", "/ktl/src/inc/kspinlock.h",
 )
-SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     **{name: ("/sdk-imports/" + header,) for name, header in IDL_HEADERS.items()},
     "opensf.api.agents": ("/api/wrappers/ComAgentTypes.h",),
@@ -234,14 +234,6 @@ STORE_RUNTIME_ADAPTERS = STORE_INTERNAL_ADAPTERS | {
     "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
     "EseLocalStoreSettings.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
 }
-COM_HEADER_FREE_TARGETS = {
-    "objects_Common", "Common.Test", "objects_store", "SfStoreRuntime", "objects_kcomadapter",
-    "objects_TransactionalReplicator", "objects_txnreplicator_common", "objects_txnreplicator_testcommon",
-    "txnreplicator.test", "opensf_common_json_interfaces_module", "SfFormatting", "objects_ImageModel",
-    "OpenSF.Com.Test",
-}
-GENERATED_COM_HEADERS = ("/compat/sdk/rpc.h", "/compat/sdk/rpcndr.h") + tuple(
-    "/" + header for header in IDL_HEADERS.values())
 NATIVE_REPLICA_TARGETS = {
     "objects_StoreService", "objects_HealthManager", "objects_ClusterManager",
     "objects_ManagementRepairManager", "objects_CentralSecretService",
@@ -497,15 +489,16 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, source, forbidden = objects[obj]
             raw = [Path(path.strip()).name for path in dependencies if "/sdk-imports/midl-" in path]
-            midl = IDL_HEADERS[IDL_PROVIDERS[target]] if target in IDL_PROVIDERS else TYPE_PROVIDERS.get(target)
+            midl = PROVIDER_HEADERS.get(target)
             expected = ["midl-" + midl] if midl else []
             if raw != expected:
                 yield f"{obj}: expected MIDL headers {expected}, found {raw}"
+            if not midl and "/sdk-imports/" in record:
+                yield f"{obj}: SDK overlay dependency outside an IDL provider"
             if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
                 lease_api = (target in ("objects_Lease", "objects_LeaseAgent", "Lease.Test")
                              and "/Lease/inc/public/leaselayerpublic.h" in record)
-                if not lease_api and not source.endswith(WINDOWS_ADAPTERS) and not any(
-                        path.endswith(IDL_WRAPPERS) for path in dependencies):
+                if not lease_api and not source.endswith(WINDOWS_ADAPTERS):
                     yield f"{obj}: windows.h outside RPC, lease, COM and file/path adapters"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
@@ -514,10 +507,10 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                                    "/Common/ProcessWait.Test.cpp")) for path in dependencies):
                 yield f"{obj}: winnt.h outside security, lease and process access records"
             if ("/compat/sdk/rpc.h" in record or "/compat/sdk/rpcndr.h" in record) and not (
-                    target in TYPE_PROVIDERS or target in IDL_PROVIDERS or source.endswith("_i.c")):
+                    midl or source.endswith("_i.c")):
                 yield f"{obj}: RPC headers outside SDK providers and MIDL IID definitions"
             if "/compat/sdk/wtypes.h" in record and target not in TYPE_PROVIDERS and not any(
-                    path.endswith(SDK_HEADERS + ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
+                    path.endswith(("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
                     for path in dependencies):
                 yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
@@ -590,8 +583,11 @@ def main():
             continue
         target = match[1].partition("@synth_")[0]
         seen.add(target)
-        if target in SDK_HEADER_FREE_TARGETS and any(path in command for path in (
-                "compat/sdk", "/sdk-imports", "/prebuilt/sdk", "/prebuilt/internal")):
+        if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):
+            errors.append(f"{obj}: SDK overlay must be private to IDL providers")
+        if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):
+            errors.append(f"{obj}: raw MIDL include directory in native compiler command")
+        if target in SDK_HEADER_FREE_TARGETS and "compat/sdk" in command:
             errors.append(f"{obj}: SDK include directory in native compiler command")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
@@ -601,8 +597,7 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target, module_files))
         source = Path(entry["directory"]) / entry["file"]
-        if source.suffix == ".cpp" or target in COM_HEADER_FREE_TARGETS:
-            forbidden += GENERATED_COM_HEADERS
+        forbidden += RAW_IDL_HEADERS if target in PROVIDER_HEADERS else MIDL_HEADERS
         if source.suffix == ".cpp" and TYPE_INCLUDE.search(source.read_text(encoding="utf-8-sig", errors="replace")):
             errors.append(f"{obj}: import opensf.fabrictypes or opensf.fabrictypes.internal directly")
         if target in IDL_PROVIDERS:
@@ -807,9 +802,6 @@ def main():
             errors.append(f"{obj}: PAL source or include directory in native compiler command")
         if target in TYPE_PROVIDERS:
             forbidden += ("/Unknwn.h",)
-        forbidden += SDK_HEADERS
-        if not source.name.endswith("_i.c"):
-            forbidden += RAW_IDL_HEADERS
         if target not in TYPE_PROVIDERS:
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in sdk_imports[name]:

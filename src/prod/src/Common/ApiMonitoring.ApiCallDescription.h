@@ -6,7 +6,7 @@
 #pragma once
 
 #include <utility>
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/ApiMonitoring.MonitoringData.h"
 #include "Common/ApiMonitoring.MonitoringParameters.h"
 #include "Common/ApiMonitoring.Pointers.h"

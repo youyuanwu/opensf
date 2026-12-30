@@ -1,6 +1,7 @@
 module;
 
-#include <FabricRuntime.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime;
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ComPointer.h"
 

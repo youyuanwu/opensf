@@ -1,5 +1,6 @@
 # Named modules do not export macros. Preserve the SDK values as C++ constants.
 function(opensf_export_fabric_constants target header)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${header}")
     file(STRINGS "${header}" declarations REGEX "^#define[ \t]+FABRIC_")
     set(exports "")
     foreach(line IN LISTS declarations)
@@ -24,8 +25,6 @@ function(opensf_import_fabric_types target)
         target_link_libraries(${target} PRIVATE opensf::fabrictypes_module opensf::win32types_module)
     else()
         target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module opensf::win32types_module opensf_fabric_idl)
-        target_include_directories(${target} BEFORE PRIVATE
-            "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_BINARY_DIR}/opensf/sdk-imports>")
     endif()
     set_property(TARGET ${target} PROPERTY CXX_SCAN_FOR_MODULES ON)
 endfunction()

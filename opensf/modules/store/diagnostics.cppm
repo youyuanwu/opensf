@@ -1,6 +1,6 @@
 module;
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/ActivityId.h"
 #include "Common/RwLock.h"
 #include "Store/CopyStatistics.h"

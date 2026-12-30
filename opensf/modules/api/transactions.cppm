@@ -5,7 +5,8 @@
 
 module;
 
-#include <FabricRuntime.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime;
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/Guid.h"

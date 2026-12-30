@@ -1,6 +1,7 @@
 module;
 
-#include <FabricClient.h>
+#include "Common/ComContracts.h"
+import opensf.fabricclient;
 #include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/ErrorCode.h"

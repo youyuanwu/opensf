@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ComReplicatorTypes.h"
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 
 import std;
 import opensf.common.tracing;

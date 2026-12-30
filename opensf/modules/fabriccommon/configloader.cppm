@@ -5,13 +5,15 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
+#include <ComMethods.h>
+#include <sal.h>
 #include "Common/ConfigSettings.h"
 #include "Common/ConfigStore.h"
 #include "Common/RwLock.h"
 
 export module opensf.fabriccommon.configloader;
+
+import opensf.fabriccommon.internal;
 
 export namespace Common
 {

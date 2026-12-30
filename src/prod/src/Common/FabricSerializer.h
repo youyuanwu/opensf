@@ -7,7 +7,7 @@
 
 #include <vector>
 #include "Common/NtStatusInterop.h"
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include <stddef.h>
 #include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"

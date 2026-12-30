@@ -1,6 +1,6 @@
 module;
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/VariableArgument.h"
 #include "Common/ComponentConfig.h"
 #include "Store/Constants.h"

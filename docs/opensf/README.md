@@ -829,9 +829,9 @@ headers need only declare `TraceEvent` and `TraceEventContext`.
 In native `.cpp` files, use `import opensf.fabrictypes;` for the
 [public SDK declarations](../../opensf/modules/fabrictypes.cppm) or
 `import opensf.fabrictypes.internal;` for internal types.
-Reserve `ServiceModel/PublicFabricTypes.h` and
-`ServiceModel/InternalFabricTypes.h` for shared headers. On native targets these import only
-the SDK type modules; the internal module re-exports the public types.
+Shared headers can use the same imports. `ServiceModel/PublicFabricTypes.h`
+and `ServiceModel/InternalFabricTypes.h` also import these modules; the
+internal module re-exports the public types.
 Keep `IUnknown` out of the type providers. In a source that also needs
 `<Unknwn.h>` (including through `Common/ComPointer.h`), include it **before**
 importing COM modules so Clang sees its UUID only once. Include the specific
@@ -849,9 +849,9 @@ import opensf.fabricruntime;
 import opensf.fabricclient;
 ```
 
-In native `.cpp` files, use these imports rather than including MIDL headers
-through the compatibility overlay. Place imports with the other module imports
-unless a local header needs the declarations first. An internal module such as
+Use these imports in native implementations and component module interfaces.
+Place imports with the other module imports unless a local header needs
+the declarations first. An internal module such as
 `opensf.fabricruntime.internal` also re-exports its public counterpart.
 
 Each MIDL header has a checked-in interface under `opensf/modules`.
@@ -871,15 +871,17 @@ them (for example `opensf::fabricruntime_internal_module`); the SDK-free
 and type-only target policies still exclude COM. Keep component modules for
 wrapper classes, implementation helpers and narrow application interfaces.
 
-MIDL headers use quoted sibling includes. [FabricIdl.cmake](../../opensf/cmake/FabricIdl.cmake)
-links the corresponding targets and prepares the C++-only `opensf/sdk-imports`
-overlay in the build tree. `midl-FabricRuntime.h` links to the original, while `FabricRuntime.h`
-imports the compiled module and supplies legacy macros. This also redirects
-includes inside global module fragments. `check_modules.py` rejects COM
-overlay headers in native `.cpp` dependencies, including transitive includes.
-Shared COM headers import their SDK modules unconditionally. Enable module
-scanning even for sources that import only through a header. The C IID
-definitions still use the original MIDL headers.
+MIDL headers use quoted sibling includes. Only the IDL providers have the
+build tree's `opensf/sdk-imports` overlay on their include path.
+`midl-FabricRuntime.h` links to the original, while `FabricRuntime.h`
+imports its compiled module. When adding a provider, list its prerequisites
+in [FabricIdl.cmake](../../opensf/cmake/FabricIdl.cmake) to match its
+`export import` declarations. CMake does not parse the MIDL include graph.
+
+`check_modules.py` rejects overlay dependencies outside the providers and
+raw SDK include directories in compiler commands. Include non-MIDL status
+codes as `"prebuilt/internal/SfStatus.h"`. Enable module scanning even for
+sources that import only through a header.
 
 For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
 `opensf.fabrictypes` for the SDK result structures. The heap header does

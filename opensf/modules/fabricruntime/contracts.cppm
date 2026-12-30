@@ -1,15 +1,14 @@
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
-#include "FabricRuntime.h"
-#include "FabricRuntime_.h"
 #include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
-#include "FabricContainerActivatorService_.h"
-#include <FabricServiceCommunication_.h>
-#include <FabricTransport_.h>
 
 export module opensf.fabricruntime.contracts;
+
+import opensf.fabriccommon.internal;
+import opensf.fabricruntime.internal;
+import opensf.fabriccontaineractivatorservice.internal;
+import opensf.fabricservicecommunication.internal;
+import opensf.fabrictransport.internal;
 
 export using ::BOOLEAN;
 export using ::DWORD;

@@ -8,7 +8,7 @@
 import opensf.fabrictypes.internal;
 import opensf.fabricruntime.internal;
 #include <FabricAsyncContextBase.h>
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 #include "api/definitions/IDataLossHandler.h"
 #include "data/utilities/IStatefulPartition.h"
 

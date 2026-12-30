@@ -39,7 +39,6 @@ opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
 include(cmake/FabricTypes.cmake)
 include(cmake/FabricIdl.cmake)
-opensf_prepare_sdk_imports()
 
 add_library(SfComponentModules STATIC)
 set_target_properties(SfComponentModules PROPERTIES

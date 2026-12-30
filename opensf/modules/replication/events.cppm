@@ -1,6 +1,6 @@
 module;
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/TraceEventWriter.h"
 
 #include "Reliability/Replication/OperationQueueEventSource.h"

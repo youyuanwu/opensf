@@ -8,7 +8,7 @@
 #include "TestHeaders.h"
 #include "data/testcommon/ComTestPartitionTypes.h"
 #include "testcommon/TransactionalReplicator.TestCommon.Public.h"
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 
 import boost.ut;
 import opensf.common.tracing;

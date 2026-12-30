@@ -5,12 +5,6 @@
 
 module;
 
-#include <FabricContainerActivatorService_.h>
-#include <FabricFaultAnalysisService_.h>
-#include <FabricGatewayResourceManager_.h>
-#include <FabricInfrastructureService_.h>
-#include <FabricTokenValidationService_.h>
-#include <FabricUpgradeOrchestrationService_.h>
 #include <climits>
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComProxyAsyncOperation.h"
@@ -20,6 +14,13 @@ module;
 #include "api/definitions/InterfacePointers.h"
 
 export module opensf.api.agents;
+
+import opensf.fabriccontaineractivatorservice.internal;
+import opensf.fabricfaultanalysisservice.internal;
+import opensf.fabricgatewayresourcemanager.internal;
+import opensf.fabricinfrastructureservice.internal;
+import opensf.fabrictokenvalidationservice.internal;
+import opensf.fabricupgradeorchestrationservice.internal;
 
 export using ::IFabricContainerActivatorService;
 export using ::IFabricContainerActivatorService2;

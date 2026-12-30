@@ -231,7 +231,7 @@ if(BUILD_SF_NATIVE)
     target_include_directories(objects_serialization PRIVATE ktl/src/inc ktl/src/linuxinc)
 
     include_directories(. src shared shared/serialization/inc
-        src/prebuilt/sdk src/prebuilt/internal "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
+        "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
         ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
 

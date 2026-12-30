@@ -2,7 +2,7 @@
 #include "data/txnreplicator/common/AbortReason.h"
 #include "data/txnreplicator/common/TransactionStateMachine.h"
 #include <FabricAbi.h>
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 
 import boost.ut;
 

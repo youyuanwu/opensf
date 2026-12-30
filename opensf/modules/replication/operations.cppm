@@ -1,6 +1,7 @@
 module;
 
-#include <FabricRuntime.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime;
 #include "Common/ComUnknownBase.h"
 #include "Common/ComponentRoot.h"
 #include "Common/MoveCPtr.h"

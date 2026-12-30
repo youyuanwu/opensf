@@ -1,7 +1,7 @@
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "Common/ComContracts.h"
+import opensf.fabricruntime.internal;
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ComStringResult.h"

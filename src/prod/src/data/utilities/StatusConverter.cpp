@@ -7,7 +7,7 @@
 #include "Common/AssertWF.h"
 #include "Common/VariableArgument.h"
 #include <winerror.h>
-#include <SfStatus.h>
+#include "prebuilt/internal/SfStatus.h"
 
 import opensf.data.status;
 
