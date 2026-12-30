@@ -27,7 +27,7 @@ namespace Naming
         __declspec (property(get=get_SecondaryLocations)) std::vector<std::wstring> const & SecondaryLocations;
         std::vector<std::wstring>  const & get_SecondaryLocations() { return secondaryLocations_; }
         
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w.Write("SecondaryLocationsHeader{");
             for (auto const & location : secondaryLocations_)

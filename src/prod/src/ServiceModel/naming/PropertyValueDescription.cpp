@@ -45,34 +45,34 @@ namespace Naming
     // The biggest difference between the typed value classes is the way the Value's
     // ByteBuffer is created. Define those functions here for each type.
 
-    ErrorCode BinaryPropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
+    ErrorCode BinaryPropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
         buffer = ByteBuffer(value_);
         return ErrorCode::Success();
     }
 
-    ErrorCode Int64PropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
+    ErrorCode Int64PropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
         std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(int64));
         return ErrorCode::Success();
     }
 
-    ErrorCode DoublePropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
+    ErrorCode DoublePropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
         std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(double));
         return ErrorCode::Success();
     }
 
-    ErrorCode StringPropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
+    ErrorCode StringPropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
         std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(value_.data());
         buffer = ByteBuffer(ptr, ptr + StringUtility::GetDataLength(value_.data()));
         return ErrorCode::Success();
     }
 
-    ErrorCode GuidPropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
+    ErrorCode GuidPropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
         std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(Guid));

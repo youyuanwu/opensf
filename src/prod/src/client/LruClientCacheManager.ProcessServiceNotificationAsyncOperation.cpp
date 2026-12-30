@@ -20,8 +20,8 @@ using namespace Naming;
 StringLiteral const TraceComponent("CacheManager.ProcessServiceNotificationAsyncOperation");
 
 LruClientCacheManager::ProcessServiceNotificationAsyncOperation::ProcessServiceNotificationAsyncOperation(
-    LruClientCacheManager & owner,
-    ServiceNotification & notification,
+    /* [in] */ LruClientCacheManager & owner,
+    /* [in] */ ServiceNotification & notification,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -44,7 +44,7 @@ LruClientCacheManager::ProcessServiceNotificationAsyncOperation::ProcessServiceN
 
 ErrorCode LruClientCacheManager::ProcessServiceNotificationAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    vector<ServiceNotificationResultSPtr> & results)
+    /* [out] */ vector<ServiceNotificationResultSPtr> & results)
 {
     auto casted = AsyncOperation::End<ProcessServiceNotificationAsyncOperation>(operation);
 
@@ -58,7 +58,7 @@ ErrorCode LruClientCacheManager::ProcessServiceNotificationAsyncOperation::End(
     return casted->Error;
 }
 
-void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::InitializeStes(ServiceNotification & notification)
+void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::InitializeStes(/* [in] */ ServiceNotification & notification)
 {
     auto partitions = notification.TakePartitions();
 

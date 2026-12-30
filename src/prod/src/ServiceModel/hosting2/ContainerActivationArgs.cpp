@@ -49,8 +49,8 @@ ContainerActivationArgs::ContainerActivationArgs(
 }
 
 ErrorCode ContainerActivationArgs::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_ACTIVATION_ARGS & fabricActivationArgs) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_ACTIVATION_ARGS & fabricActivationArgs) const
 {
     fabricActivationArgs.IsUserLocalSystem = this->IsUserLocalSystem;
     fabricActivationArgs.AppHostId = heap.AddString(this->AppHostId);

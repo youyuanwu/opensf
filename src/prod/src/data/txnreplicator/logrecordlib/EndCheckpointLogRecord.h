@@ -20,27 +20,27 @@ namespace Data
             // Used during recovery
             //
             static EndCheckpointLogRecord::SPtr Create(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                IndexingLogRecord & invalidIndexLogRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BeginCheckpointLogRecord & invalidBeginCheckpointLog,
-                KAllocator & allocator);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ IndexingLogRecord & invalidIndexLogRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BeginCheckpointLogRecord & invalidBeginCheckpointLog,
+                /* [in] */ KAllocator & allocator);
 
             static EndCheckpointLogRecord::SPtr Create(
-                BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-                IndexingLogRecord & logHeadRecord,
-                std::int64_t lsn,
-                PhysicalLogRecord * const linkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const linkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             static EndCheckpointLogRecord::SPtr CreateOneEndCheckpointLogRecord(
-                BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-                IndexingLogRecord & logHeadRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             virtual std::wstring ToString() const override;
 
@@ -67,44 +67,44 @@ namespace Data
             }
 
             bool FreePreviousLinksLowerThanPsn(
-                std::int64_t newHeadpsn,
-                InvalidLogRecords & invalidLogRecords) override;
+                /* [in] */ std::int64_t newHeadpsn,
+                /* [in] */ InvalidLogRecords & invalidLogRecords) override;
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
         private:
 
             EndCheckpointLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                IndexingLogRecord & invalidIndexLogRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BeginCheckpointLogRecord & invalidBeginCheckpointLog);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ IndexingLogRecord & invalidIndexLogRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BeginCheckpointLogRecord & invalidBeginCheckpointLog);
 
             EndCheckpointLogRecord(
-                BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-                IndexingLogRecord & logHeadRecord,
-                std::int64_t lsn,
-                PhysicalLogRecord * const linkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const linkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             EndCheckpointLogRecord(
-                BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-                IndexingLogRecord & logHeadRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             static const std::uint32_t DiskSpaceUsed;
 

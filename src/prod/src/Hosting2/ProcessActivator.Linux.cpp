@@ -44,7 +44,7 @@ class ProcessActivator::ActivateAsyncOperation : public AsyncOperation
 
 public:
     ActivateAsyncOperation(
-        ProcessActivator & owner,
+        /* [in] */ ProcessActivator & owner,
         SecurityUserSPtr const & runAs,
         ProcessDescription const & processDescription,
         wstring const & fabricbinPath,
@@ -67,7 +67,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation, 
-        IProcessActivationContextSPtr & activationContext)
+        /* [out] */ IProcessActivationContextSPtr & activationContext)
     {
         auto thisPtr = AsyncOperation::End<ActivateAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -269,7 +269,7 @@ class ProcessActivator::DeactivateAsyncOperation : public AsyncOperation
 
 public:
     DeactivateAsyncOperation(
-        ProcessActivator & owner,
+        /* [in] */ ProcessActivator & owner,
         IProcessActivationContextSPtr const & activationContext,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -397,7 +397,7 @@ AsyncOperationSPtr ProcessActivator::BeginActivate(
 
 ErrorCode ProcessActivator::EndActivate(
     AsyncOperationSPtr const & operation,
-    IProcessActivationContextSPtr & activationContext)
+    /* [out] */ IProcessActivationContextSPtr & activationContext)
 {
     return ActivateAsyncOperation::End(operation, activationContext);
 }

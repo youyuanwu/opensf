@@ -54,7 +54,7 @@ AsyncOperationSPtr SecretManager::BeginGetSecrets(
 
 ErrorCode SecretManager::EndGetSecrets(
     AsyncOperationSPtr const & operationSPtr,
-    vector<Secret> & secrets)
+    /* [out] */ vector<Secret> & secrets)
 {
     AsyncOperationSPtr getOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, getOperationSPtr);
@@ -95,7 +95,7 @@ AsyncOperationSPtr SecretManager::BeginSetSecrets(
 
 ErrorCode SecretManager::EndSetSecrects(
     AsyncOperationSPtr const & operationSPtr,
-    vector<Secret> & secrets)
+    /* [out] */ vector<Secret> & secrets)
 {
     AsyncOperationSPtr setOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, setOperationSPtr);
@@ -135,7 +135,7 @@ AsyncOperationSPtr SecretManager::BeginRemoveSecrets(
 
 ErrorCode SecretManager::EndRemoveSecrets(
     AsyncOperationSPtr const & operationSPtr,
-    vector<SecretReference> & secretReferences)
+    /* [out] */ vector<SecretReference> & secretReferences)
 {
     AsyncOperationSPtr removalOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, removalOperationSPtr);
@@ -175,7 +175,7 @@ AsyncOperationSPtr SecretManager::BeginGetSecretVersions(
 
 ErrorCode SecretManager::EndGetSecretVersions(
     AsyncOperationSPtr const & operationSPtr,
-    vector<SecretReference> & secretReferences)
+    /* [out] */ vector<SecretReference> & secretReferences)
 {
     AsyncOperationSPtr removalOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, removalOperationSPtr);

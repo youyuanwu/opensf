@@ -67,7 +67,7 @@ namespace Hosting2
         void ProcessCodePackageEvent(CodePackageEventDescription eventDescription);
 
         Common::ErrorCode GetCodePackageActivator(
-            Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) override;
+            /* [out] */ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) override;
 
     protected:
         virtual Common::AsyncOperationSPtr OnBeginOpen(

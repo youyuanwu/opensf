@@ -27,7 +27,7 @@ namespace Query
         Common::ErrorCode GenerateQueryAddress(
             Common::ActivityId const & activityId,
             ServiceModel::QueryArgumentMap const & queryArgs,
-            std::wstring & address);
+            /* [out] */ std::wstring & address);
 
         __declspec(property(get=get_AddressString)) std::string const & AddressString;
         std::string const & get_AddressString() const { return addressString_; }

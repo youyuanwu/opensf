@@ -40,7 +40,7 @@ protected:
         ServiceTypeUpdateKind::Enum updateEvent,
         uint64 sequenceNumber);
 
-    bool TryGetMessage(MessageDescription & updateEvent);
+    bool TryGetMessage(/* [out] */ MessageDescription & updateEvent);
 
     void TestServiceTypeUpdatePendingLists::VerifyNextMessage(
         bool expectedHasNext,
@@ -161,7 +161,7 @@ ServiceTypeUpdatePendingLists::ProcessReplyResult TestServiceTypeUpdatePendingLi
     return pendingLists_->TryProcessReply(updateEvent, sequenceNumber);
 }
 
-bool TestServiceTypeUpdatePendingLists::TryGetMessage(MessageDescription & updateEvent)
+bool TestServiceTypeUpdatePendingLists::TryGetMessage(/* [out] */ MessageDescription & updateEvent)
 {
     return pendingLists_->TryGetMessage(updateEvent);
 }

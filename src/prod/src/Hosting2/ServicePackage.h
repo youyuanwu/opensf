@@ -72,7 +72,7 @@ namespace Hosting2
         Common::ErrorCode AnalyzeApplicationUpgrade(
             ServiceModel::ServicePackageVersionInstance const & newPackageVersionInstance,
             ServiceModel::UpgradeType::Enum const upgradeType,
-            CaseInsensitiveStringSet & affectedRuntimeIds);
+            /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
         uint32 GetFailureCount() const;
 
@@ -89,7 +89,7 @@ namespace Hosting2
 
         void NotifyDcaAboutServicePackages();
 
-        Common::ErrorCode IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const;
+        Common::ErrorCode IsCodePackageLockFilePresent(/* [out] */ bool & isCodePackageLockFilePresent) const;
 
     public:
         __declspec(property(get = get_ServicePackageName)) std::wstring const & ServicePackageName;
@@ -123,11 +123,11 @@ namespace Hosting2
         
         Common::ErrorCode LoadServicePackageDescription(
             ServiceModel::ServicePackageVersion const & packageVersion,
-            ServiceModel::ServicePackageDescription & packageDescription);
+            /* [out] */ ServiceModel::ServicePackageDescription & packageDescription);
 
         Common::ErrorCode GetServiceTypes(
             std::wstring const & manifestVersion,
-            std::vector<ServiceTypeInstanceIdentifier> & serviceTypeIds);
+            /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & serviceTypeIds);
 
     protected:
         void OnAbort();

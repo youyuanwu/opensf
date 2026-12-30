@@ -144,9 +144,9 @@ ApplicationUpgradeState::Enum ApplicationUpgradeStatusDescription::GetUpgradeSta
 }
 
 void ApplicationUpgradeStatusDescription::GetUpgradeDomains(
-    wstring &inProgressDomain,
-    vector<wstring> &pendingDomains,
-    vector<wstring> &completedDomains) const
+    /* [out] */ wstring &inProgressDomain,
+    /* [out] */ vector<wstring> &pendingDomains,
+    /* [out] */ vector<wstring> &completedDomains) const
 {
     inProgressDomain = inProgressUpgradeDomain_;
     pendingDomains = pendingUpgradeDomains_;
@@ -156,8 +156,8 @@ void ApplicationUpgradeStatusDescription::GetUpgradeDomains(
 void ApplicationUpgradeStatusDescription::GetChangedUpgradeDomains(
     wstring const & prevInProgress,
     vector<wstring> const & prevCompleted,
-    wstring &changedInProgressDomain,
-    vector<wstring> &changedCompletedDomains) const
+    /* [out] */ wstring &changedInProgressDomain,
+    /* [out] */ vector<wstring> &changedCompletedDomains) const
 {
     UpgradeHelper::GetChangedUpgradeDomains(
         inProgressUpgradeDomain_,
@@ -279,8 +279,8 @@ FABRIC_APPLICATION_UPGRADE_STATE ApplicationUpgradeStatusDescription::ToPublicUp
 }
 
 void ApplicationUpgradeStatusDescription::ToPublicUpgradeDomains(
-    ScopedHeap & heap,
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     UpgradeHelper::ToPublicUpgradeDomains(
         heap,
@@ -291,13 +291,13 @@ void ApplicationUpgradeStatusDescription::ToPublicUpgradeDomains(
 }
 
 ErrorCode ApplicationUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     NamingUri const & prevAppName,
     wstring const & prevAppTypeName,
     wstring const & prevTargetAppTypeVersion,
     wstring const & prevInProgress,
     vector<wstring> const & prevCompleted,
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     if (prevAppName != this->GetApplicationName())
     {
@@ -344,8 +344,8 @@ wchar_t const * ApplicationUpgradeStatusDescription::ToPublicNextUpgradeDomain()
 }
 
 void ApplicationUpgradeStatusDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_APPLICATION_UPGRADE_PROGRESS & progressResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_UPGRADE_PROGRESS & progressResult) const
 {
     if (upgradeDescription_)
     {

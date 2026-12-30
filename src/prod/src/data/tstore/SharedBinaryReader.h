@@ -18,12 +18,12 @@ namespace Data
         public:
             static ktl::StatusCode
                 Create(
-                    KAllocator& Allocator,
-                    KBuffer& buffer,
-                    SharedBinaryReader::SPtr& Result);
+                    /* [in] */ KAllocator& Allocator,
+                    /* [in] */ KBuffer& buffer,
+                    /* [out] */ SharedBinaryReader::SPtr& Result);
 
         private:
-            SharedBinaryReader(KBuffer& buffer);
+            SharedBinaryReader(/* [in] */ KBuffer& buffer);
         };
     }
 }

@@ -15,14 +15,14 @@ namespace Data
         class Sort
         {
         public:
-            typedef KDelegate<std::int32_t(T const & KeyOne, T const & KeyTwo)> ComparisonFunctionType;
+            typedef KDelegate<std::int32_t(/* [in] */ T const & KeyOne, /* [in] */ T const & KeyTwo)> ComparisonFunctionType;
 
         public:
             static std::int32_t BinarySearch(
-                T const & value,
-                bool isAscending,
-                ComparisonFunctionType comparer,
-                KSharedPtr<KSharedArray<T>> & array)
+                /* [in] */ T const & value,
+                /* [in] */ bool isAscending,
+                /* [in] */ ComparisonFunctionType comparer,
+                /* [in][out] */ KSharedPtr<KSharedArray<T>> & array)
             {
                 return BinarySearch(value, isAscending, comparer, *array);
             }
@@ -41,10 +41,10 @@ namespace Data
             // the complement of the position which is the index of the first element that is larger than the value(in ascending case). So if the function 
             // returns a negative value, use a complement to get the position to insert to keep order.
             static std::int32_t BinarySearch(
-                T const & value,
-                bool isAscending,
-                ComparisonFunctionType comparer,
-                KArray<T> const & array)
+                /* [in] */ T const & value,
+                /* [in] */ bool isAscending,
+                /* [in] */ ComparisonFunctionType comparer,
+                /* [in] */ KArray<T> const & array)
             {
                 // if the ordering of the array is different, just change the sign of the comparer
                 // Get the initial range of the array
@@ -107,11 +107,11 @@ namespace Data
             // In the case of array with few unique items, quick sort is not considered better then other sorting algorithm, because 
             // it easily goes to worst case.
             static void QuickSort(
-                std::int32_t left,
-                std::int32_t right,
-                bool isAscending,
-                ComparisonFunctionType comparer,
-                std::span<T> array)
+                /* [in] */ std::int32_t left,
+                /* [in] */ std::int32_t right,
+                /* [in] */ bool isAscending,
+                /* [in] */ ComparisonFunctionType comparer,
+                /* [in][out] */ std::span<T> array)
             {
                 // if the ordering of the array is different, just change the sign of the comparer
                 std::int32_t sign = isAscending ? -1 : 1;
@@ -168,9 +168,9 @@ namespace Data
             }
 
             static void QuickSort(
-                bool isAscending,
-                ComparisonFunctionType comparer,
-                KSharedPtr<KSharedArray<T>> & array)
+                /* [in] */ bool isAscending,
+                /* [in] */ ComparisonFunctionType comparer,
+                /* [in][out] */ KSharedPtr<KSharedArray<T>> & array)
             {
                 QuickSort(isAscending, comparer, std::span<T>(*array));
             }

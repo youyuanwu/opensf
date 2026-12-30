@@ -14,13 +14,13 @@ using namespace Data;
 using namespace Data::StateManager;
 
 ktl::StatusCode RedoOperationData::Create(
-    Utilities::PartitionedReplicaId const & traceId,
-    KString const & typeName,
-    OperationData const * const initializationParameters,
-    std::int64_t parentStateProviderId,
-    SerializationMode::Enum serailizationMode,
-    KAllocator & allocator,
-    CSPtr & result)
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KString const & typeName,
+    /* [in] */ OperationData const * const initializationParameters,
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in] */ SerializationMode::Enum serailizationMode,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ CSPtr & result)
 {
     std::int32_t bufferCountIncludeHeader = 1;
 
@@ -59,10 +59,10 @@ ktl::StatusCode RedoOperationData::Create(
 }
 
 ktl::StatusCode RedoOperationData::Create(
-    Utilities::PartitionedReplicaId const & traceId,
-    KAllocator & allocator,
-    OperationData const * const operationData,
-    CSPtr & result)
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const operationData,
+    /* [out] */ CSPtr & result)
 {
     // State Manager always at least creates OperationData of one buffer to keeps dispatching information.
     ASSERT_IFNOT(
@@ -112,13 +112,13 @@ ktl::StatusCode RedoOperationData::Create(
 }
 
 ktl::StatusCode RedoOperationData::Deserialize(
-    Utilities::PartitionedReplicaId const & traceId,
-    KAllocator & allocator,
-    OperationData const * const operationData,
-    std::int32_t & bufferCount,
-    KString::SPtr & typeName,
-    OperationData::CSPtr & initializationParameters,
-    std::int64_t & parentId) noexcept
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const operationData,
+    /* [out] */ std::int32_t & bufferCount,
+    /* [out] */ KString::SPtr & typeName,
+    /* [out] */ OperationData::CSPtr & initializationParameters,
+    /* [out] */ std::int64_t & parentId) noexcept
 {
     ASSERT_IFNOT(
         operationData != nullptr,
@@ -190,13 +190,13 @@ ktl::StatusCode RedoOperationData::Deserialize(
 }
 
 ktl::StatusCode RedoOperationData::DeserializeNativeOperation(
-    Utilities::PartitionedReplicaId const & traceId,
-    Utilities::BinaryReader & reader,
-    KAllocator & allocator,
-    OperationData const * const operationData,
-    std::int32_t & bufferCount,
-    OperationData::CSPtr & initializationParameters,
-    std::int64_t & parentId) noexcept
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ Utilities::BinaryReader & reader,
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const operationData,
+    /* [out] */ std::int32_t & bufferCount,
+    /* [out] */ OperationData::CSPtr & initializationParameters,
+    /* [out] */ std::int64_t & parentId) noexcept
 {
     ASSERT_IFNOT(
         bufferCount < NULL_OPERATIONDATA,
@@ -222,12 +222,12 @@ ktl::StatusCode RedoOperationData::DeserializeNativeOperation(
 }
 
 ktl::StatusCode RedoOperationData::DeserializeManagedOperation(
-    Utilities::PartitionedReplicaId const & traceId,
-    Utilities::BinaryReader & reader,
-    KAllocator & allocator,
-    std::int32_t & bufferCount,
-    OperationData::CSPtr & initializationParameters,
-    std::int64_t & parentId) noexcept
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ Utilities::BinaryReader & reader,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::int32_t & bufferCount,
+    /* [out] */ OperationData::CSPtr & initializationParameters,
+    /* [out] */ std::int64_t & parentId) noexcept
 {
     ASSERT_IFNOT(
         bufferCount >= 0,
@@ -269,7 +269,7 @@ ktl::StatusCode RedoOperationData::DeserializeManagedOperation(
 }
 
 ktl::StatusCode RedoOperationData::Serialize(
-    SerializationMode::Enum serailizationMode) noexcept
+    /* [in] */ SerializationMode::Enum serailizationMode) noexcept
 {
     if (serailizationMode == SerializationMode::Managed || initializationParametersCSPtr_ == nullptr)
     {
@@ -381,12 +381,12 @@ std::int64_t RedoOperationData::get_ParentId() const
 }
 
 RedoOperationData::RedoOperationData(
-    Utilities::PartitionedReplicaId const & traceId,
-    std::int32_t bufferCountIncludeHeader,
-    KString const & typeName,
-    std::int64_t parentStateProviderId,
-    SerializationMode::Enum serailizationMode,
-    OperationData const * const initializationParameters) noexcept
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ std::int32_t bufferCountIncludeHeader,
+    /* [in] */ KString const & typeName,
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in] */ SerializationMode::Enum serailizationMode,
+    /* [in][optional] */ OperationData const * const initializationParameters) noexcept
     : OperationData()
     , PartitionedReplicaTraceComponent(traceId)
     , bufferCountIncludeHeader_(bufferCountIncludeHeader)
@@ -406,11 +406,11 @@ RedoOperationData::RedoOperationData(
 }
 
 RedoOperationData::RedoOperationData(
-    Utilities::PartitionedReplicaId const & traceId,
-    std::int32_t bufferCountIncludeHeader,
-    KString const & typeName,
-    std::int64_t parentStateProviderId,
-    OperationData const * const initializationParameters) noexcept
+    /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ std::int32_t bufferCountIncludeHeader,
+    /* [in] */ KString const & typeName,
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in][optional] */ OperationData const * const initializationParameters) noexcept
     : OperationData()
     , PartitionedReplicaTraceComponent(traceId)
     , bufferCountIncludeHeader_(bufferCountIncludeHeader)

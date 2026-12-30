@@ -127,7 +127,7 @@ bool Common::Config::TryParse<FabricVersionInstance>(FabricVersionInstance & res
     return FabricVersionInstance::FromString(value, result).IsSuccess();
 }
 
-ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, FabricVersionInstance & fabricVersionInstance)
+ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, /* [out] */ FabricVersionInstance & fabricVersionInstance)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(fabricVersionInstanceString, tokens, Delimiter);

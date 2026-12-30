@@ -118,9 +118,9 @@ extern "C" {
 //
 //
 typedef std::uint8_t (*KInvariantCalloutType)(
-    const char* Condition,
-    const char* File,
-    std::uint32_t Line
+    /* [in] */ const char* Condition,
+    /* [in] */ const char* File,
+    /* [in] */ std::uint32_t Line
     );
 
 
@@ -140,7 +140,7 @@ typedef std::uint8_t (*KInvariantCalloutType)(
 //
 //
 KInvariantCalloutType SetKInvariantCallout(
-    KInvariantCalloutType Callout
+    /* [in] */ KInvariantCalloutType Callout
 );
 
 extern std::atomic<KInvariantCalloutType> KInvariantCallout;

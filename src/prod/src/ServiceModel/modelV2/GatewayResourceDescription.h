@@ -92,7 +92,7 @@ namespace ServiceModel
 
             Common::ErrorCode TryValidate(std::wstring const & traceId) const override;
 
-            void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY_CHAIN()
@@ -107,7 +107,7 @@ namespace ServiceModel
             FABRIC_FIELDS_01(Properties)
 
             std::wstring ToString() const;
-            static Common::ErrorCode FromString( std::wstring const & str, GatewayResourceDescription & description);
+            static Common::ErrorCode FromString( std::wstring const & str, /* [out] */ GatewayResourceDescription & description);
 
         public:
             GatewayProperties Properties;

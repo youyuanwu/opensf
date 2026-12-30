@@ -18,8 +18,8 @@ namespace Data
       public:
          static ktl::StatusCode
             Create(
-               KAllocator& Allocator,
-               SharedBinaryWriter::SPtr& Result);
+               /* [in] */ KAllocator& Allocator,
+               /* [out] */ SharedBinaryWriter::SPtr& Result);
       };
    }
 }

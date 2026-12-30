@@ -36,7 +36,7 @@ class ComStateProvider::UpdateEpochOperationContext :
         ComAsyncOperationContext)
 
     public:
-        UpdateEpochOperationContext(ComStateProvider & owner)
+        UpdateEpochOperationContext(/* [in] */ ComStateProvider & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             epoch_(),
@@ -49,10 +49,10 @@ class ComStateProvider::UpdateEpochOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            FABRIC_EPOCH const * epoch,
-            FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ FABRIC_EPOCH const * epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -66,7 +66,7 @@ class ComStateProvider::UpdateEpochOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -124,7 +124,7 @@ class ComStateProvider::OnDataLossOperationContext :
         ComAsyncOperationContext)
 
     public:
-        OnDataLossOperationContext(ComStateProvider & owner)
+        OnDataLossOperationContext(/* [in] */ ComStateProvider & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             isStateChanged_(false)
@@ -135,7 +135,7 @@ class ComStateProvider::OnDataLossOperationContext :
         {
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context, BOOLEAN * isStateChanged)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, /* [out] */ BOOLEAN * isStateChanged)
         {
             if (context == NULL) { return E_POINTER; }
             if (isStateChanged == NULL) { return E_POINTER; }
@@ -189,10 +189,10 @@ ComStateProvider::~ComStateProvider()
 
 
 HRESULT ComStateProvider::BeginUpdateEpoch( 
-    FABRIC_EPOCH const * epoch,
-    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-    IFabricAsyncOperationCallback *callback,
-    IFabricAsyncOperationContext **context)
+    /* [in] */ FABRIC_EPOCH const * epoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [out] */ IFabricAsyncOperationContext **context)
 {
     auto error = impl_->Test_GetBeginUpdateEpochInjectedFault();
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -216,13 +216,13 @@ HRESULT ComStateProvider::BeginUpdateEpoch(
 }
 
 HRESULT ComStateProvider::EndUpdateEpoch( 
-    IFabricAsyncOperationContext *context)
+    /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(UpdateEpochOperationContext::End(context));
 }
 
 HRESULT ComStateProvider::GetLastCommittedSequenceNumber(
-    FABRIC_SEQUENCE_NUMBER * sequenceNumber)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber)
 {
     if (sequenceNumber == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -231,8 +231,8 @@ HRESULT ComStateProvider::GetLastCommittedSequenceNumber(
 }
 
 HRESULT ComStateProvider::BeginOnDataLoss(
-    IFabricAsyncOperationCallback * callback,
-    IFabricAsyncOperationContext ** context)
+    /* [in] */ IFabricAsyncOperationCallback * callback,
+    /* [out] */ IFabricAsyncOperationContext ** context)
 {
     ComPointer<IUnknown> rootCPtr;
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
@@ -251,14 +251,14 @@ HRESULT ComStateProvider::BeginOnDataLoss(
 }
 
 HRESULT ComStateProvider::EndOnDataLoss(
-    IFabricAsyncOperationContext * context,
-    BOOLEAN * isStateChangedResult)
+    /* [in] */ IFabricAsyncOperationContext * context,
+    /* [out] */ BOOLEAN * isStateChangedResult)
 {
     return ComUtility::OnPublicApiReturn(OnDataLossOperationContext::End(context, isStateChangedResult));
 }
 
 HRESULT ComStateProvider::GetCopyContext(
-    IFabricOperationDataStream ** context)
+    /* [out] */ IFabricOperationDataStream ** context)
 {
     if (context == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -271,9 +271,9 @@ HRESULT ComStateProvider::GetCopyContext(
 }
     
 HRESULT ComStateProvider::GetCopyState(
-    FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
-    IFabricOperationDataStream * context,
-    IFabricOperationDataStream ** enumerator)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
+    /* [in] */ IFabricOperationDataStream * context,
+    /* [out] */ IFabricOperationDataStream ** enumerator)
 {
     if (enumerator == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 

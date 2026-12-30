@@ -54,7 +54,7 @@ FabricNodeContextResult::~FabricNodeContextResult()
 
 Common::ErrorCode FabricNodeContextResult::GetDirectory(
     std::wstring const& logicalDirectoryName,
-    std::wstring & directoryPath)
+    /* [out] */ std::wstring & directoryPath)
 {
 
     auto iter = logicalNodeDirectories_.find(logicalDirectoryName);

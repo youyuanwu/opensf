@@ -53,8 +53,8 @@ DeployedApplicationHealthStateChunk::~DeployedApplicationHealthStateChunk()
 }
 
 ErrorCode DeployedApplicationHealthStateChunk::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK & publicDeployedApplicationHealthStateChunk) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK & publicDeployedApplicationHealthStateChunk) const
 {
     publicDeployedApplicationHealthStateChunk.NodeName = heap.AddString(nodeName_);
 
@@ -96,7 +96,7 @@ ErrorCode DeployedApplicationHealthStateChunk::FromPublicApi(FABRIC_DEPLOYED_APP
     return ErrorCode::Success();
 }
 
-void DeployedApplicationHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedApplicationHealthStateChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeployedApplicationHealthStateChunk({0}: {1}, {2} deployed service packages)", nodeName_, healthState_, deployedServicePackageHealthStateChunks_.Count);
 }

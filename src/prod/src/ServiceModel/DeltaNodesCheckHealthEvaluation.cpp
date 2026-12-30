@@ -88,8 +88,8 @@ ErrorCode DeltaNodesCheckHealthEvaluation::FromPublicApi(
 }
 
 ErrorCode DeltaNodesCheckHealthEvaluation::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicDeltaNodesCheckHealthEvaluation = heap.AddItem<FABRIC_DELTA_NODES_CHECK_HEALTH_EVALUATION>();
 

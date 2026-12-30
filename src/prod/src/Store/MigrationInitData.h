@@ -12,7 +12,7 @@ namespace Store
         MigrationInitData();
 
         Common::ErrorCode FromBytes(std::vector<byte> const &);
-        Common::ErrorCode ToBytes(std::vector<byte> &);
+        Common::ErrorCode ToBytes(/* [out] */ std::vector<byte> &);
         
         __declspec (property(get=get_TargetReplicaSetSize)) int TargetReplicaSetSize;
         int get_TargetReplicaSetSize() const { return targetReplicaSetSize_; }
@@ -28,7 +28,7 @@ namespace Store
         void SetPhase(Common::Guid, MigrationPhase::Enum);
         MigrationPhase::Enum GetPhase(Common::Guid);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_04(targetReplicaSetSize_, minReplicaSetSize_, partitionPhaseMap_, settings_);
 
@@ -41,7 +41,7 @@ namespace Store
         public:
             PartitionInitData();
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
             FABRIC_FIELDS_01(TargetPhase);
 

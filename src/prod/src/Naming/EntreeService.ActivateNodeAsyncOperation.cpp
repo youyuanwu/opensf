@@ -18,7 +18,7 @@ namespace Naming
     using namespace Federation;
 
     EntreeService::ActivateNodeAsyncOperation::ActivateNodeAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

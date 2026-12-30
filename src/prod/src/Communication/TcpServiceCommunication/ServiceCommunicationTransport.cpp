@@ -267,7 +267,7 @@ class  ServiceCommunicationTransport::OnDisconnectAsyncOperation
 
 public:
     OnDisconnectAsyncOperation(
-        IServiceConnectionHandlerPtr const & connectHandler,
+        /* [in] */ IServiceConnectionHandlerPtr const & connectHandler,
         ClientConnectionStateInfoSPtr const & clientInfo,
         wstring const & serviceLocation,
         wstring const & traceId,
@@ -388,7 +388,7 @@ protected:
     virtual Common::ErrorCode OnEndOperation(
         Common::AsyncOperationSPtr const & operation,
         ClientConnectionStateInfoSPtr const & /* unused */,
-        ErrorCode & output)
+        /* [out] */ ErrorCode & output)
     {
         output = OnDisconnectAsyncOperation::End(operation);
         return output;
@@ -642,7 +642,7 @@ bool ServiceCommunicationTransport::IsClosed()
 
 ErrorCode ServiceCommunicationTransport::RegisterCommunicationListener(
     ServiceMethodCallDispatcherSPtr  const &  dispatcher,
-    std::wstring & endpointAddress)
+    /* [out] */ std::wstring & endpointAddress)
 {
     WriteInfo(TraceType, this->traceId_, "Registering Listener {0}", dispatcher->ServiceInfo);
 
@@ -728,7 +728,7 @@ ServiceCommunicationTransport::~ServiceCommunicationTransport()
     WriteInfo(TraceType, this->traceId_, "destructing ServiceCommunicationTransport {0} ", this->listenAddress_);
 }
 
-ErrorCode ServiceCommunicationTransport::GenerateEndpoint(std::wstring const & location, std::wstring & endpointAddress)
+ErrorCode ServiceCommunicationTransport::GenerateEndpoint(std::wstring const & location, /* [out] */ std::wstring & endpointAddress)
 {
     StringWriter(endpointAddress).Write(this->listenAddress_);
     StringWriter(endpointAddress).Write(Constants::ListenAddressPathDelimiter);

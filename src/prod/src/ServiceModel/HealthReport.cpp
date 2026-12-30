@@ -1195,8 +1195,8 @@ HealthReport HealthReport::CreateHealthInformationForDelete(
 }
 
 ErrorCode HealthReport::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto commonHealthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     auto error = this->ToCommonPublicApi(heap, *commonHealthInformation);
@@ -1267,7 +1267,7 @@ wstring const& HealthReport::get_EntityPropertyId() const
     return entityPropertyId_;
 }
 
-void HealthReport::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthReport::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     CheckEntityExists();
     writer.Write("HealthReport({0} instance={1} {2} {3} {4} ttl={5} sn={6} {7} removeWhenExpired={8} {9} priority {10})",

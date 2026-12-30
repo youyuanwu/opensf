@@ -12,10 +12,10 @@ import std;
 using namespace Data::LoggingReplicator;
 
 ktl::StatusCode NotificationKey::Create(
-    std::int64_t stateProviderId,
-    std::int64_t visibilitySequencenNumber,
-    KAllocator& allocator,
-    SPtr& result) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t visibilitySequencenNumber,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr& result) noexcept
 {
     result = _new(NOTIFICATION_KEY_TAG, allocator) NotificationKey(stateProviderId, visibilitySequencenNumber);
     if (result == nullptr)
@@ -47,8 +47,8 @@ std::int64_t NotificationKey::get_VisibilitySequenceNumber() const
 }
 
 NotificationKey::NotificationKey(
-    std::int64_t stateProviderId,
-    std::int64_t visibilitySequencenNumber) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t visibilitySequencenNumber) noexcept
     : stateProviderId_(stateProviderId)
     , visibilitySequenceNumber_(visibilitySequencenNumber)
 {

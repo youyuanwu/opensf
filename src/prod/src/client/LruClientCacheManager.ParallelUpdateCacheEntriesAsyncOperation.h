@@ -19,7 +19,7 @@ namespace Client
 
     public:
         ParallelUpdateCacheEntriesAsyncOperation(
-            LruClientCacheManager &,
+            /* [in] */ LruClientCacheManager &,
             std::multimap<Common::NamingUri, Naming::ResolvedServicePartitionSPtr> &&,
             Common::ActivityId const &,
             Common::TimeSpan const,
@@ -28,7 +28,7 @@ namespace Client
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const &,
-            std::vector<Naming::ResolvedServicePartitionSPtr> &);
+            /* [out] */ std::vector<Naming::ResolvedServicePartitionSPtr> &);
 
         void OnStart(Common::AsyncOperationSPtr const &);
 

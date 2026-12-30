@@ -18,7 +18,7 @@ namespace Naming
     using namespace Federation;
 
     EntreeService::RemoveNodeDeactivationsAsyncOperation::RemoveNodeDeactivationsAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

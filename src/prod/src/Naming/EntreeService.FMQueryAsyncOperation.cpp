@@ -20,7 +20,7 @@ namespace Naming
     using namespace Query;
 
     EntreeService::FMQueryAsyncOperation::FMQueryAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         bool isTargetFMM,
         TimeSpan timeout,

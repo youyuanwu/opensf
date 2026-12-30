@@ -16,9 +16,9 @@ namespace ServiceModel
     public:                                                                                             \
         QueryResultListWrapper() : QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(), serviceModelTypeItem_() { } \
                                                                                                         \
-        explicit QueryResultListWrapper(std::vector<TYPE_SERVICEMODEL> && itemList): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(move(itemList)), serviceModelTypeItem_() { } \
+        explicit QueryResultListWrapper(/* [in] */ std::vector<TYPE_SERVICEMODEL> && itemList): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(move(itemList)), serviceModelTypeItem_() { } \
                                                                                                         \
-        explicit QueryResultListWrapper(std::unique_ptr<TYPE_SERVICEMODEL> && item): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(), serviceModelTypeItem_(move(item)) { } \
+        explicit QueryResultListWrapper(/* [in] */ std::unique_ptr<TYPE_SERVICEMODEL> && item): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(), serviceModelTypeItem_(move(item)) { } \
                                                                                                         \
         QueryResultListWrapper const & operator = (QueryResultListWrapper && other)                     \
         {                                                                                               \
@@ -31,17 +31,17 @@ namespace ServiceModel
             return *this;                                                                               \
         }                                                                                               \
                                                                                                         \
-        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateListWrapper(std::vector<TYPE_SERVICEMODEL> && itemList) \
+        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateListWrapper(/* [in] */ std::vector<TYPE_SERVICEMODEL> && itemList) \
         {                                                                                               \
             return std::make_unique<QueryResultListWrapper>(move(itemList));                         \
         }                                                                                               \
                                                                                                         \
-        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateItemWrapper(std::unique_ptr<TYPE_SERVICEMODEL> && item) \
+        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateItemWrapper(/* [in] */ std::unique_ptr<TYPE_SERVICEMODEL> && item) \
         {                                                                                               \
             return std::make_unique<QueryResultListWrapper>(move(item));                             \
         }                                                                                               \
                                                                                                         \
-        virtual void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT_LIST & list) \
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT_LIST & list) \
         {                                                                                               \
             list.Count = static_cast<decltype(list.Count)>(serviceModelTypeList_.size());                              \
             auto resultArray = heap.AddArray<TYPE_IDL>(serviceModelTypeList_.size());                   \
@@ -55,7 +55,7 @@ namespace ServiceModel
             list.Items = resultArray.GetRawArray();                                                     \
         }                                                                                               \
                                                                                                         \
-        virtual void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT_ITEM & queryResultItem) \
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT_ITEM & queryResultItem) \
         {                                                                                               \
             auto resultItem = heap.AddItem<TYPE_IDL>();                                                 \
             queryResultItem.Kind = IDL_ENUM;                                                            \
@@ -99,9 +99,9 @@ namespace ServiceModel
     public:                                                                                             \
         QueryResultListWrapper() : QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(), serviceModelTypeItem_() { } \
                                                                                                         \
-        explicit QueryResultListWrapper(std::vector<TYPE_SERVICEMODEL> && itemList): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(move(itemList)), serviceModelTypeItem_() { } \
+        explicit QueryResultListWrapper(/* [in] */ std::vector<TYPE_SERVICEMODEL> && itemList): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(move(itemList)), serviceModelTypeItem_() { } \
                                                                                                         \
-        explicit QueryResultListWrapper(std::unique_ptr<TYPE_SERVICEMODEL> && item): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(), serviceModelTypeItem_(move(item)) { } \
+        explicit QueryResultListWrapper(/* [in] */ std::unique_ptr<TYPE_SERVICEMODEL> && item): QueryResultListWrapperBase(SERVICE_MODEL_ENUM), serviceModelTypeList_(), serviceModelTypeItem_(move(item)) { } \
                                                                                                         \
         QueryResultListWrapper const & operator = (QueryResultListWrapper && other)                     \
         {                                                                                               \
@@ -114,12 +114,12 @@ namespace ServiceModel
             return *this;                                                                               \
         }                                                                                               \
                                                                                                         \
-        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateListWrapper(std::vector<TYPE_SERVICEMODEL> && itemList) \
+        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateListWrapper(/* [in] */ std::vector<TYPE_SERVICEMODEL> && itemList) \
         {                                                                                               \
             return std::make_unique<QueryResultListWrapper>(move(itemList));                         \
         }                                                                                               \
                                                                                                         \
-        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateItemWrapper(std::unique_ptr<TYPE_SERVICEMODEL> && item) \
+        static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateItemWrapper(/* [in] */ std::unique_ptr<TYPE_SERVICEMODEL> && item) \
         {                                                                                               \
             return std::make_unique<QueryResultListWrapper>(move(item));                             \
         }                                                                                               \

@@ -18,8 +18,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(DIFFERENTIALSTATEVERSIONS_TAG, allocator) DifferentialStateVersions();
@@ -52,12 +52,12 @@ namespace Data
                 return previousVersionSPtr_.Get();
             }
 
-            void SetCurrentVersion(VersionedItem<TValue>& value)
+            void SetCurrentVersion(/* [in] */ VersionedItem<TValue>& value)
             {
                 currentVersionSPtr_.Put(std::move(&value));
             }
 
-            void SetPreviousVersion(KSharedPtr<VersionedItem<TValue>> value)
+            void SetPreviousVersion(/* [in] */ KSharedPtr<VersionedItem<TValue>> value)
             {
                 previousVersionSPtr_.Put(std::move(value));
             }

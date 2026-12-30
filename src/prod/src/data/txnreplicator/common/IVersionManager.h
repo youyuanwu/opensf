@@ -28,8 +28,8 @@ namespace TxnReplicator
         /// Otherwise, the task will fire when the checkpoint can be removed.
         /// </returns>
         virtual ktl::Awaitable<ktl::StatusCode> TryRemoveCheckpointAsync(
-            std::int64_t checkpointLsnToBeRemoved,
-            std::int64_t nextCheckpointLsn) noexcept = 0;
+            /* [in] */ std::int64_t checkpointLsnToBeRemoved,
+            /* [in] */ std::int64_t nextCheckpointLsn) noexcept = 0;
 
         /// <summary>
         /// Called to determine whether relevant version is currently being referenced by a snapshot transaction.
@@ -40,9 +40,9 @@ namespace TxnReplicator
         /// <param name="nextCommitSequenceNumber"></param>
         /// <returns></returns>
         virtual ktl::StatusCode TryRemoveVersion(
-            std::int64_t stateProviderId,
-            std::int64_t commitLsn,
-            std::int64_t nextCommitLsn,
-            TryRemoveVersionResult::SPtr & result) noexcept = 0;
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ std::int64_t commitLsn,
+            /* [in] */ std::int64_t nextCommitLsn,
+            /* [out] */ TryRemoveVersionResult::SPtr & result) noexcept = 0;
     };
 }

@@ -22,7 +22,7 @@ namespace Hosting2
 {
     namespace ContainerEventType
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -34,7 +34,7 @@ namespace Hosting2
             }
         }
 
-        ErrorCode FromPublicApi(FABRIC_CONTAINER_EVENT_TYPE publicLevel, Enum & internalLevel)
+        ErrorCode FromPublicApi(/* [in] */ FABRIC_CONTAINER_EVENT_TYPE publicLevel, /* [out] */ Enum & internalLevel)
         {
             switch (publicLevel)
             {

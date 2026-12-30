@@ -14,10 +14,10 @@ namespace Query
         static Common::GlobalWString ReservedCharacters;
 
         QueryAddress(std::wstring const & queryAddress);
-        Common::ErrorCode GetNextSegmentTo(std::wstring const & segment, std::wstring & segmentAddress, std::wstring & segmentAddressMetadata);
+        Common::ErrorCode GetNextSegmentTo(std::wstring const & segment, /* [out] */ std::wstring & segmentAddress, /* [out] */ std::wstring & segmentAddressMetadata);
         
     private:
-        Common::ErrorCode GetSegmentParts(std::wstring const & fullSegment, std::wstring & segmentAddress, std::wstring & segmentAddressMetadata);
+        Common::ErrorCode GetSegmentParts(std::wstring const & fullSegment, /* [out] */ std::wstring & segmentAddress, /* [out] */ std::wstring & segmentAddressMetadata);
         std::wstring queryAddress_;
 
     };

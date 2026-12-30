@@ -105,7 +105,7 @@ namespace Hosting2
         __declspec(property(get=get_SslCertificateFindType)) Common::X509FindType::Enum SslCertificateFindType;
         Common::X509FindType::Enum get_SslCertificateFindType() const { return sslCertificateFindType_; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_22(
             serviceName_,

@@ -29,10 +29,10 @@ Revision History:
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServerPipe::OpenAsync(
-    KAWIpcServer& Server,
-    SOCKETHANDLEFD SocketHandleFd,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ KAWIpcServer& Server,
+    /* [in] */ SOCKETHANDLEFD SocketHandleFd,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     KAWIpcServer::SPtr server = &Server;

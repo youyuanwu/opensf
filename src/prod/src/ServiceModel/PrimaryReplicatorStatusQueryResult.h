@@ -27,11 +27,11 @@ namespace ServiceModel
         PrimaryReplicatorStatusQueryResult & operator=(PrimaryReplicatorStatusQueryResult && other);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const ;
 
         Common::ErrorCode FromPublicApi(
-            FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult) ;
+            /* [in] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult) ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

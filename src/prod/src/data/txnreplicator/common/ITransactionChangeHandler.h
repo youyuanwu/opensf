@@ -13,7 +13,7 @@ namespace TxnReplicator
 
     public:
         virtual void OnTransactionCommitted(
-            ITransactionalReplicator & source,
-            ITransaction const & transaction) = 0;
+            /* [in] */ ITransactionalReplicator & source,
+            /* [in] */ ITransaction const & transaction) = 0;
     };
 }

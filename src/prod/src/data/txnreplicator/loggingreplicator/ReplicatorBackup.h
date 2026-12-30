@@ -41,16 +41,16 @@ namespace Data
             ReplicatorBackup();
 
             ReplicatorBackup(
-                std::uint32_t logCount,
-                std::int64_t logSize,
-                std::int64_t accumulatedLogSize,
-                FABRIC_EPOCH epochOfFirstLogicalLogRecord,
-                FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord,
-                FABRIC_EPOCH epochOfHighestBackedUpLogRecord,
-                FABRIC_SEQUENCE_NUMBER lsnOfHighestBackedUpLogRecord);
+                /* [in] */ std::uint32_t logCount,
+                /* [in] */ std::int64_t logSize,
+                /* [in] */ std::int64_t accumulatedLogSize,
+                /* [in] */ FABRIC_EPOCH epochOfFirstLogicalLogRecord,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord,
+                /* [in] */ FABRIC_EPOCH epochOfHighestBackedUpLogRecord,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER lsnOfHighestBackedUpLogRecord);
 
             ReplicatorBackup & operator=(
-                ReplicatorBackup const & other);
+                /* [in] */ ReplicatorBackup const & other);
 
         private:
             static std::int64_t InvalidLogSize;

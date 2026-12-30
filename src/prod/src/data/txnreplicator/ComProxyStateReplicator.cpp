@@ -15,8 +15,8 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 
 ComProxyStateReplicator::ComProxyStateReplicator(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ComPointer<IFabricStateReplicator> & v1StateReplicator)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ComPointer<IFabricStateReplicator> & v1StateReplicator)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -39,10 +39,10 @@ ComProxyStateReplicator::~ComProxyStateReplicator()
 }
 
 NTSTATUS ComProxyStateReplicator::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ComPointer<IFabricStateReplicator> & v1StateReplicator,
-    KAllocator & allocator,
-    ComProxyStateReplicator::SPtr & comProxyStateReplicator)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ComPointer<IFabricStateReplicator> & v1StateReplicator,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComProxyStateReplicator::SPtr & comProxyStateReplicator)
 {
     ComProxyStateReplicator * pointer = _new(TRANSACTIONALREPLICATOR_TAG, allocator) ComProxyStateReplicator(traceId, v1StateReplicator);
 
@@ -57,8 +57,8 @@ NTSTATUS ComProxyStateReplicator::Create(
 }
  
 CompletionTask::SPtr ComProxyStateReplicator::ReplicateAsync(
-    OperationData const & replicationData,
-    LONG64 & logicalSequenceNumber)
+    /* [in] */ OperationData const & replicationData,
+    /* [out] */ LONG64 & logicalSequenceNumber)
 {
     logicalSequenceNumber = opensf::invalid_sequence_number;
     AsyncReplicateContext::SPtr context = _new(TRANSACTIONALREPLICATOR_TAG, GetThisAllocator()) AsyncReplicateContext();
@@ -86,12 +86,12 @@ CompletionTask::SPtr ComProxyStateReplicator::ReplicateAsync(
         logicalSequenceNumber);
 }
 
-NTSTATUS ComProxyStateReplicator::GetCopyStream(IOperationStream::SPtr & result)
+NTSTATUS ComProxyStateReplicator::GetCopyStream(/* [out] */ IOperationStream::SPtr & result)
 {
     return GetOperationStream(true, result);
 }
 
-NTSTATUS ComProxyStateReplicator::GetReplicationStream(IOperationStream::SPtr & result)
+NTSTATUS ComProxyStateReplicator::GetReplicationStream(/* [out] */ IOperationStream::SPtr & result)
 {
     return GetOperationStream(false, result);
 }
@@ -125,8 +125,8 @@ void ComProxyStateReplicator::Test_SetTestHookContext(TestHooks::TestHookContext
 }
  
 NTSTATUS ComProxyStateReplicator::GetOperationStream(
-    bool isCopyStream,
-    Data::LoggingReplicator::IOperationStream::SPtr & result)
+    /* [in] */ bool isCopyStream,
+    /* [out] */ Data::LoggingReplicator::IOperationStream::SPtr & result)
 {
     ComPointer<IFabricOperationStream> operationStream;
     HRESULT hr = S_OK;
@@ -180,8 +180,8 @@ ComProxyStateReplicator::AsyncReplicateContext::~AsyncReplicateContext()
 }
 
 CompletionTask::SPtr ComProxyStateReplicator::AsyncReplicateContext::ReplicateAsync(
-    Common::ComPointer<IFabricOperationData> comOperationData,
-    LONG64 & logicalSequenceNumber)
+    /* [in] */ Common::ComPointer<IFabricOperationData> comOperationData,
+    /* [out] */ LONG64 & logicalSequenceNumber)
 {
     logicalSequenceNumber = opensf::invalid_sequence_number;
     NTSTATUS status = STATUS_SUCCESS;
@@ -231,7 +231,7 @@ CompletionTask::SPtr ComProxyStateReplicator::AsyncReplicateContext::ReplicateAs
     return task_;
 }
             
-HRESULT ComProxyStateReplicator::AsyncReplicateContext::OnEnd(IFabricAsyncOperationContext & context)
+HRESULT ComProxyStateReplicator::AsyncReplicateContext::OnEnd(/* [in] */ IFabricAsyncOperationContext & context)
 {
     ASSERT_IFNOT(
         context.CompletedSynchronously() == false,

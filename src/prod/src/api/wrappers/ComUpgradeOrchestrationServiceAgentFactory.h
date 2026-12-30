@@ -15,7 +15,7 @@ namespace Api
 
         /* [entry] */ HRESULT CreateFabricUpgradeOrchestrationServiceAgent(
             /* [in] */ REFIID riid,
-            /* [out, retval] */ void ** fabricUpgradeOrchestrationServiceAgent);
+            /* [out, retval][nullable_result] */ void ** fabricUpgradeOrchestrationServiceAgent);
 
     private:
         IUpgradeOrchestrationServiceAgentFactoryPtr impl_;

@@ -53,8 +53,8 @@ DeployedServicePackageHealth::~DeployedServicePackageHealth()
 }
 
 Common::ErrorCode DeployedServicePackageHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH & publicDeployedServicePackageHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH & publicDeployedServicePackageHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

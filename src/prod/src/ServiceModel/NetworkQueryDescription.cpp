@@ -55,7 +55,7 @@ ErrorCode NetworkQueryDescription::FromPublicApi(FABRIC_NETWORK_QUERY_DESCRIPTIO
     return ErrorCode::Success();
 }
 
-void NetworkQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void NetworkQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     if (!networkNameFilter_.empty())
     {

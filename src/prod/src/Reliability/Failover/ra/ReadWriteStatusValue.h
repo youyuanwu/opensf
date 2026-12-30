@@ -61,7 +61,7 @@ namespace Reliability
 
             Common::ErrorCode TryGet(
                 AccessStatusType::Enum type,
-                AccessStatus::Enum & value) const
+                /* [out] */ AccessStatus::Enum & value) const
             {
                 if (type == AccessStatusType::Read)
                 {

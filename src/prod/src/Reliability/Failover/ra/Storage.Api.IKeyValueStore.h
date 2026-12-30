@@ -33,7 +33,7 @@ namespace Reliability
 
                     virtual Common::ErrorCode Enumerate(
                         Storage::Api::RowType::Enum type,
-                        std::vector<Storage::Api::Row>&  rows) = 0;
+                        /* [out] */ std::vector<Storage::Api::Row>&  rows) = 0;
 
                     /*
                         Perform an operation to a row with a specific id and type

@@ -26,9 +26,9 @@ namespace Store
     //
 
     ReplicatedStore::TransactionBase::TransactionBase(
-        Store::ReplicatedStore & store,
+        /* [in] */ Store::ReplicatedStore & store,
         shared_ptr<TransactionReplicator> const & txReplicator,
-        Common::ActivityId const & activityId)
+        /* [in] */ Common::ActivityId const & activityId)
         : ILocalStore::TransactionBase()
         , ReplicaActivityTraceComponent(store.PartitionedReplicaId, activityId)
         , replicatedStore_(store)
@@ -82,7 +82,7 @@ namespace Store
         return isForceReleased_;
     }
 
-    ErrorCode ReplicatedStore::TransactionBase::Commit(::FABRIC_SEQUENCE_NUMBER & sequenceNumber, TimeSpan const timeout)
+    ErrorCode ReplicatedStore::TransactionBase::Commit(/* [out] */ ::FABRIC_SEQUENCE_NUMBER & sequenceNumber, TimeSpan const timeout)
     {
         ManualResetEvent waiter;
         auto operation = BeginCommit(
@@ -149,7 +149,7 @@ namespace Store
     template <class TDerivedTransaction>
     ErrorCode ReplicatedStore::TransactionBase::ReplicateAsyncOperation<TDerivedTransaction>::End(
         AsyncOperationSPtr const & operation, 
-        ::FABRIC_SEQUENCE_NUMBER & lsn)
+        /* [out] */ ::FABRIC_SEQUENCE_NUMBER & lsn)
     {
         auto casted = AsyncOperation::End<ReplicateAsyncOperation>(operation);
 

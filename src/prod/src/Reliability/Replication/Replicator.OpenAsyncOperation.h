@@ -15,13 +15,13 @@ namespace Reliability
 
         public:
             OpenAsyncOperation(
-                Replicator & parent,
+                /* [in] */ Replicator & parent,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
            
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                std::wstring & endpoint);
+                /* [out] */ std::wstring & endpoint);
 
         protected:
             void OnStart(Common::AsyncOperationSPtr const & thisSPtr);

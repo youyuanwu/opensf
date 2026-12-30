@@ -16,26 +16,26 @@ namespace Data
 
         public:
 
-            virtual RecordProcessingMode::Enum IdentifyProcessingModeForRecord(LogRecordLib::LogRecord const & record) = 0;
+            virtual RecordProcessingMode::Enum IdentifyProcessingModeForRecord(/* [in] */ LogRecordLib::LogRecord const & record) = 0;
 
             virtual ktl::Awaitable<void> ImmediatelyProcessRecordAsync(
-                LogRecordLib::LogRecord & logRecord,
-                ktl::StatusCode flushErrorCode,
-                RecordProcessingMode::Enum processingMode) = 0;
+                /* [in] */ LogRecordLib::LogRecord & logRecord,
+                /* [in] */ ktl::StatusCode flushErrorCode,
+                /* [in] */ RecordProcessingMode::Enum processingMode) = 0;
 
             virtual void PrepareToProcessLogicalRecord() = 0;
 
             virtual void PrepareToProcessPhysicalRecord() = 0;
 
-            virtual ktl::Awaitable<void> ProcessLoggedRecordAsync(LogRecordLib::LogRecord & logRecord) = 0;
+            virtual ktl::Awaitable<void> ProcessLoggedRecordAsync(/* [in] */ LogRecordLib::LogRecord & logRecord) = 0;
 
-            virtual void UpdateDispatchingBarrierTask(TxnReplicator::CompletionTask & barrierTask) = 0;
+            virtual void UpdateDispatchingBarrierTask(/* [in] */ TxnReplicator::CompletionTask & barrierTask) = 0;
 
-            virtual void Unlock(LogRecordLib::LogicalLogRecord & record) = 0;
+            virtual void Unlock(/* [in] */ LogRecordLib::LogicalLogRecord & record) = 0;
 
             // Notification APIs
             virtual ktl::StatusCode RegisterTransactionChangeHandler(
-                TxnReplicator::ITransactionChangeHandler & transactionChangeHandler) noexcept = 0;
+                /* [in] */ TxnReplicator::ITransactionChangeHandler & transactionChangeHandler) noexcept = 0;
 
             virtual ktl::StatusCode UnRegisterTransactionChangeHandler() noexcept = 0;
         };

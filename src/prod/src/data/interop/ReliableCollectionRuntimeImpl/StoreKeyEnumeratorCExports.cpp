@@ -25,9 +25,9 @@ extern "C" void StoreKeyEnumerator_AddRef(
 }
 
 extern "C" HRESULT StoreKeyEnumerator_MoveNext(
-    StoreKeyEnumeratorHandle enumeratorHandle,
-    BOOL* advanced,
-    LPCWSTR* key)
+    /* [in] */ StoreKeyEnumeratorHandle enumeratorHandle,
+    /* [out] */ BOOL* advanced,
+    /* [out] */ LPCWSTR* key)
 {
     NTSTATUS status = STATUS_SUCCESS;
     IEnumerator<KString::SPtr>* enumerator = (IEnumerator<KString::SPtr>*)enumeratorHandle;

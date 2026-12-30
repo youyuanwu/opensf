@@ -44,8 +44,8 @@ ErrorCode ChaosTargetFilter::FromPublicApi(
 }
 
 ErrorCode ChaosTargetFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_TARGET_FILTER & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_TARGET_FILTER & result) const
 {
     auto publicNodeTypeInclusionList = heap.AddItem<FABRIC_STRING_LIST>();
     StringList::ToPublicAPI(heap, nodeTypeInclusionList_, publicNodeTypeInclusionList);

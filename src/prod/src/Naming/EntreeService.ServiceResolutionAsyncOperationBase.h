@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         ServiceResolutionAsyncOperationBase(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback, 
@@ -45,7 +45,7 @@ namespace Naming
 
         Common::ErrorCode GetCurrentUserCuidToResolve(
             ServiceResolutionRequestData const & request,
-            Reliability::VersionedCuid & previous);
+            /* [out] */ Reliability::VersionedCuid & previous);
 
         ServiceResolutionMessageBody requestBody_;
         PartitionedServiceDescriptorSPtr psd_;

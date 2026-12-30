@@ -27,7 +27,7 @@ namespace Management
             std::vector<ChaosEvent> const & get_Events() const { return history_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_EVENTS_SEGMENT const &);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_EVENTS_SEGMENT &) const;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_EVENTS_SEGMENT &) const;
 
             FABRIC_FIELDS_02(
                 continuationToken_,

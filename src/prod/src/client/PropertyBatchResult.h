@@ -20,8 +20,8 @@ namespace Client
         Common::ErrorCode GetError();
 
         Common::ErrorCode GetProperty(
-            Common::Win32ULong operationIndexInRequest,
-            Naming::NamePropertyResult &);
+            /* [in] */ Common::Win32ULong operationIndexInRequest,
+            /* [out] */ Naming::NamePropertyResult &);
 
     private:
         std::map<Common::Win32ULong, Naming::NamePropertyResult> properties_;

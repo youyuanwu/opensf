@@ -187,7 +187,7 @@ ErrorCode FileImageStore::OnUploadToStore(
 ErrorCode FileImageStore::OnDoesContentExistInStore(
     vector<wstring> const & remoteObjects,
     Common::TimeSpan const timeout,
-    map<wstring, bool> & objectExistsMap)
+    /* [out] */ map<wstring, bool> & objectExistsMap)
 {
     TimeoutHelper timeoutHelper(timeout);
 
@@ -217,7 +217,7 @@ ErrorCode FileImageStore::OnDoesContentExistInStore(
 ErrorCode FileImageStore::CreateAndAclTempDirectory(    
     SidSPtr const & sid,
     Common::Win32ULong const accessMask,
-    unique_ptr<ResourceHolder<wstring>> & directoryHolder)
+    /* [out] */ unique_ptr<ResourceHolder<wstring>> & directoryHolder)
 {
     wstring directoryName = File::GetTempFileNameW();
     if(!Directory::Exists(directoryName))

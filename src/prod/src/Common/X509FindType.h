@@ -24,7 +24,7 @@ namespace Common
             FindByExtension = FABRIC_X509_FIND_TYPE_FINDBYEXTENSION,
         };
 
-        Common::ErrorCode Parse(std::wstring const & providerString, Enum & result);
+        Common::ErrorCode Parse(std::wstring const & providerString, /* [out] */ Enum & result);
         Common::ErrorCode FromPublic(::FABRIC_X509_FIND_TYPE publicEnum, X509FindType::Enum & internalEnum);
         ::FABRIC_X509_FIND_TYPE ToPublic(X509FindType::Enum internalEnum);
 		std::wstring EnumToString(Common::X509FindType::Enum value);

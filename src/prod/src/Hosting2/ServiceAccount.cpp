@@ -80,7 +80,7 @@ ErrorCode ServiceAccount::LoadAccount(wstring const& accountName)
     return error;
 }
 
-ErrorCode ServiceAccount::CreateLogonToken(AccessTokenSPtr & userToken)
+ErrorCode ServiceAccount::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 {
     AcquireExclusiveLock grab(userLock_);
     if (!userToken_)

@@ -32,7 +32,7 @@ KRangeLock::~KRangeLock(
 }
 
 KRangeLock::KRangeLock(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     ) : _Compare(AcquireContext::Compare), _LocksTable(FIELD_OFFSET(AcquireContext, TableEntry), _Compare)
 {
     SetConstructorStatus(Initialize(AllocationTag));
@@ -40,9 +40,9 @@ KRangeLock::KRangeLock(
 
 ktl::StatusCode
 KRangeLock::Create(
-    KRangeLock::SPtr& RangeLock,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ KRangeLock::SPtr& RangeLock,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -91,8 +91,8 @@ Return Value:
 
 ktl::StatusCode
 KRangeLock::AllocateAcquire(
-    AcquireContext::SPtr& Async,
-    std::uint32_t AllocationTag
+    /* [out] */ AcquireContext::SPtr& Async,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -119,9 +119,9 @@ Return Value:
 
 ktl::StatusCode
 KRangeLock::AllocateAcquireStatic(
-    AcquireContext::SPtr& Async,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ AcquireContext::SPtr& Async,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -170,12 +170,12 @@ Return Value:
 
 void
 KRangeLock::AcquireRange(
-    AcquireContext& Async,
-    std::uint64_t Offset,
-    std::uint64_t Length,
-    KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* const ParentAsync,
-    const opensf::guid* Id
+    /* [in][out] */ AcquireContext& Async,
+    /* [in] */ std::uint64_t Offset,
+    /* [in] */ std::uint64_t Length,
+    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ const opensf::guid* Id
     )
 
 /*++
@@ -216,7 +216,7 @@ Return Value:
 
 void
 KRangeLock::ReleaseRange(
-    AcquireContext& Async
+    /* [in][out] */ AcquireContext& Async
     )
 
 /*++
@@ -275,7 +275,7 @@ Return Value:
 
 ktl::StatusCode
 KRangeLock::Initialize(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -311,10 +311,10 @@ KRangeLock::AcquireContext::Initialize(
 
 void
 KRangeLock::AcquireContext::InitializeForAcquire(
-    KRangeLock& RangeLock,
-    const opensf::guid* Id,
-    std::uint64_t Offset,
-    std::uint64_t Length
+    /* [in][out] */ KRangeLock& RangeLock,
+    /* [in][optional] */ const opensf::guid* Id,
+    /* [in] */ std::uint64_t Offset,
+    /* [in] */ std::uint64_t Length
     )
 {
     _RangeLock = &RangeLock;
@@ -413,8 +413,8 @@ KRangeLock::AcquireContext::OnReuse(
 
 std::int32_t
 KRangeLock::AcquireContext::Compare(
-    AcquireContext& First,
-    AcquireContext& Second
+    /* [in] */ AcquireContext& First,
+    /* [in] */ AcquireContext& Second
     )
 
 /*++

@@ -60,50 +60,50 @@ class KNodeTableBase {
 
     public:
 
-        typedef KDelegate<std::int32_t (const void* FirstRecord, const void* SecondRecord)> BaseCompareFunction;
+        typedef KDelegate<std::int32_t (/* [in] */ const void* FirstRecord, /* [in] */ const void* SecondRecord)> BaseCompareFunction;
 
         ~KNodeTableBase(
             );
 
         NOFAIL
         KNodeTableBase(
-            std::uint32_t LinksOffset,
-            BaseCompareFunction Compare,
-            void* BaseAddress = NULL,
-            std::uint64_t RootOffset = 0,
-            std::uint32_t Count = 0
+            /* [in] */ std::uint32_t LinksOffset,
+            /* [in] */ BaseCompareFunction Compare,
+            /* [in][optional] */ void* BaseAddress = NULL,
+            /* [in][optional] */ std::uint64_t RootOffset = 0,
+            /* [in][optional] */ std::uint32_t Count = 0
             );
 
         void
         SetRoot(
-            void* BaseAddress,
-            std::uint64_t RootOffset,
-            std::uint32_t Count
+            /* [in] */ void* BaseAddress,
+            /* [in] */ std::uint64_t RootOffset,
+            /* [in] */ std::uint32_t Count
             );
 
         KTableEntry*
         Lookup(
-            const void* SearchRecord
+            /* [in] */ const void* SearchRecord
             );
 
         KTableEntry*
         LookupEqualOrNext(
-            const void* SearchRecord
+            /* [in] */ const void* SearchRecord
             );
 
         KTableEntry*
         LookupEqualOrPrevious(
-            const void* SearchRecord
+            /* [in] */ const void* SearchRecord
             );
 
         bool
         Insert(
-            KTableEntry* TableEntry
+            /* [in][out] */ KTableEntry* TableEntry
             );
 
         void
         Remove(
-            KTableEntry* TableEntry
+            /* [in][out] */ KTableEntry* TableEntry
             );
 
         KTableEntry*
@@ -116,12 +116,12 @@ class KNodeTableBase {
 
         KTableEntry*
         Next(
-            KTableEntry* TableEntry
+            /* [in] */ KTableEntry* TableEntry
             );
 
         KTableEntry*
         Previous(
-            KTableEntry* TableEntry
+            /* [in] */ KTableEntry* TableEntry
             );
 
         std::uint32_t
@@ -142,54 +142,54 @@ class KNodeTableBase {
 
         KTableEntry*
         TableEntryFromOffset(
-            std::uint64_t Offset
+            /* [in] */ std::uint64_t Offset
             );
 
         std::uint64_t
         OffsetFromTableEntry(
-            KTableEntry* TableEntry
+            /* [in] */ KTableEntry* TableEntry
             );
 
         std::int32_t
         Compare(
-            const void* SearchRecord,
-            KTableEntry* TableEntry
+            /* [in] */ const void* SearchRecord,
+            /* [in] */ KTableEntry* TableEntry
             );
 
         std::int32_t
         Compare(
-            KTableEntry* First,
-            KTableEntry* Second
+            /* [in] */ KTableEntry* First,
+            /* [in] */ KTableEntry* Second
             );
 
         void
         BalanceUp(
-            KTableEntry* TableEntry
+            /* [in][out][optional] */ KTableEntry* TableEntry
             );
 
         void
         SetHeight(
-            KTableEntry* TableEntry
+            /* [in][out] */ KTableEntry* TableEntry
             );
 
         void
         Rebalance(
-            KTableEntry* TableEntry
+            /* [in][out] */ KTableEntry* TableEntry
             );
 
         std::int32_t
         QueryBalance(
-            KTableEntry* TableEntry
+            /* [in][optional] */ KTableEntry* TableEntry
             );
 
         void
         RotateRight(
-            KTableEntry* TableEntry
+            /* [in][out] */ KTableEntry* TableEntry
             );
 
         void
         RotateLeft(
-            KTableEntry* TableEntry
+            /* [in][out] */ KTableEntry* TableEntry
             );
 
         void* _BaseAddress;
@@ -207,15 +207,15 @@ class KNodeTable {
 
     public:
 
-        typedef KDelegate<std::int32_t (KT& First, KT& Second)> CompareFunction;
+        typedef KDelegate<std::int32_t (/* [in] */ KT& First, /* [in] */ KT& Second)> CompareFunction;
 
         NOFAIL
         KNodeTable(
-            std::uint32_t LinksOffset,
-            CompareFunction Compare,
-            void* BaseAddress = NULL,
-            std::uint64_t RootOffset = 0,
-            std::uint32_t Count = 0
+            /* [in] */ std::uint32_t LinksOffset,
+            /* [in] */ CompareFunction Compare,
+            /* [in][optional] */ void* BaseAddress = NULL,
+            /* [in][optional] */ std::uint64_t RootOffset = 0,
+            /* [in][optional] */ std::uint32_t Count = 0
             ) :
             _CompareProxy(Compare),
             _Compare(&_CompareProxy, &BaseCompareProxy::Compare),
@@ -227,9 +227,9 @@ class KNodeTable {
 
         void
         SetRoot(
-            void* BaseAddress,
-            std::uint64_t RootOffset,
-            std::uint32_t Count
+            /* [in] */ void* BaseAddress,
+            /* [in] */ std::uint64_t RootOffset,
+            /* [in] */ std::uint32_t Count
             )
         {
             _BaseTable.SetRoot(BaseAddress, RootOffset, Count);
@@ -237,7 +237,7 @@ class KNodeTable {
 
         T*
         Lookup(
-            KT& SearchKey
+            /* [in] */ KT& SearchKey
             )
         {
             return RecordFromTableEntry(_BaseTable.Lookup((void*) &SearchKey));
@@ -245,7 +245,7 @@ class KNodeTable {
 
         T*
         LookupEqualOrNext(
-            KT& SearchKey
+            /* [in] */ KT& SearchKey
             )
         {
             return RecordFromTableEntry(_BaseTable.LookupEqualOrNext((void*) &SearchKey));
@@ -253,7 +253,7 @@ class KNodeTable {
 
         T*
         LookupEqualOrPrevious(
-            KT& SearchKey
+            /* [in] */ KT& SearchKey
             )
         {
             return RecordFromTableEntry(_BaseTable.LookupEqualOrPrevious((void*) &SearchKey));
@@ -261,7 +261,7 @@ class KNodeTable {
 
         bool
         Insert(
-            T& Record
+            /* [in][out] */ T& Record
             )
         {
             return _BaseTable.Insert(TableEntryFromRecord(Record));
@@ -269,7 +269,7 @@ class KNodeTable {
 
         void
         Remove(
-            T& Record
+            /* [in][out] */ T& Record
             )
         {
             _BaseTable.Remove(TableEntryFromRecord(Record));
@@ -291,7 +291,7 @@ class KNodeTable {
 
         T*
         Next(
-            T& Record
+            /* [in] */ T& Record
             )
         {
             return RecordFromTableEntry(_BaseTable.Next(TableEntryFromRecord(Record)));
@@ -299,7 +299,7 @@ class KNodeTable {
 
         T*
         Previous(
-            T& Record
+            /* [in] */ T& Record
             )
         {
             return RecordFromTableEntry(_BaseTable.Previous(TableEntryFromRecord(Record)));
@@ -333,7 +333,7 @@ class KNodeTable {
             public:
 
                 BaseCompareProxy(
-                    CompareFunction Compare
+                    /* [in] */ CompareFunction Compare
                     )
                 {
                     _Compare = Compare;
@@ -341,8 +341,8 @@ class KNodeTable {
 
                 std::int32_t
                 Compare(
-                    const void* First,
-                    const void* Second
+                    /* [in] */ const void* First,
+                    /* [in] */ const void* Second
                     )
                 {
                     return _Compare(*((KT*) First), *((KT*) Second));
@@ -356,7 +356,7 @@ class KNodeTable {
 
         KTableEntry*
         TableEntryFromRecord(
-            const T& Record
+            /* [in] */ const T& Record
             )
         {
             return (KTableEntry*) (((std::uint8_t*) &Record) + _KeyOffset + _LinksOffset);
@@ -364,7 +364,7 @@ class KNodeTable {
 
         T*
         RecordFromTableEntry(
-            const KTableEntry* TableEntry
+            /* [in] */ const KTableEntry* TableEntry
             )
         {
             if (!TableEntry) {

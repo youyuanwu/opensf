@@ -79,7 +79,7 @@ ErrorCode ReplicaHealthQueryDescription::FromPublicApi(FABRIC_REPLICA_HEALTH_QUE
     return ErrorCode::Success();
 }
 
-void ReplicaHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void ReplicaHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Partition::PartitionId, wformatString(partitionId_));
     argMap.Insert(Query::QueryResourceProperties::Replica::ReplicaId, wformatString(replicaOrInstanceId_));

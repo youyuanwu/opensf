@@ -35,7 +35,7 @@ void EnvironmentResource::AddSecurityAccessPolicy(
 }
 
 Common::ErrorCode EnvironmentResource::GetDefaultSecurityAccess(
-    ResourceAccess & securityAccess) const
+    /* [out] */ ResourceAccess & securityAccess) const
 {
     if (resourceAccessEntries_.empty())
     {

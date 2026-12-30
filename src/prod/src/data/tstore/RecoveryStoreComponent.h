@@ -21,14 +21,14 @@ namespace Data
         public:
             static ktl::StatusCode
                 Create(
-                    MetadataTable& metadataTable,
-                    KStringView const& workDirectory,
-                    StoreTraceComponent & traceComponent,
-                    IComparer<TKey>& keyComparer,
-                    Data::StateManager::IStateSerializer<TKey>& keyConverter,
-                    bool isValueReferenceType,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ MetadataTable& metadataTable,
+                    /* [in] */ KStringView const& workDirectory,
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ IComparer<TKey>& keyComparer,
+                    /* [in] */ Data::StateManager::IStateSerializer<TKey>& keyConverter,
+                    /* [in] */ bool isValueReferenceType,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -82,7 +82,7 @@ namespace Data
                 return enumeratorSPtr;
             }
 
-            ktl::Awaitable<void> RecoverAsync(ktl::CancellationToken const & cancellationToken)
+            ktl::Awaitable<void> RecoverAsync(/* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                STORE_ASSERT(metadataTableSPtr_ != nullptr, "metadataTable cannot be null");
                STORE_ASSERT(metadataTableSPtr_->Table != nullptr, "metadataTable.Table cannot be null");
@@ -160,8 +160,8 @@ namespace Data
                 }
             }
             ktl::Awaitable<void> MergeAsync(
-                KSharedPtr<KSharedArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>>>& keyCheckpointFileListSPtr,
-                ktl::CancellationToken const & cancellationToken)
+                /* [in] */ KSharedPtr<KSharedArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>>>& keyCheckpointFileListSPtr,
+                /* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 KPriorityQueue<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>> priorityQueue(
                     KeyCheckpointFileAsyncEnumerator<TKey, TValue>::CompareEnumerators);
@@ -262,12 +262,12 @@ namespace Data
             }
 
             RecoveryStoreComponent(
-                MetadataTable& metadataTableSPtr,
-                KStringView const & workDirectory,
-                StoreTraceComponent & traceComponent,
-                IComparer<TKey> & keyComparer,
-                Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                bool isValueReferenceType);
+                /* [in] */ MetadataTable& metadataTableSPtr,
+                /* [in] */ KStringView const & workDirectory,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                /* [in] */ bool isValueReferenceType);
 
             std::uint32_t fileId_;
             std::int64_t logicalCheckpointFileTimeStamp_;
@@ -286,12 +286,12 @@ namespace Data
         
         template<typename TKey, typename TValue>
         RecoveryStoreComponent<TKey, TValue>::RecoveryStoreComponent(
-            MetadataTable& metadataTable,
-            KStringView const& workDirectory,
-            StoreTraceComponent & traceComponent,
-            IComparer<TKey> & keyComparer,
-            Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            bool isValueReferenceType)
+            /* [in] */ MetadataTable& metadataTable,
+            /* [in] */ KStringView const& workDirectory,
+            /* [in] */ StoreTraceComponent & traceComponent,
+            /* [in] */ IComparer<TKey> & keyComparer,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            /* [in] */ bool isValueReferenceType)
             : metadataTableSPtr_(&metadataTable),
             workDirectorySPtr_(nullptr),
             keySerializerSPtr_(&keySerializer),

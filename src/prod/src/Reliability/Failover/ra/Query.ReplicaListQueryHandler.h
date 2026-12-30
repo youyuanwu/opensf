@@ -28,10 +28,10 @@ namespace Reliability
             private:
                 static Common::ErrorCode ValidateAndGetParameters(
                     ServiceModel::QueryArgumentMap const & queryArgs,
-                    std::wstring & applicationName,
-                    std::wstring & serviceManifestName,
-                    FailoverUnitId & failoverUnitId,
-                    bool & isFailoverUnitProvided);
+                    /* [out] */ std::wstring & applicationName,
+                    /* [out] */ std::wstring & serviceManifestName,
+                    /* [out] */ FailoverUnitId & failoverUnitId,
+                    /* [out] */ bool & isFailoverUnitProvided);
             private:
                 ReconfigurationAgent & ra_;
                 QueryUtility queryUtility_;

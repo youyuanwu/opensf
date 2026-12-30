@@ -22,7 +22,7 @@ import opensf.fabricservicecommunication.internal;
     /* [in] */ FABRIC_SERVICE_LISTENER_ADDRESS *address,
     /* [in] */ IFabricCommunicationMessageHandler *clientRequestHandler,
     /* [in] */ IFabricServiceConnectionHandler *clientConnectionHandler,
-    /* [out, retval] */ IFabricServiceCommunicationListener ** listener)
+    /* [out, retval][nullable_result] */ IFabricServiceCommunicationListener ** listener)
 {
     auto &providerFactory = Communication::TcpServiceCommunication::ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
 
@@ -38,7 +38,7 @@ HRESULT CreateServiceCommunicationClient(
     /* [in] */ LPCWSTR connectionAddress,
     /* [in] */ IFabricCommunicationMessageHandler *notificationHandler,
     /* [in] */ IFabricServiceConnectionEventHandler *connectionEventHandler,
-    /* [out, retval] */ IFabricServiceCommunicationClient **client)
+    /* [out, retval][nullable_result] */ IFabricServiceCommunicationClient **client)
 {
     auto clientFactoryPtr = Communication::TcpServiceCommunication::ServiceCommunicationClientFactory::Create();
 

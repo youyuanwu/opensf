@@ -23,7 +23,7 @@ DeactivateHostedServiceRequest::DeactivateHostedServiceRequest(wstring const & s
 {
 }
 
-void DeactivateHostedServiceRequest::WriteTo(TextWriter & w, FormatOptions const &) const
+void DeactivateHostedServiceRequest::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("DeactivateHostedServiceRequest { ");
     w.Write("ServiceName = {0}", serviceName_);

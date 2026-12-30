@@ -75,7 +75,7 @@ public:
     bool get_IsForClientSynchronization() const { return isForClientSynchronization_; }
 
     vector<NotificationPageSPtr> CreateNotificationPages(
-        ServiceNotificationSender & owner)
+        /* [in] */ ServiceNotificationSender & owner)
     { 
         //
         // The versions sent to the client with each notification are
@@ -331,7 +331,7 @@ public:
     // No return value - we retry indefinitely until the notification succeeds or the client
     // is disconnected.
     //
-    static void End(AsyncOperationSPtr const & operation, ServiceNotificationPageId & pageId)
+    static void End(AsyncOperationSPtr const & operation, /* [out] */ ServiceNotificationPageId & pageId)
     {
         auto casted = AsyncOperation::End<SendNotificationPageAsyncOperation>(operation);
 
@@ -1012,7 +1012,7 @@ void ServiceNotificationSender::UpdateEstimatedClientVersions(
     estimatedClientVersions_->Merge(*versions);
 }
 
-size_t ServiceNotificationSender::GetPendingNotificationPagesCount(ServiceNotificationPageId & next) const
+size_t ServiceNotificationSender::GetPendingNotificationPagesCount(/* [out] */ ServiceNotificationPageId & next) const
 {
     AcquireReadLock lock(notificationPagesLock_);
 

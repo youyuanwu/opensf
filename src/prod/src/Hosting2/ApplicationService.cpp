@@ -39,7 +39,7 @@ class ApplicationService::MeasureResourceUsageAsyncOperation :
 
 public:
     MeasureResourceUsageAsyncOperation(
-        ApplicationService & owner,
+        /* [in] */ ApplicationService & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -199,7 +199,7 @@ class ApplicationService::ActivateAsyncOperation :
 
 public:
     ActivateAsyncOperation(
-        ApplicationService & owner,
+        /* [in] */ ApplicationService & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1433,7 +1433,7 @@ ProcessActivatorUPtr const & ApplicationService::GetProcessActivator() const
     return this->activatorHolder_.RootedObject.ProcessActivatorObj; 
 }
 
-Common::ErrorCode ApplicationService::GetProcessId(uint32 & processId)
+Common::ErrorCode ApplicationService::GetProcessId(/* [out] */ uint32 & processId)
 {
     ErrorCode error(ErrorCodeValue::InvalidArgument);
     {

@@ -16,43 +16,43 @@ namespace Data
 
         public: // Static functions.
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public: // Properties.
             __declspec(property(get = get_Count, put = put_Count)) std::uint32_t Count;
             std::uint32_t BackupLogFileProperties::get_Count() const;
-            void BackupLogFileProperties::put_Count(std::uint32_t count);
+            void BackupLogFileProperties::put_Count(/* [in] */ std::uint32_t count);
 
             __declspec(property(get = get_IndexingRecordEpoch, put = put_IndexingRecordEpoch)) TxnReplicator::Epoch IndexingRecordEpoch;
             TxnReplicator::Epoch BackupLogFileProperties::get_IndexingRecordEpoch() const;
-            void BackupLogFileProperties::put_IndexingRecordEpoch(TxnReplicator::Epoch epoch);
+            void BackupLogFileProperties::put_IndexingRecordEpoch(/* [in] */ TxnReplicator::Epoch epoch);
 
             __declspec(property(get = get_IndexingRecordLSN, put = put_IndexingRecordLSN)) FABRIC_SEQUENCE_NUMBER IndexingRecordLSN;
             FABRIC_SEQUENCE_NUMBER BackupLogFileProperties::get_IndexingRecordLSN() const;
-            void BackupLogFileProperties::put_IndexingRecordLSN(FABRIC_SEQUENCE_NUMBER LSN);
+            void BackupLogFileProperties::put_IndexingRecordLSN(/* [in] */ FABRIC_SEQUENCE_NUMBER LSN);
 
             __declspec(property(get = get_LastBackedUpEpoch, put = put_LastBackedUpEpoch)) TxnReplicator::Epoch LastBackedUpEpoch;
             TxnReplicator::Epoch BackupLogFileProperties::get_LastBackedUpEpoch() const;
-            void BackupLogFileProperties::put_LastBackedUpEpoch(TxnReplicator::Epoch epoch);
+            void BackupLogFileProperties::put_LastBackedUpEpoch(/* [in] */ TxnReplicator::Epoch epoch);
 
             __declspec(property(get = get_LastBackedUpLSN, put = put_LastBackedUpLSN)) FABRIC_SEQUENCE_NUMBER LastBackedUpLSN;
             FABRIC_SEQUENCE_NUMBER BackupLogFileProperties::get_LastBackedUpLSN() const;
-            void BackupLogFileProperties::put_LastBackedUpLSN(FABRIC_SEQUENCE_NUMBER LSN);
+            void BackupLogFileProperties::put_LastBackedUpLSN(/* [in] */ FABRIC_SEQUENCE_NUMBER LSN);
 
             __declspec(property(get = get_RecordsHandle, put = put_RecordsHandle)) Utilities::BlockHandle::SPtr RecordsHandle;
             Utilities::BlockHandle::SPtr BackupLogFileProperties::get_RecordsHandle() const;
-            void BackupLogFileProperties::put_RecordsHandle(Utilities::BlockHandle & blocksHandle);
+            void BackupLogFileProperties::put_RecordsHandle(/* [in] */ Utilities::BlockHandle & blocksHandle);
 
         public: // Override FileProperties virtual functions.
             // Writes all the properties into the target writer.
-            void Write(Utilities::BinaryWriter & writer) override;
+            void Write(/* [in] */ Utilities::BinaryWriter & writer) override;
 
             // Reads property if known. Unknown properties are skipped.
             void ReadProperty(
-                Utilities::BinaryReader & reader,
-                KStringView const & property,
-                std::uint32_t valueSize) override;
+                /* [in] */ Utilities::BinaryReader & reader,
+                /* [in] */ KStringView const & property,
+                /* [in] */ std::uint32_t valueSize) override;
 
         private: // Keys for the properties
             const KStringView CountPropertyName = L"count";

@@ -74,7 +74,7 @@ bool HealthEntityParent::IsSetAndUpToDate() const
 Common::ErrorCode HealthEntityParent::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & hasMatch) const
+    /* [out] */ bool & hasMatch) const
 {
     auto attributesCopy = this->Attributes;
     hasMatch = false;

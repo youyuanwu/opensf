@@ -37,11 +37,11 @@ namespace AccessControl
 
         static Common::ErrorCode FromPublic(
             FABRIC_SECURITY_PRINCIPAL_IDENTIFIER const * input,
-            SPtr & result);
+            /* [out] */ SPtr & result);
 
         virtual void ToPublic(
             Common::ScopedHeap & heap,
-            FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) = 0;
+            /* [out] */ FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) = 0;
 
         Common::ErrorCode Status() const;
 
@@ -68,9 +68,9 @@ namespace AccessControl
 public: \
     void ToPublic( \
         Common::ScopedHeap & heap, \
-        FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) override; \
+        /* [out] */ FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) override; \
     SecurityPrincipalType::Enum Type() const override; \
-    Common::SfStatus GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const override; \
+    Common::SfStatus GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static SecurityPrincipalType::Enum type_ = TypeEnum;
 
@@ -120,7 +120,7 @@ private: \
         SecurityPrincipalWindows(std::wstring const & accountName);
 
         bool CheckTokenMembership(TokenHandle token) const override;
-        Common::ErrorCode GetAccountName(std::wstring & accountName) const;
+        Common::ErrorCode GetAccountName(/* [out] */ std::wstring & accountName) const;
 
         FABRIC_FIELDS_01(sid_);
         DECLARE_PRINCIPAL_IDENTIFIER_TYPE(SecurityPrincipalType::Windows)

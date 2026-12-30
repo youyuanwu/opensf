@@ -41,7 +41,7 @@ namespace Management
             uint32 get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
             
             Common::ErrorCode FromPublicApi(FABRIC_NODE_TRANSITION_DESCRIPTION const &);
-            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_NODE_TRANSITION_DESCRIPTION &) const;
 
             FABRIC_FIELDS_05(
                 nodeTransitionType_,

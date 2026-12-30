@@ -32,9 +32,9 @@ using namespace Transport;
 // 
 /* [entry] */ HRESULT FabricCreateClient( 
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+    /* [in][size_is(connectionStringsSize)] */ const LPCWSTR *connectionStrings,
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();    
 
@@ -57,7 +57,7 @@ using namespace Transport;
 
 /* [entry] */ HRESULT FabricCreateLocalClient( 
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -78,10 +78,10 @@ using namespace Transport;
 
 /* [entry] */ HRESULT FabricCreateClient2( 
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ const LPCWSTR *connectionStrings,
-	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+    /* [in][size_is(connectionStringsSize)] */ const LPCWSTR *connectionStrings,
+	/* [in][optional] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();    
 
@@ -105,9 +105,9 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient2( 
-	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+	/* [in][optional] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -133,11 +133,11 @@ using namespace Transport;
 
 /* [entry] */ HRESULT FabricCreateClient3( 
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ const LPCWSTR *connectionStrings,
-	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
-	/* [in] */ IFabricClientConnectionEventHandler *connectionEventHandler,
+    /* [in][size_is(connectionStringsSize)] */ const LPCWSTR *connectionStrings,
+	/* [in][optional] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+	/* [in][optional] */ IFabricClientConnectionEventHandler *connectionEventHandler,
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();    
 
@@ -161,10 +161,10 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient3( 
-	/* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
-	/* [in] */ IFabricClientConnectionEventHandler *connectionEventHandler,
+	/* [in][optional] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+	/* [in][optional] */ IFabricClientConnectionEventHandler *connectionEventHandler,
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -189,11 +189,11 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT FabricCreateLocalClient4(
-    /* [in] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
-    /* [in] */ IFabricClientConnectionEventHandler *connectionEventHandler,
+    /* [in][optional] */ IFabricServiceNotificationEventHandler *notificationEventHandler,
+    /* [in][optional] */ IFabricClientConnectionEventHandler *connectionEventHandler,
     /* [in] */ FABRIC_CLIENT_ROLE clientRole,
     /* [in] */ REFIID iid,
-    /* [retval][out] */ void **fabricClient)
+    /* [retval][out][nullable_result] */ void **fabricClient)
 {
     DllConfig::GetConfig();
 
@@ -224,7 +224,7 @@ using namespace Transport;
 }
 
 /* [entry] */ HRESULT GetFabricClientDefaultSettings( 
-    /* [retval][out] */ IFabricClientSettingsResult **result)
+    /* [retval][out][nullable_result] */ IFabricClientSettingsResult **result)
 {
     if (result == NULL)
     {
@@ -241,7 +241,7 @@ using namespace Transport;
 
 #if !defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricGetClientDllVersion( 
-    /* [out] */ IFabricStringResult **clientDllVersion)
+    /* [out][nullable_result] */ IFabricStringResult **clientDllVersion)
 {
     DllConfig::GetConfig();
 
@@ -260,7 +260,7 @@ using namespace Transport;
 #endif
 
 /* [entry] */ HRESULT FabricGetDefaultRollingUpgradeMonitoringPolicy(
-    /* [retval][out] */ IFabricGetRollingUpgradeMonitoringPolicyResult **result)
+    /* [retval][out][nullable_result] */ IFabricGetRollingUpgradeMonitoringPolicyResult **result)
 {
     if (result == NULL)
     {

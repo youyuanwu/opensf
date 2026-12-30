@@ -27,7 +27,7 @@ namespace ServiceModel
 		void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
 		::FABRIC_HOST_ISOLATION_MODE ToPublicApi(Enum const & val);
-		Common::ErrorCode FromPublicApi(FABRIC_HOST_ISOLATION_MODE const & publicVal, Enum & val);
+		Common::ErrorCode FromPublicApi(FABRIC_HOST_ISOLATION_MODE const & publicVal, /* [out] */ Enum & val);
 
         HostIsolationMode::Enum FromContainerIsolationMode(ServiceModel::ContainerIsolationMode::Enum val);
 

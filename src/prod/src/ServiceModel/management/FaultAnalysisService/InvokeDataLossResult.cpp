@@ -52,7 +52,7 @@ ErrorCode InvokeDataLossResult::FromPublicApi(FABRIC_PARTITION_DATA_LOSS_RESULT 
     return ErrorCodeValue::Success;
 }
 
-void InvokeDataLossResult::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_DATA_LOSS_RESULT & publicResult) const
+void InvokeDataLossResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_PARTITION_DATA_LOSS_RESULT & publicResult) const
 {   
     auto publicSelectedPartitionPtr = heap.AddItem<FABRIC_SELECTED_PARTITION>();
     selectedPartition_->ToPublicApi(heap, *publicSelectedPartitionPtr);

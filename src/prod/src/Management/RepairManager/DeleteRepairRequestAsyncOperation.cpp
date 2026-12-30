@@ -22,7 +22,7 @@ using namespace Management::RepairManager;
 StringLiteral const TraceComponent("DeleteRepairRequestAsyncOperation");
 
 DeleteRepairRequestAsyncOperation::DeleteRepairRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
     TimeSpan const timeout,
@@ -40,7 +40,7 @@ DeleteRepairRequestAsyncOperation::DeleteRepairRequestAsyncOperation(
 }
 
 DeleteRepairRequestAsyncOperation::DeleteRepairRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     DeleteRepairTaskMessageBody && requestBody,
     Common::ActivityId const & activityId,
     TimeSpan const timeout,

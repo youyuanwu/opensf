@@ -16,14 +16,14 @@ namespace DNS
         K_FORCE_SHARED(PublicNameEntry);
     public:
         static void Create(
-            PublicNameEntry::SPtr& spNode,
-            KAllocator& allocator,
-            KString& name
+            /* [out] */ PublicNameEntry::SPtr& spNode,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ KString& name
         );
 
     private:
         PublicNameEntry(
-            KString& name
+            /* [in] */ KString& name
         );
 
     public:
@@ -42,16 +42,16 @@ namespace DNS
 
     public:
         PublicNameCache(
-            KAllocator& allocator,
-            ULONG maxSize
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ ULONG maxSize
         );
 
         ~PublicNameCache();
 
     public:
-        bool Contains(KString& name);
-        void Add(KString& name);
-        void Remove(KString& name);
+        bool Contains(/* [in] */ KString& name);
+        void Add(/* [in] */ KString& name);
+        void Remove(/* [in] */ KString& name);
 
     private:
         KAllocator& _allocator;
@@ -69,49 +69,49 @@ namespace DNS
 
     public:
         static void Create(
-            DnsCache::SPtr& spCache,
-            KAllocator& allocator,
-            ULONG maxSize
+            /* [out] */ DnsCache::SPtr& spCache,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ ULONG maxSize
         );
 
     private:
         DnsCache(
-            ULONG maxSize
+            /* [in] */ ULONG maxSize
         );
 
     public:
         virtual DnsNameType Read(
-            KString& dnsName,
-            KString::SPtr& serviceName
+            /* [in] */ KString& dnsName,
+            /* [out] */ KString::SPtr& serviceName
         ) override;
 
         virtual void MarkNameAsPublic(
-            KString& serviceName
+            /* [in] */ KString& serviceName
         ) override;
 
         virtual void Put(
-            KString& dnsName,
-            KString& serviceName
+            /* [in] */ KString& dnsName,
+            /* [in] */ KString& serviceName
         ) override;
 
         virtual void Remove(
-            KString& serviceName
+            /* [in] */ KString& serviceName
         ) override;
 
         virtual bool IsServiceKnown(
-            KString& serviceName
+            /* [in] */ KString& serviceName
         ) override;
 
         virtual bool IsDnsNameKnown(
-            KString& dnsName
+            /* [in] */ KString& dnsName
         ) override;
 
         virtual void RegisterNotification(
-            IDnsCacheNotification& notification
+            /* [in] */ IDnsCacheNotification& notification
         ) override;
 
         virtual void UnregisterNotification(
-            IDnsCacheNotification& notification
+            /* [in] */ IDnsCacheNotification& notification
         ) override;
 
     private:

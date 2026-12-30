@@ -38,7 +38,7 @@ public:
 
     virtual ~OnDataLossAsyncOperation() {};
 
-    HRESULT Initialize(IFabricAsyncOperationCallback * callback)
+    HRESULT Initialize(/* [in] */ IFabricAsyncOperationCallback * callback)
     {
         ComponentRootSPtr rootSPtr;
         auto hr = this->CreateComComponentRoot(rootSPtr);
@@ -50,7 +50,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(IFabricAsyncOperationContext * context, BOOLEAN * isStateChanged)
+    static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, BOOLEAN * isStateChanged)
     {
         if (context == NULL || isStateChanged == NULL) { return E_POINTER; }
 
@@ -73,7 +73,7 @@ public:
     }
 
 private:
-    void OnDataLossComplete(AsyncOperationSPtr const& operation)
+    void OnDataLossComplete(/* [in] */ AsyncOperationSPtr const& operation)
     {
         auto error = owner_.impl_->EndOnDataLoss(operation, isStateChanged_);
         this->TryComplete(operation->get_State(), error);
@@ -84,7 +84,7 @@ private:
         return ComAsyncOperationContext::End();
     }
 
-    HRESULT CreateComComponentRoot(ComponentRootSPtr & result)
+    HRESULT CreateComComponentRoot(/* [out] */ ComponentRootSPtr & result)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, rootCPtr.VoidInitializationAddress());

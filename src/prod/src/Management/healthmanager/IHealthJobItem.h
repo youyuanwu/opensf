@@ -75,7 +75,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & operation);
             Common::AsyncOperationSPtr OnWorkCanceled();
             
-            virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+            virtual void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
             virtual std::wstring ToString() const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 

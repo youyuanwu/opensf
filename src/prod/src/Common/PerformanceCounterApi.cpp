@@ -29,8 +29,8 @@ extern "C" {
 
 //Should be called before creating instances.
 HRESULT FabricPerfCounterCreateCounterSet(
-    PFABRIC_COUNTER_SET_INITIALIZER counterSetInitializer,
-    HANDLE* handle)
+    /* [in] */ PFABRIC_COUNTER_SET_INITIALIZER counterSetInitializer,
+    /* [out][nullable_result] */ HANDLE* handle)
 {
     Common::Guid counterSetId(counterSetInitializer->CounterSetId);
     Common::PerformanceCounterSetDefinition counterSetDefinition(
@@ -80,9 +80,9 @@ HRESULT FabricPerfCounterCreateCounterSet(
 }
 
 HRESULT FabricPerfCounterCreateCounterSetInstance(
-    HANDLE hCounterSet,
-    PCWSTR instanceName,
-    HANDLE* handle)
+    /* [in] */ HANDLE hCounterSet,
+    /* [in] */ PCWSTR instanceName,
+    /* [out][nullable_result] */ HANDLE* handle)
 {
     HRESULT hresult = Common::HResultValues::NotImplemented;
     PerformanceCounterSetInstance *instance = nullptr;
@@ -95,22 +95,22 @@ HRESULT FabricPerfCounterCreateCounterSetInstance(
 }
 
 HRESULT FabricPerfCounterSetPerformanceCounterRefValue(
-    HANDLE hCounterSetInstance,
-    PerformanceCounterId id,
-    void *counterAddress)
+    /* [in] */ HANDLE hCounterSetInstance,
+    /* [in] */ PerformanceCounterId id,
+    /* [in] */ void *counterAddress)
 {
     Common::PerformanceCounterSetInstance *PerformanceCounterSetInstance = (Common::PerformanceCounterSetInstance *)hCounterSetInstance;
     return PerformanceCounterSetInstance->SetCounterRefValue(id, counterAddress);
 }
 
-HRESULT FabricPerfCounterDeleteCounterSetInstance(HANDLE hCounterSetInstance)
+HRESULT FabricPerfCounterDeleteCounterSetInstance(/* [in] */ HANDLE hCounterSetInstance)
 {
     Common::PerformanceCounterSetInstance *genericCounterSetInstance = (Common::PerformanceCounterSetInstance*)hCounterSetInstance;
     delete genericCounterSetInstance;
     return S_OK;
 }
 
-HRESULT FabricPerfCounterDeleteCounterSet(HANDLE hCounterSet)
+HRESULT FabricPerfCounterDeleteCounterSet(/* [in] */ HANDLE hCounterSet)
 {
     ManagedPerformanceCounterSetWrapper *counterSetPtr = (ManagedPerformanceCounterSetWrapper *)hCounterSet;
     delete counterSetPtr;

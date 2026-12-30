@@ -74,7 +74,7 @@ bool ResourceIdentifier::IsEmpty() const
     return this->resourceName_.empty();
 }
 
-void ResourceIdentifier::WriteTo(TextWriter & writer, FormatOptions const &) const
+void ResourceIdentifier::WriteTo(/* [in] */ TextWriter & writer, FormatOptions const &) const
 {
     writer.Write("ResId:{0}#{1}#", this->ResourceType, this->ResourceName);
 }

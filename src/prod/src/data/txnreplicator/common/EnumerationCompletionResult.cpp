@@ -14,10 +14,10 @@ import std;
 using namespace TxnReplicator;
 
 ktl::StatusCode EnumerationCompletionResult::Create(
-    FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-    ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs,
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+    /* [in] */ ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(ENUMERATION_COMPLETION_RESULT_TAG, allocator) EnumerationCompletionResult(visibilitySequenceNumber, notificationAcs);
     if (result == nullptr)
@@ -54,7 +54,7 @@ std::uint32_t EnumerationCompletionResult::GetHashCode() noexcept
 }
 
 bool EnumerationCompletionResult::operator==(
-    EnumerationCompletionResult& other) const
+    /* [in] */ EnumerationCompletionResult& other) const
 {
     if (visibilitySequenceNumber_ != other.VisibilitySequenceNumber)
     {
@@ -65,8 +65,8 @@ bool EnumerationCompletionResult::operator==(
 }
 
 EnumerationCompletionResult::EnumerationCompletionResult(
-    FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-    ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs) noexcept
+    /* [in] */ FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+    /* [in] */ ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs) noexcept
     : KObject<EnumerationCompletionResult>()
     , KShared<EnumerationCompletionResult>()
     , visibilitySequenceNumber_(visibilitySequenceNumber)

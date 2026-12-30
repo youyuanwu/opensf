@@ -236,8 +236,8 @@ bool ResourceGovernancePolicyDescription::ShouldSetupCgroup() const
 }
 
 ErrorCode ResourceGovernancePolicyDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION & fabricResourceGovernancePolicyDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION & fabricResourceGovernancePolicyDesc) const
 {
     fabricResourceGovernancePolicyDesc.CodePackageRef = heap.AddString(this->CodePackageRef);
     fabricResourceGovernancePolicyDesc.MemoryInMB = MemoryInMB;

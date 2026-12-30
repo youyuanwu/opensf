@@ -22,7 +22,7 @@ using Common::AsyncOperationSPtr;
 using Common::ErrorCode;
 
 Replicator::OnDataLossAsyncOperation::OnDataLossAsyncOperation(
-    Replicator & parent,
+    /* [in] */ Replicator & parent,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)
     :   AsyncOperation(callback, state, true),
@@ -143,7 +143,7 @@ void Replicator::OnDataLossAsyncOperation::FinishOnDataLoss(
 
 ErrorCode Replicator::OnDataLossAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation, 
-    bool & isStateChanged)
+    /* [out] */ bool & isStateChanged)
 {
     auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
     isStateChanged = casted->isStateChanged_;

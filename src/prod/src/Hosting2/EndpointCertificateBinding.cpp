@@ -122,7 +122,7 @@ bool EndpointCertificateBinding::operator != (EndpointCertificateBinding const &
     return !(*this == other);
 }
 
-void EndpointCertificateBinding::WriteTo(TextWriter & w, FormatOptions const &) const
+void EndpointCertificateBinding::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("EndpointCertificateBinding { ");
     w.Write("Port = {0}, ", Port);

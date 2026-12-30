@@ -158,7 +158,7 @@ public:
         TryComplete(operation->Parent, error);
     }
 
-    ErrorCode GetSerializedPropertyValue(wstring serviceName, ByteBuffer &serializedDnsPropertyValue)
+    ErrorCode GetSerializedPropertyValue(wstring serviceName, /* [out] */ ByteBuffer &serializedDnsPropertyValue)
     {
         DNS::DnsPropertyValue value(serviceName);
         return Common::FabricSerializer::Serialize(&value, serializedDnsPropertyValue);
@@ -284,8 +284,8 @@ private:
 };
 
 ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::ParallelRetryableAsyncOperation(
-    ProcessRolloutContextAsyncOperationBase & owner,
-    RolloutContext & context,
+    /* [in] */ ProcessRolloutContextAsyncOperationBase & owner,
+    /* [in] */ RolloutContext & context,
     long count,
     ParallelOperationCallback const & operationCallback,
     Common::AsyncCallback const & callback,
@@ -303,8 +303,8 @@ ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::Parall
 }
 
 ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::ParallelRetryableAsyncOperation(
-    ProcessRolloutContextAsyncOperationBase & owner,
-    RolloutContext & context,
+    /* [in] */ ProcessRolloutContextAsyncOperationBase & owner,
+    /* [in] */ RolloutContext & context,
     long count,
     bool waitForAllOperationsOnError,
     ParallelOperationCallback const & operationCallback,
@@ -548,7 +548,7 @@ bool ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::I
 }
 
 ProcessRolloutContextAsyncOperationBase::ProcessRolloutContextAsyncOperationBase(
-    RolloutManager & rolloutManager,
+    /* [in] */ RolloutManager & rolloutManager,
     Store::ReplicaActivityId const & replicaActivityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -578,7 +578,7 @@ void ProcessRolloutContextAsyncOperationBase::ResetTimeout(TimeSpan const timeou
     timeoutHelper_.SetRemainingTime(timeout);
 }
 
-ErrorCode ProcessRolloutContextAsyncOperationBase::ReportApplicationPolicy(StringLiteral const & traceComponent, AsyncOperationSPtr const & thisSPtr, ApplicationContext & context)
+ErrorCode ProcessRolloutContextAsyncOperationBase::ReportApplicationPolicy(StringLiteral const & traceComponent, AsyncOperationSPtr const & thisSPtr, /* [in] */ ApplicationContext & context)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -632,7 +632,7 @@ ErrorCode ProcessRolloutContextAsyncOperationBase::ReportApplicationPolicy(Strin
 }
 
 void ProcessRolloutContextAsyncOperationBase::OnReportApplicationPolicyComplete(
-    ApplicationContext & context,
+    /* [in] */ ApplicationContext & context,
     AsyncOperationSPtr const & operation, 
     bool expectedCompletedSynchronously)
 {
@@ -675,11 +675,11 @@ bool ProcessRolloutContextAsyncOperationBase::IsImageBuilderSuccessOnCleanup(Err
 /// Helper method for submitting a batch request to delete the DnsService from the naming store.
 /// </summary>
 AsyncOperationSPtr ProcessRolloutContextAsyncOperationBase::BeginSubmitDeleteDnsServicePropertyBatch(
-    AsyncOperationSPtr const & thisSPtr,
-    wstring const & serviceDnsName,
-    ByteBuffer && buffer,
-    Common::ActivityId const & activityId,
-    AsyncCallback const & jobQueueCallback)
+    /* [in] */ AsyncOperationSPtr const & thisSPtr,
+    /* [in] */ wstring const & serviceDnsName,
+    /* [in] */ ByteBuffer && buffer,
+    /* [in] */ Common::ActivityId const & activityId,
+    /* [in] */ AsyncCallback const & jobQueueCallback)
 {
     ASSERT_IF(serviceDnsName.empty(), "Invalid service dns name, must not be empty");
 
@@ -707,10 +707,10 @@ AsyncOperationSPtr ProcessRolloutContextAsyncOperationBase::BeginSubmitDeleteDns
 /// In addition, this wraps certain error values to success based on whether the Dns name property exists in the store.
 /// </summary>
 ErrorCode ProcessRolloutContextAsyncOperationBase::EndSubmitDeleteDnsServicePropertyBatch(
-    AsyncOperationSPtr const & operation,
-    StringLiteral const & traceComponent,
-    wstring const & serviceDnsName,
-    wstring const & serviceName)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [in] */ StringLiteral const & traceComponent,
+    /* [in] */ wstring const & serviceDnsName,
+    /* [in] */ wstring const & serviceName)
 {
     Api::IPropertyBatchResultPtr result;
     ErrorCode error = this->Client.EndSubmitPropertyBatch(operation, result);

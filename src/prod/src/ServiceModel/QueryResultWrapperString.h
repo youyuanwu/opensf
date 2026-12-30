@@ -12,13 +12,13 @@ namespace ServiceModel
     public:                                                                                           
         QueryResultListWrapper();
                                                                                                       
-        explicit QueryResultListWrapper(std::vector<std::wstring> && itemList);
+        explicit QueryResultListWrapper(/* [in] */ std::vector<std::wstring> && itemList);
                                                                                                       
-        explicit QueryResultListWrapper(std::unique_ptr<std::wstring> && item);
+        explicit QueryResultListWrapper(/* [in] */ std::unique_ptr<std::wstring> && item);
                                                                                                       
-        static std::unique_ptr<QueryResultListWrapper<std::wstring>> CreateListWrapper(std::vector<std::wstring> && itemList);
+        static std::unique_ptr<QueryResultListWrapper<std::wstring>> CreateListWrapper(/* [in] */ std::vector<std::wstring> && itemList);
                                                                                                       
-        static std::unique_ptr<QueryResultListWrapper<std::wstring>> CreateItemWrapper(std::unique_ptr<std::wstring> && item);
+        static std::unique_ptr<QueryResultListWrapper<std::wstring>> CreateItemWrapper(/* [in] */ std::unique_ptr<std::wstring> && item);
                                                                                                       
         __declspec(property(get=get_ItemList)) std::vector<std::wstring> const & ItemList;       
         std::vector<std::wstring> const & get_ItemList() const { return serviceModelTypeList_; } 

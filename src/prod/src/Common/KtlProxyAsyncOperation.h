@@ -36,8 +36,8 @@ namespace Common
         }
 
         virtual SfStatus StartKtlAsyncOperation(
-            KAsyncContextBase* const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback) = 0;
+            /* [in] */ KAsyncContextBase* const parentAsyncContext,
+            /* [in] */ KAsyncContextBase::CompletionCallback callback) = 0;
 
         void OnStart(AsyncOperationSPtr const & thisSPtr) override;
         virtual void OnCancel() override;
@@ -49,7 +49,7 @@ namespace Common
         //
         // Callback for the KTL operation.
         //    
-        void OnKtlOperationCompleted(KAsyncContextBase *const parent, KAsyncContextBase &context);
+        void OnKtlOperationCompleted(/* [in] */ KAsyncContextBase *const parent, /* [in] */ KAsyncContextBase &context);
         
         //
         // The user registered callback is called from the system threadpool instead of on the thread

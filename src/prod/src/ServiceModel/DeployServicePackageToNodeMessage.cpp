@@ -62,7 +62,7 @@ DeployServicePackageToNodeMessage const & DeployServicePackageToNodeMessage::ope
     return *this;
 }
 
-ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(wstring & result)
+ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(/* [out] */ wstring & result)
 {
 
     ErrorCode error(ErrorCodeValue::Success);

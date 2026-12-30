@@ -23,26 +23,26 @@ namespace Common
     public:
         typedef std::shared_ptr<X509FindValue> SPtr;
 
-        static ErrorCode Create(X509FindType::Enum type, wchar_t const * value, SPtr & result);
-        static ErrorCode Create(X509FindType::Enum type, std::wstring const & value, SPtr & result);
+        static ErrorCode Create(X509FindType::Enum type, wchar_t const * value, /* [out] */ SPtr & result);
+        static ErrorCode Create(X509FindType::Enum type, std::wstring const & value, /* [out] */ SPtr & result);
 
         static ErrorCode Create(
             FABRIC_X509_FIND_TYPE type,
             void const * value,
             void const * secondaryValue,
-            SPtr & result);
+            /* [out] */ SPtr & result);
 
         static ErrorCode Create(
             X509FindType::Enum type,
             std::wstring const & value,
             std::wstring const & secondaryValue,
-            SPtr & result);
+            /* [out] */ SPtr & result);
 
         static ErrorCode Create(
             std::wstring const & type,
             std::wstring const & value,
             std::wstring const & secondaryValue,
-            SPtr & result);
+            /* [out] */ SPtr & result);
 
         virtual ~X509FindValue() = 0;
 

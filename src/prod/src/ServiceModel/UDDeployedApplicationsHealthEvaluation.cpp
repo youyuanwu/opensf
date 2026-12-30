@@ -46,8 +46,8 @@ UDDeployedApplicationsHealthEvaluation::UDDeployedApplicationsHealthEvaluation(
 }
 
 ErrorCode UDDeployedApplicationsHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicUDDeployedApplicationsHealthEvaluation = heap.AddItem<FABRIC_UPGRADE_DOMAIN_DEPLOYED_APPLICATIONS_HEALTH_EVALUATION>();
 

@@ -37,7 +37,7 @@ namespace ServiceModel
                 EndpointRefs);
 
             Common::ErrorCode FromPublicApi(NETWORK_REF const & publicNetworkRef);
-            void ToPublicApi(Common::ScopedHeap &, NETWORK_REF &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ NETWORK_REF &) const;
 
         public:
             std::wstring Name;

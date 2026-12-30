@@ -14,11 +14,11 @@ using namespace Data::StateManager;
 const std::uint32_t MetadataOperationData::WriteBufferCount = 1;
 
 ktl::StatusCode MetadataOperationData::Create(
-    std::int64_t stateProviderId,
-    KUri const & stateProviderName,
-    ApplyType::Enum applyType,
-    KAllocator & allocator,
-    CSPtr & result)
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ KUri const & stateProviderName,
+    /* [in] */ ApplyType::Enum applyType,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ CSPtr & result)
 {
     result = _new(METADATA_OPERATION_DATA_TAG, allocator) MetadataOperationData(
         WriteBufferCount,
@@ -40,9 +40,9 @@ ktl::StatusCode MetadataOperationData::Create(
 }
 
 ktl::StatusCode MetadataOperationData::Create(
-    KAllocator & allocator,
-    OperationData const * const operationDataPtr,
-    CSPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const operationDataPtr,
+    /* [out] */ CSPtr & result)
 {
     // State Manager always at least creates OperationData of one buffer to keeps dispatching information.
     ASSERT_IFNOT(operationDataPtr != nullptr,  "Null metadata operation data during create");
@@ -92,12 +92,12 @@ ApplyType::Enum MetadataOperationData::get_ApplyType() const
 }
 
 void MetadataOperationData::Deserialize(
-    KAllocator & allocator,
-    OperationData const * const operationData,
-    std::uint32_t & bufferCount,
-    std::int64_t & stateProviderId,
-    KUri::SPtr & stateProviderName,
-    ApplyType::Enum & applyType)
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const operationData,
+    /* [out] */ std::uint32_t & bufferCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ KUri::SPtr & stateProviderName,
+    /* [out] */ ApplyType::Enum & applyType)
 {
     std::uint8_t applyTypeByte;
 
@@ -135,11 +135,11 @@ void MetadataOperationData::Serialize()
 }
 
 MetadataOperationData::MetadataOperationData(
-    std::uint32_t bufferCount,
-    std::int64_t stateProviderId,
-    KUri const & stateProviderName,
-    ApplyType::Enum applyType,
-    bool primeOperationData)
+    /* [in] */ std::uint32_t bufferCount,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ KUri const & stateProviderName,
+    /* [in] */ ApplyType::Enum applyType,
+    /* [in] */ bool primeOperationData)
     : OperationData()
     , bufferCount_(bufferCount)
     , stateProviderId_(stateProviderId)

@@ -107,7 +107,7 @@ namespace Federation
     }
 
     // todo: check if SiteNode guarantees lifetime safety when calling this method
-    void PingManager::MessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext)
+    void PingManager::MessageHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
         oneWayReceiverContext.Accept();
 

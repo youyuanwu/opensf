@@ -20,9 +20,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                int maxSize,
-                KAllocator& allocator,
-                SPtr& result)
+                /* [in] */ int maxSize,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PARTITIONEDLIST_TAG, allocator) PartitionedList(maxSize);
@@ -44,10 +44,10 @@ namespace Data
             }
 
             static ktl::StatusCode Create(
-                int initialSize,
-                int maxSize,
-                KAllocator& allocator,
-                SPtr& result)
+                /* [in] */ int initialSize,
+                /* [in] */ int maxSize,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PARTITIONEDLIST_TAG, allocator) PartitionedList(initialSize, maxSize);
@@ -73,7 +73,7 @@ namespace Data
                 return count_.load();
             }
 
-            virtual void Add(TKey key, TValue value)
+            virtual void Add(/* [in] */ TKey key, /* [in] */ TValue value)
             {
                 GrowIfNecessary();
 
@@ -110,7 +110,7 @@ namespace Data
         protected: 
             KSharedPtr<KSharedArray<KSharedPtr<Partition<TKey, TValue>>>> partitionListSPtr_;
             int maxSubListSize_;
-            PartitionedList(int maxSubListSize);
+            PartitionedList(/* [in] */ int maxSubListSize);
 
         private:
             void GrowIfNecessary()
@@ -121,7 +121,7 @@ namespace Data
                 }
             }
             
-            void AddNewPartition(bool isFirstPartition = false)
+            void AddNewPartition(/* [in][optional] */ bool isFirstPartition = false)
             {
                 if (partitionListSPtr_->Count() == static_cast<std::uint32_t>(MaxNumberOfSubLists_))
                 {
@@ -150,7 +150,7 @@ namespace Data
         };
 
         template <typename TKey, typename TValue>
-        PartitionedList<TKey, TValue>::PartitionedList(int maxSubListSize) :
+        PartitionedList<TKey, TValue>::PartitionedList(/* [in] */ int maxSubListSize) :
            count_(0),
            maxSubListSize_(maxSubListSize)
         {

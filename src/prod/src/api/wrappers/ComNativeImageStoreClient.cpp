@@ -317,10 +317,10 @@ HRESULT ComNativeImageStoreClient::ListPagedContent(
 }
 
 HRESULT ComNativeImageStoreClient::ListContentWithDetails(
-    LPCWSTR remoteLocation,
-    BOOLEAN isRecursive,
-    DWORD timeoutMilliseconds,
-    FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result)
+    /* [in] */ LPCWSTR remoteLocation,
+    /* [in] */ BOOLEAN isRecursive,
+    /* [in] */ DWORD timeoutMilliseconds,
+    /* [out] */ FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT ** result)
 {
     std::wstring location;
     auto hr = StringUtility::LpcwstrToWstring(remoteLocation, true, location);
@@ -357,9 +357,9 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
 }
 
 HRESULT ComNativeImageStoreClient::ListPagedContentWithDetails(
-    const FABRIC_IMAGE_STORE_LIST_DESCRIPTION * listDescription,
-    DWORD timeoutMilliseconds,
-    FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result)
+    /* [in] */ const FABRIC_IMAGE_STORE_LIST_DESCRIPTION * listDescription,
+    /* [in] */ DWORD timeoutMilliseconds,
+    /* [out] */ FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT ** result)
 {
     Management::ImageStore::ImageStoreListDescription listDesc;
     ErrorCode error = listDesc.FromPublicApi(*listDescription);

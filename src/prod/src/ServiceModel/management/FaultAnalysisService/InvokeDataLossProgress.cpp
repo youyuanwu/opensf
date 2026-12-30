@@ -49,7 +49,7 @@ InvokeDataLossProgress::InvokeDataLossProgress(
 { 
 }
 
-Common::ErrorCode InvokeDataLossProgress::FromPublicApi(FABRIC_PARTITION_DATA_LOSS_PROGRESS const & publicProgress)
+Common::ErrorCode InvokeDataLossProgress::FromPublicApi(/* [in] */ FABRIC_PARTITION_DATA_LOSS_PROGRESS const & publicProgress)
 {
     state_ = TestCommandProgressState::FromPublicApi(publicProgress.State);
 
@@ -67,8 +67,8 @@ Common::ErrorCode InvokeDataLossProgress::FromPublicApi(FABRIC_PARTITION_DATA_LO
 }
 
 void InvokeDataLossProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PARTITION_DATA_LOSS_PROGRESS & progress) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_DATA_LOSS_PROGRESS & progress) const
 {
     if (result_)
     {

@@ -41,7 +41,7 @@ ErrorCode TcpConfig::TryValidate(wstring const &traceId) const
     return this->destination_.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void TcpConfig::WriteTo(TextWriter & w, FormatOptions const &) const
+void TcpConfig::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",
@@ -65,8 +65,8 @@ ErrorCode TcpConfig::FromPublicApi(FABRIC_GATEWAY_RESOURCE_TCP_CONFIG const & pu
 }
 
 Common::ErrorCode TcpConfig::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_GATEWAY_RESOURCE_TCP_CONFIG & publicTcpConfig) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_GATEWAY_RESOURCE_TCP_CONFIG & publicTcpConfig) const
 {
     publicTcpConfig.Name = heap.AddString(name_);
     publicTcpConfig.ListenPort = listenPort_;

@@ -49,7 +49,7 @@ RestartPartitionProgress::RestartPartitionProgress(
 {
 }
 
-Common::ErrorCode RestartPartitionProgress::FromPublicApi(FABRIC_PARTITION_RESTART_PROGRESS const & publicProgress)
+Common::ErrorCode RestartPartitionProgress::FromPublicApi(/* [in] */ FABRIC_PARTITION_RESTART_PROGRESS const & publicProgress)
 {
     state_ = TestCommandProgressState::FromPublicApi(publicProgress.State);
 
@@ -67,8 +67,8 @@ Common::ErrorCode RestartPartitionProgress::FromPublicApi(FABRIC_PARTITION_RESTA
 }
 
 void RestartPartitionProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PARTITION_RESTART_PROGRESS & progress) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_RESTART_PROGRESS & progress) const
 {        
     if (result_)
     {

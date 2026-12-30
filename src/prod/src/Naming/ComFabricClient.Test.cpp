@@ -82,8 +82,8 @@ namespace Naming
     // the internal type object is checked in the Client implementation.
     //
     void ExpectGatewayNotReachable(
-        ComPointer<IFabricServiceManagementClient> & client,
-        FABRIC_SERVICE_DESCRIPTION & service)
+        /* [in] */ ComPointer<IFabricServiceManagementClient> & client,
+        /* [in] */ FABRIC_SERVICE_DESCRIPTION & service)
     {
         ComPointer<ComTestCallback> callback; callback.SetNoAddRef(new ComTestCallback());
         ComPointer<IFabricAsyncOperationContext> context;
@@ -101,8 +101,8 @@ namespace Naming
     }
 
     void ExpectInvalidArg(
-        ComPointer<IFabricServiceManagementClient> & client,
-        FABRIC_SERVICE_DESCRIPTION & service)
+        /* [in] */ ComPointer<IFabricServiceManagementClient> & client,
+        /* [in] */ FABRIC_SERVICE_DESCRIPTION & service)
     {
         ComPointer<ComTestCallback> callback; callback.SetNoAddRef(new ComTestCallback());
         ComPointer<IFabricAsyncOperationContext> context;

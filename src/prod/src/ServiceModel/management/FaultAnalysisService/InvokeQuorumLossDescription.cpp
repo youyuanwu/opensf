@@ -124,7 +124,7 @@ Common::ErrorCode InvokeQuorumLossDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void InvokeQuorumLossDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_PARTITION_QUORUM_LOSS_DESCRIPTION & result) const
+void InvokeQuorumLossDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_PARTITION_QUORUM_LOSS_DESCRIPTION & result) const
 {
     result.OperationId = operationId_.AsGUID();
 

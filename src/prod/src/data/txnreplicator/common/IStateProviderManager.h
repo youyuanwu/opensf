@@ -17,34 +17,34 @@ namespace TxnReplicator
 
     public:
         virtual  ktl::Awaitable<ktl::StatusCode> ApplyAsync(
-            std::int64_t logicalSequenceNumber,
-            TransactionBase const & transactionBase,
-            ApplyContext::Enum applyContext,
-            Data::Utilities::OperationData const * const metadataPtr,
-            Data::Utilities::OperationData const * const dataPtr,
-            OperationContext::CSPtr & result) noexcept = 0;
+            /* [in] */ std::int64_t logicalSequenceNumber,
+            /* [in] */ TransactionBase const & transactionBase,
+            /* [in] */ ApplyContext::Enum applyContext,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metadataPtr,
+            /* [in][optional] */ Data::Utilities::OperationData const * const dataPtr,
+            /* [out] */ OperationContext::CSPtr & result) noexcept = 0;
 
-        virtual ktl::StatusCode Unlock(OperationContext const & operationContext) noexcept = 0;
+        virtual ktl::StatusCode Unlock(/* [in] */ OperationContext const & operationContext) noexcept = 0;
 
-        virtual ktl::StatusCode PrepareCheckpoint(std::int64_t checkpointLSN) noexcept = 0;
+        virtual ktl::StatusCode PrepareCheckpoint(/* [in] */ std::int64_t checkpointLSN) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> PerformCheckpointAsync(
-            ktl::CancellationToken const & cancellationToken) noexcept = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> CompleteCheckpointAsync(
-            ktl::CancellationToken const & cancellationToken) noexcept = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> BackupCheckpointAsync(
-            KString const & backupDirectory,
-            ktl::CancellationToken const & cancellationToken) noexcept = 0;
+            /* [in] */ KString const & backupDirectory,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> RestoreCheckpointAsync(
-            KString const & backupDirectory,
-            ktl::CancellationToken const & cancellationToken) noexcept = 0;
+            /* [in] */ KString const & backupDirectory,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
         virtual ktl::StatusCode GetCurrentState(
-            FABRIC_REPLICA_ID replicaId,
-            OperationDataStream::SPtr & result) noexcept = 0;
+            /* [in] */ FABRIC_REPLICA_ID replicaId,
+            /* [out] */ OperationDataStream::SPtr & result) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> BeginSettingCurrentStateAsync() noexcept = 0;
         
@@ -52,12 +52,12 @@ namespace TxnReplicator
         virtual ktl::Awaitable<ktl::StatusCode> EndSettingCurrentState() noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> SetCurrentStateAsync(
-            std::int64_t stateRecordNumber,
-            Data::Utilities::OperationData const & data) noexcept = 0;
+            /* [in] */ std::int64_t stateRecordNumber,
+            /* [in] */ Data::Utilities::OperationData const & data) noexcept = 0;
 
         // This API is required for Restore.
         virtual ktl::Awaitable<void> ChangeRoleAsync(
-            FABRIC_REPLICA_ROLE newRole,
-            ktl::CancellationToken & cancellationToken) = 0;
+            /* [in] */ FABRIC_REPLICA_ROLE newRole,
+            /* [in] */ ktl::CancellationToken & cancellationToken) = 0;
     };
 }

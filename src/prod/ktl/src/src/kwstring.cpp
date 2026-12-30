@@ -36,10 +36,10 @@ static auto guid_text(const opensf::guid& guid)
     return wide;
 }
 
-KWString::KWString(KAllocator&) : KWString() {}
+KWString::KWString(/* [in] */ KAllocator&) : KWString() {}
 
 KWString::KWString(
-    const KWString& Source
+    /* [in] */ const KWString& Source
     )
     : KWString()
 {
@@ -50,7 +50,7 @@ KWString::KWString(
     }
 }
 
-KWString::KWString(KWString&& source) noexcept
+KWString::KWString(/* [in] */ KWString&& source) noexcept
     : _String(source._String), _storage(std::move(source._storage))
 {
     SetStatus(source.Status());
@@ -59,8 +59,8 @@ KWString::KWString(KWString&& source) noexcept
 }
 
 KWString::KWString(
-    KAllocator&,
-    const opensf::utf16::counted_string& Source
+    /* [in] */ KAllocator&,
+    /* [in] */ const opensf::utf16::counted_string& Source
     )
     : KWString()
 {
@@ -68,8 +68,8 @@ KWString::KWString(
 }
 
 KWString::KWString(
-    KAllocator&,
-    /* null-terminated */ const wchar_t* Source
+    /* [in] */ KAllocator&,
+    /* [in][string] */ const wchar_t* Source
     )
     : KWString()
 {
@@ -77,8 +77,8 @@ KWString::KWString(
 }
 
 KWString::KWString(
-    KAllocator&,
-    const opensf::guid& Guid
+    /* [in] */ KAllocator&,
+    /* [in] */ const opensf::guid& Guid
     )
     : KWString()
 {
@@ -86,9 +86,9 @@ KWString::KWString(
 }
 
 KWString::KWString(
-    KAllocator&,
-    std::uint64_t Value,
-    std::uint32_t Base
+    /* [in] */ KAllocator&,
+    /* [in] */ std::uint64_t Value,
+    /* [in] */ std::uint32_t Base
     )
     : KWString()
 {
@@ -97,7 +97,7 @@ KWString::KWString(
 
 KWString&
 KWString::operator=(
-    const KWString& Source
+    /* [in] */ const KWString& Source
     )
 {
     if (ktl::status::succeeded(Source.Status())) {
@@ -110,7 +110,7 @@ KWString::operator=(
 
 
 KWString&
-KWString::operator=(KWString&& source) noexcept
+KWString::operator=(/* [in] */ KWString&& source) noexcept
 {
     if (this != &source)
     {
@@ -125,7 +125,7 @@ KWString::operator=(KWString&& source) noexcept
 
 KWString&
 KWString::operator=(
-    const opensf::utf16::counted_string& Source
+    /* [in] */ const opensf::utf16::counted_string& Source
     )
 {
     SetConstructorStatus(Assign(opensf::utf16::as_view(Source)));
@@ -135,7 +135,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    const KStringView &Src
+    /* [in] */ const KStringView &Src
     )
 {
     SetConstructorStatus(Assign(Src.AsView()));
@@ -144,7 +144,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    /* null-terminated */ const wchar_t* Source
+    /* [in][string] */ const wchar_t* Source
     )
 {
     SetConstructorStatus(Assign(Source ? Source : L""));
@@ -154,7 +154,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    const opensf::guid& Guid
+    /* [in] */ const opensf::guid& Guid
     )
 {
     SetConstructorStatus(InitializeFromGuid(Guid));
@@ -164,7 +164,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator+=(
-    const KWString& Addend
+    /* [in] */ const KWString& Addend
     )
 {
     if (ktl::status::succeeded(Status())) {
@@ -180,7 +180,7 @@ KWString::operator+=(
 
 KWString&
 KWString::operator +=(
-    const wchar_t c
+    /* [in] */ const wchar_t c
     )
 {
     if (_String.Length + 2 < _String.MaximumLength)
@@ -204,7 +204,7 @@ KWString::operator +=(
 
 ktl::StatusCode
 KWString::Reserve(
-    std::uint16_t MaxBytes
+    /* [in] */ std::uint16_t MaxBytes
     )
 {
     Storage buffer(new (std::nothrow) wchar_t[(MaxBytes + sizeof(wchar_t) - 1) / sizeof(wchar_t)]{}, Free);
@@ -222,7 +222,7 @@ KWString::Reserve(
 
 KWString&
 KWString::operator+=(
-    const opensf::utf16::counted_string& Addend
+    /* [in] */ const opensf::utf16::counted_string& Addend
     )
 
 /*++
@@ -250,7 +250,7 @@ Return Value:
 
 KWString&
 KWString::operator+=(
-    /* null-terminated */ const wchar_t* Addend
+    /* [in][string] */ const wchar_t* Addend
     )
 {
     if (ktl::status::succeeded(Status()) && Addend && *Addend) {
@@ -261,7 +261,7 @@ KWString::operator+=(
 
 KWString&
 KWString::operator+=(
-    const opensf::guid& Guid
+    /* [in] */ const opensf::guid& Guid
     )
 {
     auto text = guid_text(Guid);
@@ -289,8 +289,8 @@ KWString::operator wchar_t*(
 
 std::int32_t
 KWString::CompareTo(
-    const KWString& Comparand,
-    bool CaseInsensitive
+    /* [in] */ const KWString& Comparand,
+    /* [in] */ bool CaseInsensitive
     ) const
 {
     return CompareTo(Comparand._String, CaseInsensitive);
@@ -308,8 +308,8 @@ static std::int32_t CompareViews(std::wstring_view left, std::wstring_view right
 
 std::int32_t
 KWString::CompareTo(
-    const opensf::utf16::counted_string& Comparand,
-    bool CaseInsensitive
+    /* [in] */ const opensf::utf16::counted_string& Comparand,
+    /* [in] */ bool CaseInsensitive
     ) const
 {
     return CompareViews(AsView(), opensf::utf16::as_view(Comparand), CaseInsensitive);
@@ -317,8 +317,8 @@ KWString::CompareTo(
 
 std::int32_t
 KWString::CompareTo(
-    /* null-terminated */ const wchar_t* Comparand,
-    bool CaseInsensitive
+    /* [in][string] */ const wchar_t* Comparand,
+    /* [in] */ bool CaseInsensitive
     ) const
 {
     return CompareViews(AsView(), Comparand ? Comparand : L"", CaseInsensitive);
@@ -326,7 +326,7 @@ KWString::CompareTo(
 
 ktl::StatusCode
 KWString::ExtractGuidSuffix(
-    opensf::guid& Guid
+    /* [out] */ opensf::guid& Guid
     )
 
 /*++
@@ -396,7 +396,7 @@ ktl::StatusCode KWString::Assign(std::wstring_view first, std::wstring_view seco
 
 ktl::StatusCode
 KWString::InitializeFromGuid(
-    const opensf::guid& Guid
+    /* [in] */ const opensf::guid& Guid
     )
 
 /*++
@@ -422,8 +422,8 @@ Return Value:
 
 ktl::StatusCode
 KWString::InitializeFromULONGLONG(
-    std::uint64_t Value,
-    std::uint32_t Base
+    /* [in] */ std::uint64_t Value,
+    /* [in] */ std::uint32_t Base
     )
 
 /*++

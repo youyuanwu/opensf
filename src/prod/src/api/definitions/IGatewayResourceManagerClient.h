@@ -22,7 +22,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndCreateOrUpdateGatewayResource(
             Common::AsyncOperationSPtr const &,
-            std::wstring & description) = 0;
+            /* [out] */ std::wstring & description) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetGatewayResourceList(
             ServiceModel::ModelV2::GatewayResourceQueryDescription && gatewayQueryDescription,

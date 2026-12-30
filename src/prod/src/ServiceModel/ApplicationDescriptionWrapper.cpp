@@ -51,7 +51,7 @@ ApplicationDescriptionWrapper::ApplicationDescriptionWrapper(
 {
 }
 
-Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(FABRIC_APPLICATION_DESCRIPTION const &appDesc)
+Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(/* [in] */ FABRIC_APPLICATION_DESCRIPTION const &appDesc)
 {
     auto error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationName, false, applicationName_);
     if (!error.IsSuccess()) { return error; }

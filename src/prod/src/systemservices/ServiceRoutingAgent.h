@@ -17,10 +17,10 @@ namespace SystemServices
         ~ServiceRoutingAgent();
 
         static ServiceRoutingAgentUPtr Create(
-            Transport::IpcServer &,
-            Federation::FederationSubsystem &,
-            Hosting2::IHostingSubsystem &,
-            Naming::IGateway &,
+            /* [in] */ Transport::IpcServer &,
+            /* [in] */ Federation::FederationSubsystem &,
+            /* [in] */ Hosting2::IHostingSubsystem &,
+            /* [in] */ Naming::IGateway &,
             Common::ComponentRoot const &);
 
     protected:
@@ -30,10 +30,10 @@ namespace SystemServices
 
     private:
         ServiceRoutingAgent(
-            Transport::IpcServer &,
-            Federation::FederationSubsystem &,
-            Hosting2::IHostingSubsystem &,
-            Naming::IGateway &,
+            /* [in] */ Transport::IpcServer &,
+            /* [in] */ Federation::FederationSubsystem &,
+            /* [in] */ Hosting2::IHostingSubsystem &,
+            /* [in] */ Naming::IGateway &,
             Common::ComponentRoot const &);
 
         class Impl;

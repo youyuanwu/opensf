@@ -18,29 +18,29 @@ namespace DNS
 
     public:
         static void Create(
-            DnsNodeCacheMonitor::SPtr& spCache,
-            KAllocator& allocator,
-            const DnsServiceParams& params,
-            IDnsTracer& tracer,
-            IDnsCache& dnsCache
+            /* [out] */ DnsNodeCacheMonitor::SPtr& spCache,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const DnsServiceParams& params,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ IDnsCache& dnsCache
         );
 
     private:
         DnsNodeCacheMonitor(
-            const DnsServiceParams& params,
-            IDnsTracer& tracer,
-            IDnsCache& dnsCache
+            /* [in] */ const DnsServiceParams& params,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ IDnsCache& dnsCache
         );
 
     public:
         bool StartMonitor(
-            KAsyncContextBase* const parent
+            /* [in][optional] */ KAsyncContextBase* const parent
         );
 
     public:
         // IDnsCacheNotification Impl.
         virtual void OnDnsCachePut(
-            KString& dnsName
+            /* [in] */ KString& dnsName
         ) override;
 
     private:

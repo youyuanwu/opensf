@@ -16,7 +16,7 @@ namespace Store
 {
     namespace StoreBackupType
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {
             switch (e)
             {

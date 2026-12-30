@@ -37,7 +37,7 @@ wstring ApplicationHostType::ToString(Enum const & val)
     }
 }
 
-ErrorCode ApplicationHostType::FromString(wstring const & str, Enum & val)
+ErrorCode ApplicationHostType::FromString(wstring const & str, /* [out] */ Enum & val)
 {
     if (StringUtility::AreEqualCaseInsensitive(str, L"NonActivated"))
     {

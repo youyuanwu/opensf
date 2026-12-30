@@ -53,8 +53,8 @@ namespace Transport
 
         SecurityCredentialsSPtr Credentails() const;
         void GetCredentials(
-            std::vector<SecurityCredentialsSPtr> & credentials,
-            std::vector<SecurityCredentialsSPtr> & svrCredentials);
+            /* [out] */ std::vector<SecurityCredentialsSPtr> & credentials,
+            /* [out] */ std::vector<SecurityCredentialsSPtr> & svrCredentials);
 
         void RefreshX509CredentialsIfNeeded();
 
@@ -81,9 +81,9 @@ namespace Transport
             bool allowOwner,
             SecuritySettings::IdentitySet const & allowedList,
             Common::Win32ULong allowedAccess,
-            Common::SecurityDescriptorSPtr & securityDescriptor);
+            /* [out] */ Common::SecurityDescriptorSPtr & securityDescriptor);
 
-        static Common::ErrorCode GetMachineAccount(std::wstring & machineAccount);
+        static Common::ErrorCode GetMachineAccount(/* [out] */ std::wstring & machineAccount);
 
         static Common::ErrorCode RegisterWindowsFabricSpn();
         static Common::ErrorCode UnregisterWindowsFabricSpn();

@@ -61,7 +61,7 @@ public:
     CachedServiceTableEntrySPtr AddOrUpdateEntry(
         ActivityId const & activityId,
         ServiceTableEntrySPtr const & entry,
-        int64 & previousVersion)
+        /* [out] */ int64 & previousVersion)
     {
         CachedServiceTableEntrySPtr cachedEntry;
         previousVersion = -1;
@@ -367,7 +367,7 @@ void NotificationCacheIndex::GetExactMatch(
     ActivityId const & activityId,
     ServiceNotificationFilterSPtr const & filter,
     VersionRangeCollectionSPtr const & clientVersions,
-    MatchedServiceTableEntryMap & results)
+    /* [in][out] */ MatchedServiceTableEntryMap & results)
 {
     auto it = indexEntriesByName_.find(filter->Name);
     if (it != indexEntriesByName_.end())
@@ -403,7 +403,7 @@ void NotificationCacheIndex::GetPrefixMatches(
     IClientRegistration const & clientRegistration,
     ServiceNotificationFilterSPtr const & filter,
     VersionRangeCollectionSPtr const & clientVersions,
-    MatchedServiceTableEntryMap & results)
+    /* [in][out] */ MatchedServiceTableEntryMap & results)
 {
     auto const & prefixName = filter->Name;
 
@@ -504,7 +504,7 @@ void NotificationCacheIndex::GetPrefixMatches(
 void NotificationCacheIndex::AddMatchedEntryResult(
     CachedServiceTableEntrySPtr const & cachedEntry,
     bool matchedPrimaryOnly,
-    MatchedServiceTableEntryMap & results)
+    /* [in] */ MatchedServiceTableEntryMap & results)
 {
     auto findIt = results.find(cachedEntry->Version);
     if (findIt == results.end())

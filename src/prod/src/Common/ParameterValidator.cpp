@@ -39,7 +39,7 @@ namespace Common
     ErrorCode ParameterValidator::IsValidTruncated(
         wchar_t const * param,
         size_t minAllowedLength,
-        size_t & length)
+        /* [in][out] */ size_t & length)
     {
         // Keep the original StrSafe character limit for truncated input.
         return IsValid(param, minAllowedLength, INT_MAX, length);
@@ -49,7 +49,7 @@ namespace Common
         wchar_t const * param,
         size_t minAllowedLength, 
         size_t maxAllowedLength,
-        size_t & length)
+        /* [in][out] */ size_t & length)
     {
         if (param == nullptr)
         {

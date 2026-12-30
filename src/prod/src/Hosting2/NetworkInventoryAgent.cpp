@@ -133,7 +133,7 @@ class NetworkInventoryAgent::NISRequestAsyncOperation : public AsyncOperation
 public:
 
     NISRequestAsyncOperation(
-        NetworkInventoryAgent & owner,
+        /* [in] */ NetworkInventoryAgent & owner,
         TRequest const & requestMessageBody,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -145,7 +145,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, TReply & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ TReply & reply)
     {
         auto thisPtr = AsyncOperation::End<NISRequestAsyncOperation>(operation);
         reply = move(thisPtr->reply_);
@@ -229,7 +229,7 @@ class NetworkInventoryAgent::NISRequestAsyncOperationApi : public AsyncOperation
 public:
 
     NISRequestAsyncOperationApi(
-        NetworkInventoryAgent & owner,
+        /* [in] */ NetworkInventoryAgent & owner,
         TMessageBody const & nimMessage,
         TRequest const & requestMessageBody,
         TimeSpan const timeout,
@@ -244,7 +244,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation,
-        TReply & reply)
+        /* [out] */ TReply & reply)
     {
         auto thisPtr = AsyncOperation::End<NISRequestAsyncOperationApi>(operation);
         reply = move(thisPtr->reply_);
@@ -322,9 +322,9 @@ private:
 //
 NetworkInventoryAgent::NetworkInventoryAgent(
     Common::ComponentRoot const & root,
-    Federation::FederationSubsystem & federation,
-    IReliabilitySubsystem & reliability,
-    IHostingSubsystemSPtr hosting) :
+    /* [in] */ Federation::FederationSubsystem & federation,
+    /* [in] */ IReliabilitySubsystem & reliability,
+    /* [in] */ IHostingSubsystemSPtr hosting) :
     RootedObject(root),
     federation_(federation),
     reliability_(reliability),
@@ -406,8 +406,8 @@ void NetworkInventoryAgent::UnregisterRequestHandler()
 }
 
 void NetworkInventoryAgent::ProcessMessage(
-    Transport::MessageUPtr & message,
-    Federation::RequestReceiverContextUPtr & context)
+    /* [in] */ Transport::MessageUPtr & message,
+    /* [in] */ Federation::RequestReceiverContextUPtr & context)
 {
     wstring const & action = message->Action;
     if (action == PublishNetworkTablesRequestMessage::ActionName)
@@ -426,8 +426,8 @@ void NetworkInventoryAgent::ProcessMessage(
 // NetworkInventoryAgent Message Processing
 //
 void NetworkInventoryAgent::ProcessNetworkMappingTables(
-    Transport::MessageUPtr & message,
-    Federation::RequestReceiverContextUPtr & context)
+    /* [in] */ Transport::MessageUPtr & message,
+    /* [in] */ Federation::RequestReceiverContextUPtr & context)
 {
     PublishNetworkTablesRequestMessage requestBody;
     if (!message->GetBody<PublishNetworkTablesRequestMessage>(requestBody))
@@ -477,7 +477,7 @@ AsyncOperationSPtr NetworkInventoryAgent::BeginSendAllocationRequestMessage(
 }
 
 ErrorCode NetworkInventoryAgent::EndSendAllocationRequestMessage(AsyncOperationSPtr const & operation,
-    NetworkAllocationResponseMessage & reply)
+    /* [out] */ NetworkAllocationResponseMessage & reply)
 {
     return NetworkInventoryAgent::NISRequestAsyncOperation<NetworkAllocationRequestMessage, NetworkAllocationResponseMessage>::End(
         operation,
@@ -497,7 +497,7 @@ AsyncOperationSPtr NetworkInventoryAgent::BeginSendDeallocationRequestMessage(
 
 Common::ErrorCode NetworkInventoryAgent::EndSendDeallocationRequestMessage(
     Common::AsyncOperationSPtr const & operation,
-    NetworkErrorCodeResponseMessage & reply)
+    /* [out] */ NetworkErrorCodeResponseMessage & reply)
 {
     return NetworkInventoryAgent::NISRequestAsyncOperation<NetworkRemoveRequestMessage, NetworkErrorCodeResponseMessage>::End(
         operation,
@@ -517,7 +517,7 @@ Common::AsyncOperationSPtr NetworkInventoryAgent::BeginSendPublishNetworkTablesR
 
 Common::ErrorCode NetworkInventoryAgent::EndSendPublishNetworkTablesRequestMessage(
     Common::AsyncOperationSPtr const & operation,
-    NetworkErrorCodeResponseMessage & reply)
+    /* [out] */ NetworkErrorCodeResponseMessage & reply)
 {
     return NetworkInventoryAgent::NISRequestAsyncOperation<PublishNetworkTablesMessageRequest, NetworkErrorCodeResponseMessage>::End(
         operation,
@@ -537,7 +537,7 @@ AsyncOperationSPtr NetworkInventoryAgent::BeginSendCreateRequestMessage(
 }
 
 ErrorCode NetworkInventoryAgent::EndSendCreateRequestMessage(AsyncOperationSPtr const & operation,
-    BasicFailoverReplyMessageBody & reply)
+    /* [out] */ BasicFailoverReplyMessageBody & reply)
 {
     return NetworkInventoryAgent::NISRequestAsyncOperationApi<CreateNetworkMessageBody, BasicFailoverReplyMessageBody, NIMMessage>::End(
         operation,
@@ -556,7 +556,7 @@ AsyncOperationSPtr NetworkInventoryAgent::BeginSendRemoveRequestMessage(
 }
 
 ErrorCode NetworkInventoryAgent::EndSendRemoveRequestMessage(AsyncOperationSPtr const & operation,
-    NetworkErrorCodeResponseMessage & reply)
+    /* [out] */ NetworkErrorCodeResponseMessage & reply)
 {
     return NetworkInventoryAgent::NISRequestAsyncOperation<NetworkRemoveRequestMessage, NetworkErrorCodeResponseMessage>::End(
         operation,
@@ -575,7 +575,7 @@ AsyncOperationSPtr NetworkInventoryAgent::BeginSendEnumerateRequestMessage(
 }
 
 ErrorCode NetworkInventoryAgent::EndSendEnumerateRequestMessage(AsyncOperationSPtr const & operation,
-    NetworkEnumerateResponseMessage & reply)
+    /* [out] */ NetworkEnumerateResponseMessage & reply)
 {
     return NetworkInventoryAgent::NISRequestAsyncOperation<NetworkEnumerateRequestMessage, NetworkEnumerateResponseMessage>::End(
         operation,

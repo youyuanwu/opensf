@@ -56,7 +56,7 @@ ApplicationPrincipals::~ApplicationPrincipals()
 }
 
 ErrorCode ApplicationPrincipals::SetupApplicationPrincipals(
-    vector<SecurityUserDescription> & failedUsers)
+    /* [in][out] */ vector<SecurityUserDescription> & failedUsers)
 {
     WriteInfo(
         TraceApplicationPrincipals,
@@ -364,7 +364,7 @@ Common::ErrorCode ApplicationPrincipals::UpdateApplicationPrincipals(
 }
 
 Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
-    vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     uint64 previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -386,7 +386,7 @@ Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
 }
 
 Common::ErrorCode ApplicationPrincipals::InternalGetSecurityPrincipalInformation(
-    vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (auto iter = users_.begin(); iter != users_.end(); ++iter)
@@ -1156,7 +1156,7 @@ bool ApplicationPrincipals::IsPrincipalOwned(
     return false;
 }
 
-ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, SecurityUserSPtr & secUser)
+ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, /* [out] */ SecurityUserSPtr & secUser)
 {
     uint64 previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -1190,7 +1190,7 @@ ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, SecurityU
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationPrincipals::GetSecurityGroup(wstring const & name, SecurityGroupSPtr & secUser)
+ErrorCode ApplicationPrincipals::GetSecurityGroup(wstring const & name, /* [out] */ SecurityGroupSPtr & secUser)
 {
     uint64 previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);

@@ -15,7 +15,7 @@ namespace Client
 
     public:
         NodeTransitionProgressResult(
-            std::shared_ptr<Management::FaultAnalysisService::NodeTransitionProgress> &&progress);
+            /* [in] */ std::shared_ptr<Management::FaultAnalysisService::NodeTransitionProgress> &&progress);
 
         std::shared_ptr<Management::FaultAnalysisService::NodeTransitionProgress> const & GetProgress();
 

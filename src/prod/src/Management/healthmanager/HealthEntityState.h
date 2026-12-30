@@ -34,7 +34,7 @@ namespace Management
                 LAST_STATE = Closed,
             };
             
-            void WriteToTextWriter(Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e);
 
             DECLARE_ENUM_STRUCTURED_TRACE( HealthEntityState )
         }

@@ -18,10 +18,10 @@ Common::StringLiteral const TraceComponent("RecoveryManager");
 std::uint32_t PARALLEL_DISPATCH_BATCHSIZE = 1024;
 
 RecoveryManager::RecoveryManager(
-    PartitionedReplicaId const & traceId,
-    LogManager & logManager,
-    PhysicalLogWriterCallbackManager & callbackManager,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ LogManager & logManager,
+    /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -56,11 +56,11 @@ RecoveryManager::~RecoveryManager()
 }
 
 RecoveryManager::SPtr RecoveryManager::Create(
-    PartitionedReplicaId const & traceId,
-    LogManager & logManager,
-    PhysicalLogWriterCallbackManager & callbackManager,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ LogManager & logManager,
+    /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     RecoveryManager * pointer = _new(RECOVERYMANAGER_TAG, allocator) RecoveryManager(
         traceId,
@@ -74,9 +74,9 @@ RecoveryManager::SPtr RecoveryManager::Create(
 }
 
 Awaitable<RecoveryInformation> RecoveryManager::OpenAsync(
-    bool shouldLocalStateBeRemoved,
-    RecoveryPhysicalLogReader & recoveryReader,
-    bool isRestoring)
+    /* [in] */ bool shouldLocalStateBeRemoved,
+    /* [in] */ RecoveryPhysicalLogReader & recoveryReader,
+    /* [in] */ bool isRestoring)
 {
     recoveryLogReader_ = &recoveryReader;
 
@@ -350,15 +350,15 @@ Awaitable<RecoveryInformation> RecoveryManager::OpenAsync(
 }
 
 Awaitable<ktl::StatusCode> RecoveryManager::PerformRecoveryAsync(
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    OperationProcessor & operationProcessor,
-    CheckpointManager & checkpointManager,
-    TransactionManager & transactionManager,
-    LogRecordsDispatcher & logRecordsDispatcher,
-    ReplicatedLogManager & replicatedLogManager,
-    std::int64_t readAheadSize,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & config)
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ OperationProcessor & operationProcessor,
+    /* [in] */ CheckpointManager & checkpointManager,
+    /* [in] */ TransactionManager & transactionManager,
+    /* [in] */ LogRecordsDispatcher & logRecordsDispatcher,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ std::int64_t readAheadSize,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & config)
 {
     OperationProcessor::SPtr operationProcessorSPtr = &operationProcessor;
     CheckpointManager::SPtr checkpointManagerSPtr = &checkpointManager;
@@ -660,7 +660,7 @@ Awaitable<ktl::StatusCode> RecoveryManager::PerformRecoveryAsync(
     co_return STATUS_SUCCESS;
 }
 
-void RecoveryManager::OnTailTruncation(std::int64_t newTailLsn)
+void RecoveryManager::OnTailTruncation(/* [in] */ std::int64_t newTailLsn)
 {
     recoveredLsn_ = newTailLsn;
 }

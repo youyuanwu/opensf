@@ -19,12 +19,12 @@ namespace Client
     using namespace ClientServerTransport;
 
     FabricClientImpl::DeleteServiceAsyncOperation::DeleteServiceAsyncOperation(
-        FabricClientImpl &client,
+        /* [in] */ FabricClientImpl &client,
         DeleteServiceDescription const &description,
-        Common::TimeSpan timeout,
+        /* [in] */ Common::TimeSpan timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent,
-        ErrorCode && passThroughError)
+        /* [in][optional] */ ErrorCode && passThroughError)
         : ClientAsyncOperationBase(client, FabricActivityHeader(Guid::NewGuid()), move(passThroughError), timeout, callback, parent)
         , description_(description)
         , activityHeader_(Common::Guid::NewGuid())

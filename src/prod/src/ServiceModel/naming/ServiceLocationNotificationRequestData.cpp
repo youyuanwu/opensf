@@ -95,7 +95,7 @@ namespace Naming
         return make_unique<NameRangeTuple>(name_, partitionKey_); 
     }
 
-    void ServiceLocationNotificationRequestData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceLocationNotificationRequestData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "NotifRequest(" << name_ << ", pk=" << partitionKey_ << ", prev=(";
         for (auto iter = previousResolves_.begin(); iter != previousResolves_.end(); ++iter)

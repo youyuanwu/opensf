@@ -19,11 +19,11 @@ using namespace Data::Utilities;
 const std::uint32_t OperationLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(bool);
 
 OperationLogRecord::OperationLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidTransactionLog)
     , isRedoOnly_(false)
     , metaData_(nullptr)
@@ -36,13 +36,13 @@ OperationLogRecord::OperationLogRecord(
 }
 
 OperationLogRecord::OperationLogRecord(
-    TransactionBase & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog)
+    /* [in] */ TransactionBase & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(LogRecordType::Enum::Operation, transaction, invalidPhysicalLogRecord, invalidTransactionLog, &invalidTransactionLog)
     , isRedoOnly_(false)
     , metaData_(metaData)
@@ -55,12 +55,12 @@ OperationLogRecord::OperationLogRecord(
 }
 
 OperationLogRecord::OperationLogRecord(
-    TransactionBase & transaction,
-    OperationData const * const metaData,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog)
+    /* [in] */ TransactionBase & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(LogRecordType::Enum::Operation, transaction, invalidPhysicalLogRecord, invalidTransactionLog, &invalidTransactionLog)
     , isRedoOnly_(true)
     , metaData_(metaData)
@@ -77,12 +77,12 @@ OperationLogRecord::~OperationLogRecord()
 }
 
 OperationLogRecord::SPtr OperationLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog,
+    /* [in] */ KAllocator & allocator)
 {
     OperationLogRecord* pointer = _new(OPERATIONLOGRECORD_TAG, allocator) OperationLogRecord(
         recordType, 
@@ -96,14 +96,14 @@ OperationLogRecord::SPtr OperationLogRecord::Create(
 }
 
 OperationLogRecord::SPtr OperationLogRecord::Create(
-    TransactionBase & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog,
-    KAllocator & allocator)
+    /* [in] */ TransactionBase & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog,
+    /* [in] */ KAllocator & allocator)
 {
     OperationLogRecord* pointer = _new(OPERATIONLOGRECORD_TAG, allocator) OperationLogRecord(
         transaction,
@@ -119,13 +119,13 @@ OperationLogRecord::SPtr OperationLogRecord::Create(
 }
 
 OperationLogRecord::SPtr OperationLogRecord::Create(
-    TransactionBase & transaction,
-    OperationData const * const metaData,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog,
-    KAllocator & allocator)
+    /* [in] */ TransactionBase & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog,
+    /* [in] */ KAllocator & allocator)
 {
     OperationLogRecord* pointer = _new(OPERATIONLOGRECORD_TAG, allocator) OperationLogRecord(
         transaction,
@@ -176,8 +176,8 @@ OperationContext::CSPtr OperationLogRecord::ResetOperationContext()
 }
 
 void OperationLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     // IF THIS METHOD CHANGES, READLOGICAL MUST CHANGE ACCORDINGLY AS WE ARE ADDING MULTIPLE ARRAYSEGMENTS HERE
     // THIS IS TRUE FOR ANY REDO+UNDO TYPE RECORDS
@@ -219,8 +219,8 @@ void OperationLogRecord::Read(
 }
 
 void OperationLogRecord::ReadLogical(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in][out] */ int & index)
 {
     __super::ReadLogical(operationData, index);
     
@@ -263,10 +263,10 @@ void OperationLogRecord::ReadLogical(
 }
 
 void OperationLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -335,7 +335,7 @@ std::uint32_t OperationLogRecord::GetSizeOnWire() const
     return size;
 }
 
-bool OperationLogRecord::Test_Equals(LogRecord const & other) const
+bool OperationLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     OperationLogRecord const & otherOperationLogRecord = dynamic_cast<OperationLogRecord const &>(other);
 

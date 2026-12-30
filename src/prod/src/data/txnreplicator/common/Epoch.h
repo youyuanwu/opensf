@@ -14,11 +14,11 @@ namespace TxnReplicator
         Epoch();
 
         Epoch(
-            std::int64_t dataLossVersion,
-            std::int64_t configurationVersion);
+            /* [in] */ std::int64_t dataLossVersion,
+            /* [in] */ std::int64_t configurationVersion);
 
         Epoch(
-            FABRIC_EPOCH epoch);
+            /* [in] */ FABRIC_EPOCH epoch);
 
         __declspec(property(get = get_ConfigurationVersion, put = set_ConfigurationVersion)) std::int64_t ConfigurationVersion;
         __declspec(property(get = get_DataLossVersion, put = set_DataLossVersion)) std::int64_t DataLossVersion;
@@ -46,8 +46,8 @@ namespace TxnReplicator
 
     public: // Tracing
         void WriteTo(
-            Common::TextWriter& w,
-            Common::FormatOptions const&) const;
+            /* [in] */ Common::TextWriter& w,
+            /* [in] */ Common::FormatOptions const&) const;
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;

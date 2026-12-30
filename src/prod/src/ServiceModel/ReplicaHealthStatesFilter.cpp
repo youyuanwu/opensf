@@ -53,7 +53,7 @@ wstring ReplicaHealthStatesFilter::ToString() const
 
 ErrorCode ReplicaHealthStatesFilter::FromString(
     wstring const & str,
-    ReplicaHealthStatesFilter & filter)
+    /* [out] */ ReplicaHealthStatesFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

@@ -45,7 +45,7 @@ namespace Api
         std::vector<::byte> headerBytes_;
         Transport::MessageUPtr transportMessage_;
         FabricTransportMessageHeader messageHeader_;
-        void SetBodyBuffer(std::vector<Common::const_buffer> const & body, size_t bufferIndex, ULONG bufferSize);
+        void SetBodyBuffer(/* [in] */ std::vector<Common::const_buffer> const & body, size_t bufferIndex, ULONG bufferSize);
         void SetBuffers(ULONG headerSize);
     };
 }

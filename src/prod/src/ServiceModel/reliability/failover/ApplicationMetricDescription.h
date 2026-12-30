@@ -43,9 +43,9 @@ namespace Reliability
         __declspec(property(get = get_MaximumNodeCapacity)) uint MaximumNodeCapacity;
         uint get_MaximumNodeCapacity() const { return maximumNodeCapacity_; }
 
-        Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription);
 
-        bool TryValidate(std::wstring & validationErrorMessage, uint maximumNodes) const;
+        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage, uint maximumNodes) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 

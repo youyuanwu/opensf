@@ -27,7 +27,7 @@ namespace ServiceModel
         std::wstring ToString() const override;
         static Common::ErrorCode FromString(
             std::wstring const & str,
-            PartitionHealthStatisticsFilter & filter);
+            /* [out] */ PartitionHealthStatisticsFilter & filter);
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY_CHAIN()

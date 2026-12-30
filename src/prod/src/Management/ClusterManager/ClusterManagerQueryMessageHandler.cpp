@@ -17,8 +17,8 @@ using namespace std;
 using namespace Management::ClusterManager;
 
 ClusterManagerQueryMessageHandler::ClusterManagerQueryMessageHandler(
-    ClusterManagerReplica & owner,
-    Query::QueryMessageHandlerUPtr & queryMessageHandler,
+    /* [in] */ ClusterManagerReplica & owner,
+    /* [in] */ Query::QueryMessageHandlerUPtr & queryMessageHandler,
     MessageUPtr && request,
     RequestReceiverContextUPtr && requestContext,
     TimeSpan const timeout,

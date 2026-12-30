@@ -41,7 +41,7 @@ namespace Reliability
                 {
                 }
 
-                void GetCompletedWork(std::vector<MultipleEntityWorkSPtr> & completedWork)
+                void GetCompletedWork(/* [out] */ std::vector<MultipleEntityWorkSPtr> & completedWork)
                 {
                     completedWork = std::move(completedWork_);
                 }

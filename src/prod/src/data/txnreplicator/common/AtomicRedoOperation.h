@@ -26,36 +26,36 @@ namespace TxnReplicator
         // Invoked when users create atomic redo operations
         //
         static AtomicRedoOperation::SPtr CreateAtomicRedoOperation(
-            ITransactionManager & replicator,
-            KAllocator & allocator);
+            /* [in] */ ITransactionManager & replicator,
+            /* [in] */ KAllocator & allocator);
 
         //
         // Invoked during recovery where replicator is re-creating atomic redo operations from disk
         //
         static AtomicRedoOperation::SPtr CreateAtomicRedoOperation(
-            std::int64_t transactionId,
-            bool isPrimaryTransaction,
-            KAllocator & allocator);
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction,
+            /* [in] */ KAllocator & allocator);
             
         //
         // The only operation that associated with an atomic operation.
         // If the API is invoked a second time on the same object, an invalid exception is thrown
         //
         ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext) noexcept;
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext) noexcept;
 
     private:
 
         AtomicRedoOperation(
-            std::int64_t transactionId,
-            bool isPrimaryTransaction);
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction);
 
         AtomicRedoOperation(
-            ITransactionManager & replicator,
-            std::int64_t transactionId,
-            bool isPrimaryTransaction);
+            /* [in] */ ITransactionManager & replicator,
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction);
     };
 }

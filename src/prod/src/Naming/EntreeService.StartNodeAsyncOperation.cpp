@@ -48,7 +48,7 @@ namespace Naming
     const unsigned int StartNodeExitCode = static_cast<unsigned int>(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
         
     EntreeService::StartNodeAsyncOperation::StartNodeAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         Transport::MessageUPtr && receivedMessage,
         Common::TimeSpan timeout,
         Common::AsyncCallback const & callback, 

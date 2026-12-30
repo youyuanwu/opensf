@@ -18,11 +18,11 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KGuid partitionId,
-                FABRIC_REPLICA_ID replicaId,
-                std::int64_t stateProviderId,
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ KGuid partitionId,
+                /* [in] */ FABRIC_REPLICA_ID replicaId,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
             __declspec(property(get = get_PartitionId)) Common::Guid PartitionId;
             Common::Guid get_PartitionId()
@@ -44,9 +44,9 @@ namespace Data
 
         private:
             StoreTraceComponent(
-                KGuid partitionId,
-                FABRIC_REPLICA_ID replicaId,
-                std::int64_t stateProviderId);
+                /* [in] */ KGuid partitionId,
+                /* [in] */ FABRIC_REPLICA_ID replicaId,
+                /* [in] */ std::int64_t stateProviderId);
 
             KLocalString<2 * KStringView::Max64BitNumString + 2> traceTagString_;
             KLocalString<KStringView::MaxGuidString + 2 * KStringView::Max64BitNumString + 3> assertTagString_;

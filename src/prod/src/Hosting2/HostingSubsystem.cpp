@@ -60,7 +60,7 @@ private:
     bool TryGetInstanceInfo(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        InstanceInfo & instanceInfo) const
+        /* [out] */ InstanceInfo & instanceInfo) const
     {
         auto key = this->CreateKey(servicePackageId, activationContext);
 
@@ -80,7 +80,7 @@ private:
     }
 
 public:
-    ServicePackageInstanceInfoMap(HostingSubsystem & hosting)
+    ServicePackageInstanceInfoMap(/* [in] */ HostingSubsystem & hosting)
         : lock_()
         , map_()
         , hosting_(hosting)
@@ -90,7 +90,7 @@ public:
     bool TryGetActivationId(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        wstring & activationId) const
+        /* [out] */ wstring & activationId) const
     {
         if (!activationContext.IsExclusive)
         {
@@ -112,7 +112,7 @@ public:
     bool TryGetServiceName(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        wstring & serviceName) const
+        /* [out] */ wstring & serviceName) const
     {
         ASSERT_IFNOT(activationContext.IsExclusive, "ServiceName requested for shared service package activation.");
 
@@ -130,7 +130,7 @@ public:
     bool TryGetApplicationName(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        wstring & applicationName) const
+        /* [out] */ wstring & applicationName) const
     {
         InstanceInfo instanceInfo;
         if (!TryGetInstanceInfo(servicePackageId, activationContext, instanceInfo))
@@ -210,7 +210,7 @@ class HostingSubsystem::HostingSubsystemQueryHandler : public AsyncOperation
 {
 public:
     HostingSubsystemQueryHandler(
-        HostingQueryManagerUPtr & hostingQueryManager,
+        /* [in] */ HostingQueryManagerUPtr & hostingQueryManager,
         MessageUPtr && request,
         RequestReceiverContextUPtr && requestContext,
         Common::TimeSpan timeout,
@@ -227,8 +227,8 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & asyncOperation,
-        Transport::MessageUPtr &reply,
-        Federation::RequestReceiverContextUPtr & requestContext)
+        /* [out] */ Transport::MessageUPtr &reply,
+        /* [out] */ Federation::RequestReceiverContextUPtr & requestContext)
     {
         auto casted = AsyncOperation::End<HostingSubsystemQueryHandler>(asyncOperation);
 
@@ -1177,11 +1177,11 @@ HostingSubsystem::HostingSubsystem(
     ComponentRoot const & root,
     Federation::FederationSubsystem & federation,
     wstring const & nodeWorkingDir,
-    FabricNodeConfigSPtr const & fabricNodeConfig,
-    Transport::IpcServer & ipcServer,
+    /* [in] */ FabricNodeConfigSPtr const & fabricNodeConfig,
+    /* [in] */ Transport::IpcServer & ipcServer,
     bool serviceTypeBlocklistingEnabled,
     wstring const & deploymentFolder,
-    KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode)
+    /* [in] */ KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode)
     : RootedObject(root),
     nodeId_(federation.Id.ToString()),
     runtimeManager_(),
@@ -1422,8 +1422,8 @@ ErrorCode HostingSubsystem::FindServiceTypeRegistration(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     Reliability::ServiceDescription const & serviceDescription,
     ServicePackageActivationContext const & activationContext,
-    uint64 & sequenceNumber,
-    ServiceTypeRegistrationSPtr & registration)
+    /* [out] */ uint64 & sequenceNumber,
+    /* [out] */ ServiceTypeRegistrationSPtr & registration)
 {
     return FabricRuntimeManagerObj->FindServiceTypeRegistration(
         versionedServiceTypeId,
@@ -1436,7 +1436,7 @@ ErrorCode HostingSubsystem::FindServiceTypeRegistration(
 ErrorCode HostingSubsystem::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     wstring const & applicationName,
-    wstring & hostId)
+    /* [out] */ wstring & hostId)
 {
     return FabricRuntimeManagerObj->GetHostId(
         versionedServiceTypeId,
@@ -1448,7 +1448,7 @@ ErrorCode HostingSubsystem::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     wstring const & applicationName,
     ServicePackageActivationContext const & activationContext,
-    wstring & hostId)
+    /* [out] */ wstring & hostId)
 {
     return FabricRuntimeManagerObj->GetHostId(
         versionedServiceTypeId,
@@ -1495,7 +1495,7 @@ ErrorCode HostingSubsystem::EndDownloadApplication(
 
 ErrorCode HostingSubsystem::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    CaseInsensitiveStringSet & affectedRuntimeIds)
+    /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds)
 {	
     return this->ApplicationManagerObj->AnalyzeApplicationUpgrade(appUpgradeSpec, affectedRuntimeIds);	
 }
@@ -1543,7 +1543,7 @@ AsyncOperationSPtr HostingSubsystem::BeginValidateFabricUpgrade(
 }
 
 ErrorCode HostingSubsystem::EndValidateFabricUpgrade(  
-    bool & shouldRestartReplica,
+    /* [out] */ bool & shouldRestartReplica,
     AsyncOperationSPtr const & operation)
 {
     return this->FabricUpgradeManagerObj->EndValidateFabricUpgrade(
@@ -1671,9 +1671,9 @@ bool HostingSubsystem::UnregisterSendAvailableContainerImagesEventHandler(
 }
 
 ErrorCode HostingSubsystem::GetDeploymentFolder(
-    FabricNodeConfig & fabricNodeConfig,
+    /* [in] */ FabricNodeConfig & fabricNodeConfig,
     wstring const & nodeWorkingDirectory,
-    wstring & deploymentFolder)
+    /* [out] */ wstring & deploymentFolder)
 {
     ErrorCode error(ErrorCodeValue::Success);
     
@@ -1710,7 +1710,7 @@ ErrorCode HostingSubsystem::GetDeploymentFolder(
 }
 
 
-wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
+wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(/* [in] */ FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
 {
     wstring fabricUpgradedeploymentFolder(ManagementConfig::GetConfig().FabricUpgradeDeploymentDirectory);
     if (fabricUpgradedeploymentFolder.empty())
@@ -1733,7 +1733,7 @@ wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(FabricNodeConfig & fa
 }
 
 
-wstring HostingSubsystem::GetImageCacheFolder(FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
+wstring HostingSubsystem::GetImageCacheFolder(/* [in] */ FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
 {
     wstring imageCacheFolder(ManagementConfig::GetConfig().ImageCacheDirectory);
 
@@ -1899,15 +1899,15 @@ AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
 
 ErrorCode HostingSubsystem::EndRestartDeployedPackage(
     Common::AsyncOperationSPtr const &operation,
-    Transport::MessageUPtr& reply)
+    /* [out] */ Transport::MessageUPtr& reply)
 {
     return hostingQueryManager_->EndRestartDeployedPackage(operation, reply);
 }
 
 ErrorCode HostingSubsystem::EndProcessRequest(
     AsyncOperationSPtr const & asyncOperation,
-    Transport::MessageUPtr & reply,
-    Federation::RequestReceiverContextUPtr & requestContext)
+    /* [out] */ Transport::MessageUPtr & reply,
+    /* [out] */ Federation::RequestReceiverContextUPtr & requestContext)
 {
     return HostingSubsystemQueryHandler::End(asyncOperation, reply, requestContext);
 }

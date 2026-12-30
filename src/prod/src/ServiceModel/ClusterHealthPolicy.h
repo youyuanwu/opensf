@@ -51,12 +51,12 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_HEALTH_POLICY const &);
-        void ToPublicApi(Common::ScopedHeap &, FABRIC_CLUSTER_HEALTH_POLICY &) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_CLUSTER_HEALTH_POLICY &) const;
 
-        bool TryValidate(std::wstring & validationErrorMessage) const;
+        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const &, ClusterHealthPolicy &);
+        static Common::ErrorCode FromString(std::wstring const &, /* [out] */ ClusterHealthPolicy &);
         
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::ConsiderWarningAsError, considerWarningAsError_)

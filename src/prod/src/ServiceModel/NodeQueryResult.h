@@ -95,13 +95,13 @@ namespace ServiceModel
         void put_IsStopped(bool isStopped) { isStopped_ = isStopped; }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult);
 
         //
         // IPageContinuationToken methods

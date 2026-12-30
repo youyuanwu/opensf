@@ -13,17 +13,17 @@ namespace Data
         {
         public:
 
-            static std::int32_t GetSerializedSize(std::int32_t value);
+            static std::int32_t GetSerializedSize(/* [in] */ std::int32_t value);
 
-            static std::int32_t GetSerializedSize(std::uint32_t value);
+            static std::int32_t GetSerializedSize(/* [in] */ std::uint32_t value);
 
-            static std::uint32_t ReadUInt32(BinaryReader & reader);
+            static std::uint32_t ReadUInt32(/* [in] */ BinaryReader & reader);
 
-            static std::int32_t ReadInt32(BinaryReader & reader);
+            static std::int32_t ReadInt32(/* [in] */ BinaryReader & reader);
 
-            static void Write(BinaryWriter & writer, std::uint32_t value);
+            static void Write(/* [in] */ BinaryWriter & writer, /* [in] */ std::uint32_t value);
 
-            static void Write(BinaryWriter & writer, std::int32_t value);
+            static void Write(/* [in] */ BinaryWriter & writer, /* [in] */ std::int32_t value);
 
         private:
 

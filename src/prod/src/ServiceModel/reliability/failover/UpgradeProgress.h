@@ -60,8 +60,8 @@ namespace Reliability
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_NODE_UPGRADE_PROGRESS & nodeUpgradeProgress) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_NODE_UPGRADE_PROGRESS & nodeUpgradeProgress) const;
         Common::ErrorCode FromPublicApi(
             FABRIC_NODE_UPGRADE_PROGRESS const &);
 
@@ -108,11 +108,11 @@ namespace Reliability
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        static Common::ErrorCode FromString(std::wstring const & json, UpgradeDomainProgress &);
+        static Common::ErrorCode FromString(std::wstring const & json, /* [out] */ UpgradeDomainProgress &);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_UPGRADE_DOMAIN_PROGRESS & upgradeDomainProgress) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_UPGRADE_DOMAIN_PROGRESS & upgradeDomainProgress) const;
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_DOMAIN_PROGRESS const &);
 

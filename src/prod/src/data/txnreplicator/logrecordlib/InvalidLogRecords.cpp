@@ -39,7 +39,7 @@ InvalidLogRecords::~InvalidLogRecords()
 {
 }
 
-InvalidLogRecords::SPtr InvalidLogRecords::Create(KAllocator & allocator)
+InvalidLogRecords::SPtr InvalidLogRecords::Create(/* [in] */ KAllocator & allocator)
 {
     InvalidLogRecords * pointer = _new(INVALID_LOGRECORDS, allocator)InvalidLogRecords();
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -56,56 +56,56 @@ std::wstring Data::LogRecordLib::InvalidLogRecords::ToString() const
      return logRecordString;
 }
 
-LogRecord::SPtr InvalidLogRecords::InvalidLogRecord(KAllocator & allocator)
+LogRecord::SPtr InvalidLogRecords::InvalidLogRecord(/* [in] */ KAllocator & allocator)
 {
     LogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)LogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return LogRecord::SPtr(pointer);
 }
 
-LogicalLogRecord::SPtr InvalidLogRecords::InvalidLogicalLogRecord(KAllocator & allocator)
+LogicalLogRecord::SPtr InvalidLogRecords::InvalidLogicalLogRecord(/* [in] */ KAllocator & allocator)
 {
     LogicalLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)LogicalLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return LogicalLogRecord::SPtr(pointer);
 }
 
-PhysicalLogRecord::SPtr InvalidLogRecords::InvalidPhysicalLogRecord(KAllocator & allocator)
+PhysicalLogRecord::SPtr InvalidLogRecords::InvalidPhysicalLogRecord(/* [in] */ KAllocator & allocator)
 {
     PhysicalLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)PhysicalLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return PhysicalLogRecord::SPtr(pointer);
 }
 
-TransactionLogRecord::SPtr InvalidLogRecords::InvalidTransactionLogRecord(KAllocator & allocator)
+TransactionLogRecord::SPtr InvalidLogRecords::InvalidTransactionLogRecord(/* [in] */ KAllocator & allocator)
 {
     TransactionLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)TransactionLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return TransactionLogRecord::SPtr(pointer);
 }
 
-BeginTransactionOperationLogRecord::SPtr InvalidLogRecords::InvalidBeginTransactionOperationLogRecord(KAllocator & allocator)
+BeginTransactionOperationLogRecord::SPtr InvalidLogRecords::InvalidBeginTransactionOperationLogRecord(/* [in] */ KAllocator & allocator)
 {
     BeginTransactionOperationLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)BeginTransactionOperationLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return BeginTransactionOperationLogRecord::SPtr(pointer);
 }
 
-IndexingLogRecord::SPtr InvalidLogRecords::InvalidIndexingLogRecord(KAllocator & allocator)
+IndexingLogRecord::SPtr InvalidLogRecords::InvalidIndexingLogRecord(/* [in] */ KAllocator & allocator)
 {
     IndexingLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)IndexingLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return IndexingLogRecord::SPtr(pointer);
 }
 
-BeginCheckpointLogRecord::SPtr InvalidLogRecords::InvalidBeginCheckpointLogRecord(KAllocator & allocator)
+BeginCheckpointLogRecord::SPtr InvalidLogRecords::InvalidBeginCheckpointLogRecord(/* [in] */ KAllocator & allocator)
 {
     BeginCheckpointLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)BeginCheckpointLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return BeginCheckpointLogRecord::SPtr(pointer);
 }
 
-InformationLogRecord::SPtr InvalidLogRecords::InvalidInformationLogRecord(KAllocator & allocator)
+InformationLogRecord::SPtr InvalidLogRecords::InvalidInformationLogRecord(/* [in] */ KAllocator & allocator)
 {
     InformationLogRecord * pointer = _new(INVALID_LOGRECORDS, allocator)InformationLogRecord();
     THROW_ON_ALLOCATION_FAILURE(pointer);

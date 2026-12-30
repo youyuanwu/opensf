@@ -30,32 +30,32 @@ namespace Reliability
             // Add element from batch operation to the array of messages
             // Note : This method is NOT thread safe and the caller must ensure GetTraceMessages is not executed simultaneously
             void AddBatchOperation(
-                FABRIC_SEQUENCE_NUMBER const & lowLSN,
-                FABRIC_SEQUENCE_NUMBER const & highLSN);
+                /* [in] */ FABRIC_SEQUENCE_NUMBER const & lowLSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER const & highLSN);
 
             // Add single operation to array of messages. 
             // Used when appending Copy receive messages and internally by AddBatchOperation
             // Until configured size is reached, elements are appended to the vector
             // Afterwards, the oldest element in the vector is overwritten
             // Note : This method is NOT thread safe and the caller must ensure GetTraceMessages is not executed simultaneously
-            void AddOperation(FABRIC_SEQUENCE_NUMBER const & lsn);
+            void AddOperation(/* [in] */ FABRIC_SEQUENCE_NUMBER const & lsn);
 
             // Return the std::vector<SecondaryReplicatorTraceInfo> that will be traced
             // Note : This method is NOT thread safe and the caller must ensure AddElementsFromBatch/AddOperation are not executed simultaneously
             std::vector<SecondaryReplicatorTraceInfo> GetTraceMessages();
 
             Common::ErrorCode Test_GetLsnAtIndex(
-                uint64 index,
-                FABRIC_SEQUENCE_NUMBER & lowLsn,
-                FABRIC_SEQUENCE_NUMBER & highLsn);
+                /* [in] */ uint64 index,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lowLsn,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & highLsn);
 
         private:
 
             void IncrementPendingTraceIndex();
 
             void AddOperationPrivate(
-                FABRIC_SEQUENCE_NUMBER const & lowLSN,
-                FABRIC_SEQUENCE_NUMBER const & highLSN);
+                /* [in] */ FABRIC_SEQUENCE_NUMBER const & lowLSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER const & highLSN);
 
             uint64 const secondaryReplicatorBatchTracingArraySize_;
             uint64 pendingTraceMessageIndex_;

@@ -20,8 +20,8 @@ using namespace Naming;
 StringLiteral const TraceComponent("LruClientCacheManager");
 
 LruClientCacheManager::LruClientCacheManager(
-    FabricClientImpl & client,
-    FabricClientInternalSettings & settings)
+    /* [in] */ FabricClientImpl & client,
+    /* [in] */ FabricClientInternalSettings & settings)
     : client_(client)
     , cache_(
         settings.PartitionLocationCacheLimit, 
@@ -54,7 +54,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginGetPsd(
 
 ErrorCode LruClientCacheManager::EndGetPsd(
     AsyncOperationSPtr const & operation, 
-    PartitionedServiceDescriptor & psd)
+    /* [out] */ PartitionedServiceDescriptor & psd)
 {
     return LruClientCacheManager::GetPsdAsyncOperation::End(operation, psd);
 }
@@ -81,8 +81,8 @@ AsyncOperationSPtr LruClientCacheManager::BeginResolveService(
 
 ErrorCode LruClientCacheManager::EndResolveService(
     AsyncOperationSPtr const & operation, 
-    ResolvedServicePartitionSPtr & rsp,
-    ActivityId & activityId)
+    /* [out] */ ResolvedServicePartitionSPtr & rsp,
+    /* [out] */ ActivityId & activityId)
 {
     return LruClientCacheManager::ResolveServiceAsyncOperation::End(operation, rsp, activityId);
 }
@@ -111,8 +111,8 @@ AsyncOperationSPtr LruClientCacheManager::BeginPrefixResolveService(
 
 ErrorCode LruClientCacheManager::EndPrefixResolveService(
     AsyncOperationSPtr const & operation, 
-    ResolvedServicePartitionSPtr & rsp,
-    ActivityId & activityId)
+    /* [out] */ ResolvedServicePartitionSPtr & rsp,
+    /* [out] */ ActivityId & activityId)
 {
     return LruClientCacheManager::PrefixResolveServiceAsyncOperation::End(operation, rsp, activityId);
 }
@@ -199,7 +199,7 @@ bool LruClientCacheManager::TryUpdateOrGetPsdCacheEntry(
     NamingUri const & name,
     PartitionedServiceDescriptor const & psd,
     ActivityId const &,
-    LruClientCacheEntrySPtr & cacheEntry)
+    /* [out] */ LruClientCacheEntrySPtr & cacheEntry)
 {
     cacheEntry = make_shared<LruClientCacheEntry>(name, psd);
 
@@ -224,7 +224,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
 
 ErrorCode LruClientCacheManager::EndUpdateCacheEntries(
     AsyncOperationSPtr const & operation,
-    vector<Naming::ResolvedServicePartitionSPtr> & result)
+    /* [out] */ vector<Naming::ResolvedServicePartitionSPtr> & result)
 {
     return ParallelUpdateCacheEntriesAsyncOperation::End(operation, result);
 }
@@ -232,7 +232,7 @@ ErrorCode LruClientCacheManager::EndUpdateCacheEntries(
 bool LruClientCacheManager::TryGetEntry(
     NamingUri const & name,
     PartitionKey const & key,
-    ResolvedServicePartitionSPtr & rsp)
+    /* [out] */ ResolvedServicePartitionSPtr & rsp)
 {
     LruClientCacheEntrySPtr cacheEntry;
     if (cache_.TryGet(name, cacheEntry))
@@ -248,7 +248,7 @@ bool LruClientCacheManager::TryGetEntry(
 
 void LruClientCacheManager::GetAllEntriesForName(
     NamingUri const & name, 
-    vector<ResolvedServicePartitionSPtr> & result)
+    /* [out] */ vector<ResolvedServicePartitionSPtr> & result)
 {
     LruClientCacheEntrySPtr cacheEntry;
     if (cache_.TryGet(name, cacheEntry))
@@ -292,7 +292,7 @@ void LruClientCacheManager::UpdateCacheOnError(
 }
 
 AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
-    ServiceNotification & notification,
+    /* [in] */ ServiceNotification & notification,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -307,7 +307,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
 
 ErrorCode LruClientCacheManager::EndUpdateCacheEntries(
     AsyncOperationSPtr const & operation,
-    vector<ServiceNotificationResultSPtr> & results)
+    /* [out] */ vector<ServiceNotificationResultSPtr> & results)
 {
     return ProcessServiceNotificationAsyncOperation::End(operation, results);
 }

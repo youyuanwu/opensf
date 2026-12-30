@@ -60,8 +60,8 @@ FileLogicalLog::~FileLogicalLog()
 }
 
 ktl::StatusCode FileLogicalLog::Create(
-    KAllocator& allocator,
-    FileLogicalLog::SPtr& fileLogicalLog)
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ FileLogicalLog::SPtr& fileLogicalLog)
 {
     ktl::StatusCode status;
     FileLogicalLog::SPtr context;
@@ -87,8 +87,8 @@ ktl::StatusCode FileLogicalLog::Create(
 
 // assumption: only called once, does not guard against multiple calls
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::OpenAsync(
-    KWString&  logFileName,
-    CancellationToken const & cancellationToken
+    /* [in] */ KWString&  logFileName,
+    /* [in] */ CancellationToken const & cancellationToken
     )
 {
     ktl::StatusCode status;
@@ -121,8 +121,8 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::OpenAsync(
 
 // write API, assumes write lock is held.  todo: will not be a write API after removing writestream invalidate
 Awaitable<void> FileLogicalLog::InvalidateStreamsForWriteAsync(
-    std::int64_t StreamOffset,
-    std::int64_t Length
+    /* [in] */ std::int64_t StreamOffset,
+    /* [in] */ std::int64_t Length
     )
 {
     ktl::StatusCode status;
@@ -151,7 +151,7 @@ Awaitable<void> FileLogicalLog::InvalidateStreamsForWriteAsync(
 }
 
 Awaitable<void> FileLogicalLog::InvalidateStreamsForTruncateAsync(
-    std::int64_t StreamOffset
+    /* [in] */ std::int64_t StreamOffset
     )
 {
     ktl::StatusCode status;
@@ -179,7 +179,7 @@ Awaitable<void> FileLogicalLog::InvalidateStreamsForTruncateAsync(
 }
 
 void FileLogicalLog::AddReadStreamToList(
-    FileLogicalLogReadStream& ReadStream
+    /* [in] */ FileLogicalLogReadStream& ReadStream
     )
 {
     FileLogicalLogReadStream::SPtr readStreamSPtr = &ReadStream;
@@ -196,7 +196,7 @@ void FileLogicalLog::AddReadStreamToList(
 }
 
 void FileLogicalLog::RemoveReadStreamFromList(
-    FileLogicalLogReadStream& ReadStream
+    /* [in] */ FileLogicalLogReadStream& ReadStream
     )
 {
     FileLogicalLogReadStream::SPtr readStreamSPtr = &ReadStream;
@@ -218,7 +218,7 @@ void FileLogicalLog::RemoveReadStreamFromList(
 //
 // write API, takes write lock (and closes it)
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::CloseAsync(
-    CancellationToken const & cancellationToken
+    /* [in] */ CancellationToken const & cancellationToken
 )
 {
     ktl::StatusCode status;
@@ -387,8 +387,8 @@ std::uint64_t FileLogicalLog::GetSpaceRemaining() const
 }
 
 ktl::StatusCode FileLogicalLog::CreateReadStream(
-    ILogicalLogReadStream::SPtr& Stream,
-    std::int32_t
+    /* [out] */ ILogicalLogReadStream::SPtr& Stream,
+    /* [in] */ std::int32_t
     )
 {
     ktl::StatusCode status;
@@ -416,20 +416,20 @@ ktl::StatusCode FileLogicalLog::CreateReadStream(
 }
 
 void FileLogicalLog::SetSequentialAccessReadSize(
-    ILogicalLogReadStream&,
-    std::int32_t
+    /* [in] */ ILogicalLogReadStream&,
+    /* [in] */ std::int32_t
     )
 {
     // Not Implemented
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::ReadAsync(
-    std::int32_t&,
-    KBuffer&,
-    std::uint32_t,
-    std::uint32_t,
-    std::uint32_t,
-    CancellationToken const &
+    /* [out] */ std::int32_t&,
+    /* [in] */ KBuffer&,
+    /* [in] */ std::uint32_t,
+    /* [in] */ std::uint32_t,
+    /* [in] */ std::uint32_t,
+    /* [in] */ CancellationToken const &
     )
 {
     // Not Implemented
@@ -437,8 +437,8 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::ReadAsync(
 }
 
 ktl::StatusCode FileLogicalLog::SeekForRead(
-    std::int64_t,
-    Common::SeekOrigin::Enum
+    /* [in] */ std::int64_t,
+    /* [in] */ Common::SeekOrigin::Enum
     )
 {
     // Not Implemented
@@ -447,10 +447,10 @@ ktl::StatusCode FileLogicalLog::SeekForRead(
 
 // write API, takes write lock
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::AppendAsync(
-    KBuffer const & Buffer,
-    std::int32_t OffsetIntoBuffer,
-    std::uint32_t Count,
-    CancellationToken const &
+    /* [in] */ KBuffer const & Buffer,
+    /* [in] */ std::int32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count,
+    /* [in] */ CancellationToken const &
     )
 {
     if (OffsetIntoBuffer < 0)
@@ -473,7 +473,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::AppendAsync(
 
 // write API, takes write lock
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::FlushAsync(
-    CancellationToken const &
+    /* [in] */ CancellationToken const &
     )
 {
     ktl::StatusCode status;
@@ -491,7 +491,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::FlushAsync(
 
 // write API, takes write lock
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::FlushWithMarkerAsync(
-    CancellationToken const &
+    /* [in] */ CancellationToken const &
     )
 {
     ktl::StatusCode status;
@@ -543,7 +543,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::InternalFlushWithMarkerAsync()
 
 // write API, takes write lock
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::TruncateHead(
-    std::int64_t StreamOffset
+    /* [in] */ std::int64_t StreamOffset
     )
 {
     ktl::StatusCode status;
@@ -568,8 +568,8 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::TruncateHead(
 
 // write API, takes write lock
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::TruncateTail(
-    std::int64_t StreamOffset,
-    CancellationToken const &
+    /* [in] */ std::int64_t StreamOffset,
+    /* [in] */ CancellationToken const &
     )
 {
     
@@ -612,8 +612,8 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::TruncateTail(
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::WaitCapacityNotificationAsync(
-    std::uint32_t PercentOfSpaceUsed,
-    CancellationToken const &
+    /* [in] */ std::uint32_t PercentOfSpaceUsed,
+    /* [in] */ CancellationToken const &
     )
 {
     // Not Implemented
@@ -621,7 +621,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::WaitCapacityNotificationAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::WaitBufferFullNotificationAsync(
-    CancellationToken const &
+    /* [in] */ CancellationToken const &
     )
 {
     // Not Implemented - CONSIDER: removing this 
@@ -629,7 +629,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::WaitBufferFullNotificationAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::ConfigureWritesToOnlyDedicatedLogAsync(
-    CancellationToken const &
+    /* [in] */ CancellationToken const &
     )
 { 
     // Not Implemented
@@ -637,7 +637,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::ConfigureWritesToOnlyDedicatedLo
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::ConfigureWritesToSharedAndDedicatedLogAsync(
-    CancellationToken const &
+    /* [in] */ CancellationToken const &
     )
 {
     // Not Implemented
@@ -645,7 +645,7 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLog::ConfigureWritesToSharedAndDedica
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLog::QueryLogUsageAsync(
-    std::uint32_t& PercentUsage, CancellationToken const &
+    /* [out] */ std::uint32_t& PercentUsage, /* [in] */ CancellationToken const &
     )
 {
     // Not Implemented

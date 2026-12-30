@@ -25,7 +25,7 @@ namespace Hosting2
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndValidateAndAnalyze(
-            bool & shouldCloseReplica,
+            /* [out] */ bool & shouldCloseReplica,
             Common::AsyncOperationSPtr const & operation) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpgrade(

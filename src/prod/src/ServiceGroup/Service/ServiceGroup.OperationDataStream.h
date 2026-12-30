@@ -31,8 +31,8 @@ namespace ServiceGroup
             //
             // IFabricOperationDataStream methods.
             //
-            STDMETHOD(BeginGetNext)(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context);
-            STDMETHOD(EndGetNext)(IFabricAsyncOperationContext* context, IFabricOperationData** operationData);
+            STDMETHOD(BeginGetNext)(/* [in] */ IFabricAsyncOperationCallback* callback, /* [out] */ IFabricAsyncOperationContext ** context);
+            STDMETHOD(EndGetNext)(/* [in] */ IFabricAsyncOperationContext* context, /* [out] */ IFabricOperationData** operationData);
             //
             // Initialization.
             //
@@ -40,17 +40,17 @@ namespace ServiceGroup
             //
             // Additional methods.
             //
-            HRESULT EnqueueOperationData(HRESULT errorCode, IFabricOperationData* operationData);
-            HRESULT ForceDrain(HRESULT errorCode);
+            HRESULT EnqueueOperationData(/* [in] */ HRESULT errorCode, /* [in][optional] */ IFabricOperationData* operationData);
+            HRESULT ForceDrain(/* [in] */ HRESULT errorCode);
             static void CompleteWaiter(
-                HRESULT errorCode,
-                CGetOperationDataAsyncOperationContext* contextCompleted,
-                IFabricOperationData* operationCompleted
+                /* [in] */ HRESULT errorCode,
+                /* [in] */ CGetOperationDataAsyncOperationContext* contextCompleted,
+                /* [in] */ IFabricOperationData* operationCompleted
                 );
             static void CompleteWaiterOnThreadPool(
-                HRESULT errorCode,
-                CGetOperationDataAsyncOperationContext* contextCompleted,
-                IFabricOperationData* operationCompleted
+                /* [in] */ HRESULT errorCode,
+                /* [in] */ CGetOperationDataAsyncOperationContext* contextCompleted,
+                /* [in] */ IFabricOperationData* operationCompleted
                 );
 
         private:

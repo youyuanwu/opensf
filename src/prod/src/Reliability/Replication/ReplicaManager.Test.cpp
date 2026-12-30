@@ -126,8 +126,8 @@ namespace ReplicationUnitTest
 
         void GenerateActiveReplicas(
             std::wstring const & replicasDescription,
-            size_t & replicaCount,
-            std::vector<ReplicaInformation> & replicas);
+            /* [out] */ size_t & replicaCount,
+            /* [out] */ std::vector<ReplicaInformation> & replicas);
 
         void UpdateConfiguration(
             ReplicaInformationVector const & previousActiveReplicas,
@@ -835,8 +835,8 @@ namespace ReplicationUnitTest
 
     void ReplicaManagerWrapper::GenerateActiveReplicas(
         std::wstring const & replicasDescription,
-        size_t & replicaCount,
-        std::vector<ReplicaInformation> & replicaInfos)
+        /* [out] */ size_t & replicaCount,
+        /* [out] */ std::vector<ReplicaInformation> & replicaInfos)
     {
         vector<wstring> replicas;
         StringUtility::Split<wstring>(replicasDescription, replicas, L";");

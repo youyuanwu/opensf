@@ -33,7 +33,7 @@ namespace Common
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
-        void ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_PARAMETER & publicParameter) const;
+        void ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONFIGURATION_PARAMETER & publicParameter) const;
 
         void clear();
     public:

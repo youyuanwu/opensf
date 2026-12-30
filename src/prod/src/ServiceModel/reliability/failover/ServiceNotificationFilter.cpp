@@ -82,7 +82,7 @@ void ServiceNotificationFilter::FillEventData(Common::TraceEventContext & contex
     context.Write<uint>(*flags_);
 }
 
-void ServiceNotificationFilter::WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const
+void ServiceNotificationFilter::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const
 {
     writer.Write(
         "(id={0} name={1} flags={2})",

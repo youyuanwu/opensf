@@ -11,14 +11,14 @@ namespace ServiceModel
     {
     public:
         static void ToPublicAPI(
-            Common::ScopedHeap & heap,
-            Common::StringCollection const& stringCollection,
-            Common::ReferencePointer<FABRIC_STRING_LIST> & publicDescription);
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [in] */ Common::StringCollection const& stringCollection,
+            /* [out] */ Common::ReferencePointer<FABRIC_STRING_LIST> & publicDescription);
 
-        static Common::ErrorCode FromPublicApi(FABRIC_STRING_LIST const &publicStringList, Common::StringCollection & stringCollection);
+        static Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_STRING_LIST const &publicStringList, /* [out] */ Common::StringCollection & stringCollection);
 
         static void WriteTo(
-            Common::TextWriter & w,
+            /* [in] */ Common::TextWriter & w,
             std::wstring const & stringCollectionDescription,
             Common::StringCollection const & v);
 

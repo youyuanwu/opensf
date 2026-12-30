@@ -161,7 +161,7 @@ namespace ktl
             }
         }
 
-        bool ToString(KDynStringA& Result, /* null-terminated */ const char* EolDelimator = "\n") noexcept;
+        bool ToString(/* [out] */ KDynStringA& Result, /* [in][string] */ const char* EolDelimator = "\n") noexcept;
 
         // The caller owns the provider until ClearDebugInfoProvider returns.
         // Clear before replacing it. Do not reenter these methods or ToString from a provider.
@@ -218,7 +218,7 @@ namespace ktl
 
         //* Common factory
         template<typename _RetT>
-        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept;
+        static ktl::StatusCode Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept;
         
     public:
          //* Common public APIs 
@@ -285,7 +285,7 @@ namespace ktl
         K_FORCE_SHARED(AwaitableCompletionSource<_RetT>);
 
     public:
-        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
+        static ktl::StatusCode Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
         {
             return AwaitableCompletionSourceBase::Create<_RetT>(Allocator, Tag, Result);
         }
@@ -370,7 +370,7 @@ namespace ktl
 
     public:
         // Factory for instances
-        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, AwaitableCompletionSource<void>::SPtr& Result) noexcept;
+        static ktl::StatusCode Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ AwaitableCompletionSource<void>::SPtr& Result) noexcept;
 
         //** AwaitableCompletionSource<void> specoific APIs
         void Set()
@@ -424,7 +424,7 @@ namespace ktl
 
     //* Common Factory implementation for both AwaitableCompletionSource<void> and AwaitableCompletionSource<T>
     template<typename _RetT>
-    ktl::StatusCode AwaitableCompletionSourceBase::Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
+    ktl::StatusCode AwaitableCompletionSourceBase::Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
     {
         Result = _new(Tag, Allocator) AwaitableCompletionSource<_RetT>();
         if (Result == nullptr)
@@ -457,7 +457,7 @@ namespace ktl
         K_FORCE_SHARED(CancellationTokenSource);
 
     public: // Application API - See MSDN CLR CancellationTokenSource docs
-        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, CancellationTokenSource::SPtr& Result) noexcept;
+        static ktl::StatusCode Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ CancellationTokenSource::SPtr& Result) noexcept;
 
         // Any NTSTATUS - defaulted to STATUS_CANCELLED
         // Will be carried in the ktl::Exception thrown by CancellationToken::ThrowIfCancellationRequested()
@@ -516,7 +516,7 @@ namespace ktl
         friend class CancellationTokenSource;
 
         inline
-        CancellationToken(CancellationTokenSource& OwningToken) : CancellationTokenSource::SPtr(&OwningToken) {}
+        CancellationToken(/* [in] */ CancellationTokenSource& OwningToken) : CancellationTokenSource::SPtr(&OwningToken) {}
     };
 }
 

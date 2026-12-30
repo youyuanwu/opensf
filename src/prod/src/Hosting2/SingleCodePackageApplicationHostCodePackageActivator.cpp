@@ -45,7 +45,7 @@ namespace Hosting2
 
         Common::ErrorCode EndSendRequest(
             Common::AsyncOperationSPtr const & operation,
-            ApplicationHostCodePackageOperationReply & reply) override;
+            /* [out] */ ApplicationHostCodePackageOperationReply & reply) override;
 
         CodePackageContext GetCodePackageContext() override;
         ApplicationHostContext GetHostContext() override;
@@ -87,7 +87,7 @@ AsyncOperationSPtr SingleCodePackageApplicationHostCodePackageActivator::BeginSe
 
 ErrorCode SingleCodePackageApplicationHostCodePackageActivator::EndSendRequest(
     AsyncOperationSPtr const & operation,
-    ApplicationHostCodePackageOperationReply & responseBody)
+    /* [out] */ ApplicationHostCodePackageOperationReply & responseBody)
 {
     MessageUPtr reply;
     auto error = appHost_.Client.EndRequest(operation, reply);

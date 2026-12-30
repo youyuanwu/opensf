@@ -74,7 +74,7 @@ namespace Common
             }
         }
 
-        Common::ErrorCode Parse(std::wstring const & inputString, Enum & result)
+        Common::ErrorCode Parse(std::wstring const & inputString, /* [out] */ Enum & result)
         {
             if (Common::StringUtility::AreEqualCaseInsensitive(inputString, L"FindByThumbprint"))
             {

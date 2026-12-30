@@ -20,7 +20,7 @@ namespace Api
 
         virtual Common::ErrorCode EndOpen(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            std::wstring & serviceAddress) = 0;
+            /* [out] */ std::wstring & serviceAddress) = 0;
 
         virtual Common::AsyncOperationSPtr BeginClose(
             Common::AsyncCallback const & callback, 

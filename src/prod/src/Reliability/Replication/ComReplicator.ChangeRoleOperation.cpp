@@ -28,7 +28,7 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::ChangeRoleOperation::End(
-        IFabricAsyncOperationContext * context)
+        /* [in] */ IFabricAsyncOperationContext * context)
     {
         if(context == NULL) { return E_POINTER; }
         ComPointer<ComReplicator::ChangeRoleOperation> asyncOperation(

@@ -60,7 +60,7 @@ RvdLogRecoveryBase::Init()
 }
 
 void
-RvdLogRecoveryBase::DoComplete(ktl::StatusCode Status)
+RvdLogRecoveryBase::DoComplete(/* [in] */ ktl::StatusCode Status)
 {
     Complete(Status);
 }
@@ -79,11 +79,11 @@ RvdLogRecovery::~RvdLogRecovery()
 
 void
 RvdLogRecovery::StartRecovery(
-    KBlockDevice::SPtr BlockDevice,
-    RvdLogId& LogId,
-    std::uint32_t CreationFlags,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ KBlockDevice::SPtr BlockDevice,
+    /* [in] */ RvdLogId& LogId,
+    /* [in] */ std::uint32_t CreationFlags,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _BlockDevice = std::move(BlockDevice);
     _LogId = LogId;
@@ -92,7 +92,7 @@ RvdLogRecovery::StartRecovery(
 }
 
 ktl::StatusCode
-RvdLogRecovery::SnapLogState(LogState::SPtr& Result)
+RvdLogRecovery::SnapLogState(/* [out] */ LogState::SPtr& Result)
 {
     LogState::SPtr result = nullptr;
     Result.Reset();
@@ -188,7 +188,7 @@ RvdLogRecovery::OnStart()
 }
 
 void
-RvdLogRecovery::FirstMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::FirstMasterBlockReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     static_cast<void>(Parent);
     
@@ -255,7 +255,7 @@ RvdLogRecovery::FirstMasterBlockReadComplete(KAsyncContextBase* const Parent, KA
 }
 
 void
-RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::SecondMasterBlockReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     static_cast<void>(Parent);
 
@@ -431,8 +431,8 @@ RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, K
 }
 
 bool RvdLogRecovery::HasValidRecordHeader(
-    std::uint64_t ChunckNumber,
-    KIoBuffer& Chunck
+    /* [in] */ std::uint64_t ChunckNumber,
+    /* [in] */ KIoBuffer& Chunck
     )
 {
     std::uint32_t                   currentChunkOffset = 0;
@@ -456,7 +456,7 @@ bool RvdLogRecovery::HasValidRecordHeader(
 }
 
 void
-RvdLogRecovery::LastChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::LastChunckReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     static_cast<void>(Parent);
 
@@ -520,7 +520,7 @@ RvdLogRecovery::LastChunckReadComplete(KAsyncContextBase* const Parent, KAsyncCo
 }
 
 void
-RvdLogRecovery::FirstChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::FirstChunckReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     static_cast<void>(Parent);
 
@@ -692,7 +692,7 @@ RvdLogRecovery::StartNextChunckRead(
 }
 
 void
-RvdLogRecovery::GetAllocatedRangesComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::GetAllocatedRangesComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     static_cast<void>(Parent);
 
@@ -771,7 +771,7 @@ RvdLogRecovery::GetAllocatedRangesComplete(KAsyncContextBase* const Parent, KAsy
 }
 
 void
-RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::ChunckReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     static_cast<void>(Parent);
 
@@ -857,8 +857,8 @@ RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContex
 
 void
 RvdLogRecovery::DetermineChuncksComplete(
-    std::uint64_t LowSearchChunckNumber,
-    std::uint64_t LogFileNumberOfChuncks
+    /* [in] */ std::uint64_t LowSearchChunckNumber,
+    /* [in] */ std::uint64_t LogFileNumberOfChuncks
     )
 {
     ktl::StatusCode status;
@@ -963,7 +963,7 @@ RvdLogRecovery::ReadLowChunck()
 
 
 void
-RvdLogRecovery::ReadLowChunckComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::ReadLowChunckComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from ReadLowChunck()
 {
     static_cast<void>(Parent);
@@ -990,7 +990,7 @@ RvdLogRecovery::ReadLowChunckComplete(KAsyncContextBase* const Parent, KAsyncCon
 }
 
 void
-RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::SplitRecordReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from SearchLowChunckRead() when the last record in the current chunk is split across
 // that chunk boundary
 {
@@ -1056,13 +1056,13 @@ RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncC
 // TODO: Get rid of the extra KDbgCheckpointWData
 
 ktl::StatusCode RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
-    KIoBuffer& ChunkIoBuffer,
-    KIoBufferElement& ChunkIoBufferElementHint,
-    std::uint32_t ChunkIoBufferPositionHint,
-    std::uint32_t ChunkOffset,
-    RvdLogRecordHeader*& RecordHeaderCopy,
-    KBuffer::SPtr& ChunkRecordHeaderAndMetadataBuffer,
-    std::uint32_t& ChunkRecordHeaderAndMetadataBufferSize
+    /* [in] */ KIoBuffer& ChunkIoBuffer,
+    /* [in] */ KIoBufferElement& ChunkIoBufferElementHint,
+    /* [in] */ std::uint32_t ChunkIoBufferPositionHint,
+    /* [in] */ std::uint32_t ChunkOffset,
+    /* [in][out] */ RvdLogRecordHeader*& RecordHeaderCopy,
+    /* [out] */ KBuffer::SPtr& ChunkRecordHeaderAndMetadataBuffer,
+    /* [out] */ std::uint32_t& ChunkRecordHeaderAndMetadataBufferSize
     )
 {
     //
@@ -1110,14 +1110,14 @@ ktl::StatusCode RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
 }
 
 RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
-    KIoBuffer& ChunkIoBuffer,
-    std::uint32_t ChunkOffset,
-    std::uint32_t SkipOffset,
-    KIoBufferElement::SPtr& ChunkIoBufferElementHint,
-    std::uint32_t& ChunkIoBufferPositionHint,
-    std::uint32_t& ChunkIoBufferSize,
-    std::uint32_t& InElementOffset,
-    std::uint8_t*& InElementPointer
+    /* [in] */ KIoBuffer& ChunkIoBuffer,
+    /* [in] */ std::uint32_t ChunkOffset,
+    /* [in] */ std::uint32_t SkipOffset,
+    /* [in][out] */ KIoBufferElement::SPtr& ChunkIoBufferElementHint,
+    /* [in][out] */ std::uint32_t& ChunkIoBufferPositionHint,
+    /* [in][out] */ std::uint32_t& ChunkIoBufferSize,
+    /* [in][out] */ std::uint32_t& InElementOffset,
+    /* [in][out] */ std::uint8_t*& InElementPointer
     )
 {
     if ((InElementOffset + SkipOffset) >= ChunkIoBufferSize)
@@ -1140,7 +1140,7 @@ RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
 }
 
 void
-RvdLogRecovery::SearchLowChunckRead(bool IsContinuedSplitRead)
+RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
 // Continued from ReadLowChunck or SplitRecordReadComplete()
 {
     //** Scan current chunk just read for its highest Lsn record
@@ -1544,7 +1544,7 @@ RvdLogRecovery::SearchLowChunckRead(bool IsContinuedSplitRead)
 }
 
 void
-RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from SearchLowChunckRead() - via StartMultipartRead()
 {
     static_cast<void>(Parent);
@@ -1799,7 +1799,7 @@ RvdLogRecovery::StartLowestHeadRecordRead()
 }
 
 void
-RvdLogRecovery::LowestHeadRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::LowestHeadRecordReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from StartHeadRecordRead()
 {
     static_cast<void>(Parent);
@@ -1993,7 +1993,7 @@ RvdLogRecovery::ReadLastCheckpoint()
 }
 
 void
-RvdLogRecovery::ReadLastCheckpointComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::ReadLastCheckpointComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from ReadLastCheckpoint()
 {
     static_cast<void>(Parent);
@@ -2167,7 +2167,7 @@ RvdLogRecovery::ReadNextCompletedLsn()
 }
 
 void
-RvdLogRecovery::ReadNextCompletedLsnCallback(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecovery::ReadNextCompletedLsnCallback(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from ReadNextCompletedLsn()
 {
     static_cast<void>(Parent);
@@ -2275,7 +2275,7 @@ RvdLogRecovery::AllStreamLimitsRecovered()
 
 //** Common support functions
 void
-RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead, KAsyncContextBase::CompletionCallback Callback)
+RvdLogRecovery::StartMultipartRead(/* [in] */ RvdLogLsn LsnToRead, /* [in] */ std::uint32_t SizeToRead, /* [in] */ KAsyncContextBase::CompletionCallback Callback)
 //
 // Start a read that completes up to two reads @Callback. There will be two reads iif the Lsn space requested
 // wraps back to the start of file.
@@ -2362,9 +2362,9 @@ RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead
 
 bool
 RvdLogRecovery::RecordHeaderAppearsValid(
-    RvdLogRecordHeader* const RecordHeader,
-    std::uint64_t const CurrentFileOffset,
-    RvdLogLsn* const LsnToValidate)
+    /* [in] */ RvdLogRecordHeader* const RecordHeader,
+    /* [in] */ std::uint64_t const CurrentFileOffset,
+    /* [in][optional] */ RvdLogLsn* const LsnToValidate)
 {
     if (RecordHeader->IsBasicallyValid(_Config, CurrentFileOffset, _LogId, _LogSignature, _LogFileLsnSpace, LsnToValidate))
     {
@@ -2403,14 +2403,14 @@ RvdLogRecovery::CompleteWithEmptyLogIndication()
 //** Log File Recovery/Verification Record Reader implementation
 ktl::StatusCode
 RvdLogRecoveryBase::RecordReader::Create(
-    KBlockDevice::SPtr FromBlockDevice,
-    RvdLogConfig& Config,
-    std::uint64_t const LogSpace,
-    RvdLogId& LogId,
-    std::uint32_t (&LogSignature)[RvdDiskLogConstants::SignatureULongs],
-    RecordReader::SPtr& Result,
-    std::uint32_t const AllocationTag,
-    KAllocator& Allocator)
+    /* [in] */ KBlockDevice::SPtr FromBlockDevice,
+    /* [in] */ RvdLogConfig& Config,
+    /* [in] */ std::uint64_t const LogSpace,
+    /* [in] */ RvdLogId& LogId,
+    /* [in] */ std::uint32_t (&LogSignature)[RvdDiskLogConstants::SignatureULongs],
+    /* [out] */ RecordReader::SPtr& Result,
+    /* [in] */ std::uint32_t const AllocationTag,
+    /* [in] */ KAllocator& Allocator)
 {
     Result = _new(AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
     if (Result == nullptr)
@@ -2427,11 +2427,11 @@ RvdLogRecoveryBase::RecordReader::Create(
 }
 
 RvdLogRecoveryBase::RecordReader::RecordReader(
-    KBlockDevice::SPtr FromBlockDevice,
-    RvdLogConfig&      Config,
-    std::uint64_t const    LogSpace,
-    RvdLogId&          LogId,
-    std::uint32_t(&            LogSignature)[RvdDiskLogConstants::SignatureULongs])
+    /* [in] */ KBlockDevice::SPtr FromBlockDevice,
+    /* [in] */ RvdLogConfig&      Config,
+    /* [in] */ std::uint64_t const    LogSpace,
+    /* [in] */ RvdLogId&          LogId,
+    /* [in] */ std::uint32_t(&            LogSignature)[RvdDiskLogConstants::SignatureULongs])
     :   _BlockDevice(std::move(FromBlockDevice)),
         _LogSpace(LogSpace),
         _LogId(LogId),
@@ -2456,10 +2456,10 @@ RvdLogRecoveryBase::RecordReader::~RecordReader()
 
 void
 RvdLogRecoveryBase::RecordReader::StartRead(
-    RvdLogLsn& AtLsn,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogLsn& AtLsn,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _Lsn = AtLsn;
     _ResultingIoBuffer = &IoBuffer;
@@ -2471,10 +2471,10 @@ RvdLogRecoveryBase::RecordReader::StartRead(
 
 void
 RvdLogRecoveryBase::RecordReader::StartPhysicalRead(
-    std::uint64_t AtOffset,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t AtOffset,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FileOffet = AtOffset;
     _ResultingIoBuffer = &IoBuffer;
@@ -2516,7 +2516,7 @@ RvdLogRecoveryBase::RecordReader::OnStart()
 }
 
 void
-RvdLogRecoveryBase::RecordReader::HeaderReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecoveryBase::RecordReader::HeaderReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 {
     ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
@@ -2636,7 +2636,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(KAsyncContextBase* const Pa
 }
 
 void
-RvdLogRecoveryBase::RecordReader::RecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
+RvdLogRecoveryBase::RecordReader::RecordReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext)
 // Continued from HeaderReadComplete()
 {
     // NOTE: the manipulation of _StatusOfOtherOp and _NumberOfReadsLeft below (and in HeaderReadComplete() assume only
@@ -2787,10 +2787,10 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
     void
     LogValidator::StartSurfaceScan(
-        KBlockDevice::SPtr BlockDevice,
-        RvdLogId& LogId,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr)
+        /* [in] */ KBlockDevice::SPtr BlockDevice,
+        /* [in] */ RvdLogId& LogId,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
     {
         _BlockDevice = std::move(BlockDevice);
         _LogId = LogId;

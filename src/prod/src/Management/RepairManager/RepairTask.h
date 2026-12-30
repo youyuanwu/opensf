@@ -63,7 +63,7 @@ namespace Management
             bool get_PerformRestoringHealthCheck() const { return performRestoringHealthCheck_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_REPAIR_TASK const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_TASK &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_REPAIR_TASK &) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
@@ -77,16 +77,16 @@ namespace Management
             Common::ErrorCode TryPrepareForForceApprove();
             Common::ErrorCode TryPrepareForUpdate(RepairTask const &);
             Common::ErrorCode TryPrepareForUpdateHealthPolicy(                
-                std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-                std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
+                /* [in] */ std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+                /* [in] */ std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
 
             void PrepareForSystemApproval();
             void PrepareForSystemCancel();
             void PrepareForSystemCompletion();
             void PrepareForPreparingHealthCheckStart();
-            void PrepareForPreparingHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
+            void PrepareForPreparingHealthCheckEnd(/* [in] */ RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
             void PrepareForRestoringHealthCheckStart();
-            void PrepareForRestoringHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
+            void PrepareForRestoringHealthCheckEnd(/* [in] */ RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
 
             bool CheckExpectedVersion(int64 expectedVersion) const;
 
@@ -127,10 +127,10 @@ namespace Management
             Common::ErrorCode ValidateForceApprove() const;
             void PrepareForForceApprove();
 
-            Common::ErrorCode ValidateUpdateHealthPolicy(std::shared_ptr<bool> const & performPreparingHealthCheckSPtr, std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const;
+            Common::ErrorCode ValidateUpdateHealthPolicy(/* [in] */ std::shared_ptr<bool> const & performPreparingHealthCheckSPtr, /* [in] */ std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const;
             void PrepareForUpdateHealthPolicy(                
-                std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-                std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
+                /* [in] */ std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+                /* [in] */ std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
             void SkipPreparingHealthCheck();
 
             Common::ErrorCode ValidateUpdate(RepairTask const &) const;

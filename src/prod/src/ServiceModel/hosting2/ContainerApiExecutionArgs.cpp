@@ -40,8 +40,8 @@ ContainerApiExecutionArgs::ContainerApiExecutionArgs(
 }
 
 ErrorCode ContainerApiExecutionArgs::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_API_EXECUTION_ARGS & apiExecutionArgs) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_API_EXECUTION_ARGS & apiExecutionArgs) const
 {
     apiExecutionArgs.ContainerName = heap.AddString(this->ContainerName);
     apiExecutionArgs.HttpVerb = heap.AddString(this->HttpVerb);

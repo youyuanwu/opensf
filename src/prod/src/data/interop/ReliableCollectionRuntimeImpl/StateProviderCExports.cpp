@@ -12,9 +12,9 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 extern "C" HRESULT StateProvider_GetInfo(
-    StateProviderHandle stateProviderHandle,
-    LPCWSTR lang,
-    StateProvider_Info* stateProvider_Info)
+    /* [in] */ StateProviderHandle stateProviderHandle,
+    /* [in] */ LPCWSTR lang,
+    /* [in][out] */ StateProvider_Info* stateProvider_Info)
 {
     NTSTATUS status;
 
@@ -40,7 +40,7 @@ extern "C" HRESULT StateProvider_GetInfo(
 }
 
 extern "C" void StateProvider_AddRef(
-    StateProviderHandle stateProviderHandle)
+    /* [in] */ StateProviderHandle stateProviderHandle)
 {
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStateProvider2::SPtr stateProviderSPtr(stateProvider);
@@ -48,7 +48,7 @@ extern "C" void StateProvider_AddRef(
 }
 
 extern "C" void StateProvider_Release(
-    StateProviderHandle stateProviderHandle)
+    /* [in] */ StateProviderHandle stateProviderHandle)
 {
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
     IStateProvider2::SPtr stateProviderSPtr;

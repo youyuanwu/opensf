@@ -274,7 +274,7 @@ class ComKeyValueStoreReplica::RestoreOperationContext : public ComAsyncOperatio
         ComAsyncOperationContext)
 
 public:
-    RestoreOperationContext(ComKeyValueStoreReplica & owner)
+    RestoreOperationContext(/* [in] */ ComKeyValueStoreReplica & owner)
         : ComAsyncOperationContext()
         , owner_(owner)
         , settings_()
@@ -286,10 +286,10 @@ public:
     }
 
     HRESULT Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        std::wstring const & backupDir,
-        FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS * settings,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ std::wstring const & backupDir,
+        /* [in] */ FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS * settings,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         backupDir_ = backupDir;
 
@@ -303,7 +303,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(IFabricAsyncOperationContext * context)
+    static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (!context) { return E_POINTER; }
 
@@ -356,7 +356,7 @@ public ComAsyncOperationContext
         ComAsyncOperationContext)
 
 public:
-    BackupOperationContext(ComKeyValueStoreReplica & owner)
+    BackupOperationContext(/* [in] */ ComKeyValueStoreReplica & owner)
         : ComAsyncOperationContext()
         , owner_(owner)
     {
@@ -367,11 +367,11 @@ public:
     }
 
     HRESULT Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        std::wstring const & backupDir,
-        FABRIC_STORE_BACKUP_OPTION backupOption,
-        IFabricStorePostBackupHandler * postBackupHandler,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ std::wstring const & backupDir,
+        /* [in] */ FABRIC_STORE_BACKUP_OPTION backupOption,
+        /* [in] */ IFabricStorePostBackupHandler * postBackupHandler,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         backupDir_ = backupDir;
         backupOption_ = backupOption;
@@ -382,7 +382,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(IFabricAsyncOperationContext * context)
+    static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (!context) { return E_POINTER; }
 

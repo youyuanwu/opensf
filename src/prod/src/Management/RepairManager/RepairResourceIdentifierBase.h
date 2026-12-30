@@ -33,7 +33,7 @@ namespace Management
             virtual bool IsVisibleTo(RepairScopeIdentifierBase const &) const { return false; }
 
             virtual Common::ErrorCode FromPublicApi(FABRIC_REPAIR_SCOPE_IDENTIFIER const &);
-            virtual void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_SCOPE_IDENTIFIER &) const;
+            virtual void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_REPAIR_SCOPE_IDENTIFIER &) const;
 
             virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
@@ -42,7 +42,7 @@ namespace Management
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                Serialization::FabricTypeInformation & typeInformation) const;
+                /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
             static RepairScopeIdentifierBase * CreateNew(FABRIC_REPAIR_SCOPE_IDENTIFIER_KIND kind);
             static RepairScopeIdentifierBaseSPtr CreateSPtr(FABRIC_REPAIR_SCOPE_IDENTIFIER_KIND kind);

@@ -30,7 +30,7 @@ wstring NetworkContextType::ToString(Enum const & val)
     }
 }
 
-ErrorCode NetworkContextType::FromString(wstring const & str, Enum & val)
+ErrorCode NetworkContextType::FromString(wstring const & str, /* [out] */ Enum & val)
 {
     if (StringUtility::AreEqualCaseInsensitive(str, L"None"))
     {

@@ -35,8 +35,8 @@ QueryMetadataQueryResult::QueryMetadataQueryResult(
 }
 
 void QueryMetadataQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM & publicQueryResultMetadata) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM & publicQueryResultMetadata) const
 {
     publicQueryResultMetadata.QueryName = heap.AddString(queryName_);
     
@@ -49,7 +49,7 @@ void QueryMetadataQueryResult::ToPublicApi(
     publicQueryResultMetadata.OptionalArguments = publicOptionalArguments.GetRawPointer();
 }
 
-ErrorCode QueryMetadataQueryResult::FromPublicApi(FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult)
+ErrorCode QueryMetadataQueryResult::FromPublicApi(/* [in] */ FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult)
 {
     queryName_ = wstring(publicApplicationQueryResult.QueryName);
     auto error = StringList::FromPublicApi(*publicApplicationQueryResult.RequiredArguments, requiredArguments_);

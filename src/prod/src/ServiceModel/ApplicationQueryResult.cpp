@@ -57,8 +57,8 @@ ApplicationQueryResult::ApplicationQueryResult(
 }
 
 void ApplicationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_QUERY_RESULT_ITEM & publicApplicationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_QUERY_RESULT_ITEM & publicApplicationQueryResult) const
 {
     publicApplicationQueryResult.ApplicationName = heap.AddString(applicationName_.ToString());
     publicApplicationQueryResult.ApplicationTypeName = heap.AddString(applicationTypeName_);
@@ -110,7 +110,7 @@ void ApplicationQueryResult::ToPublicApi(
     publicApplicationQueryResult.Reserved = queryResultEx1.GetRawPointer();
 }
 
-ErrorCode ApplicationQueryResult::FromPublicApi(FABRIC_APPLICATION_QUERY_RESULT_ITEM const& publicApplicationQueryResult)
+ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QUERY_RESULT_ITEM const& publicApplicationQueryResult)
 {
     if (!Uri::TryParse(publicApplicationQueryResult.ApplicationName, applicationName_))
     {

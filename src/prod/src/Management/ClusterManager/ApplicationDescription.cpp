@@ -73,7 +73,7 @@ Common::ErrorCode ApplicationDescription::FromPublicApi(FABRIC_APPLICATION_DESCR
     return ErrorCodeValue::Success;
 }
 
-void ApplicationDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_DESCRIPTION & publicDescription) const
+void ApplicationDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_DESCRIPTION & publicDescription) const
 {
     publicDescription.ApplicationName = heap.AddString(applicationName_.ToString());
     publicDescription.ApplicationTypeName = heap.AddString(applicationTypeName_);

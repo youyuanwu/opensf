@@ -114,7 +114,7 @@ Common::ErrorCode ApplicationUpgradeDescription::FromPublicApi(FABRIC_APPLICATIO
     return this->FromWrapper(wrapper);
 }
 
-void ApplicationUpgradeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
+void ApplicationUpgradeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
 {
     ApplicationUpgradeDescriptionWrapper wrapper;
     this->ToWrapper(wrapper);
@@ -122,14 +122,14 @@ void ApplicationUpgradeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRI
     wrapper.ToPublicApi(heap, publicDescription);
 }
 
-bool ApplicationUpgradeDescription::TryValidate(wstring & validationErrorMessage) const
+bool ApplicationUpgradeDescription::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     return monitoringPolicy_.TryValidate(validationErrorMessage) && healthPolicy_.TryValidate(validationErrorMessage);
 }
 
 bool ApplicationUpgradeDescription::TryModify(
     ApplicationUpgradeUpdateDescription const & update,
-    wstring & validationErrorMessage)
+    /* [out] */ wstring & validationErrorMessage)
 {
     return ModifyUpgradeHelper::TryModifyUpgrade(*this, update, validationErrorMessage);
 }
@@ -182,7 +182,7 @@ Common::ErrorCode ApplicationUpgradeDescription::FromWrapper(ServiceModel::Appli
     return ErrorCodeValue::Success;
 }
 
-void ApplicationUpgradeDescription::ToWrapper(ApplicationUpgradeDescriptionWrapper &descWrapper) const
+void ApplicationUpgradeDescription::ToWrapper(/* [out] */ ApplicationUpgradeDescriptionWrapper &descWrapper) const
 {
     descWrapper.ApplicationName = applicationName_.ToString();
     descWrapper.TargetApplicationTypeVersion = targetApplicationTypeVersion_;

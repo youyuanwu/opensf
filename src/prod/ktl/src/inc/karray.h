@@ -35,16 +35,16 @@ class KArray : public KObject<KArray<T>>
     using Slots = std::conditional_t<std::is_same_v<T, bool>, ktl::detail::BoolSlots, std::vector<T>>;
 
 public:
-    explicit KArray(std::uint32_t capacity = 16, std::uint32_t growth = 100)
+    explicit KArray(/* [in] */ std::uint32_t capacity = 16, /* [in] */ std::uint32_t growth = 100)
         : KArray(capacity, 0, growth) {}
 
-    explicit KArray(KAllocator&, std::uint32_t capacity = 16, std::uint32_t growth = 100)
+    explicit KArray(/* [in] */ KAllocator&, /* [in] */ std::uint32_t capacity = 16, /* [in] */ std::uint32_t growth = 100)
         : KArray(capacity, growth) {}
 
-    KArray(KAllocator&, std::uint32_t capacity, std::uint32_t count, std::uint32_t growth)
+    KArray(/* [in] */ KAllocator&, /* [in] */ std::uint32_t capacity, /* [in] */ std::uint32_t count, /* [in] */ std::uint32_t growth)
         : KArray(capacity, count, growth) {}
 
-    KArray(std::uint32_t capacity, std::uint32_t count, std::uint32_t growth)
+    KArray(/* [in] */ std::uint32_t capacity, /* [in] */ std::uint32_t count, /* [in] */ std::uint32_t growth)
         : _growth(growth)
     {
         KInvariant(count <= capacity);
@@ -57,20 +57,20 @@ public:
         catch (std::bad_alloc const&) { this->SetConstructorStatus(ktl::status::insufficient_resources); }
     }
 
-    KArray(KArray const& other)
+    KArray(/* [in] */ KArray const& other)
         : KArray(other.Max(), other.Count(), other._growth)
     {
         if (ktl::status::succeeded(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
     }
 
-    KArray(KArray&& other) noexcept
+    KArray(/* [in] */ KArray&& other) noexcept
         : _slots(std::move(other._slots)),
           _count(std::exchange(other._count, 0)), _growth(other._growth)
     {
         this->SetConstructorStatus(other.Status());
     }
 
-    KArray& operator=(KArray const& other)
+    KArray& operator=(/* [in] */ KArray const& other)
     {
         if (this != &other)
         {
@@ -79,7 +79,7 @@ public:
         return *this;
     }
 
-    KArray& operator=(KArray&& other) noexcept
+    KArray& operator=(/* [in] */ KArray&& other) noexcept
     {
         if (this != &other)
         {
@@ -91,7 +91,7 @@ public:
         return *this;
     }
 
-    bool operator==(KArray const& other) const
+    bool operator==(/* [in] */ KArray const& other) const
     {
         return _count == other.Count() && std::equal(begin(), end(), other.begin());
     }
@@ -103,13 +103,13 @@ public:
     T* begin() const { return Data(); }
     T* end() const { return Data() + _count; }
 
-    T& operator[](std::uint32_t index) const
+    T& operator[](/* [in] */ std::uint32_t index) const
     {
         KInvariant(index < _count);
         return Data()[index];
     }
 
-    auto GetEnumerator(std::int32_t first = 0, std::int32_t last = INT32_MAX, std::int32_t step = 1)
+    auto GetEnumerator(/* [in][optional] */ std::int32_t first = 0, /* [in][optional] */ std::int32_t last = INT32_MAX, /* [in][optional] */ std::int32_t step = 1)
     {
         if (last == INT32_MAX) { last = static_cast<std::int32_t>(_count); }
         KInvariant(first >= 0 && first <= static_cast<int64_t>(_count));
@@ -122,7 +122,7 @@ public:
             | std::views::transform([this, first, step](int64_t i) -> T& { return (*this)[first + i * step]; });
     }
 
-    ktl::StatusCode Reserve(std::uint32_t capacity)
+    ktl::StatusCode Reserve(/* [in] */ std::uint32_t capacity)
     {
         if (capacity <= Max()) { return ktl::status::success; }
         try
@@ -135,10 +135,10 @@ public:
         catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    ktl::StatusCode Append(T const& value) { return Add(value); }
-    ktl::StatusCode Append(T&& value) { return Add(std::move(value)); }
+    ktl::StatusCode Append(/* [in] */ T const& value) { return Add(value); }
+    ktl::StatusCode Append(/* [in] */ T&& value) { return Add(std::move(value)); }
 
-    ktl::StatusCode InsertAt(std::uint32_t index, T const& value)
+    ktl::StatusCode InsertAt(/* [in] */ std::uint32_t index, /* [in] */ T const& value)
     {
         if (index > _count) { return K_STATUS_OUT_OF_BOUNDS; }
         auto status = Append(value);
@@ -146,7 +146,7 @@ public:
         return status;
     }
 
-    bool RemoveRange(std::uint32_t index, std::uint32_t count)
+    bool RemoveRange(/* [in] */ std::uint32_t index, /* [in] */ std::uint32_t count)
     {
         if (index >= _count) { return false; }
         if (!count) { return true; }
@@ -155,10 +155,10 @@ public:
         return SetCount(_count - count);
     }
 
-    bool Remove(std::uint32_t index) { return RemoveRange(index, 1); }
+    bool Remove(/* [in] */ std::uint32_t index) { return RemoveRange(index, 1); }
     void Clear() { SetCount(0); }
 
-    bool SetCount(std::uint32_t count)
+    bool SetCount(/* [in] */ std::uint32_t count)
     {
         if (count > Max()) { return false; }
         while (_count > count)

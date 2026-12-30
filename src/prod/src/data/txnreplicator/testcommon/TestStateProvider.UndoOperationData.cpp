@@ -16,11 +16,11 @@ using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
 ktl::StatusCode TestStateProvider::UndoOperationData::Create(
-    PartitionedReplicaId const & traceId,
-    KString const & value,
-    FABRIC_SEQUENCE_NUMBER lsn,
-    KAllocator & allocator,
-    CSPtr & result)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KString const & value,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER lsn,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ CSPtr & result)
 {
     result = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider::UndoOperationData(
         traceId,
@@ -42,10 +42,10 @@ ktl::StatusCode TestStateProvider::UndoOperationData::Create(
 }
 
 ktl::StatusCode TestStateProvider::UndoOperationData::Create(
-    PartitionedReplicaId const & traceId,
-    OperationData const * const operationData,
-    KAllocator & allocator,
-    TestStateProvider::UndoOperationData::CSPtr & result)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ OperationData const * const operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ TestStateProvider::UndoOperationData::CSPtr & result)
 {
     KString::SPtr value;
     FABRIC_SEQUENCE_NUMBER version;
@@ -84,11 +84,11 @@ FABRIC_SEQUENCE_NUMBER TestStateProvider::UndoOperationData::get_Version() const
 }
 
 ktl::StatusCode TestStateProvider::UndoOperationData::Deserialize(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    OperationData const * const operationData,
-    KAllocator & allocator,
-    KString::SPtr & value,
-    FABRIC_SEQUENCE_NUMBER & version) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ OperationData const * const operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ KString::SPtr & value,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & version) noexcept
 {
     ASSERT_IFNOT(
         operationData != nullptr,
@@ -153,10 +153,10 @@ ktl::StatusCode TestStateProvider::UndoOperationData::Serialize() noexcept
 }
 
 TestStateProvider::UndoOperationData::UndoOperationData(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    KString const & value,
-    FABRIC_SEQUENCE_NUMBER lsn,
-    bool serializeData) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KString const & value,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER lsn,
+    /* [in] */ bool serializeData) noexcept
     : OperationData()
     , PartitionedReplicaTraceComponent(traceId)
     , value_(&value)

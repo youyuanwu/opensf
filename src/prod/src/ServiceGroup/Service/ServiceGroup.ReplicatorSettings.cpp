@@ -45,7 +45,7 @@ primaryWaitForPendingQuorumsTimeoutMilliseconds_(0)
 {
 }
 
-HRESULT ReplicatorSettings::ReadFromConfigurationPackage(IFabricConfigurationPackage * configPackage, IFabricCodePackageActivationContext* activationContext)
+HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfigurationPackage * configPackage, /* [in] */ IFabricCodePackageActivationContext* activationContext)
 {
 	try
 	{
@@ -361,7 +361,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(IFabricConfigurationPac
 	return S_OK;
 }
 
-void ReplicatorSettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPLICATOR_SETTINGS & replicatorSettings)
+void ReplicatorSettings::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPLICATOR_SETTINGS & replicatorSettings)
 {
 	replicatorSettings.Flags = flags_;
 
@@ -484,10 +484,10 @@ FABRIC_REPLICATOR_SETTINGS * ReplicatorSettings::GetRawPointer()
 }
 
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
-	IFabricConfigurationPackage * configPackage,
-	std::wstring const & name,
-	wstring & value,
-	bool & hasValue)
+	/* [in] */ IFabricConfigurationPackage * configPackage,
+	/* [in] */ std::wstring const & name,
+	/* [out] */ wstring & value,
+	/* [out] */ bool & hasValue)
 {
 	LPCWSTR configValue = nullptr;
 	BOOLEAN isEncrypted = false;
@@ -520,10 +520,10 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	return ErrorCode::Success();
 }
 ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
-    IFabricConfigurationPackage2 * configPackage,
-    std::wstring const & paramPrefix,
-    std::map<wstring, wstring> & values,
-    bool & hasValue)
+    /* [in] */ IFabricConfigurationPackage2 * configPackage,
+    /* [in] */ std::wstring const & paramPrefix,
+    /* [out] */ std::map<wstring, wstring> & values,
+    /* [out] */ bool & hasValue)
 {
     FABRIC_CONFIGURATION_PARAMETER_LIST *configValues = nullptr;
 
@@ -560,10 +560,10 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
 }
 
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
-	IFabricConfigurationPackage * configPackage,
-	std::wstring const & name,
-	DWORD & value,
-	bool & hasValue)
+	/* [in] */ IFabricConfigurationPackage * configPackage,
+	/* [in] */ std::wstring const & name,
+	/* [out] */ DWORD & value,
+	/* [out] */ bool & hasValue)
 {
 	wstring configValue;
 	hasValue = false;
@@ -603,10 +603,10 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 }
 
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
-	IFabricConfigurationPackage * configPackage,
-	std::wstring const & name,
-	BOOLEAN & value,
-	bool & hasValue)
+	/* [in] */ IFabricConfigurationPackage * configPackage,
+	/* [in] */ std::wstring const & name,
+	/* [out] */ BOOLEAN & value,
+	/* [out] */ bool & hasValue)
 {
 	wstring configValue;
 	hasValue = false;
@@ -644,10 +644,10 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 }
 
 Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
-	IFabricCodePackageActivationContext * activationContext,
-	std::wstring & endpointName,
-	wstring & endpointAddress,
-	wstring & certificateName)
+	/* [in] */ IFabricCodePackageActivationContext * activationContext,
+	/* [in] */ std::wstring & endpointName,
+	/* [out] */ wstring & endpointAddress,
+	/* [out] */ wstring & certificateName)
 {
 	ASSERT_IF(activationContext == NULL, "activationContext is null");
 
@@ -692,10 +692,10 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 }
 
 Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
-	IFabricCodePackageActivationContext * activationContext,
-	std::wstring & endpointName,
-	USHORT & port,
-	std::wstring & certificateName)
+	/* [in] */ IFabricCodePackageActivationContext * activationContext,
+	/* [in] */ std::wstring & endpointName,
+	/* [out] */ USHORT & port,
+	/* [out] */ std::wstring & certificateName)
 {
 	ASSERT_IF(NULL == activationContext, "activationContext is null");
 
@@ -782,7 +782,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 	return ErrorCode(ErrorCodeValue::InvalidConfiguration);
 }
 
-void ReplicatorSettings::WriteTo(Common::TextWriter & w) const
+void ReplicatorSettings::WriteTo(/* [in] */ Common::TextWriter & w) const
 {
 	w.Write("ReplicatorSettings { ");
 

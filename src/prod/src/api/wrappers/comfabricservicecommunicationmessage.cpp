@@ -82,7 +82,7 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     return S_OK;
 }
 
-void ComFabricServiceCommunicationMessage::SetHeaderBuffer(vector<::byte> const & vector)
+void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ vector<::byte> const & vector)
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
     ULONG const initDataSize = static_cast<const ULONG>(vector.size());
@@ -96,7 +96,7 @@ void ComFabricServiceCommunicationMessage::SetHeaderBuffer(vector<::byte> const 
     headers_->BufferSize = initDataSize;
 }
 
-void ComFabricServiceCommunicationMessage::SetBodyBuffer(vector<Common::const_buffer> const & body)
+void ComFabricServiceCommunicationMessage::SetBodyBuffer(/* [in] */ vector<Common::const_buffer> const & body)
 {
     size_t size = 0;
     for (auto const & buffer : body)

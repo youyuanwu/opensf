@@ -22,8 +22,8 @@ Common::WStringLiteral const TestStateProvider::TypeName = L"TestStateProvider";
 wstring const TestStateProvider::FabricTestStateProviderNamePrefix(L"fabrictest:/txrsp/");
 
 TestStateProvider::SPtr TestStateProvider::Create(
-    FactoryArguments const & factoryArguments,
-    KAllocator & allocator)
+    /* [in] */ FactoryArguments const & factoryArguments,
+    /* [in] */ KAllocator & allocator)
 {
     TestStateProvider * pointer = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider(factoryArguments, false);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -32,9 +32,9 @@ TestStateProvider::SPtr TestStateProvider::Create(
 }
 
 TestStateProvider::SPtr TestStateProvider::Create(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    bool backCompatibleTest,
-    KAllocator & allocator)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [in] */ bool backCompatibleTest,
+    /* [in] */ KAllocator & allocator)
 {
     TestStateProvider * pointer = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider(factoryArguments, backCompatibleTest);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -43,7 +43,7 @@ TestStateProvider::SPtr TestStateProvider::Create(
 }
 
 Awaitable<void> TestStateProvider::AcquireLock(
-    Common::TimeSpan const & timeout,
+    /* [in] */ Common::TimeSpan const & timeout,
     wstring const & caller)
 {
     KShared$ApiEntry();
@@ -91,8 +91,8 @@ Awaitable<void> TestStateProvider::AcquireLock(
 }
 
 Awaitable<void> TestStateProvider::GetAsync(
-    FABRIC_SEQUENCE_NUMBER & version,
-    KString::SPtr & value)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & version,
+    /* [out] */ KString::SPtr & value)
 {
     KShared$ApiEntry();
     co_await GetAsync(Common::TimeSpan::MaxValue, version, value);
@@ -100,9 +100,9 @@ Awaitable<void> TestStateProvider::GetAsync(
 }
 
 Awaitable<void> TestStateProvider::GetAsync(
-    Common::TimeSpan const & timeout,
-    FABRIC_SEQUENCE_NUMBER & version,
-    KString::SPtr & value)
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & version,
+    /* [out] */ KString::SPtr & value)
 {
     KShared$ApiEntry();
 
@@ -135,10 +135,10 @@ Awaitable<void> TestStateProvider::GetAsync(
 }
 
 Awaitable<bool> TestStateProvider::TryUpdateAsync(
-    Transaction & transaction,
-    KStringView const & newValue,
-    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    FABRIC_SEQUENCE_NUMBER oldVersion)
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KStringView const & newValue,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    /* [in][optional] */ FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
     
@@ -153,11 +153,11 @@ Awaitable<bool> TestStateProvider::TryUpdateAsync(
 }
 
 Awaitable<bool> TestStateProvider::TryUpdateAsync(
-    Common::TimeSpan const & timeout,
-    Transaction & transaction,
-    KStringView const & newValue,
-    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    FABRIC_SEQUENCE_NUMBER oldVersion)
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KStringView const & newValue,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    /* [in][optional] */ FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
 
@@ -227,10 +227,10 @@ Awaitable<bool> TestStateProvider::TryUpdateAsync(
 }
 
 Awaitable<bool> TestStateProvider::TryRemoveMyself(
-    Transaction & transaction,
-    ITransactionalReplicator & replicator,
-    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    FABRIC_SEQUENCE_NUMBER oldVersion)
+    /* [in] */ Transaction & transaction,
+    /* [in] */ ITransactionalReplicator & replicator,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    /* [in][optional] */ FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
     
@@ -245,11 +245,11 @@ Awaitable<bool> TestStateProvider::TryRemoveMyself(
 }
 
 Awaitable<bool> TestStateProvider::TryRemoveMyself(
-    Common::TimeSpan const & timeout,
-    Transaction & transaction,
-    ITransactionalReplicator & replicator,
-    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    FABRIC_SEQUENCE_NUMBER oldVersion)
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ Transaction & transaction,
+    /* [in] */ ITransactionalReplicator & replicator,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    /* [in][optional] */ FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
 
@@ -317,7 +317,7 @@ OperationData::CSPtr TestStateProvider::GetInitializationParameters() const
 }
 
 KArray<StateProviderInfo> TestStateProvider::GetChildren(
-    KUriView const & rootName)
+    /* [in] */ KUriView const & rootName)
 {
     ASSERT_IFNOT(
         rootName.Compare(*name_) == true,
@@ -335,9 +335,9 @@ KArray<StateProviderInfo> TestStateProvider::GetChildren(
 }
 
 void TestStateProvider::Initialize(
-    KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
-    KStringView const& workFolder,
-    KSharedArray<IStateProvider2::SPtr> const * const children)
+    /* [in] */ KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
+    /* [in] */ KStringView const& workFolder,
+    /* [in] */ KSharedArray<IStateProvider2::SPtr> const * const children)
 {
     (void)children;
 
@@ -398,7 +398,7 @@ void TestStateProvider::Initialize(
         ToStringLiteral(workFolder));
 }
 
-Awaitable<void> TestStateProvider::OpenAsync(CancellationToken const& cancellationToken)
+Awaitable<void> TestStateProvider::OpenAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -415,8 +415,8 @@ Awaitable<void> TestStateProvider::OpenAsync(CancellationToken const& cancellati
 }
 
 Awaitable<void> TestStateProvider::ChangeRoleAsync(
-    FABRIC_REPLICA_ROLE newRole,
-    CancellationToken const& cancellationToken)
+    /* [in] */ FABRIC_REPLICA_ROLE newRole,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -516,7 +516,7 @@ void TestStateProvider::Abort() noexcept
     lifeState_ = Closed;
 }
 
-void TestStateProvider::PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN)
+void TestStateProvider::PrepareCheckpoint(/* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN)
 {
     ASSERT_IFNOT(
         (lifeState_ == Open) || (lifeState_ == Idle) || (lifeState_ == Secondary) || (lifeState_ == Primary),
@@ -543,7 +543,7 @@ void TestStateProvider::PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN)
 }
 
 // PerformCheckpoint will create a actual file and save the information to the file
-Awaitable<void> TestStateProvider::PerformCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> TestStateProvider::PerformCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -583,7 +583,7 @@ Awaitable<void> TestStateProvider::PerformCheckpointAsync(CancellationToken cons
     co_return;
 }
 
-Awaitable<void> TestStateProvider::CompleteCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> TestStateProvider::CompleteCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -628,9 +628,9 @@ Awaitable<void> TestStateProvider::CompleteCheckpointAsync(CancellationToken con
 //      [ Footer ][ Checksum ]  ---------------------------- Footer
 //
 Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
-    KString const & value,
-    FABRIC_SEQUENCE_NUMBER version,
-    bool writeCurrentFile)
+    /* [in] */ KString const & value,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER version,
+    /* [in] */ bool writeCurrentFile)
 {
     KShared$ApiEntry();
 
@@ -739,7 +739,7 @@ Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
     co_return;
 }
 
-Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(KWString & filePath)
+Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(/* [in] */ KWString & filePath)
 {
     KShared$ApiEntry();
 
@@ -907,7 +907,7 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(KWString & filePath)
     co_return true;
 }
 
-KString::CSPtr TestStateProvider::GetCheckpointFilePath(KStringView const & fileName)
+KString::CSPtr TestStateProvider::GetCheckpointFilePath(/* [in] */ KStringView const & fileName)
 {
     KString::SPtr filePath = nullptr;
     ktl::StatusCode status = KString::Create(filePath, GetThisAllocator(), *workFolder_);
@@ -964,8 +964,8 @@ void TestStateProvider::ThrowIfNotReadable() const
 }
 
 void TestStateProvider::TraceAndThrowOnFailure(
-    ktl::StatusCode status,
-    wstring const & traceInfo) const
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ wstring const & traceInfo) const
 {
     if (!ktl::status::succeeded(status))
     { 
@@ -982,11 +982,11 @@ void TestStateProvider::TraceAndThrowOnFailure(
 }
 
 Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
-    KString const & checkpointFileName,
-    KString const & temporaryCheckpointFileName,
-    KString const & backupCheckpointFileName,
-    CancellationToken const & cancellationToken,
-    KAllocator & allocator)
+    /* [in] */ KString const & checkpointFileName,
+    /* [in] */ KString const & temporaryCheckpointFileName,
+    /* [in] */ KString const & backupCheckpointFileName,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [in] */ KAllocator & allocator)
 {
     (void)cancellationToken;
 
@@ -1048,7 +1048,7 @@ Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
     co_return;
 }
 
-Awaitable<void> TestStateProvider::RecoverCheckpointAsync(CancellationToken const & cancellationToken)
+Awaitable<void> TestStateProvider::RecoverCheckpointAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -1100,8 +1100,8 @@ Awaitable<void> TestStateProvider::RecoverCheckpointAsync(CancellationToken cons
 }
 
 Awaitable<void> TestStateProvider::BackupCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -1127,8 +1127,8 @@ Awaitable<void> TestStateProvider::BackupCheckpointAsync(
 }
 
 Awaitable<void> TestStateProvider::RestoreCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -1146,7 +1146,7 @@ Awaitable<void> TestStateProvider::RestoreCheckpointAsync(
 }
 
 Awaitable<void> TestStateProvider::RemoveStateAsync(
-    CancellationToken const& cancellationToken)
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -1213,9 +1213,9 @@ Awaitable<void> TestStateProvider::BeginSettingCurrentStateAsync()
 }
 
 Awaitable<void> TestStateProvider::SetCurrentStateAsync(
-    std::int64_t stateRecordNumber,
-    OperationData const & copyOperationData,
-    CancellationToken const & cancellationToken)
+    /* [in] */ std::int64_t stateRecordNumber,
+    /* [in] */ OperationData const & copyOperationData,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -1328,7 +1328,7 @@ Awaitable<void> TestStateProvider::SetCurrentStateAsync(
 }
 
 Awaitable<void> TestStateProvider::EndSettingCurrentStateAsync(
-    CancellationToken const & cancellationToken)
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -1379,8 +1379,8 @@ Awaitable<void> TestStateProvider::EndSettingCurrentStateAsync(
 }
 
 Awaitable<void> TestStateProvider::PrepareForRemoveAsync(
-    TransactionBase const& transactionBase,
-    CancellationToken const& cancellationToken)
+    /* [in] */ TransactionBase const& transactionBase,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     (void)transactionBase;
     (void)cancellationToken;
@@ -1392,11 +1392,11 @@ Awaitable<void> TestStateProvider::PrepareForRemoveAsync(
 }
 
 Awaitable<OperationContext::CSPtr> TestStateProvider::ApplyAsync(
-    std::int64_t logicalSequenceNumber,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    OperationData const * const metadataPtr,
-    OperationData const * const dataPtr)
+    /* [in] */ std::int64_t logicalSequenceNumber,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in][optional] */ OperationData const * const metadataPtr,
+    /* [in][optional] */ OperationData const * const dataPtr)
 {
     KShared$ApiEntry();
 
@@ -1521,7 +1521,7 @@ Awaitable<OperationContext::CSPtr> TestStateProvider::ApplyAsync(
     co_return nullptr;
 }
 
-void TestStateProvider::Unlock(OperationContext const & operationContext)
+void TestStateProvider::Unlock(/* [in] */ OperationContext const & operationContext)
 {
     (void)operationContext;
 }
@@ -1549,8 +1549,8 @@ KString::SPtr TestStateProvider::ReadInitializationParamaters()
 }
 
 TestStateProvider::TestStateProvider(
-    FactoryArguments const & factoryArguments,
-    bool isBackCompatibleTest)
+    /* [in] */ FactoryArguments const & factoryArguments,
+    /* [in] */ bool isBackCompatibleTest)
     : KObject()
     , KShared()
     , isBackCompatibleTest_(isBackCompatibleTest)

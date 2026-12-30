@@ -21,7 +21,7 @@ using namespace Management::RepairManager;
 StringLiteral const TraceComponent("ClientRequestAsyncOperation");
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     Common::ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -39,7 +39,7 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
 }
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
     TimeSpan const timeout,
@@ -58,7 +58,7 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
 }
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     ErrorCode const & error,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
@@ -178,8 +178,8 @@ void ClientRequestAsyncOperation::OnAcceptRequestComplete(AsyncOperationSPtr con
 
 ErrorCode ClientRequestAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    MessageUPtr & reply,
-    IpcReceiverContextUPtr & receiverContext)
+    /* [out] */ MessageUPtr & reply,
+    /* [out] */ IpcReceiverContextUPtr & receiverContext)
 {
     auto casted = AsyncOperation::End<ClientRequestAsyncOperation>(asyncOperation);
 

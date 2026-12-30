@@ -23,8 +23,8 @@
 //
 ktl::StatusCode
 KLocalTaskManager::Create(
-    KAllocator& Alloc,
-    KITaskManager::SPtr& TaskMgr
+    /* [in] */ KAllocator& Alloc,
+    /* [out] */ KITaskManager::SPtr& TaskMgr
     )
 {
     TaskMgr = _new(KTL_TAG_TASK, Alloc) KLocalTaskManager();
@@ -40,9 +40,9 @@ KLocalTaskManager::Create(
 //
 ktl::StatusCode
 KLocalTaskManager::RegisterTaskFactory(
-      KUri& TaskTypeId,
-      std::uint32_t Flags,
-      KITaskFactory::SPtr& TaskFactory
+      /* [in] */ KUri& TaskTypeId,
+      /* [in] */ std::uint32_t Flags,
+      /* [in] */ KITaskFactory::SPtr& TaskFactory
     )
 {
     ktl::StatusCode Res;
@@ -80,8 +80,8 @@ KLocalTaskManager::RegisterTaskFactory(
 //
 ktl::StatusCode
 KLocalTaskManager::NewTask(
-     KUri& TaskTypeId,
-    KITask::SPtr& NewInstance
+     /* [in] */ KUri& TaskTypeId,
+    /* [out] */ KITask::SPtr& NewInstance
     )
 {
     KITaskFactory::SPtr Factory;
@@ -100,7 +100,7 @@ KLocalTaskManager::NewTask(
 //
 ktl::StatusCode
 KLocalTaskManager::GetTaskDb(
-    KIDb::SPtr& Database
+    /* [out] */ KIDb::SPtr& Database
     )
 {
     std::lock_guard guard(_DbLock);
@@ -131,8 +131,8 @@ KLocalTaskManager::GetTaskDb(
 //
 bool
 KLocalTaskManager::Find(
-     KUri& TaskUri,
-    KITaskFactory::SPtr& _Factory
+     /* [in] */ KUri& TaskUri,
+    /* [out] */ KITaskFactory::SPtr& _Factory
     )
 {
     if (!TaskUri.IsValid())
@@ -158,9 +158,9 @@ KLocalTaskManager::Find(
 //
 ktl::StatusCode
 KInMemoryDb::CreateTable(
-     KUri& TableId,
-     std::uint32_t Flags,
-    KITable::SPtr& Table
+     /* [in] */ KUri& TableId,
+     /* [in] */ std::uint32_t Flags,
+    /* [out] */ KITable::SPtr& Table
     )
 {
     ktl::StatusCode Res;
@@ -201,7 +201,7 @@ KInMemoryDb::CreateTable(
 //
 ktl::StatusCode
 KInMemoryDb::DeleteTable(
-    KUri& TableId
+    /* [in] */ KUri& TableId
     )
 {
     std::lock_guard guard(_TableLock);
@@ -223,8 +223,8 @@ KInMemoryDb::DeleteTable(
 //
 ktl::StatusCode
 KInMemoryDb::GetTable(
-    KUri& TableId,
-    KITable::SPtr& Table
+    /* [in] */ KUri& TableId,
+    /* [in] */ KITable::SPtr& Table
     )
 {
     std::lock_guard guard(_TableLock);
@@ -248,9 +248,9 @@ KInMemoryDb::GetTable(
 //
 ktl::StatusCode
 KInMemoryDb::Table::Get(
-      const KStringView& Key,
-     KIMutableDomNode::SPtr& Row,
-     RowMetadata* Metadata
+      /* [in] */ const KStringView& Key,
+     /* [out] */ KIMutableDomNode::SPtr& Row,
+     /* [out] */ RowMetadata* Metadata
      )
 {
     ktl::StatusCode Res;
@@ -281,7 +281,7 @@ KInMemoryDb::Table::Get(
 //
 ktl::StatusCode
 KInMemoryDb::Table::Delete(
-      KStringView& Key
+      /* [in] */ KStringView& Key
      )
 {
     std::lock_guard guard(_RowLock);
@@ -304,10 +304,10 @@ KInMemoryDb::Table::Delete(
 //
 ktl::StatusCode
 KInMemoryDb::Table::Update(
-       const KStringView& Key,
-       KIMutableDomNode::SPtr& Row,
-       std::uint64_t ProposedRowVersion,
-      RowMetadata* Metadata
+       /* [in] */ const KStringView& Key,
+       /* [in] */ KIMutableDomNode::SPtr& Row,
+       /* [in] */ std::uint64_t ProposedRowVersion,
+      /* [out] */ RowMetadata* Metadata
     )
 {
     ktl::StatusCode Res;
@@ -352,9 +352,9 @@ KInMemoryDb::Table::Update(
 //
 ktl::StatusCode
 KInMemoryDb::Table::Insert(
-      const KStringView& Key,
-     KIMutableDomNode::SPtr& Row,
-     RowMetadata* Metadata
+      /* [in] */ const KStringView& Key,
+     /* [out] */ KIMutableDomNode::SPtr& Row,
+     /* [out] */ RowMetadata* Metadata
      )
 {
     static_cast<void>(Metadata);

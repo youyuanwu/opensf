@@ -36,82 +36,82 @@ namespace Common
 
     public:
         virtual HRESULT STDMETHODCALLTYPE SetInput( 
-            IUnknown *pInput);
+            /* [in][optional] */ IUnknown *pInput);
         
         virtual HRESULT STDMETHODCALLTYPE GetProperty( 
-            UINT nProperty,
-            LONG_PTR *ppValue);
+            /* [in] */ UINT nProperty,
+            /* [out] */ LONG_PTR *ppValue);
         
         virtual HRESULT STDMETHODCALLTYPE SetProperty( 
-            UINT nProperty,
-            LONG_PTR pValue);
+            /* [in] */ UINT nProperty,
+            /* [in][optional] */ LONG_PTR pValue);
         
         virtual HRESULT STDMETHODCALLTYPE Read( 
-            XmlNodeType *pNodeType);
+            /* [out][optional] */ XmlNodeType *pNodeType);
         
         virtual HRESULT STDMETHODCALLTYPE GetNodeType( 
-            XmlNodeType *pNodeType);
+            /* [out] */ XmlNodeType *pNodeType);
         
         virtual HRESULT STDMETHODCALLTYPE MoveToFirstAttribute( void);
         
         virtual HRESULT STDMETHODCALLTYPE MoveToNextAttribute( void);
         
         virtual HRESULT STDMETHODCALLTYPE MoveToAttributeByName( 
-            LPCWSTR pwszLocalName,
-            LPCWSTR pwszNamespaceUri);
+            /* [in] */ LPCWSTR pwszLocalName,
+            /* [in][optional] */ LPCWSTR pwszNamespaceUri);
         
         virtual HRESULT STDMETHODCALLTYPE MoveToElement( void);
         
         virtual HRESULT STDMETHODCALLTYPE GetQualifiedName( 
-            LPCWSTR *ppwszQualifiedName,
-            UINT *pcwchQualifiedName);
+            /* [out][nullable_result][size_is(*pcwchQualifiedName+1)] */ LPCWSTR *ppwszQualifiedName,
+            /* [out][optional] */ UINT *pcwchQualifiedName);
         
         virtual HRESULT STDMETHODCALLTYPE GetNamespaceUri( 
-            LPCWSTR *ppwszNamespaceUri,
-            UINT *pcwchNamespaceUri);
+            /* [out][nullable_result][size_is(*pcwchNamespaceUri+1)] */ LPCWSTR *ppwszNamespaceUri,
+            /* [out][optional] */ UINT *pcwchNamespaceUri);
         
         virtual HRESULT STDMETHODCALLTYPE GetLocalName( 
-            LPCWSTR *ppwszLocalName,
-            UINT *pcwchLocalName);
+            /* [out][nullable_result][size_is(*pcwchLocalName+1)] */ LPCWSTR *ppwszLocalName,
+            /* [out][optional] */ UINT *pcwchLocalName);
         
         virtual HRESULT STDMETHODCALLTYPE GetPrefix( 
-            LPCWSTR *ppwszPrefix,
-            UINT *pcwchPrefix);
+            /* [out][nullable_result][size_is(*pcwchPrefix+1)] */ LPCWSTR *ppwszPrefix,
+            /* [out][optional] */ UINT *pcwchPrefix);
         
         virtual HRESULT STDMETHODCALLTYPE GetValue( 
-            LPCWSTR *ppwszValue,
-            UINT *pcwchValue);
+            /* [out][nullable_result][size_is(*pcwchValue+1)] */ LPCWSTR *ppwszValue,
+            /* [out][optional] */ UINT *pcwchValue);
         
         virtual HRESULT STDMETHODCALLTYPE ReadValueChunk( 
-            WCHAR *pwchBuffer,
-            UINT cwchChunkSize,
-            UINT *pcwchRead);
+            /* [out][size_is(cwchChunkSize)][length_is(*pcwchRead)] */ WCHAR *pwchBuffer,
+            /* [in] */ UINT cwchChunkSize,
+            /* [in][out] */ UINT *pcwchRead);
         
         virtual HRESULT STDMETHODCALLTYPE GetBaseUri( 
-            LPCWSTR *ppwszBaseUri,
-            UINT *pcwchBaseUri);
+            /* [out][nullable_result][size_is(*pcwchBaseUri+1)] */ LPCWSTR *ppwszBaseUri,
+            /* [out][optional] */ UINT *pcwchBaseUri);
         
         virtual BOOL STDMETHODCALLTYPE IsDefault( void);
         
         virtual BOOL STDMETHODCALLTYPE IsEmptyElement( void);
         
         virtual HRESULT STDMETHODCALLTYPE GetLineNumber( 
-            UINT *pnLineNumber);
+            /* [out] */ UINT *pnLineNumber);
         
         virtual HRESULT STDMETHODCALLTYPE GetLinePosition( 
-            UINT *pnLinePosition);
+            /* [out] */ UINT *pnLinePosition);
         
         virtual HRESULT STDMETHODCALLTYPE GetAttributeCount( 
-            UINT *pnAttributeCount);
+            /* [out] */ UINT *pnAttributeCount);
         
         virtual HRESULT STDMETHODCALLTYPE GetDepth( 
-            UINT *pnDepth);
+            /* [out] */ UINT *pnDepth);
         
         virtual BOOL STDMETHODCALLTYPE IsEOF( void);
 
         static HRESULT CreateXmlReader(
             const char *xmlString, 
-            void ** ppvObject);
+            /* [out] */ void ** ppvObject);
 
     private:
         xmlTextReaderPtr reader_;

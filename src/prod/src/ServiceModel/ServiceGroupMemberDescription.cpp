@@ -81,7 +81,7 @@ bool ServiceGroupMemberDescription::operator != (ServiceGroupMemberDescription c
     return !(*this == other);
 }
 
-void ServiceGroupMemberDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ServiceGroupMemberDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ServiceGroupMemberDescription { ");
     w.Write("ServiceTypeName = {0}, ", ServiceTypeName);

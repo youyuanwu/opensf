@@ -49,7 +49,7 @@ constinit const ktl::StatusCode StatusConverter::MultithreadedTransactionsNotAll
 // Return true if FACILITY_NT_BIT is set
 #define NT_BIT_SET(x) ((x) & opensf::win32::NtFacilityBit)
 
-bool StatusConverter::IsSFHResult(HRESULT hResult) noexcept
+bool StatusConverter::IsSFHResult(/* [in] */ HRESULT hResult) noexcept
 {
     // Check if the S, R, C, N, r, Facility and highest order error code bits are SF.
     if ((hResult & HighMask) != HighMask)
@@ -68,8 +68,8 @@ bool StatusConverter::IsSFHResult(HRESULT hResult) noexcept
 }
 
 bool StatusConverter::TryConvertToSFSTATUS(
-    HRESULT hResult,
-    NTSTATUS & status) noexcept
+    /* [in] */ HRESULT hResult,
+    /* [out] */ NTSTATUS & status) noexcept
 {
     // Input validation: Check if the input HResult is an SF HResult.
     if (IsSFHResult(hResult) == false)
@@ -86,7 +86,7 @@ bool StatusConverter::TryConvertToSFSTATUS(
     return true;
 }
 
-NTSTATUS StatusConverter::ConvertToSFSTATUS(HRESULT hResult) noexcept
+NTSTATUS StatusConverter::ConvertToSFSTATUS(/* [in] */ HRESULT hResult) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
     bool result = TryConvertToSFSTATUS(hResult, status);
@@ -100,8 +100,8 @@ NTSTATUS StatusConverter::ConvertToSFSTATUS(HRESULT hResult) noexcept
 }
 
 bool StatusConverter::TryConvert(
-    HRESULT hResult,
-    NTSTATUS & status) noexcept
+    /* [in] */ HRESULT hResult,
+    /* [out] */ NTSTATUS & status) noexcept
 {
     NTSTATUS result;
     bool isConverted;
@@ -142,7 +142,7 @@ bool StatusConverter::TryConvert(
     return true;
 }
 
-NTSTATUS StatusConverter::Convert(HRESULT hResult) noexcept
+NTSTATUS StatusConverter::Convert(/* [in] */ HRESULT hResult) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
     bool result = TryConvert(hResult, status);
@@ -161,7 +161,7 @@ NTSTATUS StatusConverter::Convert(HRESULT hResult) noexcept
 // 1. All SF NTSTATUS and HRESULT are errors.
 // 2. SF NTSTATUS and HRESULT have only one facility code.
 //
-bool StatusConverter::IsSFStatus(NTSTATUS status) noexcept
+bool StatusConverter::IsSFStatus(/* [in] */ NTSTATUS status) noexcept
 {
     if (status < LowestSFStatus || status > HighestSFStatus)
     {
@@ -178,8 +178,8 @@ bool StatusConverter::IsSFStatus(NTSTATUS status) noexcept
 // 2. SF STATUS and HRESULT have only one facility code.
 //
 bool StatusConverter::ToSFHResult(
-    NTSTATUS status,
-    HRESULT & hResult) noexcept
+    /* [in] */ NTSTATUS status,
+    /* [out] */ HRESULT & hResult) noexcept
 {
     // Input validation: Check if the input HResult is an SF HResult.
     if (IsSFStatus(status) == false)
@@ -204,7 +204,7 @@ bool StatusConverter::ToSFHResult(
 // TODO: If we need round-trip conversion, we may have to provide our own HRESULT_FROM_NT 
 // that we can convert back and forth without loss.
 //
-HRESULT StatusConverter::ToHResult(NTSTATUS status) noexcept
+HRESULT StatusConverter::ToHResult(/* [in] */ NTSTATUS status) noexcept
 {
     HRESULT result;
     bool isConverted;
@@ -237,8 +237,8 @@ HRESULT StatusConverter::ToHResult(NTSTATUS status) noexcept
 }
 
 bool StatusConverter::MapToNTStatus(
-    HRESULT hResult,
-    NTSTATUS & status) noexcept
+    /* [in] */ HRESULT hResult,
+    /* [out] */ NTSTATUS & status) noexcept
 {
     switch(hResult)
     {
@@ -276,8 +276,8 @@ bool StatusConverter::MapToNTStatus(
 // Note that this map must be opposite of TryConvertWellKnown.
 //
 bool StatusConverter::MapToHResult(
-    NTSTATUS status,
-    HRESULT & hResult) noexcept
+    /* [in] */ NTSTATUS status,
+    /* [out] */ HRESULT & hResult) noexcept
 {
     switch (status)
     {
@@ -323,8 +323,8 @@ bool StatusConverter::MapToHResult(
 }
 
 bool StatusConverter::TryConvertWin32ErrorCode(
-    HRESULT hResult,
-    NTSTATUS & status) noexcept
+    /* [in] */ HRESULT hResult,
+    /* [out] */ NTSTATUS & status) noexcept
 {
     if ((hResult & HighBytesMask) != Win32HighBytesMask)
     {

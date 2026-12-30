@@ -520,9 +520,9 @@ Common::ErrorCode ServiceTypeDescription::WriteServicePlacementPolicies(Common::
 
 
 void ServiceTypeDescription::ToPublicApi(
-    ScopedHeap & heap,
-    vector<ServiceTypeDescription> const & serviceTypes,
-    FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes)
+    /* [in] */ ScopedHeap & heap,
+    /* [in] */ vector<ServiceTypeDescription> const & serviceTypes,
+    /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes)
 {
     auto serviceTypeNamesCount = serviceTypes.size();
     publicServiceTypes.Count = static_cast<uint32>(serviceTypeNamesCount);
@@ -544,7 +544,7 @@ void ServiceTypeDescription::ToPublicApi(
     }
 }
 
-void ServiceTypeDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const
+void ServiceTypeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const
 {
     auto loadMetricsList = heap.AddItem<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION_LIST>();
     uint32 const loadMetricsSize = static_cast<uint32>(LoadMetrics.size());
@@ -631,7 +631,7 @@ void ServiceTypeDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_TYPE_
     }
 }
 
-Common::ErrorCode ServiceTypeDescription::FromPublicApi(FABRIC_SERVICE_TYPE_DESCRIPTION const & publicDescription)
+Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVICE_TYPE_DESCRIPTION const & publicDescription)
 {
     ErrorCode error(ErrorCodeValue::Success);
     IsStateful = (publicDescription.Kind == FABRIC_SERVICE_KIND_STATEFUL);

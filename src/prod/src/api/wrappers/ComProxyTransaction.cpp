@@ -48,7 +48,7 @@ namespace Api
 
         Common::ErrorCode EndCommit(
             Common::AsyncOperationSPtr const & asyncOperation,
-            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
 
         void Rollback();
 
@@ -92,7 +92,7 @@ public:
         return sequenceNumber_;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
     {
         auto thisPtr = AsyncOperation::End<CommitAsyncOperation>(operation);
         commitSequenceNumber = thisPtr->sequenceNumber_;
@@ -162,7 +162,7 @@ AsyncOperationSPtr ComProxyTransaction::BeginCommit(
 
 ErrorCode ComProxyTransaction::EndCommit(
     AsyncOperationSPtr const & asyncOperation, 
-    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
 {
     return CommitAsyncOperation::End(asyncOperation, commitSequenceNumber);
 }

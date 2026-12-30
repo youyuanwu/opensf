@@ -62,7 +62,7 @@ PDRIVER_CONTEXT LeaseLayerDriverGetContext()
 
 VOID
 DelayedRequestCancelation(
-    WDFREQUEST & Request
+    /* [in] */ WDFREQUEST & Request
     )
 
 /*++
@@ -133,9 +133,9 @@ DRIVER_DISPATCH LeaseLayerEvtCleanup;
 
 VOID
 DeallocateFailedRemoteLeaseAgents(
-    PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    BOOLEAN WaitForDeallocation,
-    LARGE_INTEGER CurrentTime
+    /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
+    /* [in] */ BOOLEAN WaitForDeallocation,
+    /* [in][optional] */ LARGE_INTEGER CurrentTime
     )
 
 /*++
@@ -268,7 +268,7 @@ Return Value:
 }
 
 VOID
-DestructArbitrationNeutralRemoteLeaseAgents(PLEASE_AGENT_CONTEXT LeaseAgentContext)
+DestructArbitrationNeutralRemoteLeaseAgents(/* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext)
 {
     PREMOTE_LEASE_AGENT_CONTEXT FailedRemoteLeaseAgentContext = NULL;
 
@@ -356,7 +356,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(PLEASE_AGENT_CONTEXT LeaseAgentConte
 }
 
 LONG
-GetConfigLeaseDuration(PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
+GetConfigLeaseDuration(/* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
 {
     if (LEASE_DURATION_ACROSS_FAULT_DOMAIN == RemoteLeaseAgentContext->LeaseRelationshipContext->EstablishDurationType)
     {
@@ -371,7 +371,7 @@ GetConfigLeaseDuration(PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
 // Caller should hold lock
 //
 VOID
-UpdateIndirectLeaseLimit(PLEASE_AGENT_CONTEXT LeaseAgentContext)
+UpdateIndirectLeaseLimit(/* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext)
 {
     if (LeaseAgentContext->LeaseConfigDurations.LeaseDuration != 0)
     {
@@ -386,11 +386,11 @@ UpdateIndirectLeaseLimit(PLEASE_AGENT_CONTEXT LeaseAgentContext)
 
 VOID
 GetDurationsForRequest(
-    PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    PLONG PRequestLeaseDuration,
-    PLONG PRequestLeaseSuspendDuration,
-    PLONG PRequestArbitrationDuration,
-    BOOLEAN UpdateLeaseRelationship
+    /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
+    /* [in][out] */ PLONG PRequestLeaseDuration,
+    /* [in][out] */ PLONG PRequestLeaseSuspendDuration,
+    /* [in][out] */ PLONG PRequestArbitrationDuration,
+    /* [in] */ BOOLEAN UpdateLeaseRelationship
     )
 {
     LONG ConfigLeaseDuration;
@@ -493,8 +493,8 @@ static void MaintenanceWorkerThread(std::stop_token stop);
 NTSTATUS
 CreateLeaseAgent(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -912,9 +912,9 @@ End:
 
 NTSTATUS
 UnregisterApplication(
-    PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    BOOLEAN isSubjectFailed
+    /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    /* [in] */ BOOLEAN isSubjectFailed
     )
 
 /*++
@@ -1033,7 +1033,7 @@ Return Value:
 
 VOID
 MoveToUnregisterList(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 {
     //
@@ -1050,7 +1050,7 @@ MoveToUnregisterList(
 
 VOID 
 BlockLeaseAgent(
-    PLEASE_AGENT_CONTEXT LeaseAgentContext
+    /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext
     )
 
 /*++
@@ -1099,9 +1099,9 @@ Return Value:
 NTSTATUS
 CloseLeaseAgent(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength,
-    BOOL FaultLeases
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength,
+    /* [in] */ BOOL FaultLeases
     )
 
 /*++
@@ -1305,8 +1305,8 @@ End:
 NTSTATUS
 BlockLeaseConnection(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -1549,8 +1549,8 @@ End:
 NTSTATUS
 SetListenerSecurityDescriptor(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1647,8 +1647,8 @@ NTSTATUS
 UpdateConfigLeaseDuration
 (
      WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1787,8 +1787,8 @@ End:
 NTSTATUS
 QueryLeaseDuration(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1987,9 +1987,9 @@ End:
 
 NTSTATUS
 GetRemoteLeaseExpirationTime(
-WDFREQUEST Request,
-size_t OutputBufferLength,
-size_t InputBufferLength
+/* [in] */ WDFREQUEST Request,
+/* [in] */ size_t OutputBufferLength,
+/* [in] */ size_t InputBufferLength
 )
 {
     NTSTATUS Status = STATUS_SUCCESS;
@@ -2322,9 +2322,9 @@ End:
 
 NTSTATUS
 removeLeaseBehavior(
-    WDFREQUEST Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ WDFREQUEST Request,
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
 )
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
@@ -2422,9 +2422,9 @@ removeLeaseBehavior(
 
 NTSTATUS
 addLeaseBehavior(
-    WDFREQUEST Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ WDFREQUEST Request,
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
 )
 
 /*++
@@ -2540,8 +2540,8 @@ addLeaseBehavior(
 NTSTATUS
 CreateLeasingApplication(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -2856,8 +2856,8 @@ End:
 NTSTATUS
 RegisterLeasingApplication(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -3087,9 +3087,9 @@ End:
 
 VOID
 GetLeasingApplicationTTL(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    LONG RequestTTL,
-    PLONG TimeToLive
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    /* [in] */ LONG RequestTTL,
+    /* [out] */ PLONG TimeToLive
     )
 {
 
@@ -3283,12 +3283,12 @@ GetLeasingApplicationTTL(
 
 NTSTATUS
 CleanLeasingApplication(
-    PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    PEPROCESS TerminatingProcessHandle,
-    HANDLE TerminatingProcessId,
-    LPCWSTR LeasingApplicationIdentifier,
-    HANDLE LeasingApplicationHandle,
-    BOOLEAN IsDelayed
+    /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
+    /* [in] */ PEPROCESS TerminatingProcessHandle,
+    /* [in] */ HANDLE TerminatingProcessId,
+    /* [in][optional] */ LPCWSTR LeasingApplicationIdentifier,
+    /* [in][optional] */ HANDLE LeasingApplicationHandle,
+    /* [in][optional] */ BOOLEAN IsDelayed
     )
 
 /*++
@@ -3405,8 +3405,8 @@ Return Value:
 NTSTATUS
 UnregisterLeasingApplication(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -3583,9 +3583,9 @@ End:
 
 NTSTATUS
 CrashLeasingApplication(
-WDFREQUEST Request,
-size_t OutputBufferLength,
-size_t InputBufferLength
+/* [in] */ WDFREQUEST Request,
+/* [in] */ size_t OutputBufferLength,
+/* [in] */ size_t InputBufferLength
 )
 {
     static_cast<void>(OutputBufferLength);
@@ -3603,8 +3603,8 @@ size_t InputBufferLength
 NTSTATUS
 EstablishLeaseRelationship(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -4444,8 +4444,8 @@ End:
 NTSTATUS
 TerminateLeaseRelationship(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -4695,8 +4695,8 @@ End:
 NTSTATUS
 GetLeasingApplicationExpirationTime(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -4935,8 +4935,8 @@ End:
 NTSTATUS
 SetGlobalLeaseExpirationTime(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -5116,8 +5116,8 @@ End:
 NTSTATUS
 ProcessArbitrationResult(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -5479,8 +5479,8 @@ End:
 NTSTATUS
 UpdateSecuritySettings(
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength
     )
 
 /*++
@@ -5724,9 +5724,9 @@ void RemoveAllLeasingApplication()
 NTSTATUS
 LeaseLayerEvtIoDeviceControl (
     WDFREQUEST & Request,
-    size_t OutputBufferLength,
-    size_t InputBufferLength,
-    ULONG IoControlCode
+    /* [in] */ size_t OutputBufferLength,
+    /* [in] */ size_t InputBufferLength,
+    /* [in] */ ULONG IoControlCode
     )
     
 /*++
@@ -6012,7 +6012,7 @@ Return Value:
 }
 
 const LPWSTR GetLeaseIoCode(
-    ULONG IoControlCode
+    /* [in] */ ULONG IoControlCode
 )
 {
     LPWSTR IoCodeString = L"";
@@ -6111,7 +6111,7 @@ const LPWSTR GetLeaseIoCode(
 }
 
 const LPWSTR GetLeaseState(
-    ONE_WAY_LEASE_STATE State
+    /* [in] */ ONE_WAY_LEASE_STATE State
     )
     
 /*++
@@ -6154,7 +6154,7 @@ Return Value:
 
 VOID
 DoMaintenance(
-    PDRIVER_CONTEXT DriverContext
+    /* [in] */ PDRIVER_CONTEXT DriverContext
     )
 {
     BOOLEAN Deleted = false;

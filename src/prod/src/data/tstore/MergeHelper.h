@@ -18,17 +18,17 @@ namespace Data
         public:
             static ktl::StatusCode
                 Create(
-                    KAllocator& Allocator,
-                    MergeHelper::SPtr& Result);
+                    /* [in] */ KAllocator& Allocator,
+                    /* [out] */ MergeHelper::SPtr& Result);
 
             ktl::Awaitable<bool> ShouldMerge(
-                MetadataTable& mergeTable,
-                std::vector<std::uint32_t>& mergeList);
+                /* [in] */ MetadataTable& mergeTable,
+                /* [out] */ std::vector<std::uint32_t>& mergeList);
 
             //
             // Determine which file ids to merge.
             //
-            std::vector<std::uint32_t> GetMergeList(MetadataTable & mergeTable);
+            std::vector<std::uint32_t> GetMergeList(/* [in] */ MetadataTable & mergeTable);
 
             //
             // Get or set the file count for merge.
@@ -39,7 +39,7 @@ namespace Data
             {
                 return mergeFilesCountThreshold_;
             }
-            void set_mergeFilesCountThreshold(std::uint32_t value)
+            void set_mergeFilesCountThreshold(/* [in] */ std::uint32_t value)
             {
                 mergeFilesCountThreshold_ = value;
             }
@@ -53,7 +53,7 @@ namespace Data
             {
                 return percentageOfInvalidEntriesPerFile_;
             }
-            void set_percentageOfInvalidEntriesPerFile(std::uint32_t value)
+            void set_percentageOfInvalidEntriesPerFile(/* [in] */ std::uint32_t value)
             {
                 percentageOfInvalidEntriesPerFile_ = value;
             }
@@ -66,7 +66,7 @@ namespace Data
             {
                 return percentageOfDeletedEntriesPerFile_;
             }
-            void set_percentageOfDeletedEntriesPerFile(std::uint32_t value)
+            void set_percentageOfDeletedEntriesPerFile(/* [in] */ std::uint32_t value)
             {
                 percentageOfDeletedEntriesPerFile_ = value;
             }
@@ -78,7 +78,7 @@ namespace Data
                 return fileCountMergeConfigurationSPtr_;
             }
 
-            void set_FileCountMergeConfiguration(FileCountMergeConfiguration & config)
+            void set_FileCountMergeConfiguration(/* [in] */ FileCountMergeConfiguration & config)
             {
                 fileCountMergeConfigurationSPtr_ = &config;
             }
@@ -95,7 +95,7 @@ namespace Data
                 return mergePolicy_;
             }
 
-            void set_mergePolicy(MergePolicy value)
+            void set_mergePolicy(/* [in] */ MergePolicy value)
             {
                 mergePolicy_ = value;
             }
@@ -103,15 +103,15 @@ namespace Data
         
         private:
             ktl::Awaitable<bool> ShouldMergeDueToFileCountPolicy(
-                MetadataTable& mergeTable,
-                std::vector<std::uint32_t>& filesToBeMerged);
+                /* [in] */ MetadataTable& mergeTable,
+                /* [out] */ std::vector<std::uint32_t>& filesToBeMerged);
 
-            ktl::Awaitable<bool> ShouldMergeForSizeOnDiskPolicy(MetadataTable& mergeTable);
+            ktl::Awaitable<bool> ShouldMergeForSizeOnDiskPolicy(/* [in] */ MetadataTable& mergeTable);
 
-            bool IsFileQualifiedForInvalidEntriesMergePolicy(Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item);
-            bool IsFileQualifiedForDeletedEntriesMergePolicy(Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item);
+            bool IsFileQualifiedForInvalidEntriesMergePolicy(/* [in] */ Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item);
+            bool IsFileQualifiedForDeletedEntriesMergePolicy(/* [in] */ Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item);
 
-            bool IsMergePolicyEnabled(MergePolicy mergePolicy);
+            bool IsMergePolicyEnabled(/* [in] */ MergePolicy mergePolicy);
 
             // Approximate size, 200 MB, of a typical unmerged checkpoint file.
             static const std::int64_t ApproxCheckpointFileSize = 200LL << 20;

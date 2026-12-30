@@ -22,12 +22,12 @@ namespace Reliability
 
             virtual HRESULT CreateReplicator(
                 FABRIC_REPLICA_ID replicaId,
-                IFabricStatefulServicePartition * partition,
-                IFabricStateProvider * stateProvider,
-                FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+                /* [in] */ IFabricStatefulServicePartition * partition,
+                /* [in] */ IFabricStateProvider * stateProvider,
+                /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
                 BOOLEAN hasPersistedState,
-                IReplicatorHealthClientSPtr && healthClient,
-                IFabricStateReplicator **stateReplicator) = 0;
+                /* [in] */ IReplicatorHealthClientSPtr && healthClient,
+                /* [out] */ IFabricStateReplicator **stateReplicator) = 0;
 
             virtual Common::ErrorCode Open(std::wstring const & nodeId) = 0;
 

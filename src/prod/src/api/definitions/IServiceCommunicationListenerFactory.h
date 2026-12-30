@@ -22,7 +22,7 @@ namespace Api
             std::wstring const& path,
             Api::IServiceCommunicationMessageHandlerPtr const & clientRequestHandler,
             Api::IServiceConnectionHandlerPtr const & clientConnectionHandler,
-            Api::IServiceCommunicationListenerPtr & listener) =0;
+            /* [out] */ Api::IServiceCommunicationListenerPtr & listener) =0;
 
     };
 }

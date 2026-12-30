@@ -43,10 +43,10 @@ namespace Management
                 std::vector<byte> const & initializationData, 
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID replicaId,
-                Api::IStatefulServiceReplicaPtr & serviceReplica) override;
+                /* [out] */ Api::IStatefulServiceReplicaPtr & serviceReplica) override;
 
         private:
-            Common::ErrorCode LoadClusterSecuritySettings(Transport::SecuritySettings & clusterSecuritySettings);
+            Common::ErrorCode LoadClusterSecuritySettings(/* [out] */ Transport::SecuritySettings & clusterSecuritySettings);
             void RegisterForConfigUpdate();
             Common::ErrorCode UpdateReplicatorSecuritySettings(Transport::SecuritySettings const & securitySettings);
             static void ClusterSecuritySettingUpdateHandler(std::weak_ptr<Common::ComponentRoot> const & rootWPtr);

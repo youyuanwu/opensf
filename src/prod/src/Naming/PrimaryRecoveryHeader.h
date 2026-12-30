@@ -16,7 +16,7 @@ namespace Naming
         { 
         }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w << "PrimaryRecoveryHeader";
         }

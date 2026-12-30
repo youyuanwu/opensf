@@ -31,22 +31,22 @@ namespace Common
         buffer_.reserve(size);
     }
 
-    void StringWriter::WriteAsciiBuffer(std::span<char const> buffer)
+    void StringWriter::WriteAsciiBuffer(/* [in] */ std::span<char const> buffer)
     {
         for (char ch : buffer) buffer_.push_back(ch);
     }
 
-    void StringWriter::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
+    void StringWriter::WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer)
     {
         if (!buffer.empty()) buffer_.append(buffer.data(), buffer.size());
     }
 
-    void StringWriterA::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
+    void StringWriterA::WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer)
     {
         for (wchar_t ch : buffer) buffer_.push_back(static_cast<char>(ch));
     }
 
-    void StringWriterA::WriteAsciiBuffer(std::span<char const> buffer)
+    void StringWriterA::WriteAsciiBuffer(/* [in] */ std::span<char const> buffer)
     {
         if (!buffer.empty()) buffer_.append(buffer.data(), buffer.size());
     }
@@ -273,11 +273,11 @@ std::wformat_context::iterator std::formatter<opensf::text_argument, wchar_t>::f
     public:
         explicit FormatWriter(std::wformat_context::iterator & out) : out_(out) {}
         void Flush() override {}
-        void WriteAsciiBuffer(std::span<char const> buffer) override
+        void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) override
         {
             out_ = std::copy(buffer.begin(), buffer.end(), out_);
         }
-        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override
+        void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) override
         {
             out_ = std::copy(buffer.begin(), buffer.end(), out_);
         }

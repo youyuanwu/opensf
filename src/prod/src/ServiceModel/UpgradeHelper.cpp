@@ -57,8 +57,8 @@ void UpgradeHelper::GetChangedUpgradeDomains(
     vector<wstring> const& currentCompleted,
     wstring const& prevInProgress,
     vector<wstring> const& prevCompleted,
-    wstring &changedInProgressDomain,
-    vector<wstring> &changedCompletedDomains)
+    /* [out] */ wstring &changedInProgressDomain,
+    /* [out] */ vector<wstring> &changedCompletedDomains)
 {
     changedCompletedDomains.clear();
     changedInProgressDomain.clear();
@@ -102,11 +102,11 @@ void UpgradeHelper::GetChangedUpgradeDomains(
 }
 
 void UpgradeHelper::ToPublicUpgradeDomains(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     wstring const& inProgress,
     vector<wstring> const& pending,
     vector<wstring> const& completed,
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
+    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
     size_t inProgressDomainCount = inProgress.empty() ? 0 : 1;
     size_t totalUpgradeDomainCount = inProgressDomainCount + completed.size() + pending.size();
@@ -151,10 +151,10 @@ void UpgradeHelper::ToPublicUpgradeDomains(
 }
 
 void UpgradeHelper::ToPublicChangedUpgradeDomains(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     wstring const& changedInProgressDomain,
     vector<wstring> const& changedCompletedDomains,
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
+    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
     size_t totalResultCount = changedInProgressDomain.empty() ? 0 : 1;
     totalResultCount = totalResultCount + changedCompletedDomains.size();

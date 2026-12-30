@@ -60,7 +60,7 @@ namespace Hosting2
         void UnregisterRuntimeAsync(std::wstring const & runtimeId);
 
         // Gets a registered FabricRuntime.
-        Common::ErrorCode GetFabricRuntime(std::wstring const & runtimeId, FabricRuntimeImplSPtr & runtime);
+        Common::ErrorCode GetFabricRuntime(std::wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime);
 
         Common::ErrorCode GetFabricNodeContext(FabricNodeContextSPtr & nodeContext);
 
@@ -98,20 +98,20 @@ namespace Hosting2
 
         Common::ErrorCode EndCreateComFabricRuntime(
             Common::AsyncOperationSPtr const & operation,
-            Common::ComPointer<ComFabricRuntime> & comFabricRuntime);
+            /* [out] */ Common::ComPointer<ComFabricRuntime> & comFabricRuntime);
 
 #if !defined (PLATFORM_UNIX)
-        Common::ErrorCode CreateBackupRestoreAgent(Common::ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent);
+        Common::ErrorCode CreateBackupRestoreAgent(/* [out] */ Common::ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent);
 #endif
         Common::ErrorCode GetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            CodePackageActivationContextSPtr & codePackageActivationContext);
+            /* [out] */ CodePackageActivationContextSPtr & codePackageActivationContext);
 
         Common::ErrorCode GetCodePackageActivator(
-            ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
+            /* [out] */ ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
 
         Common::ErrorCode GetKtlSystem(
-            KtlSystem ** ktlSystem) override;
+            /* [out] */ KtlSystem ** ktlSystem) override;
 
         Common::AsyncOperationSPtr BeginGetFactoryAndCreateInstance(
             std::wstring const & runtimeId,
@@ -126,7 +126,7 @@ namespace Hosting2
 
         Common::ErrorCode EndGetFactoryAndCreateInstance(
             Common::AsyncOperationSPtr const & operation,
-            Common::ComPointer<IFabricStatelessServiceInstance> & statelessService) override;
+            /* [out] */ Common::ComPointer<IFabricStatelessServiceInstance> & statelessService) override;
 
         Common::AsyncOperationSPtr BeginGetFactoryAndCreateReplica(
             std::wstring const & runtimeId,
@@ -141,7 +141,7 @@ namespace Hosting2
 
         Common::ErrorCode EndGetFactoryAndCreateReplica(
             Common::AsyncOperationSPtr const & operation,
-            Common::ComPointer<IFabricStatefulServiceReplica> & statefulService) override;
+            /* [out] */ Common::ComPointer<IFabricStatefulServiceReplica> & statefulService) override;
 
         Common::ErrorCode GetHostInformation(
             std::wstring & nodeIdOut,
@@ -150,11 +150,11 @@ namespace Hosting2
             std::wstring & nodeNameOut) override;
 
         Common::ErrorCode GetCodePackageActivationContext(
-            std::wstring const & runtimeId,
-            Common::ComPointer<IFabricCodePackageActivationContext> & codePackageActivationContext) override;
+            /* [in] */ std::wstring const & runtimeId,
+            /* [out] */ Common::ComPointer<IFabricCodePackageActivationContext> & codePackageActivationContext) override;
 
         Common::ErrorCode GetCodePackageActivator(
-            Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) override;
+            /* [out] */ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) override;
 
     protected:
          ApplicationHost(
@@ -184,14 +184,14 @@ namespace Hosting2
         virtual Common::ErrorCode OnCreateAndAddFabricRuntime(
             FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
             Common::ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-            FabricRuntimeImplSPtr & fabricRuntime) = 0;
+            /* [out] */ FabricRuntimeImplSPtr & fabricRuntime) = 0;
 
         virtual Common::ErrorCode OnGetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            CodePackageActivationContextSPtr & codePackageActivationContext) = 0;
+            /* [out] */ CodePackageActivationContextSPtr & codePackageActivationContext) = 0;
 
         virtual Common::ErrorCode OnGetCodePackageActivator(
-            ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
+            /* [out] */ ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
 
         virtual Common::ErrorCode OnUpdateCodePackageContext(
             CodePackageContext const & codeContext) = 0;
@@ -208,9 +208,9 @@ namespace Hosting2
 
         Common::ErrorCode FindCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId, 
-            CodePackageActivationId & activationId,
-            CodePackageActivationContextSPtr & activationContext,
-            bool & isValid);
+            /* [out] */ CodePackageActivationId & activationId,
+            /* [out] */ CodePackageActivationContextSPtr & activationContext,
+            /* [out] */ bool & isValid);
 
         Common::ErrorCode ValidateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -219,7 +219,7 @@ namespace Hosting2
         Common::ErrorCode RemoveCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
             CodePackageActivationId const & activationId,
-            bool & isValid);
+            /* [out] */ bool & isValid);
 
         Client::IpcHealthReportingClientSPtr throttledIpcHealthReportingClient_;
         Client::IpcHealthReportingClientSPtr ipcHealthReportingClient_;

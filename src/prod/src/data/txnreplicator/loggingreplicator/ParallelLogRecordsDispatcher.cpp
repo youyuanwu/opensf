@@ -17,9 +17,9 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("ParallelLogRecordsDispatcher");
 
 ParallelLogRecordsDispatcher::ParallelLogRecordsDispatcher(
-    PartitionedReplicaId const & traceId,
-    IOperationProcessor & processor,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationProcessor & processor,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogRecordsDispatcher(
         traceId,
         processor,
@@ -46,10 +46,10 @@ ParallelLogRecordsDispatcher::~ParallelLogRecordsDispatcher()
 }
 
 LogRecordsDispatcher::SPtr ParallelLogRecordsDispatcher::Create(
-    PartitionedReplicaId const & traceId,
-    IOperationProcessor & processor,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationProcessor & processor,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     ParallelLogRecordsDispatcher * pointer = _new(LOGRECORDS_DISPATCHER_TAG, allocator)ParallelLogRecordsDispatcher(
         traceId, 
@@ -60,14 +60,14 @@ LogRecordsDispatcher::SPtr ParallelLogRecordsDispatcher::Create(
     return LogRecordsDispatcher::SPtr(pointer);
 }
 
-Awaitable<void> ParallelLogRecordsDispatcher::ProcessAtomicOperation(LogRecord & atomicOperation)
+Awaitable<void> ParallelLogRecordsDispatcher::ProcessAtomicOperation(/* [in] */ LogRecord & atomicOperation)
 {
     LogRecord::SPtr localAtomicOperation = &atomicOperation;
     co_await recordsProcessor_->ProcessLoggedRecordAsync(*localAtomicOperation);
     co_return;
 }
 
-void ParallelLogRecordsDispatcher::ProcessConcurrentTransactions(std::unordered_map<std::int64_t, TransactionChainSPtr> & concurrentTransactions)
+void ParallelLogRecordsDispatcher::ProcessConcurrentTransactions(/* [in] */ std::unordered_map<std::int64_t, TransactionChainSPtr> & concurrentTransactions)
 {
     for (auto & pair : concurrentTransactions)
     {
@@ -75,7 +75,7 @@ void ParallelLogRecordsDispatcher::ProcessConcurrentTransactions(std::unordered_
     }
 }
 
-void ParallelLogRecordsDispatcher::ProcessConcurrentAtomicOperations(KArray<LogRecord::SPtr> & atomicOperations)
+void ParallelLogRecordsDispatcher::ProcessConcurrentAtomicOperations(/* [in] */ KArray<LogRecord::SPtr> & atomicOperations)
 {
     for (auto & atomicOperation : atomicOperations)
     {
@@ -254,7 +254,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
     co_return true;
 }
 
-Task ParallelLogRecordsDispatcher::ProcessSpawnedTransaction(TransactionChainSPtr & transaction)
+Task ParallelLogRecordsDispatcher::ProcessSpawnedTransaction(/* [in] */ TransactionChainSPtr & transaction)
 {
     KCoShared$ApiEntry();
 
@@ -265,7 +265,7 @@ Task ParallelLogRecordsDispatcher::ProcessSpawnedTransaction(TransactionChainSPt
     co_return;
 }
 
-Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(LogRecord & logRecord)
+Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(/* [in] */ LogRecord & logRecord)
 {
     KCoShared$ApiEntry();
 
@@ -276,7 +276,7 @@ Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(LogRecord & log
     co_return;
 }
 
-Awaitable<void> ParallelLogRecordsDispatcher::ProcessTransaction(TransactionChainSPtr & transaction)
+Awaitable<void> ParallelLogRecordsDispatcher::ProcessTransaction(/* [in] */ TransactionChainSPtr & transaction)
 {
     TransactionChainSPtr localTransaction = std::move(transaction);
     for (std::uint32_t i = 0; i < localTransaction->Count(); i++)

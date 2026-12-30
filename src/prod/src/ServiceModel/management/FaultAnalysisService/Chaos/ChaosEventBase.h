@@ -36,8 +36,8 @@ namespace Management
             Common::DateTime const & get_TimeStamp() const { return timeStampUtc_; }
 
             virtual Common::ErrorCode ToPublicApi(
-                Common::ScopedHeap & heap,
-                FABRIC_CHAOS_EVENT & publicChaosEvent) const;
+                /* [in] */ Common::ScopedHeap & heap,
+                /* [out] */ FABRIC_CHAOS_EVENT & publicChaosEvent) const;
 
             virtual Common::ErrorCode FromPublicApi(
                 FABRIC_CHAOS_EVENT const & publicChaosEvent);
@@ -47,7 +47,7 @@ namespace Management
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                Serialization::FabricTypeInformation & typeInformation) const;
+                /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
             static ChaosEventBase * CreateNew(FABRIC_CHAOS_EVENT_KIND kind);
             static std::shared_ptr<ChaosEventBase> CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind);

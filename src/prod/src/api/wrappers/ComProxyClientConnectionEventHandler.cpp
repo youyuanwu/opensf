@@ -55,7 +55,7 @@ ErrorCode ComProxyClientConnectionEventHandler::OnDisconnected(Naming::GatewayDe
 
 ErrorCode ComProxyClientConnectionEventHandler::OnClaimsRetrieval(
     shared_ptr<Transport::ClaimsRetrievalMetadata> const & metadata, 
-    wstring & token)
+    /* [out] */ wstring & token)
 {
     ComPointer<IFabricClientConnectionEventHandler2> comImpl2;
 

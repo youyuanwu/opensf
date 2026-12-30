@@ -57,8 +57,8 @@ HealthEvent::HealthEvent(
 }
 
 ErrorCode HealthEvent::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_HEALTH_EVENT & healthEventInformation) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVENT & healthEventInformation) const
 {
     auto commonHealthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     auto error = this->ToCommonPublicApi(heap, *commonHealthInformation);
@@ -107,7 +107,7 @@ ErrorCode HealthEvent::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void HealthEvent::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthEvent::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("SourceId:'{0}' Property:'{1}' {2} ttl:{3} sn:{4} sourceUtc:{5} '{6}' lastModifiedUtc:{7} expired:{8} removeWhenExpired:{9}",
         sourceId_,

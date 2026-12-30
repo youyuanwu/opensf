@@ -17,9 +17,9 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("LogRecordsDispatcher");
 
 LogRecordsDispatcher::LogRecordsDispatcher(
-    PartitionedReplicaId const & traceId,
-    IOperationProcessor & processor,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationProcessor & processor,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -39,7 +39,7 @@ LogRecordsDispatcher::~LogRecordsDispatcher()
 {
 }
 
-void LogRecordsDispatcher::DispatchLoggedRecords(LoggedRecords const & loggedRecords)
+void LogRecordsDispatcher::DispatchLoggedRecords(/* [in] */ LoggedRecords const & loggedRecords)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -114,8 +114,8 @@ bool LogRecordsDispatcher::IsProcessingCompleted()
 }
 
 void LogRecordsDispatcher::PrepareToProcessRecord(
-    LogRecord & record,
-    RecordProcessingMode::Enum processingMode)
+    /* [in] */ LogRecord & record,
+    /* [in] */ RecordProcessingMode::Enum processingMode)
 {
     ASSERT_IFNOT(
         processingMode < RecordProcessingMode::Enum::ProcessImmediately,

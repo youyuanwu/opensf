@@ -79,8 +79,8 @@ HealthStateCount & HealthStateCount::operator = (HealthStateCount && other)
 }
 
 void HealthStateCount::ToPublicApi(
-    Common::ScopedHeap &,
-    FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const
+    /* [in] */ Common::ScopedHeap &,
+    /* [out] */ FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const
 {
     publicHealthCount.OkCount = okCount_;
     publicHealthCount.WarningCount = warningCount_;
@@ -122,7 +122,7 @@ void HealthStateCount::AppendCount(HealthStateCount const & other)
     errorCount_ += other.ErrorCount;
 }
 
-void HealthStateCount::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthStateCount::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("ok:{0}/w:{1}/e:{2}", okCount_, warningCount_, errorCount_);
 }

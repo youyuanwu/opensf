@@ -77,7 +77,7 @@ bool LruClientCacheEntry::ShouldUpdateUnderLock(
 
 ErrorCode LruClientCacheEntry::TryPutOrGetRsp(
     NamingUri const & fullName,
-    ResolvedServicePartitionSPtr & rsp,
+    /* [in][out] */ ResolvedServicePartitionSPtr & rsp,
     LruClientCacheCallbackSPtr const & callback)
 {
     int pIndex = -1;
@@ -166,7 +166,7 @@ ErrorCode LruClientCacheEntry::TryRemoveRsp(
 ErrorCode LruClientCacheEntry::TryGetRsp(
     NamingUri const & fullName,
     Naming::PartitionKey const & key, 
-    Naming::ResolvedServicePartitionSPtr & rsp)
+    /* [out] */ Naming::ResolvedServicePartitionSPtr & rsp)
 {
     int pIndex = -1;
 
@@ -193,7 +193,7 @@ ErrorCode LruClientCacheEntry::TryGetRsp(
 }
 
 void LruClientCacheEntry::GetAllRsps(
-    vector<ResolvedServicePartitionSPtr> & result)
+    /* [out] */ vector<ResolvedServicePartitionSPtr> & result)
 {
     result.clear();
 
@@ -256,8 +256,8 @@ AsyncOperationSPtr LruClientCacheEntry::BeginTryGetRsp(
 ErrorCode LruClientCacheEntry::EndTryGetRsp(
     NamingUri const & fullName,
     AsyncOperationSPtr const & operation,
-    bool & isFirstWaiter,
-    ResolvedServicePartitionSPtr & rsp)
+    /* [out] */ bool & isFirstWaiter,
+    /* [out] */ ResolvedServicePartitionSPtr & rsp)
 {
     ResolvedServicePartitionCacheEntrySPtr rspEntry;
     auto error = WaiterAsyncOperation::End(operation, isFirstWaiter, rspEntry);
@@ -332,8 +332,8 @@ AsyncOperationSPtr LruClientCacheEntry::BeginTryInvalidateRsp(
 ErrorCode LruClientCacheEntry::EndTryInvalidateRsp(
     NamingUri const & fullName,
     AsyncOperationSPtr const & operation,
-    bool & isFirstWaiter,
-    ResolvedServicePartitionSPtr & rsp)
+    /* [out] */ bool & isFirstWaiter,
+    /* [out] */ ResolvedServicePartitionSPtr & rsp)
 {
     ResolvedServicePartitionCacheEntrySPtr rspEntry;
     auto error = WaiterAsyncOperation::End(operation, isFirstWaiter, rspEntry);
@@ -438,7 +438,7 @@ void LruClientCacheEntry::UpdateWaitersAndCallback(
 
 bool LruClientCacheEntry::TryGetPartitionKeyFromRsp(
     ResolvedServicePartitionSPtr const & rsp,
-    PartitionKey & key)
+    /* [out] */ PartitionKey & key)
 {
     auto const & partitionInfo = rsp->PartitionData;
 
@@ -470,7 +470,7 @@ bool LruClientCacheEntry::TryGetPartitionKeyFromRsp(
 
 ErrorCode LruClientCacheEntry::GetPartitionIndex(
     ResolvedServicePartitionSPtr const & rsp,
-    int & pIndex)
+    /* [out] */ int & pIndex)
 {
     PartitionKey key;
     if (!TryGetPartitionKeyFromRsp(rsp, key))
@@ -485,7 +485,7 @@ ErrorCode LruClientCacheEntry::GetPartitionIndex(
 
 ErrorCode LruClientCacheEntry::GetPartitionIndex(
     PartitionKey const & key,
-    int & pIndex)
+    /* [out] */ int & pIndex)
 {
     if (psd_.TryGetPartitionIndex(key, pIndex))
     {

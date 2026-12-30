@@ -54,7 +54,7 @@ Common::ErrorCode StopNodeDescriptionUsingNodeName::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StopNodeDescriptionUsingNodeName::ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME & result) const
+void StopNodeDescriptionUsingNodeName::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.NodeName = heap.AddString(nodeName_);
 

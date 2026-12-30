@@ -98,7 +98,7 @@ size_t SystemState::PlacementMovementCount() const
     return serviceDomain_.PlacementMovementCount();
 }
 
-bool SystemState::IsConstraintSatisfied(std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const
+bool SystemState::IsConstraintSatisfied(/* [out] */ std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const
 {
     PlacementUPtr const& pl = GetPlacement(PartitionClosureType::ConstraintCheck);
     bool ret = true;

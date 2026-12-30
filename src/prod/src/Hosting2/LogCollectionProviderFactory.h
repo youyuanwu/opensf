@@ -16,7 +16,7 @@ namespace Hosting2
             Common::ComponentRoot const & root,
             std::wstring const & nodeId,
             std::wstring const & nodePath,
-            std::unique_ptr<ILogCollectionProvider> & provider);
+            /* [out] */ std::unique_ptr<ILogCollectionProvider> & provider);
 
     private:
         class DummyLogCollectionProvider;

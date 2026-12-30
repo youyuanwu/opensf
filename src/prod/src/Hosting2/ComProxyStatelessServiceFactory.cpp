@@ -22,7 +22,7 @@ ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     vector<uint8_t> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
-    ComPointer<IFabricStatelessServiceInstance> & service)
+    /* [out] */ ComPointer<IFabricStatelessServiceInstance> & service)
 {
     ComPointer<IFabricStatelessServiceInstance> comService;
 

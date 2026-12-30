@@ -41,7 +41,7 @@ ErrorCode StoreDataGlobalInstanceCounter::GetNextApplicationId(
     StoreTransaction const & storeTx, 
     ServiceModelTypeName const & typeName, 
     ServiceModelVersion const &,
-    ServiceModelApplicationId & result)
+    /* [out] */ ServiceModelApplicationId & result)
 {
     ErrorCode error = storeTx.ReadExact(*this);
 

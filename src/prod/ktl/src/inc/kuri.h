@@ -79,14 +79,14 @@ public:
     }
 
     KUriView(
-        const KUriView& Src
+        /* [in] */ const KUriView& Src
         )
     {
         *this = Src;
     }
 
     KUriView& operator=(
-        const KUriView& Src
+        /* [in] */ const KUriView& Src
         )
     {
         _Scheme = Src._Scheme;
@@ -105,7 +105,7 @@ public:
 
     void
     Parse(
-        KStringView Src
+        /* [in] */ KStringView Src
         )
     {
         Initialize(Src);
@@ -158,7 +158,7 @@ public:
     //
     bool
     Has(
-        std::uint32_t Fields
+        /* [in] */ std::uint32_t Fields
         ) const;
 
     // IsRelative
@@ -189,7 +189,7 @@ public:
     //
     bool
     Compare(
-        KUriView const & Comparand
+        /* [in] */ KUriView const & Comparand
         ) const
     {
         return Compare(eRaw, Comparand);
@@ -208,8 +208,8 @@ public:
     //
     bool
     Compare(
-        std::uint32_t FieldsToCompare,     // UriFieldType mask
-        KUriView const & Comparand
+        /* [in] */ std::uint32_t FieldsToCompare,     // UriFieldType mask
+        /* [in] */ KUriView const & Comparand
         ) const;
 
     // operator==
@@ -217,7 +217,7 @@ public:
     // Tests two URIs for precise identity. All fields are checked, including
     // query string, port, etc.
     bool operator==(
-        KUriView const & Other
+        /* [in] */ KUriView const & Other
         ) const
     {
         return Compare(Other);
@@ -228,7 +228,7 @@ public:
     // Tests two URIs for precise identity. All fields are checked, including
     // query string, port, etc.
     bool operator!=(
-        KUriView const & Other
+        /* [in] */ KUriView const & Other
         ) const
     {
         return Compare(Other) == false;
@@ -239,7 +239,7 @@ public:
     // Takes a raw string.  Parsing occurs during construction, so verify the URI, call IsValid() afterwards.
     //
     KUriView(
-        const wchar_t* RawUri
+        /* [in] */ const wchar_t* RawUri
         )
         {
             KStringView StrView(RawUri);
@@ -251,7 +251,7 @@ public:
     // Takes KStringView.  Parsing occurs during construction, so verify the URI, call IsValid() afterwards.
     //
     KUriView(
-        KStringView RawUri
+        /* [in] */ KStringView RawUri
         )
         {
             Initialize(RawUri);
@@ -270,7 +270,7 @@ public:
     //
     KStringView&
         Get(
-            UriFieldType Field
+            /* [in] */ UriFieldType Field
         );
 
     // Get const
@@ -286,7 +286,7 @@ public:
     //
     const KStringView&
     Get(
-        UriFieldType Field
+        /* [in] */ UriFieldType Field
         ) const;
 
     // GetPort
@@ -373,19 +373,19 @@ class KDynUri : public KUriView, public KObject<KDynUri>
     K_DENY_COPY(KDynUri);
 
 public:
-    explicit KDynUri(KAllocator&) {}
-    KDynUri(KStringView source, KAllocator&);
+    explicit KDynUri(/* [in] */ KAllocator&) {}
+    KDynUri(/* [in] */ KStringView source, /* [in] */ KAllocator&);
 
     void Clear();
-    ktl::StatusCode Set(KStringView source);
-    void Parse(KStringView source) { Set(source); }
-    bool IsPrefixFor(KDynUri& candidate);
-    ktl::StatusCode GetSuffix(KDynUri& candidate, KDynUri& suffix);
-    ktl::StatusCode Clone(KDynUri& copy) { return copy.Set(_Raw); }
+    ktl::StatusCode Set(/* [in] */ KStringView source);
+    void Parse(/* [in] */ KStringView source) { Set(source); }
+    bool IsPrefixFor(/* [in] */ KDynUri& candidate);
+    ktl::StatusCode GetSuffix(/* [in] */ KDynUri& candidate, /* [out] */ KDynUri& suffix);
+    ktl::StatusCode Clone(/* [out] */ KDynUri& copy) { return copy.Set(_Raw); }
     std::uint32_t GetSegmentCount() const { return static_cast<std::uint32_t>(_Segments.size()); }
-    bool GetSegment(std::uint32_t index, KStringView& segment) const;
+    /* [success(return)] */ bool GetSegment(/* [in] */ std::uint32_t index, /* [out] */ KStringView& segment) const;
     std::uint32_t GetQueryStringParamCount() const { return static_cast<std::uint32_t>(_QueryStrParams.size()); }
-    bool GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const;
+    /* [success(return)] */ bool GetQueryStringParam(/* [in] */ std::uint32_t index, /* [out] */ KStringView& name, /* [out] */ KStringView& value) const;
 
 private:
     // All parsed fields borrow slices of this single, stable owner.
@@ -403,30 +403,30 @@ public:
 
     static ktl::StatusCode
     Create(
-         const KStringView& RawString,
-         KAllocator& Alloc,
-        KUri::SPtr& Uri
+         /* [in] */ const KStringView& RawString,
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::SPtr& Uri
         );
 
     static ktl::StatusCode
     Create(
-         const KStringView& RawString,
-         KAllocator& Alloc,
-        KUri::CSPtr& Uri
+         /* [in] */ const KStringView& RawString,
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::CSPtr& Uri
         );
 
     static ktl::StatusCode
     Create(
-         KUriView& ExistingUri,
-         KAllocator& Alloc,
-        KUri::SPtr& Uri
+         /* [in] */ KUriView& ExistingUri,
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::SPtr& Uri
         );
 
     static ktl::StatusCode
     Create(
-         KUriView& ExistingUri,
-         KAllocator& Alloc,
-        KUri::CSPtr& Uri
+         /* [in] */ KUriView& ExistingUri,
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::CSPtr& Uri
         );
 
     //  Create (overload)
@@ -436,16 +436,16 @@ public:
     //
     static ktl::StatusCode
     Create(
-        KUriView& PrefixUri,
-        KUriView& RelativeUri,
-        KAllocator& Alloc,
-        KUri::SPtr& NewCompositeUri
+        /* [in] */ KUriView& PrefixUri,
+        /* [in] */ KUriView& RelativeUri,
+        /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::SPtr& NewCompositeUri
         );
 
     ktl::StatusCode
     Clone(
-         KAllocator& Alloc,
-        KUri::SPtr& Uri
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::SPtr& Uri
         )
     {
          return Create(*this, Alloc, Uri);
@@ -454,8 +454,8 @@ public:
 
     static ktl::StatusCode
     Create(
-         KAllocator& Alloc,
-        KUri::SPtr& Uri
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KUri::SPtr& Uri
         );
 
     // Clone
@@ -464,7 +464,7 @@ public:
     //
     ktl::StatusCode
     Clone(
-        KUri::SPtr& NewCopy
+        /* [out] */ KUri::SPtr& NewCopy
         );
 
     friend bool operator< (const KUri& lhs, const KUri& rhs);
@@ -472,9 +472,9 @@ public:
     friend bool operator== (const KUri& lhs, const KUri& rhs);
 
 private:
-    KUri(KAllocator&);
-    KUri(const KStringView& Src, KAllocator&);
-    KUri(KUriView& Src, KAllocator&);
+    KUri(/* [in] */ KAllocator&);
+    KUri(/* [in] */ const KStringView& Src, /* [in] */ KAllocator&);
+    KUri(/* [in] */ KUriView& Src, KAllocator&);
 };
 
 inline

@@ -25,7 +25,7 @@ ErrorCode ServiceCommunicationClientFactory::CreateServiceCommunicationClient(
     ServiceCommunicationTransportSettingsUPtr const & setting,
     IServiceCommunicationMessageHandlerPtr const & notificationHandler,
     IServiceConnectionEventHandlerPtr const & connectionEventHandler,
-    IServiceCommunicationClientPtr & result,
+    /* [out] */ IServiceCommunicationClientPtr & result,
     bool explicitConnect)
 {
     auto clientSptr = make_shared<ServiceCommunicationClient>(setting,

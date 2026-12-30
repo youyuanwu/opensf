@@ -18,7 +18,7 @@ namespace Naming
     using namespace Transport;
 
     EntreeService::DeleteServiceAsyncOperation::DeleteServiceAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         Transport::MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

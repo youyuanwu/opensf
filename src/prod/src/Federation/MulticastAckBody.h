@@ -19,7 +19,7 @@ namespace Federation
         {
         }
 
-        void MoveResults(std::vector<NodeInstance> & failed, std::vector<NodeInstance> & pending)
+        void MoveResults(/* [out] */ std::vector<NodeInstance> & failed, /* [out] */ std::vector<NodeInstance> & pending)
         {
             failed = std::move(failed_);
             pending = std::move(pending_);

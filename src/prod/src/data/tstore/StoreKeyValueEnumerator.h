@@ -23,13 +23,13 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                IStore<TKey, TValue> & store,
-                IComparer<TKey> & keyComparer,
-                IEnumerator<TKey> & keys,
-                IStoreTransaction<TKey, TValue> & storeTransaction,
-                ReadMode readMode,
-                KAllocator & allocator,
-                KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>> & result)
+                /* [in] */ IStore<TKey, TValue> & store,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ IEnumerator<TKey> & keys,
+                /* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ ReadMode readMode,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>> & result)
             {
                 result = _new(COMPONENTKEYENUMERATOR_TAG, allocator) StoreKeyValueEnumerator(store, keyComparer, keys, storeTransaction, readMode);
                 if (!result)
@@ -50,7 +50,7 @@ namespace Data
                 return current_;
             }
 
-            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<bool> MoveNextAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 if (isDone_)
                 {
@@ -113,11 +113,11 @@ namespace Data
 
         private:
             StoreKeyValueEnumerator(
-                IStore<TKey, TValue> & store,
-                IComparer<TKey> & keyComparer,
-                IEnumerator<TKey> & keys,
-                IStoreTransaction<TKey, TValue> & storeTransaction,
-                ReadMode readMode) :
+                /* [in] */ IStore<TKey, TValue> & store,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ IEnumerator<TKey> & keys,
+                /* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ ReadMode readMode) :
                 keysEnumeratorSPtr_(&keys),
                 storeTransactionSPtr_(&storeTransaction),
                 storeSPtr_(&store),

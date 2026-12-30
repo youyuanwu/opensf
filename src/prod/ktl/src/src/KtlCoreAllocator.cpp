@@ -34,7 +34,7 @@ KtlCoreAllocator::~KtlCoreAllocator()
 }
 
 void*
-KtlCoreAllocator::Alloc(size_t Size)
+KtlCoreAllocator::Alloc(/* [in] */ size_t Size)
 {
     return AllocWithTag(Size, KTL_TAG_BASE);
 }
@@ -90,7 +90,7 @@ KtlCoreAllocator::GetIsLocked()
     return _IsLocked;
 }
 
-void* KtlCoreNonPageAlignedAllocator::AllocWithTag(size_t size, std::uint32_t)
+void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ size_t size, std::uint32_t)
 {
 #if defined(TRACK_ALLOCATIONS)
     if (size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
@@ -122,7 +122,7 @@ void* KtlCoreNonPageAlignedAllocator::AllocWithTag(size_t size, std::uint32_t)
 #endif
 }
 
-void KtlCoreNonPageAlignedAllocator::Free(void* block)
+void KtlCoreNonPageAlignedAllocator::Free(/* [in] */ void* block)
 {
     if (!block) { return; }
     bool maybeEmpty = false;
@@ -164,7 +164,7 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 }
 
 void*
-KtlCorePageAlignedAllocator::AllocWithTag(size_t Size, std::uint32_t)
+KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std::uint32_t)
 {
     auto result = ::operator new(Size, static_cast<std::align_val_t>(::getpagesize()), std::nothrow);
     if (!result) { return nullptr; }
@@ -182,7 +182,7 @@ KtlCorePageAlignedAllocator::AllocWithTag(size_t Size, std::uint32_t)
 }
 
 void
-KtlCorePageAlignedAllocator::Free(void* Mem)
+KtlCorePageAlignedAllocator::Free(/* [in] */ void* Mem)
 {
     if (Mem != nullptr)
     {
@@ -211,9 +211,9 @@ KtlCorePageAlignedAllocator::DebugDump()
 // KInvariant hook support
 //
 std::uint8_t DefaultKInvariantCallout(
-    const char* Condition,
-    const char* File,
-    std::uint32_t Line
+    /* [in] */ const char* Condition,
+    /* [in] */ const char* File,
+    /* [in] */ std::uint32_t Line
     )
 {
     static_cast<void>(Condition);
@@ -229,7 +229,7 @@ std::uint8_t DefaultKInvariantCallout(
 std::atomic<KInvariantCalloutType> KInvariantCallout{DefaultKInvariantCallout};
 
 KInvariantCalloutType SetKInvariantCallout(
-    KInvariantCalloutType Callout
+    /* [in] */ KInvariantCalloutType Callout
 )
 {
     return KInvariantCallout.exchange(Callout);

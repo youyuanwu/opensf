@@ -30,9 +30,9 @@ class ProcessComposeDeploymentUpgradeAsyncOperation::InnerProvisionAsyncOperatio
 
 public:
     InnerProvisionAsyncOperation(
-        RolloutManager & rolloutManager,
-        ProcessComposeDeploymentUpgradeAsyncOperation & owner,
-        ApplicationTypeContext & context,
+        /* [in] */ RolloutManager & rolloutManager,
+        /* [in] */ ProcessComposeDeploymentUpgradeAsyncOperation & owner,
+        /* [in] */ ApplicationTypeContext & context,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -343,9 +343,9 @@ class ProcessComposeDeploymentUpgradeAsyncOperation::InnerApplicationUpgradeAsyn
 {
 public:
     InnerApplicationUpgradeAsyncOperation(
-        RolloutManager &rolloutManager,
-        ApplicationUpgradeContext &upgradeContext,
-        ProcessComposeDeploymentUpgradeAsyncOperation & owner,
+        /* [in] */ RolloutManager &rolloutManager,
+        /* [in] */ ApplicationUpgradeContext &upgradeContext,
+        /* [in] */ ProcessComposeDeploymentUpgradeAsyncOperation & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ProcessApplicationUpgradeContextAsyncOperation(
@@ -450,9 +450,9 @@ class ProcessComposeDeploymentUpgradeAsyncOperation::InnerUnprovisionAsyncOperat
 {
 public:
     InnerUnprovisionAsyncOperation(
-        ProcessComposeDeploymentUpgradeAsyncOperation &owner,
-        RolloutManager &rolloutManager,
-        ApplicationTypeContext &appTypeContext,
+        /* [in] */ ProcessComposeDeploymentUpgradeAsyncOperation &owner,
+        /* [in] */ RolloutManager &rolloutManager,
+        /* [in] */ ApplicationTypeContext &appTypeContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -495,8 +495,8 @@ private:
 };
 
 ProcessComposeDeploymentUpgradeAsyncOperation::ProcessComposeDeploymentUpgradeAsyncOperation(
-    RolloutManager & rolloutManager,
-    ComposeDeploymentUpgradeContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ComposeDeploymentUpgradeContext & context,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessRolloutContextAsyncOperationBase(

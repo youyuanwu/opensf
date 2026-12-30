@@ -20,7 +20,7 @@ inline std::uint32_t IntHashFuncImp(const int& val)
     return ~val;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongStringUTF8Factory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongStringUTF8Factory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::LongStringUTF8);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -28,7 +28,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongStringUTF8F
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateIntIntFactory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateIntIntFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::IntInt);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -36,7 +36,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateIntIntFactory(K
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF8BufferFactory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF8BufferFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::StringUTF8Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -44,7 +44,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF8Buffe
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateNullableStringUTF8BufferFactory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateNullableStringUTF8BufferFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::NullableStringUTF8Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -52,7 +52,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateNullableStringU
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF16BufferFactory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF16BufferFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::StringUTF16Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -60,7 +60,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF16Buff
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongBufferFactory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongBufferFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::LongBuffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -68,7 +68,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongBufferFacto
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateBufferBufferFactory(KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateBufferBufferFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::BufferBuffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -78,8 +78,8 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateBufferBufferFac
 
 
 ktl::StatusCode StoreStateProviderFactory::Create(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     try
     {
@@ -126,8 +126,8 @@ ktl::StatusCode StoreStateProviderFactory::Create(
 }
 
 void StoreStateProviderFactory::CreateIntKeyIntValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427:TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -164,8 +164,8 @@ void StoreStateProviderFactory::CreateIntKeyIntValueStore(
 }
 
 void StoreStateProviderFactory::CreateLongKeyStringUTF8ValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -205,8 +205,8 @@ void StoreStateProviderFactory::CreateLongKeyStringUTF8ValueStore(
 }
 
 void StoreStateProviderFactory::CreateStringUTF8KeyBufferValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -246,8 +246,8 @@ void StoreStateProviderFactory::CreateStringUTF8KeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateNullableStringUTF8KeyBufferValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -287,8 +287,8 @@ void StoreStateProviderFactory::CreateNullableStringUTF8KeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateStringUTF16KeyBufferValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -328,8 +328,8 @@ void StoreStateProviderFactory::CreateStringUTF16KeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateLongKeyBufferValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -369,8 +369,8 @@ void StoreStateProviderFactory::CreateLongKeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateBufferKeyBufferValueStore(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
@@ -411,7 +411,7 @@ void StoreStateProviderFactory::CreateBufferKeyBufferValueStore(
 
 
 
-StoreStateProviderFactory::StoreStateProviderFactory(FactoryDataType type)
+StoreStateProviderFactory::StoreStateProviderFactory(/* [in] */ FactoryDataType type)
     : KObject()
     , KShared()
     , type_(type)

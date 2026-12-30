@@ -49,7 +49,7 @@ shared_ptr<NodeResult> const & RestartNodeStatus::GetNodeResult()
     return nodeResult_;
 }
 
-Common::ErrorCode RestartNodeStatus::FromPublicApi(FABRIC_RESTART_NODE_STATUS const & publicResult)
+Common::ErrorCode RestartNodeStatus::FromPublicApi(/* [in] */ FABRIC_RESTART_NODE_STATUS const & publicResult)
 {
     NodeResult nodeResult;
     auto error = nodeResult.FromPublicApi(*publicResult.NodeResult);
@@ -66,8 +66,8 @@ Common::ErrorCode RestartNodeStatus::FromPublicApi(FABRIC_RESTART_NODE_STATUS co
 }
 
 void RestartNodeStatus::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_RESTART_NODE_STATUS & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_RESTART_NODE_STATUS & publicResult) const
 {
     if (nodeResult_)
     {

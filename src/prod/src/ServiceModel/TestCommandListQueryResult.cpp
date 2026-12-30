@@ -52,8 +52,8 @@ TestCommandListQueryResult & TestCommandListQueryResult::operator = (TestCommand
 }
 
 void TestCommandListQueryResult::ToPublicApi(
-    Common::ScopedHeap &,
-    TEST_COMMAND_QUERY_RESULT_ITEM & publicResult) const
+    /* [in] */ Common::ScopedHeap &,
+    /* [out] */ TEST_COMMAND_QUERY_RESULT_ITEM & publicResult) const
 {
     publicResult.OperationId = operationId_.AsGUID();
     publicResult.TestCommandState = testCommandState_;

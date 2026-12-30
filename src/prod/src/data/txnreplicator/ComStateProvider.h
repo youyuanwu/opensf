@@ -31,43 +31,43 @@ namespace TxnReplicator
     public:
 
         static NTSTATUS Create(
-            KAllocator & allocator,
-            Data::Utilities::PartitionedReplicaId const & prId,
-            ComStateProvider::SPtr & object);
+            /* [in] */ KAllocator & allocator,
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+            /* [out] */ ComStateProvider::SPtr & object);
 
-        void Initialize(Data::LoggingReplicator::IStateProvider & innerStateProvider);
+        void Initialize(/* [in] */ Data::LoggingReplicator::IStateProvider & innerStateProvider);
 
         STDMETHOD_(HRESULT, BeginUpdateEpoch)(
-            FABRIC_EPOCH const * epoch,
-            FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context) override;
+            /* [in] */ FABRIC_EPOCH const * epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context) override;
 
         STDMETHOD_(HRESULT, EndUpdateEpoch)(
-            IFabricAsyncOperationContext * context) override;
+            /* [in] */ IFabricAsyncOperationContext * context) override;
 
         STDMETHOD_(HRESULT, GetLastCommittedSequenceNumber)(
-            FABRIC_SEQUENCE_NUMBER * sequenceNumber) override;
+            /* [out] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber) override;
 
         STDMETHOD_(HRESULT, BeginOnDataLoss)(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context) override;
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context) override;
 
         STDMETHOD_(HRESULT, EndOnDataLoss)(
-            IFabricAsyncOperationContext * context,
-            BOOLEAN * isStateChanged) override;
+            /* [in] */ IFabricAsyncOperationContext * context,
+            /* [out] */ BOOLEAN * isStateChanged) override;
 
         STDMETHOD_(HRESULT, GetCopyContext)(
-            IFabricOperationDataStream ** copyContextStream) override;
+            /* [out] */ IFabricOperationDataStream ** copyContextStream) override;
 
         STDMETHOD_(HRESULT, GetCopyState)(
-            FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-            IFabricOperationDataStream * copyContextStream,
-            IFabricOperationDataStream ** copyStateStream) override;
+            /* [in] */ FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+            /* [in] */ IFabricOperationDataStream * copyContextStream,
+            /* [out] */ IFabricOperationDataStream ** copyStateStream) override;
 
     private:
 
-        ComStateProvider(Data::Utilities::PartitionedReplicaId const & traceId);
+        ComStateProvider(/* [in] */ Data::Utilities::PartitionedReplicaId const & traceId);
 
         Data::LoggingReplicator::IStateProvider::SPtr innerStateProvider_;
     };

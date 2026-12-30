@@ -53,7 +53,7 @@ ErrorCode NodeImpact::FromPublicApi(FABRIC_REPAIR_NODE_IMPACT const & publicDesc
     return ErrorCode::Success();
 }
 
-void NodeImpact::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_NODE_IMPACT & result) const
+void NodeImpact::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_NODE_IMPACT & result) const
 {
     result.NodeName = heap.AddString(nodeName_);
     result.ImpactLevel = NodeImpactLevel::ToPublicApi(impactLevel_);

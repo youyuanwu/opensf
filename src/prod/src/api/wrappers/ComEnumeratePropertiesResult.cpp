@@ -48,7 +48,7 @@ namespace Api
 
     HRESULT STDMETHODCALLTYPE ComEnumeratePropertiesResult::GetProperty(
         ULONG index,
-        IFabricPropertyValueResult ** property)
+        /* [out] */ IFabricPropertyValueResult ** property)
     {
         if (property == NULL)
         {

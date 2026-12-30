@@ -96,7 +96,7 @@ SequenceStreamResult & SequenceStreamResult::operator = (SequenceStreamResult &&
     return *this;
 }
 
-void SequenceStreamResult::WriteTo(Common::TextWriter& writer, FormatOptions const &) const
+void SequenceStreamResult::WriteTo(/* [in] */ Common::TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "SSResult({0}+{1}:{2} upto={3})", 

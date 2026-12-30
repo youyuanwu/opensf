@@ -136,7 +136,7 @@ namespace Common
 
     // returns total available memory on the machine in bytes
     // for both Windows and Linux
-    Common::ErrorCode Environment::GetAvailableMemoryInBytes(uint64 & memoryInBytes)
+    Common::ErrorCode Environment::GetAvailableMemoryInBytes(/* [out] */ uint64 & memoryInBytes)
     {
         auto memory = opensf::os::physical_memory();
         if (!memory) return ErrorCode::FromWin32Error(memory.error().value());
@@ -151,7 +151,7 @@ namespace Common
         return opensf::os::processor_count();
     }
 
-    ErrorCode Environment::Expand(wstring const & str, wstring & expandedStr)
+    ErrorCode Environment::Expand(wstring const & str, /* [out] */ wstring & expandedStr)
     {
         if (str.length() == 0) { return ErrorCode(ErrorCodeValue::Success); }
 
@@ -176,12 +176,12 @@ namespace Common
         return expandedStr;
     }
 
-    bool Environment::ExpandEnvironmentStringsW(wstring const & str, wstring & expandedStr)
+    bool Environment::ExpandEnvironmentStringsW(wstring const & str, /* [out] */ wstring & expandedStr)
     {
         return Environment::Expand(str, expandedStr).IsSuccess();
     }
 
-    bool Environment::GetEnvironmentMap(EnvironmentMap & envMap)
+    bool Environment::GetEnvironmentMap(/* [out] */ EnvironmentMap & envMap)
     {
         auto snapshot = opensf::os::environment();
         if (!snapshot) return false;
@@ -190,7 +190,7 @@ namespace Common
         return true;
     }
 
-    void Environment::FromEnvironmentBlock(void * envBlock, EnvironmentMap & envMap)
+    void Environment::FromEnvironmentBlock(void * envBlock, /* [out] */ EnvironmentMap & envMap)
     {
         envMap.clear();
         auto current = static_cast<wchar_t const *>(envBlock);
@@ -211,7 +211,7 @@ namespace Common
 
     void Environment::ToEnvironmentBlock(
         Common::EnvironmentMap const & envMap,
-        vector<wchar_t> & envBlock)
+        /* [out] */ vector<wchar_t> & envBlock)
     {
         envBlock.resize(0);
 
@@ -256,7 +256,7 @@ namespace Common
         return result;
     }
 
-    ErrorCode Environment::GetCurrentModuleFileName2(wstring & moduleFileName)
+    ErrorCode Environment::GetCurrentModuleFileName2(/* [out] */ wstring & moduleFileName)
     {
         auto path = opensf::os::module_path();
         if (!path) return GetModuleFileName2(nullptr, moduleFileName);

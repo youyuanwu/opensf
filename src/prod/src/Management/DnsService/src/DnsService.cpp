@@ -17,15 +17,15 @@ import opensf.common.strings;
 using namespace DNS;
 
 void DNS::CreateDnsService(
-    IDnsService::SPtr& spDnsService,
-    KAllocator& allocator,
-    const IDnsTracer::SPtr& spTracer,
-    const IDnsParser::SPtr& spDnsParser,
-    const INetIoManager::SPtr& spNetIoManager,
-    const IFabricResolve::SPtr& spFabricResolve,
-    const IDnsCache::SPtr& spDnsCache,
-    IFabricStatelessServicePartition2& fabricHealth,
-    const DnsServiceParams& params
+    /* [out] */ IDnsService::SPtr& spDnsService,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ const IDnsParser::SPtr& spDnsParser,
+    /* [in] */ const INetIoManager::SPtr& spNetIoManager,
+    /* [in] */ const IFabricResolve::SPtr& spFabricResolve,
+    /* [in] */ const IDnsCache::SPtr& spDnsCache,
+    /* [in] */ IFabricStatelessServicePartition2& fabricHealth,
+    /* [in] */ const DnsServiceParams& params
 )
 {
     DnsService::SPtr sp;
@@ -37,15 +37,15 @@ void DNS::CreateDnsService(
 
 /*static*/
 void DnsService::Create(
-    DnsService::SPtr& spDnsService,
-    KAllocator& allocator,
-    const IDnsTracer::SPtr& spTracer,
-    const IDnsParser::SPtr& spDnsParser,
-    const INetIoManager::SPtr& spNetIoManager,
-    const IFabricResolve::SPtr& spFabricResolve,
-    const IDnsCache::SPtr& spDnsCache,
-    IFabricStatelessServicePartition2& fabricHealth,
-    const DnsServiceParams& params
+    /* [out] */ DnsService::SPtr& spDnsService,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ const IDnsParser::SPtr& spDnsParser,
+    /* [in] */ const INetIoManager::SPtr& spNetIoManager,
+    /* [in] */ const IFabricResolve::SPtr& spFabricResolve,
+    /* [in] */ const IDnsCache::SPtr& spDnsCache,
+    /* [in] */ IFabricStatelessServicePartition2& fabricHealth,
+    /* [in] */ const DnsServiceParams& params
 )
 {
     spDnsService = _new(TAG, allocator) DnsService(
@@ -55,13 +55,13 @@ void DnsService::Create(
 }
 
 DnsService::DnsService(
-    const IDnsTracer::SPtr& spTracer,
-    const IDnsParser::SPtr& spDnsParser,
-    const INetIoManager::SPtr& spNetIoManager,
-    const IFabricResolve::SPtr& spFabricResolve,
-    const IDnsCache::SPtr& spDnsCache,
-    IFabricStatelessServicePartition2& fabricHealth,
-    const DnsServiceParams& params
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ const IDnsParser::SPtr& spDnsParser,
+    /* [in] */ const INetIoManager::SPtr& spNetIoManager,
+    /* [in] */ const IFabricResolve::SPtr& spFabricResolve,
+    /* [in] */ const IDnsCache::SPtr& spDnsCache,
+    /* [in] */ IFabricStatelessServicePartition2& fabricHealth,
+    /* [in] */ const DnsServiceParams& params
 ) : _spTracer(spTracer),
 _spDnsParser(spDnsParser),
 _spNetIoManager(spNetIoManager),
@@ -157,8 +157,8 @@ void DnsService::OnCompleted()
 
 
 bool DnsService::Open(
-    USHORT& port,
-    DnsServiceCallback callback
+    /* [in][out] */ USHORT& port,
+    /* [in] */ DnsServiceCallback callback
 )
 {
     Tracer().TracesDnsServiceStartingOpen(
@@ -263,7 +263,7 @@ void DnsService::CloseAsync()
 }
 
 void DnsService::OnUdpListenerClosed(
-    NTSTATUS status
+    /* [in] */ NTSTATUS status
 )
 {
     Tracer().Trace(DnsTraceLevel_Noise, "DnsService closed UDP listener, status {0}", status);
@@ -271,8 +271,8 @@ void DnsService::OnUdpListenerClosed(
 }
 
 void DnsService::OnExchangeOpCompleted(
-    KAsyncContextBase* const parent,
-    KAsyncContextBase& instance
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in] */ KAsyncContextBase& instance
 )
 {
     (void)parent;

@@ -150,8 +150,8 @@ void ContainerVolumeDescription::clear()
 }
 
 ErrorCode ContainerVolumeDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_VOLUME_DESCRIPTION & fabricDriverOptionDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_VOLUME_DESCRIPTION & fabricDriverOptionDesc) const
 {
     fabricDriverOptionDesc.Source = heap.AddString(this->Source);
     fabricDriverOptionDesc.Destination = heap.AddString(this->Destination);

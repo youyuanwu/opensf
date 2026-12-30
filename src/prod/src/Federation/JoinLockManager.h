@@ -14,12 +14,12 @@ namespace Federation
     public:
         JoinLockManager(SiteNode & site);
 
-        void LockRequestHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void LockRenewHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void LockReleaseHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void UnlockHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void LockRequestHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void LockRenewHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void LockReleaseHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void UnlockHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
-        void AddThrottleHeaderIfNeeded(Transport::Message & message, NodeId id);
+        void AddThrottleHeaderIfNeeded(/* [in] */ Transport::Message & message, NodeId id);
         void ResetLock();
 
     private:

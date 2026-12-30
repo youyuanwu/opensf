@@ -14,7 +14,7 @@ namespace Common
 {
     namespace SystemHealthReportCode
     {
-        void WriteToTextWriter(TextWriter & w, Enum e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum e)
         {
             switch (e)
             {

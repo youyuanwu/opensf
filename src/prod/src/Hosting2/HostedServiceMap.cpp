@@ -46,7 +46,7 @@ ErrorCode HostedServiceMap::Add(HostedServiceSPtr const & hostedService)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode HostedServiceMap::Contains(wstring const & serviceName, bool & contains)
+ErrorCode HostedServiceMap::Contains(wstring const & serviceName, /* [out] */ bool & contains)
 {
     HostedServiceSPtr hostedService;
     auto error = this->Get(serviceName, hostedService);
@@ -69,7 +69,7 @@ ErrorCode HostedServiceMap::Contains(wstring const & serviceName, bool & contain
 
 ErrorCode HostedServiceMap::Get(
     wstring const & serviceName, 
-    HostedServiceSPtr & hostedService)
+    /* [out] */ HostedServiceSPtr & hostedService)
 {
     {
         AcquireReadLock lock(lock_);

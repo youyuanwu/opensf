@@ -15,10 +15,10 @@ namespace TxnReplicator
 
     public:
         static ktl::StatusCode Create(
-            FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-            ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs,
-            KAllocator & allocator,
-            SPtr & result) noexcept;
+            /* [in] */ FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+            /* [in] */ ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result) noexcept;
 
         __declspec(property(get = get_VisibilitySequenceNumber)) FABRIC_SEQUENCE_NUMBER VisibilitySequenceNumber;
         FABRIC_SEQUENCE_NUMBER get_VisibilitySequenceNumber() const;
@@ -35,8 +35,8 @@ namespace TxnReplicator
 
     private:
         NOFAIL EnumerationCompletionResult(
-            FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-            ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs) noexcept;
+            /* [in] */ FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+            /* [in] */ ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs) noexcept;
 
         FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber_;
         ktl::AwaitableCompletionSource<std::int64_t>::SPtr notificationAcsSPtr_;

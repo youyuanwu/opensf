@@ -18,41 +18,41 @@ namespace Data
             __declspec(property(get = get_LastStableLsn)) FABRIC_SEQUENCE_NUMBER LastStableLsn;
             virtual FABRIC_SEQUENCE_NUMBER get_LastStableLsn() const = 0;
 
-            virtual ktl::StatusCode ReplicateBarrier(LogRecordLib::BarrierLogRecord::SPtr & result) = 0;
+            virtual ktl::StatusCode ReplicateBarrier(/* [out] */ LogRecordLib::BarrierLogRecord::SPtr & result) = 0;
 
             virtual ktl::Awaitable<void> ApplyCheckpointIfPermittedAsync(
-                LogRecordLib::LogRecord & record,
-                ktl::StatusCode flushError) = 0;
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ ktl::StatusCode flushError) = 0;
 
             virtual void ApplyLogHeadTruncationIfPermitted(
-                LogRecordLib::LogRecord & record,
-                ktl::StatusCode flushError) = 0;
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ ktl::StatusCode flushError) = 0;
 
             virtual LogRecordLib::CopyModeFlag::Enum GetLogRecordsToCopy(
-                LogRecordLib::ProgressVector & targetProgressVector,
-                TxnReplicator::Epoch const & targetLogHeadEpoch,
-                std::int64_t targetLogHeadLsn,
-                std::int64_t targetLogTailLsn,
-                std::int64_t lastRecoveredAtomicRedoOperationLsn,
-                std::int64_t targetReplicaId,
-                std::int64_t & sourceStartingLsn,
-                std::int64_t & targetStartingLsn,
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr & logRecordsToCopy,
-                LogRecordLib::BeginCheckpointLogRecord::SPtr & completedBeginCheckpointRecord) = 0;
+                /* [in] */ LogRecordLib::ProgressVector & targetProgressVector,
+                /* [in] */ TxnReplicator::Epoch const & targetLogHeadEpoch,
+                /* [in] */ std::int64_t targetLogHeadLsn,
+                /* [in] */ std::int64_t targetLogTailLsn,
+                /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsn,
+                /* [in] */ std::int64_t targetReplicaId,
+                /* [out] */ std::int64_t & sourceStartingLsn,
+                /* [out] */ std::int64_t & targetStartingLsn,
+                /* [out] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr & logRecordsToCopy,
+                /* [out] */ LogRecordLib::BeginCheckpointLogRecord::SPtr & completedBeginCheckpointRecord) = 0;
 
             virtual ktl::Awaitable<bool> AcquireBackupAndCopyConsistencyLockAsync(
-                KStringView const locker,
-                KDuration const & timeout,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KStringView const locker,
+                /* [in] */ KDuration const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
             
-            virtual void ReleaseBackupAndCopyConsistencyLock(KStringView const & lockReleaser) = 0;
+            virtual void ReleaseBackupAndCopyConsistencyLock(/* [in] */ KStringView const & lockReleaser) = 0;
 
             virtual ktl::Awaitable<bool> AcquireStateManagerApiLockAsync(
-                KStringView const locker,
-                KDuration const & timeout,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KStringView const locker,
+                /* [in] */ KDuration const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
-            virtual void ReleaseStateManagerApiLock(KStringView const & lockReleaser) = 0;
+            virtual void ReleaseStateManagerApiLock(/* [in] */ KStringView const & lockReleaser) = 0;
         };
     }
 }

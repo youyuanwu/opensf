@@ -16,25 +16,25 @@ namespace DNS
 
     public:
         BinaryReader(
-            KBuffer& buffer,
-            std::uint32_t size
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ std::uint32_t size
         );
 
         BinaryReader(
-            KBuffer& buffer,
-            std::uint32_t size,
-            std::uint32_t position
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ std::uint32_t size,
+            /* [in] */ std::uint32_t position
         );
 
         ~BinaryReader();
 
     public:
-        bool PeekByte(char& value) const;
-        bool ReadByte(char& value);
-        bool ReadUInt16(std::uint16_t& value);
-        bool ReadUInt32(std::uint32_t& value);
-        bool ReadBytes(KBuffer& buffer, std::uint32_t length);
-        bool Skip(std::uint32_t length);
+        bool PeekByte(/* [out] */ char& value) const;
+        bool ReadByte(/* [out] */ char& value);
+        bool ReadUInt16(/* [out] */ std::uint16_t& value);
+        bool ReadUInt32(/* [out] */ std::uint32_t& value);
+        bool ReadBytes(/* [out] */ KBuffer& buffer, /* [in] */ std::uint32_t length);
+        bool Skip(/* [in] */ std::uint32_t length);
 
         std::uint32_t Size() const { return _size; }
         KBuffer& GetBuffer() { return _buffer; }
@@ -44,11 +44,11 @@ namespace DNS
         bool CanRead(std::uint32_t length) const;
 
         template<class T>
-        bool Peek(T& value) const;
+        bool Peek(/* [out] */ T& value) const;
 
         template<class T>
         bool Read(
-            T& value
+            /* [out] */ T& value
         )
         {
             if (!Peek(value))
@@ -64,11 +64,11 @@ namespace DNS
         std::uint32_t GetReadPosition() const { return _readPosition; }
 
         void SetReadPosition(
-            std::uint32_t value
+            /* [in] */ std::uint32_t value
         );
 
         void IncrementReadPositionBy(
-            std::uint32_t value
+            /* [in] */ std::uint32_t value
         );
 
     private:

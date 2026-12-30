@@ -22,20 +22,20 @@ namespace ServiceModel
                 std::vector<std::wstring> const& currentCompleted,
                 std::wstring const& prevInProgress,
                 std::vector<std::wstring> const& prevCompleted,
-                std::wstring &changedInProgressDomain,
-                std::vector<std::wstring> &changedCompletedDomains);
+                /* [out] */ std::wstring &changedInProgressDomain,
+                /* [out] */ std::vector<std::wstring> &changedCompletedDomains);
 
             static void ToPublicUpgradeDomains(
-                Common::ScopedHeap &,
+                /* [in] */ Common::ScopedHeap &,
                 std::wstring const& inProgress,
                 std::vector<std::wstring> const& pending,
                 std::vector<std::wstring> const& completed,
-                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
+                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
 
             static void ToPublicChangedUpgradeDomains(
-                Common::ScopedHeap &,
+                /* [in] */ Common::ScopedHeap &,
                 std::wstring const& changedInProgressDomain,
                 std::vector<std::wstring> const& changedCompletedDomains,
-                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
+                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
     };
 }

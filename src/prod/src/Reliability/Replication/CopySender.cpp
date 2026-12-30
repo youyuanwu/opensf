@@ -416,13 +416,13 @@ bool CopySender::IsOperationLast(ComOperationCPtr const & operation)
 }
  
 void CopySender::GetCopyProgress(
-    FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-    FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
-    Common::TimeSpan & avgCopyReceiveAckDuration,
-    Common::TimeSpan & avgCopyApplyAckDuration,
-    FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
-    FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
-    Common::DateTime & lastCopyAckProcessedTime) const
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & copyAppliedLSN,
+    /* [out] */ Common::TimeSpan & avgCopyReceiveAckDuration,
+    /* [out] */ Common::TimeSpan & avgCopyApplyAckDuration,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & receivedAndNotAppliedCopyCount,
+    /* [out] */ Common::DateTime & lastCopyAckProcessedTime) const
 {
     AsyncOperationSPtr cachedOp;
     {
@@ -455,7 +455,7 @@ wstring CopySender::ToString() const
     return content;
 }
         
-void CopySender::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void CopySender::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     AsyncOperationSPtr cachedOp;
     {

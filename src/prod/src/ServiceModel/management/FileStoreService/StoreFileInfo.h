@@ -49,8 +49,8 @@ namespace Management
             Common::DateTime const & get_StoreFileModifiedDate() const { return modifiedDate_; }
 
             void ToPublicApi(
-                Common::ScopedHeap & heap,
-                FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM & publicImageStoreFileInfo) const;
+                /* [in] */ Common::ScopedHeap & heap,
+                /* [out] */ FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM & publicImageStoreFileInfo) const;
 
             std::wstring ToString() const;
             virtual void WriteTo(

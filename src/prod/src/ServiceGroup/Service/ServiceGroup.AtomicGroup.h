@@ -38,11 +38,11 @@ namespace ServiceGroup
         //
         // IFabricAsyncOperationCallback methods.
         //
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext* context);
+        void STDMETHODCALLTYPE Invoke(/* [in] */ IFabricAsyncOperationContext* context);
         //
         // Initialization/Cleanup for this callback.
         //
-        STDMETHOD(FinalConstruct)(IFabricAsyncOperationCallback* externalCallback, IFabricAsyncOperationContext* internalContext);
+        STDMETHOD(FinalConstruct)(/* [in] */ IFabricAsyncOperationCallback* externalCallback, /* [in] */ IFabricAsyncOperationContext* internalContext);
         STDMETHOD(FinalDestruct)(void) { return S_OK; }
     
     protected:
@@ -73,12 +73,12 @@ namespace ServiceGroup
         //
         BOOLEAN STDMETHODCALLTYPE IsCompleted();
         BOOLEAN STDMETHODCALLTYPE CompletedSynchronously();
-        STDMETHOD(get_Callback)(IFabricAsyncOperationCallback** state);
+        STDMETHOD(get_Callback)(/* [out] */ IFabricAsyncOperationCallback** state);
         STDMETHOD(Cancel)(void);
         //
         // Initialization/Cleanup for this context.
         //
-        STDMETHOD(FinalConstruct)(FABRIC_OPERATION_TYPE operationType, FABRIC_ATOMIC_GROUP_ID atomicGroupId, const Common::Guid& participant);
+        STDMETHOD(FinalConstruct)(/* [in] */ FABRIC_OPERATION_TYPE operationType, /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId, /* [in] */ const Common::Guid& participant);
         STDMETHOD(FinalDestruct)(void) { return S_OK; }
         //
         // Additional methods.
@@ -86,7 +86,7 @@ namespace ServiceGroup
         FABRIC_ATOMIC_GROUP_ID get_AtomicGroupId(void) { return atomicGroupId_; } 
         FABRIC_OPERATION_TYPE get_OperationType(void) { return operationType_; } 
         const Common::Guid& get_Participant(void) { return participant_; } 
-        HRESULT set_SystemContext(IFabricAsyncOperationContext* systemContext)
+        HRESULT set_SystemContext(/* [in] */ IFabricAsyncOperationContext* systemContext)
         {
             Common::AcquireWriteLock lockContext(lock_);
             if (NULL != systemContext_)
@@ -105,7 +105,7 @@ namespace ServiceGroup
             }
             return S_OK;
         } 
-        HRESULT get_SystemContext(IFabricAsyncOperationContext** context)
+        HRESULT get_SystemContext(/* [out] */ IFabricAsyncOperationContext** context)
         {
             ASSERT_IF(NULL == context, "Unexpected context");
             ASSERT_IF(NULL == systemContext_, "Unexpected system context");
@@ -138,7 +138,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CAtomicGroupCommitRollback(BOOLEAN isCommit);
+        CAtomicGroupCommitRollback(/* [in] */ BOOLEAN isCommit);
         virtual ~CAtomicGroupCommitRollback(void);
 
         BEGIN_COM_INTERFACE_LIST(CAtomicGroupCommitRollback)
@@ -150,17 +150,17 @@ namespace ServiceGroup
         //
         const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE get_Metadata(void);
 
-        STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers);
+        STDMETHOD(GetData)(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers);
         
         STDMETHOD(Acknowledge)(void);
         //
         // Initialization/Cleanup for this operation.
         //
         STDMETHOD(FinalConstruct)(
-            size_t count,
-            FABRIC_OPERATION_TYPE atomicOperationType,
-            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            IFabricOperation* operation);
+            /* [in] */ size_t count,
+            /* [in] */ FABRIC_OPERATION_TYPE atomicOperationType,
+            /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            /* [in] */ IFabricOperation* operation);
         STDMETHOD(FinalDestruct)(void) { return S_OK; }
     
     protected:
@@ -194,7 +194,7 @@ namespace ServiceGroup
         // IFabricOperation methods.
         //
         const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE get_Metadata(void);
-        STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers);
+        STDMETHOD(GetData)(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers);
         
         STDMETHOD(Acknowledge)(void);
         //

@@ -21,7 +21,7 @@ namespace Transport
         void Commit(size_t count);
         auto ReceivedByteTotal() const { return receivedByteTotal_; }
 
-        virtual Common::SfStatus GetNextMessage(MessageUPtr & message, Common::StopwatchTime recvTime) = 0;
+        virtual Common::SfStatus GetNextMessage(/* [out] */ MessageUPtr & message, Common::StopwatchTime recvTime) = 0;
         virtual void ConsumeCurrentMessage() = 0;
 
     protected:

@@ -27,8 +27,8 @@ LockManager::~LockManager()
 
 ktl::StatusCode
 LockManager::Create(
-    KAllocator& allocator,
-    LockManager::SPtr& result)
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ LockManager::SPtr& result)
 {
     ktl::StatusCode status;
     LockManager::SPtr output = _new(LOCKMANAGER_TAG, allocator) LockManager();
@@ -73,8 +73,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
 }
 
  ktl::Awaitable<void> LockManager::AcquirePrimeLockAsync(
-     LockMode::Enum lockMode,
-     Common::TimeSpan timeout/*, CancellationToekn*/)
+     /* [in] */ LockMode::Enum lockMode,
+     /* [in] */ Common::TimeSpan timeout/*, CancellationToekn*/)
 {
     LockManagerApiEntry();
     ASSERT_IFNOT(timeout >= Common::TimeSpan::Zero, "Invalid timeout={0}", timeout.TotalMilliseconds());
@@ -101,7 +101,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     }
 }
 
- void LockManager::ReleasePrimeLock(LockMode::Enum lockMode)
+ void LockManager::ReleasePrimeLock(/* [in] */ LockMode::Enum lockMode)
  {
     LockManagerApiEntry();
 
@@ -117,10 +117,10 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  ktl::Awaitable<KSharedPtr<LockControlBlock>> LockManager::AcquireLockAsync(
-    std::int64_t owner,
-    std::uint64_t resourceNameHash,
-    LockMode::Enum mode,
-    Common::TimeSpan timeout)
+    /* [in] */ std::int64_t owner,
+    /* [in] */ std::uint64_t resourceNameHash,
+    /* [in] */ LockMode::Enum mode,
+    /* [in] */ Common::TimeSpan timeout)
  {
     LockManagerApiEntry();
 
@@ -404,7 +404,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     }
  }
 
- UnlockStatus::Enum LockManager::ReleaseLock(LockControlBlock& acquiredLock)
+ UnlockStatus::Enum LockManager::ReleaseLock(/* [in] */ LockControlBlock& acquiredLock)
  {
     LockManagerApiEntry();
     LockHashValue::SPtr lockHashValueSPtr = nullptr;
@@ -510,9 +510,9 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  void LockManager::RecomputeLockGrantees(
-    LockHashValue & lockHashValue,
-    LockControlBlock & releasedLockControlBlock,
-    bool isExpired)
+    /* [in] */ LockHashValue & lockHashValue,
+    /* [in] */ LockControlBlock & releasedLockControlBlock,
+    /* [in] */ bool isExpired)
  {
     auto& resource = lockHashValue.ResourceControlBlock;
     auto& waiting = resource.WaitingQueue;
@@ -657,8 +657,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  void LockManager::ValidateLockResourceControlBlock(
-     LockResourceControlBlock & lockResourceControlBlock,
-     LockControlBlock & releasedLock)
+     /* [in] */ LockResourceControlBlock & lockResourceControlBlock,
+     /* [in] */ LockControlBlock & releasedLock)
  {
      auto currentGrantedMode = lockResourceControlBlock.LockModeGranted;
      auto releaseMode = releasedLock.GetLockMode();
@@ -737,7 +737,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      }
  }
 
- bool LockManager::ExpireLock(LockControlBlock& lockControlBlock)
+ bool LockManager::ExpireLock(/* [in] */ LockControlBlock& lockControlBlock)
  {
     LockManagerApiEntry();
 
@@ -841,7 +841,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     return false;
  }
 
- ktl::Task LockManager::ClearLocksInBackground(std::uint32_t lockHashTableIndex)
+ ktl::Task LockManager::ClearLocksInBackground(/* [in] */ std::uint32_t lockHashTableIndex)
  {
      co_await CorHelper::ThreadPoolThread(this->GetThisKtlSystem().DefaultThreadPool());
 
@@ -853,7 +853,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      }
  }
 
- void LockManager::ClearLocks(std::uint32_t lockHashTableIndex)
+ void LockManager::ClearLocks(/* [in] */ std::uint32_t lockHashTableIndex)
  {
     auto lockHashTableSPtr = lockHashTables_[lockHashTableIndex];
     std::vector<LockHashValue::SPtr> cleared;
@@ -923,8 +923,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
 
 
  bool LockManager::IsCompatible(
-    LockMode::Enum modeRequested,
-    LockMode::Enum modeGranted)
+    /* [in] */ LockMode::Enum modeRequested,
+    /* [in] */ LockMode::Enum modeGranted)
  {
     // Rows: granted; columns: requested (Free, Shared, Exclusive, Update).
     using namespace LockMode;
@@ -939,8 +939,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  LockMode::Enum LockManager::ConvertToMaxLockMode(
-    LockMode::Enum modeRequested,
-    LockMode::Enum modeGranted)
+    /* [in] */ LockMode::Enum modeRequested,
+    /* [in] */ LockMode::Enum modeGranted)
  {
     // Rows: granted; columns: requested (Free, Shared, Exclusive, Update).
     using namespace LockMode;
@@ -954,7 +954,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     return table[modeGranted][modeRequested];
  }  
 
- bool LockManager::IsShared(LockMode::Enum mode)
+ bool LockManager::IsShared(/* [in] */ LockMode::Enum mode)
  {
     // todo for now there is only one shared mode.
     return mode == LockMode::Enum::Shared;

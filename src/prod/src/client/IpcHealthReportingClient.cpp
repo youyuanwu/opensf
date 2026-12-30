@@ -45,7 +45,7 @@ AsyncOperationSPtr IpcHealthReportingClient::IpcHealthReportingClientTransport::
 
 ErrorCode IpcHealthReportingClient::IpcHealthReportingClientTransport::EndReport(
     AsyncOperationSPtr const & operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return owner_.ipcClient_.EndRequest(operation, reply);
 }

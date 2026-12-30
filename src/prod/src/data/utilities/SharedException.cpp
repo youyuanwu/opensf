@@ -16,7 +16,7 @@ SharedException::SharedException()
 {
 }
 
-SharedException::SharedException(ktl::Exception const & exception)
+SharedException::SharedException(/* [in] */ ktl::Exception const & exception)
     : exception_(exception)
     , stackTrace_(GetThisAllocator())
 {
@@ -28,8 +28,8 @@ SharedException::~SharedException()
 }
 
 SharedException::CSPtr SharedException::Create(
-    Exception const & exception,
-    KAllocator & allocator)
+    /* [in] */ Exception const & exception,
+    /* [in] */ KAllocator & allocator)
 {
     SharedException * ex = _new(SHAREDEXCEPTION_TAG, allocator)SharedException(exception);
     ASSERT_IF(ex == nullptr, "OOM while allocating SharedException");
@@ -37,7 +37,7 @@ SharedException::CSPtr SharedException::Create(
     return SharedException::CSPtr(ex);
 }
 
-SharedException::CSPtr SharedException::Create(KAllocator & allocator)
+SharedException::CSPtr SharedException::Create(/* [in] */ KAllocator & allocator)
 {
     SharedException * ex = _new(SHAREDEXCEPTION_TAG, allocator)SharedException();
     ASSERT_IF(ex == nullptr, "OOM while allocating SharedException");

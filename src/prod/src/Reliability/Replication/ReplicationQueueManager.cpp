@@ -169,9 +169,9 @@ void ReplicationQueueManager::ResetQueue(
 }
 
 bool ReplicationQueueManager::GetPendingOperationsToSendDuringBuild(
-    bool stateproviderSupportsBuildUntilLatestLsn,
-    FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
-    ComOperationRawPtrVector & pendingOperations) const
+    /* [in] */ bool stateproviderSupportsBuildUntilLatestLsn,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
+    /* [out] */ ComOperationRawPtrVector & pendingOperations) const
 {
     // If state provider is V2 replicator which supports copying until latest LSN (unlike KVS), do so
     if (stateproviderSupportsBuildUntilLatestLsn)
@@ -202,7 +202,7 @@ bool ReplicationQueueManager::GetPendingOperationsToSendDuringBuild(
 
 bool ReplicationQueueManager::GetOperations(
     FABRIC_SEQUENCE_NUMBER start,
-    ComOperationRawPtrVector & pendingOperations) const
+    /* [out] */ ComOperationRawPtrVector & pendingOperations) const
 {
     return replicationQueue_.GetOperations(
         start,
@@ -246,7 +246,7 @@ FABRIC_SEQUENCE_NUMBER ReplicationQueueManager::GetLastSequenceNumber() const
 }
 
 ErrorCode ReplicationQueueManager::GetReplicationQueueCounters(
-    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    /* [out] */ FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     counters.operationCount = replicationQueue_.OperationCount;
     counters.queueSizeBytes = replicationQueue_.TotalMemorySize;
@@ -256,9 +256,9 @@ ErrorCode ReplicationQueueManager::GetReplicationQueueCounters(
 }
 
 ErrorCode ReplicationQueueManager::GetReplicatorStatus(
-    std::vector<ReplicationSessionSPtr> inBuildReplicas,
-    std::vector<ReplicationSessionSPtr> readyReplicas,
-    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    /* [in] */ std::vector<ReplicationSessionSPtr> inBuildReplicas,
+    /* [in] */ std::vector<ReplicationSessionSPtr> readyReplicas,
+    /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     result = move(PrimaryReplicator::GetReplicatorStatusQueryResult(inBuildReplicas, readyReplicas, replicationQueue_));
     return ErrorCode();
@@ -283,9 +283,9 @@ void ReplicationQueueManager::UpdateCatchupCompletionLSN()
 void ReplicationQueueManager::UpdateQueue(
     FABRIC_SEQUENCE_NUMBER committedLSN,
     FABRIC_SEQUENCE_NUMBER completedLSN,
-    FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
-    FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
-    bool & removedItemsFromQueue)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
+    /* [out] */ bool & removedItemsFromQueue)
 {
     removedItemsFromQueue = false;
     uint64 initialItemCount = replicationQueue_.OperationCount;
@@ -325,10 +325,10 @@ void ReplicationQueueManager::UpdateQueue(
 void ReplicationQueueManager::GetQueueProgressForCatchup(
     FABRIC_SEQUENCE_NUMBER replicasCommitted,
     FABRIC_SEQUENCE_NUMBER replicasCompleted,
-    FABRIC_SEQUENCE_NUMBER & committed,
-    FABRIC_SEQUENCE_NUMBER & completed,
-    FABRIC_SEQUENCE_NUMBER & latest,
-    FABRIC_SEQUENCE_NUMBER & previousLast) const
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & committed,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & completed,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & latest,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & previousLast) const
 {
     // Look at the queue and see what progress 
     // would be achieved based on the passed in numbers
@@ -364,7 +364,7 @@ void ReplicationQueueManager::GetQueueProgressForCatchup(
 }
 
 void ReplicationQueueManager::CheckWithCatchupLsn(
-    FABRIC_SEQUENCE_NUMBER & sequenceNumber)
+    /* [in][out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber)
 {
     if (sequenceNumber >= previousConfigCatchupLsn_)
     {
@@ -375,7 +375,7 @@ void ReplicationQueueManager::CheckWithCatchupLsn(
 ErrorCode ReplicationQueueManager::Enqueue(
     ComPointer<IFabricOperationData> && comOperationDataPointer,
     FABRIC_EPOCH const & epoch,
-    ComOperationCPtr & operationComPtr)
+    /* [out] */ ComOperationCPtr & operationComPtr)
 {
     ASSERT_IF(
         nextSequenceNumber_ <= replicationQueue_.LastSequenceNumber, 

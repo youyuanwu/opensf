@@ -63,7 +63,7 @@ ErrorCode ReplicatedStoreWrapper::CreateSimpleTransaction(ActivityId const & act
     }
 }
 
-ErrorCode ReplicatedStoreWrapper::ReadExact(ActivityId const & activityId, Store::StoreData & storeData)
+ErrorCode ReplicatedStoreWrapper::ReadExact(ActivityId const & activityId, /* [in][out] */ Store::StoreData & storeData)
 {
     StoreTransactionUPtr tx;
     auto error = this->CreateTransaction(activityId, tx);
@@ -80,7 +80,7 @@ ErrorCode ReplicatedStoreWrapper::ReadExact(ActivityId const & activityId, Store
 
 ErrorCode ReplicatedStoreWrapper::ReadExact(
     Store::StoreTransaction const & storeTx, 
-    Store::StoreData & storeData)
+    /* [in][out] */ Store::StoreData & storeData)
 {
     if (FileStoreServiceConfig::GetConfig().EnableTStore || Store::StoreConfig::GetConfig().EnableTStore)
     {
@@ -99,7 +99,7 @@ ErrorCode ReplicatedStoreWrapper::ReadExact(
 
 ErrorCode ReplicatedStoreWrapper::ReadExactImpl(
     Store::StoreTransaction const & storeTx, 
-    Store::StoreData & storeData)
+    /* [in][out] */ Store::StoreData & storeData)
 {
     return storeTx.ReadExact(storeData);
 }
@@ -108,8 +108,8 @@ ErrorCode ReplicatedStoreWrapper::ReadExactImpl(
 ErrorCode ReplicatedStoreWrapper::TryReadOrInsertIfNotFound(
     ActivityId const & activityId, 
     Store::StoreTransaction const & storeTx, 
-    Store::StoreData & result,
-    bool & readExisting)
+    /* [in][out] */ Store::StoreData & result,
+    /* [out] */ bool & readExisting)
 {
     ErrorCode error = this->ReadExact(storeTx, result);
 

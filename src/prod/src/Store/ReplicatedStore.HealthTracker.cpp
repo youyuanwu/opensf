@@ -25,7 +25,7 @@ using namespace Store;
 StringLiteral const TraceComponent("HealthTracker");
 
 ReplicatedStore::HealthTracker::HealthTracker(
-    ReplicatedStore & store,
+    /* [in] */ ReplicatedStore & store,
     ComPointer<IFabricStatefulServicePartition3> && healthReporter)
     : PartitionedReplicaTraceComponent(store.PartitionedReplicaId)
     , replicatedStore_(store)
@@ -50,9 +50,9 @@ void ReplicatedStore::HealthTracker::InitializeTimestamps(int targetThreshold)
 }
 
 ErrorCode ReplicatedStore::HealthTracker::Create(
-    ReplicatedStore & owner,
+    /* [in] */ ReplicatedStore & owner,
     ComPointer<IFabricStatefulServicePartition> const & partitionCPtr,
-    shared_ptr<HealthTracker> & result)
+    /* [out] */ shared_ptr<HealthTracker> & result)
 {
     ComPointer<IFabricStatefulServicePartition3> derivedCPtr;
     auto hr = partitionCPtr->QueryInterface(IID_IFabricStatefulServicePartition3, derivedCPtr.VoidInitializationAddress());
@@ -255,8 +255,8 @@ ErrorCode ReplicatedStore::HealthTracker::CreateHealthInformation(
     SystemHealthReportCode::Enum reportCode,
     wstring const & description,
     TimeSpan const ttl,
-    ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION const ** healthInformationResult)
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_INFORMATION const ** healthInformationResult)
 {
     auto healthInfo = EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(
         const_cast<Guid&>(this->PartitionId),

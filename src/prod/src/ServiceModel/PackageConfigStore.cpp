@@ -57,7 +57,7 @@ PackageConfigStoreSPtr PackageConfigStore::Create(
     return store;
 }
 
-ErrorCode PackageConfigStore::LoadConfigSettings(ConfigSettings & settings)
+ErrorCode PackageConfigStore::LoadConfigSettings(/* [out] */ ConfigSettings & settings)
 {
     ServicePackageDescription packageDescription;
     auto error = ServiceModel::Parser::ParseServicePackage(servicePackageFileName_, packageDescription);

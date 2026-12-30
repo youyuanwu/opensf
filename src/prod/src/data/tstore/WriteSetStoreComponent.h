@@ -22,7 +22,7 @@ namespace Data::TStore
         using HashFunctionType = KDelegate<std::uint32_t(TKey const&)>;
         using Item = VersionedItem<TValue>;
 
-        static ktl::StatusCode Create(HashFunctionType hash, IComparer<TKey>& comparer, KAllocator& allocator, SPtr& result)
+        static ktl::StatusCode Create(/* [in] */ HashFunctionType hash, /* [in] */ IComparer<TKey>& comparer, /* [in] */ KAllocator& allocator, /* [out] */ SPtr& result)
         {
             auto output = _new(WRITESETSTORECOMPONENT_TAG, allocator) WriteSetStoreComponent();
             if (!output) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -36,17 +36,17 @@ namespace Data::TStore
             return STATUS_SUCCESS;
         }
 
-        bool ContainsKey(TKey const& key) const { return items_.contains(key); }
+        bool ContainsKey(/* [in] */ TKey const& key) const { return items_.contains(key); }
         auto begin() const { return items_.begin(); }
         auto end() const { return items_.end(); }
 
-        typename Item::SPtr Read(TKey const& key) const
+        typename Item::SPtr Read(/* [in] */ TKey const& key) const
         {
             auto it = items_.find(key);
             return it == items_.end() ? nullptr : it->second;
         }
 
-        void Add(bool isIdempotent, TKey const& key, Item& item)
+        void Add(/* [in] */ bool isIdempotent, /* [in] */ TKey const& key, /* [in] */ Item& item)
         {
             KInvariant(item.GetVersionSequenceNumber() >= 0);
             try

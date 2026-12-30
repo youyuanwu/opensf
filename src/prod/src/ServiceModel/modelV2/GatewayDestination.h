@@ -47,7 +47,7 @@ namespace ServiceModel
             }
 
             Common::ErrorCode FromPublicApi(TRAFFIC_ROUTING_DESTINATION const & publicRoutingDestination);
-            void ToPublicApi(Common::ScopedHeap &, TRAFFIC_ROUTING_DESTINATION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ TRAFFIC_ROUTING_DESTINATION &) const;
 
             std::wstring applicationName_;
             std::wstring serviceName_;

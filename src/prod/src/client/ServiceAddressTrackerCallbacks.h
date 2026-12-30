@@ -30,7 +30,7 @@ namespace Client
 
         void AddAndPostUpdate(
             Api::ServicePartitionResolutionChangeCallback const& handler,
-            int64 & handlerId);
+            /* [out] */ int64 & handlerId);
 
         bool TryRemove(int64 handlerId);
 
@@ -41,7 +41,7 @@ namespace Client
         {
         public:
             explicit HandlerIdWrapper(int64 id) : Id(id) {}
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             void WriteToEtw(uint16 contextSequenceId) const;
             int64 Id;
         };
@@ -118,11 +118,11 @@ namespace Client
             int64 handlerId_;
         };
 
-        bool TryGetNotification(HandlerNotification & notification);
+        bool TryGetNotification(/* [out] */ HandlerNotification & notification);
 
         void Cancel();
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         void WriteToEtw(uint16 contextSequenceId) const;
 

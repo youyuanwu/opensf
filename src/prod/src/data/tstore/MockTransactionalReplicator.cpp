@@ -13,7 +13,7 @@ using namespace Data::TStore;
 using namespace TxnReplicator;
 using namespace TStoreTests;
 
-MockTransactionalReplicator::MockTransactionalReplicator(bool hasPersistedState)
+MockTransactionalReplicator::MockTransactionalReplicator(/* [in] */ bool hasPersistedState)
     : KAsyncServiceBase()
     , KWeakRefType<MockTransactionalReplicator>()
     , delayAddOperationAndThrow_(false)
@@ -53,9 +53,9 @@ MockTransactionalReplicator::~MockTransactionalReplicator()
 }
 
 ktl::StatusCode MockTransactionalReplicator::Create(
-   KAllocator& allocator,
-   bool hasPersistedState,
-   MockTransactionalReplicator::SPtr& result)
+   /* [in] */ KAllocator& allocator,
+   /* [in] */ bool hasPersistedState,
+   /* [out] */ MockTransactionalReplicator::SPtr& result)
 {
    ktl::StatusCode status;
    SPtr output = _new(TEST_TAG, allocator) MockTransactionalReplicator(hasPersistedState);
@@ -75,14 +75,14 @@ ktl::StatusCode MockTransactionalReplicator::Create(
    return STATUS_SUCCESS;
 }
 
-void MockTransactionalReplicator::Initialize(PartitionedReplicaId const & traceId)
+void MockTransactionalReplicator::Initialize(/* [in] */ PartitionedReplicaId const & traceId)
 {
    IVersionProvider::SPtr versionProvider = static_cast<IVersionProvider *>(this);
    ktl::StatusCode status = Data::LoggingReplicator::VersionManagerFactory::Create(traceId, *versionProvider, GetThisAllocator(), versionManager_);
    KInvariant(ktl::status::succeeded(status));
 }
 
-void MockTransactionalReplicator::RegisterSecondary(MockTransactionalReplicator & replicator)
+void MockTransactionalReplicator::RegisterSecondary(/* [in] */ MockTransactionalReplicator & replicator)
 {
     CODING_ERROR_ASSERT(role_ == FABRIC_REPLICA_ROLE_PRIMARY);
 
@@ -91,7 +91,7 @@ void MockTransactionalReplicator::RegisterSecondary(MockTransactionalReplicator 
     CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 }
 
-ktl::Awaitable<void> MockTransactionalReplicator::CommitAsync(TxnReplicator::Transaction & tx)
+ktl::Awaitable<void> MockTransactionalReplicator::CommitAsync(/* [in] */ TxnReplicator::Transaction & tx)
    {
     if (role_ == FABRIC_REPLICA_ROLE_PRIMARY)
     {
@@ -151,9 +151,9 @@ ktl::Awaitable<void> MockTransactionalReplicator::CommitAsync(TxnReplicator::Tra
 }
 
 void MockTransactionalReplicator::ReplicateTransaction(
-    TxnReplicator::Transaction & tx,
-    std::int64_t stateProviderId,
-    TestTransactionContext operation)
+    /* [in] */ TxnReplicator::Transaction & tx,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ TestTransactionContext operation)
 {
     CODING_ERROR_ASSERT(role_ == FABRIC_REPLICA_ROLE_PRIMARY);
 
@@ -165,7 +165,7 @@ void MockTransactionalReplicator::ReplicateTransaction(
     return;
 }
 
-ktl::Awaitable<void> MockTransactionalReplicator::ReplicateCommitAsync(TxnReplicator::Transaction & tx)
+ktl::Awaitable<void> MockTransactionalReplicator::ReplicateCommitAsync(/* [in] */ TxnReplicator::Transaction & tx)
 {
     CODING_ERROR_ASSERT(role_ == FABRIC_REPLICA_ROLE_PRIMARY);
 
@@ -196,12 +196,12 @@ IStatefulPartition::SPtr MockTransactionalReplicator::get_StatefulPartition() co
     return statefulServicePartitionSPtr;
 }
 
-void MockTransactionalReplicator::SetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus)
+void MockTransactionalReplicator::SetWriteStatus(/* [in] */ FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus)
 {
     partition_->SetWriteStatus(writeStatus);
 }
 
-void MockTransactionalReplicator::SetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus)
+void MockTransactionalReplicator::SetReadStatus(/* [in] */ FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus)
 {
     partition_->SetReadStatus(readStatus);
 }
@@ -211,7 +211,7 @@ void MockTransactionalReplicator::ClearSecondary()
     secondariesReplicatorSPtr_->Clear();
 }
 
-ktl::Awaitable<void> MockTransactionalReplicator::SimulateFalseProgressAsync(TxnReplicator::TransactionBase& tx)
+ktl::Awaitable<void> MockTransactionalReplicator::SimulateFalseProgressAsync(/* [in] */ TxnReplicator::TransactionBase& tx)
 {
     // Remove the transaction on the Primary - we are simulating false progress, so no operations should be applied.
     KInvariant(role_ == FABRIC_REPLICA_ROLE_PRIMARY);
@@ -229,7 +229,7 @@ ktl::Awaitable<void> MockTransactionalReplicator::SimulateFalseProgressAsync(Txn
     }
 }
 
-ktl::Awaitable<void> MockTransactionalReplicator::SimulateSecondaryFalseProgressAsync(TxnReplicator::TransactionBase& tx)
+ktl::Awaitable<void> MockTransactionalReplicator::SimulateSecondaryFalseProgressAsync(/* [in] */ TxnReplicator::TransactionBase& tx)
 {
     KInvariant(role_ != FABRIC_REPLICA_ROLE_PRIMARY);
 
@@ -322,7 +322,7 @@ ktl::Awaitable<void> MockTransactionalReplicator::RemoveStateAndCloseAsync(bool 
 }
 
 ktl::StatusCode MockTransactionalReplicator::RegisterTransactionChangeHandler(
-    ITransactionChangeHandler& transactionChangeHandler) noexcept
+    /* [in] */ ITransactionChangeHandler& transactionChangeHandler) noexcept
 {
     (void)transactionChangeHandler;
     return STATUS_NOT_IMPLEMENTED;
@@ -334,7 +334,7 @@ ktl::StatusCode MockTransactionalReplicator::UnRegisterTransactionChangeHandler(
 }
 
 ktl::StatusCode MockTransactionalReplicator::RegisterStateManagerChangeHandler(
-    IStateManagerChangeHandler& stateManagerChangeHandler) noexcept
+    /* [in] */ IStateManagerChangeHandler& stateManagerChangeHandler) noexcept
 {
     (void)stateManagerChangeHandler;
     return STATUS_NOT_IMPLEMENTED;
@@ -373,7 +373,7 @@ ktl::StatusCode MockTransactionalReplicator::CreateAtomicRedoOperation(AtomicRed
 }
 
 ktl::StatusCode MockTransactionalReplicator::SingleOperationTransactionAbortUnlock(
-    std::int64_t stateProviderId,
+    /* [in] */ std::int64_t stateProviderId,
     OperationContext const & operationContext) noexcept
 {
     IStateProvider2::SPtr spSPtr = nullptr;
@@ -385,8 +385,8 @@ ktl::StatusCode MockTransactionalReplicator::SingleOperationTransactionAbortUnlo
 }
 
 ktl::StatusCode MockTransactionalReplicator::ErrorIfStateProviderIsNotRegistered(
-    std::int64_t stateProviderId,
-    std::int64_t transactionId) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t transactionId) noexcept
 {
     (void)stateProviderId;
     (void)transactionId;
@@ -395,18 +395,18 @@ ktl::StatusCode MockTransactionalReplicator::ErrorIfStateProviderIsNotRegistered
 }
 
 bool MockTransactionalReplicator::TryGetStateProvider(
-    std::int64_t stateProviderId,
-    IStateProvider2::SPtr& result)
+    /* [in] */ std::int64_t stateProviderId,
+    /* [out] */ IStateProvider2::SPtr& result)
 {
     bool success = stateProvidersSPtr_->TryGetValue(stateProviderId, result);
     return success;
 }
 
 ktl::Awaitable<void> MockTransactionalReplicator::AddAsync(
-    Transaction& transaction,
-    std::int64_t stateProviderId,
-    TxnReplicator::IStateProvider2& stateProvider,
-    Data::Utilities::OperationData const * const initializationParameters)
+    /* [in] */ Transaction& transaction,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ TxnReplicator::IStateProvider2& stateProvider,
+    /* [in][optional] */ Data::Utilities::OperationData const * const initializationParameters)
 {
     IStateProvider2::SPtr spSPtr(&stateProvider);
     bool success = stateProvidersSPtr_->TryAdd(stateProviderId, spSPtr);
@@ -415,13 +415,13 @@ ktl::Awaitable<void> MockTransactionalReplicator::AddAsync(
 }
 
 Awaitable<ktl::StatusCode> MockTransactionalReplicator::BeginTransactionAsync(
-    Transaction & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext,
-    std::int64_t & result) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & result) noexcept
 {
     ktl::StatusCode status = BeginTransaction(transaction, metaData, undo, redo, stateProviderId, operationContext);
     status = co_await CommitTransactionAsync(transaction, result);
@@ -429,12 +429,12 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::BeginTransactionAsync(
 }
 
 ktl::StatusCode MockTransactionalReplicator::BeginTransaction(
-    Transaction & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in] */ OperationData const * const undo,
+    /* [in] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     std::int64_t operationLSN = ++lastLSN_;
     TestTransactionContext operation(operationLSN, metaData, undo, redo, operationContext, stateProviderId);
@@ -458,7 +458,7 @@ ktl::StatusCode MockTransactionalReplicator::AddOperation(
     OperationData const * const metaData,
     OperationData const * const undo,
     OperationData const * const redo,
-    std::int64_t stateProviderId,
+    /* [in] */ std::int64_t stateProviderId,
     OperationContext const * const operationContext) noexcept
 {
     if (delayAddOperationAndThrow_)
@@ -477,7 +477,7 @@ ktl::StatusCode MockTransactionalReplicator::AddOperation(
 
 void MockTransactionalReplicator::AddTransaction(
     Transaction & transaction,
-    std::int64_t stateProviderId,
+    /* [in] */ std::int64_t stateProviderId,
     TestTransactionContext operation)
 {
     KSharedArray<TestTransactionContext>::SPtr inflightOperations = nullptr;
@@ -513,9 +513,9 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::AddOperationAsync(
     OperationData const * const metaData,
     OperationData const * const undo,
     OperationData const * const redo,
-    std::int64_t stateProviderId,
+    /* [in] */ std::int64_t stateProviderId,
     OperationContext const * const operationContext,
-    std::int64_t & lsn) noexcept
+    /* [out] */ std::int64_t & lsn) noexcept
 {
     lsn = -1;
     //not used in transaction/store 
@@ -532,9 +532,9 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::AddOperationAsync(
     AtomicRedoOperation & atomicRedoOperation,
     OperationData const * const metaData,
     OperationData const * const redo,
-    std::int64_t stateProviderId,
+    /* [in] */ std::int64_t stateProviderId,
     OperationContext const * const operationContext,
-    std::int64_t & lsn) noexcept
+    /* [out] */ std::int64_t & lsn) noexcept
 {
     lsn = -1;
     //Method no need since atomicRedoOperation is not used in TStore anymore. TStore won't support clearAll method.
@@ -547,8 +547,8 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::AddOperationAsync(
 }
 
 Awaitable<ktl::StatusCode> MockTransactionalReplicator::CommitTransactionAsync(
-    Transaction & transaction,
-    std::int64_t & lsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [out] */ std::int64_t & lsn) noexcept
 {
     lsn = ++lastLSN_;
     transaction.CommitSequenceNumber = lsn;
@@ -559,14 +559,14 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::CommitTransactionAsync(
 
 Awaitable<ktl::StatusCode> MockTransactionalReplicator::AbortTransactionAsync(
     Transaction & transaction,
-    std::int64_t & lsn) noexcept
+    /* [out] */ std::int64_t & lsn) noexcept
 {
     lsn = -1;
     (void)transaction;
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<ktl::StatusCode> MockTransactionalReplicator::RegisterAsync(std::int64_t & lsn) noexcept
+Awaitable<ktl::StatusCode> MockTransactionalReplicator::RegisterAsync(/* [out] */ std::int64_t & lsn) noexcept
 {
      ITransactionVersionManager::SPtr txnVersionManager = dynamic_cast<ITransactionVersionManager *>(versionManager_.RawPtr());
      co_return co_await txnVersionManager->RegisterAsync(lsn);
@@ -589,24 +589,24 @@ ktl::StatusCode MockTransactionalReplicator::TryRemoveVersion(
     std::int64_t stateProviderId,
     std::int64_t commitLsn,
     std::int64_t nextCommitLsn,
-    TryRemoveVersionResult::SPtr & result) noexcept
+    /* [out] */ TryRemoveVersionResult::SPtr & result) noexcept
 {
    return versionManager_->TryRemoveVersion(stateProviderId, commitLsn, nextCommitLsn, result);
 }
 
-ktl::StatusCode MockTransactionalReplicator::GetLastStableSequenceNumber(std::int64_t & lsn) noexcept
+ktl::StatusCode MockTransactionalReplicator::GetLastStableSequenceNumber(/* [out] */ std::int64_t & lsn) noexcept
 {
     lsn = 0;
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode MockTransactionalReplicator::GetLastCommittedSequenceNumber(std::int64_t & lsn) noexcept
+ktl::StatusCode MockTransactionalReplicator::GetLastCommittedSequenceNumber(/* [out] */ std::int64_t & lsn) noexcept
 {
     lsn = lastLSN_;
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode MockTransactionalReplicator::GetCurrentEpoch(FABRIC_EPOCH & result) noexcept
+ktl::StatusCode MockTransactionalReplicator::GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & result) noexcept
 {
     FABRIC_EPOCH e = {0, 0};
     result = e;
@@ -622,8 +622,8 @@ std::int64_t MockTransactionalReplicator::IncrementAndGetCommitSequenceNumber()
 }
 
 ktl::StatusCode MockTransactionalReplicator::Get(
-    KUriView const & stateProviderName,
-    IStateProvider2::SPtr & stateProvider) noexcept
+    /* [in] */ KUriView const & stateProviderName,
+    /* [out] */ IStateProvider2::SPtr & stateProvider) noexcept
 {
     (void)stateProviderName;
     (void)stateProvider;
@@ -632,12 +632,12 @@ ktl::StatusCode MockTransactionalReplicator::Get(
 }
 
 Awaitable<ktl::StatusCode> MockTransactionalReplicator::AddAsync(
-    TxnReplicator::Transaction & transaction,
-    KUriView const & stateProviderName,
-    KStringView const & stateProvider,
-    Data::Utilities::OperationData const * const initializationParameters,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ TxnReplicator::Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ KStringView const & stateProvider,
+    /* [in][optional] */ Data::Utilities::OperationData const * const initializationParameters,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     (void)transaction;
     (void)stateProviderName;
@@ -651,8 +651,8 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::AddAsync(
 }
 
 void MockTransactionalReplicator::RegisterStateProvider(
-    KUriView const&  stateProviderName,
-    IStateProvider2& stateProvider)
+    /* [in] */ KUriView const&  stateProviderName,
+    /* [in] */ IStateProvider2& stateProvider)
 {
     (void)stateProviderName;
 
@@ -664,10 +664,10 @@ void MockTransactionalReplicator::RegisterStateProvider(
 }
 
 Awaitable<ktl::StatusCode> MockTransactionalReplicator::RemoveAsync(
-    TxnReplicator::Transaction & transaction,
-    KUriView const & stateProviderName,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ TxnReplicator::Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     (void)transaction;
     (void)stateProviderName;
@@ -678,7 +678,7 @@ Awaitable<ktl::StatusCode> MockTransactionalReplicator::RemoveAsync(
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-ktl::StatusCode MockTransactionalReplicator::GetVersion(std::int64_t & version) const noexcept
+ktl::StatusCode MockTransactionalReplicator::GetVersion(/* [out] */ std::int64_t & version) const noexcept
 {
    version = lastLSN_;
    return STATUS_SUCCESS;
@@ -697,15 +697,15 @@ void MockTransactionalReplicator::UpdateSecondaryLSN()
     }
 }
 
-void MockTransactionalReplicator::UpdateLSN(std::int64_t lsn)
+void MockTransactionalReplicator::UpdateLSN(/* [in] */ std::int64_t lsn)
 {
     KInvariant(role_ != FABRIC_REPLICA_ROLE_PRIMARY);
     lastLSN_ = lsn;
 }
 
 ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::BackupAsync(
-    TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-    TxnReplicator::BackupInfo & result) noexcept
+    /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+    /* [out] */ TxnReplicator::BackupInfo & result) noexcept
 {
     ApiEntry();
 
@@ -713,11 +713,11 @@ ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::BackupAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::BackupAsync(
-    TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken,
-    TxnReplicator::BackupInfo & result) noexcept
+    /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ TxnReplicator::BackupInfo & result) noexcept
 {
     (void)result;
     (void)backupCallbackHandler;
@@ -729,7 +729,7 @@ ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::BackupAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::RestoreAsync(
-    KString const & backupFolder) noexcept
+    /* [in] */ KString const & backupFolder) noexcept
 {
     ApiEntry();
 
@@ -737,10 +737,10 @@ ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::RestoreAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::RestoreAsync(
-    KString const & backupFolder,
-    FABRIC_RESTORE_POLICY restorePolicy,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ KString const & backupFolder,
+    /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     (void)backupFolder;
     (void)restorePolicy;
@@ -751,8 +751,8 @@ ktl::Awaitable<ktl::StatusCode> MockTransactionalReplicator::RestoreAsync(
 }
 
 ktl::StatusCode MockTransactionalReplicator::CreateEnumerator(
-    bool parentsOnly,
-    Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
+    /* [in] */ bool parentsOnly,
+    /* [out] */ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
 {
     (void)parentsOnly;
     (void)outEnumerator;
@@ -760,14 +760,14 @@ ktl::StatusCode MockTransactionalReplicator::CreateEnumerator(
 }
 
 Awaitable<ktl::StatusCode> MockTransactionalReplicator::GetOrAddAsync(
-    Transaction & transaction,
-    KUriView const & stateProviderName,
-    KStringView const & stateProviderTypeName,
-    IStateProvider2::SPtr & stateProvider,
-    bool & alreadyExist,
-    OperationData const * const initializationParameters,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ KStringView const & stateProviderTypeName,
+    /* [out] */ IStateProvider2::SPtr & stateProvider,
+    /* [out] */ bool & alreadyExist,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     (void)transaction;
     (void)stateProviderName;

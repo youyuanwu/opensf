@@ -15,9 +15,9 @@ using namespace Data::Utilities;
 #define MEMORY_STREAM_TAG 'tsMM'
 
 ktl::StatusCode MemoryStream::Create(
-    KBuffer const& buffer,
-    KAllocator& allocator,
-    SPtr& result) noexcept
+    /* [in] */ KBuffer const& buffer,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr& result) noexcept
 {
     result = _new(MEMORY_STREAM_TAG, allocator) MemoryStream(buffer);
 
@@ -41,10 +41,10 @@ ktl::Awaitable<ktl::StatusCode> MemoryStream::CloseAsync()
 }
 
 ktl::Awaitable<ktl::StatusCode> MemoryStream::ReadAsync(
-    KBuffer& buffer,
-    std::uint32_t& bytesRead,
-    std::uint32_t offsetIntoBuffer,
-    std::uint32_t count)
+    /* [in] */ KBuffer& buffer,
+    /* [out] */ std::uint32_t& bytesRead,
+    /* [in] */ std::uint32_t offsetIntoBuffer,
+    /* [in] */ std::uint32_t count)
 {
     KShared$ApiEntry();
 
@@ -64,9 +64,9 @@ ktl::Awaitable<ktl::StatusCode> MemoryStream::ReadAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> MemoryStream::WriteAsync(
-    KBuffer const& Buffer,
-    std::uint32_t OffsetIntoBuffer,
-    std::uint32_t Count)
+    /* [in] */ KBuffer const& Buffer,
+    /* [in] */ std::uint32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count)
 {
     static_cast<void>(Buffer);
     static_cast<void>(OffsetIntoBuffer);
@@ -86,7 +86,7 @@ std::int64_t MemoryStream::GetPosition() const
 }
 
 void MemoryStream::SetPosition(
-    std::int64_t Position)
+    /* [in] */ std::int64_t Position)
 {
     position_ = Position;
 }
@@ -96,7 +96,7 @@ std::int64_t MemoryStream::GetLength() const
     return static_cast<std::int64_t>(buffer_->QuerySize());
 }
 
-MemoryStream::MemoryStream(KBuffer const& buffer) noexcept
+MemoryStream::MemoryStream(/* [in] */ KBuffer const& buffer) noexcept
     : KObject<MemoryStream>()
     , KShared<MemoryStream>()
     , buffer_(&buffer)

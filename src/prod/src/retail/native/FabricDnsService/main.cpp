@@ -17,9 +17,9 @@ using namespace DNS;
 IDnsTracer* g_pTracer = nullptr;
 
 BOOLEAN FailFastHandler(
-    LPCSTR condition,
-    LPCSTR file,
-    ULONG line
+    /* [in] */ LPCSTR condition,
+    /* [in] */ LPCSTR file,
+    /* [in] */ ULONG line
 )
 {
     (void)condition;

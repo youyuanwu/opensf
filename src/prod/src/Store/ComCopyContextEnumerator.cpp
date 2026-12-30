@@ -34,7 +34,7 @@ namespace Store
         DENY_COPY(ComCopyContextContext);
 
     public:
-        ComCopyContextContext(ComCopyContextEnumerator & owner)
+        ComCopyContextContext(/* [in] */ ComCopyContextEnumerator & owner)
             : owner_(owner)
         {
             WriteNoise(
@@ -53,7 +53,7 @@ namespace Store
                 static_cast<void*>(this));
         }
 
-        HRESULT STDMETHODCALLTYPE End(Common::ComPointer<ComReplicatedOperationData> & operation);
+        HRESULT STDMETHODCALLTYPE End(/* [out] */ Common::ComPointer<ComReplicatedOperationData> & operation);
 
     protected:
         void OnStart(AsyncOperationSPtr const &);
@@ -101,8 +101,8 @@ namespace Store
     }
 
     HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::BeginGetNext(
-        IFabricAsyncOperationCallback * callback,
-        IFabricAsyncOperationContext ** operationContext)
+        /* [in] */ IFabricAsyncOperationCallback * callback,
+        /* [out] */ IFabricAsyncOperationContext ** operationContext)
     {
         if (callback == NULL || operationContext == NULL)
         {
@@ -124,8 +124,8 @@ namespace Store
     }
 
     HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::EndGetNext(
-        IFabricAsyncOperationContext * operationContext,
-        IFabricOperationData ** result)
+        /* [in] */ IFabricAsyncOperationContext * operationContext,
+        /* [out] */ IFabricOperationData ** result)
     {
         if (operationContext == NULL || result == NULL)
         {
@@ -192,7 +192,7 @@ namespace Store
         TryComplete(proxySPtr, error.ToHResult());
     }
 
-    HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::ComCopyContextContext::End(ComPointer<ComReplicatedOperationData> & result)
+    HRESULT STDMETHODCALLTYPE ComCopyContextEnumerator::ComCopyContextContext::End(/* [out] */ ComPointer<ComReplicatedOperationData> & result)
     {
         HRESULT hr = ComAsyncOperationContext::End();
         if (!SUCCEEDED(hr)) { return ComUtility::OnPublicApiReturn(hr); }

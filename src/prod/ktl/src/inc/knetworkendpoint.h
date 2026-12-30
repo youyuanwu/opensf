@@ -42,7 +42,7 @@ public:
     //
     virtual bool
     IsEqual(
-        KNetworkEndpoint::SPtr Comparand
+        /* [in] */ KNetworkEndpoint::SPtr Comparand
         ) = 0;
 };
 
@@ -57,9 +57,9 @@ public:
 
     static ktl::StatusCode
     Create(
-         KUriView&   HttpUri,
-         KAllocator& Allocator,
-        KNetworkEndpoint::SPtr& NewEp
+         /* [in] */ KUriView&   HttpUri,
+         /* [in] */ KAllocator& Allocator,
+        /* [out] */ KNetworkEndpoint::SPtr& NewEp
         );
 
 
@@ -71,7 +71,7 @@ public:
 
     bool
     IsEqual(
-        KNetworkEndpoint::SPtr Comparand
+        /* [in] */ KNetworkEndpoint::SPtr Comparand
         )
     {
         if (!Comparand)
@@ -105,9 +105,9 @@ public:
     //
     static ktl::StatusCode
     Create(
-         KUriView&   ProposedUri,
-         KAllocator& Allocator,
-        KNetworkEndpoint::SPtr& NewEp
+         /* [in] */ KUriView&   ProposedUri,
+         /* [in] */ KAllocator& Allocator,
+        /* [out] */ KNetworkEndpoint::SPtr& NewEp
         );
 
     KUri::SPtr
@@ -124,7 +124,7 @@ public:
 
     bool
     IsEqual(
-        KNetworkEndpoint::SPtr Comparand
+        /* [in] */ KNetworkEndpoint::SPtr Comparand
         )
     {
         if (!Comparand)

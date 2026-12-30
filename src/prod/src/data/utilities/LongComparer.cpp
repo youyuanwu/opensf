@@ -22,8 +22,8 @@ LongComparer::~LongComparer()
 }
 
 ktl::StatusCode LongComparer::Create(
-    KAllocator & allocator,
-    LongComparer::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ LongComparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) LongComparer();
 
@@ -35,7 +35,7 @@ ktl::StatusCode LongComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int LongComparer::Compare(const std::int64_t& x, const std::int64_t& y) const
+int LongComparer::Compare(/* [in] */ const std::int64_t& x, /* [in] */ const std::int64_t& y) const
 {
     if (x < y)
     {

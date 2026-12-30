@@ -14,7 +14,7 @@ namespace Management
         {
         public:
             MigrateDataAsyncOperation(
-                RolloutManager &,
+                /* [in] */ RolloutManager &,
                 Common::ActivityId const &,
                 std::vector<ApplicationTypeContext> &&,
                 std::vector<ApplicationContext> &&,
@@ -32,9 +32,9 @@ namespace Management
             void ScheduleMigrateApplicationTypesOrComplete(Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
 
             void MigrateApplications(Common::AsyncOperationSPtr const &);
-            void OnReportApplicationPolicyComplete(ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
-            void OnCommitApplicationContextComplete(ApplicationContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
-            void FinishMigrateApplications(ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
+            void OnReportApplicationPolicyComplete(/* [in] */ ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
+            void OnCommitApplicationContextComplete(/* [in] */ ApplicationContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
+            void FinishMigrateApplications(/* [in] */ ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
             void ScheduleMigrateApplicationsOrComplete(Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
 
             bool TryPrepareForRetry(Common::ErrorCode const &);

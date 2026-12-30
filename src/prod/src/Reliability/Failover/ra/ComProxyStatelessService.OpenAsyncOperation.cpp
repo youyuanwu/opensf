@@ -41,7 +41,7 @@ HRESULT ComProxyStatelessService::OpenAsyncOperation::EndComAsyncOperation(IFabr
     return hr;
 }
 
-ErrorCode ComProxyStatelessService::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ErrorCode ComProxyStatelessService::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {
     auto thisPtr = AsyncOperation::End<ComProxyStatelessService::OpenAsyncOperation>(asyncOperation);
 

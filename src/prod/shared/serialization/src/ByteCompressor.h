@@ -20,11 +20,11 @@ public:
     static std::uint32_t CompressValue(T value, std::uint8_t * buffer, bool isSigned);
     
     template <class T>
-    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead);
+    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, /* [out] */ T& value, bool signedRead);
 };
 
 template <class T>
-std::uint32_t ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(sizeof(T)) bytes */ std::uint8_t * buffer, bool isSigned)
+std::uint32_t ByteCompressor::CompressValue(T value, /* [out][byte_count(MAX_COMPRESSION_SIZE(sizeof(T)))] */ std::uint8_t * buffer, bool isSigned)
 {
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
     std::uint32_t index = Size - 1;
@@ -71,7 +71,7 @@ std::uint32_t ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(siz
 }           
 
 template <class T>
-ktl::StatusCode ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead)
+ktl::StatusCode ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, /* [out] */ T& value, bool signedRead)
 {       
     ktl::StatusCode status = STATUS_SUCCESS;
     const std::uint32_t maxSize = MAX_COMPRESSION_SIZE(sizeof(T));
@@ -134,7 +134,7 @@ public:
     }
 
     template <class T>
-    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
+    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, /* [out] */ T& value)
     {
         return ByteCompressor::ReadAndUncompress<T>(stream, value, true);
     }    
@@ -154,7 +154,7 @@ public:
     }
 
     template <class T>
-    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
+    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, /* [out] */ T& value)
     {
         return ByteCompressor::ReadAndUncompress<T>(stream, value, false);
     }

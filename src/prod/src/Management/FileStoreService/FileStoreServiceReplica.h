@@ -49,7 +49,7 @@ namespace Management
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID replicaId,
                 std::wstring const & serviceName,
-                SystemServices::ServiceRoutingAgentProxy & routingAgentProxy,
+                /* [in] */ SystemServices::ServiceRoutingAgentProxy & routingAgentProxy,
                 Api::IClientFactoryPtr const & clientFactory,
                 NodeInfo const & nodeInfo,
                 FileStoreServiceFactoryHolder const & factoryHolder);
@@ -86,10 +86,10 @@ namespace Management
             __declspec (property(get = get_FileStoreServiceCounters)) FileStoreServiceCountersSPtr const & FileStoreServiceCounters;
             FileStoreServiceCountersSPtr const & get_FileStoreServiceCounters() const { return fileStoreServiceCounters_; }
 
-            bool Test_TryGetStoreShareRoot(std::wstring & storeShareRoot);
+            bool Test_TryGetStoreShareRoot(/* [out] */ std::wstring & storeShareRoot);
             Common::ErrorCode Test_GetReplicaData(
-                std::vector<FileMetadata> & metadataList,
-                uint64 & lastDeletedVersionNumber);
+                /* [out] */ std::vector<FileMetadata> & metadataList,
+                /* [out] */ uint64 & lastDeletedVersionNumber);
 
             CloseReplicaCallback OnCloseReplicaCallback;            
 
@@ -98,7 +98,7 @@ namespace Management
             // StatefulServiceBase
             // *******************
             virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition);
-            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation);
+            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation);
             virtual Common::ErrorCode OnClose();
             virtual void OnAbort();
 
@@ -107,12 +107,12 @@ namespace Management
             // IStoreEventHandler
             //
             virtual Common::AsyncOperationSPtr BeginOnDataLoss(
-                Common::AsyncCallback const &,
-                Common::AsyncOperationSPtr const &) override;
+                /* [in] */ Common::AsyncCallback const &,
+                /* [in] */ Common::AsyncOperationSPtr const &) override;
 
             virtual Common::ErrorCode EndOnDataLoss(
-                Common::AsyncOperationSPtr const &,
-                bool & isStateChanged) override;
+                /* [in] */ Common::AsyncOperationSPtr const &,
+                /* [out] */ bool & isStateChanged) override;
 
         protected:
             //
@@ -135,7 +135,7 @@ namespace Management
             // Helper functions
             // ****************
             Common::ErrorCode CreateName();
-            Common::ErrorCode GetServiceLocationSequenceNumber(int64 & sequenceNumber);
+            Common::ErrorCode GetServiceLocationSequenceNumber(/* [out] */ int64 & sequenceNumber);
             Common::ErrorCode RegisterServiceLocation(int64 const sequenceNumber);
             void DeleteStagingAndStoreFolder();
 

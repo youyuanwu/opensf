@@ -27,7 +27,7 @@ CompletionTask::~CompletionTask()
 {
 }
 
-CompletionTask::SPtr CompletionTask::Create(KAllocator & allocator)
+CompletionTask::SPtr CompletionTask::Create(/* [in] */ KAllocator & allocator)
 {
     CompletionTask * pointer = _new(COMPLETIONTASK_TAG, allocator)CompletionTask();
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -67,7 +67,7 @@ Awaitable<ktl::StatusCode> CompletionTask::AwaitCompletion()
     co_return returnCode;
 }
  
-void CompletionTask::CompleteAwaiters(ktl::StatusCode errorCode)
+void CompletionTask::CompleteAwaiters(/* [in] */ ktl::StatusCode errorCode)
 {
     AwaitableCompletionSource<ktl::StatusCode>::SPtr awaiters = nullptr;
 

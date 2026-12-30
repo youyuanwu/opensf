@@ -24,7 +24,7 @@ namespace ServiceModel
             Udp = 3
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
         ProtocolType::Enum GetProtocolType(std::wstring const & val);
 

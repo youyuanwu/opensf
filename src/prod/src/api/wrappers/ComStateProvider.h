@@ -33,32 +33,32 @@ namespace Api
         // IFabricStateProvider methods
         // 
        HRESULT STDMETHODCALLTYPE BeginUpdateEpoch( 
-            ::FABRIC_EPOCH const * epoch,
-            ::FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-            IFabricAsyncOperationCallback *callback,
-            IFabricAsyncOperationContext **context);
+            /* [in] */ ::FABRIC_EPOCH const * epoch,
+            /* [in] */ ::FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [out] */ IFabricAsyncOperationContext **context);
 
         HRESULT STDMETHODCALLTYPE EndUpdateEpoch( 
-            IFabricAsyncOperationContext *context);
+            /* [in] */ IFabricAsyncOperationContext *context);
 
         HRESULT STDMETHODCALLTYPE GetLastCommittedSequenceNumber(
-            FABRIC_SEQUENCE_NUMBER * sequenceNumber);
+            /* [out] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber);
 
         HRESULT STDMETHODCALLTYPE BeginOnDataLoss(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context);
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context);
 
         HRESULT STDMETHODCALLTYPE EndOnDataLoss(
-            IFabricAsyncOperationContext * context,
-            BOOLEAN * isStateChangedResult);
+            /* [in] */ IFabricAsyncOperationContext * context,
+            /* [out] */ BOOLEAN * isStateChangedResult);
 
         HRESULT STDMETHODCALLTYPE GetCopyContext(
-            IFabricOperationDataStream ** context);
+            /* [out] */ IFabricOperationDataStream ** context);
     
         HRESULT STDMETHODCALLTYPE GetCopyState(
-            FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
-            IFabricOperationDataStream * context,
-            IFabricOperationDataStream ** enumerator);
+            /* [in] */ FABRIC_SEQUENCE_NUMBER uptoOperationLSN,
+            /* [in] */ IFabricOperationDataStream * context,
+            /* [out] */ IFabricOperationDataStream ** enumerator);
 
     private:
         class UpdateEpochOperationContext;

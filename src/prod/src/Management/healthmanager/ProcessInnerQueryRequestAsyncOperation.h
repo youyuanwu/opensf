@@ -17,7 +17,7 @@ namespace Management
             DENY_COPY(ProcessInnerQueryRequestAsyncOperation)
         public:
             ProcessInnerQueryRequestAsyncOperation(
-                EntityCacheManager & entityManager,
+                /* [in] */ EntityCacheManager & entityManager,
                 Store::PartitionedReplicaId const & partitionedReplicaId,
                 Common::ActivityId const & activityId,
                 Common::ErrorCode const & passedThroughError,
@@ -31,7 +31,7 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             void StartProcessQuery(Common::AsyncOperationSPtr const & thisSPtr);
 
@@ -39,65 +39,65 @@ namespace Management
             virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;
 
         private:
-            Common::ErrorCode GetNodeIdFromQueryArguments(NodeHealthId & nodeId);
+            Common::ErrorCode GetNodeIdFromQueryArguments(/* [out] */ NodeHealthId & nodeId);
             Common::ErrorCode GetStringQueryArgument(
                 std::wstring const & queryParameterName,
                 bool acceptEmpty,
-                std::wstring & queryParameterValue);
+                /* [in][out] */ std::wstring & queryParameterValue);
 
             Common::ErrorCode GetStringQueryArgument(
                 std::wstring const & queryParameterName,
                 bool acceptEmpty,
                 bool isOptionalArg,
-                std::wstring & queryParameterValue);
+                /* [in][out] */ std::wstring & queryParameterValue);
 
             //
             // Health state chunk queries
             //
             Common::ErrorCode CreateClusterHealthChunkQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             //
             // Entity queries
             //
             Common::ErrorCode CreateClusterQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateNodeQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreatePartitionQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateReplicaQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateServiceQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateApplicationQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateDeployedApplicationQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateDeployedServicePackageQueryContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             //
             // List queries
             //
             Common::ErrorCode CreateNodeQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreatePartitionQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateReplicaQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateServiceQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateApplicationQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateApplicationUnhealthyEvaluationContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateDeployedApplicationQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateDeployedApplicationsOnNodeQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             Common::ErrorCode CreateDeployedServicePackageQueryListContext(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             Common::ErrorCode passedThroughError_;
             EntityCacheManager & entityManager_;

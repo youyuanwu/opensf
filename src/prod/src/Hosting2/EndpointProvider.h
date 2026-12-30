@@ -29,7 +29,7 @@ namespace Hosting2
 
         static Common::ErrorCode GetPrincipal(
             EndpointResourceSPtr const & endpointResource, 
-            SecurityPrincipalInformationSPtr & principal);
+            /* [out] */ SecurityPrincipalInformationSPtr & principal);
 
         static bool IsHttpEndpoint(EndpointResourceSPtr const & endpoint);
 

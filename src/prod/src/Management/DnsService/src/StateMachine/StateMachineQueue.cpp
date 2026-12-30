@@ -12,9 +12,9 @@ using namespace DNS;
 
 /*static*/
 void QueueItem::Create(
-    QueueItem::SPtr& spItem,
-    KAllocator& allocator,
-    SmMessage message
+    /* [out] */ QueueItem::SPtr& spItem,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ SmMessage message
 )
 {
     spItem = _new(TAG, allocator) QueueItem(message);
@@ -22,7 +22,7 @@ void QueueItem::Create(
 }
 
 QueueItem::QueueItem(
-    SmMessage msg
+    /* [in] */ SmMessage msg
 ) : _msg(msg)
 {
 }
@@ -33,8 +33,8 @@ QueueItem::~QueueItem()
 
 /*static*/
 void StateMachineQueue::Create(
-    StateMachineQueue::SPtr& spQueue,
-    KAllocator& allocator
+    /* [out] */ StateMachineQueue::SPtr& spQueue,
+    /* [in] */ KAllocator& allocator
 )
 {
     spQueue = _new(TAG, allocator) StateMachineQueue();
@@ -60,8 +60,8 @@ void StateMachineQueue::DeactivateQueue()
 }
 
 bool StateMachineQueue::Enqueue(
-    QueueItem& item,
-    Priority priority
+    /* [in] */ QueueItem& item,
+    /* [in] */ Priority priority
 )
 {
     bool fResult = false;
@@ -83,8 +83,8 @@ bool StateMachineQueue::Enqueue(
 }
 
 void StateMachineQueue::OnDroppedItem(
-    SmQueue& deactivatingQueue,
-    QueueItem& droppedItem
+    /* [in] */ SmQueue& deactivatingQueue,
+    /* [in] */ QueueItem& droppedItem
 )
 {
     static_cast<void>(deactivatingQueue);

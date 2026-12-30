@@ -19,8 +19,8 @@ using Data::Utilities::StatusConverter;
 using namespace TxnReplicator;
 
 TransactionStateMachine::SPtr TransactionStateMachine::Create(
-    std::int64_t transactionId,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ KAllocator & allocator)
 {
     TransactionStateMachine * pointer = _new(TRANSACTION_TAG, allocator) TransactionStateMachine(transactionId);
 
@@ -29,7 +29,7 @@ TransactionStateMachine::SPtr TransactionStateMachine::Create(
     return TransactionStateMachine::SPtr(pointer);
 }
 
-TransactionStateMachine::TransactionStateMachine(std::int64_t transactionId)
+TransactionStateMachine::TransactionStateMachine(/* [in] */ std::int64_t transactionId)
     : KObject()
     , KShared()
     , txId_(transactionId)

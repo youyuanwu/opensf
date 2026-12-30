@@ -134,7 +134,7 @@ bool ServiceReplicaSet::operator != (ServiceReplicaSet const & other) const
     return !(*this == other);
 }
 
-void ServiceReplicaSet::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceReplicaSet::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (isStateful_)
     {

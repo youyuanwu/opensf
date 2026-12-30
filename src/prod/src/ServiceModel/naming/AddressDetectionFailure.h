@@ -47,7 +47,7 @@ namespace Naming
 
         Common::SfResult GetHResult() const { return Common::ErrorCode(error_).ToHResult(); }
         
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
         std::wstring ToString() const;

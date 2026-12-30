@@ -13,7 +13,7 @@ namespace Transport
 {
     namespace Actor
     {
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & enumValue)
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & enumValue)
         {
             switch (enumValue)
             {

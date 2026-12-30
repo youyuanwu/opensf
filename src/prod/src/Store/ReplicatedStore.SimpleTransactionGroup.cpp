@@ -22,9 +22,9 @@ namespace Store
     StringLiteral const TraceComponent("SimpleTransactionGroup");
 
     ReplicatedStore::SimpleTransactionGroup::SimpleTransactionGroup(
-        Store::ReplicatedStore & store,
+        /* [in] */ Store::ReplicatedStore & store,
         shared_ptr<TransactionReplicator> const & txReplicator,
-        TransactionSPtr && innerTransaction,
+        /* [in] */ TransactionSPtr && innerTransaction,
         IReplicatedStoreTxEventHandlerWPtr const & txEventHandler,
         Common::ActivityId const & activityId,
         int commitBatchingSizeLimit)
@@ -293,14 +293,14 @@ namespace Store
             TimeSpan::FromMilliseconds(store.CommitBatchingPeriod));
     }
 
-    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransaction(TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransaction(/* [out] */ TransactionSPtr & txSPtr)
     {
         AcquireWriteLock lock(transactionLock_);
 
         return this->TryGetInnerTransactionCallerHoldsLock(txSPtr);
     }
 
-    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransactionCallerHoldsLock(TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::SimpleTransactionGroup::TryGetInnerTransactionCallerHoldsLock(/* [out] */ TransactionSPtr & txSPtr)
     {
         txSPtr = innerTransactionSPtr_;
 

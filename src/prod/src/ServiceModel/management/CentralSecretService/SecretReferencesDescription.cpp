@@ -29,12 +29,12 @@ SecretReferencesDescription::SecretReferencesDescription(std::vector<SecretRefer
 {
 }
 
-ErrorCode SecretReferencesDescription::FromPublicApi(FABRIC_SECRET_REFERENCE_LIST const * referenceList)
+ErrorCode SecretReferencesDescription::FromPublicApi(/* [in] */ FABRIC_SECRET_REFERENCE_LIST const * referenceList)
 {
     return ServiceModel::PublicApiHelper::FromPublicApiList(referenceList, this->secretReferences_);
 }
 
-ErrorCode SecretReferencesDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET_REFERENCE_LIST & referenceList) const
+ErrorCode SecretReferencesDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE_LIST & referenceList) const
 {
     return ServiceModel::PublicApiHelper::ToPublicApiList<SecretReference, FABRIC_SECRET_REFERENCE, FABRIC_SECRET_REFERENCE_LIST>(heap, this->secretReferences_, referenceList);
 }

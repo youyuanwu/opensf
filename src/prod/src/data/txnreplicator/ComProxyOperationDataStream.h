@@ -19,20 +19,20 @@ namespace TxnReplicator
     public:
 
         static NTSTATUS Create(
-            Data::Utilities::PartitionedReplicaId const & traceId,
-            Common::ComPointer<IFabricOperationDataStream> comOperationDataStream,
-            KAllocator & allocator,
-            ComProxyOperationDataStream::SPtr & comProxyOperationDataStream) noexcept;
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+            /* [in] */ Common::ComPointer<IFabricOperationDataStream> comOperationDataStream,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ ComProxyOperationDataStream::SPtr & comProxyOperationDataStream) noexcept;
 
         ktl::Awaitable<NTSTATUS> GetNextAsync(
-            ktl::CancellationToken const & cancellationToken,
-            Data::Utilities::OperationData::CSPtr & result) noexcept override;
+            /* [in] */ ktl::CancellationToken const & cancellationToken,
+            /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept override;
 
     private:
 
         ComProxyOperationDataStream(
-            Data::Utilities::PartitionedReplicaId const & traceId,
-            Common::ComPointer<IFabricOperationDataStream> comOperationStream);
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+            /* [in] */ Common::ComPointer<IFabricOperationDataStream> comOperationStream);
 
         class AsyncGetNextContextBase : 
             public Ktl::Com::FabricAsyncContextBase
@@ -51,13 +51,13 @@ namespace TxnReplicator
 
         public:
 
-            ktl::Awaitable<NTSTATUS> GetNextAsync(Data::Utilities::OperationData::CSPtr & operationData) noexcept;
+            ktl::Awaitable<NTSTATUS> GetNextAsync(/* [out] */ Data::Utilities::OperationData::CSPtr & operationData) noexcept;
             
             Data::Utilities::OperationData::CSPtr GetResult() noexcept;
 
         protected:
 
-            HRESULT OnEnd(IFabricAsyncOperationContext & context) noexcept;
+            HRESULT OnEnd(/* [in] */ IFabricAsyncOperationContext & context) noexcept;
 
         private:
             

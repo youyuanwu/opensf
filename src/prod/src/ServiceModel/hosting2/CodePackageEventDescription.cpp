@@ -28,7 +28,7 @@ namespace Hosting2
 {
     namespace CodePackageEventType
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -43,7 +43,7 @@ namespace Hosting2
             }
         }
 
-        FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(Enum internalType)
+        FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(/* [in] */ Enum internalType)
         {
             switch (internalType)
             {
@@ -73,7 +73,7 @@ namespace Hosting2
             }
         }
 
-        ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_EVENT_TYPE publicType, Enum & internalType)
+        ErrorCode FromPublicApi(/* [in] */ FABRIC_CODE_PACKAGE_EVENT_TYPE publicType, /* [out] */ Enum & internalType)
         {
             switch (publicType)
             {
@@ -167,8 +167,8 @@ namespace Hosting2
     }
 
     ErrorCode CodePackageEventDescription::ToPublicApi(
-        ScopedHeap & heap,
-        FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const
+        /* [in] */ ScopedHeap & heap,
+        /* [out] */ FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const
     {
         eventDesc.CodePackageName = heap.AddString(this->CodePackageName);
         eventDesc.IsSetupEntryPoint = this->IsSetupEntryPoint;

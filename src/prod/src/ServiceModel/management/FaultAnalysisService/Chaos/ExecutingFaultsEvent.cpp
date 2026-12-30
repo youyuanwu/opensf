@@ -88,8 +88,8 @@ ErrorCode ExecutingFaultsEvent::FromPublicApi(
 }
 
 ErrorCode ExecutingFaultsEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & result) const
 {
     auto publicExecutingFaultsEvent = heap.AddItem<FABRIC_EXECUTING_FAULTS_EVENT>();
     

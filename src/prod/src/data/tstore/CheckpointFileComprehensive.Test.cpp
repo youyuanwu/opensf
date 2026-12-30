@@ -41,7 +41,7 @@ namespace TStoreTests
             return random;
         }
 
-        KString::SPtr CreateFileString(KStringView const & name, KAllocator & allocator)
+        KString::SPtr CreateFileString(/* [in] */ KStringView const & name, /* [in] */ KAllocator & allocator)
         {
             KString::SPtr fileName;
 
@@ -89,7 +89,7 @@ namespace TStoreTests
             return traceComponent;
         }
 
-        bool BufferEquals(std::uint32_t size, KBuffer::SPtr const & one, KBuffer::SPtr const & two)
+        bool BufferEquals(/* [in] */ std::uint32_t size, /* [in] */ KBuffer::SPtr const & one, /* [in] */ KBuffer::SPtr const & two)
         {
             if (one == nullptr || two == nullptr)
             {
@@ -109,7 +109,7 @@ namespace TStoreTests
             return true;
         }
 
-        KBuffer::SPtr CreateBuffer(std::uint32_t size, std::uint8_t storeValue=0)
+        KBuffer::SPtr CreateBuffer(/* [in] */ std::uint32_t size, /* [in] */ std::uint8_t storeValue=0)
         {
             KBuffer::SPtr bufferSPtr = nullptr;
             KBuffer::Create(size, bufferSPtr, GetAllocator());
@@ -121,7 +121,7 @@ namespace TStoreTests
             return bufferSPtr;
         }
 
-        KBuffer::SPtr CreateRandomBuffer(std::uint32_t size, Common::Random random)
+        KBuffer::SPtr CreateRandomBuffer(/* [in] */ std::uint32_t size, /* [in] */ Common::Random random)
         {
             KBuffer::SPtr bufferSPtr = nullptr;
             KBuffer::Create(size, bufferSPtr, GetAllocator());
@@ -141,9 +141,9 @@ namespace TStoreTests
         }
 
         VersionedItem<KBuffer::SPtr>::SPtr CreateInsertedVersionedItem(
-            KBuffer::SPtr const & valueBufferSPtr,
-            std::uint32_t valueSize,
-            std::uint32_t versionSequenceNumber = -1)
+            /* [in] */ KBuffer::SPtr const & valueBufferSPtr,
+            /* [in] */ std::uint32_t valueSize,
+            /* [in] */ std::uint32_t versionSequenceNumber = -1)
         {
             InsertedVersionedItem<KBuffer::SPtr>::SPtr itemSPtr;
             InsertedVersionedItem<KBuffer::SPtr>::Create(GetAllocator(), itemSPtr);
@@ -154,7 +154,7 @@ namespace TStoreTests
             return itemSPtr.DownCast<VersionedItem<KBuffer::SPtr>>();
         }
 
-        VersionedItem<KBuffer::SPtr>::SPtr CreateDeletedVersionedItem(std::uint32_t versionSequenceNumber = -1)
+        VersionedItem<KBuffer::SPtr>::SPtr CreateDeletedVersionedItem(/* [in] */ std::uint32_t versionSequenceNumber = -1)
         {
             DeletedVersionedItem<KBuffer::SPtr>::SPtr itemSPtr;
             DeletedVersionedItem<KBuffer::SPtr>::Create(GetAllocator(), itemSPtr);
@@ -162,12 +162,12 @@ namespace TStoreTests
             return itemSPtr.DownCast<VersionedItem<KBuffer::SPtr>>();
         }
 
-        KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr> MakeKeyValuePair(KBuffer::SPtr const & key, VersionedItem<KBuffer::SPtr>::SPtr value)
+        KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr> MakeKeyValuePair(/* [in] */ KBuffer::SPtr const & key, /* [in] */ VersionedItem<KBuffer::SPtr>::SPtr value)
         {
             return KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>(key, value);
         }
 
-        KSharedArray<KBuffer::SPtr>::SPtr CreateKeysArrayFromItems(KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items)
+        KSharedArray<KBuffer::SPtr>::SPtr CreateKeysArrayFromItems(/* [in] */ KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items)
         {
             KSharedArray<KBuffer::SPtr>::SPtr keysSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<KBuffer::SPtr>();
 
@@ -179,7 +179,7 @@ namespace TStoreTests
             return keysSPtr;
         }
 
-        ktl::Awaitable<KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>::SPtr> ReadItemsFromEnumeratorAsync(KeyCheckpointFileAsyncEnumerator<KBuffer::SPtr, KBuffer::SPtr>::SPtr const & enumeratorSPtr)
+        ktl::Awaitable<KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>::SPtr> ReadItemsFromEnumeratorAsync(/* [in] */ KeyCheckpointFileAsyncEnumerator<KBuffer::SPtr, KBuffer::SPtr>::SPtr const & enumeratorSPtr)
         {
             KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>::SPtr resultSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>();
             while (co_await enumeratorSPtr->MoveNextAsync(CancellationToken::None))
@@ -193,7 +193,7 @@ namespace TStoreTests
 #pragma region Checkpoint File Utilities
 
         KSharedPtr<IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>> GetEnumerator(
-           KSharedArray<KeyValuePair<KSharedPtr<KBuffer>, KSharedPtr<VersionedItem<KSharedPtr<KBuffer>>>>> const & items)
+           /* [in] */ KSharedArray<KeyValuePair<KSharedPtr<KBuffer>, KSharedPtr<VersionedItem<KSharedPtr<KBuffer>>>>> const & items)
         {
            KSharedPtr<ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>> arrayEnumeratorSPtr = nullptr;
            ktl::StatusCode status = ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
@@ -207,9 +207,9 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<CheckpointFile::SPtr> CreateCheckpointFileAsync(
-           KStringView & filepath,
-           KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items,
-           std::uint32_t fileId = 1)
+           /* [in] */ KStringView & filepath,
+           /* [in] */ KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items,
+           /* [in] */ std::uint32_t fileId = 1)
         {
            auto bufferSerializerSPtr = CreateBufferSerializer();
            StorePerformanceCountersSPtr perfCounters = nullptr;
@@ -226,7 +226,7 @@ namespace TStoreTests
               true);
         }
 
-        ktl::Awaitable<CheckpointFile::SPtr> OpenCheckpointFileAsync(KStringView const & filepath)
+        ktl::Awaitable<CheckpointFile::SPtr> OpenCheckpointFileAsync(/* [in] */ KStringView const & filepath)
         {
             KStringView path = const_cast<KStringView &>(filepath);
             co_return co_await CheckpointFile::OpenAsync(
@@ -237,7 +237,7 @@ namespace TStoreTests
             );
         }
 
-        ktl::Awaitable<void> CleanupCheckpointFileAsync(CheckpointFile::SPtr const & checkpointFileSPtr)
+        ktl::Awaitable<void> CleanupCheckpointFileAsync(/* [in] */ CheckpointFile::SPtr const & checkpointFileSPtr)
         {
             co_await checkpointFileSPtr->CloseAsync();
             auto keyCheckpointNameSPtr = checkpointFileSPtr->KeyCheckpointFileNameSPtr;
@@ -248,7 +248,7 @@ namespace TStoreTests
         }
 #pragma endregion
 
-        ktl::Awaitable<void> CheckpointCreateAndOpenTestAsync(KStringView const & filename, std::uint32_t numItems, std::uint32_t keySize, std::uint32_t valueSize)
+        ktl::Awaitable<void> CheckpointCreateAndOpenTestAsync(/* [in] */ KStringView const & filename, /* [in] */ std::uint32_t numItems, /* [in] */ std::uint32_t keySize, /* [in] */ std::uint32_t valueSize)
         {
             std::uint32_t fileId = 7;
             std::uint32_t versionSequenceNumber = 87;
@@ -319,10 +319,10 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> ValidateCheckpointFileAsync(
-            KStringView const & filepath,
-            KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & itemsSPtr,
-            KSharedArray<std::uint32_t>::SPtr const & keySizesSPtr,
-            KSharedArray<std::uint32_t>::SPtr const & valueSizesSPtr)
+            /* [in] */ KStringView const & filepath,
+            /* [in] */ KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & itemsSPtr,
+            /* [in] */ KSharedArray<std::uint32_t>::SPtr const & keySizesSPtr,
+            /* [in] */ KSharedArray<std::uint32_t>::SPtr const & valueSizesSPtr)
         {
             auto bufferSerializerSPtr = CreateBufferSerializer();
             auto checkpointFileSPtr = co_await OpenCheckpointFileAsync(filepath);

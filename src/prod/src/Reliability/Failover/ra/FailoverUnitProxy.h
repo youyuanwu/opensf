@@ -282,7 +282,7 @@ namespace Reliability
                 ProxyActionsListTypes::Enum const & plannedActions, 
                 bool impactServiceAvailability,
                 FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext,
-                bool & cancelNeeded);
+                /* [out] */ bool & cancelNeeded);
 
             ProxyOutgoingMessageUPtr ComposeReadWriteStatusRevokedNotification(Common::AcquireExclusiveLock & lock);
             void SendReadWriteStatusRevokedNotification(ProxyOutgoingMessageUPtr &&);
@@ -298,10 +298,10 @@ namespace Reliability
             void ReleaseLock();            
             
             Common::AsyncOperationSPtr BeginOpenInstance(
-                Hosting2::IApplicationHost & applicationHost,
+                /* [in] */ Hosting2::IApplicationHost & applicationHost,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
-            ProxyErrorCode EndOpenInstance(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
+            ProxyErrorCode EndOpenInstance(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation);
             
             Common::AsyncOperationSPtr BeginCloseInstance(
                 Common::AsyncCallback const & callback,
@@ -309,7 +309,7 @@ namespace Reliability
             ProxyErrorCode EndCloseInstance(Common::AsyncOperationSPtr const & asyncOperation);
 
             Common::AsyncOperationSPtr BeginOpenReplica(
-                Hosting2::IApplicationHost & applicationHost,
+                /* [in] */ Hosting2::IApplicationHost & applicationHost,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
             ProxyErrorCode EndOpenReplica(Common::AsyncOperationSPtr const & asyncOperation);
@@ -317,12 +317,12 @@ namespace Reliability
             Common::AsyncOperationSPtr BeginOpenReplicator(
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
-            ProxyErrorCode EndOpenReplicator(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint);
+            ProxyErrorCode EndOpenReplicator(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & replicationEndpoint);
 
             Common::AsyncOperationSPtr BeginChangeReplicaRole(
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
-            ProxyErrorCode EndChangeReplicaRole(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
+            ProxyErrorCode EndChangeReplicaRole(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation);
 
             Common::AsyncOperationSPtr BeginChangeReplicatorRole(
                 Common::AsyncCallback const & callback,
@@ -385,10 +385,10 @@ namespace Reliability
                 Common::AsyncOperationSPtr const & parent);
             ProxyErrorCode EndReplicatorUpdateEpoch(Common::AsyncOperationSPtr const & asyncOperation);
 
-            ProxyErrorCode ReplicatorGetStatus(FABRIC_SEQUENCE_NUMBER & firstLsn, FABRIC_SEQUENCE_NUMBER & lastLsn);
+            ProxyErrorCode ReplicatorGetStatus(/* [out] */ FABRIC_SEQUENCE_NUMBER & firstLsn, /* [out] */ FABRIC_SEQUENCE_NUMBER & lastLsn);
         
-            ProxyErrorCode ReplicatorGetQuery(ServiceModel::ReplicatorStatusQueryResultSPtr & result);
-            Common::ErrorCode ReplicaGetQuery(ServiceModel::ReplicaStatusQueryResultSPtr & result) const;
+            ProxyErrorCode ReplicatorGetQuery(/* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+            Common::ErrorCode ReplicaGetQuery(/* [out] */ ServiceModel::ReplicaStatusQueryResultSPtr & result) const;
             
             Common::AsyncOperationSPtr BeginReplicatorCatchupReplicaSet(
                 CatchupType::Enum type,

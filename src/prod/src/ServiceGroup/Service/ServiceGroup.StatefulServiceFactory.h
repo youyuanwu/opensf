@@ -42,21 +42,21 @@ namespace ServiceGroup
         //  IFabricStatefulServiceFactory methods.
         //
         STDMETHOD(CreateReplica)(
-            LPCWSTR serviceType,
-            LPCWSTR serviceName,
-            ULONG initializationDataLength,
-            const byte* initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_REPLICA_ID replicaId,
-            IFabricStatefulServiceReplica** serviceReplica
+            /* [in] */ LPCWSTR serviceType,
+            /* [in] */ LPCWSTR serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in] */ const byte* initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_REPLICA_ID replicaId,
+            /* [out] */ IFabricStatefulServiceReplica** serviceReplica
             );
         //
         // Initialize.
         //
         HRESULT FinalConstruct(
-            const std::map<std::wstring, IFabricStatefulServiceFactory*>& statefulServiceFactories,
-            const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories,
-            IFabricCodePackageActivationContext * activationContext
+            /* [in] */ const std::map<std::wstring, IFabricStatefulServiceFactory*>& statefulServiceFactories,
+            /* [in] */ const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories,
+            /* [in] */ IFabricCodePackageActivationContext * activationContext
             );
 
     protected:

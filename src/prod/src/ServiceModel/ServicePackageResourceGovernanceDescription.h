@@ -56,8 +56,8 @@ namespace ServiceModel
         void put_CpuCores(double value) { cpuCores_ = value; }
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION & fabricSvcPkgResGovDesc) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION & fabricSvcPkgResGovDesc) const;
 
         FABRIC_FIELDS_04(IsGoverned, notUsed_, MemoryInMB, cpuCores_);
 

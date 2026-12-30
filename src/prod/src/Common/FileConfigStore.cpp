@@ -304,7 +304,7 @@ namespace Common
     std::wstring FileConfigStore::ReadString(
         wstring const & section, 
         wstring const & key,
-        bool & isEncrypted) const
+        /* [out] */ bool & isEncrypted) const
     {
         isEncrypted = false;
 

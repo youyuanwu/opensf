@@ -70,7 +70,7 @@ ErrorCode NetworkApplicationQueryDescription::FromPublicApi(FABRIC_NETWORK_APPLI
     return ErrorCode::Success();
 }
 
-void NetworkApplicationQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void NetworkApplicationQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     // NetworkName is a mandatory query parameter.
     argMap.Insert(

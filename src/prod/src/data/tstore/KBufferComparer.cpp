@@ -11,8 +11,8 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 
 ktl::StatusCode KBufferComparer::Create(
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) KBufferComparer();
 
@@ -33,12 +33,12 @@ KBufferComparer::~KBufferComparer()
 }
 
 
-int KBufferComparer::Compare(const KBuffer::SPtr& x, const KBuffer::SPtr& y) const
+int KBufferComparer::Compare(/* [in] */ const KBuffer::SPtr& x, /* [in] */ const KBuffer::SPtr& y) const
 {
     return KBufferComparer::CompareBuffers(x, y);
 }
 
-int KBufferComparer::CompareBuffers(const KBuffer::SPtr& x, const KBuffer::SPtr& y)
+int KBufferComparer::CompareBuffers(/* [in] */ const KBuffer::SPtr& x, /* [in] */ const KBuffer::SPtr& y)
 {
     if (x == nullptr && y == nullptr)
     {
@@ -81,12 +81,12 @@ int KBufferComparer::CompareBuffers(const KBuffer::SPtr& x, const KBuffer::SPtr&
 
 }
 
-bool KBufferComparer::Equals(KBuffer::SPtr & x, KBuffer::SPtr & y)
+bool KBufferComparer::Equals(/* [in] */ KBuffer::SPtr & x, /* [in] */ KBuffer::SPtr & y)
 {
     return CompareBuffers(x, y) == 0;
 }
 
-std::uint32_t KBufferComparer::Hash(KBuffer::SPtr const & key)
+std::uint32_t KBufferComparer::Hash(/* [in] */ KBuffer::SPtr const & key)
 {
     return KChecksum::Crc32(key->GetBuffer(), key->QuerySize(), 0);
 }

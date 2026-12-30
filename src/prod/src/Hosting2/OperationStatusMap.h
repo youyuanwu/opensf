@@ -24,10 +24,10 @@ namespace Hosting2
         OperationStatusMap();
 
         void Initialize(std::wstring const & id);
-        bool TryInitialize(std::wstring const & id, OperationStatus & initializedStatus);
+        bool TryInitialize(std::wstring const & id, /* [out] */ OperationStatus & initializedStatus);
 
         OperationStatus Get(std::wstring const & id) const;
-        bool TryGet(std::wstring const & id, OperationStatus & status) const;
+        bool TryGet(std::wstring const & id, /* [out] */ OperationStatus & status) const;
 
         void SetState(std::wstring const & id, OperationState::Enum const & state);
         void SetFailureCount(std::wstring const & id, uint32 failureCount);
@@ -39,9 +39,9 @@ namespace Hosting2
             uint32 internalFailureCount = 0);
         void Set( std::wstring const & id, OperationStatus const status);
 
-        bool TryRemove(std::wstring const & id, OperationStatus & status);
+        bool TryRemove(std::wstring const & id, /* [out] */ OperationStatus & status);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;

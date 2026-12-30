@@ -22,15 +22,15 @@ namespace Data
         public:
             static ktl::StatusCode Create(
                 std::vector<std::uint32_t> deletedFileIds,
-                FileMetadata::SPtr newMergedFileSPtr, // Can be null
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ FileMetadata::SPtr newMergedFileSPtr, // Can be null
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
             std::vector<std::uint32_t> const DeletedFileIds;
             FileMetadata::SPtr const NewMergedFileSPtr;
 
         private:
-            PostMergeMetadataTableInformation(std::vector<std::uint32_t> deletedFileIds, FileMetadata::SPtr newMergedFileSPtr);
+            PostMergeMetadataTableInformation(/* [in] */ std::vector<std::uint32_t> deletedFileIds, /* [in] */ FileMetadata::SPtr newMergedFileSPtr);
         };
     }
 }

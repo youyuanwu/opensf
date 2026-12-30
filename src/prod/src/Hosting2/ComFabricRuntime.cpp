@@ -35,7 +35,7 @@ class ComFabricRuntime::RegisterStatelessServiceFactoryComAsyncOperationContext
       DENY_COPY(RegisterStatelessServiceFactoryComAsyncOperationContext)
 
 public:
-    explicit RegisterStatelessServiceFactoryComAsyncOperationContext(ComFabricRuntime & owner)
+    explicit RegisterStatelessServiceFactoryComAsyncOperationContext(/* [in] */ ComFabricRuntime & owner)
         : HostComAsyncOperationContext(),
         owner_(owner),
         serviceType_(),
@@ -49,11 +49,11 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        wchar_t const * serviceType,
-        IFabricStatelessServiceFactory *factory,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ wchar_t const * serviceType,
+        /* [in] */ IFabricStatelessServiceFactory *factory,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -80,7 +80,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -89,7 +89,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.Runtime->FactoryManager->BeginRegisterStatelessServiceFactory(
             serviceType_,
@@ -135,7 +135,7 @@ class ComFabricRuntime::RegisterStatefulServiceFactoryComAsyncOperationContext
       DENY_COPY(RegisterStatefulServiceFactoryComAsyncOperationContext)
 
 public:
-    explicit RegisterStatefulServiceFactoryComAsyncOperationContext(ComFabricRuntime & owner)
+    explicit RegisterStatefulServiceFactoryComAsyncOperationContext(/* [in] */ ComFabricRuntime & owner)
         : HostComAsyncOperationContext(),
         owner_(owner),
         serviceType_(),
@@ -149,11 +149,11 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        wchar_t const * serviceType,
-        IFabricStatefulServiceFactory *factory,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ wchar_t const * serviceType,
+        /* [in] */ IFabricStatefulServiceFactory *factory,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -180,7 +180,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -189,7 +189,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.Runtime->FactoryManager->BeginRegisterStatefulServiceFactory(
             serviceType_,
@@ -236,7 +236,7 @@ class ComFabricRuntime::RegisterServiceGroupFactoryComAsyncOperationContext
       DENY_COPY(RegisterServiceGroupFactoryComAsyncOperationContext)
 
 public:
-    explicit RegisterServiceGroupFactoryComAsyncOperationContext(ComFabricRuntime & owner)
+    explicit RegisterServiceGroupFactoryComAsyncOperationContext(/* [in] */ ComFabricRuntime & owner)
         : HostComAsyncOperationContext(),
         owner_(owner),
         groupServiceType_(),
@@ -251,11 +251,11 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        wchar_t const * groupServiceType,
-        IFabricServiceGroupFactory * factory,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ wchar_t const * groupServiceType,
+        /* [in] */ IFabricServiceGroupFactory * factory,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -306,7 +306,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -315,7 +315,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         if (statelessFactory_.GetRawPointer() != NULL)
         {

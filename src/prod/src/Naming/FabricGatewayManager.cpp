@@ -377,7 +377,7 @@ void FabricGatewayManager::CertMonitorCallback()
     ActivateOnSettingsUpdate_CallerHoldingWLock();
 }
 
-ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(HostedServiceParameters &params)
+ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/* [out] */ HostedServiceParameters &params)
 {
     ErrorCode error;
     bool runAsEnabled = false;

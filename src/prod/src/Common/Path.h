@@ -112,7 +112,7 @@ namespace Common
 
         // Checks whether the path ends with sfpkg extension. Does not validates that the file exists.
         static bool IsSfpkg(std::wstring const & path);
-        static void AddSfpkgExtension(std::wstring & path);
+        static void AddSfpkgExtension(/* [in][out] */ std::wstring & path);
 
 #ifdef PLATFORM_UNIX
         static bool IsRegularFile(std::string const & path); 

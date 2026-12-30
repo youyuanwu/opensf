@@ -121,7 +121,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
     return ErrorCode::Success();
 }
 
-void ClusterHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void ClusterHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     if (healthPolicy_)
     {

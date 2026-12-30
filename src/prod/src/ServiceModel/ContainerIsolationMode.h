@@ -25,9 +25,9 @@ namespace ServiceModel
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
+        Common::ErrorCode FromString(std::wstring const & value, /* [out] */ Enum & val);
         std::wstring EnumToString(ServiceModel::ContainerIsolationMode::Enum val);
 
-        ::FABRIC_CONTAINER_ISOLATION_MODE ToPublicApi(Enum);
+        ::FABRIC_CONTAINER_ISOLATION_MODE ToPublicApi(/* [in] */ Enum);
     };
 }

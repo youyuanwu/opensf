@@ -31,7 +31,7 @@ MigrationInitData::PartitionInitData::PartitionInitData()
 {
 }
 
-void MigrationInitData::PartitionInitData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void MigrationInitData::PartitionInitData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << "[phase=" << TargetPhase << "]";
 }
@@ -53,7 +53,7 @@ ErrorCode MigrationInitData::FromBytes(vector<byte> const & buffer)
     return FabricSerializer::Deserialize(*this, const_cast<vector<byte>&>(buffer));
 }
 
-ErrorCode MigrationInitData::ToBytes(std::vector<byte> & buffer)
+ErrorCode MigrationInitData::ToBytes(/* [out] */ std::vector<byte> & buffer)
 {
     return FabricSerializer::Serialize(this, buffer);
 }
@@ -89,7 +89,7 @@ MigrationPhase::Enum MigrationInitData::GetPhase(Common::Guid partitionId)
     }
 }
 
-void MigrationInitData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void MigrationInitData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << "replicas(target/min)=" << targetReplicaSetSize_ << "/" << minReplicaSetSize_;
     w << " phases=" << partitionPhaseMap_;

@@ -15,19 +15,19 @@ namespace Api
         virtual ~IKeyValueStoreReplica() {};
 
         virtual Common::ErrorCode GetCurrentEpoch(
-            ::FABRIC_EPOCH & currentEpoch) = 0;
+            /* [out] */ ::FABRIC_EPOCH & currentEpoch) = 0;
 
         virtual Common::ErrorCode UpdateReplicatorSettings(
             ::FABRIC_REPLICATOR_SETTINGS const & replicatorSettings) = 0;
 
         virtual Common::ErrorCode CreateTransaction(
             ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
-            ITransactionPtr & transaction) = 0;
+            /* [out] */ ITransactionPtr & transaction) = 0;
 
         virtual Common::ErrorCode CreateTransaction(
             ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
             FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const & settings,
-            ITransactionPtr & transaction) = 0;
+            /* [out] */ ITransactionPtr & transaction) = 0;
 
         virtual Common::ErrorCode Add(
             ITransactionBasePtr const & transaction,
@@ -50,20 +50,20 @@ namespace Api
         virtual Common::ErrorCode Get(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            IKeyValueStoreItemResultPtr & itemResult) = 0;
+            /* [out] */ IKeyValueStoreItemResultPtr & itemResult) = 0;
 
         virtual Common::ErrorCode TryAdd(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
             const unsigned char * value,
-            bool & added) = 0;
+            /* [out] */ bool & added) = 0;
 
         virtual Common::ErrorCode TryRemove(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-            bool & exists) = 0;
+            /* [out] */ bool & exists) = 0;
 
         virtual Common::ErrorCode TryUpdate(
             ITransactionBasePtr const & transaction,
@@ -71,71 +71,71 @@ namespace Api
             Common::Win32Long valueSizeInBytes,
             const unsigned char * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-            bool & exists) = 0;
+            /* [out] */ bool & exists) = 0;
 
         virtual Common::ErrorCode TryGet(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            IKeyValueStoreItemResultPtr & itemResult) = 0;
+            /* [out] */ IKeyValueStoreItemResultPtr & itemResult) = 0;
 
         virtual Common::ErrorCode GetMetadata(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            IKeyValueStoreItemMetadataResultPtr & itemMetadataResult) = 0;
+            /* [out] */ IKeyValueStoreItemMetadataResultPtr & itemMetadataResult) = 0;
 
         virtual Common::ErrorCode TryGetMetadata(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            IKeyValueStoreItemMetadataResultPtr & itemMetadataResult) = 0;
+            /* [out] */ IKeyValueStoreItemMetadataResultPtr & itemMetadataResult) = 0;
 
         virtual Common::ErrorCode Contains(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            bool & result) = 0;
+            /* [out] */ bool & result) = 0;
 
         virtual Common::ErrorCode Enumerate(
             ITransactionBasePtr const & transaction,
-            IKeyValueStoreItemEnumeratorPtr & itemEnumerator) = 0;
+            /* [out] */ IKeyValueStoreItemEnumeratorPtr & itemEnumerator) = 0;
 
         virtual Common::ErrorCode EnumerateByKey(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             bool strictPrefix,
-            IKeyValueStoreItemEnumeratorPtr & itemEnumerator) = 0;
+            /* [out] */ IKeyValueStoreItemEnumeratorPtr & itemEnumerator) = 0;
 
         virtual Common::ErrorCode EnumerateMetadata(
             ITransactionBasePtr const & transaction,
-            IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
+            /* [out] */ IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
 
         virtual Common::ErrorCode EnumerateMetadataByKey(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             bool strictPrefix,
-            IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
+            /* [out] */ IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
 
         virtual Common::ErrorCode Backup(
             std::wstring const & dir) = 0;
 
         virtual Common::AsyncOperationSPtr BeginBackup(
-            std::wstring const & backupDirectory,
-            FABRIC_STORE_BACKUP_OPTION backupOption,
-            IStorePostBackupHandlerPtr const & postBackupHandler,
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent) = 0;
+            /* [in] */ std::wstring const & backupDirectory,
+            /* [in] */ FABRIC_STORE_BACKUP_OPTION backupOption,
+            /* [in] */ IStorePostBackupHandlerPtr const & postBackupHandler,
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & parent) = 0;
 
         virtual Common::ErrorCode EndBackup(
-            Common::AsyncOperationSPtr const & operation) = 0;
+            /* [in] */ Common::AsyncOperationSPtr const & operation) = 0;
 
         virtual Common::ErrorCode Restore(
             std::wstring const & dir) = 0;
 
         virtual Common::AsyncOperationSPtr BeginRestore(
-            std::wstring const & backupDirectory,
+            /* [in] */ std::wstring const & backupDirectory,
             Store::RestoreSettings const &,
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent) = 0;
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & parent) = 0;
 
         virtual Common::ErrorCode EndRestore(
-            Common::AsyncOperationSPtr const & operation) = 0;
+            /* [in] */ Common::AsyncOperationSPtr const & operation) = 0;
     };
 }

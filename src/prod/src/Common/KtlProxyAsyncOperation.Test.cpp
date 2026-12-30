@@ -32,8 +32,8 @@ namespace Common
 
     public:
         SfStatus KtlStartServer(
-        KAsyncContextBase* const ParentAsync,
-        KAsyncContextBase::CompletionCallback Completion)
+        /* [in] */ KAsyncContextBase* const ParentAsync,
+        /* [in] */ KAsyncContextBase::CompletionCallback Completion)
         {
             Start(ParentAsync, Completion);
             return STATUS_SUCCESS;
@@ -62,8 +62,8 @@ namespace Common
         }
 
         AsyncOperationSPtr BeginStart(
-            Common::AsyncCallback const& callback,
-            Common::AsyncOperationSPtr const& parent)
+            /* [in] */ Common::AsyncCallback const& callback,
+            /* [in] */ Common::AsyncOperationSPtr const& parent)
         {
             return AllocableAsyncOperation::CreateAndStart<FabricKtlServerOp>(
                 ktlServer_->GetThisAllocator(),
@@ -73,7 +73,7 @@ namespace Common
         }
 
         ErrorCode EndStart(
-            Common::AsyncOperationSPtr const& operation)
+            /* [in] */ Common::AsyncOperationSPtr const& operation)
         {
             return FabricKtlServerOp::End(operation);
         }
@@ -100,8 +100,8 @@ namespace Common
             }
 
             SfStatus StartKtlAsyncOperation(
-                KAsyncContextBase* const parentAsyncContext,
-                KAsyncContextBase::CompletionCallback callback)
+                /* [in] */ KAsyncContextBase* const parentAsyncContext,
+                /* [in] */ KAsyncContextBase::CompletionCallback callback)
             {
                 KtlTestServer* server = thisKtlOperation_.DownCast<KtlTestServer>();
                 return server->KtlStartServer(

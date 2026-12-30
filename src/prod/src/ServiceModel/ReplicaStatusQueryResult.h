@@ -24,11 +24,11 @@ namespace ServiceModel
         FABRIC_SERVICE_REPLICA_KIND get_Kind() const { return kind_; }
 
         virtual void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const;
         
         virtual Common::ErrorCode FromPublicApi(
-            FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult);
+            /* [in] */ FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult);
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         virtual std::wstring ToString() const;
@@ -38,7 +38,7 @@ namespace ServiceModel
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            Serialization::FabricTypeInformation & typeInformation) const;
+            /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
         static ReplicaStatusQueryResult * CreateNew(FABRIC_SERVICE_REPLICA_KIND role);
 

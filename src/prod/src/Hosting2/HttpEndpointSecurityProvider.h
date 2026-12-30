@@ -115,7 +115,7 @@ namespace Hosting2
 
         static Common::ErrorCode GetSddl(
             std::wstring const & principalSid, 
-            std::wstring & sddl);
+            /* [out] */ std::wstring & sddl);
 
         Common::ErrorCode CleanupSharedPortCert(PortCertRefSPtr const & portCertRef);
         Common::ErrorCode CleanupSharedPortAcl(PortAclRefSPtr const & portAclRef);

@@ -17,7 +17,7 @@ namespace Management
 
         public:
             ProcessCreateUploadSessionRequestAsyncOperation(
-                RequestManager & requestManager,
+                /* [in] */ RequestManager & requestManager,
                 CreateUploadSessionRequest && createMessage,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -27,7 +27,7 @@ namespace Management
 
             virtual ~ProcessCreateUploadSessionRequestAsyncOperation();
 
-            virtual void WriteTrace(Common::ErrorCode const &error) override;
+            virtual void WriteTrace(/* [in] */ Common::ErrorCode const &error) override;
 
             __declspec(property(get = get_StoreRelativePath)) std::wstring const & StoreRelativePath;
             std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
@@ -45,7 +45,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                Transport::MessageUPtr & reply,
+                /* [out] */ Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);
 
             Common::ErrorCode ValidateRequest();

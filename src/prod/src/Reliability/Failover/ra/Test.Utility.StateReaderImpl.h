@@ -3507,9 +3507,9 @@ namespace Reliability
                     static void ReadLSNInformation(
                         Reader & reader,
                         ErrorLogger & errLogger,
-                        int64 & firstAcknowledgedLSN,
-                        int64 & lastAcknowledegedLSN,
-                        Reliability::ReplicaDeactivationInfo & replicaDeactivationInfo)
+                        /* [out] */ int64 & firstAcknowledgedLSN,
+                        /* [out] */ int64 & lastAcknowledegedLSN,
+                        /* [out] */ Reliability::ReplicaDeactivationInfo & replicaDeactivationInfo)
                     {
                         firstAcknowledgedLSN = FABRIC_INVALID_SEQUENCE_NUMBER;
                         lastAcknowledegedLSN = FABRIC_INVALID_SEQUENCE_NUMBER;

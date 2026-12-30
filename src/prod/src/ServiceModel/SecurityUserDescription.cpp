@@ -142,7 +142,7 @@ bool SecurityUserDescription::operator != (SecurityUserDescription const & other
     return !(*this == other);
 }
 
-void SecurityUserDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void SecurityUserDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecurityUserDescription { ");
     w.Write("Name = {0}, ", Name);
@@ -403,9 +403,9 @@ void SecurityUserDescription::clear()
 }
 
 void SecurityUserDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    map<wstring, wstring> const& sids,
-    FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ map<wstring, wstring> const& sids,
+    /* [out] */ FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const
 {
     auto iter = sids.find(this->Name);
     ASSERT_IF(iter == sids.end(), "Name {0} not found in sids", this->Name);

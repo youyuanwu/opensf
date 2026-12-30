@@ -29,7 +29,7 @@ namespace Api
 
         HRESULT STDMETHODCALLTYPE GetProperty(
             ULONG operationIndexInRequest,
-            IFabricPropertyValueResult ** property);
+            /* [out] */ IFabricPropertyValueResult ** property);
 
     private:
          IPropertyBatchResultPtr impl_;

@@ -93,7 +93,7 @@ class FileTransferGateway::UploadChunkAsyncOperation
 
 public:
     UploadChunkAsyncOperation(
-        FileTransferGateway & owner,
+        /* [in] */ FileTransferGateway & owner,
         wstring const & serviceName,
         wstring const & storeRelativePath,
         bool const shouldOverwrite,

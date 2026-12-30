@@ -52,8 +52,8 @@ ServiceHealth::~ServiceHealth()
 }
 
 Common::ErrorCode ServiceHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_HEALTH & publicServiceHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_HEALTH & publicServiceHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -174,7 +174,7 @@ Common::ErrorCode ServiceHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ServiceHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceHealth::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

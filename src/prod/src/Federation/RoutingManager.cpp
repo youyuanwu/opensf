@@ -30,7 +30,7 @@ StringLiteral const TraceFault("Fault");
 StringLiteral const TraceIgnore("Ignore");
 StringLiteral const TraceExpire("Expire");
 
-RoutingManager::RoutingManager(SiteNode & siteNode)
+RoutingManager::RoutingManager(/* [in] */ SiteNode & siteNode)
     : siteNode_(siteNode)
 {
 }
@@ -40,7 +40,7 @@ RoutingManager::~RoutingManager()
 }
 
 RoutingHeader RoutingManager::GetRoutingHeader(
-    Message & message,
+    /* [in] */ Message & message,
     NodeInstance const & target,
     wstring const & toRing,
     TimeSpan expiration,
@@ -139,7 +139,7 @@ shared_ptr<AsyncOperation> RoutingManager::BeginRouteRequest(
     return this->InternalBeginRoute(std::move(request), true, nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
 }
 
-ErrorCode RoutingManager::EndRouteRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
+ErrorCode RoutingManager::EndRouteRequest(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
 {
     auto error = RouteAsyncOperation::End(operation, reply);
 
@@ -178,10 +178,10 @@ void RoutingManager::SendReply(
 }
 
 void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
-    MessageUPtr & message,
+    /* [in][out] */ MessageUPtr & message,
     PartnerNodeSPtr const & from,
     RoutingHeader const & routingHeader,
-    RequestReceiverContextUPtr && requestReceiverContext,
+    /* [in][out] */ RequestReceiverContextUPtr && requestReceiverContext,
     bool sendRoutingAck)
 {
     bool removed = message->Headers.TryRemoveHeader<RoutingHeader>();
@@ -233,7 +233,7 @@ void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
         messageId);
 }
 
-void RoutingManager::PreProcessRoutedMessages(Message & message, RequestReceiverContextUPtr & requestReceiverContext)
+void RoutingManager::PreProcessRoutedMessages(/* [in] */ Message & message, /* [in][out] */ RequestReceiverContextUPtr & requestReceiverContext)
 {
     ASSERT_IF(message.FaultErrorCodeValue != ErrorCodeValue::Success, "Should be success");
 
@@ -551,7 +551,7 @@ void RoutingManager::OnRouteReply(RoutingContextUPtr && context, bool sendRoutin
 
 // Return true if we can continue to process this message or false if the current node must wait for events that changes the token or neighborhood
 // If returning false the context will moved to a list else it will remain
-bool RoutingManager::TryGetRoutingHop(RoutingContextUPtr & context, wstring const & toRing, PartnerNodeSPtr & closestNode, bool & thisOwnsRoutingToken)
+bool RoutingManager::TryGetRoutingHop(/* [in] */ RoutingContextUPtr & context, wstring const & toRing, /* [out] */ PartnerNodeSPtr & closestNode, /* [out] */ bool & thisOwnsRoutingToken)
 {
     // We need the lock here in case we decide to hold the message, but the events come in before adding to the list.  Taking the lock now will prevent the
     // processing from happening until this has completed.

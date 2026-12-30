@@ -44,7 +44,7 @@ namespace Naming
 
         static ErrorCode End(AsyncOperationSPtr const &);
 
-        static ErrorCode End(AsyncOperationSPtr const &, ::FABRIC_SEQUENCE_NUMBER &);
+        static ErrorCode End(AsyncOperationSPtr const &, /* [out] */ ::FABRIC_SEQUENCE_NUMBER &);
 
     private:
         void OnCommitComplete(AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
@@ -59,8 +59,8 @@ namespace Naming
     // ***********
 
     NamingStore::NamingStore(
-        Store::IReplicatedStore & replicatedStore,
-        StoreServiceProperties & properties,
+        /* [in] */ Store::IReplicatedStore & replicatedStore,
+        /* [in] */ StoreServiceProperties & properties,
         Common::Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId)
       : iReplicatedStore_(replicatedStore)
@@ -148,7 +148,7 @@ namespace Naming
         TransactionSPtr const & txSPtr, 
         wstring const & type, 
         wstring const & key, 
-        int64 & result)
+        /* [out] */ int64 & result)
     {
         // TODO: Optimize with GetSequenceNumber API from v2 stack
         //
@@ -160,8 +160,8 @@ namespace Naming
         TransactionSPtr const & txSPtr, 
         wstring const & type, 
         wstring const & key, 
-        int64 & result,
-        EnumerationSPtr & enumSPtr)
+        /* [out] */ int64 & result,
+        /* [out] */ EnumerationSPtr & enumSPtr)
     {
         ErrorCode error = iReplicatedStore_.CreateEnumerationByTypeAndKey(txSPtr, type, key, enumSPtr);
 
@@ -200,7 +200,7 @@ namespace Naming
         return error;
     }
 
-    ErrorCode NamingStore::GetCurrentProgress(int64 & lsn)
+    ErrorCode NamingStore::GetCurrentProgress(/* [out] */ int64 & lsn)
     {
         return iReplicatedStore_.GetLastCommittedSequenceNumber(lsn);
     }
@@ -453,7 +453,7 @@ namespace Naming
         wstring const & storeType,
         wstring const & storeKey,
         size_t operationIndex,
-        NamePropertyResult & result)
+        /* [out] */ NamePropertyResult & result)
     {
         vector<byte> buffer;
         int64 sequenceNumber;
@@ -499,7 +499,7 @@ namespace Naming
         EnumerationSPtr const & enumSPtr,
         NamePropertyOperationType::Enum operationType,
         size_t operationIndex,
-        NamePropertyResult & result)
+        /* [out] */ NamePropertyResult & result)
     {
         NamePropertyStoreData nameProperty;
         ErrorCode error = this->ReadCurrentData<NamePropertyStoreData>(enumSPtr, nameProperty);
@@ -545,7 +545,7 @@ namespace Naming
         return CommitAsyncOperation::End(operation);
     }
 
-    ErrorCode NamingStore::EndCommit(AsyncOperationSPtr const & operation, FABRIC_SEQUENCE_NUMBER & lsn)
+    ErrorCode NamingStore::EndCommit(AsyncOperationSPtr const & operation, /* [out] */ FABRIC_SEQUENCE_NUMBER & lsn)
     {
         return CommitAsyncOperation::End(operation, lsn);
     }
@@ -568,11 +568,11 @@ namespace Naming
     template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, PartitionedServiceDescriptor const &, wstring const &, wstring const &, int64);
     template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, ServiceUpdateDescription const &, wstring const &, wstring const &, int64);
 
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, HierarchyNameData const &, wstring const &, wstring const &, int64 &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NameData const &, wstring const &, wstring const &, int64 &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NamePropertyStoreData const &, wstring const &, wstring const &, int64 &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, PartitionedServiceDescriptor const &, wstring const &, wstring const &, int64 &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, ServiceUpdateDescription const &, wstring const &, wstring const &, int64 &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, HierarchyNameData const &, wstring const &, wstring const &, /* [in][out] */ int64 &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NameData const &, wstring const &, wstring const &, /* [in][out] */ int64 &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NamePropertyStoreData const &, wstring const &, wstring const &, /* [in][out] */ int64 &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, PartitionedServiceDescriptor const &, wstring const &, wstring const &, /* [in][out] */ int64 &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, ServiceUpdateDescription const &, wstring const &, wstring const &, /* [in][out] */ int64 &);
 
     template <class T>
     ErrorCode NamingStore::TryWriteData(
@@ -596,7 +596,7 @@ namespace Naming
         T const & data,
         std::wstring const & type,
         std::wstring const & key,
-        int64 & currentSequenceNumber)
+        /* [in][out] */ int64 & currentSequenceNumber)
     {
         KBuffer::SPtr bufferSPtr;
         auto error = KtlFabricSerializer::Serialize(&data, bufferSPtr);
@@ -652,19 +652,19 @@ namespace Naming
         return error;
     }        
 
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, HierarchyNameData &, int64 &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, NameData &, int64 &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, NamePropertyStoreData &, int64 &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, PartitionedServiceDescriptor &, int64 &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, ServiceUpdateDescription &, int64 &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ HierarchyNameData &, /* [out] */ int64 &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ NameData &, /* [out] */ int64 &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ NamePropertyStoreData &, /* [out] */ int64 &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ PartitionedServiceDescriptor &, /* [out] */ int64 &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ ServiceUpdateDescription &, /* [out] */ int64 &);
 
     template <class T>
     ErrorCode NamingStore::TryReadData(
         TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        T & result,
-        int64 & currentSequenceNumber)
+        /* [out] */ T & result,
+        /* [out] */ int64 & currentSequenceNumber)
     {
         std::vector<byte> buffer;
         auto error = iReplicatedStore_.ReadExact(txSPtr, type, key, buffer, currentSequenceNumber);
@@ -673,14 +673,14 @@ namespace Naming
         return FabricSerializer::Deserialize(result, buffer);
     }
 
-    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, HierarchyNameData  & result);
-    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, NameData  & result);
-    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, NamePropertyStoreData  & result);
-    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, PartitionedServiceDescriptor  & result);
-    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, ServiceUpdateDescription  & result);
+    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ HierarchyNameData  & result);
+    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ NameData  & result);
+    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ NamePropertyStoreData  & result);
+    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ PartitionedServiceDescriptor  & result);
+    template ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ ServiceUpdateDescription  & result);
 
     template <class T>
-    ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, T & result)
+    ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ T & result)
     {
         std::vector<byte> buffer;
         ErrorCode error = enumSPtr->CurrentValue(buffer);
@@ -741,7 +741,7 @@ namespace Naming
         return AsyncOperation::End<CommitAsyncOperation>(operation)->Error;
     }
 
-    ErrorCode NamingStore::CommitAsyncOperation::End(AsyncOperationSPtr const & operation, FABRIC_SEQUENCE_NUMBER & result)
+    ErrorCode NamingStore::CommitAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ FABRIC_SEQUENCE_NUMBER & result)
     {
         auto casted = AsyncOperation::End<CommitAsyncOperation>(operation);
 

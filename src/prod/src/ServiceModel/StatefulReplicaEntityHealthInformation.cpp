@@ -39,9 +39,9 @@ StatefulReplicaEntityHealthInformation::StatefulReplicaEntityHealthInformation(
 }
 
 ErrorCode StatefulReplicaEntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto replicaHealthInformation = heap.AddItem<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH_REPORT>();
     replicaHealthInformation->PartitionId = partitionId_.AsGUID();
@@ -55,8 +55,8 @@ ErrorCode StatefulReplicaEntityHealthInformation::ToPublicApi(
 
 ErrorCode StatefulReplicaEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    HealthInformation & commonHealthInformation,
-    AttributeList & attributes)
+    /* [in][out] */ HealthInformation & commonHealthInformation,
+    /* [out] */ AttributeList & attributes)
 {
     (void)attributes;
 

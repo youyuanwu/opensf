@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessPrefixResolveRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);

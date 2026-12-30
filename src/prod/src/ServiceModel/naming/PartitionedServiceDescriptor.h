@@ -38,22 +38,22 @@ namespace Naming
         static Common::ErrorCode Create(
             Reliability::ServiceDescription const &,
             std::vector<Reliability::ConsistencyUnitDescription> const &,
-            PartitionedServiceDescriptor &);
+            /* [out] */ PartitionedServiceDescriptor &);
 
         static Common::ErrorCode Create(
             Reliability::ServiceDescription const & service,
             int64 minPartitionIdInclusive,
             int64 maxPartitionIdInclusive,
-            PartitionedServiceDescriptor &);
+            /* [out] */ PartitionedServiceDescriptor &);
 
         static Common::ErrorCode Create(
             Reliability::ServiceDescription const & service,
-            PartitionedServiceDescriptor &);
+            /* [out] */ PartitionedServiceDescriptor &);
 
         static Common::ErrorCode Create(
             Reliability::ServiceDescription const & service,
             std::vector<std::wstring> const & partitionNames,
-            PartitionedServiceDescriptor &);
+            /* [out] */ PartitionedServiceDescriptor &);
 
         __declspec(property(get=get_Service)) Reliability::ServiceDescription const & Service;
         Reliability::ServiceDescription const & get_Service() const { return service_; }
@@ -115,7 +115,7 @@ namespace Naming
 
         // Note: The Public API struct FABRIC_SERVICE_DESCRIPTION does not contain CUID information. This means converting back and forth
         // across that barrier will result in different CUIDs.
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_DESCRIPTION & serviceDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_DESCRIPTION & serviceDescription) const;
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_DESCRIPTION const & serviceDescription);
         Common::ErrorCode FromWrapper(ServiceModel::PartitionedServiceDescWrapper const& psdWrapper);
         void ToWrapper(ServiceModel::PartitionedServiceDescWrapper &psdWrapper) const;
@@ -123,15 +123,15 @@ namespace Naming
         bool ServiceContains(PartitionKey const &) const;
         bool ServiceContains(PartitionInfo const &) const;
         bool ServiceContains(Reliability::ConsistencyUnitId const &) const;
-        bool TryGetCuid(PartitionKey const &, Reliability::ConsistencyUnitId &) const;
-        bool TryGetPartitionIndex(PartitionKey const &, int & partitionIndex) const;
+        bool TryGetCuid(PartitionKey const &, /* [out] */ Reliability::ConsistencyUnitId &) const;
+        bool TryGetPartitionIndex(PartitionKey const &, /* [out] */ int & partitionIndex) const;
 
         // For tooling usage - prefer instance functions in product code
         //
-        static bool TryGetPartitionRange( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int partitionIndex, int64 & low, int64 & high);
-        static bool TryGetPartitionIndex( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int64 key, int & partitionIndex);
+        static bool TryGetPartitionRange( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int partitionIndex, /* [out] */ int64 & low, /* [out] */ int64 & high);
+        static bool TryGetPartitionIndex( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int64 key, /* [out] */ int & partitionIndex);
 
-        bool TryGetPartitionInfo(Reliability::ConsistencyUnitId const &, PartitionInfo &) const;
+        bool TryGetPartitionInfo(Reliability::ConsistencyUnitId const &, /* [out] */ PartitionInfo &) const;
         PartitionInfo GetPartitionInfo(Reliability::ConsistencyUnitId const &) const;
 
         FABRIC_PARTITION_KEY_TYPE GetPartitionKeyType() const;
@@ -142,12 +142,12 @@ namespace Naming
         void GenerateRandomCuids();
 
         std::vector<Reliability::ConsistencyUnitDescription> CreateConsistencyUnitDescriptions() const;
-        Common::ErrorCode AddNamedPartitions(std::vector<std::wstring> const &, std::vector<Reliability::ConsistencyUnitDescription> &);
-        Common::ErrorCode RemoveNamedPartitions(std::vector<std::wstring> const &, std::vector<Reliability::ConsistencyUnitDescription> &);
+        Common::ErrorCode AddNamedPartitions(std::vector<std::wstring> const &, /* [out] */ std::vector<Reliability::ConsistencyUnitDescription> &);
+        Common::ErrorCode RemoveNamedPartitions(std::vector<std::wstring> const &, /* [out] */ std::vector<Reliability::ConsistencyUnitDescription> &);
 
         void SortNamesForUpgradeDiff();
 
-        void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
+        void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
         void WriteToEtw(uint16 contextSequenceId) const;
         std::wstring ToString() const;
 
@@ -183,7 +183,7 @@ namespace Naming
             PartitionIndexCache();
 
             bool ContainsKey(TKey const &, std::vector<TKey> const &);
-            bool TryGetPartitionIndex(TKey const &, std::vector<TKey> const &, size_t &);
+            bool TryGetPartitionIndex(TKey const &, std::vector<TKey> const &, /* [out] */ size_t &);
 
         private:
             std::map<TKey, size_t> indexCache_;
@@ -244,7 +244,7 @@ namespace Naming
         static Common::ErrorCode TraceAndGetInvalidArgumentDetails(std::wstring &&);
         static Common::ErrorCode TraceAndGetErrorDetails(Common::ErrorCodeValue::Enum, std::wstring &&);
         
-        void GetPartitionRange(int partitionIndex, int64 & low, int64 & high) const;
+        void GetPartitionRange(int partitionIndex, /* [out] */ int64 & low, /* [out] */ int64 & high) const;
 
         static bool ArePartitionNamesValid(std::vector<std::wstring> const & partitionNames);
 

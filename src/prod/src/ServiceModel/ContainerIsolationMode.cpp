@@ -36,7 +36,7 @@ namespace ServiceModel
             }
         }
 
-        ErrorCode FromString(wstring const & value, Enum & val)
+        ErrorCode FromString(wstring const & value, /* [out] */ Enum & val)
         {
             if (value == L"process" || value == L"default")
             {

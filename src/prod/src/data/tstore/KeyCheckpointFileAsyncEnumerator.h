@@ -24,13 +24,13 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    KeyCheckpointFile& keyCheckpointFile,
-                    Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                    std::uint64_t startOffset,
-                    std::uint64_t endOffset,
-                    StoreTraceComponent & traceComponent,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                    /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                    /* [in] */ std::uint64_t startOffset,
+                    /* [in] */ std::uint64_t endOffset,
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -62,7 +62,7 @@ namespace Data
             {
                 return keyComparerSPtr_;
             }
-            void set_KeyComparer(IComparer<TKey>& value)
+            void set_KeyComparer(/* [in] */ IComparer<TKey>& value)
             {
                 keyComparerSPtr_ = &value;
             }
@@ -86,7 +86,7 @@ namespace Data
             }
 
             //todo: fix the interface to change int to ULONG
-            int Compare(KeyCheckpointFileAsyncEnumerator<TKey, TValue>& other) const
+            int Compare(/* [in] */ KeyCheckpointFileAsyncEnumerator<TKey, TValue>& other) const
             {
                 // Compare Keys
                 // todo: keyComparer_ may not be initialized. Is this a good design? shall we check keyComparer_ is not null here?
@@ -132,12 +132,12 @@ namespace Data
                 return 0;
             }
 
-            static int CompareEnumerators(KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & one, KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & two)
+            static int CompareEnumerators(/* [in] */ KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & one, /* [in] */ KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & two)
             {
                 return one->Compare(*two);
             }
 
-            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<bool> MoveNextAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 // Starting from state zero.
                 if (stateZero_)
@@ -283,8 +283,8 @@ namespace Data
             }
 
             KSharedPtr<KSharedArray<KSharedPtr<KeyData<TKey, TValue>>>> ReadBlock(
-                std::uint32_t blockSize,
-                BinaryReader& reader)
+                /* [in] */ std::uint32_t blockSize,
+                /* [in] */ BinaryReader& reader)
             {
                 std::uint32_t blockStartPosition = reader.Position;
                 std::uint32_t alignedBlockStartPosition = blockStartPosition - KeyChunkMetadata::Size;
@@ -336,7 +336,7 @@ namespace Data
                 return 0;
             }
 
-            std::uint32_t GetBlockSize(std::uint32_t chunkSize)
+            std::uint32_t GetBlockSize(/* [in] */ std::uint32_t chunkSize)
             {
                 // set block size to be a multiple of 4k bigger than the given value size.
                 if (chunkSize %  BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize == 0)
@@ -350,11 +350,11 @@ namespace Data
             }
 
             KeyCheckpointFileAsyncEnumerator(
-                KeyCheckpointFile& keyCheckpointFile,
-                Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                std::uint64_t startOffset,
-                std::uint64_t endOffset,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                /* [in] */ std::uint64_t startOffset,
+                /* [in] */ std::uint64_t endOffset,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             static const std::uint32_t ChunkSize = 64 * 1024;
             static const std::uint32_t ReadChunkSize = 32 * 1024;
@@ -378,11 +378,11 @@ namespace Data
 
         template<typename TKey, typename TValue>
         KeyCheckpointFileAsyncEnumerator<TKey, TValue>::KeyCheckpointFileAsyncEnumerator(
-            KeyCheckpointFile& keyCheckpointFile,
-            Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            std::uint64_t startOffset,
-            std::uint64_t endOffset,
-            StoreTraceComponent & traceComponent)
+            /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            /* [in] */ std::uint64_t startOffset,
+            /* [in] */ std::uint64_t endOffset,
+            /* [in] */ StoreTraceComponent & traceComponent)
             :keyCheckpointFileSPtr_(&keyCheckpointFile),
             keySerializerSPtr_(&keySerializer),
             startOffset_(startOffset),

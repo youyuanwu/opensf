@@ -25,9 +25,9 @@
 #include "ValidateLinuxLog.h"
 
 ktl::StatusCode AsyncValidateLinuxLogForDDContext::Create(
-	AsyncValidateLinuxLogForDDContext::SPtr& Context,
-	KAllocator& Allocator,
-	std::uint32_t AllocationTag
+	/* [out] */ AsyncValidateLinuxLogForDDContext::SPtr& Context,
+	/* [in] */ KAllocator& Allocator,
+	/* [in] */ std::uint32_t AllocationTag
 	)
 {
 	ktl::StatusCode status;
@@ -58,9 +58,9 @@ ktl::StatusCode AsyncValidateLinuxLogForDDContext::Create(
 
 void
 AsyncValidateLinuxLogForDDContext::StartValidate(
-	const wchar_t* LogFile,
-	KAsyncContextBase* const ParentAsyncContext,
-	KAsyncContextBase::CompletionCallback CallbackPtr)
+	/* [in] */ const wchar_t* LogFile,
+	/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+	/* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
 	_LogFile = LogFile;
 	Start(ParentAsyncContext, CallbackPtr);

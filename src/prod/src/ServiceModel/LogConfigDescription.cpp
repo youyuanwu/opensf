@@ -113,8 +113,8 @@ void LogConfigDescription::clear()
 }
 
 ErrorCode LogConfigDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_LOG_CONFIG_DESCRIPTION & fabricLogConfigDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_LOG_CONFIG_DESCRIPTION & fabricLogConfigDesc) const
 {
     fabricLogConfigDesc.Driver = heap.AddString(this->Driver);
 

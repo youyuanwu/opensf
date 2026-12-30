@@ -34,7 +34,7 @@ Revision History:
 
 
 void KAWIpcPipe::CloseSocketHandleFd(
-    SOCKETHANDLEFD SocketHandleFd
+    /* [in] */ SOCKETHANDLEFD SocketHandleFd
     )
 {
     shutdown(SocketHandleFd.Get(), SHUT_RDWR);
@@ -47,7 +47,7 @@ const std::uint32_t KAWIpcPipe::_OperationLinkageOffset = FIELD_OFFSET(KAWIpcPip
                                                                _ListEntry);
 
 ktl::StatusCode KAWIpcPipe::AddOperation(
-    KAWIpcPipeAsyncOperation& Operation
+    /* [in] */ KAWIpcPipeAsyncOperation& Operation
     )
 {
     //
@@ -64,7 +64,7 @@ ktl::StatusCode KAWIpcPipe::AddOperation(
 }
 
 ktl::StatusCode KAWIpcPipe::RemoveOperation(
-    KAWIpcPipeAsyncOperation& Operation
+    /* [in] */ KAWIpcPipeAsyncOperation& Operation
     )
 {
     KAWIpcPipeAsyncOperation* operation = nullptr;
@@ -113,8 +113,8 @@ KAWIpcPipe::AsyncSendData::AsyncSendData()
 }
 
 KAWIpcPipe::AsyncSendData::AsyncSendData(
-    KAWIpcPipe& Pipe,
-    SOCKETHANDLEFD SocketHandleFd
+    /* [in] */ KAWIpcPipe& Pipe,
+    /* [in] */ SOCKETHANDLEFD SocketHandleFd
     )
 {
     _Pipe = &Pipe;
@@ -127,7 +127,7 @@ KAWIpcPipe::AsyncSendData::~AsyncSendData()
 }
 
 ktl::StatusCode KAWIpcPipe::CreateAsyncSendData(
-    AsyncSendData::SPtr& Context)
+    /* [out] */ AsyncSendData::SPtr& Context)
 {
     KAWIpcPipe::AsyncSendData::SPtr context;
     
@@ -149,10 +149,10 @@ ktl::StatusCode KAWIpcPipe::CreateAsyncSendData(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPipe::SendDataAsync(
-	bool IsFdData,
-    KBuffer& Data,
-    std::uint32_t& BytesSent,
-    KAsyncContextBase* const ParentAsyncContext
+	/* [in] */ bool IsFdData,
+    /* [in] */ KBuffer& Data,
+    /* [out] */ std::uint32_t& BytesSent,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     KCoService$ApiEntry(true);
@@ -353,8 +353,8 @@ KAWIpcPipe::AsyncReceiveData::AsyncReceiveData()
 }
 
 KAWIpcPipe::AsyncReceiveData::AsyncReceiveData(
-    KAWIpcPipe& Pipe,
-    SOCKETHANDLEFD SocketHandleFd
+    /* [in] */ KAWIpcPipe& Pipe,
+    /* [in] */ SOCKETHANDLEFD SocketHandleFd
     )
 {
     _Pipe = &Pipe;
@@ -367,7 +367,7 @@ KAWIpcPipe::AsyncReceiveData::~AsyncReceiveData()
 }
 
 ktl::StatusCode KAWIpcPipe::CreateAsyncReceiveData(
-    AsyncReceiveData::SPtr& Context)
+    /* [out] */ AsyncReceiveData::SPtr& Context)
 {
     KAWIpcPipe::AsyncReceiveData::SPtr context;
     
@@ -389,10 +389,10 @@ ktl::StatusCode KAWIpcPipe::CreateAsyncReceiveData(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPipe::ReceiveDataAsync(
-	bool IsFdData,
-    KBuffer& Data,
-    std::uint32_t& BytesReceived,
-    KAsyncContextBase* const ParentAsyncContext
+	/* [in] */ bool IsFdData,
+    /* [in][out] */ KBuffer& Data,
+    /* [out] */ std::uint32_t& BytesReceived,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     KCoService$ApiEntry(true);

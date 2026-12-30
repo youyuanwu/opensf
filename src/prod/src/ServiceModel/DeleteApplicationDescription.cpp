@@ -89,7 +89,7 @@ void DeleteApplicationDescription::FillEventData(TraceEventContext & context) co
     context.Write<bool>(isForce_);
 }
 
-void DeleteApplicationDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeleteApplicationDescription::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeleteApplicationDescription({0}: {1})", applicationName_, isForce_);
 }

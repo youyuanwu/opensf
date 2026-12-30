@@ -20,9 +20,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                IComparer<TKey>& keyComparer,
-                KAllocator& allocator,
-                SPtr& result)
+                /* [in] */ IComparer<TKey>& keyComparer,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(CONSOLIDATEDSTORECOMPONENT_TAG, allocator) ConsolidatedStoreComponent(keyComparer);
@@ -50,7 +50,7 @@ namespace Data
                 return size_.load();
             }
 
-            void Add(TKey& key, VersionedItem<TValue>& value)
+            void Add(/* [in] */ TKey& key, /* [in] */ VersionedItem<TValue>& value)
             {
                 KInvariant(value.GetRecordKind() != RecordKind::DeletedVersion);
                 KSharedPtr<VersionedItem<TValue>> valueSPtr = &value;
@@ -67,7 +67,7 @@ namespace Data
                 }
             }
 
-            void Update(TKey& key, VersionedItem<TValue>& value)
+            void Update(/* [in] */ TKey& key, VersionedItem<TValue>& value)
             {
                 auto existingValue = Read(key);
                 ASSERT_IFNOT(existingValue != nullptr, "Existing value should not be null");
@@ -111,14 +111,14 @@ namespace Data
                 ASSERT_IFNOT(size >= 0, "Size {0} should not be negative", size);
             }
 
-            KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const
+            KSharedPtr<VersionedItem<TValue>> Read(/* [in] */ TKey& key) const
             {
                 KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
                 componentSPtr_->TryGetValue(key, versionedItemSPtr);
                 return versionedItemSPtr;
             }
 
-            KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visibilitySequenceNumber) const
+            KSharedPtr<VersionedItem<TValue>> Read(/* [in] */ TKey& key, /* [in] */ std::int64_t visibilitySequenceNumber) const
             {
                KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = Read(key);
 
@@ -130,7 +130,7 @@ namespace Data
                return nullptr;
             }
 
-            bool ContainsKey(TKey& key) const
+            bool ContainsKey(/* [in] */ TKey& key) const
             {
                 return componentSPtr_->ContainsKey(key);
             }
@@ -154,14 +154,14 @@ namespace Data
                 return enumerator.RawPtr();
             }
 
-            void DecrementSize(std::int64_t size)
+            void DecrementSize(/* [in] */ std::int64_t size)
             {
                // Decrement value size on sweep.
                auto remaining = size_ -= size;
                ASSERT_IFNOT(remaining >= 0, "Size {0} should not be negative", remaining);
             }
 
-            void AddToMemorySize(std::int64_t size)
+            void AddToMemorySize(/* [in] */ std::int64_t size)
             {
                // Preethas : These elements could be present in one of the delta states but the size of consolidated state is incremented
                // It is okay to be approximate here.
@@ -171,12 +171,12 @@ namespace Data
 
         private:
             KSharedPtr<PartitionedSortedList<TKey, KSharedPtr<VersionedItem<TValue>>>> componentSPtr_;
-            ConsolidatedStoreComponent(IComparer<TKey>& keyComparer);
+            ConsolidatedStoreComponent(/* [in] */ IComparer<TKey>& keyComparer);
             std::atomic<std::int64_t> size_;
         };
 
         template <typename TKey, typename TValue>
-        ConsolidatedStoreComponent<TKey, TValue>::ConsolidatedStoreComponent(IComparer<TKey>& keyComparer) : size_(0)
+        ConsolidatedStoreComponent<TKey, TValue>::ConsolidatedStoreComponent(/* [in] */ IComparer<TKey>& keyComparer) : size_(0)
         {
            ktl::StatusCode status = PartitionedSortedList<TKey, KSharedPtr<VersionedItem<TValue>>>::Create(keyComparer, this->GetThisAllocator(), componentSPtr_);
            this->SetConstructorStatus(status);

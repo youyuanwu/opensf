@@ -38,15 +38,15 @@ namespace ServiceModel
         bool operator != (ClusterUpgradeHealthPolicy const & other) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & clusterHealthPolicyStr, ClusterUpgradeHealthPolicy & healthPolicy);
+        static Common::ErrorCode FromString(std::wstring const & clusterHealthPolicyStr, /* [in][out] */ ClusterUpgradeHealthPolicy & healthPolicy);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY const & publicClusterUpgradeHealthPolicy);
 
-        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const;
+        Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [in][out] */ FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const;
 
-        bool TryValidate(std::wstring & validationErrorMessage) const;
+        bool TryValidate(/* [in][out] */ std::wstring & validationErrorMessage) const;
                 
         FABRIC_FIELDS_02(maxPercentDeltaUnhealthyNodes_, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
 

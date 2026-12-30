@@ -15,8 +15,8 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 ComOperationDataStream::ComOperationDataStream(
-    PartitionedReplicaId const & traceId,
-    IOperationDataStream & innerOperationDataStream)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationDataStream & innerOperationDataStream)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -41,10 +41,10 @@ ComOperationDataStream::~ComOperationDataStream()
 }
 
 NTSTATUS ComOperationDataStream::Create(
-    PartitionedReplicaId const & traceId,
-    IOperationDataStream & innerOperationDataStream,
-    KAllocator & allocator,
-    Common::ComPointer<IFabricOperationDataStream> & object) noexcept
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationDataStream & innerOperationDataStream,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ Common::ComPointer<IFabricOperationDataStream> & object) noexcept
 {
     ComOperationDataStream * pointer = _new(TRANSACTIONALREPLICATOR_TAG, allocator) ComOperationDataStream(traceId, innerOperationDataStream);
 
@@ -58,8 +58,8 @@ NTSTATUS ComOperationDataStream::Create(
 }
 
 HRESULT ComOperationDataStream::BeginGetNext(
-    IFabricAsyncOperationCallback * callback,
-    IFabricAsyncOperationContext ** context) noexcept
+    /* [in] */ IFabricAsyncOperationCallback * callback,
+    /* [out] */ IFabricAsyncOperationContext ** context) noexcept
 {
     if (!callback)
     {
@@ -95,8 +95,8 @@ HRESULT ComOperationDataStream::BeginGetNext(
 }
 
 HRESULT ComOperationDataStream::EndGetNext(
-    IFabricAsyncOperationContext * context,
-    IFabricOperationData ** comOperationData) noexcept
+    /* [in] */ IFabricAsyncOperationContext * context,
+    /* [out] */ IFabricOperationData ** comOperationData) noexcept
 {
     if (!context)
     {

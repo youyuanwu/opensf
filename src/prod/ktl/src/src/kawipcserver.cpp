@@ -29,9 +29,9 @@ Revision History:
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServer::OpenAsync(
-    std::uint64_t SocketAddress,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ std::uint64_t SocketAddress,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     
@@ -167,8 +167,8 @@ Task KAWIpcServer::CloseTask()
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServer::OnIncomingConnection(
-    KAWIpcServerPipe& Pipe,
-    KAWIpcServerClientConnection::SPtr& PerClientConnection
+    /* [in] */ KAWIpcServerPipe& Pipe,
+    /* [out] */ KAWIpcServerClientConnection::SPtr& PerClientConnection
     )
 {
     KCoService$ApiEntry(true);
@@ -202,7 +202,7 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcServer::OnIncomingConnection(
 
 
 ktl::StatusCode KAWIpcServer::CreateServerPipeEndpoint(
-    KAWIpcServerPipeEndpoint::SPtr& Context
+    /* [out] */ KAWIpcServerPipeEndpoint::SPtr& Context
 )
 {
     KAWIpcServerPipeEndpoint::SPtr context;
@@ -224,7 +224,7 @@ ktl::StatusCode KAWIpcServer::CreateServerPipeEndpoint(
 }
 
 ktl::StatusCode KAWIpcServer::CreateServerClientConnection(
-    KSharedPtr<KAWIpcServerClientConnection>& Context
+    /* [out] */ KSharedPtr<KAWIpcServerClientConnection>& Context
 )
 {
     KService$ApiEntry(true);
@@ -251,7 +251,7 @@ const std::uint32_t KAWIpcServer::_ConnectionLinkageOffset = FIELD_OFFSET(KAWIpc
                                                                  _ListEntry);
 
 void KAWIpcServer::AddServerClientConnection(
-    KAWIpcServerClientConnection& Connection
+    /* [in] */ KAWIpcServerClientConnection& Connection
     )
 {
     //
@@ -267,7 +267,7 @@ void KAWIpcServer::AddServerClientConnection(
 }
 
 ktl::StatusCode KAWIpcServer::RemoveServerClientConnection(
-    KAWIpcServerClientConnection& Connection
+    /* [in] */ KAWIpcServerClientConnection& Connection
     )
 {
     KAWIpcServerClientConnection::SPtr connection = nullptr;
@@ -291,9 +291,9 @@ ktl::StatusCode KAWIpcServer::RemoveServerClientConnection(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServer::ShutdownServerClientConnection(
-    KAWIpcServerClientConnection& Connection,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride
+    /* [in] */ KAWIpcServerClientConnection& Connection,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride
     )
 {
     KCoService$ApiEntry(true);
@@ -385,9 +385,9 @@ KAWIpcServer::~KAWIpcServer()
 }
 
 ktl::StatusCode KAWIpcServer::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    KAWIpcServer::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ KAWIpcServer::SPtr& Context
 )
 {
     KAWIpcServer::SPtr context;

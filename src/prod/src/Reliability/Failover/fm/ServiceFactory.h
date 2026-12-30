@@ -24,7 +24,7 @@ namespace Reliability
 
         public:
             FailoverManagerServiceFactory(
-                Reliability::IReliabilitySubsystem & reliabilitySubsystem,
+                /* [in] */ Reliability::IReliabilitySubsystem & reliabilitySubsystem,
                 Common::EventHandler const & readyEvent, 
                 Common::EventHandler const & failureEvent,
                 Common::ComponentRoot const & root);
@@ -54,7 +54,7 @@ namespace Reliability
                 std::vector<byte> const & initializationData, 
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID replicaId,
-                Api::IStatefulServiceReplicaPtr & serviceReplica) override;
+                /* [out] */ Api::IStatefulServiceReplicaPtr & serviceReplica) override;
 
         private:
             Federation::FederationSubsystemSPtr federationSPtr_;

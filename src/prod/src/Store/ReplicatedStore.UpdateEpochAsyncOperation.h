@@ -13,7 +13,7 @@ namespace Store
 
     public:
         UpdateEpochAsyncOperation(
-            ReplicatedStore & owner,
+            /* [in] */ ReplicatedStore & owner,
             FABRIC_EPOCH const & epoch,
             FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
             Common::AsyncCallback const & callback, 

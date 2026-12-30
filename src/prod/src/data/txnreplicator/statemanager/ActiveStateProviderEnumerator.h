@@ -16,10 +16,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-                StateProviderFilterMode::FilterMode mode,
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+                /* [in] */ StateProviderFilterMode::FilterMode mode,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
             KeyValuePair<KUri::CSPtr, Metadata::SPtr> Current() override;
 
@@ -27,8 +27,8 @@ namespace Data
 
         private:
             NOFAIL ActiveStateProviderEnumerator(
-                IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-                StateProviderFilterMode::FilterMode mode);
+                /* [in] */ IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+                /* [in] */ StateProviderFilterMode::FilterMode mode);
 
         private:
             KSharedPtr<IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>>> enumerator_;

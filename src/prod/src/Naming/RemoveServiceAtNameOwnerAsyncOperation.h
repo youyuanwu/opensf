@@ -14,7 +14,7 @@ namespace Naming
     public:
         RemoveServiceAtNameOwnerAsyncOperation(
             Common::NamingUri const & name,
-            NamingStore & store,
+            /* [in] */ NamingStore & store,
             bool isDeletionComplete,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan const timeout,
@@ -22,7 +22,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
 
         static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation);
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, FABRIC_SEQUENCE_NUMBER & lsn);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, /* [out] */ FABRIC_SEQUENCE_NUMBER & lsn);
 
     protected:
         void OnStart(Common::AsyncOperationSPtr const & thisSPtr);

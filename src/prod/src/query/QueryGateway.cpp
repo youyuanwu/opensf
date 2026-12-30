@@ -124,7 +124,7 @@ public:
         TryComplete(operation->Parent, error);
     }
 
-    static ErrorCode End(AsyncOperationSPtr operation, MessageUPtr & replyMessage)
+    static ErrorCode End(AsyncOperationSPtr operation, /* [out] */ MessageUPtr & replyMessage)
     {
         auto casted = AsyncOperation::End<ProcessIncomingQueryOperation>(operation);
         auto error = casted->Error;
@@ -146,7 +146,7 @@ private:
     ErrorCode requestProcessingError_;
 };
 
-bool QueryGateway::TryGetQueryName(Message & gatewayRequestMessage, wstring &queryName)
+bool QueryGateway::TryGetQueryName(Message & gatewayRequestMessage, /* [out] */ wstring &queryName)
 {
     QueryRequestMessageBody requestMessageBody;
     if (!gatewayRequestMessage.GetBody(requestMessageBody))
@@ -188,7 +188,7 @@ AsyncOperationSPtr QueryGateway::BeginProcessIncomingQuery(
 
 ErrorCode QueryGateway::EndProcessIncomingQuery(
             AsyncOperationSPtr const & asyncOperation,
-            MessageUPtr & replyMessage)
+            /* [out] */ MessageUPtr & replyMessage)
 {
     return ProcessIncomingQueryOperation::End(asyncOperation, replyMessage);
 }

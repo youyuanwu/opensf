@@ -36,8 +36,8 @@ namespace Data
             //
             static const std::uint64_t DefaultLargeFileSizeThreshold = DefaultMediumFileSizeThreshold * 16;
 
-            static ktl::StatusCode Create(std::uint32_t mergeThreshold, KAllocator& allocator, SPtr& result);
-            static ktl::StatusCode Create(KAllocator& allocator, SPtr& result);
+            static ktl::StatusCode Create(/* [in] */ std::uint32_t mergeThreshold, /* [in] */ KAllocator& allocator, /* [out] */ SPtr& result);
+            static ktl::StatusCode Create(/* [in] */ KAllocator& allocator, /* [out] */ SPtr& result);
 
             __declspec (property(get = get_fileCountMergeThreshold, put = set_fileCountMergeThreshold)) std::uint32_t FileCountMergeThreshold;
             std::uint32_t get_fileCountMergeThreshold() const
@@ -45,14 +45,14 @@ namespace Data
                 return fileCountMergeThreshold_;
             }
 
-            void set_fileCountMergeThreshold(std::uint32_t count)
+            void set_fileCountMergeThreshold(/* [in] */ std::uint32_t count)
             {
                 fileCountMergeThreshold_ = count;
             }
 
-            std::uint32_t GetFileType(std::uint64_t fileSize);
+            std::uint32_t GetFileType(/* [in] */ std::uint64_t fileSize);
 
-            FileCountMergeConfiguration(std::uint32_t mergeThreshold);
+            FileCountMergeConfiguration(/* [in] */ std::uint32_t mergeThreshold);
 
         private:
             static const std::uint32_t DefaultMergeThreshold = 16;

@@ -63,7 +63,7 @@ void ListPager<T>::SetMaxResults(int64 maxResults)
 }
 
 template<class T>
-void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(wstring & continuationToken)
+void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(/* [in] */ wstring & continuationToken)
 {
     if (pagingStatus_ != nullptr)
     {

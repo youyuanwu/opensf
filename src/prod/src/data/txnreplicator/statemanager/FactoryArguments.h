@@ -32,12 +32,12 @@ namespace Data
 
         public:
             NOFAIL FactoryArguments(
-                KUri const & name,
-                std::int64_t stateProviderId,
-                KString const & typeName,
-                KGuid const & partitionId,
-                std::int64_t replicaId,
-                Data::Utilities::OperationData const * const initializationParameters = nullptr) noexcept;
+                /* [in] */ KUri const & name,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ KString const & typeName,
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ std::int64_t replicaId,
+                /* [in][optional] */ Data::Utilities::OperationData const * const initializationParameters = nullptr) noexcept;
 
         private:
             KUri::CSPtr name_;

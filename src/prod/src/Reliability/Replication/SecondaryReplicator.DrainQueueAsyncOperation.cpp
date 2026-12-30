@@ -28,7 +28,7 @@ using Common::Threadpool;
 using std::move;
 
 SecondaryReplicator::DrainQueueAsyncOperation::DrainQueueAsyncOperation(
-    SecondaryReplicator & parent,
+    /* [in] */ SecondaryReplicator & parent,
     bool requireServiceAck,
     DispatchQueueSPtr const & dispatchQueue,
     bool isCopyQueue,

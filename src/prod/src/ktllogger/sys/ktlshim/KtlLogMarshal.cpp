@@ -19,7 +19,7 @@ const std::uint32_t RequestMarshaller::KTLLOGGER_DEVICE_IOCTL;
 
 ktl::StatusCode
 RequestMarshaller::SetWriteIndex(
-    std::uint32_t WriteIndex
+    /* [in] */ std::uint32_t WriteIndex
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -51,9 +51,9 @@ RequestMarshaller::SetWriteIndex(
 
 ktl::StatusCode
 RequestMarshaller::WriteBytes(
-    /* ByteCount bytes */ std::uint8_t* Bytes,
-    std::uint32_t ByteCount,
-    std::uint32_t Alignment
+    /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+    /* [in] */ std::uint32_t ByteCount,
+    /* [in] */ std::uint32_t Alignment
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -98,7 +98,7 @@ RequestMarshaller::WriteBytes(
 
 ktl::StatusCode
 RequestMarshaller::WriteKBuffer(
-    KBuffer::SPtr& Buffer
+    /* [in] */ KBuffer::SPtr& Buffer
 )
 {
     ktl::StatusCode status;
@@ -137,9 +137,9 @@ RequestMarshaller::WriteKBuffer(
 ktl::StatusCode
 RequestMarshaller::WriteRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-    RvdLogStream::RecordMetadata& Record
+    /* [in] */ RvdLogStream::RecordMetadata& Record
 #else
-    RecordMetadata& Record
+    /* [in] */ RecordMetadata& Record
 #endif
 )
 {
@@ -188,9 +188,9 @@ RequestMarshaller::WriteRecordMetadata(
 ktl::StatusCode
 RequestMarshaller::WriteRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogStream::RecordMetadata>& Array
+    /* [in] */ KArray<RvdLogStream::RecordMetadata>& Array
 #else
-    KArray<RecordMetadata>& Array
+    /* [in] */ KArray<RecordMetadata>& Array
 #endif
 )
 {
@@ -220,9 +220,9 @@ RequestMarshaller::WriteRecordMetadataArray(
 ktl::StatusCode
 RequestMarshaller::WriteKtlLogContainerIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogId>& Array
+    /* [in] */ KArray<RvdLogId>& Array
 #else
-    KArray<KtlLogContainerId>& Array
+    /* [in] */ KArray<KtlLogContainerId>& Array
 #endif
 )
 {
@@ -252,9 +252,9 @@ RequestMarshaller::WriteKtlLogContainerIdArray(
 ktl::StatusCode
 RequestMarshaller::WriteKtlLogStreamIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogStreamId>& Array
+    /* [in] */ KArray<RvdLogStreamId>& Array
 #else
-    KArray<KtlLogStreamId>& Array
+    /* [in] */ KArray<KtlLogStreamId>& Array
 #endif
 )
 {
@@ -283,7 +283,7 @@ RequestMarshaller::WriteKtlLogStreamIdArray(
 
 ktl::StatusCode
 RequestMarshaller::WriteString(
-    KString::CSPtr String
+    /* [in] */ KString::CSPtr String
     )
 {
     ktl::StatusCode status;
@@ -330,7 +330,7 @@ RequestMarshaller::WriteString(
 //
 ktl::StatusCode
 RequestMarshaller::SetReadIndex(
-    std::uint32_t ReadIndex
+    /* [in] */ std::uint32_t ReadIndex
 )
 {
     if (ReadIndex > _MaxIndex)
@@ -343,9 +343,9 @@ RequestMarshaller::SetReadIndex(
 }
 
 ktl::StatusCode RequestMarshaller::ReadBytes(
-    /* ByteCount bytes */ std::uint8_t* Bytes,
-    std::uint32_t ByteCount,
-    std::uint32_t Alignment
+    /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+    /* [in] */ std::uint32_t ByteCount,
+    /* [in] */ std::uint32_t Alignment
 )
 {
     std::uint32_t bytesLeft;
@@ -379,7 +379,7 @@ ktl::StatusCode RequestMarshaller::ReadBytes(
 
 ktl::StatusCode
 RequestMarshaller::ReadObjectTypeAndId(
-    OBJECT_TYPEANDID& ObjectTypeAndId
+    /* [out] */ OBJECT_TYPEANDID& ObjectTypeAndId
 )
 {
     ktl::StatusCode status;
@@ -393,7 +393,7 @@ RequestMarshaller::ReadObjectTypeAndId(
 
 ktl::StatusCode
 RequestMarshaller::ReadKBuffer(
-    KBuffer::SPtr& Buffer
+    /* [out] */ KBuffer::SPtr& Buffer
 )
 {
     ktl::StatusCode status;
@@ -435,9 +435,9 @@ RequestMarshaller::ReadKBuffer(
 ktl::StatusCode
 RequestMarshaller::ReadRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-    RvdLogStream::RecordMetadata& Record
+    /* [in] */ RvdLogStream::RecordMetadata& Record
 #else
-    RecordMetadata& Record
+    /* [in] */ RecordMetadata& Record
 #endif
 )
 {
@@ -486,9 +486,9 @@ RequestMarshaller::ReadRecordMetadata(
 ktl::StatusCode
 RequestMarshaller::ReadRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogStream::RecordMetadata>& Array
+    /* [in] */ KArray<RvdLogStream::RecordMetadata>& Array
 #else
-    KArray<RecordMetadata>& Array
+    /* [in] */ KArray<RecordMetadata>& Array
 #endif
 )
 {
@@ -538,9 +538,9 @@ RequestMarshaller::ReadRecordMetadataArray(
 ktl::StatusCode
 RequestMarshaller::ReadKtlLogContainerIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogId>& Array
+    /* [in] */ KArray<RvdLogId>& Array
 #else
-    KArray<KtlLogContainerId>& Array
+    /* [in] */ KArray<KtlLogContainerId>& Array
 #endif
 )
 {
@@ -589,9 +589,9 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
 ktl::StatusCode
 RequestMarshaller::ReadKtlLogStreamIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogStreamId>& Array
+    /* [in] */ KArray<RvdLogStreamId>& Array
 #else
-    KArray<KtlLogStreamId>& Array
+    /* [in] */ KArray<KtlLogStreamId>& Array
 #endif
 )
 {
@@ -639,7 +639,7 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
 
 ktl::StatusCode
 RequestMarshaller::ReadString(
-    KString::CSPtr& String
+    /* [out] */ KString::CSPtr& String
 )
 {
     ktl::StatusCode status;
@@ -657,7 +657,7 @@ RequestMarshaller::ReadString(
 
 ktl::StatusCode
 RequestMarshaller::ReadString(
-    KString::SPtr& String
+    /* [out] */ KString::SPtr& String
 )
 {
     ktl::StatusCode status;
@@ -707,7 +707,7 @@ RequestMarshaller::RequestMarshaller()
 }
 
 RequestMarshaller::RequestMarshaller(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     _AllocationTag = AllocationTag;

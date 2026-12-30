@@ -39,7 +39,7 @@ UnreliableLeaseHelper::~UnreliableLeaseHelper()
 ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const &,
-    QueryResult &)
+    /* [out] */ QueryResult &)
 {
     wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Alias, name) ||
@@ -122,7 +122,7 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
 ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const &,
-    QueryResult &)
+    /* [out] */ QueryResult &)
 {
     wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Alias, name) ||

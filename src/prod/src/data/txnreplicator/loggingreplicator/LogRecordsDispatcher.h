@@ -27,7 +27,7 @@ namespace Data
             //
             // Invoked by the log writer after the log records have been written to disk
             //
-            void DispatchLoggedRecords(LoggedRecords const & loggedRecords);
+            void DispatchLoggedRecords(/* [in] */ LoggedRecords const & loggedRecords);
 
             // 
             // Invoked by loggingreplicatorimpl during change role to active secondary
@@ -42,13 +42,13 @@ namespace Data
         protected:
 
             LogRecordsDispatcher(
-                Utilities::PartitionedReplicaId const & traceId,
-                IOperationProcessor & processor,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IOperationProcessor & processor,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
             void PrepareToProcessRecord(
-                LogRecordLib::LogRecord & record,
-                RecordProcessingMode::Enum processingMode);
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ RecordProcessingMode::Enum processingMode);
 
             ktl::Awaitable<void> PauseDispatchingIfNeededAsync(LogRecordLib::LogRecord & record);
 

@@ -69,7 +69,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricCreateBuildLayoutSpecification( 
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **buildLayoutSpecification)
+    /* [retval][out][nullable_result] */ void **buildLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -81,7 +81,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricCreateStoreLayoutSpecification( 
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **storeLayoutSpecification)
+    /* [retval][out][nullable_result] */ void **storeLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -94,7 +94,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricCreateRunLayoutSpecification( 
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **runLayoutSpecification)
+    /* [retval][out][nullable_result] */ void **runLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -106,7 +106,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricCreateWinFabStoreLayoutSpecification( 
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **winFabStoreLayoutSpecification)
+    /* [retval][out][nullable_result] */ void **winFabStoreLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -118,7 +118,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricCreateFabricDeploymentSpecification( 
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **fabricDeploymentSpecification)
+    /* [retval][out][nullable_result] */ void **fabricDeploymentSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -130,7 +130,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricCreateWinFabRunLayoutSpecification( 
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **winFabRunLayoutSpecification)
+    /* [retval][out][nullable_result] */ void **winFabRunLayoutSpecification)
 {
     Common::DllConfig::GetConfig();
 
@@ -142,8 +142,8 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricGetConfigStore( 
     /* [in] */ REFIID riid,
-    /* [in] */ IFabricConfigStoreUpdateHandler *updateHandler,
-    /* [retval][out] */ void **configStore)
+    /* [in][optional] */ IFabricConfigStoreUpdateHandler *updateHandler,
+    /* [retval][out][nullable_result] */ void **configStore)
 {
     EnsureDllModule();
     // DO NOT CALL DLLCONFIG IN THE CONFIG LOAD PATH
@@ -151,8 +151,8 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetConfigStoreEnvironmentVariable( 
-    /* [out] */ IFabricStringResult **envVariableName,
-    /* [out] */ IFabricStringResult **envVariableValue)
+    /* [out][nullable_result] */ IFabricStringResult **envVariableName,
+    /* [out][nullable_result] */ IFabricStringResult **envVariableValue)
 {
     // DO NOT CALL DLLCONFIG IN THE CONFIG LOAD PATH
     return ConfigLoader::FabricGetConfigStoreEnvironmentVariable(envVariableName, envVariableValue);
@@ -167,7 +167,7 @@ void EnsureDllModule()
     /* [in] */ LPCWSTR text,
     /* [in] */ LPCWSTR certFilePath,
     /* [in] */ LPCSTR algorithmOid,
-    /* [retval][out] */ IFabricStringResult **encryptedValue)
+    /* [retval][out][nullable_result] */ IFabricStringResult **encryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -198,7 +198,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricDecryptValue(
     /* [in] */ LPCWSTR encryptedValue,
-    /* [out] */ IFabricStringResult **decryptedValue)
+    /* [out][nullable_result] */ IFabricStringResult **decryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -226,7 +226,7 @@ void EnsureDllModule()
     /* [in] */ LPCWSTR certThumbPrint,
     /* [in] */ LPCWSTR certStoreName,
     /* [in] */ LPCWSTR text,
-    /* [out] */ IFabricStringResult **encryptedValue)
+    /* [out][nullable_result] */ IFabricStringResult **encryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -260,7 +260,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricIsValidExpression( 
     /* [in] */ LPCWSTR expression,
-    /* [out,retval] */ BOOLEAN * isValid)
+    /* [out,retval][nullable_result] */ BOOLEAN * isValid)
 {
     Common::DllConfig::GetConfig();
 
@@ -295,7 +295,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricGetRoot2(
     /* [in] */ LPCWSTR machineName,
-    /* [out] */ IFabricStringResult **fabricRoot)
+    /* [out][nullable_result] */ IFabricStringResult **fabricRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -313,14 +313,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetRoot(
-    /* [out] */ IFabricStringResult **fabricRoot)
+    /* [out][nullable_result] */ IFabricStringResult **fabricRoot)
 {
     return FabricGetRoot2(NULL, fabricRoot);
 }
 
 /* [entry] */ HRESULT FabricGetBinRoot2(
      /* [in] */ LPCWSTR machineName,
-     /* [out] */ IFabricStringResult **fabricBinRoot)
+     /* [out][nullable_result] */ IFabricStringResult **fabricBinRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -338,14 +338,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetBinRoot(
-    /* [out] */ IFabricStringResult **fabricBinRoot)
+    /* [out][nullable_result] */ IFabricStringResult **fabricBinRoot)
 {
     return FabricGetBinRoot2(NULL, fabricBinRoot);
 }
 
 /* [entry] */ HRESULT FabricGetCodePath2(
      /* [in] */ LPCWSTR machineName,
-     /* [out] */ IFabricStringResult **fabricCodePath)
+     /* [out][nullable_result] */ IFabricStringResult **fabricCodePath)
 {
     EnsureDllModule();
     Common::DllConfig::GetConfig();
@@ -364,14 +364,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetCodePath(
-    /* [out] */ IFabricStringResult **fabricCodePath)
+    /* [out][nullable_result] */ IFabricStringResult **fabricCodePath)
 {
     return FabricGetCodePath2(NULL, fabricCodePath);
 }
 
 /* [entry] */ HRESULT FabricGetDataRoot2(
     /* [in] */ LPCWSTR machineName,
-    /* [out] */ IFabricStringResult **fabricDataRoot)
+    /* [out][nullable_result] */ IFabricStringResult **fabricDataRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -389,14 +389,14 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetDataRoot(
-    /* [out] */ IFabricStringResult **fabricDataRoot)
+    /* [out][nullable_result] */ IFabricStringResult **fabricDataRoot)
 {
     return FabricGetDataRoot2(NULL, fabricDataRoot);
 }
 
 /* [entry] */ HRESULT FabricGetLogRoot2(
      /* [in] */ LPCWSTR machineName,
-     /* [out] */ IFabricStringResult **fabricLogRoot)
+     /* [out][nullable_result] */ IFabricStringResult **fabricLogRoot)
 {
     Common::DllConfig::GetConfig();
 
@@ -414,7 +414,7 @@ void EnsureDllModule()
 }
 
 /* [entry] */ HRESULT FabricGetLogRoot(
-    /* [out] */ IFabricStringResult **fabricLogRoot)
+    /* [out][nullable_result] */ IFabricStringResult **fabricLogRoot)
 {
     return FabricGetLogRoot2(NULL, fabricLogRoot);
 }
@@ -512,7 +512,7 @@ void EnsureDllModule()
 
 #if !defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricGetCommonDllVersion( 
-    /* [out] */ IFabricStringResult **commonDllVersion)
+    /* [out][nullable_result] */ IFabricStringResult **commonDllVersion)
 {
     Common::DllConfig::GetConfig();
 
@@ -608,7 +608,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricDirectoryExists(
     /* [in] */ LPCWSTR path,
-    /* [out,retval] */ BOOLEAN * isExisted)
+    /* [out,retval][nullable_result] */ BOOLEAN * isExisted)
 {
     Common::DllConfig::GetConfig();
 
@@ -635,7 +635,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricDirectoryIsSymbolicLink(
     /* [in] */ LPCWSTR path,
-    /* [out,retval] */ BOOLEAN * result)
+    /* [out,retval][nullable_result] */ BOOLEAN * result)
 {
     Common::DllConfig::GetConfig();
 
@@ -651,7 +651,7 @@ void EnsureDllModule()
     /* [in] */ FABRIC_FILE_MODE fileMode,
     /* [in] */ FABRIC_FILE_ACCESS fileAccess,
     /* [in] */ FABRIC_FILE_SHARE fileShare,
-    /* [out,retval] */ HANDLE * fileHandle)
+    /* [out,retval][nullable_result] */ HANDLE * fileHandle)
 {
     Common::DllConfig::GetConfig();
 
@@ -668,7 +668,7 @@ void EnsureDllModule()
     /* [in] */ FABRIC_FILE_ACCESS fileAccess,
     /* [in] */ FABRIC_FILE_SHARE fileShare,
     /* [in] */ FABRIC_FILE_ATTRIBUTES fileAttributes,
-    /* [out,retval] */ HANDLE * fileHandle)
+    /* [out,retval][nullable_result] */ HANDLE * fileHandle)
 {
     Common::DllConfig::GetConfig();
 
@@ -710,7 +710,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricFileExists(
     /* [in] */ LPCWSTR path,
-    /* [out,retval] */ BOOLEAN * isExisted)
+    /* [out,retval][nullable_result] */ BOOLEAN * isExisted)
 {
     Common::DllConfig::GetConfig();
 
@@ -770,7 +770,7 @@ void EnsureDllModule()
 /* [entry] */ HRESULT FabricFileCreateHardLink(
     /* [in] */ LPCWSTR fileName,
     /* [in] */ LPCWSTR existingFileName,
-    /* [out,retval] */ BOOLEAN * succeeded)
+    /* [out,retval][nullable_result] */ BOOLEAN * succeeded)
 {
     Common::DllConfig::GetConfig();
 
@@ -823,7 +823,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricFileGetVersionInfo(
     /* [in] */ LPCWSTR path,
-    /* [out] */ IFabricStringResult **versionResult)
+    /* [out][nullable_result] */ IFabricStringResult **versionResult)
 {
     Common::DllConfig::GetConfig();
     
@@ -837,7 +837,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricGetUncPath(
     /* [in] */ LPCWSTR path,
-    /* [out] */ IFabricStringResult **uncPath)
+    /* [out][nullable_result] */ IFabricStringResult **uncPath)
 {
     Common::DllConfig::GetConfig();
 
@@ -850,7 +850,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricGetDirectoryName(
     /* [in] */ LPCWSTR path,
-    /* [out] */ IFabricStringResult **directoryName)
+    /* [out][nullable_result] */ IFabricStringResult **directoryName)
 {
     Common::DllConfig::GetConfig();
 
@@ -863,7 +863,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricGetFullPath(
     /* [in] */ LPCWSTR path,
-    /* [out] */ IFabricStringResult **fullPath)
+    /* [out][nullable_result] */ IFabricStringResult **fullPath)
 {
     Common::DllConfig::GetConfig();
 
@@ -879,7 +879,7 @@ void EnsureDllModule()
     /* [in] */ LPCWSTR rolesForWhichToUseV1Generator,
     /* [in] */ BOOLEAN useV2NodeIdGenerator,
     /* [in] */ LPCWSTR nodeIdGeneratorVersion,
-    /* [out] */ FABRIC_NODE_ID * fabricNodeId)
+    /* [out][nullable_result] */ FABRIC_NODE_ID * fabricNodeId)
 {
     Common::DllConfig::GetConfig();
 
@@ -934,7 +934,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT IsCabFile(
 /* [in] */ LPCWSTR cabPath,
-/* [out,retval] */ BOOLEAN * isCab)
+/* [out,retval][nullable_result] */ BOOLEAN * isCab)
 {
     Common::DllConfig::GetConfig();
 
@@ -1056,7 +1056,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT VerifyFileSignature(
 	/* [in] */ LPCWSTR filename,
-	/* [out,retval] */ BOOLEAN * isValid)
+	/* [out,retval][nullable_result] */ BOOLEAN * isValid)
 {
 #ifdef PLATFORM_UNIX
 	ErrorCode error;

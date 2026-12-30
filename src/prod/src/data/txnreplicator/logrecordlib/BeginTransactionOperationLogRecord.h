@@ -27,23 +27,23 @@ namespace Data
             // Used during recovery
             //
             static BeginTransactionOperationLogRecord::SPtr Create(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                TransactionLogRecord & invalidTransactionLog,
-                KAllocator & allocator);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ TransactionLogRecord & invalidTransactionLog,
+                /* [in] */ KAllocator & allocator);
 
             static BeginTransactionOperationLogRecord::SPtr Create(
-                TxnReplicator::TransactionBase & transactionBase,
-                bool isSingleOperationTransaction,
-                Utilities::OperationData const * const metaData,
-                Utilities::OperationData const * const undo,
-                Utilities::OperationData const * const redo,
-                TxnReplicator::OperationContext const * const operationContext,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                TransactionLogRecord & invalidTransactionLog,
-                KAllocator & allocator);
+                /* [in] */ TxnReplicator::TransactionBase & transactionBase,
+                /* [in] */ bool isSingleOperationTransaction,
+                /* [in][optional] */ Utilities::OperationData const * const metaData,
+                /* [in][optional] */ Utilities::OperationData const * const undo,
+                /* [in][optional] */ Utilities::OperationData const * const redo,
+                /* [in][optional] */ TxnReplicator::OperationContext const * const operationContext,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ TransactionLogRecord & invalidTransactionLog,
+                /* [in] */ KAllocator & allocator);
 
             virtual bool get_IsLatencySensitiveRecord() const override
             {
@@ -62,7 +62,7 @@ namespace Data
             }
 
             __declspec(property(put = set_OperationContext)) TxnReplicator::OperationContext::CSPtr OperationContextValue;
-            void set_OperationContext(TxnReplicator::OperationContext const & value)
+            void set_OperationContext(/* [in] */ TxnReplicator::OperationContext const & value)
             {
                 operationContext_ = &value;
             }
@@ -83,7 +83,7 @@ namespace Data
             {
                 return metaData_;
             }
-            void set_MetaData(Utilities::OperationData const & value)
+            void set_MetaData(/* [in] */ Utilities::OperationData const & value)
             {
                 metaData_ = &value;
             }
@@ -102,42 +102,42 @@ namespace Data
 
             TxnReplicator::OperationContext::CSPtr ResetOperationContext();
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         private:
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             void ReadLogical(
-                Utilities::OperationData const & operationData,
-                int & index) override;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in][out] */ int & index) override;
 
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
             std::uint32_t GetSizeOnWire() const override;
 
             BeginTransactionOperationLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                TransactionLogRecord & invalidTransactionLog);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ TransactionLogRecord & invalidTransactionLog);
 
             BeginTransactionOperationLogRecord(
-                TxnReplicator::TransactionBase & transactionBase,
-                bool isSingleOperationTransaction,
-                Utilities::OperationData const * const metaData,
-                Utilities::OperationData const * const undo,
-                Utilities::OperationData const * const redo,
-                TxnReplicator::OperationContext const * const operationContext,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                TransactionLogRecord & invalidTransactionLog);
+                /* [in] */ TxnReplicator::TransactionBase & transactionBase,
+                /* [in] */ bool isSingleOperationTransaction,
+                /* [in][optional] */ Utilities::OperationData const * const metaData,
+                /* [in][optional] */ Utilities::OperationData const * const undo,
+                /* [in][optional] */ Utilities::OperationData const * const redo,
+                /* [in][optional] */ TxnReplicator::OperationContext const * const operationContext,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ TransactionLogRecord & invalidTransactionLog);
 
             static const std::uint32_t DiskSpaceUsed;
 

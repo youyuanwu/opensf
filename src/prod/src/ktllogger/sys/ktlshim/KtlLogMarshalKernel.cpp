@@ -25,9 +25,9 @@ RequestMarshallerKernel::~RequestMarshallerKernel()
 
 ktl::StatusCode
 RequestMarshallerKernel::Create(
-    RequestMarshallerKernel::SPtr& Result,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ RequestMarshallerKernel::SPtr& Result,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -58,7 +58,7 @@ RequestMarshallerKernel::Create(
 
 ktl::StatusCode
 RequestMarshallerKernel::VerifyOutBufferSize(
-    std::uint32_t OutBufferSizeNeeded
+    /* [in] */ std::uint32_t OutBufferSizeNeeded
     )
 {
     //
@@ -77,8 +77,8 @@ RequestMarshallerKernel::VerifyOutBufferSize(
 
 ktl::StatusCode
 RequestMarshallerKernel::InitializeRequestFromUser(
-    FileObjectTable::SPtr& FOT,
-    KtlLogObjectHolder& Object
+    /* [in] */ FileObjectTable::SPtr& FOT,
+    /* [out] */ KtlLogObjectHolder& Object
     )
 {
     ktl::StatusCode status;
@@ -146,8 +146,8 @@ RequestMarshallerKernel::InitializeRequestFromUser(
 
 ktl::StatusCode
 RequestMarshallerKernel::WriteObject(
-    OBJECT_TYPE ObjectType,
-    std::uint64_t ObjectId
+    /* [in] */ OBJECT_TYPE ObjectType,
+    /* [in] */ std::uint64_t ObjectId
 )
 {
     ktl::StatusCode status;
@@ -167,8 +167,8 @@ RequestMarshallerKernel::WriteObject(
 
 ktl::StatusCode
 RequestMarshallerKernel::WriteKIoBufferPreAlloc(
-    KIoBuffer& IoBuffer,
-    KIoBuffer& UserIoBuffer
+    /* [in] */ KIoBuffer& IoBuffer,
+    /* [in] */ KIoBuffer& UserIoBuffer
 )
 {
     ktl::StatusCode status;
@@ -231,8 +231,8 @@ RequestMarshallerKernel::WriteKIoBufferPreAlloc(
 
 ktl::StatusCode
 RequestMarshallerKernel::ReadKIoBufferElement(
-    KIoBufferElement::SPtr& IoBufferElement,
-    bool IsReadOnly
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
+    /* [in] */ bool IsReadOnly
     )
 {
     ktl::StatusCode status;
@@ -285,8 +285,8 @@ RequestMarshallerKernel::ReadKIoBufferElement(
 
 ktl::StatusCode
 RequestMarshallerKernel::ReadKIoBuffer(
-    KIoBuffer::SPtr& IoBuffer,
-    bool IsReadOnly
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ bool IsReadOnly
 )
 {
     ktl::StatusCode status;
@@ -358,8 +358,8 @@ RequestMarshallerKernel::FormatResponseToUser(
 
 void
 RequestMarshallerKernel::FormatCreateObjectResponseToUser(
-    OBJECT_TYPE ObjectType,
-    std::uint64_t ObjectId
+    /* [in] */ OBJECT_TYPE ObjectType,
+    /* [in] */ std::uint64_t ObjectId
     )
 {
     ktl::StatusCode status;
@@ -373,9 +373,9 @@ RequestMarshallerKernel::FormatCreateObjectResponseToUser(
 
 void
 RequestMarshallerKernel::CreateLogManagerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncServiceBase& Async,
-    ktl::StatusCode Status
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncServiceBase& Async,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     static_cast<void>(ParentAsync);
@@ -578,8 +578,8 @@ RequestMarshallerKernel::SingleContextCancel(
 
 void
 RequestMarshallerKernel::CreateLogContainerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -765,8 +765,8 @@ RequestMarshallerKernel::CreateLogContainerMarshall(
 
 void
 RequestMarshallerKernel::OpenLogContainerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -915,8 +915,8 @@ RequestMarshallerKernel::OpenLogContainerMarshall(
 
 void
 RequestMarshallerKernel::DeleteLogContainerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1022,8 +1022,8 @@ RequestMarshallerKernel::DeleteLogContainerMarshall(
 
 void
 RequestMarshallerKernel::EnumerateLogContainersCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1114,8 +1114,8 @@ RequestMarshallerKernel::EnumerateLogContainersMarshall(
 
 void
 RequestMarshallerKernel::ConfigureLogManagerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1231,7 +1231,7 @@ RequestMarshallerKernel::ConfigureLogManagerMarshall(
    
 ktl::StatusCode
 RequestMarshallerKernel::LogManagerObjectMethodRequest(
-    OBJECT_METHOD ObjectMethod
+    /* [in] */ OBJECT_METHOD ObjectMethod
     )
 {
     ktl::StatusCode status;
@@ -1284,8 +1284,8 @@ RequestMarshallerKernel::LogManagerObjectMethodRequest(
 
 void
 RequestMarshallerKernel::CreateLogStreamCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1511,8 +1511,8 @@ RequestMarshallerKernel::CreateLogStreamMarshall()
 
 void
 RequestMarshallerKernel::DeleteLogStreamCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1619,8 +1619,8 @@ RequestMarshallerKernel::DeleteLogStreamMarshall(
 
 void
 RequestMarshallerKernel::OpenLogStreamCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1787,8 +1787,8 @@ RequestMarshallerKernel::OpenLogStreamMarshall(
 
 void
 RequestMarshallerKernel::AssignAliasCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1903,8 +1903,8 @@ RequestMarshallerKernel::AssignAliasMarshall(
 
 void
 RequestMarshallerKernel::RemoveAliasCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2009,8 +2009,8 @@ RequestMarshallerKernel::RemoveAliasMarshall(
 
 void
 RequestMarshallerKernel::ResolveAliasCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2133,8 +2133,8 @@ RequestMarshallerKernel::ResolveAliasMarshall(
 
 void
 RequestMarshallerKernel::EnumerateStreamsCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2239,8 +2239,8 @@ RequestMarshallerKernel::EnumerateStreamsMarshall(
 
 void
 RequestMarshallerKernel::CloseContainerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2319,7 +2319,7 @@ RequestMarshallerKernel::CloseContainerMarshall(
 
 ktl::StatusCode
 RequestMarshallerKernel::LogContainerObjectMethodRequest(
-    OBJECT_METHOD ObjectMethod
+    /* [in] */ OBJECT_METHOD ObjectMethod
     )
 {
     static_cast<void>(ObjectMethod);
@@ -2391,8 +2391,8 @@ RequestMarshallerKernel::LogContainerObjectMethodRequest(
 
 void
 RequestMarshallerKernel::QueryRecordRangeCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2524,8 +2524,8 @@ RequestMarshallerKernel::QueryRecordRangeMarshall(
 
 void
 RequestMarshallerKernel::QueryRecordCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2682,8 +2682,8 @@ RequestMarshallerKernel::QueryRecordMarshall(
 
 void
 RequestMarshallerKernel::QueryRecordsCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2813,8 +2813,8 @@ RequestMarshallerKernel::QueryRecordsMarshall(
 
 void
 RequestMarshallerKernel::WriteCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2988,8 +2988,8 @@ RequestMarshallerKernel::WriteMarshall(
 
 void
 RequestMarshallerKernel::ReservationCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3095,8 +3095,8 @@ RequestMarshallerKernel::ReservationMarshall(
 
 void
 RequestMarshallerKernel::ReadCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3337,8 +3337,8 @@ RequestMarshallerKernel::ReadMarshall(
 
 void
 RequestMarshallerKernel::MultiRecordReadCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3477,8 +3477,8 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
 
 void
 RequestMarshallerKernel::TruncateCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3590,8 +3590,8 @@ RequestMarshallerKernel::TruncateMarshall(
 
 void
 RequestMarshallerKernel::WriteMetadataCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3695,8 +3695,8 @@ RequestMarshallerKernel::WriteMetadataMarshall(
 
 void
 RequestMarshallerKernel::ReadMetadataCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3822,8 +3822,8 @@ RequestMarshallerKernel::ReadMetadataMarshall(
 
 void
 RequestMarshallerKernel::IoctlCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3966,8 +3966,8 @@ RequestMarshallerKernel::IoctlMarshall(
 
 void
 RequestMarshallerKernel::CloseStreamCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -4041,8 +4041,8 @@ RequestMarshallerKernel::CloseStreamMarshall(
 
 void
 RequestMarshallerKernel::StreamNotificationCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -4142,7 +4142,7 @@ RequestMarshallerKernel::StreamNotificationMarshall(
 
 ktl::StatusCode
 RequestMarshallerKernel::LogStreamObjectMethodRequest(
-    OBJECT_METHOD ObjectMethod
+    /* [in] */ OBJECT_METHOD ObjectMethod
     )
 {
     static_cast<void>(ObjectMethod);
@@ -4338,8 +4338,8 @@ RequestMarshallerKernel::Reset(
 }
 
 void RequestMarshallerKernel::FormatOutputBuffer(
-    std::uint32_t& OutBufferSize,
-    ktl::StatusCode& Status
+    /* [out] */ std::uint32_t& OutBufferSize,
+    /* [in][out] */ ktl::StatusCode& Status
 )
 {
     REQUEST_BUFFER* requestBuffer;
@@ -4402,7 +4402,7 @@ void RequestMarshallerKernel::FormatOutputBuffer(
 
 void
 RequestMarshallerKernel::CompleteRequest(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     std::uint32_t outBufferSize;
@@ -4455,8 +4455,8 @@ RequestMarshallerKernel::CompleteRequest(
 
 ktl::StatusCode
 RequestMarshallerKernel::PerformRequest(
-    FileObjectTable::SPtr& FOT,
-    DevIoControlKernel::SPtr& DevIoCtl
+    /* [in] */ FileObjectTable::SPtr& FOT,
+    /* [in] */ DevIoControlKernel::SPtr& DevIoCtl
     )
 {
     static_cast<void>(FOT);
@@ -4496,11 +4496,11 @@ RequestMarshallerKernel::PerformRequest(
 
 ktl::StatusCode
 RequestMarshallerKernel::MarshallRequest(
-    void* WdfRequest,
-    FileObjectTable::SPtr& FOT,
-    DevIoControlKernel::SPtr& DevIoCtl,
-    bool* CompleteRequest,
-    std::uint32_t* OutBufferSize
+    /* [in] */ void* WdfRequest,
+    /* [in] */ FileObjectTable::SPtr& FOT,
+    /* [in] */ DevIoControlKernel::SPtr& DevIoCtl,
+    /* [out] */ bool* CompleteRequest,
+    /* [out] */ std::uint32_t* OutBufferSize
     )
 {
     ktl::StatusCode status;
@@ -4577,9 +4577,9 @@ RequestMarshallerKernel::MarshallRequest(
 
 void
 RequestMarshallerKernel::Cleanup(
-    FileObjectTable& FOT
+    /* [in] */ FileObjectTable& FOT
 #ifdef UDRIVER
-    , KAllocator& Allocator
+    , /* [in] */ KAllocator& Allocator
 #endif
     )
 {
@@ -4718,16 +4718,16 @@ KIoBufferElementKernel::~KIoBufferElementKernel()
 }
 
 ktl::StatusCode KIoBufferElementKernel::Create(
-    FileObjectTable& FOT,
-    bool IsReadOnly,
+    /* [in] */ FileObjectTable& FOT,
+    /* [in] */ bool IsReadOnly,
 #ifdef UDRIVER
-    KIoBufferElement& IoBufferElementUser,
+    /* [in] */ KIoBufferElement& IoBufferElementUser,
 #endif
-    void* Src,
-    std::uint32_t Size,
-    KIoBufferElement::SPtr& IoBufferElement,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ void* Src,
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;

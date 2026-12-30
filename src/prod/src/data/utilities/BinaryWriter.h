@@ -21,7 +21,7 @@ namespace Data
 
         public:
 
-            BinaryWriter(KAllocator & allocator);
+            BinaryWriter(/* [in] */ KAllocator & allocator);
 
             //
             // Gets/Sets the underlying cursor
@@ -103,43 +103,43 @@ namespace Data
             void Reset();
 
 #pragma region POD BASED TYPES
-            void Write(bool value)
+            void Write(/* [in] */ bool value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(std::uint8_t value)
+            void Write(/* [in] */ std::uint8_t value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(std::uint32_t value)
+            void Write(/* [in] */ std::uint32_t value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(std::int32_t value)
+            void Write(/* [in] */ std::int32_t value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(std::uint64_t value)
+            void Write(/* [in] */ std::uint64_t value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(std::int64_t value)
+            void Write(/* [in] */ std::int64_t value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(KGuid const & value)
+            void Write(/* [in] */ KGuid const & value)
             {
                 ktl::StatusCode status = memChannel_.Write(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
@@ -149,13 +149,13 @@ namespace Data
 #pragma region
             // Note: In managed NamedOperationDataCollection, we used BitConverter::GetBytes to turn int
             // into bytes and serialize it. To make the copy part backwards compatible, we write the same thing.
-            ktl::StatusCode WriteInBytes(std::int32_t value)
+            ktl::StatusCode WriteInBytes(/* [in] */ std::int32_t value)
             {
                 if constexpr (std::endian::native == std::endian::big) { value = std::byteswap(value); }
                 return memChannel_.Write(sizeof(value), &value);
             }
 
-            ktl::StatusCode WriteInBytes(std::int64_t value)
+            ktl::StatusCode WriteInBytes(/* [in] */ std::int64_t value)
             {
                 if constexpr (std::endian::native == std::endian::big) { value = std::byteswap(value); }
                 return memChannel_.Write(sizeof(value), &value);
@@ -164,17 +164,17 @@ namespace Data
 
 #pragma region STRING TYPES
             void Write(
-                KString const & value,
-                Encoding encoding = Encoding::UTF8)
+                /* [in] */ KString const & value,
+                /* [in][optional] */ Encoding encoding = Encoding::UTF8)
             {
                 Write(static_cast<KStringView>(value), encoding);
             }
 
             void Write(
-                KStringView const & value,
-                Encoding encoding = Encoding::UTF8);
+                /* [in] */ KStringView const & value,
+                /* [in][optional] */ Encoding encoding = Encoding::UTF8);
 
-            void Write(std::string const & value)
+            void Write(/* [in] */ std::string const & value)
             { 
                 size_t length = value.length();
                 ASSERT_IF(length > UINT32_MAX, "BinaryWriter: Write std::string value is larger than ULONG MAX {0}", length);
@@ -184,12 +184,12 @@ namespace Data
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(KUri const & value)
+            void Write(/* [in] */ KUri const & value)
             {
                 Write(value.Get(KUriView::UriFieldType::eRaw));
             }
 
-            void Write(KStringA const & value)
+            void Write(/* [in] */ KStringA const & value)
             {
                 ASSERT_IFNOT(value.IsNullTerminated(), "BinaryWriter: Write KStringA value is not null terminated");
 
@@ -198,7 +198,7 @@ namespace Data
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(KStringViewA const & value)
+            void Write(/* [in] */ KStringViewA const & value)
             {
                 ASSERT_IFNOT(value.IsNullTerminated(), "BinaryWriter: Write KStringViewA value is not null terminated");
 
@@ -209,11 +209,11 @@ namespace Data
 #pragma endregion
 
 #pragma region BUFFER TYPES
-            void Write(KBuffer const * const value);
+            void Write(/* [in][optional] */ KBuffer const * const value);
 
             void Write(
-                KBuffer const * const value,
-                std::uint32_t length)
+                /* [in][optional] */ KBuffer const * const value,
+                /* [in] */ std::uint32_t length)
             {
                 ASSERT_IF(value == nullptr, "BinaryWriter: Write KBuffer is null");
                 ASSERT_IF(value->QuerySize() < length, "BinaryWriter: Write KBuffer size {0} is smaller than the length requested {1}", value->QuerySize(), length);
@@ -222,7 +222,7 @@ namespace Data
                 THROW_ON_FAILURE(status);
             }
 
-            void Write(KBuffer& value)
+            void Write(/* [in] */ KBuffer& value)
             {
                 std::uint32_t length = value.QuerySize();
                 ktl::StatusCode status = memChannel_.Write(length, value.GetBuffer());
@@ -234,15 +234,15 @@ namespace Data
             // TODO: Remove COPY
             // Returns a copy of the underlying buffer from the specified start position to the current position
             //
-            KBuffer::SPtr GetBuffer(std::uint32_t startPosition);
+            KBuffer::SPtr GetBuffer(/* [in] */ std::uint32_t startPosition);
 
             // 
             // TODO: Remove COPY
             // Returns a copy of the underlying buffer from the specified start position
             //
             KBuffer::SPtr GetBuffer(
-                std::uint32_t startPosition,
-                std::uint32_t numberOfBytesToRead);
+                /* [in] */ std::uint32_t startPosition,
+                /* [in] */ std::uint32_t numberOfBytesToRead);
 
         private:
 

@@ -17,7 +17,7 @@ namespace Management
         public:
             ClusterCache(
                 Common::ComponentRoot const & root,
-                HealthManagerReplica & healthManagerReplica);
+                /* [in] */ HealthManagerReplica & healthManagerReplica);
 
             virtual ~ClusterCache();
 
@@ -26,7 +26,7 @@ namespace Management
             ClusterEntitySPtr get_ClusterObj() const { return cluster_.lock(); }
 
             Common::ErrorCode GetClusterHealthPolicy(
-                ServiceModel::ClusterHealthPolicySPtr & healthPolicy) const;
+                /* [in][out] */ ServiceModel::ClusterHealthPolicySPtr & healthPolicy) const;
 
         protected:
             HEALTH_ENTITY_CACHE_TEMPLATED_METHODS_DECLARATIONS(ClusterHealthId, ClusterEntity)

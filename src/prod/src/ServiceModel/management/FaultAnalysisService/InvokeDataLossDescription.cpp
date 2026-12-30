@@ -113,7 +113,7 @@ Common::ErrorCode InvokeDataLossDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void InvokeDataLossDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION & result) const
+void InvokeDataLossDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION & result) const
 {
     result.OperationId = operationId_.AsGUID();
 

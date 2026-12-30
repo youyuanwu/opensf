@@ -26,10 +26,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                IComparer<TKey>& keyComparer,
-                KAllocator& allocator,
-                SPtr& result,
-                int maxSublistSize=8192)
+                /* [in] */ IComparer<TKey>& keyComparer,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ SPtr& result,
+                /* [in] */ int maxSublistSize=8192)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PARTITIONSORTEDLIST_TAG, allocator) PartitionedSortedList(keyComparer, maxSublistSize);
@@ -50,7 +50,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            TValue GetValue(TKey key)
+            TValue GetValue(/* [in] */ TKey key)
             {
                 Index index(-1, -1);
                 bool itemExists = TryGetIndex(key, index);
@@ -62,7 +62,7 @@ namespace Data
                 return (*this->partitionListSPtr_)[index.PartitionIndex]->GetValue(index.ItemIndex);
             }
 
-            void UpdateValue(TKey key, TValue value)
+            void UpdateValue(/* [in] */ TKey key, /* [in] */ TValue value)
             {
                 Index index(-1, -1);
                 bool itemExists = TryGetIndex(key, index);
@@ -74,7 +74,7 @@ namespace Data
                (*this->partitionListSPtr_)[index.PartitionIndex]->UpdateValue(index.ItemIndex, value);
             }
 
-            virtual void Add(TKey key, TValue value)
+            virtual void Add(/* [in] */ TKey key, /* [in] */ TValue value)
             {
                 // this.ThrowIfKeyIsNull(key);
 
@@ -90,13 +90,13 @@ namespace Data
                 PartitionedList<TKey, TValue>::Add(key, value);
             }
 
-            bool ContainsKey(const TKey& key)
+            bool ContainsKey(/* [in] */ const TKey& key)
             {
                 Index index(-1, -1);
                 return TryGetIndex(key, index);
             }
 
-            bool TryGetValue(TKey key, TValue& value)
+            bool TryGetValue(/* [in] */ TKey key, /* [out] */ TValue& value)
             {
                 Index index(-1, -1);
                 bool itemExists = TryGetIndex(key, index);
@@ -110,7 +110,7 @@ namespace Data
                 return true;
             }
 
-            bool TryGetKeyValue(Index index, KeyValuePair<TKey, TValue> & item)
+            bool TryGetKeyValue(/* [in] */ Index index, /* [out] */ KeyValuePair<TKey, TValue> & item)
             {
                 if (index.PartitionIndex < 0 || static_cast<std::uint32_t>(index.PartitionIndex) >= this->partitionListSPtr_->Count())
                 {
@@ -129,7 +129,7 @@ namespace Data
                 return true;
             }
 
-            bool TryGetIndex(const TKey key, Index& index)
+            bool TryGetIndex(/* [in] */ const TKey key, /* [out] */ Index& index)
             {
                 index = Index(-1, -1);
                 //this.ThrowIfKeyIsNull(key);
@@ -185,7 +185,7 @@ namespace Data
             // Returns the index, if value is present. If not, returns the negative result. Bitwise complement operator can be applied to the negative result to get the index 
             // of the fisrt element that is larger than the given search value.
             //
-            int BinarySearch(const PartitionSearchKey<TKey, TValue>& searchKey, const PartitionComparer<TKey, TValue>& comparer)
+            int BinarySearch(/* [in] */ const PartitionSearchKey<TKey, TValue>& searchKey, /* [in] */ const PartitionComparer<TKey, TValue>& comparer)
             {
                 int low = 0;
                 int high = this->partitionListSPtr_->Count()-1;
@@ -216,11 +216,11 @@ namespace Data
 
             KSharedPtr<PartitionComparer<TKey, TValue>> partitionComparerSPtr_;
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
-            PartitionedSortedList(IComparer<TKey>& keyComparer, int maxSublistSize=8192);
+            PartitionedSortedList(/* [in] */ IComparer<TKey>& keyComparer, /* [in] */ int maxSublistSize=8192);
         };
 
         template <typename TKey, typename TValue>
-        PartitionedSortedList<TKey, TValue>::PartitionedSortedList(IComparer<TKey>& keyComparer, int maxSublistSize) :
+        PartitionedSortedList<TKey, TValue>::PartitionedSortedList(/* [in] */ IComparer<TKey>& keyComparer, /* [in] */ int maxSublistSize) :
             // todo: hard-coding it for now.
            PartitionedList<TKey, TValue>(maxSublistSize),
            keyComparerSPtr_(&keyComparer)

@@ -12,7 +12,7 @@ namespace Naming
     public:
         ProcessInnerUpdateServiceRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
+            /* [in] */ NamingStore &,
             StoreServiceProperties &,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
@@ -40,9 +40,9 @@ namespace Naming
 
         void OnWriteServiceComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
-        Common::ErrorCode GetUserServiceMetadata(PartitionedServiceDescriptor &);
+        Common::ErrorCode GetUserServiceMetadata(/* [out] */ PartitionedServiceDescriptor &);
 
-        Common::ErrorCode TryUpdateServiceDescription(bool & updated);
+        Common::ErrorCode TryUpdateServiceDescription(/* [out] */ bool & updated);
 
         ServiceUpdateDescription updateDescription_;
         PartitionedServiceDescriptor psd_;

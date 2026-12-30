@@ -71,7 +71,7 @@ FABRIC_DEPLOYMENT_STATUS DeploymentStatus::ToPublicApi(DeploymentStatus::Enum co
     }
 }
 
-ErrorCode DeploymentStatus::FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publicVal, Enum & val)
+ErrorCode DeploymentStatus::FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publicVal, /* [out] */ Enum & val)
 {
     switch(publicVal)
     {

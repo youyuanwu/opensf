@@ -15,9 +15,9 @@ const WCHAR RegistryPath[] = L"SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Param
 const WCHAR SearchListName[] = L"SearchList";
 
 void NetworkParams::Create(
-    NetworkParams::SPtr& spParams,
-    KAllocator& allocator,
-    IDnsTracer& tracer
+    /* [out] */ NetworkParams::SPtr& spParams,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer
 )
 {
     spParams = _new(TAG, allocator) NetworkParams(tracer);
@@ -26,7 +26,7 @@ void NetworkParams::Create(
 }
 
 NetworkParams::NetworkParams(
-    IDnsTracer& tracer
+    /* [in] */ IDnsTracer& tracer
 ) : _arrDnsServers(GetThisAllocator()),
     _arrDnsSearchList(GetThisAllocator()),
     _tracer(tracer)
@@ -45,8 +45,8 @@ void NetworkParams::Initialize()
 
 /*static*/
 void NetworkParams::GetDnsServerList(
-    KArray<ULONG>& arrDnsServers,
-    KAllocator& allocator
+    /* [out] */ KArray<ULONG>& arrDnsServers,
+    /* [in] */ KAllocator& allocator
 )
 {
 #if !defined(PLATFORM_UNIX)
@@ -133,9 +133,9 @@ void NetworkParams::GetDnsServerList(
 
 /*static*/
 void NetworkParams::GetSearchList(
-    KArray<KString::SPtr>& arrSearchList,
-    KAllocator& allocator,
-    IDnsTracer& tracer
+    /* [out] */ KArray<KString::SPtr>& arrSearchList,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer
 )
 {
 #if !defined(PLATFORM_UNIX)

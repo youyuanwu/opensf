@@ -169,8 +169,8 @@ void ProcessDebugParameters::WriteTo(TextWriter & w, FormatOptions const &) cons
 }
 
 ErrorCode ProcessDebugParameters::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PROCESS_DEBUG_PARAMETERS & debugParameters) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_PROCESS_DEBUG_PARAMETERS & debugParameters) const
 {
     debugParameters.ExePath = heap.AddString(this->ExePath);
     debugParameters.Arguments = heap.AddString(this->Arguments);

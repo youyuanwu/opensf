@@ -23,12 +23,12 @@ namespace ServiceModel
         __declspec(property(get=get_Immediate)) bool Immediate;
         bool get_Immediate() const { return immediate_; }
 
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_HEALTH_REPORT_SEND_OPTIONS & sendOptions) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [in][out] */ FABRIC_HEALTH_REPORT_SEND_OPTIONS & sendOptions) const;
         
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_REPORT_SEND_OPTIONS const & sendOptions);

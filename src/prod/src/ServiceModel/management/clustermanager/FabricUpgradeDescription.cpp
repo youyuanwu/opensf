@@ -220,7 +220,7 @@ ErrorCode FabricUpgradeDescription::FromWrapper(FabricUpgradeDescriptionWrapper 
     return ErrorCodeValue::Success;
 }
 
-void FabricUpgradeDescription::ToWrapper(ServiceModel::FabricUpgradeDescriptionWrapper & wrapper) const
+void FabricUpgradeDescription::ToWrapper(/* [out] */ ServiceModel::FabricUpgradeDescriptionWrapper & wrapper) const
 {
     wrapper.CodeVersion = version_.CodeVersion.ToString();
     wrapper.ConfigVersion = version_.ConfigVersion.ToString();
@@ -285,7 +285,7 @@ ErrorCode FabricUpgradeDescription::FromPublicApi(FABRIC_UPGRADE_DESCRIPTION con
     return this->FromWrapper(wrapper);
 }
 
-void FabricUpgradeDescription::ToPublicApi(ScopedHeap & heap, FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
+void FabricUpgradeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
 {
     FabricUpgradeDescriptionWrapper wrapper;
     this->ToWrapper(wrapper);
@@ -293,7 +293,7 @@ void FabricUpgradeDescription::ToPublicApi(ScopedHeap & heap, FABRIC_UPGRADE_DES
     wrapper.ToPublicApi(heap, publicDescription);
 }
 
-bool FabricUpgradeDescription::TryValidate(wstring & validationErrorMessage) const
+bool FabricUpgradeDescription::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     if (applicationHealthPolicies_ && !applicationHealthPolicies_->TryValidate(validationErrorMessage))
     {
@@ -307,7 +307,7 @@ bool FabricUpgradeDescription::TryValidate(wstring & validationErrorMessage) con
 
 bool FabricUpgradeDescription::TryModify(
     FabricUpgradeUpdateDescription const & update,
-    wstring & validationErrorMessage)
+    /* [out] */ wstring & validationErrorMessage)
 {
     return ModifyUpgradeHelper::TryModifyUpgrade(*this, update, validationErrorMessage);
 }

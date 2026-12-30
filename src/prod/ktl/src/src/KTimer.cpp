@@ -166,10 +166,10 @@ KTimer::UnsafeOnTimerFiring()
 
 ktl::StatusCode
 KAdaptiveTimerRoot::Create(
-    KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
-    KAdaptiveTimerRoot::Parameters const& InitialParameters,
-    KAllocator& Allocator,
-    std::uint32_t Tag
+    /* [out] */ KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
+    /* [in] */ KAdaptiveTimerRoot::Parameters const& InitialParameters,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag
     )
 /*++
  *
@@ -245,7 +245,7 @@ KAdaptiveTimerRoot::KAdaptiveTimerRoot(
 
 ktl::StatusCode
 KAdaptiveTimerRoot::AllocateTimerInstance(
-    KSharedPtr<KAdaptiveTimerRoot::TimerInstance>& Timer
+    /* [out] */ KSharedPtr<KAdaptiveTimerRoot::TimerInstance>& Timer
     )
 /*++
  *
@@ -346,7 +346,7 @@ KAdaptiveTimerRoot::GetTimeout(
 KAdaptiveTimerRoot::~KAdaptiveTimerRoot() {};
 
 KAdaptiveTimerRoot::TimerInstance::TimerInstance(
-    KAdaptiveTimerRoot* TimerRoot
+    /* [in] */ KAdaptiveTimerRoot* TimerRoot
     ) :
     _PreviousTimeout(0),
     _TimerRoot(TimerRoot)
@@ -355,8 +355,8 @@ KAdaptiveTimerRoot::TimerInstance::TimerInstance(
 
 void
 KAdaptiveTimerRoot::TimerInstance::StartTimer(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase::CompletionCallback Callback
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase::CompletionCallback Callback
     )
 /*++
  *
@@ -447,7 +447,7 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
 
 void
 KAdaptiveTimerRoot::TimerInstance::SetTimerRoot(
-    KAdaptiveTimerRoot::SPtr NewTimerRoot
+    /* [in] */ KAdaptiveTimerRoot::SPtr NewTimerRoot
     )
 /*++
  *
@@ -503,8 +503,8 @@ KAdaptiveTimerRoot::Parameters::InitializeParameters()
 
 void
 KAdaptiveTimerRoot::Parameters::ModifyParameters(
-    std::uint32_t Count,
-    /* Count elements */ const wchar_t* ModifyStrings[]
+    /* [in] */ std::uint32_t Count,
+    /* [in][size_is(Count)] */ const wchar_t* ModifyStrings[]
     )
 /*++
  *

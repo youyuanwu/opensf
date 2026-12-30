@@ -32,7 +32,7 @@ namespace Management
             };
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-            Common::ErrorCode FromPublicApi(FABRIC_UPGRADE_STATE const & state, Enum & progress);
+            Common::ErrorCode FromPublicApi(FABRIC_UPGRADE_STATE const & state, /* [out] */ Enum & progress);
             FABRIC_UPGRADE_STATE ToPublicApi(Enum const & state);
         };
     }

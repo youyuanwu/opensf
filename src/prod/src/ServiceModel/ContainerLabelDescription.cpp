@@ -84,8 +84,8 @@ void ContainerLabelDescription::clear()
 }
 
 ErrorCode ContainerLabelDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_LABEL_DESCRIPTION & fabricLabelDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_LABEL_DESCRIPTION & fabricLabelDesc) const
 {
     fabricLabelDesc.Name = heap.AddString(this->Name);
     fabricLabelDesc.Value = heap.AddString(this->Value);

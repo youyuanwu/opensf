@@ -27,20 +27,20 @@ namespace Data
         public:
             // Keep this Create function since it is used in the FileProperties Read path.
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
             static ktl::StatusCode Create(
-                Utilities::BlockHandle * const blocksHandle,
-                Utilities::BlockHandle * const metadataHandle,
-                KGuid const & partitionId,
-                FABRIC_REPLICA_ID replicaId,
-                std::uint32_t rootStateProviderCount,
-                std::uint32_t stateProviderCount,
-                bool doNotWritePrepareCheckpointLSN,
-                FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ Utilities::BlockHandle * const blocksHandle,
+                /* [in] */ Utilities::BlockHandle * const metadataHandle,
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ FABRIC_REPLICA_ID replicaId,
+                /* [in] */ std::uint32_t rootStateProviderCount,
+                /* [in] */ std::uint32_t stateProviderCount,
+                /* [in] */ bool doNotWritePrepareCheckpointLSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public:
             __declspec(property(get = get_BlocksHandle)) Utilities::BlockHandle::SPtr BlocksHandle;
@@ -66,28 +66,28 @@ namespace Data
             FABRIC_SEQUENCE_NUMBER get_PrepareCheckpointLSN() const;
 
             __declspec(property(put = put_Test_Ignore)) bool Test_Ignore;
-            void put_Test_Ignore(bool test_Ignore);
+            void put_Test_Ignore(/* [in] */ bool test_Ignore);
 
         public: // Override funtions
             // Write the checkpoint file properties
-            void Write(Utilities::BinaryWriter & writer) override;
+            void Write(/* [in] */ Utilities::BinaryWriter & writer) override;
 
             // Read the checkpoint file properties, skip the unknown properties
             void ReadProperty(
-                Utilities::BinaryReader & reader,
-                KStringView const & property,
-                std::uint32_t valueSize) override;
+                /* [in] */ Utilities::BinaryReader & reader,
+                /* [in] */ KStringView const & property,
+                /* [in] */ std::uint32_t valueSize) override;
 
         private:
             CheckpointFileProperties(
-                Utilities::BlockHandle * const blocksHandle,
-                Utilities::BlockHandle * const metadataHandle,
-                KGuid const & partitionId,
-                FABRIC_REPLICA_ID replicaId,
-                std::uint32_t rootStateProviderCount,
-                std::uint32_t stateProviderCount,
-                bool doNotWritePrepareCheckpointLSN,
-                FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN);
+                /* [in] */ Utilities::BlockHandle * const blocksHandle,
+                /* [in] */ Utilities::BlockHandle * const metadataHandle,
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ FABRIC_REPLICA_ID replicaId,
+                /* [in] */ std::uint32_t rootStateProviderCount,
+                /* [in] */ std::uint32_t stateProviderCount,
+                /* [in] */ bool doNotWritePrepareCheckpointLSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN);
 
         private:
             // Keys for the properties

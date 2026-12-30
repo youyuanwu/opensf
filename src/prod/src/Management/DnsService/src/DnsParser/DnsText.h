@@ -12,21 +12,21 @@ namespace DNS
     namespace DnsText
     {
         bool Skip(
-            BinaryReader& reader
+            /* [in] */ BinaryReader& reader
         );
 
         bool Deserialize(
-            KString::SPtr& spText,
-            DnsTextEncodingType& encodingType,
-            KAllocator& allocator,
-            BinaryReader& reader
+            /* [out] */ KString::SPtr& spText,
+            /* [out] */ DnsTextEncodingType& encodingType,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ BinaryReader& reader
         );
 
         bool Serialize(
-            KStringA::SPtr& spResult,
-            KAllocator& allocator,
-            const KStringView& text,
-            DnsTextEncodingType encodingType
+            /* [out] */ KStringA::SPtr& spResult,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const KStringView& text,
+            /* [in] */ DnsTextEncodingType encodingType
         );
     }
 }

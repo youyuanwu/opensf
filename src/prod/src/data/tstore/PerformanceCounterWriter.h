@@ -12,7 +12,7 @@ namespace Data
         class PerformanceCounterWriter
         {
         protected:
-            PerformanceCounterWriter(Common::PerformanceCounterData * counterData);
+            PerformanceCounterWriter(/* [in] */ Common::PerformanceCounterData * counterData);
 
             __declspec(property(get = get_Value, put = set_Value)) Common::PerformanceCounterValue Value;
             Common::PerformanceCounterValue get_Value() const { return counterData_->Value; }

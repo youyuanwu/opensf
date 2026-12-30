@@ -18,7 +18,7 @@ namespace Management
 
             static Api::IInfrastructureServiceAgentFactoryPtr Create();
 
-            virtual Common::ErrorCode CreateInfrastructureServiceAgent(Api::IInfrastructureServiceAgentPtr &);
+            virtual Common::ErrorCode CreateInfrastructureServiceAgent(/* [out] */ Api::IInfrastructureServiceAgentPtr &);
 
         private:
             InfrastructureServiceAgentFactory();

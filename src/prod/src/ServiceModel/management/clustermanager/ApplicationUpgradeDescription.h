@@ -69,13 +69,13 @@ namespace Management
             bool get_IsHealthMonitored() const;
 
             Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_APPLICATION_UPGRADE_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_APPLICATION_UPGRADE_DESCRIPTION &) const;
 
             Common::ErrorCode FromWrapper(ServiceModel::ApplicationUpgradeDescriptionWrapper const &);
-            void ToWrapper(ServiceModel::ApplicationUpgradeDescriptionWrapper &) const;
+            void ToWrapper(/* [out] */ ServiceModel::ApplicationUpgradeDescriptionWrapper &) const;
 
-            bool TryModify(ApplicationUpgradeUpdateDescription const &, std::wstring & validationErrorMessage);
-            bool TryValidate(std::wstring & validationErrorMessage) const;
+            bool TryModify(ApplicationUpgradeUpdateDescription const &, /* [out] */ std::wstring & validationErrorMessage);
+            bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
             bool EqualsIgnoreHealthPolicies(ApplicationUpgradeDescription const & other) const;
             bool operator == (ApplicationUpgradeDescription const & other) const;

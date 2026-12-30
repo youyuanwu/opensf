@@ -21,9 +21,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                ConcurrentHashTable<TKey, TValue> & hashTable,
-                KAllocator & allocator,
-                KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
+                /* [in] */ ConcurrentHashTable<TKey, TValue> & hashTable,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
             {
                 result = _new(CONCURRENTHASHTABLE_TAG, allocator) Enumerator(hashTable);
                 if (!result)
@@ -71,7 +71,7 @@ namespace Data
 
         private:
             Enumerator(
-                ConcurrentHashTable<TKey, TValue> & hashTable)
+                /* [in] */ ConcurrentHashTable<TKey, TValue> & hashTable)
                 : hashTableSPtr_(&hashTable)
                 , currentBucketNumber_(-1)
                 , currentNode_(nullptr)

@@ -13,7 +13,7 @@ namespace Client
 
     public:
         explicit FabricClientInternalSettingsHolder(
-            FabricClientImpl & client);
+            /* [in] */ FabricClientImpl & client);
 
         explicit FabricClientInternalSettingsHolder(
             std::wstring const & traceId);

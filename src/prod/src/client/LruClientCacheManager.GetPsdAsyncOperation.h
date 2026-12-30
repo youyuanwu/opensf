@@ -13,7 +13,7 @@ namespace Client
 
     public:
         GetPsdAsyncOperation(
-            LruClientCacheManager &,
+            /* [in] */ LruClientCacheManager &,
             Common::NamingUri const &,
             Transport::FabricActivityHeader const &,
             Common::TimeSpan const,
@@ -22,7 +22,7 @@ namespace Client
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const &,
-            Naming::PartitionedServiceDescriptor &);
+            /* [out] */ Naming::PartitionedServiceDescriptor &);
 
         virtual void OnStart(Common::AsyncOperationSPtr const &) override;
         

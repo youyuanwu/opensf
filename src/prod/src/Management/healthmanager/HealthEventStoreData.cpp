@@ -346,7 +346,7 @@ std::wstring HealthEventStoreData::GeneratePrefix(std::wstring const & entityId)
         Constants::TokenDelimeter);
 }
 
-void HealthEventStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthEventStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1},{2},Generated@{3}, Updated@{4}, timeToLive={5}, reportLSN={6}, desc={7}, removeWhenExpired={8}, {9})",

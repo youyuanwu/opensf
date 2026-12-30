@@ -306,7 +306,7 @@ public:
         return removed;
     }
 
-    bool TryGetFilters(NamingUri const & name, NameFilterIndexEntrySPtr & result)
+    bool TryGetFilters(NamingUri const & name, /* [out] */ NameFilterIndexEntrySPtr & result)
     {
         auto it = filtersByName_.find(name);
 
@@ -428,7 +428,7 @@ void ServiceNotificationManager::OnAbort()
 
 ErrorCode ServiceNotificationManager::ProcessRequest(
     MessageUPtr const & request,
-    MessageUPtr & reply)
+    /* [out] */ MessageUPtr & reply)
 {
     ErrorCode error(ErrorCodeValue::Success);
     
@@ -734,8 +734,8 @@ ErrorCode ServiceNotificationManager::ConnectClient(
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr && clientVersions,
     vector<ServiceNotificationFilterSPtr> && filters,
-    GenerationNumber & cacheGeneration,
-    int64 & lastDeletedEmptyPartitionVersion)
+    /* [out] */ GenerationNumber & cacheGeneration,
+    /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
 {
     WriteInfo(
         TraceComponent, 
@@ -834,8 +834,8 @@ ErrorCode ServiceNotificationManager::SynchronizeClient(
     wstring && clientId,
     GenerationNumber const & clientGeneration,
     vector<VersionedConsistencyUnitId> && partitionsToCheck,
-    GenerationNumber & cacheGeneration,
-    vector<int64> & deletedVersions)
+    /* [out] */ GenerationNumber & cacheGeneration,
+    /* [out] */ vector<int64> & deletedVersions)
 {
     serviceTableEntryCache_.GetDeletedVersions(
         clientGeneration,
@@ -999,7 +999,7 @@ void ServiceNotificationManager::ProcessServiceTableEntries(
 bool ServiceNotificationManager::TryRegisterNewClient(
     ClientIdentityHeader const &clientIdentity,
     wstring && clientId,
-    ClientRegistrationSPtr & registration)
+    /* [out] */ ClientRegistrationSPtr & registration)
 {
     registration = make_shared<ClientRegistration>(
         this->TraceId,
@@ -1022,8 +1022,8 @@ void ServiceNotificationManager::ProcessServiceNotificationFilters(
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr const & clientVersions,
     vector<ServiceNotificationFilterSPtr> const & filters,
-    GenerationNumber & cacheGeneration,
-    int64 & lastDeletedEmptyPartitionVersion)
+    /* [out] */ GenerationNumber & cacheGeneration,
+    /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
 {
     {
         // Searching the cache for missed updates and enqueue of any

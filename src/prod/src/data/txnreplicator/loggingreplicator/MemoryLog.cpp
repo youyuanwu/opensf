@@ -18,7 +18,7 @@ using namespace Data::Utilities;
 
 std::uint32_t MemoryLog::ChunkSize = 64 * 1024;
 
-MemoryLog::MemoryLog(Data::Utilities::PartitionedReplicaId const & traceId)
+MemoryLog::MemoryLog(/* [in] */ Data::Utilities::PartitionedReplicaId const & traceId)
     : head_(0)
     , tail_(0)
     , PartitionedReplicaTraceComponent(traceId)
@@ -49,9 +49,9 @@ MemoryLog::~MemoryLog()
 }
 
 ktl::StatusCode MemoryLog::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    KAllocator& allocator,
-    MemoryLog::SPtr& memoryLogicalLog)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ MemoryLog::SPtr& memoryLogicalLog)
 {
     ktl::StatusCode status;
     MemoryLog::SPtr context;
@@ -80,7 +80,7 @@ void MemoryLog::Dispose()
     chunksSPtr_ = nullptr;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::CloseAsync(CancellationToken const &)
+Awaitable<ktl::StatusCode> MemoryLog::CloseAsync(/* [in] */ CancellationToken const &)
 {
     co_return STATUS_SUCCESS;
 }
@@ -139,7 +139,7 @@ std::uint64_t MemoryLog::GetSpaceRemaining() const
     return std::numeric_limits<std::uint64_t>::max() - GetSize();
 }
 
-ktl::StatusCode MemoryLog::CreateReadStream(ILogicalLogReadStream::SPtr& Stream, std::int32_t SequentialAccessReadSize)
+ktl::StatusCode MemoryLog::CreateReadStream(/* [out] */ ILogicalLogReadStream::SPtr& Stream, /* [in] */ std::int32_t SequentialAccessReadSize)
 {
     (void)SequentialAccessReadSize;
 
@@ -156,7 +156,7 @@ ktl::StatusCode MemoryLog::CreateReadStream(ILogicalLogReadStream::SPtr& Stream,
     return STATUS_SUCCESS;
 }
 
-std::uint32_t MemoryLog::InternalRead(KBuffer & buffer, std::uint64_t readPosition, std::uint32_t offset, std::uint32_t count)
+std::uint32_t MemoryLog::InternalRead(/* [in] */ KBuffer & buffer, /* [in] */ std::uint64_t readPosition, /* [in] */ std::uint32_t offset, /* [in] */ std::uint32_t count)
 {
     if (readPosition < head_ || readPosition >= tail_)
     {
@@ -194,11 +194,11 @@ std::uint32_t MemoryLog::InternalRead(KBuffer & buffer, std::uint64_t readPositi
 }
 
 void MemoryLog::CopyToBufferFromChunk(
-    KBuffer & buffer,
-    std::uint32_t offset,
-    std::uint32_t chunkIndex,
-    std::uint32_t chunkStartPosition,
-    std::uint32_t count)
+    /* [in] */ KBuffer & buffer,
+    /* [in] */ std::uint32_t offset,
+    /* [in] */ std::uint32_t chunkIndex,
+    /* [in] */ std::uint32_t chunkStartPosition,
+    /* [in] */ std::uint32_t count)
 {
     KBuffer::SPtr chunkBuffer = nullptr;
     bool found = chunksSPtr_->TryGetValue(chunkIndex, chunkBuffer);
@@ -207,29 +207,29 @@ void MemoryLog::CopyToBufferFromChunk(
     buffer.CopyFrom(offset, *chunkBuffer, chunkStartPosition, count);
 }
 
-void MemoryLog::SetSequentialAccessReadSize(ILogicalLogReadStream& LogStream, std::int32_t SequentialAccessReadSize)
+void MemoryLog::SetSequentialAccessReadSize(/* [in] */ ILogicalLogReadStream& LogStream, /* [in] */ std::int32_t SequentialAccessReadSize)
 {
     (void)LogStream;
     (void)SequentialAccessReadSize;
 }
 
 Awaitable<ktl::StatusCode> MemoryLog::ReadAsync(
-    std::int32_t& BytesRead,
-    KBuffer& Buffer,
-    std::uint32_t Offset,
-    std::uint32_t Count,
-    std::uint32_t BytesToRead,
-    CancellationToken const & cancellationToken)
+    /* [out] */ std::int32_t& BytesRead,
+    /* [in] */ KBuffer& Buffer,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Count,
+    /* [in] */ std::uint32_t BytesToRead,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-ktl::StatusCode MemoryLog::SeekForRead(std::int64_t, Common::SeekOrigin::Enum)
+ktl::StatusCode MemoryLog::SeekForRead(/* [in] */ std::int64_t, /* [in] */ Common::SeekOrigin::Enum)
 {
     return STATUS_NOT_IMPLEMENTED;
 }
 
-ktl::StatusCode MemoryLog::UpdateTail(std::uint32_t appendSize)
+ktl::StatusCode MemoryLog::UpdateTail(/* [in] */ std::uint32_t appendSize)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -263,7 +263,7 @@ ktl::StatusCode MemoryLog::UpdateTail(std::uint32_t appendSize)
     return status;
 }
 
-void MemoryLog::CopyFromBufferToTailChunk(KBuffer const & buffer, std::uint32_t offset, std::uint32_t count)
+void MemoryLog::CopyFromBufferToTailChunk(/* [in] */ KBuffer const & buffer, /* [in] */ std::uint32_t offset, /* [in] */ std::uint32_t count)
 {
     std::uint32_t chunkIndex = static_cast<std::uint32_t>(tail_ / ChunkSize);
     std::uint32_t offsetInChunk = static_cast<std::uint32_t>(tail_ % ChunkSize);
@@ -276,10 +276,10 @@ void MemoryLog::CopyFromBufferToTailChunk(KBuffer const & buffer, std::uint32_t 
 }
 
 Awaitable<ktl::StatusCode> MemoryLog::AppendAsync(
-    KBuffer const & Buffer,
-    std::int32_t OffsetIntoBuffer,
-    std::uint32_t Count,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KBuffer const & Buffer,
+    /* [in] */ std::int32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     ASSERT_IFNOT(OffsetIntoBuffer >= 0, "OfsetIntoBuffer={0} > 0", OffsetIntoBuffer);
     std::uint32_t uOffsetIntoBuffer = static_cast<std::uint32_t>(OffsetIntoBuffer);
@@ -302,17 +302,17 @@ Awaitable<ktl::StatusCode> MemoryLog::AppendAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::FlushWithMarkerAsync(CancellationToken const &)
+Awaitable<ktl::StatusCode> MemoryLog::FlushWithMarkerAsync(/* [in] */ CancellationToken const &)
 {
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::FlushAsync(CancellationToken const &)
+Awaitable<ktl::StatusCode> MemoryLog::FlushAsync(/* [in] */ CancellationToken const &)
 {
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::TruncateHead(std::int64_t StreamOffset)
+Awaitable<ktl::StatusCode> MemoryLog::TruncateHead(/* [in] */ std::int64_t StreamOffset)
 {
     std::uint64_t uStreamOffset = static_cast<std::uint64_t>(StreamOffset);
 
@@ -343,7 +343,7 @@ Awaitable<ktl::StatusCode> MemoryLog::TruncateHead(std::int64_t StreamOffset)
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::TruncateTail(std::int64_t StreamOffset, CancellationToken const &)
+Awaitable<ktl::StatusCode> MemoryLog::TruncateTail(/* [in] */ std::int64_t StreamOffset, /* [in] */ CancellationToken const &)
 {
     std::uint64_t uStreamOffset = static_cast<std::uint64_t>(StreamOffset);
 
@@ -374,27 +374,27 @@ Awaitable<ktl::StatusCode> MemoryLog::TruncateTail(std::int64_t StreamOffset, Ca
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::WaitCapacityNotificationAsync(std::uint32_t PercentOfSpaceUsed, CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::WaitCapacityNotificationAsync(/* [in] */ std::uint32_t PercentOfSpaceUsed, /* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::WaitBufferFullNotificationAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::WaitBufferFullNotificationAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::ConfigureWritesToOnlyDedicatedLogAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::ConfigureWritesToOnlyDedicatedLogAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::ConfigureWritesToSharedAndDedicatedLogAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::ConfigureWritesToSharedAndDedicatedLogAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<ktl::StatusCode> MemoryLog::QueryLogUsageAsync(std::uint32_t& PercentUsage, CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::QueryLogUsageAsync(/* [out] */ std::uint32_t& PercentUsage, /* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }

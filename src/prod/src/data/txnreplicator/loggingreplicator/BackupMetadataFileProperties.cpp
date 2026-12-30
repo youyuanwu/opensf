@@ -12,8 +12,8 @@ using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
 ktl::StatusCode BackupMetadataFileProperties::Create(
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     // Cal KGuid(__in BOOLEAN Zero = TRUE) to constructor the empty KGuid
     KGuid emptyKGuid(true);
@@ -42,17 +42,17 @@ ktl::StatusCode BackupMetadataFileProperties::Create(
 }
 
 ktl::StatusCode BackupMetadataFileProperties::Create(
-    FABRIC_BACKUP_OPTION backupOption,
-    KGuid const & parentBackupId,
-    KGuid const & backupId,
-    KGuid const & partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    TxnReplicator::Epoch const & startingEpoch,
-    FABRIC_SEQUENCE_NUMBER startingLSN,
-    TxnReplicator::Epoch const & backupEpoch,
-    FABRIC_SEQUENCE_NUMBER backupLSN,
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ KGuid const & parentBackupId,
+    /* [in] */ KGuid const & backupId,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ TxnReplicator::Epoch const & startingEpoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER startingLSN,
+    /* [in] */ TxnReplicator::Epoch const & backupEpoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER backupLSN,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(BACKUP_METADATA_FILE_PROPERTIES_TAG, allocator) BackupMetadataFileProperties(
         backupOption,
@@ -79,7 +79,7 @@ ktl::StatusCode BackupMetadataFileProperties::Create(
 }
 
 // Write the properties to the buffer
-void BackupMetadataFileProperties::Write(BinaryWriter& writer)
+void BackupMetadataFileProperties::Write(/* [in] */ BinaryWriter& writer)
 {
     // Allow the base class to write first.    
     FileProperties::Write(writer);
@@ -136,9 +136,9 @@ void BackupMetadataFileProperties::Write(BinaryWriter& writer)
 
 // Read the properties from the buffer
 void BackupMetadataFileProperties::ReadProperty(
-    BinaryReader & reader,
-    KStringView const & propertyName,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader & reader,
+    /* [in] */ KStringView const & propertyName,
+    /* [in] */ std::uint32_t valueSize)
 {
     // Properties are key-value pairs, so read in corresponding properties
     if (propertyName.Compare(BackupOptionPropertyName) == 0)
@@ -196,42 +196,42 @@ void BackupMetadataFileProperties::ReadProperty(
 }
 
 TxnReplicator::Epoch BackupMetadataFileProperties::get_BackupEpoch() const { return backupEpoch_; }
-void BackupMetadataFileProperties::put_BackupEpoch(TxnReplicator::Epoch const & epoch) { backupEpoch_ = epoch; }
+void BackupMetadataFileProperties::put_BackupEpoch(/* [in] */ TxnReplicator::Epoch const & epoch) { backupEpoch_ = epoch; }
 
 KGuid BackupMetadataFileProperties::get_BackupId() const { return backupId_; }
-void BackupMetadataFileProperties::put_BackupId(KGuid const & backupId) { backupId_ = backupId; }
+void BackupMetadataFileProperties::put_BackupId(/* [in] */ KGuid const & backupId) { backupId_ = backupId; }
 
 FABRIC_SEQUENCE_NUMBER BackupMetadataFileProperties::get_BackupLSN() const { return backupLSN_; }
-void BackupMetadataFileProperties::put_BackupLSN(FABRIC_SEQUENCE_NUMBER backupLSN) { backupLSN_ = backupLSN; }
+void BackupMetadataFileProperties::put_BackupLSN(/* [in] */ FABRIC_SEQUENCE_NUMBER backupLSN) { backupLSN_ = backupLSN; }
 
 FABRIC_BACKUP_OPTION BackupMetadataFileProperties::get_BackupOption() const { return backupOption_; }
-void BackupMetadataFileProperties::put_BackupOption(FABRIC_BACKUP_OPTION backupOption) { backupOption_ = backupOption; }
+void BackupMetadataFileProperties::put_BackupOption(/* [in] */ FABRIC_BACKUP_OPTION backupOption) { backupOption_ = backupOption; }
 
 KGuid BackupMetadataFileProperties::get_ParentBackupId() const { return parentBackupId_; }
-void BackupMetadataFileProperties::put_ParentBackupId(KGuid const & parentBackupId) { parentBackupId_ = parentBackupId; }
+void BackupMetadataFileProperties::put_ParentBackupId(/* [in] */ KGuid const & parentBackupId) { parentBackupId_ = parentBackupId; }
 
 KGuid BackupMetadataFileProperties::get_PartitionId() const { return partitionId_; }
-void BackupMetadataFileProperties::put_PartitionId(KGuid const & partitionId) { partitionId_ = partitionId; }
+void BackupMetadataFileProperties::put_PartitionId(/* [in] */ KGuid const & partitionId) { partitionId_ = partitionId; }
 
 FABRIC_REPLICA_ID BackupMetadataFileProperties::get_ReplicaId() const { return replicaId_; }
-void BackupMetadataFileProperties::put_ReplicaId(FABRIC_REPLICA_ID replicaId) { replicaId_ = replicaId; }
+void BackupMetadataFileProperties::put_ReplicaId(/* [in] */ FABRIC_REPLICA_ID replicaId) { replicaId_ = replicaId; }
 
 TxnReplicator::Epoch BackupMetadataFileProperties::get_StartingEpoch() const { return startingEpoch_; }
-void BackupMetadataFileProperties::put_StartingEpoch(TxnReplicator::Epoch const & epoch) { startingEpoch_ = epoch; }
+void BackupMetadataFileProperties::put_StartingEpoch(/* [in] */ TxnReplicator::Epoch const & epoch) { startingEpoch_ = epoch; }
 
 FABRIC_SEQUENCE_NUMBER BackupMetadataFileProperties::get_StartingLSN() const { return startingLSN_; }
-void BackupMetadataFileProperties::put_StartingLSN(FABRIC_SEQUENCE_NUMBER startingLSN) { startingLSN_ = startingLSN; }
+void BackupMetadataFileProperties::put_StartingLSN(/* [in] */ FABRIC_SEQUENCE_NUMBER startingLSN) { startingLSN_ = startingLSN; }
 
 BackupMetadataFileProperties::BackupMetadataFileProperties(
-    FABRIC_BACKUP_OPTION backupOption,
-    KGuid const & parentBackupId,
-    KGuid const & backupId,
-    KGuid const & partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    TxnReplicator::Epoch const & startingEpoch,
-    FABRIC_SEQUENCE_NUMBER startingLSN,
-    TxnReplicator::Epoch const & backupEpoch,
-    FABRIC_SEQUENCE_NUMBER backupLSN) noexcept
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ KGuid const & parentBackupId,
+    /* [in] */ KGuid const & backupId,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ TxnReplicator::Epoch const & startingEpoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER startingLSN,
+    /* [in] */ TxnReplicator::Epoch const & backupEpoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER backupLSN) noexcept
     : backupOption_(backupOption)
     , parentBackupId_(parentBackupId)
     , backupId_(backupId)

@@ -42,19 +42,19 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationHealthPolicyStr, ApplicationHealthPolicy & applicationHealthPolicy);
+        static Common::ErrorCode FromString(std::wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicy & applicationHealthPolicy);
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_POLICY const & publicAppHealthPolicy);
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const;
 
         void ToPublicApiMapItem(
-            Common::ScopedHeap & heap,
+            /* [in] */ Common::ScopedHeap & heap,
             std::wstring const & applicationName,
-            FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const;
+            /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const;
 
-        bool TryValidate(std::wstring & validationErrorMessage) const;
+        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
         void clear();
 

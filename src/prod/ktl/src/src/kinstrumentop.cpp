@@ -48,7 +48,7 @@ KInstrumentedOperation::KInstrumentedOperation()
 }
 
 KInstrumentedOperation::KInstrumentedOperation(
-    KInstrumentedComponent& InstrumentedComponent
+    /* [in] */ KInstrumentedComponent& InstrumentedComponent
     )
 {
     _InstrumentedComponent = &InstrumentedComponent; 
@@ -56,9 +56,9 @@ KInstrumentedOperation::KInstrumentedOperation(
 
 
 ktl::StatusCode KInstrumentedComponent::Create(
-    KInstrumentedComponent::SPtr& IC,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ KInstrumentedComponent::SPtr& IC,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -116,17 +116,17 @@ namespace
     }
 }
 
-ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view component)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(/* [in] */ std::wstring_view component)
 {
     return component_name(_ComponentName, component);
 }
 
-ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, opensf::guid id)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(/* [in] */ std::wstring_view prefix, /* [in] */ opensf::guid id)
 {
     return component_name(_ComponentName, prefix, id);
 }
 
-ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, opensf::guid first, opensf::guid second)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(/* [in] */ std::wstring_view prefix, /* [in] */ opensf::guid first, /* [in] */ opensf::guid second)
 {
     return component_name(_ComponentName, prefix, first, second);
 }

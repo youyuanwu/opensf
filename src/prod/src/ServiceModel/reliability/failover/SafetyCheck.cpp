@@ -93,8 +93,8 @@ bool SafetyCheckWrapper::Equals(SafetyCheckWrapper const & other, bool ignoreDyn
 }
 
 ErrorCode SafetyCheckWrapper::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     if (safetyCheck_)
     {
@@ -158,8 +158,8 @@ bool SafetyCheck::Equals(SafetyCheck const & other, bool ignoreDynamicContent) c
 }
 
 ErrorCode SafetyCheck::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     static_cast<void>(heap);
     static_cast<void>(safetyCheck);
@@ -202,7 +202,7 @@ Serialization::IFabricSerializable * SafetyCheck::FabricSerializerActivator(
 }
 
 Common::SfStatus SafetyCheck::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
@@ -254,8 +254,8 @@ bool SeedNodeSafetyCheck::Equals(SafetyCheck const & other, bool ignoreDynamicCo
 }
 
 ErrorCode SeedNodeSafetyCheck::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     auto seedNodeSafetyCheck = heap.AddItem<FABRIC_SEED_NODE_SAFETY_CHECK>();
     seedNodeSafetyCheck->Reserved = nullptr;
@@ -308,8 +308,8 @@ bool PartitionSafetyCheck::Equals(SafetyCheck const & other, bool ignoreDynamicC
 }
 
 ErrorCode PartitionSafetyCheck::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     auto partitionSafetyCheck = heap.AddItem<FABRIC_PARTITION_SAFETY_CHECK>();
     partitionSafetyCheck->PartitionId = partitionId_.AsGUID();

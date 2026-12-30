@@ -39,9 +39,9 @@ namespace Reliability
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
-                ProxyActionsListTypes::Enum & actionsList,
-                ProxyReplyMessageBody & reply);
+                /* [out] */ FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
+                /* [out] */ ProxyActionsListTypes::Enum & actionsList,
+                /* [out] */ ProxyReplyMessageBody & reply);
 
             static void CreateAndStart(
                 ReconfigurationAgentProxy & owner,
@@ -57,86 +57,86 @@ namespace Reliability
             void ProcessNextAction(Common::AsyncOperationSPtr const & thisSPtr);
             bool ProcessActionFailure(Common::AsyncOperationSPtr const & thisSPtr, ProxyErrorCode && failingErrorCode);
 
-            ProxyErrorCode DoOpenInstance(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoOpenInstance(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void OpenInstanceCompletedCallback(Common::AsyncOperationSPtr const & openInstanceAsyncOperation);
             ProxyErrorCode FinishOpenInstance(Common::AsyncOperationSPtr const & openInstanceAsyncOperation);
 
-            ProxyErrorCode DoCloseInstance(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoCloseInstance(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void CloseInstanceCompletedCallback(Common::AsyncOperationSPtr const & closeInstanceAsyncOperation);
             ProxyErrorCode FinishCloseInstance(Common::AsyncOperationSPtr const & closeInstanceAsyncOperation);
     
              // TODO: Make this sync when service Abort support is added
-            ProxyErrorCode DoAbortInstance(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoAbortInstance(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void AbortInstanceCompletedCallback(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
             ProxyErrorCode FinishAbortInstance(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
 
-            ProxyErrorCode DoOpenReplica(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoOpenReplica(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void OpenReplicaCompletedCallback(Common::AsyncOperationSPtr const & openReplicaAsyncOperation);
             ProxyErrorCode FinishOpenReplica(Common::AsyncOperationSPtr const & openReplicaAsyncOperation);
 
-            ProxyErrorCode DoChangeReplicaRole(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoChangeReplicaRole(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void ChangeReplicaRoleCompletedCallback(Common::AsyncOperationSPtr const & changeRoleAsyncOperation);
             ProxyErrorCode FinishChangeReplicaRole(Common::AsyncOperationSPtr const & changeRoleAsyncOperation);
 
-            ProxyErrorCode DoCloseReplica(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoCloseReplica(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void CloseReplicaCompletedCallback(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
             ProxyErrorCode FinishCloseReplica(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
 
             // TODO: Make this sync when service Abort support is added
-            ProxyErrorCode DoAbortReplica(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoAbortReplica(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void AbortReplicaCompletedCallback(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
             ProxyErrorCode FinishAbortReplica(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
 
-            ProxyErrorCode DoOpenReplicator(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoOpenReplicator(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void OpenReplicatorCompletedCallback(Common::AsyncOperationSPtr const & openReplicatorAsyncOperation);
             ProxyErrorCode FinishOpenReplicator(Common::AsyncOperationSPtr const & openReplicatorAsyncOperation);
 
-            ProxyErrorCode DoChangeReplicatorRole(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoChangeReplicatorRole(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void ChangeReplicatorRoleCompletedCallback(Common::AsyncOperationSPtr const & changeRoleAsyncOperation);
             ProxyErrorCode FinishChangeReplicatorRole(Common::AsyncOperationSPtr const & changeRoleAsyncOperation);
 
-            ProxyErrorCode DoAbortReplicator(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoAbortReplicator(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             
-            ProxyErrorCode DoCloseReplicator(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoCloseReplicator(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void CloseReplicatorCompletedCallback(Common::AsyncOperationSPtr const & closeReplicatorAsyncOperation);
             ProxyErrorCode FinishCloseReplicator(Common::AsyncOperationSPtr const & closeReplicatorAsyncOperation);
 
-            ProxyErrorCode DoReplicatorGetStatus(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
-            ProxyErrorCode DoReplicatorGetStatusIfDataLoss(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorGetStatus(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorGetStatusIfDataLoss(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            virtual ProxyErrorCode DoReplicatorGetQuery(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            virtual ProxyErrorCode DoReplicatorGetQuery(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            ProxyErrorCode DoReplicatorUpdateConfiguration(UpdateConfigurationReason::Enum reason, Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorUpdateConfiguration(UpdateConfigurationReason::Enum reason, Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            ProxyErrorCode DoReplicatorCatchupReplicas(CatchupType::Enum catchupType, Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorCatchupReplicas(CatchupType::Enum catchupType, Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void ReplicatorCatchupReplicasCompletedCallback(Common::AsyncOperationSPtr const & catchupReplicasAsyncOperation);
             ProxyErrorCode FinishReplicatorCatchupReplicas(Common::AsyncOperationSPtr const & catchupReplicasAsyncOperation);
 
-            ProxyErrorCode DoReplicatorCancelCatchupReplicas(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorCancelCatchupReplicas(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            ProxyErrorCode DoReplicatorBuildIdleReplica(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorBuildIdleReplica(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void ReplicatorBuildIdleReplicaCompletedCallback(Common::AsyncOperationSPtr const & buildIdleReplicaAsyncOperation);
             ProxyErrorCode FinishReplicatorBuildIdleReplica(Common::AsyncOperationSPtr const & buildIdleReplicaAsyncOperation);
             
-            ProxyErrorCode DoReplicatorRemoveIdleReplica(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorRemoveIdleReplica(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            ProxyErrorCode DoReplicatorReportAnyDataLoss(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorReportAnyDataLoss(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void ReplicatorOnDataLossCompletedCallback(Common::AsyncOperationSPtr const & onDataLossAsyncOperation);
             ProxyErrorCode FinishReplicatorOnDataLoss(Common::AsyncOperationSPtr const & onDataLossAsyncOperation);
 
-            ProxyErrorCode DoReplicatorUpdateEpoch(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReplicatorUpdateEpoch(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
             void ReplicatorUpdateEpochCompletedCallback(Common::AsyncOperationSPtr const & replicatorUpdateEpochAsyncOperation);
             ProxyErrorCode FinishReplicatorUpdateEpoch(Common::AsyncOperationSPtr const & replicatorUpdateEpochAsyncOperation);
 
-            ProxyErrorCode DoReconfigurationStarting(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
-            ProxyErrorCode DoReconfigurationEnding(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoReconfigurationStarting(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
+            ProxyErrorCode DoReconfigurationEnding(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            ProxyErrorCode DoUpdateReadWriteStatus(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
-            ProxyErrorCode DoUpdateServiceDescription(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
-            ProxyErrorCode DoFinalizeDemoteToSecondary(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoUpdateReadWriteStatus(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
+            ProxyErrorCode DoUpdateServiceDescription(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
+            ProxyErrorCode DoFinalizeDemoteToSecondary(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
-            ProxyErrorCode DoOpenPartition(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
-            ProxyErrorCode DoClosePartition(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            ProxyErrorCode DoOpenPartition(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
+            ProxyErrorCode DoClosePartition(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
             ProxyActionsList actionsList_;
             ReconfigurationAgentProxy & owner_;

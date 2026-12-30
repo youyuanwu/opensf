@@ -44,7 +44,7 @@ class ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBo
 public:
 
     static AsyncOperationSPtr CreateForUpdateAndCommit(
-        ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
+        /* [in] */ ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
         StoreTransaction && storeTx,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -59,7 +59,7 @@ public:
     }
 
     static AsyncOperationSPtr CreateForCommitOnly(
-        ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
+        /* [in] */ ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
         StoreTransaction && storeTx,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -74,7 +74,7 @@ public:
     }
 
     static AsyncOperationSPtr CreateForUpgradeDomainReset(
-        ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
+        /* [in] */ ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
         StoreTransaction && storeTx,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -89,7 +89,7 @@ public:
     }
 
     CommitUpgradeContextAsyncOperation(
-        ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
+        /* [in] */ ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody> & owner,
         StoreTransaction && storeTx,
         bool doUpdate,
         bool resetUDTimeouts,
@@ -204,8 +204,8 @@ private:
 
 template <class TUpgradeContext, class TUpgradeRequestBody>
 ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::ProcessUpgradeContextAsyncOperationBase(
-    RolloutManager & rolloutManager,
-    TUpgradeContext & upgradeContext,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ TUpgradeContext & upgradeContext,
     string const & traceComponent,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -1422,7 +1422,7 @@ bool ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 template <class TUpgradeContext, class TUpgradeRequestBody>
 bool ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::TryGetRequestForFM(
     AsyncOperationSPtr const & thisSPtr,
-    MessageUPtr & request)
+    /* [out] */ MessageUPtr & request)
 {
     // Check for upgrade interruption and start internal rollback if necessary
     //
@@ -1689,18 +1689,18 @@ ErrorCode ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeReque
 template
 ErrorCode ProcessUpgradeContextAsyncOperationBase<ApplicationUpgradeContext, Reliability::UpgradeApplicationRequestMessageBody>::ClearVerifiedUpgradeDomains<StoreDataVerifiedUpgradeDomains>(
     StoreTransaction const &, 
-    StoreDataVerifiedUpgradeDomains &);
+    /* [in][out] */ StoreDataVerifiedUpgradeDomains &);
 
 template
 ErrorCode ProcessUpgradeContextAsyncOperationBase<FabricUpgradeContext, Reliability::UpgradeFabricRequestMessageBody>::ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(
     StoreTransaction const &, 
-    StoreDataVerifiedFabricUpgradeDomains &);
+    /* [in][out] */ StoreDataVerifiedFabricUpgradeDomains &);
 
 template <class TUpgradeContext, class TUpgradeRequestBody>
 template <class TStoreData>
 ErrorCode ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::ClearVerifiedUpgradeDomains(
     StoreTransaction const & storeTx,
-    TStoreData & storeData)
+    /* [in][out] */ TStoreData & storeData)
 {
     verifiedUpgradeDomains_.clear();
 
@@ -1787,7 +1787,7 @@ bool ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 
 template <class TUpgradeContext, class TUpgradeRequestBody>
 bool ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::IsUpgradeTimeoutExpired(
-    UpgradeFailureReason::Enum & failureReason) const
+    /* [out] */ UpgradeFailureReason::Enum & failureReason) const
 {
     if (this->IsUpgradeDomainTimeoutExpired())
     {

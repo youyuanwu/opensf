@@ -15,8 +15,8 @@ namespace Store
         KeyValueStoreQueryResultWrapper(std::shared_ptr<ServiceModel::KeyValueStoreQueryResult> &&);
 
         virtual void GetResult(
-            Common::ScopedHeap &,
-            FABRIC_REPLICA_STATUS_QUERY_RESULT &);
+            /* [in][out] */ Common::ScopedHeap &,
+            /* [out] */ FABRIC_REPLICA_STATUS_QUERY_RESULT &);
 
     private:
         std::shared_ptr<ServiceModel::KeyValueStoreQueryResult> queryResult_;

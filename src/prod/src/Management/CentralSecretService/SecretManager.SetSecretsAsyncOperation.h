@@ -25,7 +25,7 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                std::vector<Secret> & secrets);
+                /* [out] */ std::vector<Secret> & secrets);
 
         protected:
             virtual Common::StringLiteral const & get_TraceComponent() const override;
@@ -42,17 +42,17 @@ namespace Management
             void CompleteStoreOperation(Common::AsyncOperationSPtr const & operationSPtr, bool expectedCompletedSynchronously);
 
             bool TryAddOrUpdateSecretValueToStoreTransaction(
-                Store::StoreTransaction & storeTx,
-                Secret & secret,
+                /* [in][out] */ Store::StoreTransaction & storeTx,
+                /* [in][out] */ Secret & secret,
                 SecretMetadataDataItem & existingResource,
-                Common::ErrorCode & error);
+                /* [in][out] */ Common::ErrorCode & error);
 
             bool TryAddOrUpdateSecretResourceToStoreTransaction(
-                Store::StoreTransaction & storeTx,
+                /* [in][out] */ Store::StoreTransaction & storeTx,
                 Secret const & secret,
-                SecretMetadataDataItem & existingResource,
+                /* [in][out] */ SecretMetadataDataItem & existingResource,
                 bool resourceExists,
-                Common::ErrorCode & error);
+                /* [in][out] */ Common::ErrorCode & error);
         };
     }
 }

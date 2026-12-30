@@ -148,7 +148,7 @@ void KUriView::Clear()
 
 KStringView&
 KUriView::Get(
-    UriFieldType Field
+    /* [in] */ UriFieldType Field
 )
 {
     switch (Field)
@@ -175,7 +175,7 @@ KUriView::Get(
 //
 const KStringView&
 KUriView::Get(
-    UriFieldType Field
+    /* [in] */ UriFieldType Field
     ) const
 {
     switch (Field)
@@ -204,7 +204,7 @@ KUriView::Get(
 //
 bool
 KUriView::Has(
-   std::uint32_t Fields
+   /* [in] */ std::uint32_t Fields
    ) const
 {
     if (Fields & eScheme)
@@ -285,8 +285,8 @@ KUriView::HostIsWildcard() const
 //
 bool
 KUriView::Compare(
-   std::uint32_t FieldsToCompare,
-   KUriView const & Comparand
+   /* [in] */ std::uint32_t FieldsToCompare,
+   /* [in] */ KUriView const & Comparand
    ) const
 {
     if (FieldsToCompare & eScheme)
@@ -370,7 +370,7 @@ KUriView::Compare(
 
 
 
-KDynUri::KDynUri(KStringView source, KAllocator&)
+KDynUri::KDynUri(/* [in] */ KStringView source, /* [in] */ KAllocator&)
 {
     auto status = Set(source);
     if (status == ktl::status::insufficient_resources) { SetConstructorStatus(status); }
@@ -384,7 +384,7 @@ void KDynUri::Clear()
     _src_Raw.clear();
 }
 
-ktl::StatusCode KDynUri::Set(KStringView source)
+ktl::StatusCode KDynUri::Set(/* [in] */ KStringView source)
 {
     try
     {
@@ -402,14 +402,14 @@ ktl::StatusCode KDynUri::Set(KStringView source)
     }
 }
 
-bool KDynUri::GetSegment(std::uint32_t index, KStringView& segment) const
+bool KDynUri::GetSegment(/* [in] */ std::uint32_t index, /* [out] */ KStringView& segment) const
 {
     if (index >= _Segments.size()) { return false; }
     segment = field(_Segments[index]);
     return true;
 }
 
-bool KDynUri::GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const
+bool KDynUri::GetQueryStringParam(/* [in] */ std::uint32_t index, /* [out] */ KStringView& name, /* [out] */ KStringView& value) const
 {
     if (index >= _QueryStrParams.size()) { return false; }
     name = field(_QueryStrParams[index].first);
@@ -417,12 +417,12 @@ bool KDynUri::GetQueryStringParam(std::uint32_t index, KStringView& name, KStrin
     return true;
 }
 
-bool KDynUri::IsPrefixFor(KDynUri& candidate)
+bool KDynUri::IsPrefixFor(/* [in] */ KDynUri& candidate)
 {
     return Compare(eScheme | eAuthority, candidate) && std::ranges::starts_with(candidate._Segments, _Segments);
 }
 
-ktl::StatusCode KDynUri::GetSuffix(KDynUri& candidate, KDynUri& suffix)
+ktl::StatusCode KDynUri::GetSuffix(/* [in] */ KDynUri& candidate, /* [out] */ KDynUri& suffix)
 {
     if (!candidate.IsValid()) { suffix.Clear(); return ktl::status::invalid_parameter; }
     if (!Compare(eScheme | eHost, candidate) || !std::ranges::starts_with(candidate._Segments, _Segments))
@@ -447,23 +447,23 @@ ktl::StatusCode KDynUri::GetSuffix(KDynUri& candidate, KDynUri& suffix)
 }
 
 KUri::KUri(
-    KAllocator& Alloc
+    /* [in] */ KAllocator& Alloc
     )
     : KDynUri(Alloc)
 {
 }
 
 KUri::KUri(
-    const KStringView& Src,
-    KAllocator& Alloc
+    /* [in] */ const KStringView& Src,
+    /* [in] */ KAllocator& Alloc
     )
     : KDynUri(Src, Alloc)
 {
 }
 
 KUri::KUri(
-    KUriView& Src,
-    KAllocator& Alloc
+    /* [in] */ KUriView& Src,
+    /* [in] */ KAllocator& Alloc
     )
     : KDynUri(Src, Alloc)
 {
@@ -475,9 +475,9 @@ KUri::~KUri()
 
 ktl::StatusCode
 KUri::Create(
-     const KStringView& RawString,
-     KAllocator& Alloc,
-    KUri::SPtr& Uri
+     /* [in] */ const KStringView& RawString,
+     /* [in] */ KAllocator& Alloc,
+    /* [out] */ KUri::SPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
@@ -491,9 +491,9 @@ KUri::Create(
 
 ktl::StatusCode
 KUri::Create(
-     const KStringView& RawString,
-     KAllocator& Alloc,
-    KUri::CSPtr& Uri
+     /* [in] */ const KStringView& RawString,
+     /* [in] */ KAllocator& Alloc,
+    /* [out] */ KUri::CSPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
@@ -507,9 +507,9 @@ KUri::Create(
 
 ktl::StatusCode
 KUri::Create(
-     KUriView& ExistingUri,
-     KAllocator& Alloc,
-    KUri::SPtr& Uri
+     /* [in] */ KUriView& ExistingUri,
+     /* [in] */ KAllocator& Alloc,
+    /* [out] */ KUri::SPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
@@ -523,9 +523,9 @@ KUri::Create(
 
 ktl::StatusCode
 KUri::Create(
-     KUriView& ExistingUri,
-     KAllocator& Alloc,
-    KUri::CSPtr& Uri
+     /* [in] */ KUriView& ExistingUri,
+     /* [in] */ KAllocator& Alloc,
+    /* [out] */ KUri::CSPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
@@ -539,8 +539,8 @@ KUri::Create(
 
 ktl::StatusCode
 KUri::Create(
-     KAllocator& Alloc,
-    KUri::SPtr& Uri
+     /* [in] */ KAllocator& Alloc,
+    /* [out] */ KUri::SPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(Alloc);
@@ -558,7 +558,7 @@ KUri::Create(
 //
 ktl::StatusCode
 KUri::Clone(
-    KUri::SPtr& NewCopy
+    /* [out] */ KUri::SPtr& NewCopy
     )
 {
     return KUri::Create(*this, GetThisAllocator(), NewCopy);
@@ -567,10 +567,10 @@ KUri::Clone(
 
 ktl::StatusCode
 KUri::Create(
-    KUriView& PrefixUri,
-    KUriView& RelativeUri,
-    KAllocator& Alloc,
-    KUri::SPtr& NewCompositeUri
+    /* [in] */ KUriView& PrefixUri,
+    /* [in] */ KUriView& RelativeUri,
+    /* [in] */ KAllocator& Alloc,
+    /* [out] */ KUri::SPtr& NewCompositeUri
     )
 {
     if (!PrefixUri.IsValid() || !RelativeUri.IsValid())

@@ -20,8 +20,8 @@ namespace Management
             __declspec(property(get = get_IncludeValue)) bool const & IncludeValue;
             bool const & get_IncludeValue() const { return includeValue_; }
 
-            Common::ErrorCode FromPublicApi(FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, unsigned char includeValue);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, unsigned char & includeValue) const;
+            Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, /* [in] */ unsigned char includeValue);
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, /* [out] */ unsigned char & includeValue) const;
             
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY_CHAIN()

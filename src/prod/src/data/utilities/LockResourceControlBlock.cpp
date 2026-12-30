@@ -39,7 +39,7 @@ LockControlBlock::SPtr LockResourceControlBlock::FindGranted(std::int64_t owner)
    return nullptr;
 }
 
-bool LockResourceControlBlock::IsSingleLockOwnerGranted(std::int64_t owner) const
+bool LockResourceControlBlock::IsSingleLockOwnerGranted(/* [in] */ std::int64_t owner) const
 {
    if (owner < 0)
    {

@@ -14,11 +14,11 @@ using namespace DNS;
 
 /*static*/
 void DnsQuestionRecord::Create(
-    DnsQuestionRecord::SPtr& spRecord,
-    KAllocator& allocator,
-    DnsRecordType type,
-    KString& strName,
-    DnsTextEncodingType encodingType
+    /* [out] */ DnsQuestionRecord::SPtr& spRecord,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ DnsRecordType type,
+    /* [in] */ KString& strName,
+    /* [in] */ DnsTextEncodingType encodingType
 )
 {
     spRecord = _new(TAG, allocator) DnsQuestionRecord(type, strName, encodingType);
@@ -26,9 +26,9 @@ void DnsQuestionRecord::Create(
 }
 
 DnsQuestionRecord::DnsQuestionRecord(
-    DnsRecordType type,
-    KString& strName,
-    DnsTextEncodingType encodingType
+    /* [in] */ DnsRecordType type,
+    /* [in] */ KString& strName,
+    /* [in] */ DnsTextEncodingType encodingType
 ) : _type(type),
 _spName(&strName),
 _encodingType(encodingType)
@@ -40,7 +40,7 @@ DnsQuestionRecord::~DnsQuestionRecord()
 }
 
 bool DnsQuestionRecord::Serialize(
-    BinaryWriter& writer
+    /* [in] */ BinaryWriter& writer
 ) const
 {
     KStringA::SPtr spDnsText;
@@ -74,9 +74,9 @@ bool DnsQuestionRecord::Serialize(
 
 /*static*/
 bool DnsQuestionRecord::Deserialize(
-    DnsQuestionRecord::SPtr& spRecord,
-    KAllocator& allocator,
-    BinaryReader& reader
+    /* [out] */ DnsQuestionRecord::SPtr& spRecord,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ BinaryReader& reader
 )
 {
     spRecord = nullptr;

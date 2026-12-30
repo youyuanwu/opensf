@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessInnerCreateNameRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);

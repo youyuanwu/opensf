@@ -21,7 +21,7 @@ namespace Hosting2
 
             OverlayNetworkResourceProvider(
                 Common::ComponentRootSPtr const & root,
-                OverlayNetworkDefinitionSPtr networkDefinition,
+                /* [in] */ OverlayNetworkDefinitionSPtr networkDefinition,
                 InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
                 GhostChangeCallback const & ghostChangeCallback);
 
@@ -30,8 +30,8 @@ namespace Hosting2
             // Second parameter is the parent object for this instance.
             OverlayNetworkResourceProvider(
                 Common::ComponentRootSPtr const & root,
-                IOverlayIPAMSPtr ipamClient,
-                OverlayNetworkDefinitionSPtr networkDefinition,
+                /* [in] */ IOverlayIPAMSPtr ipamClient,
+                /* [in] */ OverlayNetworkDefinitionSPtr networkDefinition,
                 InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
                 GhostChangeCallback const & ghostChangeCallback);
 
@@ -61,7 +61,7 @@ namespace Hosting2
                 Common::AsyncOperationSPtr const & parent);
             Common::ErrorCode EndAcquireNetworkResources(
                 Common::AsyncOperationSPtr const & operation,
-                std::vector<std::wstring> & assignedNetworkResources);
+                /* [out] */ std::vector<std::wstring> & assignedNetworkResources);
 
             // ReleaseNetworkResources: Releases network resources for all code packages in the service package for the given node.
             //

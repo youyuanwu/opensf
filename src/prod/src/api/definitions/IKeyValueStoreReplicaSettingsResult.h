@@ -12,6 +12,6 @@ namespace Api
     public:
         virtual ~IKeyValueStoreReplicaSettingsResult() {};
 
-        virtual void ToPublicApi(Common::ScopedHeap &, FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS &) const = 0;
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS &) const = 0;
     };
 }

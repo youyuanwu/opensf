@@ -1497,7 +1497,7 @@ namespace Common
     };
 
     template<typename T>
-    ErrorCode JsonHelper::Deserialize(T &object, ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags)
+    ErrorCode JsonHelper::Deserialize(T &object, /* [in] */ ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags)
     {
         auto jsonReader = CreateJsonReader(*bytesUPtr);
         JsonReaderVisitor readerVisitor(jsonReader.get(), serializerFlags);
@@ -1514,7 +1514,7 @@ namespace Common
     template<typename T>
     ErrorCode JsonHelper::Deserialize(
         std::vector<T> &object,
-        ByteBufferUPtr const &bytesUPtr,
+        /* [in] */ ByteBufferUPtr const &bytesUPtr,
         JsonSerializerFlags serializerFlags)
     {
         auto jsonReader = CreateJsonReader(*bytesUPtr);

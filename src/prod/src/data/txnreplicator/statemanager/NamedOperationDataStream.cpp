@@ -13,10 +13,10 @@ using namespace Data::StateManager;
 using namespace ktl;
 
 ktl::StatusCode NamedOperationDataStream::Create(
-    Data::Utilities::PartitionedReplicaId const & traceType,
-    SerializationMode::Enum serializationMode,
-    KAllocator& allocator,
-    SPtr & result) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceType,
+    /* [in] */ SerializationMode::Enum serializationMode,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(NAMED_OPERATION_DATA_STREAM_TAG, allocator) NamedOperationDataStream(traceType, serializationMode);
 
@@ -34,8 +34,8 @@ ktl::StatusCode NamedOperationDataStream::Create(
 }
 
 void NamedOperationDataStream::Add(
-    StateProviderIdentifier stateProviderInfo,
-    OperationDataStream & operationDataStream)
+    /* [in] */ StateProviderIdentifier stateProviderInfo,
+    /* [in] */ OperationDataStream & operationDataStream)
 {
     ktl::StatusCode status = operationDataStreamCollection_.Append(StateProviderDataStream(stateProviderInfo, operationDataStream));
     if (ktl::status::succeeded(status) == false)
@@ -51,8 +51,8 @@ void NamedOperationDataStream::Add(
 
 
 ktl::Awaitable<ktl::StatusCode> NamedOperationDataStream::GetNextAsync(
-    ktl::CancellationToken const & cancellationToken,
-    Data::Utilities::OperationData::CSPtr & result) noexcept
+    /* [in] */ ktl::CancellationToken const & cancellationToken,
+    /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept
 {
     KShared$ApiEntry();
 
@@ -129,8 +129,8 @@ void NamedOperationDataStream::Dispose()
 }
 
 NamedOperationDataStream::NamedOperationDataStream(
-    Data::Utilities::PartitionedReplicaId const & traceType,
-    SerializationMode::Enum serializationMode)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceType,
+    /* [in] */ SerializationMode::Enum serializationMode)
     : TxnReplicator::OperationDataStream()
     , PartitionedReplicaTraceComponent(traceType)
     , serializationMode_(serializationMode)

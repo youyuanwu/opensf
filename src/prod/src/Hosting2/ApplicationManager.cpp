@@ -925,7 +925,7 @@ private:
 //
 ApplicationManager::ApplicationManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     applicationMap_(),
@@ -1063,7 +1063,7 @@ AsyncOperationSPtr ApplicationManager::BeginDownloadApplication(
 
 ErrorCode ApplicationManager::EndDownloadApplication(
     AsyncOperationSPtr const & operation,
-    OperationStatusMapSPtr & appDownloadStatus)
+    /* [out] */ OperationStatusMapSPtr & appDownloadStatus)
 {
     return hosting_.DownloadManagerObj->EndDownloadApplication(
         operation,
@@ -1280,7 +1280,7 @@ void ApplicationManager::FinishDeactivateApplication(
 
 ErrorCode ApplicationManager::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    set<std::wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ set<std::wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
 {
     Application2SPtr application;
     auto error = this->applicationMap_->Get(appUpgradeSpec.ApplicationId, application);
@@ -1340,7 +1340,7 @@ ErrorCode ApplicationManager::LoadServicePackageDescription(
     ApplicationIdentifier const & appId,
     wstring const & servicePackageName,
     RolloutVersion const & packageRolloutVersion,
-    ServicePackageDescription & packageDescription)
+    /* [out] */ ServicePackageDescription & packageDescription)
 {
     wstring packageFilePath = hosting_.RunLayout.GetServicePackageFile(
         appId.ToString(),
@@ -1373,7 +1373,7 @@ ErrorCode ApplicationManager::LoadServicePackageDescription(
     return error;
 }
 
-ErrorCode ApplicationManager::GetApplications(std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
+ErrorCode ApplicationManager::GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
 {
     return this->applicationMap_->GetApplications(applications, filterApplicationName, continuationToken);
 }

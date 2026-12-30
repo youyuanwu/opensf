@@ -24,7 +24,7 @@ namespace Reliability
 
             virtual ~OpenReplicatorAsyncOperation() {}
 
-            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint);
+            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & replicationEndpoint);
         
         protected:
             void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;

@@ -70,7 +70,7 @@ namespace Common
             return IsEmpty() ? 0 : GetChar();
         }
 
-        HRESULT Pop(WCHAR* pChar)
+        HRESULT Pop(/* [in][size_is(1)] */ WCHAR* pChar)
         {
             if(!pChar) return E_POINTER;
             if(IsEmpty()) return E_FAIL;

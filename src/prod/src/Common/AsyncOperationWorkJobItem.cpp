@@ -74,7 +74,7 @@ AsyncOperationWorkJobItem & AsyncOperationWorkJobItem::operator=(AsyncOperationW
 
 void AsyncOperationWorkJobItem::StartWork(
     AsyncWorkReadyToCompleteCallback const & completeCallback,
-    bool & completedSync)
+    /* [out] */ bool & completedSync)
 {
     ASSERT_IFNOT(beginCallback_, "BeginWork callback should be set, sequence number {0}, state {1}", this->SequenceNumber, this->State);
 

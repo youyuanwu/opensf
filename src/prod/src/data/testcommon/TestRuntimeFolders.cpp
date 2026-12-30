@@ -16,7 +16,7 @@ using namespace Data::TestCommon;
 
 #define TESTRUNTIMEFOLDER 'FtRT'
 
-TestRuntimeFolders::TestRuntimeFolders(wchar_t const * workingDirectory)
+TestRuntimeFolders::TestRuntimeFolders(/* [in] */ wchar_t const * workingDirectory)
     : KObject()
     , KShared()
     , workDirectory_()
@@ -30,8 +30,8 @@ TestRuntimeFolders::~TestRuntimeFolders()
 }
 
 TxnReplicator::IRuntimeFolders::SPtr TestRuntimeFolders::Create(
-    wchar_t const * workingDirectory,
-    KAllocator & allocator)
+    /* [in] */ wchar_t const * workingDirectory,
+    /* [in] */ KAllocator & allocator)
 {
     TestRuntimeFolders * pointer = _new(TESTRUNTIMEFOLDER, allocator) TestRuntimeFolders(workingDirectory);
     THROW_ON_ALLOCATION_FAILURE(pointer);

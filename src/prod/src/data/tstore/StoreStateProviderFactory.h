@@ -21,22 +21,22 @@ namespace Data
         public:
 
             ktl::StatusCode Create(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
 
-            static SPtr CreateLongStringUTF8Factory(KAllocator& allocator);
+            static SPtr CreateLongStringUTF8Factory(/* [in] */ KAllocator& allocator);
 
-            static SPtr CreateIntIntFactory(KAllocator& allocator);
+            static SPtr CreateIntIntFactory(/* [in] */ KAllocator& allocator);
 
-            static SPtr CreateStringUTF8BufferFactory(KAllocator& allocator);
+            static SPtr CreateStringUTF8BufferFactory(/* [in] */ KAllocator& allocator);
 
-            static SPtr CreateNullableStringUTF8BufferFactory(KAllocator& allocator);
+            static SPtr CreateNullableStringUTF8BufferFactory(/* [in] */ KAllocator& allocator);
 
-            static SPtr CreateStringUTF16BufferFactory(KAllocator& allocator);
+            static SPtr CreateStringUTF16BufferFactory(/* [in] */ KAllocator& allocator);
 
-            static SPtr CreateLongBufferFactory(KAllocator& allocator);
+            static SPtr CreateLongBufferFactory(/* [in] */ KAllocator& allocator);
 
-            static SPtr CreateBufferBufferFactory(KAllocator& allocator);
+            static SPtr CreateBufferBufferFactory(/* [in] */ KAllocator& allocator);
 
             enum FactoryDataType : int
             {
@@ -58,34 +58,34 @@ namespace Data
         private:
 
             void CreateIntKeyIntValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
             void CreateLongKeyStringUTF8ValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
             void CreateStringUTF8KeyBufferValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
             void CreateNullableStringUTF8KeyBufferValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
             void CreateStringUTF16KeyBufferValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
             void CreateLongKeyBufferValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
             void CreateBufferKeyBufferValueStore(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
-            StoreStateProviderFactory(FactoryDataType type);
+            StoreStateProviderFactory(/* [in] */ FactoryDataType type);
 
             FactoryDataType type_;
         };

@@ -26,17 +26,17 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    KAllocator& Allocator,
-                    std::uint32_t Tag,
-                    ReaderWriterAsyncLock::SPtr& Result);
+                    /* [in] */ KAllocator& Allocator,
+                    /* [in] */ std::uint32_t Tag,
+                    /* [out] */ ReaderWriterAsyncLock::SPtr& Result);
 
             // For testing purposes only!
             static ktl::StatusCode
                 Create(
-                    SignalOwnersTestFunctionType TestSignalOwnersAction,
-                    KAllocator& Allocator,
-                    std::uint32_t Tag,
-                    ReaderWriterAsyncLock::SPtr& Result);
+                    /* [in] */ SignalOwnersTestFunctionType TestSignalOwnersAction,
+                    /* [in] */ KAllocator& Allocator,
+                    /* [in] */ std::uint32_t Tag,
+                    /* [out] */ ReaderWriterAsyncLock::SPtr& Result);
 
             __declspec(property(get = get_IsClosed)) bool IsClosed;
             bool get_IsClosed() const
@@ -71,18 +71,18 @@ namespace Data
 
             void Close();
             ktl::Awaitable<bool> WaitForLock(
-                ktl::AwaitableCompletionSource<bool> & waitingCompletionSource,
-                bool writer,
-                int timeoutInMilliSeconds); //TODO: Make this private
-            ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(int timeoutInMilliSeconds);
-            ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(int timeoutInMilliSeconds);
+                /* [in] */ ktl::AwaitableCompletionSource<bool> & waitingCompletionSource,
+                /* [in] */ bool writer,
+                /* [in] */ int timeoutInMilliSeconds); //TODO: Make this private
+            ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(/* [in] */ int timeoutInMilliSeconds);
+            ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(/* [in] */ int timeoutInMilliSeconds);
             void ReleaseReadLock();
             void ReleaseWriteLock();
 
         private:
-            ReaderWriterAsyncLock(SignalOwnersTestFunctionType TestSignalOwnersAction);
+            ReaderWriterAsyncLock(/* [in] */ SignalOwnersTestFunctionType TestSignalOwnersAction);
 
-            int ReaderWriterAsyncLock::GetIndex(KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingTcs);
+            int ReaderWriterAsyncLock::GetIndex(/* [in] */ KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingTcs);
 
             KArray<KSharedPtr<ktl::AwaitableCompletionSource<bool>>> waitingWritersList_;
             KSharedPtr<ktl::AwaitableCompletionSource<bool>> lastSignaledReaderAcs_ = nullptr;
@@ -95,7 +95,7 @@ namespace Data
             std::mutex readerWriterLock_;
 
             SignalOwnersTestFunctionType signalOwnersTestAction_;
-            void SignalCompletionSource(ktl::AwaitableCompletionSource<bool> & tcs);
+            void SignalCompletionSource(/* [in] */ ktl::AwaitableCompletionSource<bool> & tcs);
         };
     }
 }

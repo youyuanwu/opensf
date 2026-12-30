@@ -29,12 +29,12 @@ SecretsDescription::SecretsDescription(std::vector<Secret> const & secrets)
 {
 }
 
-ErrorCode SecretsDescription::FromPublicApi(FABRIC_SECRET_LIST const * secretList)
+ErrorCode SecretsDescription::FromPublicApi(/* [in] */ FABRIC_SECRET_LIST const * secretList)
 {
     return ServiceModel::PublicApiHelper::FromPublicApiList(secretList, this->secrets_);
 }
 
-ErrorCode SecretsDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET_LIST & secretList) const
+ErrorCode SecretsDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SECRET_LIST & secretList) const
 {
     return ServiceModel::PublicApiHelper::ToPublicApiList<Secret, FABRIC_SECRET, FABRIC_SECRET_LIST>(heap, this->secrets_, secretList);
 }

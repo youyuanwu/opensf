@@ -35,8 +35,8 @@ class ProcessApplicationUpgradeContextAsyncOperation::ApplicationUpgradeParallel
 
 public:
     ApplicationUpgradeParallelRetryableAsyncOperation(
-        ProcessApplicationUpgradeContextAsyncOperation & owner,
-        RolloutContext & context,
+        /* [in] */ ProcessApplicationUpgradeContextAsyncOperation & owner,
+        /* [in] */ RolloutContext & context,
         long count,
         ParallelOperationCallback const & operationCallback,
         Common::AsyncCallback const & callback,
@@ -98,7 +98,7 @@ private:
 //
 
 ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOperation::InitializeUpgradeAsyncOperation(
-    ProcessApplicationUpgradeContextAsyncOperation & owner,
+    /* [in] */ ProcessApplicationUpgradeContextAsyncOperation & owner,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
     : AsyncOperation(callback, parent)
@@ -567,8 +567,8 @@ private:
 //        all service packages must be persisted with new RolloutVersions
 //
 ProcessApplicationUpgradeContextAsyncOperation::ProcessApplicationUpgradeContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ApplicationUpgradeContext & upgradeContext,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationUpgradeContext & upgradeContext,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessUpgradeContextAsyncOperationBase(
@@ -590,8 +590,8 @@ ProcessApplicationUpgradeContextAsyncOperation::ProcessApplicationUpgradeContext
 }
 
 ProcessApplicationUpgradeContextAsyncOperation::ProcessApplicationUpgradeContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ApplicationUpgradeContext & upgradeContext,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationUpgradeContext & upgradeContext,
     string const & traceComponent,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -640,7 +640,7 @@ TimeSpan ProcessApplicationUpgradeContextAsyncOperation::GetHealthCheckInterval(
 }
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollforwardMessageBody(
-    UpgradeApplicationRequestMessageBody & requestBody)
+    /* [out] */ UpgradeApplicationRequestMessageBody & requestBody)
 {
     vector<StoreDataServicePackage> affectedTypes;
     vector<StoreDataServicePackage> movedTypes;
@@ -717,7 +717,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollforwardMessage
 }
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollbackMessageBody(
-    UpgradeApplicationRequestMessageBody & requestBody)
+    /* [out] */ UpgradeApplicationRequestMessageBody & requestBody)
 {
     vector<StoreDataServicePackage> affectedTypes;
     vector<StoreDataServicePackage> movedTypes;
@@ -929,8 +929,8 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginUpdateHe
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::EvaluateHealth(
     AsyncOperationSPtr const &,
-    bool & isHealthy,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [out] */ bool & isHealthy,
+    /* [out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     return this->HealthAggregator.IsApplicationHealthy(
         this->ActivityId,
@@ -942,8 +942,8 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::EvaluateHealth(
 }
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadVerifiedUpgradeDomains(
-    StoreTransaction & storeTx,
-    std::vector<std::wstring> & verifiedDomains)
+    /* [in] */ StoreTransaction & storeTx,
+    /* [out] */ std::vector<std::wstring> & verifiedDomains)
 {
     auto storeData = make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId);
     auto error = storeTx.ReadExact(*storeData);
@@ -957,7 +957,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadVerifiedUpgradeDom
 }
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::UpdateVerifiedUpgradeDomains(
-    StoreTransaction & storeTx,
+    /* [in] */ StoreTransaction & storeTx,
     std::vector<std::wstring> && verifiedDomains)
 {
     auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedUpgradeDomains>(
@@ -2426,7 +2426,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinishRollback(AsyncOperati
     }
 }
 
-bool ProcessApplicationUpgradeContextAsyncOperation::TryAcceptGoalStateUpgrade(AsyncOperationSPtr const & thisSPtr, StoreTransaction & storeTx)
+bool ProcessApplicationUpgradeContextAsyncOperation::TryAcceptGoalStateUpgrade(AsyncOperationSPtr const & thisSPtr, /* [in] */ StoreTransaction & storeTx)
 {
     auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
 
@@ -3072,7 +3072,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadUpgradePolicies()
     return error;
 }
 
-ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadHealthPolicy(ServiceModelVersion const & typeVersion, ApplicationHealthPolicy & healthPolicy)
+ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadHealthPolicy(ServiceModelVersion const & typeVersion, /* [out] */ ApplicationHealthPolicy & healthPolicy)
 {
     StoreDataApplicationManifest manifestData(appContextUPtr_->TypeName, typeVersion);
 
@@ -3253,7 +3253,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
     ServiceModel::ServicePackageResourceGovernanceMap && spRGSettings,
     ServiceModel::CodePackageContainersImagesMap && cpContainersImages,
     vector<wstring> && networks,
-    UpgradeApplicationRequestMessageBody & requestMessage)
+    /* [out] */ UpgradeApplicationRequestMessageBody & requestMessage)
 {
     auto sequenceNumber = this->UpgradeContext.SequenceNumber;
 

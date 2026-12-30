@@ -64,7 +64,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndSendRequest(
             Common::AsyncOperationSPtr const & operation,
-            ApplicationHostCodePackageOperationReply & reply) = 0;
+            /* [out] */ ApplicationHostCodePackageOperationReply & reply) = 0;
 
         virtual CodePackageContext GetCodePackageContext() = 0;
         virtual ApplicationHostContext GetHostContext() = 0;
@@ -79,7 +79,7 @@ namespace Hosting2
 
         bool TryGetComSource(
             std::wstring const & sourceId, 
-            Common::ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource);
+            /* [out] */ Common::ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource);
 
         void TraceWarning(
             std::wstring && operationName,

@@ -20,8 +20,8 @@ namespace Data
       public:
          static ktl::StatusCode
             Create(
-               KAllocator& allocator,
-               LockHashTable::SPtr& result);
+               /* [in] */ KAllocator& allocator,
+               /* [out] */ LockHashTable::SPtr& result);
 
          LockHashValue::SPtr Find(std::uint64_t key) const
          {

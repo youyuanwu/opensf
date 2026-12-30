@@ -20,23 +20,23 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                std::vector<std::uint32_t> recordBlockSizes,
-                KAllocator & allocator,
-                SPtr& result) noexcept;
+                /* [in] */ std::vector<std::uint32_t> recordBlockSizes,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr& result) noexcept;
 
             static SPtr Read(
-                Utilities::BinaryReader & reader,
-                Utilities::BlockHandle const & handle,
-                KAllocator & allocator);
+                /* [in] */ Utilities::BinaryReader & reader,
+                /* [in] */ Utilities::BlockHandle const & handle,
+                /* [in] */ KAllocator & allocator);
 
         public:
             std::vector<std::uint32_t> const RecordBlockSizes;
 
         public:
-            void Write(Utilities::BinaryWriter & writer);
+            void Write(/* [in] */ Utilities::BinaryWriter & writer);
 
         private: // Constructor
-            CheckpointFileBlocks(std::vector<std::uint32_t> recordBlockSizes) noexcept;
+            CheckpointFileBlocks(/* [in] */ std::vector<std::uint32_t> recordBlockSizes) noexcept;
         };
     }
 }

@@ -13,7 +13,7 @@ namespace Naming
     {
     public:
         RequestAsyncOperationBase(
-            EntreeServiceProxy &owner,
+            /* [in] */ EntreeServiceProxy &owner,
             Transport::MessageUPtr && receivedMessage,
             Transport::ISendTarget::SPtr const &to,
             Common::TimeSpan const timeout,
@@ -24,7 +24,7 @@ namespace Naming
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
     protected:
         __declspec(property(get = get_ReceivedMessage)) Transport::MessageUPtr const & ReceivedMessage;

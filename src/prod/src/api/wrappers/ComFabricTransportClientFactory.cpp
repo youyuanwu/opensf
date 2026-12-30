@@ -55,7 +55,7 @@ ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTr
     /* [in] */ const FABRIC_TRANSPORT_SETTINGS *settings,
     /* [in] */ IFabricTransportCallbackMessageHandler *notificationHandler,
     /* [in] */ IFabricTransportClientEventHandler *connectionEventHandler,
-    /* [out, retval] */ IFabricTransportClient ** client)
+    /* [out, retval][nullable_result] */ IFabricTransportClient ** client)
 {
 
     if (riid != IID_IFabricTransportClient)

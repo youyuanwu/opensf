@@ -17,7 +17,7 @@ namespace Naming
     using namespace Transport;
 
     EntreeService::EnumerateSubnamesAsyncOperation::EnumerateSubnamesAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

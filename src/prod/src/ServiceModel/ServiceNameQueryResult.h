@@ -23,10 +23,10 @@ namespace ServiceModel
         Common::Uri const & get_ServiceName() const { return serviceName_; }
                 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_NAME_QUERY_RESULT & publicQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_NAME_QUERY_RESULT & publicQueryResult) const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_NAME_QUERY_RESULT const& publicQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_NAME_QUERY_RESULT const& publicQueryResult);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

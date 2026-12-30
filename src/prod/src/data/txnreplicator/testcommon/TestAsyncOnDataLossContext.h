@@ -16,19 +16,19 @@ namespace TxnReplicator
 
         public:
             static TestAsyncOnDataLossContext::SPtr Create(
-                KAllocator & allocator,
-                TxnReplicator::IDataLossHandler * const dataLossHandler);
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler);
 
         public:
             HRESULT StartOnDataLoss(
-                KAsyncContextBase * const parentAsyncContext,
-                KAsyncContextBase::CompletionCallback callback);
+                /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback callback);
 
-            HRESULT GetResult(BOOLEAN & isStateChanged);
+            HRESULT GetResult(/* [out] */ BOOLEAN & isStateChanged);
 
         private:
             TestAsyncOnDataLossContext(
-                TxnReplicator::IDataLossHandler * const dataLossHandler);
+                /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler);
 
         protected:
             void OnStart();

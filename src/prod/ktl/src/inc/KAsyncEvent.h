@@ -38,7 +38,7 @@ class KAsyncEvent sealed
     K_DENY_COPY(KAsyncEvent);
 
 public:
-    NOFAIL KAsyncEvent(bool IsManualReset = false, bool InitialState = false);
+    NOFAIL KAsyncEvent(/* [in] */ bool IsManualReset = false, /* [in] */ bool InitialState = false);
     ~KAsyncEvent();
 
     // Signal an event.
@@ -82,12 +82,12 @@ public:
         // STATUS_SUCCESS is always returned.
         void
         StartWaitUntilSet(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
 #if defined(K_UseResumable)
 
-        ktl::Awaitable<ktl::StatusCode> StartWaitUntilSetAsync(KAsyncContextBase* const ParentAsyncContext) noexcept
+        ktl::Awaitable<ktl::StatusCode> StartWaitUntilSetAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) noexcept
         {
             // DEBUG: Trap promise corruption
             auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
@@ -154,9 +154,9 @@ public:
 
     ktl::StatusCode
     CreateWaitContext(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        WaitContext::SPtr& Context);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ WaitContext::SPtr& Context);
 
 private:
     void

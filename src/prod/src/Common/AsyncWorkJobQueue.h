@@ -301,13 +301,13 @@ namespace Common
         }
 
         void Test_GetStatistics(
-            int & maxThreads,
-            int & maxQueueSize,
-            int & maxParallelPendingCount,
-            int & activeThreads,
-            size_t & itemCount,
-            size_t & asyncReadyItemCount,
-            size_t & pendingProcessItemCount) const
+            /* [out] */ int & maxThreads,
+            /* [out] */ int & maxQueueSize,
+            /* [out] */ int & maxParallelPendingCount,
+            /* [out] */ int & activeThreads,
+            /* [out] */ size_t & itemCount,
+            /* [out] */ size_t & asyncReadyItemCount,
+            /* [out] */ size_t & pendingProcessItemCount) const
         {
             AcquireExclusiveLock grab(lock_);
             maxThreads = settingsHolder_->MaxThreadCount;
@@ -407,7 +407,7 @@ namespace Common
             return std::move(asyncReadyItem);
         }
 
-        bool TryGetItemToExecuteCallerHoldsLock(uint64 & sequenceNumber)
+        bool TryGetItemToExecuteCallerHoldsLock(/* [in][out] */ uint64 & sequenceNumber)
         {
             if (items_.empty())
             {

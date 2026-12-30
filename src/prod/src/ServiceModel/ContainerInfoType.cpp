@@ -39,7 +39,7 @@ void ContainerInfoType::WriteToTextWriter(Common::TextWriter & w, Enum const & v
     }
 }
         
-bool ContainerInfoType::FromWString(std::wstring const & string, Enum & val)
+bool ContainerInfoType::FromWString(std::wstring const & string, /* [out] */ Enum & val)
 {
     if(Common::StringUtility::AreEqualCaseInsensitive(string, L"Invalid"))
     {

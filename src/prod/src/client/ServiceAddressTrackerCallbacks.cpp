@@ -30,7 +30,7 @@ namespace Client
      
     void ServiceAddressTrackerCallbacks::AddAndPostUpdate(
         Api::ServicePartitionResolutionChangeCallback const & handler,
-        int64 & handlerId)
+        /* [out] */ int64 & handlerId)
     {
         handlerId = ++std::atomic_ref(Constants::CurrentNotificationHandlerId);
            
@@ -109,7 +109,7 @@ namespace Client
     }
     
     bool ServiceAddressTrackerCallbacks::TryGetNotification(
-        HandlerNotification & notification)
+        /* [out] */ HandlerNotification & notification)
     {
         if (pendingNotificationIndex_ > pendingNotifications_.size())
         {
@@ -156,7 +156,7 @@ namespace Client
         pendingNotificationIndex_ = 0;
     }
     
-    void ServiceAddressTrackerCallbacks::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceAddressTrackerCallbacks::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "handlers=(" << handlerList_;        
         if (lastUpdate_)
@@ -209,7 +209,7 @@ namespace Client
         FabricClientImpl::Trace.HandlerIdTrace(contextSequenceId, Id);
     }
 
-    void ServiceAddressTrackerCallbacks::HandlerIdWrapper::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceAddressTrackerCallbacks::HandlerIdWrapper::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << Id << ";";
     }

@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ProcessApplicationContextAsyncOperation(
-                RolloutManager &,
-                ApplicationContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ ApplicationContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
@@ -64,7 +64,7 @@ namespace Management
             void EndCreateService(Common::AsyncOperationSPtr const &, ParallelOperationsCompletedCallback const &);
 
             virtual void FinishCreateApplication(Common::AsyncOperationSPtr const &);
-            void OnReportApplicationPolicyComplete(ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
+            void OnReportApplicationPolicyComplete(/* [in] */ ApplicationContext &, Common::AsyncOperationSPtr const &, Common::ErrorCode const &);
             void OnCompleted() override;
         };
     }

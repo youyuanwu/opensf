@@ -20,7 +20,7 @@ FileProperties::~FileProperties()
 {
 }
 
-void FileProperties::Write(BinaryWriter & binaryWriter)
+void FileProperties::Write(/* [in] */ BinaryWriter & binaryWriter)
 {
     static_cast<void>(binaryWriter);
 
@@ -28,9 +28,9 @@ void FileProperties::Write(BinaryWriter & binaryWriter)
 }
 
 void FileProperties::ReadProperty(
-    BinaryReader & reader,
-    KStringView const & property,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader & reader,
+    /* [in] */ KStringView const & property,
+    /* [in] */ std::uint32_t valueSize)
 {
     static_cast<void>(property);
 

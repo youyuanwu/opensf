@@ -51,17 +51,17 @@ namespace ServiceGroup
         //
         // IFabricOperationData methods.
         //
-        STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER ** buffers);
+        STDMETHOD(GetData)(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER ** buffers);
         
         //
         // Initialization for this operation data.
         //
         STDMETHOD(FinalConstruct)(
-            FABRIC_OPERATION_TYPE operationType,
-            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            IFabricOperationData* operationData,
-            const Common::Guid& partitionId,
-            BOOLEAN emptyOperationIgnored
+            /* [in] */ FABRIC_OPERATION_TYPE operationType,
+            /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            /* [in] */ IFabricOperationData* operationData,
+            /* [in] */ const Common::Guid& partitionId,
+            /* [in] */ BOOLEAN emptyOperationIgnored
             );
        //
        // Additional methods.
@@ -108,13 +108,13 @@ namespace ServiceGroup
         // IFabricOperation methods.
         //
         const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE get_Metadata(void);
-        STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers);
+        STDMETHOD(GetData)(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers);
         STDMETHOD(Acknowledge)(void);
         
         //
         // Initialization/Cleanup for this operation.
         //
-        STDMETHOD(FinalConstruct)(FABRIC_OPERATION_TYPE operationType, FABRIC_ATOMIC_GROUP_ID atomicGroupId, IFabricOperation* operation);
+        STDMETHOD(FinalConstruct)(/* [in] */ FABRIC_OPERATION_TYPE operationType, /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId, /* [in] */ IFabricOperation* operation);
     
     protected:
         IFabricOperation* innerOperation_;

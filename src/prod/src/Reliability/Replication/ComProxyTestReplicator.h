@@ -27,15 +27,15 @@ namespace ReplicationUnitTest
 
         static void CreateComProxyTestReplicator(
             Common::Guid const & partitionId,
-            ComReplicatorFactory & factory,
+            /* [in] */ ComReplicatorFactory & factory,
             ::FABRIC_REPLICA_ID replicaId,
             Common::ComPointer<::IFabricStateProvider> const & provider,
             bool hasPersistedState,
             bool supportsParallelStreams,
             Replicator::ReplicatorInternalVersion version,
             bool batchEnabled,
-            ComProxyTestReplicatorSPtr & replicatorProxy,
-            ComTestStatefulServicePartition ** partition);
+            /* [out] */ ComProxyTestReplicatorSPtr & replicatorProxy,
+            /* [out] */ ComTestStatefulServicePartition ** partition);
 
         // Will only be available after open
         __declspec(property(get=get_ReplicationEndpoint)) std::wstring const & ReplicationEndpoint;

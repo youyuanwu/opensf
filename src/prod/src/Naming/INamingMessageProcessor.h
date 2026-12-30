@@ -22,7 +22,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & = Common::AsyncOperationSPtr()) = 0;
         virtual Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &) = 0;
+            /* [out] */ Transport::MessageUPtr &) = 0;
     };
 
     typedef std::shared_ptr<INamingMessageProcessor> INamingMessageProcessorSPtr;

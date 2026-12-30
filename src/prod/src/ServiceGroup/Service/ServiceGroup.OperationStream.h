@@ -22,7 +22,7 @@ namespace ServiceGroup
             //
             // Constructor/Destructor.
             //
-            COperationStream(const Common::Guid& partitionId, BOOLEAN isCopyStream);
+            COperationStream(/* [in] */ const Common::Guid& partitionId, /* [in] */ BOOLEAN isCopyStream);
             virtual ~COperationStream(void);
             
             BEGIN_COM_INTERFACE_LIST(COperationStream)
@@ -34,12 +34,12 @@ namespace ServiceGroup
             //
             // IFabricOperationStream methods.
             //
-            STDMETHOD(BeginGetOperation)(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context);
-            STDMETHOD(EndGetOperation)(IFabricAsyncOperationContext* context, IFabricOperation** operation);
+            STDMETHOD(BeginGetOperation)(/* [in] */ IFabricAsyncOperationCallback* callback, /* [out] */ IFabricAsyncOperationContext ** context);
+            STDMETHOD(EndGetOperation)(/* [in] */ IFabricAsyncOperationContext* context, /* [out] */ IFabricOperation** operation);
             //
             // IFabricOperationStream2 methods.
             //
-            STDMETHOD(ReportFault)(FABRIC_FAULT_TYPE faultType);
+            STDMETHOD(ReportFault)(/* [in] */ FABRIC_FAULT_TYPE faultType);
             //
             // Initialization.
             //
@@ -47,12 +47,12 @@ namespace ServiceGroup
             //
             // Additional methods.
             //
-            HRESULT EnqueueOperation(IFabricOperation* operation);
-            HRESULT EnqueueUpdateEpochOperation(IOperationBarrier* operation);
-            HRESULT ForceDrain(HRESULT errorCode, BOOLEAN waitForNullDispatch);
+            HRESULT EnqueueOperation(/* [in][optional] */ IFabricOperation* operation);
+            HRESULT EnqueueUpdateEpochOperation(/* [in] */ IOperationBarrier* operation);
+            HRESULT ForceDrain(/* [in] */ HRESULT errorCode, /* [in] */ BOOLEAN waitForNullDispatch);
             HRESULT Drain(void);
-            static void CompleteWaiter(CGetOperationAsyncOperationContext* contextCompleted, IFabricOperation* operationCompleted);
-            static void CompleteWaiterOnThreadPool(CGetOperationAsyncOperationContext* contextCompleted, IFabricOperation* operationCompleted);
+            static void CompleteWaiter(/* [in] */ CGetOperationAsyncOperationContext* contextCompleted, /* [in] */ IFabricOperation* operationCompleted);
+            static void CompleteWaiterOnThreadPool(/* [in] */ CGetOperationAsyncOperationContext* contextCompleted, /* [in] */ IFabricOperation* operationCompleted);
             inline LPCWSTR GetStreamName(void) { return isCopyStream_ ? COPY_STREAM_NAME : REPLICATION_STREAM_NAME; };
 
         private:

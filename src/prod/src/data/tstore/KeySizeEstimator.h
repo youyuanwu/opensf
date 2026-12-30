@@ -20,12 +20,12 @@ namespace Data
             K_FORCE_SHARED(KeySizeEstimator)
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
-            void AddKeySize(std::int64_t totalSize, std::int64_t count=1);
+            void AddKeySize(/* [in] */ std::int64_t totalSize, /* [in] */ std::int64_t count=1);
 
-            void SetInitialEstimate(std::int64_t estimate);
+            void SetInitialEstimate(/* [in] */ std::int64_t estimate);
             std::int64_t GetEstimatedKeySize();
     
         private:

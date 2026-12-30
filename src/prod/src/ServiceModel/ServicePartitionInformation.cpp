@@ -97,8 +97,8 @@ bool ServicePartitionInformation::AreEqualIgnorePartitionId(ServicePartitionInfo
 }
 
 void ServicePartitionInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_PARTITION_INFORMATION & servicePartitionInformation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_PARTITION_INFORMATION & servicePartitionInformation) const
 {
     servicePartitionInformation.Kind = partitionKind_;
 
@@ -127,7 +127,7 @@ void ServicePartitionInformation::ToPublicApi(
     }
 }
 
-ErrorCode ServicePartitionInformation::FromPublicApi(FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation)
+ErrorCode ServicePartitionInformation::FromPublicApi(/* [in] */ FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation)
 {  
     if (servicePartitionInformation.Kind == FABRIC_SERVICE_PARTITION_KIND_SINGLETON)
     {

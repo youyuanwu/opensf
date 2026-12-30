@@ -35,7 +35,7 @@ class StateMachine::TransitionWaitAsyncOperation
 
 public:
     TransitionWaitAsyncOperation(
-        StateMachine const & owner,
+        /* [in] */ StateMachine const & owner,
         uint64 const targetStateMask,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -145,7 +145,7 @@ uint64 StateMachine::GetState() const
     }
 }
 
-void StateMachine::GetStateAndRefCount(uint64 & state, uint64 & refCount) const
+void StateMachine::GetStateAndRefCount(/* [out] */ uint64 & state, /* [out] */ uint64 & refCount) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -166,7 +166,7 @@ ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask)
     return TransitionTo(target, entryMask, before);
 }
 
-ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask, uint64 & before)
+ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask, /* [out] */ uint64 & before)
 {
     ASSERT_IF(target == Aborted, "Call Abort method instead.");
 

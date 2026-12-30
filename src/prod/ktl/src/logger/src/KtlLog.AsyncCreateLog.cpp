@@ -21,7 +21,7 @@
 
 //** CreateLog Implementation
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(AsyncCreateLog::SPtr& Context)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(/* [out] */ AsyncCreateLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
     if (!Context)
@@ -49,13 +49,13 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::~AsyncCreateLog()
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::StartCreateLog(
-    RvdLogConfig& Config,
-    std::wstring_view LogType,
-    std::int64_t const LogSize,
-    bool hasCustomPath,
-    std::uint32_t CreationFlags,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogConfig& Config,
+    /* [in] */ std::wstring_view LogType,
+    /* [in] */ std::int64_t const LogSize,
+    /* [in] */ bool hasCustomPath,
+    /* [in] */ std::uint32_t CreationFlags,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogType = ktl::log::log_type(LogType);
     _LogSize = LogSize;
@@ -67,7 +67,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::StartCreateLog(
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(ktl::StatusCode Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(/* [in] */ ktl::StatusCode Status)
 {
     if (!_Owner->_IsOpen)
     {
@@ -122,8 +122,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnStart()
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
-    std::uint8_t IsAcquired,
-    KAsyncLock& LockAttempted)
+    /* [in] */ std::uint8_t IsAcquired,
+    /* [in] */ KAsyncLock& LockAttempted)
 //
 // Continues from OnStart()
 {
@@ -186,8 +186,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogDirCreateComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquireComplete()
 {
@@ -261,8 +261,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continues from LogDirCreateComplete()
 {
@@ -368,8 +368,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 //  Continued from LogFileCreateComplete
 {
@@ -413,8 +413,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 //  Continued from HeaderWriteComplete
 {
@@ -475,7 +475,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(ktl::StatusCode Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(/* [in] */ ktl::StatusCode Status)
 //
 //  Complete the current op with Status AFTER the underlying file and optional hardlink is proven to have
 //  been deleted
@@ -506,8 +506,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(ktl::Status
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileDeleteComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 //  Continued from DoCompleteWithDelete() or LogFileDeleteComplete()
 {

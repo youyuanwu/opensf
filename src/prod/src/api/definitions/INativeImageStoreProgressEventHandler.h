@@ -12,7 +12,7 @@ namespace Api
     public:
         virtual ~INativeImageStoreProgressEventHandler() {};
 
-        virtual Common::ErrorCode GetUpdateInterval(Common::TimeSpan &) = 0;
+        virtual Common::ErrorCode GetUpdateInterval(/* [out] */ Common::TimeSpan &) = 0;
 
         virtual Common::ErrorCode OnUpdateProgress(size_t completedItems, size_t totalItems, ServiceModel::ProgressUnitType::Enum itemType) = 0;
     };

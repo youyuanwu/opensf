@@ -23,12 +23,12 @@ namespace Hosting2
             uint port,
             bool isHttps,
             std::vector<std::wstring> const & prefixes,
-            PortAclRefSPtr & portAclRef);
+            /* [out] */ PortAclRefSPtr & portAclRef);
 
         Common::ErrorCode Find(
             std::wstring const & principalSid,
             uint port,
-            PortAclRefSPtr & portAclRef) const;
+            /* [out] */ PortAclRefSPtr & portAclRef) const;
         Common::ErrorCode Remove(uint port);
 
         Common::ErrorCode GetOrAddCertRef(
@@ -37,7 +37,7 @@ namespace Hosting2
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
             Common::X509FindType::Enum x509FindType,
-            PortCertRefSPtr & portCertRef);
+            /* [out] */ PortCertRefSPtr & portCertRef);
 
         Common::ErrorCode GetCertRef(
             uint port,
@@ -45,11 +45,11 @@ namespace Hosting2
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
             Common::X509FindType::Enum x509FindType,
-            PortCertRefSPtr & portCertRef);
+            /* [out] */ PortCertRefSPtr & portCertRef);
 
         Common::ErrorCode FindCertRef(
             uint port,
-            PortCertRefSPtr & portCertRef) const;
+            /* [out] */ PortCertRefSPtr & portCertRef) const;
 
         Common::ErrorCode RemoveCertRef(uint port);
 

@@ -103,7 +103,7 @@ wstring ClusterHealthPolicy::ToString() const
     return objectString;
 }
 
-ErrorCode ClusterHealthPolicy::FromString(wstring const & clusterHealthPolicyStr, ClusterHealthPolicy & clusterHealthPolicy)
+ErrorCode ClusterHealthPolicy::FromString(wstring const & clusterHealthPolicyStr, /* [out] */ ClusterHealthPolicy & clusterHealthPolicy)
 {
     return opensf::deserialize_json(clusterHealthPolicy, clusterHealthPolicyStr);
 }
@@ -157,8 +157,8 @@ ErrorCode ClusterHealthPolicy::FromPublicApi(FABRIC_CLUSTER_HEALTH_POLICY const 
 }
 
 void ClusterHealthPolicy::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CLUSTER_HEALTH_POLICY & publicClusterHealthPolicy) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CLUSTER_HEALTH_POLICY & publicClusterHealthPolicy) const
 {
     publicClusterHealthPolicy.ConsiderWarningAsError = this->considerWarningAsError_;
     publicClusterHealthPolicy.MaxPercentUnhealthyNodes = this->maxPercentUnhealthyNodes_;
@@ -189,7 +189,7 @@ void ClusterHealthPolicy::ToPublicApi(
     }
 }
 
-bool ClusterHealthPolicy::TryValidate(wstring & validationErrorMessage) const
+bool ClusterHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyNodes, Constants::MaxPercentUnhealthyNodes);
     if (error.IsSuccess())

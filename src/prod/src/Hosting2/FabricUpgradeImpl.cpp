@@ -55,7 +55,7 @@ public:
     }
 
     static ErrorCode End(
-        bool & shouldRestartReplica,
+        /* [out] */ bool & shouldRestartReplica,
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<ValidateFabricUpgradeAsyncOperation>(operation);
@@ -241,7 +241,7 @@ protected:
         TryComplete(thisSPtr, ErrorCodeValue::Success);
     }
 
-    ErrorCode CheckIfRestartRequired(wstring const & validateOutputFileName, bool & staticParameterModified)
+    ErrorCode CheckIfRestartRequired(wstring const & validateOutputFileName, /* [out] */ bool & staticParameterModified)
     {
         staticParameterModified = false;
 
@@ -1068,7 +1068,7 @@ private:
 
 FabricUpgradeImpl::FabricUpgradeImpl(
     ComponentRoot const & root, 
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     fabricUpgradeRunLayout_(hosting.FabricUpgradeDeploymentFolder)
@@ -1111,7 +1111,7 @@ AsyncOperationSPtr FabricUpgradeImpl::BeginValidateAndAnalyze(
 }
 
 ErrorCode FabricUpgradeImpl::EndValidateAndAnalyze(       
-    bool & shouldCloseReplica,
+    /* [out] */ bool & shouldCloseReplica,
     AsyncOperationSPtr const & operation)
 {
     return ValidateFabricUpgradeAsyncOperation::End(shouldCloseReplica, operation);

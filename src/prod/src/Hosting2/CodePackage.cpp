@@ -38,7 +38,7 @@ class CodePackage::UpdateContextAsyncOperation
 
 public:
     UpdateContextAsyncOperation(
-        CodePackage & owner,
+        /* [in] */ CodePackage & owner,
         RolloutVersion const & updatedCodePackageRolloutVersion,
         ServicePackageVersionInstance const & updatedServicePackageVersionInstance,
         TimeSpan const timeout,
@@ -346,7 +346,7 @@ public:
     }
 
     static ErrorCode GetContainerInfoAsyncOperation::End(
-        AsyncOperationSPtr const & operation, wstring & containerInfo)
+        AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -567,7 +567,7 @@ class CodePackage::ApplicationHostCodePackageOperation :
 {
 public:
     ApplicationHostCodePackageOperation(
-        CodePackage & owner,
+        /* [in] */ CodePackage & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         int64 requestorInstanceId,
         AsyncCallback const & callback,
@@ -935,9 +935,9 @@ void CodePackage::RunStats::OnContinousExitFailureResetTimeout(TimerSPtr const &
 }
 
 void CodePackage::RunStats::GetHealth_CallerHoldsLock(
-    bool & shouldReportHealth,
-    SystemHealthReportCode::Enum & reportCode,
-    FABRIC_SEQUENCE_NUMBER & sequenceNumber)
+    /* [out] */ bool & shouldReportHealth,
+    /* [out] */ SystemHealthReportCode::Enum & reportCode,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber)
 {
     shouldReportHealth = false;
     FABRIC_HEALTH_STATE healthState;
@@ -1459,7 +1459,7 @@ AsyncOperationSPtr CodePackage::BeginGetContainerInfo(
         parent);
 }
 
-ErrorCode CodePackage::EndGetContainerInfo(AsyncOperationSPtr const & operation, wstring & containerInfo)
+ErrorCode CodePackage::EndGetContainerInfo(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -2067,7 +2067,7 @@ void CodePackage::FinishTerminateFabricTypeHostCodePackage(
     this->RestartTerminatedCodePackageInstance(instanceId);
 }
 
-ErrorCode CodePackage::TerminateCodePackageExternally(TimeSpan & retryDueTime)
+ErrorCode CodePackage::TerminateCodePackageExternally(/* [out] */ TimeSpan & retryDueTime)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::Success);
     retryDueTime = TimeSpan::Zero;
@@ -2121,8 +2121,8 @@ ErrorCode CodePackage::TerminateCodePackageExternally(TimeSpan & retryDueTime)
 }
 
 void CodePackage::GetMainEntryPointAndCurrentState(
-    CodePackageInstanceSPtr & mainEntryPoint,
-    uint64 & currentState)
+    /* [out] */ CodePackageInstanceSPtr & mainEntryPoint,
+    /* [out] */ uint64 & currentState)
 {
     AcquireReadLock lock(this->Lock);
 
@@ -2132,7 +2132,7 @@ void CodePackage::GetMainEntryPointAndCurrentState(
 
 ErrorCode CodePackage::GetEntryPoint(
     int64 const instanceIdOfCodePackageInstance, 
-    CodePackageInstanceSPtr & entryPoint)
+    /* [out] */ CodePackageInstanceSPtr & entryPoint)
 {
     AcquireReadLock lock(this->Lock);
 

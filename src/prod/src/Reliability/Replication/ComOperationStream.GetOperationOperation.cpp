@@ -16,7 +16,7 @@ namespace ReplicationComponent {
 
 using namespace Common;
 
-ComOperationStream::GetOperationOperation::GetOperationOperation(OperationStream & operationStream)
+ComOperationStream::GetOperationOperation::GetOperationOperation(/* [in] */ OperationStream & operationStream)
     :   Common::ComAsyncOperationContext(),
         operationStream_(operationStream),
         operation_(NULL)
@@ -24,8 +24,8 @@ ComOperationStream::GetOperationOperation::GetOperationOperation(OperationStream
 }
 
 HRESULT ComOperationStream::GetOperationOperation::End(
-    IFabricAsyncOperationContext * context,
-    IFabricOperation ** operation)
+    /* [in] */ IFabricAsyncOperationContext * context,
+    /* [out] */ IFabricOperation ** operation)
 {
     if (context == NULL || operation == NULL) { return E_POINTER; }
     ComPointer<ComOperationStream::GetOperationOperation> asyncOperation(
@@ -39,7 +39,7 @@ HRESULT ComOperationStream::GetOperationOperation::End(
 
  HRESULT STDMETHODCALLTYPE ComOperationStream::GetOperationOperation::Initialize(
     Common::ComponentRootSPtr const & rootSPtr,
-    IFabricAsyncOperationCallback * callback)
+    /* [in][optional] */ IFabricAsyncOperationCallback * callback)
 {
     HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
     return hr;

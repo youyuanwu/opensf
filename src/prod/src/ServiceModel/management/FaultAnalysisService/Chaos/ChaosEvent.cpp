@@ -63,8 +63,8 @@ ChaosEvent & ChaosEvent::operator = (ChaosEvent const & other)
 }
 
 ErrorCode ChaosEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & publicChaosEvent) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & publicChaosEvent) const
 {
     if (chaosEvent_)
     {

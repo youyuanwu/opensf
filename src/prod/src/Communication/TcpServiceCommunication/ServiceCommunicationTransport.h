@@ -29,7 +29,7 @@ namespace Communication
 
             virtual Common::ErrorCode RegisterCommunicationListener(
                 Communication::TcpServiceCommunication::ServiceMethodCallDispatcherSPtr const & dispatcher,
-                std::wstring &endpointAddress);
+                /* [out] */ std::wstring &endpointAddress);
 
             virtual  Common::AsyncOperationSPtr BeginUnregisterCommunicationListener(
                 std::wstring const & servicePath,
@@ -66,7 +66,7 @@ namespace Communication
                 std::wstring const & address);
             std::wstring GetServiceLocation(std::wstring const & location);
 
-            Common::ErrorCode GenerateEndpoint(std::wstring const & location, std::wstring & endpointAddress);
+            Common::ErrorCode GenerateEndpoint(std::wstring const & location, /* [out] */ std::wstring & endpointAddress);
            void ProcessRequest(Transport::MessageUPtr &&, Transport::ReceiverContextUPtr &&);
            void OnConnectComplete(Common::AsyncOperationSPtr const & operation,
                                    bool expectedCompletedSynchronously);

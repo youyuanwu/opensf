@@ -175,8 +175,8 @@ std::wstring ReplicatorSettings::get_ReplicatorPublishAddress() const
 }
 
 ErrorCode ReplicatorSettings::FromSecuritySettings(
-    Transport::SecuritySettings const& securitySettings,
-    ReplicatorSettingsUPtr & output)
+    /* [in] */ Transport::SecuritySettings const& securitySettings,
+    /* [out] */ ReplicatorSettingsUPtr & output)
 {
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
@@ -188,8 +188,8 @@ ErrorCode ReplicatorSettings::FromSecuritySettings(
 }
 
 ErrorCode ReplicatorSettings::FromPublicApi(
-    FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
-    ReplicatorSettingsUPtr & output)
+    /* [in] */ FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
+    /* [out] */ ReplicatorSettingsUPtr & output)
 {
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
@@ -441,12 +441,12 @@ ErrorCode ReplicatorSettings::FromPublicApi(
 }
 
 ErrorCode ReplicatorSettings::FromConfig(
-    REConfigBase const& reConfig,
-    std::wstring const& replicatorAddress,
-    std::wstring const& replicatorListenAddress,
-    std::wstring const& replicatorPublishAddress,
-    Transport::SecuritySettings const& securitySettings,
-    ReplicatorSettingsUPtr & output)
+    /* [in] */ REConfigBase const& reConfig,
+    /* [in] */ std::wstring const& replicatorAddress,
+    /* [in] */ std::wstring const& replicatorListenAddress,
+    /* [in] */ std::wstring const& replicatorPublishAddress,
+    /* [in] */ Transport::SecuritySettings const& securitySettings,
+    /* [out] */ ReplicatorSettingsUPtr & output)
 { 
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
@@ -532,8 +532,8 @@ ErrorCode ReplicatorSettings::FromConfig(
 }
 
 void ReplicatorSettings::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const
 {
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
@@ -713,12 +713,12 @@ void ReplicatorSettings::ToPublicApi(
 }
 
 ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
-    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    IFabricConfigurationPackageCPtr configPackageCPtr,
-    wstring const & sectionName,
-    wstring const & hostName,
-    wstring const & publishHostName,
-    ReplicatorSettingsUPtr & output)
+    /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    /* [in] */ IFabricConfigurationPackageCPtr configPackageCPtr,
+    /* [in] */ wstring const & sectionName,
+    /* [in] */ wstring const & hostName,
+    /* [in] */ wstring const & publishHostName,
+    /* [out] */ ReplicatorSettingsUPtr & output)
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
     ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
@@ -914,11 +914,11 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
 }
 
 ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
-    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    std::wstring & endpointName,
-    std::wstring const & hostName,
-    wstring & endpointAddress,
-    wstring & certificateName)
+    /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    /* [in] */ std::wstring & endpointName,
+    /* [in] */ std::wstring const & hostName,
+    /* [out] */ wstring & endpointAddress,
+    /* [out] */ wstring & certificateName)
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
 
@@ -936,10 +936,10 @@ ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 }
 
 ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
-    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    std::wstring & endpointName,
-    Common::Win32ULong & port,
-    std::wstring & certificateName)
+    /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    /* [in] */ std::wstring & endpointName,
+    /* [out] */ Common::Win32ULong & port,
+    /* [out] */ std::wstring & certificateName)
 {
     ASSERT_IF(nullptr == codePackageActivationContextCPtr.GetRawPointer(), "activationContext is null");
 
@@ -1013,12 +1013,12 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 }
 
 Common::SfResult ReplicatorSettings::FromConfig(
-    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    wstring const & configurationPackageName,
-    wstring const & sectionName,
-    wstring const & hostName,
-    wstring const & publishHostName,
-    IFabricReplicatorSettingsResult ** replicatorSettings)
+    /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    /* [in] */ wstring const & configurationPackageName,
+    /* [in] */ wstring const & sectionName,
+    /* [in] */ wstring const & hostName,
+    /* [in] */ wstring const & publishHostName,
+    /* [out] */ IFabricReplicatorSettingsResult ** replicatorSettings)
 {
     // Validate code package activation context is not null
     if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
@@ -1103,8 +1103,8 @@ ReplicatorSettingsUPtr ReplicatorSettings::Clone() const
 }
 
 ErrorCode ReplicatorSettings::MoveIfValid(
-    ReplicatorSettingsUPtr && toBeValidated,
-    ReplicatorSettingsUPtr & output)
+    /* [in] */ ReplicatorSettingsUPtr && toBeValidated,
+    /* [out] */ ReplicatorSettingsUPtr & output)
 {
     wstring errorMessage;
     StringWriter messageWriter(errorMessage);

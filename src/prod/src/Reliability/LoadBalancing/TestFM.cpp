@@ -401,7 +401,7 @@ AsyncOperationSPtr TestFM::DummyHealthReportingTransport::BeginReport(
 
 ErrorCode TestFM::DummyHealthReportingTransport::EndReport(
     AsyncOperationSPtr const& operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     (void)reply;
 

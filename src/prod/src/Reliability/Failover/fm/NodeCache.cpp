@@ -298,7 +298,7 @@ void NodeCache::GetNodes(vector<NodeInfo> & nodes) const
     }
 }
 
-ErrorCode NodeCache::GetNodesForGFUMTransfer(vector<NodeInfo> & nodeInfos) const
+ErrorCode NodeCache::GetNodesForGFUMTransfer(/* [out] */ vector<NodeInfo> & nodeInfos) const
 {
     ASSERT_IFNOT(fm_.IsMaster, "Only FMM request the nodes GFUM transfer");
 
@@ -509,8 +509,8 @@ ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> c
 
 ErrorCode NodeCache::GetNodeDeactivationStatus(
     wstring const& batchId,
-    NodeDeactivationStatus::Enum & nodeDeactivationStatus,
-    vector<NodeProgress> & progressDetails) const
+    /* [out] */ NodeDeactivationStatus::Enum & nodeDeactivationStatus,
+    /* [out] */ vector<NodeProgress> & progressDetails) const
 {
     nodeDeactivationStatus = NodeDeactivationStatus::None;
     bool isFound = false;
@@ -1028,7 +1028,7 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
 ErrorCode NodeCache::NodeUp(
     NodeInfoSPtr && node,
     bool isVersionGateKeepingNeeded,
-    FabricVersionInstance & targetVersionInstance)
+    /* [out] */ FabricVersionInstance & targetVersionInstance)
 {
     NodeInstance nodeInstance = node->NodeInstance;
 
@@ -2248,7 +2248,7 @@ ErrorCode NodeCache::GetLockedNode(
     LockedNodeInfo & lockedNodeInfo,
     bool createNewEntry,
     TimeSpan timeout,
-    bool & isNewEntry)
+    /* [out] */ bool & isNewEntry)
 {
     isNewEntry = false;
 
@@ -2297,7 +2297,7 @@ ErrorCode NodeCache::GetLockedNode(
     return it->second->Lock(it->second, lockedNodeInfo, TimeSpan::Zero);
 }
 
-void NodeCache::SortUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, std::vector<std::wstring> & upgradeDomains)
+void NodeCache::SortUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, /* [in][out] */ std::vector<std::wstring> & upgradeDomains)
 {
     sort(
         upgradeDomains.begin(),

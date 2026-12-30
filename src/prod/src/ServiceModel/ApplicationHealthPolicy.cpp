@@ -191,7 +191,7 @@ wstring ApplicationHealthPolicy::ToString() const
     return objectString;
 }
 
-ErrorCode ApplicationHealthPolicy::FromString(wstring const & applicationHealthPolicyStr, ApplicationHealthPolicy & applicationHealthPolicy)
+ErrorCode ApplicationHealthPolicy::FromString(wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicy & applicationHealthPolicy)
 {
     return opensf::deserialize_json(applicationHealthPolicy, applicationHealthPolicyStr);
 }
@@ -237,8 +237,8 @@ ErrorCode ApplicationHealthPolicy::FromPublicApi(FABRIC_APPLICATION_HEALTH_POLIC
 }
 
 void ApplicationHealthPolicy::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const
 {
     publicAppHealthPolicy.ConsiderWarningAsError = this->ConsiderWarningAsError;
     publicAppHealthPolicy.MaxPercentUnhealthyDeployedApplications = this->MaxPercentUnhealthyDeployedApplications;
@@ -271,9 +271,9 @@ void ApplicationHealthPolicy::ToPublicApi(
 }
 
 void ApplicationHealthPolicy::ToPublicApiMapItem(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     wstring const & applicationName,
-    FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const
+    /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const
 {
     auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
     this->ToPublicApi(heap, *applicationHealthPolicy);
@@ -281,7 +281,7 @@ void ApplicationHealthPolicy::ToPublicApiMapItem(
     publicApplicationHealthPolicyItem.ApplicationName = heap.AddString(applicationName);
 }
 
-bool ApplicationHealthPolicy::TryValidate(wstring & validationErrorMessage) const
+bool ApplicationHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyDeployedApplications, Constants::MaxPercentUnhealthyDeployedApplications);
     if (!error.IsSuccess())

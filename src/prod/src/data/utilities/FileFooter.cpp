@@ -13,10 +13,10 @@ import std;
 using namespace Data::Utilities;
 
 ktl::StatusCode FileFooter::Create(
-    BlockHandle & propertiesHandle,
-    std::uint32_t version,
-    KAllocator & allocator,
-    FileFooter::SPtr & result) noexcept
+    /* [in] */ BlockHandle & propertiesHandle,
+    /* [in] */ std::uint32_t version,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ FileFooter::SPtr & result) noexcept
 {
     result = _new(FILEFOOTER_TAG, allocator) FileFooter(propertiesHandle, version);
     if (result == nullptr)
@@ -39,9 +39,9 @@ std::uint32_t FileFooter::SerializedSize()
 }
 
 FileFooter::SPtr FileFooter::Read(
-    BinaryReader & binaryReader,
-    BlockHandle const & handle,
-    KAllocator & allocator)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ BlockHandle const & handle,
+    /* [in] */ KAllocator & allocator)
 {
     static_cast<void>(handle);
 
@@ -56,15 +56,15 @@ FileFooter::SPtr FileFooter::Read(
     return result;
 }
 
-void FileFooter::Write(BinaryWriter & binaryWriter)
+void FileFooter::Write(/* [in] */ BinaryWriter & binaryWriter)
 {
     PropertiesHandle_->Write(binaryWriter);
     binaryWriter.Write(Version_);
 }
 
 FileFooter::FileFooter(
-    BlockHandle & propertiesHandle,
-    std::uint32_t version)
+    /* [in] */ BlockHandle & propertiesHandle,
+    /* [in] */ std::uint32_t version)
     : PropertiesHandle_(&propertiesHandle)
     , Version_(version)
 {

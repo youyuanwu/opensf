@@ -151,18 +151,18 @@ namespace TStoreTests
         }
 
       ktl::Awaitable<void> ChangeRole(
-          Data::TStore::Store<TKey, TValue>& store,
-          FABRIC_REPLICA_ROLE newRole)
+          /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+          /* [in] */ FABRIC_REPLICA_ROLE newRole)
       {
           co_await store.ChangeRoleAsync(newRole, ktl::CancellationToken::None);
       }
 
       Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyAddOperationAsync(
-          Data::TStore::Store<TKey, TValue>& store,
-          TKey key,
-          TValue value,
-          std::int64_t commitSequenceNumber,
-          TxnReplicator::ApplyContext::Enum applyContext)
+          /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+          /* [in] */ TKey key,
+          /* [in] */ TValue value,
+          /* [in] */ std::int64_t commitSequenceNumber,
+          /* [in] */ TxnReplicator::ApplyContext::Enum applyContext)
       {
           auto transactionSPtr = Transaction::CreateTransaction(*mockReplicatorSPtr_, GetAllocator());
 
@@ -193,11 +193,11 @@ namespace TStoreTests
       }
 
       Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyRemoveOperationAsync(
-          Data::TStore::Store<TKey, TValue>& store,
-          TKey key,
-          TValue value,
-          std::int64_t commitSequenceNumber,
-          TxnReplicator::ApplyContext::Enum applyContext)
+          /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+          /* [in] */ TKey key,
+          /* [in] */ TValue value,
+          /* [in] */ std::int64_t commitSequenceNumber,
+          /* [in] */ TxnReplicator::ApplyContext::Enum applyContext)
       {
           auto transactionSPtr = Transaction::CreateTransaction(*mockReplicatorSPtr_, GetAllocator());
 
@@ -226,7 +226,7 @@ namespace TStoreTests
           return store.ApplyAsync(commitSequenceNumber, *transactionSPtr, applyContext, metadataCSPtr.RawPtr(), redoSPtr.RawPtr());
       }
 
-      void CopyCheckpointToSecondary(Data::TStore::Store<TKey, TValue> & secondaryStore)
+      void CopyCheckpointToSecondary(/* [in] */ Data::TStore::Store<TKey, TValue> & secondaryStore)
       {
           // Get the current state from the Primary
           auto copyState = Store->GetCurrentState();
@@ -253,7 +253,7 @@ namespace TStoreTests
           SyncAwait(secondaryStore.EndSettingCurrentStateAsync(ktl::CancellationToken::None));
       }
 
-      ktl::Awaitable<void> FullCopyToSecondaryAsync(Data::TStore::Store<TKey, TValue> & secondaryStore)
+      ktl::Awaitable<void> FullCopyToSecondaryAsync(/* [in] */ Data::TStore::Store<TKey, TValue> & secondaryStore)
       {
           // Checkpoint the Primary, to get all current state
           co_await CheckpointAsync(*Store);
@@ -261,7 +261,7 @@ namespace TStoreTests
           co_return;
       }
         
-      ktl::Awaitable<void> CopyCheckpointToSecondaryAsync(Data::TStore::Store<TKey, TValue> & secondaryStore)
+      ktl::Awaitable<void> CopyCheckpointToSecondaryAsync(/* [in] */ Data::TStore::Store<TKey, TValue> & secondaryStore)
       {
           // Get the current state from the Primary
           auto copyState = Store->GetCurrentState();
@@ -289,17 +289,17 @@ namespace TStoreTests
           co_return;
       }
 
-      void Checkpoint(bool waitForConsolidation = true)
+      void Checkpoint(/* [in] */ bool waitForConsolidation = true)
       {
           SyncAwait(CheckpointAsync(waitForConsolidation));
       }
 
-      std::int64_t Checkpoint(Data::TStore::Store<TKey, TValue> & store, bool waitForConsolidation = true)
+      std::int64_t Checkpoint(/* [in] */ Data::TStore::Store<TKey, TValue> & store, /* [in] */ bool waitForConsolidation = true)
       {
           return SyncAwait(CheckpointAsync(store, waitForConsolidation));
       }
 
-      ktl::Awaitable<void> CheckpointAsync(bool waitForConsolidation = true)
+      ktl::Awaitable<void> CheckpointAsync(/* [in] */ bool waitForConsolidation = true)
       {
           for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
           {
@@ -307,7 +307,7 @@ namespace TStoreTests
           }
       }
 
-      ktl::Awaitable<std::int64_t> CheckpointAsync(Data::TStore::Store<TKey, TValue> & store, bool waitForConsolidation = true)
+      ktl::Awaitable<std::int64_t> CheckpointAsync(/* [in] */ Data::TStore::Store<TKey, TValue> & store, /* [in] */ bool waitForConsolidation = true)
       {
           std::int64_t checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
           co_await PerformCheckpointAsync(store, checkpointLSN);
@@ -334,15 +334,15 @@ namespace TStoreTests
       }
 
       void PerformCheckpoint(
-          Data::TStore::Store<TKey, TValue>& store,
-          std::int64_t checkpointLSN)
+          /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+          /* [in] */ std::int64_t checkpointLSN)
       {
           SyncAwait(PerformCheckpointAsync(store, checkpointLSN));
       }
 
       ktl::Awaitable<void> PerformCheckpointAsync(
-          Data::TStore::Store<TKey, TValue>& store,
-          std::int64_t checkpointLSN)
+          /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+          /* [in] */ std::int64_t checkpointLSN)
       {
           bool acquired = false;
           if (Replicator->ShouldSynchronizePrepareAndApply)
@@ -405,7 +405,7 @@ namespace TStoreTests
           co_return;
       }
 
-      KSharedPtr<Data::TStore::Store<TKey, TValue>> CloseAndReOpenSecondary(Data::TStore::Store<TKey, TValue>& store)
+      KSharedPtr<Data::TStore::Store<TKey, TValue>> CloseAndReOpenSecondary(/* [in] */ Data::TStore::Store<TKey, TValue>& store)
       {
           KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
@@ -440,7 +440,7 @@ namespace TStoreTests
           return CreateSecondary(storeSPtr->Name, storeSPtr->StateProviderId, *storeSPtr->WorkingDirectoryCSPtr, nullptr, nullptr);
       }
 
-      ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CloseAndReOpenSecondaryAsync(Data::TStore::Store<TKey, TValue>& store)
+      ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CloseAndReOpenSecondaryAsync(/* [in] */ Data::TStore::Store<TKey, TValue>& store)
       {
           KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
@@ -654,12 +654,12 @@ namespace TStoreTests
         }
 
         KSharedPtr<Data::TStore::Store<TKey, TValue>> CreateStore(
-            KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-            KUriView const & name,
-            std::int64_t stateProviderId,
-            KStringView const & workFolder,
-            OperationData const * const initializationContext,
-            KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children)
+            /* [in] */ KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+            /* [in] */ KUriView const & name,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ KStringView const & workFolder,
+            /* [in][optional] */ OperationData const * const initializationContext,
+            /* [in][optional] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children)
         {
             (void)initializationContext;
 
@@ -698,15 +698,15 @@ namespace TStoreTests
         }
 
         KSharedPtr<Data::TStore::Store<TKey, TValue>> CreateSecondary(
-            KUriView const & name,
-            std::int64_t stateProviderId,
-            KStringView const & workFolder,
-            OperationData const * const initializationContext,
-            KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
-            bool hasPersistedState = true,
-            FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
-            KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
-            DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
+            /* [in] */ KUriView const & name,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ KStringView const & workFolder,
+            /* [in][optional] */ OperationData const * const initializationContext,
+            /* [in][optional] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
+            /* [in] */ bool hasPersistedState = true,
+            /* [in] */ FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
+            /* [in][optional] */ KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
+            /* [in][optional] */ DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
         {
             //create secondary replicator.
             auto secondaryReplicator = CreateMockReplicator(role, hasPersistedState);
@@ -738,15 +738,15 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CreateSecondaryAsync(
-            KUriView const & name,
-            std::int64_t stateProviderId,
-            KStringView const & workFolder,
-            OperationData const * const initializationContext,
-            KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
-            bool hasPersistedState = true,
-            FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
-            KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
-            DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
+            /* [in] */ KUriView const & name,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ KStringView const & workFolder,
+            /* [in][optional] */ OperationData const * const initializationContext,
+            /* [in][optional] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
+            /* [in] */ bool hasPersistedState = true,
+            /* [in] */ FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
+            /* [in][optional] */ KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
+            /* [in][optional] */ DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
         {
             //create secondary replicator.
             auto secondaryReplicator = CreateMockReplicator(role, hasPersistedState);
@@ -792,8 +792,8 @@ namespace TStoreTests
         }
 
         KSharedPtr<Data::TStore::Store<TKey, TValue>> CloseAndRecoverSecondary(
-            Data::TStore::Store<TKey, TValue> & secondaryStore,
-            MockTransactionalReplicator & secondaryReplicator)
+            /* [in] */ Data::TStore::Store<TKey, TValue> & secondaryStore,
+            /* [in] */ MockTransactionalReplicator & secondaryReplicator)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &secondaryStore;
             MockTransactionalReplicator::SPtr replicatorSPtr = &secondaryReplicator;
@@ -820,8 +820,8 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CloseAndRecoverSecondaryAsync(
-            Data::TStore::Store<TKey, TValue> & secondaryStore,
-            MockTransactionalReplicator & secondaryReplicator)
+            /* [in] */ Data::TStore::Store<TKey, TValue> & secondaryStore,
+            /* [in] */ MockTransactionalReplicator & secondaryReplicator)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &secondaryStore;
             MockTransactionalReplicator::SPtr replicatorSPtr = &secondaryReplicator;
@@ -866,7 +866,7 @@ namespace TStoreTests
             return storeTxn;
         }
 
-        KSharedPtr<TxnReplicator::Transaction> CreateReplicatorTransaction(Data::TStore::Store<TKey, TValue>& store)
+        KSharedPtr<TxnReplicator::Transaction> CreateReplicatorTransaction(/* [in] */ Data::TStore::Store<TKey, TValue>& store)
         {
             CODING_ERROR_ASSERT(store.TransactionalReplicatorSPtr);
             return Transaction::CreateTransaction(*store.TransactionalReplicatorSPtr, GetAllocator());
@@ -885,7 +885,7 @@ namespace TStoreTests
         }
 
         __declspec(noinline) // Necessary to work around issue in compiler retail builds
-        KSharedPtr<WriteTransaction<TKey, TValue>> CreateWriteTransaction(Data::TStore::Store<TKey, TValue>& store)
+        KSharedPtr<WriteTransaction<TKey, TValue>> CreateWriteTransaction(/* [in] */ Data::TStore::Store<TKey, TValue>& store)
         {
             Transaction::SPtr tx = CreateReplicatorTransaction(store);
             KSharedPtr<StoreTransaction<TKey, TValue>> storeTransaction = store.CreateStoreTransaction(*tx);
@@ -905,12 +905,12 @@ namespace TStoreTests
             return PartitionedReplicaId::Create(guid, replicaId, allocator);
         }
 
-        void VerifyCount(std::int64_t expectedCount = -1)
+        void VerifyCount(/* [in] */ std::int64_t expectedCount = -1)
         {
             VerifyCount(*Store, expectedCount);
         }
 
-        void VerifyCount(Data::TStore::Store<TKey, TValue> & store, std::int64_t expectedCount = -1)
+        void VerifyCount(/* [in] */ Data::TStore::Store<TKey, TValue> & store, /* [in] */ std::int64_t expectedCount = -1)
         {
             auto actualCount = store.Count;
             CODING_ERROR_ASSERT(expectedCount >= -1);
@@ -922,7 +922,7 @@ namespace TStoreTests
             }
         }
 
-        void VerifyCountInAllStores(std::int64_t expectedCount = -1)
+        void VerifyCountInAllStores(/* [in] */ std::int64_t expectedCount = -1)
         {
             for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
@@ -931,12 +931,12 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyExistsAsync(
-            Data::TStore::Store<TKey, TValue>& store,
-            StoreTransaction<TKey, TValue>& tx,
-            TKey key,
-            TValue defaultValue,
-            TValue expectedValue,
-            ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
+            /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+            /* [in] */ StoreTransaction<TKey, TValue>& tx,
+            /* [in] */ TKey key,
+            /* [in] */ TValue defaultValue,
+            /* [in] */ TValue expectedValue,
+            /* [in] */ ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
             KSharedPtr<StoreTransaction<TKey, TValue>> txSPtr = &tx;
@@ -953,11 +953,11 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyExistsAsync(
-            Data::TStore::Store<TKey, TValue>& store,
-            TKey key,
-            TValue defaultValue,
-            TValue expectedValue,
-            ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
+            /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+            /* [in] */ TKey key,
+            /* [in] */ TValue defaultValue,
+            /* [in] */ TValue expectedValue,
+            /* [in] */ ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
@@ -987,10 +987,10 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyExistsInStoresAsync(
-            TKey key,
-            TValue defaultValue,
-            TValue expectedValue,
-            ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
+            /* [in] */ TKey key,
+            /* [in] */ TValue defaultValue,
+            /* [in] */ TValue expectedValue,
+            /* [in] */ ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
         {
             for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
@@ -999,9 +999,9 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyDoesNotExistAsync(
-            Data::TStore::Store<TKey, TValue>& store,
-            StoreTransaction<TKey, TValue>& tx,
-            TKey key)
+            /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+            /* [in] */ StoreTransaction<TKey, TValue>& tx,
+            /* [in] */ TKey key)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
             KSharedPtr<StoreTransaction<TKey, TValue>> txSPtr = &tx;
@@ -1016,8 +1016,8 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyDoesNotExistAsync(
-            Data::TStore::Store<TKey, TValue>& store,
-            TKey key)
+            /* [in] */ Data::TStore::Store<TKey, TValue>& store,
+            /* [in] */ TKey key)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
@@ -1041,7 +1041,7 @@ namespace TStoreTests
             co_return;
         }
 
-        Awaitable<void> VerifyKeyDoesNotExistInStoresAsync(TKey key)
+        Awaitable<void> VerifyKeyDoesNotExistInStoresAsync(/* [in] */ TKey key)
         {
             for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
@@ -1050,9 +1050,9 @@ namespace TStoreTests
         }
 
         Awaitable<void> TraceMemoryUsagePeriodically(
-            Common::TimeSpan period,
-            bool useMegabytes,
-            CancellationToken cancellationToken)
+            /* [in] */ Common::TimeSpan period,
+            /* [in] */ bool useMegabytes,
+            /* [in] */ CancellationToken cancellationToken)
         {
             co_await CorHelper::ThreadPoolThread(GetAllocator().GetKtlSystem().DefaultThreadPool());
             while (!cancellationToken.IsCancellationRequested)
@@ -1079,7 +1079,7 @@ namespace TStoreTests
             }
         }
 
-        KSharedPtr<MockTransactionalReplicator> CreateMockReplicator(FABRIC_REPLICA_ROLE role, bool hasPersistedState) //TODO: IStatefulServicePartition& partition
+        KSharedPtr<MockTransactionalReplicator> CreateMockReplicator(/* [in] */ FABRIC_REPLICA_ROLE role, /* [in] */ bool hasPersistedState) //TODO: IStatefulServicePartition& partition
         {
             KAllocator& allocator = GetAllocator();
             MockTransactionalReplicator::SPtr replicator = nullptr;
@@ -1103,7 +1103,7 @@ namespace TStoreTests
             return stringSPtr;
         }
 
-        KString::CSPtr CreateFileString(KStringView const & name)
+        KString::CSPtr CreateFileString(/* [in] */ KStringView const & name)
         {
             KString::SPtr fileName;
             KAllocator& allocator = GetAllocator();
@@ -1153,19 +1153,19 @@ namespace TStoreTests
         }
 
         template <typename KeyType>
-        static std::uint32_t DefaultHash(KeyType const & key)
+        static std::uint32_t DefaultHash(/* [in] */ KeyType const & key)
         {
             return K_DefaultHashFunction(key);
         }
 
         template <>
-        static std::uint32_t DefaultHash(int const & key)
+        static std::uint32_t DefaultHash(/* [in] */ int const & key)
         {
             return K_DefaultHashFunction(std::int64_t(key));
         }
 
         template <>
-        static std::uint32_t DefaultHash(KBuffer::SPtr const & key)
+        static std::uint32_t DefaultHash(/* [in] */ KBuffer::SPtr const & key)
         {
             return KBufferComparer::Hash(key);
         }

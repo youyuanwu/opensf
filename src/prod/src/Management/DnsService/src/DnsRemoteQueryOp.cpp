@@ -12,13 +12,13 @@ using namespace DNS;
 
 /*static*/
 void DnsRemoteQueryOp::Create(
-    DnsRemoteQueryOp::SPtr& spRecurseOp,
-    KAllocator& allocator,
-    IDnsTracer& tracer,
-    INetIoManager& netIoManager,
-    IDnsParser& dnsParser,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [out] */ DnsRemoteQueryOp::SPtr& spRecurseOp,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 )
 {
     spRecurseOp = _new(TAG, allocator) DnsRemoteQueryOp(tracer, netIoManager, dnsParser, networkParams, params);
@@ -26,11 +26,11 @@ void DnsRemoteQueryOp::Create(
 }
 
 DnsRemoteQueryOp::DnsRemoteQueryOp(
-    IDnsTracer& tracer,
-    INetIoManager& netIoManager,
-    IDnsParser& dnsParser,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 ) : _tracer(tracer),
 _params(params),
 _dnsParser(dnsParser),
@@ -89,8 +89,8 @@ void DnsRemoteQueryOp::OnCancel()
 //***************************************
 
 void DnsRemoteQueryOp::OnBeforeStateChange(
-    LPCWSTR fromState,
-    LPCWSTR toState
+    /* [in] */ LPCWSTR fromState,
+    /* [in] */ LPCWSTR toState
 )
 {
     _tracer.Trace(DnsTraceLevel_Noise, 
@@ -268,12 +268,12 @@ void DnsRemoteQueryOp::OnStateEnter_End()
 
 
 void DnsRemoteQueryOp::StartRemoteQuery(
-    KAsyncContextBase* const parent,
-    KStringView& activityId,
-    KBuffer& buffer,
-    IDnsMessage& message,
-    DnsRemoteQueryOpCallback callback,
-    PVOID context
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in] */ KStringView& activityId,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ IDnsMessage& message,
+    /* [in] */ DnsRemoteQueryOpCallback callback,
+    /* [in][optional] */ PVOID context
 )
 {
     _activityId = activityId;
@@ -289,7 +289,7 @@ void DnsRemoteQueryOp::StartRemoteQuery(
 }
 
 void DnsRemoteQueryOp::OnUdpListenerClosed(
-    NTSTATUS status
+    /* [in] */ NTSTATUS status
 )
 {
     bool fSuccess = (status == STATUS_SUCCESS);
@@ -303,8 +303,8 @@ void DnsRemoteQueryOp::OnUdpListenerClosed(
 }
 
 void DnsRemoteQueryOp::OnDnsQueryCompleted(
-    NTSTATUS status,
-    ULONG bytesSent
+    /* [in] */ NTSTATUS status,
+    /* [in] */ ULONG bytesSent
 )
 {
     bool fSuccess = (status == STATUS_SUCCESS);
@@ -318,9 +318,9 @@ void DnsRemoteQueryOp::OnDnsQueryCompleted(
 }
 
 void DnsRemoteQueryOp::OnRemoteDnsQueryCompleted(
-    NTSTATUS status,
-    KBuffer& buffer,
-    ULONG bytesRead
+    /* [in] */ NTSTATUS status,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG bytesRead
 )
 {
     (void)status;

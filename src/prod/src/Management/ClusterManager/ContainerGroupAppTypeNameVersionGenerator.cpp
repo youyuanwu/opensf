@@ -19,8 +19,8 @@ using namespace Management::ClusterManager;
 ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetTypeNameAndVersion(
     Store::StoreTransaction const & storeTx,
     NamingUri const &,
-    ServiceModelTypeName & typeName,
-    ServiceModelVersion & typeVersion)
+    /* [out] */ ServiceModelTypeName & typeName,
+    /* [out] */ ServiceModelVersion & typeVersion)
 {
     StoreDataSingleInstanceDeploymentCounter deploymentInstanceCounter;
 
@@ -31,7 +31,7 @@ ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetNextVersion(
     Store::StoreTransaction const &,
     wstring const &,
     ServiceModelVersion const & currentTypeVersion,
-    ServiceModelVersion & typeVersion)
+    /* [out] */ ServiceModelVersion & typeVersion)
 {
     uint64 currentVersion = 0;
     ErrorCode error = StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(currentTypeVersion, &currentVersion);

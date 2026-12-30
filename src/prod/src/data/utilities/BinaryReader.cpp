@@ -13,8 +13,8 @@ using namespace ktl;
 using namespace Data::Utilities;
 
 BinaryReader::BinaryReader(
-    KBuffer const & readBuffer,
-    KAllocator & allocator)
+    /* [in] */ KBuffer const & readBuffer,
+    /* [in] */ KAllocator & allocator)
     : KObject()
     , memChannel_(allocator)
     , allocator_(allocator)
@@ -37,7 +37,7 @@ std::uint32_t BinaryReader::ReadStringLength(std::uint32_t bytesPerCharacter)
     return length;
 }
 
-void BinaryReader::Read(std::wstring & value)
+void BinaryReader::Read(/* [out] */ std::wstring & value)
 {
     ASSERT_IFNOT(value.empty(), "BinaryReader: Read string must be empty. It is {0}", value);
     auto length = ReadStringLength(sizeof(char));
@@ -61,7 +61,7 @@ void BinaryReader::Read(std::wstring & value)
     Common::StringUtility::Utf8ToUtf16(utf8, value);
 }
 
-void BinaryReader::Read(KBuffer::SPtr & value)
+void BinaryReader::Read(/* [out] */ KBuffer::SPtr & value)
 {
     std::int32_t length;
     Read(length);

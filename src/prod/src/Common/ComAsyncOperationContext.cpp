@@ -36,8 +36,8 @@ namespace Common
     ComAsyncOperationContext::~ComAsyncOperationContext() { }
 
     HRESULT STDMETHODCALLTYPE ComAsyncOperationContext::Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         rootSPtr_ = rootSPtr;
 
@@ -60,7 +60,7 @@ namespace Common
     }
 
     HRESULT STDMETHODCALLTYPE ComAsyncOperationContext::get_Callback(
-        IFabricAsyncOperationCallback ** state)
+        /* [out] */ IFabricAsyncOperationCallback ** state)
     {
         if (state == NULL)
         {

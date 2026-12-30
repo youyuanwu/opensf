@@ -41,8 +41,8 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
 
                 void
                 InitializeForAcquire(
-                    KResourceLock& ResourceLock,
-                    bool IsExclusiveAcquire
+                    /* [in][out] */ KResourceLock& ResourceLock,
+                    /* [in] */ bool IsExclusiveAcquire
                     );
 
                 void
@@ -59,7 +59,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
 
                 bool
                 DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 friend class KResourceLock;
@@ -74,22 +74,22 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
         static
         ktl::StatusCode
         Create(
-            KResourceLock::SPtr& ResourceLock,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
+            /* [out] */ KResourceLock::SPtr& ResourceLock,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
             );
 
         ktl::StatusCode
         AllocateAcquire(
-            AcquireContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
+            /* [out] */ AcquireContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
             );
 
         void
         AcquireShared(
-            AcquireContext& Async,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL
+            /* [in] */ AcquireContext& Async,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
             );
 
         bool
@@ -98,9 +98,9 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
 
         void
         AcquireExclusive(
-            AcquireContext& Async,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL
+            /* [in] */ AcquireContext& Async,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
             );
 
         void

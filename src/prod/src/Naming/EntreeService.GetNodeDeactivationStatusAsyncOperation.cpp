@@ -19,7 +19,7 @@ namespace Naming
     using namespace Reliability;
 
     EntreeService::GetNodeDeactivationStatusAsyncOperation::GetNodeDeactivationStatusAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

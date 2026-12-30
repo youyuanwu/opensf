@@ -22,18 +22,18 @@ public:
 
     void
     StartOpenLog(
-        const KGuid& DiskId,
-        const RvdLogId& LogId,
-        RvdLog::SPtr& ResultLog,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ const KGuid& DiskId,
+        /* [in] */ const RvdLogId& LogId,
+        /* [out] */ RvdLog::SPtr& ResultLog,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
     
     void
     StartOpenLog(
-        std::wstring_view FullyQualifiedLogFilePath,
-        RvdLog::SPtr& Log,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+        /* [out] */ RvdLog::SPtr& Log,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
 private:
     ~AsyncOpenLogImp();
@@ -77,7 +77,7 @@ private:
 };        
 
 ktl::StatusCode
-RvdLogManagerImp::CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context)
+RvdLogManagerImp::CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogImp(this);
     if (!Context)
@@ -112,11 +112,11 @@ RvdLogManagerImp::AsyncOpenLogImp::~AsyncOpenLogImp()
 
 void
 RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
-    KGuid const& DiskId,
-    RvdLogId const& LogId,
-    RvdLog::SPtr& ResultLog,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ KGuid const& DiskId,
+    /* [in] */ RvdLogId const& LogId,
+    /* [out] */ RvdLog::SPtr& ResultLog,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DiskId = DiskId;
     _LogId = LogId;
@@ -130,10 +130,10 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
 //* Open a log file via a FQ path and name
 void
 RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
-    std::wstring_view FullyQualifiedLogFilePath,
-    RvdLog::SPtr& ResultLog,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+    /* [out] */ RvdLog::SPtr& ResultLog,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _ResultLogPtr = &ResultLog;

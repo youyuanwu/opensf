@@ -60,7 +60,7 @@ ErrorCode NetworkProperties::TryValidate(wstring const &traceId) const
     return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString(GET_MODELV2_RC(InvalidNetworkType), traceId, GetNetworkTypeString()));
 }
 
-void NetworkProperties::WriteTo(TextWriter & w, FormatOptions const &) const
+void NetworkProperties::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("{0} {1}", GetNetworkTypeString(), networkAddressPrefix_);
 }
@@ -111,7 +111,7 @@ ErrorCode NetworkResourceDescription::TryValidate(wstring const &traceId) const
     return this->Properties.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void NetworkResourceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void NetworkResourceDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0} [{1}]",

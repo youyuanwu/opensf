@@ -135,7 +135,7 @@ namespace Naming
         }
     }
 
-    void NamePropertyOperation::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void NamePropertyOperation::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         switch(operationType_)
         {

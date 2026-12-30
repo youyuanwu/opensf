@@ -96,7 +96,7 @@ bool CachedServiceTableEntry::TryGetServiceTableEntry(
     ActivityId const & activityId,
     VersionRangeCollectionSPtr const & clientVersions,
     bool primaryChangeOnly,
-    ServiceTableEntrySPtr & result)
+    /* [out] */ ServiceTableEntrySPtr & result)
 {
     bool matched = true;
 

@@ -48,7 +48,7 @@ class ServiceFactoryRegistrationTable::EntryValidationLinkedAsyncOperation
 
 public:
     EntryValidationLinkedAsyncOperation(
-        ServiceFactoryRegistrationTable & owner,
+        /* [in] */ ServiceFactoryRegistrationTable & owner,
         ServiceTypeIdentifier const & serviceTypeId,
         ErrorCode const & errorCode,
         AsyncOperationSPtr const & primary,
@@ -256,8 +256,8 @@ AsyncOperationSPtr ServiceFactoryRegistrationTable::BeginFind(
 
 ErrorCode ServiceFactoryRegistrationTable::EndFind(
     AsyncOperationSPtr const & operation,
-    ServiceFactoryRegistrationSPtr & registration,
-    ServiceTypeIdentifier & serviceTypeId)
+    /* [out] */ ServiceFactoryRegistrationSPtr & registration,
+    /* [out] */ ServiceTypeIdentifier & serviceTypeId)
 {
     auto linkableOperation = static_cast<EntryValidationLinkedAsyncOperation*>(operation.get());
     serviceTypeId = linkableOperation->ServiceTypeId;

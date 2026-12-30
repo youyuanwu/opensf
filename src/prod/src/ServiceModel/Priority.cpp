@@ -18,7 +18,7 @@ namespace ServiceModel
 {
     namespace Priority
     {
-        void WriteToTextWriter(TextWriter & w, Priority::Enum val)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Priority::Enum val)
         {
             switch (val)
             {

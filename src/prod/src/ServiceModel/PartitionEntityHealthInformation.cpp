@@ -32,9 +32,9 @@ PartitionEntityHealthInformation::PartitionEntityHealthInformation(Guid const& p
 }
 
 ErrorCode PartitionEntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto partitionHealthReport = heap.AddItem<FABRIC_PARTITION_HEALTH_REPORT>();
     partitionHealthReport->PartitionId = partitionId_.AsGUID();
@@ -47,8 +47,8 @@ ErrorCode PartitionEntityHealthInformation::ToPublicApi(
 
 ErrorCode PartitionEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    HealthInformation & commonHealthInformation,
-    AttributeList & attributes)
+    /* [in][out] */ HealthInformation & commonHealthInformation,
+    /* [out] */ AttributeList & attributes)
 {
     (void)attributes;
 

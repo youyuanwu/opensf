@@ -83,8 +83,8 @@ ApplicationLoadInformationQueryResult const & ApplicationLoadInformationQueryRes
 }
 
 void ApplicationLoadInformationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_LOAD_INFORMATION & publicApplicationLoadInformationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_LOAD_INFORMATION & publicApplicationLoadInformationQueryResult) const
 {
     publicApplicationLoadInformationQueryResult.Name = heap.AddString(applicationName_);
     publicApplicationLoadInformationQueryResult.MinimumNodes = minimumNodes_;
@@ -108,7 +108,7 @@ void ApplicationLoadInformationQueryResult::ToPublicApi(
     publicApplicationLoadInformationQueryResult.Reserved = nullptr;
 }
 
-ErrorCode ApplicationLoadInformationQueryResult::FromPublicApi(FABRIC_APPLICATION_LOAD_INFORMATION const& publicQueryResult)
+ErrorCode ApplicationLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_LOAD_INFORMATION const& publicQueryResult)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicQueryResult.Name, false, applicationName_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }

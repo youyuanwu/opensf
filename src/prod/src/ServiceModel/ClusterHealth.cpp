@@ -52,8 +52,8 @@ ClusterHealth::~ClusterHealth()
 }
 
 Common::ErrorCode ClusterHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CLUSTER_HEALTH & publicClusterHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CLUSTER_HEALTH & publicClusterHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -234,7 +234,7 @@ wstring ClusterHealth::ToString() const
     return objectString;
 }
 
-ErrorCode ClusterHealth::FromString(wstring const & clusterHealthStr, ClusterHealth & clusterHealth)
+ErrorCode ClusterHealth::FromString(wstring const & clusterHealthStr, /* [out] */ ClusterHealth & clusterHealth)
 {
     return opensf::deserialize_json(clusterHealth, clusterHealthStr);
 }

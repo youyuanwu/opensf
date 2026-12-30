@@ -16,7 +16,7 @@ namespace Store
 
     public:
         NotificationManager(
-            ReplicatedStore & owner,
+            /* [in] */ ReplicatedStore & owner,
             Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
             SecondaryNotificationMode::Enum notificationMode);
 
@@ -30,8 +30,8 @@ namespace Store
         void StartDispatchingNotifications();
         void DrainNotifications();
         void GetQueryStatus(
-            std::shared_ptr<std::wstring> & copyNotificationPrefix,
-            size_t & copyNotificationProgress);
+            /* [out] */ std::shared_ptr<std::wstring> & copyNotificationPrefix,
+            /* [out] */ size_t & copyNotificationProgress);
 
     private:
         class IScopedEnumerator;
@@ -52,7 +52,7 @@ namespace Store
             TransactionSPtr const & txSPtr,
             std::wstring const & type,
             std::wstring const & keyPrefix,
-            EnumerationSPtr & enumSPtr);
+            /* [out] */ EnumerationSPtr & enumSPtr);
 
         void ScheduleDispatchPump();
         void DispatchPump();

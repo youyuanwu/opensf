@@ -24,7 +24,7 @@
 #include <vector>
 
 #define K_TRANSFER_HELPER \
-    ktl::StatusCode _KIoChannelTransfer(KInChannel&  Dest,KOutChannel& Src, KAllocator& Alloc);
+    ktl::StatusCode _KIoChannelTransfer(/* [in] */ KInChannel&  Dest,/* [in] */ KOutChannel& Src, /* [in] */ KAllocator& Alloc);
 
 
 struct KOutChannel;
@@ -52,8 +52,8 @@ struct KOutChannel : public KObject<KOutChannel>
     KMemChannel     Meta;        // Serialization metadata
     KMemChannel     Data;        // Primary by-copy memory stream
 
-    void Enqueue(KMemRef& Mem);  // Enqueu a ref to a large block
-    void Log(ktl::StatusCode) const;
+    void Enqueue(/* [in] */ KMemRef& Mem);  // Enqueu a ref to a large block
+    void Log(/* [in] */ ktl::StatusCode) const;
 
     void
     ResetCursors()
@@ -84,8 +84,8 @@ private:
 //
 template <typename T>
 inline KMemChannel& operator <<(
-    KMemChannel& Ch,
-    T const & Val
+    /* [in] */ KMemChannel& Ch,
+    /* [in] */ T const & Val
     )
 {
     Ch.Write(sizeof(T), &Val);
@@ -98,8 +98,8 @@ inline KMemChannel& operator <<(
 //
 template <typename T>
 inline KOutChannel& operator <<(
-    KOutChannel& Out,
-    T const & Val
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ T const & Val
     )
 {
     Out.Data.Write(sizeof(T), &Val);
@@ -110,8 +110,8 @@ inline KOutChannel& operator <<(
 //  Serializer for blobs
 //
 inline KOutChannel& operator << (
-    KOutChannel& Out,
-    KMemRef const & MRef
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KMemRef const & MRef
     )
 {
     Out.Data.Write(MRef._Size, MRef._Address);
@@ -122,8 +122,8 @@ inline KOutChannel& operator << (
 //  Serializer for blobs for KMemChannel
 //
 inline KMemChannel& operator << (
-    KMemChannel& Ch,
-    KMemRef const & MRef
+    /* [in] */ KMemChannel& Ch,
+    /* [in] */ KMemRef const & MRef
     )
 {
     Ch.Write(MRef._Size, MRef._Address);
@@ -157,8 +157,8 @@ inline KOutChannel& operator << (KOutChannel& Out, KArray<T> const & Array)
 //
 inline KMemChannel&
 operator << (
-    KMemChannel& Ch,
-    opensf::utf16::counted_string* PStr
+    /* [in] */ KMemChannel& Ch,
+    /* [in] */ opensf::utf16::counted_string* PStr
     )
 {
     std::uint16_t Length = PStr->Length;
@@ -179,8 +179,8 @@ operator << (
 //
 inline KOutChannel&
 operator << (
-    KOutChannel& Out,
-    opensf::utf16::counted_string* PStr
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ opensf::utf16::counted_string* PStr
     )
 {
     Out.Data << PStr;
@@ -191,8 +191,8 @@ operator << (
 //
 inline KOutChannel&
 operator <<(
-    KOutChannel& Out,
-    KWString& Str)
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KWString& Str)
 {
     Out.Data << static_cast<opensf::utf16::counted_string*>(Str);
     return Out;
@@ -205,8 +205,8 @@ operator <<(
 template <typename T>
 inline KOutChannel&
 operator << (
-    KOutChannel& Out,
-    KSharedPtr<T>& Ptr
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KSharedPtr<T>& Ptr
     )
 {
     std::uint8_t ObjectPresent = false;
@@ -255,13 +255,13 @@ inline KOutChannel& operator <<(KOutChannel& Out, const T* Val)
 }
 
 KMemChannel& operator<<(
-    KMemChannel& Out,
-    KVariant const & Var
+    /* [in] */ KMemChannel& Out,
+    /* [in] */ KVariant const & Var
     );
 
 inline KOutChannel& operator<<(
-    KOutChannel& Out,
-    KVariant const & Var
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KVariant const & Var
     )
 {
     Out.Data << Var;
@@ -274,8 +274,8 @@ inline KOutChannel& operator<<(
 // Implementation in .cpp file
 //
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KIoBuffer::SPtr& Buf
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KIoBuffer::SPtr& Buf
     );
 
 //
@@ -284,8 +284,8 @@ KOutChannel& operator<<(
 // Implementation in .cpp file
 //
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KBuffer::SPtr& Buf
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KBuffer::SPtr& Buf
     );
 
 //
@@ -298,13 +298,13 @@ class KIDomNode;
 class KIMutableDomNode;
 
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KSharedPtr<KIDomNode>& Dom
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KSharedPtr<KIDomNode>& Dom
     );
 
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KSharedPtr<KIMutableDomNode>& Dom
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KSharedPtr<KIMutableDomNode>& Dom
     );
 
 // KInChannel
@@ -327,8 +327,8 @@ struct KInChannel : public KObject<KInChannel>
     KMemChannel     Meta;           // No underscore because it is directly addressable
     KMemChannel     Data;           //
 
-    void  Enqueue(KMemRef const & MemRef);
-    void  Log(ktl::StatusCode) const;
+    void  Enqueue(/* [in] */ KMemRef const & MemRef);
+    void  Log(/* [in] */ ktl::StatusCode) const;
     void* UserContext;
 
     void
@@ -344,7 +344,7 @@ struct KInChannel : public KObject<KInChannel>
     //
     ktl::StatusCode
     ReadMessageId(
-        opensf::guid& Id
+        /* [out] */ opensf::guid& Id
         ) const;
 
 	KAllocator&
@@ -370,8 +370,8 @@ private:
 //
 template <typename T>
 inline KInChannel& operator >>(
-    KInChannel& In,
-    T& Val
+    /* [in] */ KInChannel& In,
+    /* [in] */ T& Val
     )
 {
     In.Data.Read(sizeof(T), &Val);
@@ -385,8 +385,8 @@ inline KInChannel& operator >>(
 //  the receiving buffer for the 'Ref' object.
 //
 inline KInChannel& operator >>(
-    KInChannel& In,
-    KMemRef& MRef
+    /* [in] */ KInChannel& In,
+    /* [in] */ KMemRef& MRef
     )
 {
     In.Data.Read(MRef._Size, MRef._Address, &MRef._Param);
@@ -394,8 +394,8 @@ inline KInChannel& operator >>(
 }
 
 inline KInChannel& operator >>(
-    KInChannel& In,
-    KMemRef&& MRef
+    /* [in] */ KInChannel& In,
+    /* [in] */ KMemRef&& MRef
     )
 {
     In.Data.Read(MRef._Size, MRef._Address, &MRef._Param);
@@ -409,8 +409,8 @@ inline KInChannel& operator >>(
 //  the receiving buffer for the 'Ref' object.
 //
 inline KMemChannel& operator >>(
-    KMemChannel& Ch,
-    KMemRef& MRef
+    /* [in] */ KMemChannel& Ch,
+    /* [in] */ KMemRef& MRef
     )
 {
     Ch.Read(MRef._Size, MRef._Address, &MRef._Param);
@@ -425,8 +425,8 @@ inline KMemChannel& operator >>(
 //
 inline KMemChannel&
 operator >> (
-     KMemChannel& Ch,
-    opensf::utf16::counted_string* Str
+     /* [in] */ KMemChannel& Ch,
+    /* [out] */ opensf::utf16::counted_string* Str
     )
 {
     std::uint16_t Length = 0;
@@ -464,8 +464,8 @@ operator >> (
 
 inline KInChannel&
 operator >>(
-    KInChannel& In,
-    opensf::utf16::counted_string* Str
+    /* [in] */ KInChannel& In,
+    /* [in] */ opensf::utf16::counted_string* Str
     )
 {
     In.Data >> Str;
@@ -474,8 +474,8 @@ operator >>(
 
 inline KInChannel&
 operator >>(
-    KInChannel& In,
-    KWString& Str
+    /* [in] */ KInChannel& In,
+    /* [in] */ KWString& Str
     )
 {
     opensf::utf16::counted_string Tmp;
@@ -490,8 +490,8 @@ operator >>(
 //
 template <typename T>
 inline KMemChannel& operator >>(
-    KMemChannel& Ch,
-    const T& Val
+    /* [in] */ KMemChannel& Ch,
+    /* [in] */ const T& Val
     )
 {
     Ch.Read(sizeof(T), const_cast<T*>(&Val));
@@ -505,8 +505,8 @@ inline KMemChannel& operator >>(
 //
 template <typename T>
 inline KInChannel& operator >>(
-       KInChannel& In,
-    T* Val
+       /* [in] */ KInChannel& In,
+    /* [in][out] */ T* Val
     )
 {
     std::uint8_t ObjectPresent = false;
@@ -523,8 +523,8 @@ inline KInChannel& operator >>(
 //
 template <typename T>
 inline KInChannel& operator >> (
-    KInChannel& In,
-    KSharedPtr<T>& Ptr
+    /* [in] */ KInChannel& In,
+    /* [in] */ KSharedPtr<T>& Ptr
     )
 {
     // Read the stream to see if there is an object there or not.
@@ -554,8 +554,8 @@ inline KInChannel& operator >> (
 //
 template <typename T>
 inline KInChannel& operator >> (
-    KInChannel& In,
-    KArray<T>& Array
+    /* [in] */ KInChannel& In,
+    /* [in] */ KArray<T>& Array
     )
 {
     std::uint32_t Count;
@@ -573,16 +573,16 @@ inline KInChannel& operator >> (
 }
 
 KMemChannel& operator >>(
-       KMemChannel& In,
-    KVariant& Var
+       /* [in] */ KMemChannel& In,
+    /* [in][out] */ KVariant& Var
     );
 
 //
 // Deserializer for KVariant
 //
 inline KInChannel& operator>>(
-       KInChannel& In,
-    KVariant& Var
+       /* [in] */ KInChannel& In,
+    /* [in][out] */ KVariant& Var
     )
 {
     In.Data >> Var;
@@ -596,8 +596,8 @@ inline KInChannel& operator>>(
 //  in the input channel.
 //
 inline KInChannel& operator>>(
-    KInChannel& In,
-    KMessageGUID const & Check
+    /* [in] */ KInChannel& In,
+    /* [in] */ KMessageGUID const & Check
     )
 {
     KGuid Test;
@@ -615,8 +615,8 @@ inline KInChannel& operator>>(
 // Implementation in .cpp file
 //
 KInChannel& operator>>(
-    KInChannel& In,
-    KIoBuffer::SPtr& Buf
+    /* [in] */ KInChannel& In,
+    /* [in] */ KIoBuffer::SPtr& Buf
     );
 
 //
@@ -625,8 +625,8 @@ KInChannel& operator>>(
 // Implementation in .cpp file
 //
 KInChannel& operator>>(
-    KInChannel& In,
-    KBuffer::SPtr& Buf
+    /* [in] */ KInChannel& In,
+    /* [in] */ KBuffer::SPtr& Buf
     );
 
 //
@@ -636,13 +636,13 @@ KInChannel& operator>>(
 //
 
 KInChannel& operator>>(
-       KInChannel& In,
-    KSharedPtr<KIDomNode>& Dom
+       /* [in] */ KInChannel& In,
+    /* [in][out] */ KSharedPtr<KIDomNode>& Dom
     );
 
 KInChannel& operator>>(
-       KInChannel& In,
-    KSharedPtr<KIMutableDomNode>& Dom
+       /* [in] */ KInChannel& In,
+    /* [in][out] */ KSharedPtr<KIMutableDomNode>& Dom
     );
 
 //
@@ -653,9 +653,9 @@ KInChannel& operator>>(
 //
 ktl::StatusCode
 _KIoChannelTransfer(
-    KInChannel&  Dest,
-    KOutChannel& Src,
-    KAllocator& Alloc
+    /* [in] */ KInChannel&  Dest,
+    /* [in] */ KOutChannel& Src,
+    /* [in] */ KAllocator& Alloc
     );
 
 typedef enum { eBlockTypeNull = 0, eBlockTypeMeta = 1, eBlockTypeData = 2, eBlockTypeDeferred = 3 } SerialBlockType;
@@ -682,7 +682,7 @@ public:
     template <class T>
     ktl::StatusCode
     Serialize(
-        T& Object
+        /* [in] */ T& Object
         )
         {
             _OutChannel << Object;
@@ -698,9 +698,9 @@ public:
     //    STATUS_NO_DATA_DETECTED if this is called before serialization.
     //
     ktl::StatusCode GetSizes(
-        std::uint32_t& MetaBytes,
-        std::uint32_t& DataBytes,
-        std::uint32_t& DeferredBytes
+        /* [out] */ std::uint32_t& MetaBytes,
+        /* [out] */ std::uint32_t& DataBytes,
+        /* [out] */ std::uint32_t& DeferredBytes
         );
 
     // Reset
@@ -729,7 +729,7 @@ public:
     //
     ktl::StatusCode
     Reset(
-        SerialBlockType Filter
+        /* [in] */ SerialBlockType Filter
         );
 
     // KSerializer::NextBlock
@@ -748,7 +748,7 @@ public:
     //
     ktl::StatusCode
     NextBlock(
-        KMemRef& BlockRef
+        /* [out] */ KMemRef& BlockRef
         );
 
 
@@ -818,10 +818,10 @@ struct KSerializationBaseHeader
 template <class T>
 ktl::StatusCode
 KSerializeToBuffer(
-    T const & Object,
-    KMemRef& SerializedBuffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ T const & Object,
+    /* [out] */ KMemRef& SerializedBuffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status = ktl::status::success;
@@ -955,10 +955,10 @@ KSerializeToBuffer(
 template <class T>
 ktl::StatusCode
 KSerializeToBuffer(
-    T const & Object,
-    KBuffer& SerializedBuffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ T const & Object,
+    /* [out] */ KBuffer& SerializedBuffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status = ktl::status::success;
@@ -1060,8 +1060,8 @@ public:
     //      STATUS_SUCCESS
     //
     ktl::StatusCode LoadBlock(
-        SerialBlockType Type,
-        KMemRef const & BlockRef
+        /* [in] */ SerialBlockType Type,
+        /* [in] */ KMemRef const & BlockRef
         );
 
     // Deserialize
@@ -1077,8 +1077,8 @@ public:
     template <class T>
     ktl::StatusCode
     Deserialize(
-         void* UserContext,
-        T*& Object
+         /* [in] */ void* UserContext,
+        /* [out] */ T*& Object
         )
         {
             _InChannel.ResetCursors();
@@ -1105,10 +1105,10 @@ public:
     //
     ktl::StatusCode
     UntypedDeserialize(
-        void* UserContext,
-        PfnKConstruct   ConstructorPtr,
-        PfnKDeserialize DeserializerPtr,
-        void*& TheObject
+        /* [in] */ void* UserContext,
+        /* [in] */ PfnKConstruct   ConstructorPtr,
+        /* [in] */ PfnKDeserialize DeserializerPtr,
+        /* [out] */ void*& TheObject
         );
 
     // HasDeferredBlocks
@@ -1140,7 +1140,7 @@ public:
     //
     ktl::StatusCode
     NextDeferredBlock(
-        KMemRef& Destination
+        /* [out] */ KMemRef& Destination
         );
 
 
@@ -1170,11 +1170,11 @@ private:
 template<class T>
 ktl::StatusCode
 KDeserializeFromBuffer(
-    KMemRef& SerializedBuffer,
-     void* UserContext,
-    T*& Object,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KMemRef& SerializedBuffer,
+     /* [in] */ void* UserContext,
+    /* [out] */ T*& Object,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status = ktl::status::success;
@@ -1312,11 +1312,11 @@ KDeserializeFromBuffer(
 template<class T>
 ktl::StatusCode
 KDeserializeFromBuffer(
-    KBuffer& SerializedBuffer,
-     void* UserContext,
-    T*& Object,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KBuffer& SerializedBuffer,
+     /* [in] */ void* UserContext,
+    /* [out] */ T*& Object,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status = ktl::status::success;
@@ -1352,12 +1352,12 @@ public:
 
     ktl::StatusCode
     Read(
-        KSerializer& Ser
+        /* [in] */ KSerializer& Ser
         );
 
     ktl::StatusCode
     WritePass1(
-        KDeserializer& Deser
+        /* [in] */ KDeserializer& Deser
         );
 
     // WritePass2
@@ -1368,7 +1368,7 @@ public:
     //
     ktl::StatusCode
     WritePass2(
-        KDeserializer& Deser
+        /* [in] */ KDeserializer& Deser
         );
 
     void
@@ -1376,7 +1376,7 @@ public:
 
     ktl::StatusCode
     GetMessageId(
-        KGuid& MsgId
+        /* [out] */ KGuid& MsgId
         );
 
 	KAllocator&
@@ -1429,7 +1429,7 @@ private:
 // This is the generic version of destructing a object.
 //
 template <class T>
-void __KDestruct(T* Object)
+void __KDestruct(/* [in][optional] */ T* Object)
 {
     _delete<T>(Object);
 }
@@ -1438,7 +1438,7 @@ void __KDestruct(T* Object)
 // This template casts a KSharedBase derivation to its base class.
 //
 template <class T>
-KSharedBase* __KCastToSharedBase(T* Object)
+KSharedBase* __KCastToSharedBase(/* [in][optional] */ T* Object)
 {
     return static_cast<KSharedBase*>(Object);
 }
@@ -1497,9 +1497,9 @@ public:
     static
     ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        KMessageTypeInfo::SPtr& Result
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ KMessageTypeInfo::SPtr& Result
         );
 
     //
@@ -1509,7 +1509,7 @@ public:
     template <class T>
     void
     SetType(
-        opensf::guid& MessageTypeId
+        /* [in] */ opensf::guid& MessageTypeId
         )
     {
         _MessageTypeId = MessageTypeId;
@@ -1529,7 +1529,7 @@ public:
     template <class T>
     void
     SetSharedType(
-        opensf::guid& MessageTypeId
+        /* [in] */ opensf::guid& MessageTypeId
         )
     {
         SetType<T>(MessageTypeId);
@@ -1570,18 +1570,18 @@ public:
     static
     ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        KMessageTypeInfoTable::SPtr& Result,
-        std::uint32_t HashTableSize = 43
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ KMessageTypeInfoTable::SPtr& Result,
+        /* [in] */ std::uint32_t HashTableSize = 43
         );
 
     template <class T>
     ktl::StatusCode
     Put(
-        opensf::guid& MessageTypeId,
-        void* UserContext,
-        bool ForceUpdate = true
+        /* [in] */ opensf::guid& MessageTypeId,
+        /* [in][optional] */ void* UserContext,
+        /* [in] */ bool ForceUpdate = true
         )
     {
         ktl::StatusCode status = ktl::status::success;
@@ -1602,9 +1602,9 @@ public:
     template <class T>
     ktl::StatusCode
     PutSharedType(
-        opensf::guid& MessageTypeId,
-        void* UserContext,
-        bool ForceUpdate = true
+        /* [in] */ opensf::guid& MessageTypeId,
+        /* [in][optional] */ void* UserContext,
+        /* [in] */ bool ForceUpdate = true
         )
     {
         ktl::StatusCode status = ktl::status::success;
@@ -1624,8 +1624,8 @@ public:
 
     ktl::StatusCode
     Get(
-        const opensf::guid& MessageTypeId,
-        KMessageTypeInfo::SPtr& Entry
+        /* [in] */ const opensf::guid& MessageTypeId,
+        /* [out] */ KMessageTypeInfo::SPtr& Entry
         )
     {
         K_LOCK_BLOCK(_TableLock)
@@ -1639,7 +1639,7 @@ public:
 
     ktl::StatusCode
     Remove(
-        opensf::guid& MessageTypeId
+        /* [in] */ opensf::guid& MessageTypeId
         )
     {
         K_LOCK_BLOCK(_TableLock)
@@ -1652,8 +1652,8 @@ public:
 private:
 
     KMessageTypeInfoTable(
-        std::uint32_t AllocationTag,
-        std::uint32_t HashTableSize
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ std::uint32_t HashTableSize
         );
 
     ktl::StatusCode Register(opensf::guid const& id, KMessageTypeInfo::SPtr entry, bool replace);

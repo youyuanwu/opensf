@@ -61,13 +61,13 @@ namespace Management
             ClusterManagerReplica(
                 Common::Guid const &,
                 FABRIC_REPLICA_ID,
-                Reliability::FederationWrapper &,
-                Reliability::ServiceResolver &,
-                IImageBuilder &,
+                /* [in] */ Reliability::FederationWrapper &,
+                /* [in] */ Reliability::ServiceResolver &,
+                /* [in] */ IImageBuilder &,
                 Api::IClientFactoryPtr const &,
                 std::wstring const & workingDir,
                 std::wstring const & nodeName,
-                Common::ComponentRoot const &);
+                /* [in] */ Common::ComponentRoot const &);
 
             virtual ~ClusterManagerReplica();
 
@@ -105,28 +105,28 @@ namespace Management
             ChangeRoleCallback OnChangeRoleCallback;
             CloseReplicaCallback OnCloseReplicaCallback;
 
-            Common::ErrorCode GetHealthAggregator(HealthManager::IHealthAggregatorSPtr & healthAggregator) const;
+            Common::ErrorCode GetHealthAggregator(/* [in][out] */ HealthManager::IHealthAggregatorSPtr & healthAggregator) const;
 
             // *********************
             // Management operations
             // *********************
 
-            bool TryAcceptRequestByString(std::wstring const &, ClientRequestSPtr &);
-            bool TryAcceptRequestByName(Common::NamingUri const &, ClientRequestSPtr &);
-            bool TryAcceptClusterOperationRequest(ClientRequestSPtr &);
+            bool TryAcceptRequestByString(std::wstring const &, /* [in] */ ClientRequestSPtr &);
+            bool TryAcceptRequestByName(Common::NamingUri const &, /* [in] */ ClientRequestSPtr &);
+            bool TryAcceptClusterOperationRequest(/* [in] */ ClientRequestSPtr &);
 
             Common::ErrorCode CheckAndDeleteUnusedApplicationTypes();
             Common::ErrorCode CheckAndDeleteUnusedApplicationTypes(std::wstring const &, Common::ActivityId const &);
             void MarkUsedAppTypeVersions(
                 std::vector<ApplicationTypeContext> const &,
                 std::wstring const &,
-                std::vector<bool> &);
+                /* [out] */ std::vector<bool> &);
 
             Common::ErrorCode FindUsedAppTypeVersionVersion(
                 std::vector<ApplicationTypeContext> const &,
                 std::vector<ApplicationContext> const &,
                 std::wstring const &,
-                std::vector<bool> &);
+                /* [out] */ std::vector<bool> &);
 
             void OnUnprovisionAcceptComplete(
                 std::shared_ptr<UnprovisionApplicationTypeDescription> const &,
@@ -202,7 +202,7 @@ namespace Management
             Common::ErrorCode EndAcceptUpdateApplication(Common::AsyncOperationSPtr const & op) { return EndAcceptRequest(op); }
 
             Common::AsyncOperationSPtr BeginAcceptCreateService(
-                Naming::PartitionedServiceDescriptor &,
+                /* [in] */ Naming::PartitionedServiceDescriptor &,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -291,7 +291,7 @@ namespace Management
             Common::ErrorCode GetApplicationUpgradeStatus(
                 Common::NamingUri const & appName,
                 ClientRequestSPtr const &,
-                ApplicationUpgradeStatusDescription &);
+                /* [out] */ ApplicationUpgradeStatusDescription &);
 
             Common::AsyncOperationSPtr BeginAcceptReportUpgradeHealth(
                 Common::NamingUri const & appName,
@@ -346,7 +346,7 @@ namespace Management
 
             Common::ErrorCode GetFabricUpgradeStatus(
                 ClientRequestSPtr const &,
-                FabricUpgradeStatusDescription &);
+                /* [out] */ FabricUpgradeStatusDescription &);
 
             Common::AsyncOperationSPtr BeginAcceptReportFabricUpgradeHealth(
                 std::vector<std::wstring> && upgradeDomains,
@@ -405,36 +405,36 @@ namespace Management
                 Common::BeginAsyncWorkCallback const & beginCallback,
                 Common::EndAsyncWorkCallback const & endCallback) const;
 
-            Common::ErrorCode GetApplicationContexts(std::vector<ApplicationContext> &) const;
+            Common::ErrorCode GetApplicationContexts(/* [out] */ std::vector<ApplicationContext> &) const;
 
-            Common::ErrorCode GetCompletedOrUpgradingApplicationContexts(std::vector<ApplicationContext> &, bool isQuery) const;
+            Common::ErrorCode GetCompletedOrUpgradingApplicationContexts(/* [out] */ std::vector<ApplicationContext> &, bool isQuery) const;
 
-            Common::ErrorCode GetComposeDeploymentContexts(std::vector<ComposeDeploymentContext> &) const;
+            Common::ErrorCode GetComposeDeploymentContexts(/* [out] */ std::vector<ComposeDeploymentContext> &) const;
 
             Common::ErrorCode GetApplicationManifestContexts(
-                std::wstring const &,
+                /* [in] */ std::wstring const &,
                 bool excludeManifest,
-                std::vector<std::pair<ApplicationTypeContext, std::shared_ptr<StoreDataApplicationManifest>>> &) const;
+                /* [out] */ std::vector<std::pair<ApplicationTypeContext, std::shared_ptr<StoreDataApplicationManifest>>> &) const;
 
             Common::ErrorCode GetApplicationResourceQueryResult(
                 Store::StoreTransaction const &,
                 SingleInstanceDeploymentContext const &,
                 Store::ReplicaActivityId const &,
-                ServiceModel::ModelV2::ApplicationDescriptionQueryResult &);
+                /* [out] */ ServiceModel::ModelV2::ApplicationDescriptionQueryResult &);
 
             static Common::TimeSpan GetRandomizedOperationRetryDelay(Common::ErrorCode const &);
             Common::ErrorCode GetCompletedApplicationContext(
                 Store::StoreTransaction const &,
-                ApplicationContext &) const;
+                /* [out] */ ApplicationContext &) const;
             Common::ErrorCode GetCompletedOrUpgradingApplicationContext(
                 Store::StoreTransaction const &,
-                ApplicationContext &) const;
+                /* [in][out] */ ApplicationContext &) const;
             Common::ErrorCode GetValidApplicationContext(
                 Store::StoreTransaction const &,
-                ApplicationContext &) const;
+                /* [in][out] */ ApplicationContext &) const;
             Common::ErrorCode GetApplicationContextForServiceProcessing(
                 Store::StoreTransaction const &,
-                ApplicationContext &) const;
+                /* [out] */ ApplicationContext &) const;
             Common::ErrorCode ValidateServiceTypeDuringUpgrade(Store::StoreTransaction const &, ApplicationContext const &, ServiceModelTypeName const &) const;
 
             Common::ErrorCode GetStoreData(
@@ -447,7 +447,7 @@ namespace Management
             template <class TStoreData>
             Common::ErrorCode ClearVerifiedUpgradeDomains(
                 Store::StoreTransaction const &,
-                TStoreData &) const;
+                /* [in][out] */ TStoreData &) const;
 
             Common::TimeSpan GetRollbackReplicaSetCheckTimeout(Common::TimeSpan const) const;
 
@@ -470,19 +470,19 @@ namespace Management
                 ApplicationDefinitionKind::Enum const applicationDefinitionKind,
                 uint64 instanceId,
                 uint64 sequenceNumber,
-                std::vector<ServiceModel::HealthReport> & reports) const;
+                /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports) const;
 
             void CreateApplicationHealthReport(
                 ApplicationContext const & appContext,
                 Common::SystemHealthReportCode::Enum reportCode,
                 std::wstring && applicationPolicyString,
-                std::vector<ServiceModel::HealthReport> & reports) const;
+                /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports) const;
 
             void CreateDeleteApplicationHealthReport(
                 std::wstring const & applicationName,
                 uint64 instanceId,
                 uint64 sequenceNumber,
-                std::vector<ServiceModel::HealthReport> & reports) const;
+                /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports) const;
 
             Common::ErrorCode ReportApplicationsType(
                 Common::StringLiteral const & traceComponent,
@@ -506,14 +506,14 @@ namespace Management
 
             void Test_SetProcessingDelay (Common::TimeSpan const &);
             void Test_SetRetryDelay (Common::TimeSpan const &);
-            Common::ErrorCode Test_GetApplicationId(Common::NamingUri const &, ServiceModelApplicationId &) const;
-            Common::ErrorCode Test_GetComposeDeployment(std::wstring const &, ServiceModelApplicationId &, std::wstring & typeName, std::wstring & typeVersion) const;
-            Common::ErrorCode Test_GetComposeDeploymentContexts(std::vector<ComposeDeploymentContext> &, std::vector<StoreDataComposeDeploymentInstance> &) const;
-            Common::ErrorCode Test_GetComposeDeploymentInstanceData(std::wstring const & ,std::vector<StoreDataComposeDeploymentInstance> &) const;
-            Common::ErrorCode Test_GetComposeDeploymentUpgradeState(std::wstring const &, ServiceModel::ComposeDeploymentUpgradeState::Enum &) const;
-            Common::ErrorCode Test_GetServiceContexts(std::vector<ServiceContext> &) const;
-            Common::ErrorCode Test_GetServiceTemplates(std::vector<StoreDataServiceTemplate> &) const;
-            Common::ErrorCode Test_GetServicePackages(std::vector<StoreDataServicePackage> &) const;
+            Common::ErrorCode Test_GetApplicationId(Common::NamingUri const &, /* [out] */ ServiceModelApplicationId &) const;
+            Common::ErrorCode Test_GetComposeDeployment(std::wstring const &, /* [out] */ ServiceModelApplicationId &, /* [out] */ std::wstring & typeName, /* [out] */ std::wstring & typeVersion) const;
+            Common::ErrorCode Test_GetComposeDeploymentContexts(/* [out] */ std::vector<ComposeDeploymentContext> &, /* [out] */ std::vector<StoreDataComposeDeploymentInstance> &) const;
+            Common::ErrorCode Test_GetComposeDeploymentInstanceData(std::wstring const & ,/* [out] */ std::vector<StoreDataComposeDeploymentInstance> &) const;
+            Common::ErrorCode Test_GetComposeDeploymentUpgradeState(std::wstring const &, /* [out] */ ServiceModel::ComposeDeploymentUpgradeState::Enum &) const;
+            Common::ErrorCode Test_GetServiceContexts(/* [out] */ std::vector<ServiceContext> &) const;
+            Common::ErrorCode Test_GetServiceTemplates(/* [out] */ std::vector<StoreDataServiceTemplate> &) const;
+            Common::ErrorCode Test_GetServicePackages(/* [out] */ std::vector<StoreDataServicePackage> &) const;
             HealthManager::HealthManagerReplicaSPtr Test_GetHealthManagerReplica() const;
 
             virtual Common::ErrorCode ProcessQuery(
@@ -521,7 +521,7 @@ namespace Management
                 ServiceModel::QueryArgumentMap const & queryArgs,
                 Common::ActivityId const & activityId,
                 Common::TimeSpan const timeout,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             bool SetMockImageBuilderParameter(
                 std::wstring const & appName,
@@ -537,7 +537,7 @@ namespace Management
             // ********************
 
             virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition) override;
-            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation) override;
+            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation) override;
             virtual Common::ErrorCode OnClose() override;
             virtual void OnAbort() override;
 
@@ -552,7 +552,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
             virtual Common::ErrorCode EndProcessQuery(
                 Common::AsyncOperationSPtr const & operation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             virtual Common::AsyncOperationSPtr BeginForwardMessage(
                 std::wstring const & childAddressSegment,
@@ -563,7 +563,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
             virtual Common::ErrorCode EndForwardMessage(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
         private:
             Common::AsyncOperationSPtr BeginProcessUpgradeSingleInstanceApplication(
@@ -595,19 +595,19 @@ namespace Management
 
             // ReadPrefix
             template <class T>
-            Common::ErrorCode ReadPrefix(std::wstring const & storeType, std::vector<T> & contexts) const;
+            Common::ErrorCode ReadPrefix(std::wstring const & storeType, /* [out] */ std::vector<T> & contexts) const;
 
             template <class T>
-            Common::ErrorCode ReadPrefix(std::wstring const & storeType, std::wstring const & keyPrefix, std::vector<T> & contexts) const;
+            Common::ErrorCode ReadPrefix(std::wstring const & storeType, std::wstring const & keyPrefix, /* [out] */ std::vector<T> & contexts) const;
 
             template <class T>
-            Common::ErrorCode ReadExact(T & context) const;
+            Common::ErrorCode ReadExact(/* [in][out] */ T & context) const;
 
             void CheckAddUniquePackages(
                 std::wstring const & serviceManifestName,
                 std::map<std::wstring, std::wstring> const & packages,
-                std::set<std::wstring> & duplicateDetector,
-                std::vector<std::wstring> & uniquePackages);
+                /* [in][out] */ std::set<std::wstring> & duplicateDetector,
+                /* [in][out] */ std::vector<std::wstring> & uniquePackages);
 
             // *********************
             // Management operations
@@ -615,9 +615,9 @@ namespace Management
 
             Common::ErrorCode UpdateOperationTimeout(
                 Store::StoreTransaction const &,
-                RolloutContext &,
+                /* [in] */ RolloutContext &,
                 Common::TimeSpan const,
-                bool & shouldCommit) const;
+                /* [out] */ bool & shouldCommit) const;
 
             Common::ErrorCode EndAcceptRequest(Common::AsyncOperationSPtr const &);
 
@@ -672,9 +672,9 @@ namespace Management
 
             // r-values not compiling
             typedef std::function<Common::AsyncOperationSPtr(
-                ClusterManagerReplica &,
-                Transport::MessageUPtr &,
-                Federation::RequestReceiverContextUPtr &,
+                /* [in] */ ClusterManagerReplica &,
+                /* [in] */ Transport::MessageUPtr &,
+                /* [in] */ Federation::RequestReceiverContextUPtr &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &)> ProcessRequestHandler;
@@ -688,18 +688,18 @@ namespace Management
 
             template <class TAsyncOperation>
             static Common::AsyncOperationSPtr CreateHandler(
-                ClusterManagerReplica &,
-                Transport::MessageUPtr &,
-                Federation::RequestReceiverContextUPtr &,
+                /* [in] */ ClusterManagerReplica &,
+                /* [in] */ Transport::MessageUPtr &,
+                /* [in] */ Federation::RequestReceiverContextUPtr &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
-            bool ValidateClientMessage(Transport::MessageUPtr &, std::wstring & rejectReason);
+            bool ValidateClientMessage(/* [in] */ Transport::MessageUPtr &, /* [out] */ std::wstring & rejectReason);
             void InitializeMessageHandler();
             void RequestMessageHandler(Transport::MessageUPtr &&, Federation::RequestReceiverContextUPtr &&);
             void OnProcessRequestComplete(Common::ActivityId const &, Transport::MessageId const &, Common::AsyncOperationSPtr const &);
-            Common::ErrorCode ValidateAndGetComposeDeploymentName(std::wstring const &applicationName, Common::NamingUri &);
+            Common::ErrorCode ValidateAndGetComposeDeploymentName(std::wstring const &applicationName, /* [out] */ Common::NamingUri &);
 
             Common::AsyncOperationSPtr BeginProcessRequest(
                 Transport::MessageUPtr &&,
@@ -716,8 +716,8 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndProcessRequest(
                 Common::AsyncOperationSPtr const &,
-                Transport::MessageUPtr &,
-                Federation::RequestReceiverContextUPtr &);
+                /* [out] */ Transport::MessageUPtr &,
+                /* [out] */ Federation::RequestReceiverContextUPtr &);
 
             Common::ErrorCode ToNamingGatewayReply(Common::ErrorCode const &);
 
@@ -740,72 +740,72 @@ namespace Management
 
             Common::ErrorCode GetDeletableApplicationContext(
                 Store::StoreTransaction const &,
-                ApplicationContext &) const;
+                /* [out] */ ApplicationContext &) const;
 
             Common::ErrorCode GetCompletedOrUpgradingComposeDeploymentContext(
                 Store::StoreTransaction const &,
-                ComposeDeploymentContext &) const;
+                /* [in][out] */ ComposeDeploymentContext &) const;
 
             Common::ErrorCode GetCompletedComposeDeploymentContext(
                 Store::StoreTransaction const &,
-                ComposeDeploymentContext &) const;
+                /* [in][out] */ ComposeDeploymentContext &) const;
 
             Common::ErrorCode GetDeletableComposeDeploymentContext(
                 Store::StoreTransaction const &,
-                ComposeDeploymentContext &) const;
+                /* [in][out] */ ComposeDeploymentContext &) const;
 
             Common::ErrorCode GetDeletableSingleInstanceDeploymentContext(
                 Store::StoreTransaction const &,
-                SingleInstanceDeploymentContext &) const;
+                /* [in][out] */ SingleInstanceDeploymentContext &) const;
 
-            Common::ErrorCode GetCompletedApplicationTypeContext(Store::StoreTransaction const &, ApplicationTypeContext &);
+            Common::ErrorCode GetCompletedApplicationTypeContext(Store::StoreTransaction const &, /* [in][out] */ ApplicationTypeContext &);
 
         public:
             Common::ErrorCode GetSingleInstanceDeploymentContext(
                 Store::StoreTransaction const &,
-                SingleInstanceDeploymentContext &) const;
+                /* [in][out] */ SingleInstanceDeploymentContext &) const;
 
             Common::ErrorCode GetComposeDeploymentContext(
                 Store::StoreTransaction const &,
-                ComposeDeploymentContext &) const;
+                /* [in][out] */ ComposeDeploymentContext &) const;
 
             Common::ErrorCode GetApplicationContext(
                 Store::StoreTransaction const &,
-                ApplicationContext &) const;
+                /* [out] */ ApplicationContext &) const;
 
             Common::ErrorCode GetApplicationTypeContext(
                 Store::StoreTransaction const &,
-                ApplicationTypeContext &) const;
+                /* [in][out] */ ApplicationTypeContext &) const;
 
             Common::ErrorCode GetFabricVersionInfo(
                 std::wstring const & codeFilepath,
                 std::wstring const & clusterManifestFilepath,
                 Common::TimeSpan const timeout,
-                Common::FabricVersion &) const;
+                /* [out] */ Common::FabricVersion &) const;
 
             Common::ErrorCode GetProvisionedFabricContext(
                 Store::StoreTransaction const &,
                 Common::FabricVersion const &,
-                FabricProvisionContext &,
-                bool & containsVersion) const;
+                /* [in][out] */ FabricProvisionContext &,
+                /* [out] */ bool & containsVersion) const;
 
         private:
 
             Common::ErrorCode GetApplicationContextForQuery(
                 std::wstring const & applicationName,
                 Store::ReplicaActivityId const & replicaActivityId,
-                std::unique_ptr<ApplicationContext> & applicationContext);
+                /* [out] */ std::unique_ptr<ApplicationContext> & applicationContext);
 
             Common::ErrorCode GetComposeDeploymentContextForQuery(
                 std::wstring const & deploymentName,
                 Store::ReplicaActivityId const & replicaActivityId,
-                std::unique_ptr<ComposeDeploymentContext> & dockerComposeDeploymentContext);
+                /* [out] */ std::unique_ptr<ComposeDeploymentContext> & dockerComposeDeploymentContext);
 
             Common::ErrorCode GetServiceTypesFromStore(
                 std::wstring applicationTypeName,
                 std::wstring applicationTypeVersion,
                 Store::ReplicaActivityId const & replicaActivityId,
-                std::vector<ServiceModelServiceManifestDescription> & serviceManifests);
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests);
             ServiceModel::QueryResult GetApplications(ServiceModel::QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId);
             ServiceModel::QueryResult GetApplicationTypes(ServiceModel::QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId);
             ServiceModel::QueryResult GetApplicationTypesPaged(ServiceModel::QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId);

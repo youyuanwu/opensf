@@ -34,9 +34,9 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_NODE_QUERY_DESCRIPTION const & deployedApplicationQueryDescription);
 
-        void GetQueryArgumentMap(QueryArgumentMap & argMap) const;
+        void GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const;
 
-        void TakePagingDescription(QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
+        void TakePagingDescription(/* [out] */ QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
 
     private:
         std::wstring nodeNameFilter_;

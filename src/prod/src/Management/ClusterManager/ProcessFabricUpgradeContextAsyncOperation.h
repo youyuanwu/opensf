@@ -26,8 +26,8 @@ namespace Management
             // ***************************************************************
             //
             ProcessFabricUpgradeContextAsyncOperation(
-                RolloutManager &,
-                FabricUpgradeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ FabricUpgradeContext &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
@@ -39,8 +39,8 @@ namespace Management
             virtual Common::TimeSpan GetUpgradeStatusPollInterval();
             virtual Common::TimeSpan GetHealthCheckInterval();
 
-            virtual Common::ErrorCode LoadRollforwardMessageBody(Reliability::UpgradeFabricRequestMessageBody &);
-            virtual Common::ErrorCode LoadRollbackMessageBody(Reliability::UpgradeFabricRequestMessageBody &);
+            virtual Common::ErrorCode LoadRollforwardMessageBody(/* [out] */ Reliability::UpgradeFabricRequestMessageBody &);
+            virtual Common::ErrorCode LoadRollbackMessageBody(/* [out] */ Reliability::UpgradeFabricRequestMessageBody &);
 
             virtual void TraceQueryableUpgradeStart();
             virtual void TraceQueryableUpgradeDomainComplete(std::vector<std::wstring> & recentlyCompletedUDs);
@@ -67,14 +67,14 @@ namespace Management
 
             virtual Common::ErrorCode EvaluateHealth(
                 Common::AsyncOperationSPtr const &,
-                bool & isHealthy,
-                std::vector<ServiceModel::HealthEvaluation> &);
+                /* [out] */ bool & isHealthy,
+                /* [out] */ std::vector<ServiceModel::HealthEvaluation> &);
 
             virtual Common::ErrorCode LoadVerifiedUpgradeDomains(
-                Store::StoreTransaction &,
-                std::vector<std::wstring> &);
+                /* [in] */ Store::StoreTransaction &,
+                /* [out] */ std::vector<std::wstring> &);
             virtual Common::ErrorCode UpdateVerifiedUpgradeDomains(
-                Store::StoreTransaction &,
+                /* [in] */ Store::StoreTransaction &,
                 std::vector<std::wstring> &&);
 
         private:
@@ -125,7 +125,7 @@ namespace Management
                 bool isMonitored,
                 bool isManual,
                 bool isRollback,
-                Reliability::UpgradeFabricRequestMessageBody &);
+                /* [out] */ Reliability::UpgradeFabricRequestMessageBody &);
 
             std::unique_ptr<StoreDataClusterUpgradeStateSnapshot> clusterStateSnapshotData_;
         };

@@ -199,9 +199,9 @@ void ReplicaConfiguration::CreateReplicatorConfigurationList(
     bool isPrimaryChangeBetweenPCAndCC,
     bool isUpdateCatchupConfiguration,
     Common::ScopedHeap & heap,
-    std::vector<::FABRIC_REPLICA_INFORMATION> & cc,
-    std::vector<::FABRIC_REPLICA_INFORMATION> & pc,
-    std::vector<Reliability::ReplicaDescription const *> & tombstoneReplicas) const
+    /* [out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & cc,
+    /* [out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & pc,
+    /* [out] */ std::vector<Reliability::ReplicaDescription const *> & tombstoneReplicas) const
 {
     for (auto const & iter : configurationReplicas)
     {
@@ -229,7 +229,7 @@ bool ReplicaConfiguration::TryAddCCReplicaToList(
     Reliability::ReplicaDescription const & description,
     bool isPrimaryChangeBetweenPCAndCC,
     bool setMustCatchupFlagIfRoleIsPrimary,
-    std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
+    /* [in][out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
 {
     (void)isPrimaryChangeBetweenPCAndCC;
     return TryAddReplicaToList(heap, description, description.CurrentConfigurationRole, setMustCatchupFlagIfRoleIsPrimary, v);
@@ -240,7 +240,7 @@ bool ReplicaConfiguration::TryAddPCReplicaToList(
     Reliability::ReplicaDescription const & description,
     bool isPrimaryChangeBetweenPCAndCC,
     bool setMustCatchupFlagIfRoleIsPrimary,
-    std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
+    /* [in][out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
 {
     /*
         Consider the following case:
@@ -269,7 +269,7 @@ bool ReplicaConfiguration::TryAddReplicaToList(
     Reliability::ReplicaDescription const & replicaDesc,
     ReplicaRole::Enum role,
     bool setMustCatchupFlagIfRoleIsPrimary,
-    std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
+    /* [in][out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
 {
     /*
         Only give Up, READY replicas in the configuration

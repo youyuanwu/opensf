@@ -9,34 +9,34 @@ import std;
 
 using namespace DNS;
 
-void DnsFlags::SetFlag(USHORT& flags, DNS_FLAG flag)
+void DnsFlags::SetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag)
 {
     flags |= flag;
 }
 
-void DnsFlags::UnsetFlag(USHORT& flags, DNS_FLAG flag)
+void DnsFlags::UnsetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag)
 {
     flags &= ~flag;
 }
 
-bool DnsFlags::IsFlagSet(USHORT flags, DNS_FLAG flag)
+bool DnsFlags::IsFlagSet(/* [in] */ USHORT flags, DNS_FLAG flag)
 {
     return ((flags & flag) == flag);
 }
 
-void DnsFlags::SetResponseCode(USHORT& flags, DNS_RESPONSE_CODE code)
+void DnsFlags::SetResponseCode(/* [out] */ USHORT& flags, DNS_RESPONSE_CODE code)
 {
     flags &= ~0xf;
     flags |= (code & 0xf);
 }
 
-USHORT DnsFlags::GetResponseCode(USHORT flags)
+USHORT DnsFlags::GetResponseCode(/* [in] */ USHORT flags)
 {
     flags &= 0xf;
     return flags;
 }
 
-bool DnsFlags::IsSuccessResponseCode(USHORT rc)
+bool DnsFlags::IsSuccessResponseCode(/* [in] */ USHORT rc)
 {
     return (rc == DnsFlags::RC_NOERROR || rc == DnsFlags::RC_NXDOMAIN);
 }

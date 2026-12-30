@@ -19,7 +19,7 @@ AsyncOperationSPtr ComProxyStatelessService::BeginOpen(ComPointer<::IFabricState
     return AsyncOperation::CreateAndStart<OpenAsyncOperation>(partition, *this, callback, parent);
 }
 
-ErrorCode ComProxyStatelessService::EndOpen(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ErrorCode ComProxyStatelessService::EndOpen(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OpenAsyncOperation::End(asyncOperation, serviceLocation);

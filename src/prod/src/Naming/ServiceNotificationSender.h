@@ -53,7 +53,7 @@ namespace Naming
             Reliability::MatchedServiceTableEntryMap && matchedPartitions,
             Common::VersionRangeCollectionSPtr && updateVersions);
 
-        size_t GetPendingNotificationPagesCount(ServiceNotificationPageId & next) const;
+        size_t GetPendingNotificationPagesCount(/* [out] */ ServiceNotificationPageId & next) const;
 
     private:
         class NotificationPage;

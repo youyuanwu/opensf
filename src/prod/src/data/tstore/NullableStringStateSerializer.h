@@ -20,17 +20,17 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IStateSerializer)
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                NullableStringStateSerializer::SPtr & result,
-                Data::Utilities::Encoding encoding = Data::Utilities::UTF8);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ NullableStringStateSerializer::SPtr & result,
+                /* [in][optional] */ Data::Utilities::Encoding encoding = Data::Utilities::UTF8);
 
             void Write(
-                KString::SPtr value,
-                Data::Utilities::BinaryWriter& binaryWriter);
+                /* [in] */ KString::SPtr value,
+                /* [in] */ Data::Utilities::BinaryWriter& binaryWriter);
 
-            KString::SPtr Read(Data::Utilities::BinaryReader& binaryReader);
+            KString::SPtr Read(/* [in] */ Data::Utilities::BinaryReader& binaryReader);
         private:
-            NullableStringStateSerializer(Data::Utilities::Encoding encoding);
+            NullableStringStateSerializer(/* [in] */ Data::Utilities::Encoding encoding);
             
             Data::Utilities::Encoding encoding_;
         };

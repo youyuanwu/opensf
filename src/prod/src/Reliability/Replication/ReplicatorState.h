@@ -44,7 +44,7 @@ namespace Reliability
             __declspec(property(get=get_Role)) FABRIC_REPLICA_ROLE Role;
             inline FABRIC_REPLICA_ROLE get_Role() const { return role_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
             std::wstring ToString() const;
@@ -80,7 +80,7 @@ namespace Reliability
             Common::ErrorCode TransitionToOpened();
             Common::ErrorCode TransitionToChangingRole(
                 ::FABRIC_REPLICA_ROLE newRole,
-                Action & nextAction);
+                /* [out] */ Action & nextAction);
             Common::ErrorCode TransitionToPrimary();
             Common::ErrorCode TransitionToSecondaryIdle();
             Common::ErrorCode TransitionToSecondaryActive();

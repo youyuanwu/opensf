@@ -25,20 +25,20 @@ SecondaryReplicatorTraceHandler::SecondaryReplicatorTraceHandler(uint64 const & 
 }
 
 void SecondaryReplicatorTraceHandler::AddBatchOperation(
-    FABRIC_SEQUENCE_NUMBER const & lowLSN,
-    FABRIC_SEQUENCE_NUMBER const & highLSN)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER const & lowLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER const & highLSN)
 {
     this->AddOperationPrivate(lowLSN, highLSN);
 }
 
-void SecondaryReplicatorTraceHandler::AddOperation(FABRIC_SEQUENCE_NUMBER const & lsn)
+void SecondaryReplicatorTraceHandler::AddOperation(/* [in] */ FABRIC_SEQUENCE_NUMBER const & lsn)
 {
     this->AddOperationPrivate(lsn, lsn);
 }
 
 void SecondaryReplicatorTraceHandler::AddOperationPrivate(
-    FABRIC_SEQUENCE_NUMBER const & lowLSN,
-    FABRIC_SEQUENCE_NUMBER const & highLSN)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER const & lowLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER const & highLSN)
 {
     // Populate the messages vector until the maximum configured size is reached
     if (pendingTraceMessages_.size() < secondaryReplicatorBatchTracingArraySize_)
@@ -89,9 +89,9 @@ void SecondaryReplicatorTraceHandler::IncrementPendingTraceIndex()
 }
 
 ErrorCode SecondaryReplicatorTraceHandler::Test_GetLsnAtIndex(
-    uint64 index,
-    FABRIC_SEQUENCE_NUMBER & lowLsn,
-    FABRIC_SEQUENCE_NUMBER & highLsn)
+    /* [in] */ uint64 index,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lowLsn,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & highLsn)
 {
     if(index > pendingTraceMessages_.size() + 1)
     {

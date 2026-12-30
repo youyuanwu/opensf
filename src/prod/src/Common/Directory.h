@@ -66,7 +66,7 @@ namespace Common
 
         static ErrorCode Exists(
             std::wstring const & path,
-            bool& exists);
+            /* [out] */ bool& exists);
 
         static std::wstring GetCurrentDirectoryW();
 
@@ -101,7 +101,7 @@ namespace Common
         static std::vector<std::wstring> Find(std::wstring const & path, std::wstring const & filePattern, uint expectedFileCount, bool findRecursively);
         static std::map<std::wstring, WIN32_FIND_DATA> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, uint expectedFileCount, bool findRecursively);
 
-        static ErrorCode GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime);
+        static ErrorCode GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime);
 
         static ErrorCode Echo(std::wstring const & src, std::wstring const & dest, Common::TimeSpan const timeout = TimeSpan::Zero);
 

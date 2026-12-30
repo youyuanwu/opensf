@@ -29,21 +29,21 @@ namespace Data
         public:
 
             static ktl::StatusCode Create(
-                std::uint32_t allocationTag,
-                KAllocator& allocator,
-                PhysicalLog& owner,
-                LogManager& manager,
-                std::int64_t owningHandleId,
-                KGuid const & id,
-                KtlLogStream& underlyingStream,
-                Data::Utilities::PartitionedReplicaId const & prId,
-                LogicalLog::SPtr& logicalLog);
+                /* [in] */ std::uint32_t allocationTag,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ PhysicalLog& owner,
+                /* [in] */ LogManager& manager,
+                /* [in] */ std::int64_t owningHandleId,
+                /* [in] */ KGuid const & id,
+                /* [in] */ KtlLogStream& underlyingStream,
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [out] */ LogicalLog::SPtr& logicalLog);
 
             ktl::Awaitable<ktl::StatusCode>
-            OpenForCreate(ktl::CancellationToken const & cancellationToken);
+            OpenForCreate(/* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode>
-            OpenForRecover(ktl::CancellationToken const & cancellationToken);
+            OpenForRecover(/* [in] */ ktl::CancellationToken const & cancellationToken);
 
             __declspec(property(get = get_Id)) KGuid Id;
             KGuid get_Id() const { return id_; }
@@ -57,12 +57,12 @@ namespace Data
             // todo: VOID SetWriteDelay(LogWriteFaultInjectionParameters)
 
             ktl::Awaitable<ktl::StatusCode>
-            DelayBeforeFlush(ktl::CancellationToken const & cancellationToken);
+            DelayBeforeFlush(/* [in] */ ktl::CancellationToken const & cancellationToken);
 
             void Dispose() override;
 
 #pragma region ILogicalLog
-            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             void Abort() override;
 
@@ -111,55 +111,55 @@ namespace Data
             }
 
             ktl::StatusCode CreateReadStream(
-                ILogicalLogReadStream::SPtr& stream,
-                std::int32_t sequentialAccessReadSize) override;
+                /* [out] */ ILogicalLogReadStream::SPtr& stream,
+                /* [in] */ std::int32_t sequentialAccessReadSize) override;
 
             void SetSequentialAccessReadSize(
-                ILogicalLogReadStream& logStream,
-                std::int32_t sequentialAccessReadSize) override;
+                /* [in] */ ILogicalLogReadStream& logStream,
+                /* [in] */ std::int32_t sequentialAccessReadSize) override;
 
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                std::int32_t& bytesRead,
-                KBuffer& buffer,
-                std::uint32_t offset,
-                std::uint32_t count,
-                std::uint32_t bytesToRead,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [out] */ std::int32_t& bytesRead,
+                /* [in] */ KBuffer& buffer,
+                /* [in] */ std::uint32_t offset,
+                /* [in] */ std::uint32_t count,
+                /* [in] */ std::uint32_t bytesToRead,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::StatusCode SeekForRead(
-                std::int64_t Offset,
-                Common::SeekOrigin::Enum Origin) override;
+                /* [in] */ std::int64_t Offset,
+                /* [in] */ Common::SeekOrigin::Enum Origin) override;
 
             ktl::Awaitable<ktl::StatusCode> AppendAsync(
-                KBuffer const & buffer,
-                std::int32_t offsetIntoBuffer,
-                std::uint32_t count,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KBuffer const & buffer,
+                /* [in] */ std::int32_t offsetIntoBuffer,
+                /* [in] */ std::uint32_t count,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<ktl::StatusCode> FlushAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> FlushAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             // todo: make this not a coroutine once I can change/delete filelogicallog
-            ktl::Awaitable<ktl::StatusCode> TruncateHead(std::int64_t headTruncationPoint) override;
+            ktl::Awaitable<ktl::StatusCode> TruncateHead(/* [in] */ std::int64_t headTruncationPoint) override;
 
             ktl::Awaitable<ktl::StatusCode> TruncateTail(
-                std::int64_t StreamOffset,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ std::int64_t StreamOffset,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> WaitCapacityNotificationAsync(
-                std::uint32_t PercentOfSpaceUsed,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ std::uint32_t PercentOfSpaceUsed,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<ktl::StatusCode> WaitBufferFullNotificationAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> WaitBufferFullNotificationAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<ktl::StatusCode> ConfigureWritesToOnlyDedicatedLogAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> ConfigureWritesToOnlyDedicatedLogAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<ktl::StatusCode> ConfigureWritesToSharedAndDedicatedLogAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> ConfigureWritesToSharedAndDedicatedLogAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> QueryLogUsageAsync(
-                std::uint32_t& PercentUsage,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [out] */ std::uint32_t& PercentUsage,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 #pragma endregion
 
         private:
@@ -180,12 +180,12 @@ namespace Data
 
             FAILABLE
             LogicalLog::LogicalLog(
-                PhysicalLog& owner,
-                LogManager& manager,
-                std::int64_t owningHandleId_,
-                KGuid const & id,
-                KtlLogStream& underlyingStream,
-                Data::Utilities::PartitionedReplicaId const & prId);
+                /* [in] */ PhysicalLog& owner,
+                /* [in] */ LogManager& manager,
+                /* [in] */ std::int64_t owningHandleId_,
+                /* [in] */ KGuid const & id,
+                /* [in] */ KtlLogStream& underlyingStream,
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId);
 
             enum class OpenReason : short { Invalid = -1, Create = 0, Recover = 1};
 
@@ -197,54 +197,54 @@ namespace Data
             ktl::Task CloseTask();
 
             ktl::Awaitable<ktl::StatusCode>
-            OnCreateAsync(ktl::CancellationToken const & cancellationToken);
+            OnCreateAsync(/* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode>
-            OnRecoverAsync(ktl::CancellationToken const & cancellationToken);
+            OnRecoverAsync(/* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Task AbortTask();
 
             ktl::Awaitable<ktl::StatusCode>
             QueryLogStreamRecoveryInfo(
-                ktl::CancellationToken const & cancellationToken,
-                KLogicalLogInformation::LogicalLogTailAsnAndHighestOperation& recoveryInfo);
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KLogicalLogInformation::LogicalLogTailAsnAndHighestOperation& recoveryInfo);
 
             ktl::Awaitable<ktl::StatusCode>
             QueryLogStreamReadInformation(
-                ktl::CancellationToken const & cancellationToken,
-                KLogicalLogInformation::LogicalLogReadInformation& readInformation);
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KLogicalLogInformation::LogicalLogReadInformation& readInformation);
 
             ktl::Awaitable<ktl::StatusCode>
             QueryDriverBuildInformation(
-                ktl::CancellationToken const &  cancellationToken,
-                KLogicalLogInformation::CurrentBuildInformation& driverBuildInformation);
+                /* [in] */ ktl::CancellationToken const &  cancellationToken,
+                /* [out] */ KLogicalLogInformation::CurrentBuildInformation& driverBuildInformation);
 
             void
-            QueryUserBuildInformation(std::uint32_t& buildNumber, bool& isFreeBuild);
+            QueryUserBuildInformation(/* [out] */ std::uint32_t& buildNumber, /* [out] */ bool& isFreeBuild);
 
             ktl::Awaitable<ktl::StatusCode>
             QueryLogStreamUsageInternalAsync(
-                ktl::CancellationToken const & cancellationToken,
-                KLogicalLogInformation::CurrentLogUsageInformation& streamUsageInformation);
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KLogicalLogInformation::CurrentLogUsageInformation& streamUsageInformation);
 
             ktl::Awaitable<ktl::StatusCode>
             QueryLogUsageAsync(
-                ktl::CancellationToken const & cancellationToken,
-                std::uint32_t& percentageLogUsage);
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ std::uint32_t& percentageLogUsage);
 
             ktl::Awaitable<ktl::StatusCode>
             QueryLogSizeAndSpaceRemainingInternalAsync(
-                ktl::CancellationToken const & cancellationToken,
-                std::uint64_t& logSize,
-                std::uint64_t& spaceRemaining);
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ std::uint64_t& logSize,
+                /* [out] */ std::uint64_t& spaceRemaining);
 
             ktl::Awaitable<ktl::StatusCode>
             VerifyUserAndDriverBuildMatch();
 
             ktl::StatusCode
             CreateAndAddLogicalLogStream(
-                std::int32_t sequentialAccessReadSize,
-                LogicalLogStream::SPtr& stream);
+                /* [in] */ std::int32_t sequentialAccessReadSize,
+                /* [out] */ LogicalLogStream::SPtr& stream);
 
             void
             RemoveLogicalLogStream(LogicalLogStream const & stream);
@@ -254,29 +254,29 @@ namespace Data
 
             ktl::StatusCode
             StartBackgroundRead(
-                std::int64_t offset,
-                std::int32_t length,
-                LogicalLogReadTask::SPtr& readTask);
+                /* [in] */ std::int64_t offset,
+                /* [in] */ std::int32_t length,
+                /* [out] */ LogicalLogReadTask::SPtr& readTask);
 
             ktl::Awaitable<ktl::StatusCode>
             GetReadResultsAsync(
-                LogicalLogReadTask& readTask,
-                PhysicalLogStreamReadResults& results);
+                /* [in] */ LogicalLogReadTask& readTask,
+                /* [out] */ PhysicalLogStreamReadResults& results);
 
             ktl::Awaitable<ktl::StatusCode>
             InternalReadAsync(
-                LogicalLogReadContext& readContext,
-                KBuffer& buffer,
-                std::int32_t offset,
-                std::int32_t count,
-                std::int32_t bytesToRead,
-                ktl::CancellationToken const & cancellationToken,
-                ReadAsyncResults& results);
+                /* [in] */ LogicalLogReadContext& readContext,
+                /* [in][out] */ KBuffer& buffer,
+                /* [in] */ std::int32_t offset,
+                /* [in] */ std::int32_t count,
+                /* [in] */ std::int32_t bytesToRead,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ ReadAsyncResults& results);
 
             ktl::Awaitable<ktl::StatusCode>
             InternalFlushAsync(
-                bool isBarrier,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ bool isBarrier,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             KGuid const id_;
             KGuid const ownerId_;

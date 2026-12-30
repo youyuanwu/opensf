@@ -11,9 +11,9 @@ namespace Management
     {
         template<typename TReceiverContext>
         using RequestHandler = std::function<Common::AsyncOperationSPtr(
-            Management::ResourceManager::Context & context,
-            Transport::MessageUPtr request,
-            std::unique_ptr<TReceiverContext> requestContext,
+            /* [in] */ Management::ResourceManager::Context & context,
+            /* [in] */ Transport::MessageUPtr request,
+            /* [in] */ std::unique_ptr<TReceiverContext> requestContext,
             Common::TimeSpan const & timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root)>;
@@ -45,8 +45,8 @@ namespace Management
                 Common::TimeSpan const & maxRetryDelay);
 
             Common::AsyncOperationSPtr Handle(
-                Transport::MessageUPtr request,
-                std::unique_ptr<TReceiverContext> requestContext,
+                /* [in] */ Transport::MessageUPtr request,
+                /* [in] */ std::unique_ptr<TReceiverContext> requestContext,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & root);
@@ -54,28 +54,28 @@ namespace Management
             void GetSupportedActions(std::vector<std::wstring> & actions);
 
             Common::AsyncOperationSPtr RegisterResource(
-                std::wstring const & resourceName,
+                /* [in] */ std::wstring const & resourceName,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & root,
                 Common::ActivityId const & activityId = Common::ActivityId());
 
             Common::AsyncOperationSPtr RegisterResources(
-                std::vector<std::wstring> const & resourceNames,
+                /* [in] */ std::vector<std::wstring> const & resourceNames,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const & activityId = Common::ActivityId());
 
             Common::AsyncOperationSPtr UnregisterResource(
-                std::wstring const & resourceName,
+                /* [in] */ std::wstring const & resourceName,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & root,
                 Common::ActivityId const & activityId = Common::ActivityId());
 
             Common::AsyncOperationSPtr UnregisterResources(
-                std::vector<std::wstring> const & resourceNames,
+                /* [in] */ std::vector<std::wstring> const & resourceNames,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,

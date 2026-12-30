@@ -41,7 +41,7 @@ OpenLocalStoreJobQueue & OpenLocalStoreJobQueue::GetGlobalQueue()
 
 OpenLocalStoreJobQueue::OpenLocalStoreJobQueue(
     wstring const & name,
-    ComponentRoot & root)
+    /* [in] */ ComponentRoot & root)
     : JobQueue(
         name, 
         root, 
@@ -63,7 +63,7 @@ OpenLocalStoreJobQueue::OpenLocalStoreJobQueue(
 }
 
 AsyncOperationSPtr OpenLocalStoreJobQueue::BeginEnqueueOpenLocalStore(
-    ReplicatedStore & store,
+    /* [in] */ ReplicatedStore & store,
     bool databaseShouldExist,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -82,7 +82,7 @@ ErrorCode OpenLocalStoreJobQueue::EndEnqueueOpenLocalStore(
     return OpenLocalStoreAsyncOperation::End(operation);
 }
     
-bool OpenLocalStoreJobQueue::TryEnqueue(ReplicatedStore & store, AsyncOperationSPtr const & operation)
+bool OpenLocalStoreJobQueue::TryEnqueue(/* [in] */ ReplicatedStore & store, AsyncOperationSPtr const & operation)
 {
     auto casted = dynamic_pointer_cast<OpenLocalStoreAsyncOperation>(operation);
 
@@ -119,8 +119,8 @@ void OpenLocalStoreJobQueue::OnConfigUpdate()
 //
 
 OpenLocalStoreAsyncOperation::OpenLocalStoreAsyncOperation(
-    OpenLocalStoreJobQueue & jobQueue,
-    ReplicatedStore & store,
+    /* [in] */ OpenLocalStoreJobQueue & jobQueue,
+    /* [in] */ ReplicatedStore & store,
     bool databaseShouldExist,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)

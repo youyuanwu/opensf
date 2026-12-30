@@ -2401,9 +2401,9 @@ main (
 
 std::uint32_t
 KChecksum::Crc32(
-    /* Size bytes */ const void* Source,
-    std::uint32_t Size,
-    std::uint32_t InitialCrc
+    /* [in][byte_count(Size)] */ const void* Source,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t InitialCrc
     )
 
 /*++
@@ -2437,9 +2437,9 @@ Return Value:
 
 std::uint64_t
 KChecksum::Crc64(
-    /* Size bytes */ const void* Source,
-    std::uint32_t Size,
-    std::uint64_t InitialCrc
+    /* [in][byte_count(Size)] */ const void* Source,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint64_t InitialCrc
     )
 
 /*++
@@ -2468,9 +2468,9 @@ Return Value:
 
 std::uint64_t
 KChecksum::Hash64(
-    /* Size bytes */ const void* Source,
-    std::uint32_t Size,
-    std::uint64_t InitialHash
+    /* [in][byte_count(Size)] */ const void* Source,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint64_t InitialHash
     )
 
 /*++

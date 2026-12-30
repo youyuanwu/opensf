@@ -60,14 +60,14 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & packageIdString, ServicePackageIdentifier & servicePackageId);
+        static Common::ErrorCode FromString(std::wstring const & packageIdString, /* [out] */ ServicePackageIdentifier & servicePackageId);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
         void FillEventData(Common::TraceEventContext & context) const;
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, ServicePackageIdentifier & servicePackageId);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, /* [out] */ ServicePackageIdentifier & servicePackageId);
 
         static std::wstring GetServicePackageIdentifierString(std::wstring const & applicationId, std::wstring const & servicePackageName);
         static std::wstring GetServicePackageIdentifierString(ApplicationIdentifier const & applicationId, std::wstring const & servicePackageName);

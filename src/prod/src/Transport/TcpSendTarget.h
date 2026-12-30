@@ -101,16 +101,16 @@ namespace Transport
 
         TcpConnectionSPtr AddAcceptedConnection(Common::Socket & accepted);
         Common::ErrorCode AddConnection_CallerHoldingLock(
-            Common::Socket * acceptedSocket,
+            /* [in] */ Common::Socket * acceptedSocket,
             TransportPriority::Enum,
-            TcpConnectionSPtr & connection);
+            /* [out] */ TcpConnectionSPtr & connection);
         void AcquireConnection(
             TcpSendTarget & src,
             IConnection & connection,
             ListenInstance const & remoteListenInstance);
 
         IConnectionSPtr CreateConnectionChl(Common::Socket * socket = nullptr);
-        Common::ErrorCode GetConnectionForSend(IConnectionSPtr & connection, TransportPriority::Enum);
+        Common::ErrorCode GetConnectionForSend(/* [out] */ IConnectionSPtr & connection, TransportPriority::Enum);
         IConnectionSPtr ChooseExistingConnectionForSendChl(TransportPriority::Enum);
 
         void Start();

@@ -120,7 +120,7 @@ wstring CodePackageInstanceIdentifier::ToString() const
 
 ErrorCode CodePackageInstanceIdentifier::FromString(
     wstring const & codePackageInstanceIdStr,
-    CodePackageInstanceIdentifier & codePackageInstanceId)
+    /* [out] */ CodePackageInstanceIdentifier & codePackageInstanceId)
 {
     if (codePackageInstanceIdStr.empty())
     {
@@ -147,7 +147,7 @@ ErrorCode CodePackageInstanceIdentifier::FromString(
     return error;
 }
 
-ErrorCode CodePackageInstanceIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, CodePackageInstanceIdentifier & codePackageInstanceIdentifier)
+ErrorCode CodePackageInstanceIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, /* [out] */ CodePackageInstanceIdentifier & codePackageInstanceIdentifier)
 {
     auto codePackageNameIterator = envMap.find(CodePackageInstanceIdentifier::EnvVarName_CodePackageName);
 

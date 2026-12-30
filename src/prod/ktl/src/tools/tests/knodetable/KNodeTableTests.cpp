@@ -37,8 +37,8 @@ struct Node {
 
 LONG
 Compare(
-    Node& First,
-    Node& Second
+    /* [in] */ Node& First,
+    /* [in] */ Node& Second
     )
 {
     if (First.Number < Second.Number) {

@@ -54,7 +54,7 @@ ErrorCode NetworkNodeQueryDescription::FromPublicApi(FABRIC_NETWORK_NODE_QUERY_D
     return ErrorCode::Success();
 }
 
-void NetworkNodeQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void NetworkNodeQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     // NetworkName is a mandatory query parameter.
     argMap.Insert(

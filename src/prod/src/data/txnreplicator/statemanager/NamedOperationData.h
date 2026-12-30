@@ -53,20 +53,20 @@ namespace Data
             /// Used in the IN path.
             /// </summary>
             static ktl::StatusCode Create(
-                std::int64_t stateProviderId,
-                SerializationMode::Enum serailizationMode,
-                KAllocator & allocator,
-                OperationData const * const userOperationData,
-                CSPtr & result) noexcept;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ SerializationMode::Enum serailizationMode,
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ OperationData const * const userOperationData,
+                /* [out] */ CSPtr & result) noexcept;
 
             /// <summary>
             /// Creates an NamedOperationData::SPtr by de-serializing the OperationData from LoggingReplicator.
             /// Used in the OUT path.
             /// </summary>
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                Utilities::OperationData const * const operationData,
-                CSPtr & result) noexcept;
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ Utilities::OperationData const * const operationData,
+                /* [out] */ CSPtr & result) noexcept;
 
         public: // Properties
             __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
@@ -77,54 +77,54 @@ namespace Data
 
         private: // Static header reader
             static ktl::StatusCode DeserializeContext(
-                Utilities::OperationData const * const operationData,
-                KAllocator & allocator,
-                std::uint32_t & metadataOperationDataCount,
-                std::int64_t & stateProviderId,
-                OperationData::CSPtr & userOperationData) noexcept;
+                /* [in][optional] */ Utilities::OperationData const * const operationData,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint32_t & metadataOperationDataCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ OperationData::CSPtr & userOperationData) noexcept;
 
             static ktl::StatusCode DeserializeNativeContext(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator,
-                std::uint32_t & metadataOperationDataCount,
-                std::int64_t & stateProviderId,
-                OperationData::CSPtr & userOperationData) noexcept;
+                /* [in][optional] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint32_t & metadataOperationDataCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ OperationData::CSPtr & userOperationData) noexcept;
 
             static ktl::StatusCode DeserializeManagedContext(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator,
-                std::uint32_t & metadataOperationDataCount,
-                std::int64_t & stateProviderId,
-                OperationData::CSPtr & userOperationData) noexcept;
+                /* [in][optional] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint32_t & metadataOperationDataCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ OperationData::CSPtr & userOperationData) noexcept;
 
         private:
             ktl::StatusCode Serialize(
-                SerializationMode::Enum mode) noexcept;
+                /* [in] */ SerializationMode::Enum mode) noexcept;
 
             ktl::StatusCode CreateNativeContext(
-                OperationData::CSPtr & result) noexcept;
+                /* [out] */ OperationData::CSPtr & result) noexcept;
             
             // Managed Header for backwards compatibility.
             ktl::StatusCode CreateManagedContext(
-                OperationData::CSPtr & result) noexcept;
+                /* [out] */ OperationData::CSPtr & result) noexcept;
 
         private: // Constructor
             /// <summary>
             /// Initializes a new instance of the <see cref="NamedOperationData"/> class.
             /// </summary>
             FAILABLE NamedOperationData(
-                std::uint32_t metadataCount,
-                std::int64_t stateProviderId,
-                Utilities::OperationData const * const userOperationData) noexcept;
+                /* [in] */ std::uint32_t metadataCount,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in][optional] */ Utilities::OperationData const * const userOperationData) noexcept;
 
             /// <summary>
             /// Initializes a new instance of the <see cref="NamedOperationData"/> class.
             /// </summary>
             FAILABLE NamedOperationData(
-                std::uint32_t metadataCount,
-                std::int64_t stateProviderId,
-                SerializationMode::Enum mode,
-                Utilities::OperationData const * const userOperationData) noexcept;
+                /* [in] */ std::uint32_t metadataCount,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ SerializationMode::Enum mode,
+                /* [in][optional] */ Utilities::OperationData const * const userOperationData) noexcept;
 
         private: // Statics
             static const std::int32_t NullUserOperationData;

@@ -41,7 +41,7 @@ KDomPipe::~KDomPipe()
 }
 
 ktl::StatusCode
-KDomPipe::Create(KDomPipe::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag)
+KDomPipe::Create(/* [out] */ KDomPipe::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
     ktl::StatusCode        status;
 
@@ -62,9 +62,9 @@ KDomPipe::Create(KDomPipe::SPtr& Result, KAllocator& Allocator, std::uint32_t Al
 
 ktl::StatusCode
 KDomPipe::StartWrite(
-    KIDomNode& Dom,
-    KAsyncContextBase* const ParentAsyncContext,
-    CompletionCallback CallbackPtr)
+    /* [in] */ KIDomNode& Dom,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ CompletionCallback CallbackPtr)
 {
     ktl::StatusCode        status;
     KDomPipeQueuedWriteOp::SPtr op = _new(KTL_TAG_DOM, GetThisAllocator()) KDomPipeQueuedWriteOp();
@@ -87,7 +87,7 @@ KDomPipe::StartWrite(
 
 //*** KDomPipe::DequeueOperation implementation
 ktl::StatusCode
-KDomPipe::CreateDequeueOperation(KDomPipe::DequeueOperation::SPtr& Result)
+KDomPipe::CreateDequeueOperation(/* [out] */ KDomPipe::DequeueOperation::SPtr& Result)
 {
     ktl::StatusCode status = ktl::status::success;
 

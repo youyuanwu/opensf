@@ -41,14 +41,14 @@ namespace Management
                 // relevant UDs
                 std::vector<std::wstring> const & upgradeDomains,
                 ServiceModel::ApplicationHealthPolicy const * policy,
-                bool & result,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const = 0;
+                /* [in][out] */ bool & result,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const = 0;
 
             // Creates a snapshot with global unhealthy percent as well as per UDs unhealthy percentages for nodes.
             // It looks through all UDs HM knows about.
             virtual Common::ErrorCode GetClusterUpgradeSnapshot(
                 Common::ActivityId const & activityId,
-                ClusterUpgradeStateSnapshot & snapshot) const = 0;
+                /* [in][out] */ ClusterUpgradeStateSnapshot & snapshot) const = 0;
 
             // If no upgrade domains are specified, returns global nodes max percent unhealthy 
             // and max percent unhealthy for all UDs HM knows about
@@ -57,7 +57,7 @@ namespace Management
             virtual Common::ErrorCode AppendToClusterUpgradeSnapshot(
                 Common::ActivityId const & activityId,
                 std::vector<std::wstring> const & upgradeDomains,
-                ClusterUpgradeStateSnapshot & snapshot) const = 0;
+                /* [in][out] */ ClusterUpgradeStateSnapshot & snapshot) const = 0;
 
             // Evaluate cluster health.
             // Uses policies (clusterHealthPolicy and ClusterUpgradeHealthPolicy) saved in the cluster attributes.
@@ -69,9 +69,9 @@ namespace Management
                 Common::ActivityId const & activityId,
                 std::vector<std::wstring> const & upgradeDomains,
                 ClusterUpgradeStateSnapshot const & baseline,
-                bool & result,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                std::vector<std::wstring> & applicationsWithoutAppType) const = 0;
+                /* [in][out] */ bool & result,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                /* [in][out] */ std::vector<std::wstring> & applicationsWithoutAppType) const = 0;
         };
     }
 }

@@ -32,7 +32,7 @@ namespace ServiceModel
         std::wstring ToString(Enum const & val);        
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
         FABRIC_DEPLOYMENT_STATUS ToPublicApi(Enum const & val);
-        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publicVal, Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publicVal, /* [out] */ Enum & val);
 
         BEGIN_DECLARE_ENUM_JSON_SERIALIZER(Enum)
             ADD_ENUM_VALUE(Invalid)

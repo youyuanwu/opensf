@@ -21,10 +21,10 @@ namespace Data
         public:
             static ktl::StatusCode
                 Create(
-                    KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
-                    TValue & value,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
+                    /* [in] */ TValue & value,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(STORE_COMPONENT_READ_RESULT_TAG, allocator) StoreComponentReadResult(versionedItemSPtr, value);
@@ -63,8 +63,8 @@ namespace Data
 
         private:
             StoreComponentReadResult(
-                KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
-                TValue & value)
+                /* [in] */ KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
+                /* [in] */ TValue & value)
                 : versionedItemSPtr_(versionedItemSPtr),
                 value_(value)
             {

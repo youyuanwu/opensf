@@ -262,7 +262,7 @@ ErrorCode ContainerEntryPointDescription::FromPublicApi(FABRIC_CONTAINERHOST_ENT
     return ErrorCode::Success();
 }
 
-void ContainerEntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_CONTAINERHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void ContainerEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONTAINERHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     publicDescription.ImageName = heap.AddString(this->ImageName);
 

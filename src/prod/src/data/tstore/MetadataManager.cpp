@@ -16,9 +16,9 @@ using namespace Data::TStore;
 using namespace Data::Utilities;
 
 void MetadataManager::AddFile(
-   Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
-   std::uint32_t fileId,
-   FileMetadata& metadata)
+   /* [in] */ Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
+   /* [in] */ std::uint32_t fileId,
+   /* [in] */ FileMetadata& metadata)
 {
    if (table.ContainsKey(fileId))
    {
@@ -30,8 +30,8 @@ void MetadataManager::AddFile(
 }
 
  void MetadataManager::RemoveFile(
-   Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
-   std::uint32_t fileId)
+   /* [in] */ Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
+   /* [in] */ std::uint32_t fileId)
 {
    KInvariant(table.ContainsKey(fileId));
 
@@ -40,21 +40,21 @@ void MetadataManager::AddFile(
 }
 
 ktl::Awaitable<void> MetadataManager::OpenAsync(
-   MetadataTable& metdataTable,
-   ktl::io::KStream& stream,
-   std::uint64_t length,
-   KAllocator& allocator,
-   StoreTraceComponent & traceComponent)
+   /* [in] */ MetadataTable& metdataTable,
+   /* [in] */ ktl::io::KStream& stream,
+   /* [in] */ std::uint64_t length,
+   /* [in] */ KAllocator& allocator,
+   /* [in] */ StoreTraceComponent & traceComponent)
 {
    KInvariant(metdataTable.Table->Count == 0);
    return PopulateMetadataAsync(metdataTable, stream, length, allocator, traceComponent);
 }
 
 ktl::Awaitable<void> MetadataManager::OpenAsync(
-    MetadataTable& metadataTable,
-    KString const & filename,
-    KAllocator& allocator,
-    StoreTraceComponent & traceComponent)
+    /* [in] */ MetadataTable& metadataTable,
+    /* [in] */ KString const & filename,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ StoreTraceComponent & traceComponent)
 {
     ASSERT_IFNOT(metadataTable.Table->Count == 0, "Count should be zero");
     // TODO: KWString should be replaced by KString once ktl apis are fixed 
@@ -108,11 +108,11 @@ ktl::Awaitable<void> MetadataManager::OpenAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
-   MetadataTable& metadataTable,
-   ktl::io::KStream& stream,
-   std::uint64_t length,
-   KAllocator& allocator,
-   StoreTraceComponent & traceComponent)
+   /* [in] */ MetadataTable& metadataTable,
+   /* [in] */ ktl::io::KStream& stream,
+   /* [in] */ std::uint64_t length,
+   /* [in] */ KAllocator& allocator,
+   /* [in] */ StoreTraceComponent & traceComponent)
 {
    ktl::io::KStream::SPtr streamSPtr(&stream);
 
@@ -144,8 +144,8 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::ValidateAsync(
-    KString const& filename,
-    KAllocator& allocator)
+    /* [in] */ KString const& filename,
+    /* [in] */ KAllocator& allocator)
 {
     KWString filePath(allocator, filename);
     KBlockFile::SPtr blockFileSPtr = nullptr;
@@ -217,10 +217,10 @@ ktl::Awaitable<void> MetadataManager::ValidateAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
-    MetadataTable& metadataTable,
-    KString const & filename,
-    KAllocator& allocator,
-    StoreTraceComponent & traceComponent)
+    /* [in] */ MetadataTable& metadataTable,
+    /* [in] */ KString const & filename,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ StoreTraceComponent & traceComponent)
 {
     // TODO: KWString should be replaced by KString once ktl apis are fixed 
     KWString filePath(allocator, filename);
@@ -272,11 +272,11 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
 }
 
 ktl::Awaitable<std::uint32_t> MetadataManager::ReadDiskMetadataAsync(
-   Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
-   ktl::io::KStream& fileStream,
-   MetadataManagerFileProperties& properties,
-   KAllocator& allocator,
-   StoreTraceComponent & traceComponent)
+   /* [in] */ Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
+   /* [in] */ ktl::io::KStream& fileStream,
+   /* [in] */ MetadataManagerFileProperties& properties,
+   /* [in] */ KAllocator& allocator,
+   /* [in] */ StoreTraceComponent & traceComponent)
 {
    ktl::io::KStream::SPtr  streamSPtr(&fileStream);
    auto startOffset = properties.MetadataHandleSPtr->Offset;
@@ -373,9 +373,9 @@ ktl::Awaitable<std::uint32_t> MetadataManager::ReadDiskMetadataAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::WriteAsync(
-   MetadataTable& metadataTable,
-   ktl::io::KStream& stream,
-   KAllocator& allocator)
+   /* [in] */ MetadataTable& metadataTable,
+   /* [in] */ ktl::io::KStream& stream,
+   /* [in] */ KAllocator& allocator)
 {
    ktl::io::KStream::SPtr streamSPtr(&stream);
    auto propertiesSPtr = co_await WriteDiskMetadataAsync(*metadataTable.Table, *streamSPtr, allocator);
@@ -403,9 +403,9 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::WriteAsync(
-    MetadataTable& metadataTable,
-    KString const & filename,
-    KAllocator& allocator)
+    /* [in] */ MetadataTable& metadataTable,
+    /* [in] */ KString const & filename,
+    /* [in] */ KAllocator& allocator)
 {
     // TODO: KWString should be replaced by KString once ktl apis are fixed 
     KWString filePath(allocator, filename);
@@ -459,9 +459,9 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 
 
  ktl::Awaitable<MetadataManagerFileProperties::SPtr> MetadataManager::WriteDiskMetadataAsync(
-    Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
-    ktl::io::KStream& outputStream,
-    KAllocator& allocator)
+    /* [in] */ Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
+    /* [in] */ ktl::io::KStream& outputStream,
+    /* [in] */ KAllocator& allocator)
 {
    ktl::io::KStream::SPtr outputStreamSPtr(&outputStream);
    MetadataManagerFileProperties::SPtr propertiesSPtr= nullptr;
@@ -516,12 +516,12 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 }
 
 Awaitable<void> MetadataManager::SafeFileReplaceAsync(
-    KString const & checkpointFileName,
-    KString const & temporaryCheckpointFileName,
-    KString const & backupCheckpointFileName,
-    bool isValueAReferenceType,
-    StoreTraceComponent & traceComponent,
-    KAllocator & allocator)
+    /* [in] */ KString const & checkpointFileName,
+    /* [in] */ KString const & temporaryCheckpointFileName,
+    /* [in] */ KString const & backupCheckpointFileName,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KAllocator & allocator)
 {
     StoreEventSource::Events->MetadataManagerSafeFileReplace(traceComponent.PartitionId, traceComponent.TraceTag, L"starting");
 
@@ -621,8 +621,8 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
 }
 
  ktl::Awaitable<void>MetadataManager::FlushMemoryBufferAsync(
-    ktl::io::KStream& stream,
-    SharedBinaryWriter& binaryWriter)
+    /* [in] */ ktl::io::KStream& stream,
+    /* [in] */ SharedBinaryWriter& binaryWriter)
  {
     SharedBinaryWriter::SPtr writerSPtr(&binaryWriter);
     ktl::io::KStream::SPtr outputStreamSPtr(&stream);

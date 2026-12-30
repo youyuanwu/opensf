@@ -83,7 +83,7 @@ void NetworkPoliciesDescription::WriteTo(TextWriter & w, FormatOptions const &) 
 
 }
 
-ErrorCode NetworkPoliciesDescription::FromString(wstring const & networkPoliciesDescriptionStr, NetworkPoliciesDescription & networkPoliciesDescription)
+ErrorCode NetworkPoliciesDescription::FromString(wstring const & networkPoliciesDescriptionStr, /* [out] */ NetworkPoliciesDescription & networkPoliciesDescription)
 {
     return opensf::deserialize_json(networkPoliciesDescription, networkPoliciesDescriptionStr);
 }

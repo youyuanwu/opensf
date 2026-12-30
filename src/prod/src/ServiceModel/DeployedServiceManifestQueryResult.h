@@ -39,13 +39,13 @@ namespace ServiceModel
         DeploymentStatus::Enum get_DeploymentStatus() const { return deployedServiceManifestStatus_; }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedServiceManifestQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedServiceManifestQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult);
 
         FABRIC_FIELDS_04(
             serviceManifestName_, 

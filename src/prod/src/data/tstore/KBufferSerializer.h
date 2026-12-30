@@ -20,14 +20,14 @@ namespace Data
          K_SHARED_INTERFACE_IMP(IStateSerializer)
       public:
          static ktl::StatusCode Create(
-            KAllocator & allocator,
-            KBufferSerializer::SPtr & result);
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ KBufferSerializer::SPtr & result);
 
          void Write(
-            KBuffer::SPtr value,
-            Data::Utilities::BinaryWriter& binaryWriter);
+            /* [in] */ KBuffer::SPtr value,
+            /* [in] */ Data::Utilities::BinaryWriter& binaryWriter);
 
-         KBuffer::SPtr Read(Data::Utilities::BinaryReader& binaryReader);
+         KBuffer::SPtr Read(/* [in] */ Data::Utilities::BinaryReader& binaryReader);
       };
    }
 }

@@ -39,7 +39,7 @@ class ComStatefulServiceReplica::OpenOperationContext :
         ComAsyncOperationContext)
 
     public:
-        OpenOperationContext(ComStatefulServiceReplica & owner)
+        OpenOperationContext(/* [in] */ ComStatefulServiceReplica & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             openMode_(),
@@ -52,10 +52,10 @@ class ComStatefulServiceReplica::OpenOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            FABRIC_REPLICA_OPEN_MODE openMode,
-            IFabricStatefulServicePartition *partition,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ FABRIC_REPLICA_OPEN_MODE openMode,
+            /* [in] */ IFabricStatefulServicePartition *partition,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -68,7 +68,7 @@ class ComStatefulServiceReplica::OpenOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context, IFabricReplicator **replicator)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, IFabricReplicator **replicator)
         {
             if (context == NULL || replicator == NULL) { return E_POINTER; }
 
@@ -135,7 +135,7 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
         ComAsyncOperationContext)
 
     public:
-        ChangeRoleOperationContext(ComStatefulServiceReplica & owner)
+        ChangeRoleOperationContext(/* [in] */ ComStatefulServiceReplica & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             newRole_(),
@@ -148,9 +148,9 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            FABRIC_REPLICA_ROLE newRole,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ FABRIC_REPLICA_ROLE newRole,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -159,7 +159,7 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
         {
             if (context == NULL || serviceAddress == NULL) { return E_POINTER; }
 
@@ -224,7 +224,7 @@ class ComStatefulServiceReplica::CloseOperationContext :
         ComAsyncOperationContext)
 
     public:
-        CloseOperationContext(ComStatefulServiceReplica & owner)
+        CloseOperationContext(/* [in] */ ComStatefulServiceReplica & owner)
             : ComAsyncOperationContext(),
             owner_(owner)
         {
@@ -235,8 +235,8 @@ class ComStatefulServiceReplica::CloseOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -244,7 +244,7 @@ class ComStatefulServiceReplica::CloseOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 

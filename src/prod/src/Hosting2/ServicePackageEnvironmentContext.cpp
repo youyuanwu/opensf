@@ -102,8 +102,8 @@ void ServicePackageInstanceEnvironmentContext::AddAssignedOverlayNetworkResource
 
 ErrorCode ServicePackageInstanceEnvironmentContext::GetNetworkResourceAssignedToCodePackage(
     std::wstring const & codePackageName,
-    std::wstring & openNetworkIpAddress,
-    std::map<std::wstring, std::wstring> & overlayNetworkResources)
+    /* [out] */ std::wstring & openNetworkIpAddress,
+    /* [out] */ std::map<std::wstring, std::wstring> & overlayNetworkResources)
 {
     if (setupContainerGroup_)
     {
@@ -141,7 +141,7 @@ ErrorCode ServicePackageInstanceEnvironmentContext::GetNetworkResourceAssignedTo
     return ErrorCodeValue::NotFound;
 }
 
-void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames(std::map<wstring, vector<wstring>> & codePackageNetworkNames)
+void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames(/* [out] */ std::map<wstring, vector<wstring>> & codePackageNetworkNames)
 {
     if (!overlayNetworkResources_.empty())
     {

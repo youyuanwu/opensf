@@ -54,7 +54,7 @@ namespace ServiceModel
         Common::ErrorCode CheckAgainstInstance(
             FABRIC_INSTANCE_ID currentInstance,
             bool isDeleteReport,
-            bool & cleanPreviousReports) const;
+            /* [out] */ bool & cleanPreviousReports) const;
 
         // kind_ is always initialized in derived classes, do not add dynamic size
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
@@ -102,25 +102,25 @@ namespace ServiceModel
             std::wstring const & applicationName,
             FABRIC_INSTANCE_ID applicationInstanceId);
 
-        virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        virtual void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         virtual Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-            FABRIC_HEALTH_REPORT & healthReport) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [in] */ FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+            /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const;
 
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_REPORT const & healthReport,
-            HealthInformation & commonHealthInformation,
-            AttributeList & attributes);
+            /* [in][out] */ HealthInformation & commonHealthInformation,
+            /* [out] */ AttributeList & attributes);
 
         // Needed for serialization activation feature
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            Serialization::FabricTypeInformation & typeInformation) const;
+            /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
         static EntityHealthInformation * CreateNew(FABRIC_HEALTH_REPORT_KIND kind);
         static EntityHealthInformationSPtr CreateSPtr(FABRIC_HEALTH_REPORT_KIND kind);

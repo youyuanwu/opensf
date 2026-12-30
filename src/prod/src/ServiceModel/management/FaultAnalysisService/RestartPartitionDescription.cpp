@@ -115,7 +115,7 @@ Common::ErrorCode RestartPartitionDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void RestartPartitionDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_PARTITION_RESTART_DESCRIPTION & result) const
+void RestartPartitionDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_PARTITION_RESTART_DESCRIPTION & result) const
 {
     result.OperationId = operationId_.AsGUID();
 

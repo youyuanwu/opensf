@@ -121,8 +121,8 @@ void ClaimsRetrievalMetadata::WriteTo(Common::TextWriter& w, Common::FormatOptio
 }
 
 void ClaimsRetrievalMetadata::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CLAIMS_RETRIEVAL_METADATA & metadata) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CLAIMS_RETRIEVAL_METADATA & metadata) const
 {
     if (this->IsAAD)
     {

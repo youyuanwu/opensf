@@ -13,14 +13,14 @@ namespace Data
         {
         public:
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                TxnReplicator::IRuntimeFolders & runtimeFolders,
-                Data::Utilities::IStatefulPartition & partition,
-                IStateProvider2Factory & stateProviderFactory,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                bool hasPersistedState,
-                KAllocator & allocator,
-                IStateManager::SPtr & stateManager);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ TxnReplicator::IRuntimeFolders & runtimeFolders,
+                /* [in] */ Data::Utilities::IStatefulPartition & partition,
+                /* [in] */ IStateProvider2Factory & stateProviderFactory,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ bool hasPersistedState,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ IStateManager::SPtr & stateManager);
         };
     }
 }

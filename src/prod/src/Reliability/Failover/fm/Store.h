@@ -35,7 +35,7 @@ namespace Reliability
             Common::ErrorCode LoadAll(T & data) const;
 
             template <class T>
-            Common::ErrorCode UpdateData(T & data, int64 & commitDuration) const;
+            Common::ErrorCode UpdateData(T & data, /* [out] */ int64 & commitDuration) const;
 
             template <class T>
             Common::ErrorCode UpdateData(Store::IStoreBase::TransactionSPtr const& tx, T & data) const;
@@ -47,9 +47,9 @@ namespace Reliability
                 Common::AsyncOperationSPtr const& state) const;
 
             template <typename TData>
-            Common::ErrorCode EndUpdateData(TData & data, Common::AsyncOperationSPtr const& updateOperation, int64 & commitDuration) const;
+            Common::ErrorCode EndUpdateData(TData & data, Common::AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
 
-            Common::ErrorCode GetKeyValues(std::map<std::wstring, std::wstring>& keyValues) const;
+            Common::ErrorCode GetKeyValues(/* [out] */ std::map<std::wstring, std::wstring>& keyValues) const;
             Common::ErrorCode UpdateKeyValue(std::wstring const& key, std::wstring const& value) const;
 
             Common::ErrorCode GetFailoverUnit(FailoverUnitId const& failoverUnitId, FailoverUnitUPtr & failoverUnit) const;
@@ -68,7 +68,7 @@ namespace Reliability
                 ServiceTypeSPtr const& serviceType,
                 ServiceInfo & serviceInfo,
                 std::vector<FailoverUnitUPtr> const& failoverUnits,
-                int64 & commitDuration) const;
+                /* [out] */ int64 & commitDuration) const;
 
             Common::ErrorCode DeleteInBuildFailoverUnitAndUpdateFailoverUnit(
                 InBuildFailoverUnitUPtr const& inBuildFailoverUnit,
@@ -171,7 +171,7 @@ namespace Reliability
             Common::ErrorCode GetFabricUpgrade(Store::IStoreBase::TransactionSPtr const& tx, FabricUpgrade & upgrade) const;
 
             template <class T>
-            static Common::ErrorCode ReadCurrentData(Store::IStoreBase::EnumerationSPtr const & enumSPtr, T & result);
+            static Common::ErrorCode ReadCurrentData(Store::IStoreBase::EnumerationSPtr const & enumSPtr, /* [out] */ T & result);
 
             template <class T>
             Common::ErrorCode InternalGetData(
@@ -201,7 +201,7 @@ namespace Reliability
                 std::wstring const & key, 
                 int64 currentSequenceNumber) const;
 
-            Common::ErrorCode TryGetStore(RootedStoreSPtr &) const;
+            Common::ErrorCode TryGetStore(/* [out] */ RootedStoreSPtr &) const;
 
             mutable RootedStoreSPtr storeSPtr_;
             mutable RootedStoreWPtr storeWPtr_;

@@ -50,7 +50,7 @@ namespace Management
                 }
             }
 
-            ErrorCode FromPublicApi(FABRIC_UPGRADE_STATE const & state, Enum & progress)
+            ErrorCode FromPublicApi(FABRIC_UPGRADE_STATE const & state, /* [out] */ Enum & progress)
             {
                 switch (state)
                 {

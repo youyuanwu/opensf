@@ -43,7 +43,7 @@ void PsdCache::RemoveCacheEntry(std::wstring const & name, FABRIC_SEQUENCE_NUMBE
     }
 }
 
-bool PsdCache::TryGetCacheEntry(std::wstring const & name, StoreServicePsdCacheEntrySPtr & entry)
+bool PsdCache::TryGetCacheEntry(std::wstring const & name, /* [out] */ StoreServicePsdCacheEntrySPtr & entry)
 {
     return cache_.TryGet(name, entry);
 }

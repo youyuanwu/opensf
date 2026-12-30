@@ -59,8 +59,8 @@ namespace Client
         HandlerId RegisterConnectionHandlers(ConnectionHandler const &, DisconnectionHandler const &, ClaimsRetrievalHandler const &);
         void UnregisterConnectionHandlers(HandlerId);
 
-        bool IsCurrentGateway(Naming::GatewayDescription const &, Naming::GatewayDescription & current);
-        bool TryGetCurrentGateway(Naming::GatewayDescription & current);
+        bool IsCurrentGateway(Naming::GatewayDescription const &, /* [out] */ Naming::GatewayDescription & current);
+        bool TryGetCurrentGateway(/* [out] */ Naming::GatewayDescription & current);
 
         void ForceDisconnect();
 
@@ -81,7 +81,7 @@ namespace Client
 
         Common::ErrorCode EndSendToGateway(
             Common::AsyncOperationSPtr const & operation,
-            ClientServerReplyMessageUPtr & reply);
+            /* [out] */ ClientServerReplyMessageUPtr & reply);
 
     public:
 
@@ -100,7 +100,7 @@ namespace Client
 
         Common::ErrorCode Test_EndSend(
             Common::AsyncOperationSPtr const & operation,
-            ClientServerReplyMessageUPtr & reply);
+            /* [out] */ ClientServerReplyMessageUPtr & reply);
 
     public:
 
@@ -125,7 +125,7 @@ namespace Client
         //
         Common::ErrorCode SendOneWayToGateway(
             Client::ClientServerRequestMessageUPtr && request, 
-            std::unique_ptr<Naming::GatewayDescription> &,
+            /* [in][out] */ std::unique_ptr<Naming::GatewayDescription> &,
             Common::TimeSpan timeout);
 
     protected:
@@ -163,7 +163,7 @@ namespace Client
             std::wstring const & clientId,
             std::wstring const & redirectUri,
             bool refreshClaimsToken,
-            std::wstring & token);
+            /* [out] */ std::wstring & token);
 
         Common::ErrorCode InitializeAndValidateGatewayAddresses();
 
@@ -176,20 +176,20 @@ namespace Client
             bool expectedCompletedSynchronously);
 
         bool TryGetCurrentTarget(
-            Transport::ISendTarget::SPtr &);
+            /* [out] */ Transport::ISendTarget::SPtr &);
         bool TryGetCurrentTargetOrAddWaiter(
             Common::AsyncOperationSPtr const &, 
-            Transport::ISendTarget::SPtr &);
+            /* [out] */ Transport::ISendTarget::SPtr &);
         void RemoveWaiter(Common::AsyncOperationSPtr const &);
         void FlushWaitingRequests(Common::ErrorCode const & error, Common::ActivityId const &, WaitingRequestsMap &&);
 
-        bool TryGetCasted(Common::AsyncOperationSPtr const &, SendToGatewayAsyncOperationSPtr &);
+        bool TryGetCasted(Common::AsyncOperationSPtr const &, /* [out] */ SendToGatewayAsyncOperationSPtr &);
 
-        Transport::ISendTarget::SPtr TryGetCurrentTargetAndGateway(std::unique_ptr<Naming::GatewayDescription> &);
+        Transport::ISendTarget::SPtr TryGetCurrentTargetAndGateway(/* [out] */ std::unique_ptr<Naming::GatewayDescription> &);
 
         bool RecordNonRetryableError(Common::ErrorCode const & error);
         void ClearNonRetryableError();
-        bool NonRetryableErrorEncountered(Common::ErrorCode & error) const;
+        bool NonRetryableErrorEncountered(/* [out] */ Common::ErrorCode & error) const;
         static bool IsNonRetryableError(Common::ErrorCode const & error);
 
         std::wstring traceId_;

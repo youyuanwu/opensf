@@ -13,7 +13,7 @@ namespace Data
         {
             DENY_COPY(CopyPerformanceCounterWriter)
         public:
-            CopyPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters);
+            CopyPerformanceCounterWriter(/* [in] */ StorePerformanceCountersSPtr & perfCounters);
 
             __declspec(property(get = get_AvgDiskTransferBytesPerSec)) std::uint64_t AvgDiskTransferBytesPerSec;
             std::uint64_t get_AvgDiskTransferBytesPerSec() const
@@ -25,12 +25,12 @@ namespace Data
 
             void StartMeasurement();
 
-            void StopMeasurement(std::uint32_t bytesTransferred = 0);
+            void StopMeasurement(/* [in] */ std::uint32_t bytesTransferred = 0);
 
             void UpdatePerformanceCounter();
 
         private:
-            static std::uint64_t GetBytesPerSecond(std::uint64_t bytes, std::uint64_t ticks);
+            static std::uint64_t GetBytesPerSecond(/* [in] */ std::uint64_t bytes, /* [in] */ std::uint64_t ticks);
 
             static std::uint64_t const DiskTransferBytesThreshold;
             std::uint64_t totalDiskTransferBytes_;

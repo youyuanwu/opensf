@@ -22,7 +22,7 @@ namespace Management
             std::unique_ptr<ChaosParameters> const & get_ChaosParameters() const { return chaosParametersUPtr_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_EVENT const &) override;
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_EVENT &) const override;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_EVENT &) const override;
 
             FABRIC_FIELDS_03(
                 kind_,

@@ -73,7 +73,7 @@ AsyncOperationSPtr KeyValueStoreTransaction::BeginCommit(
 
 ErrorCode KeyValueStoreTransaction::EndCommit(
     AsyncOperationSPtr const & asyncOperation, 
-    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
 {
     deadlockDetector_->UntrackAssertEvent(Constants::LifecycleCommit, id_);
 

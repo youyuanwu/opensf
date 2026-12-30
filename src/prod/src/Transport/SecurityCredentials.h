@@ -18,27 +18,27 @@ namespace Transport
             std::wstring const & securityPrincipal,
             SecurityProvider::Enum securityProvider,
             bool outboundOnly,
-            void * authenticationData,
-            std::vector<SecurityCredentialsSPtr> & credentials);
+            /* [in] */ void * authenticationData,
+            /* [out] */ std::vector<SecurityCredentialsSPtr> & credentials);
 
         static Common::ErrorCode AcquireSsl(
             Common::CertContextUPtr const & certContext,
-            std::vector<SecurityCredentialsSPtr> * credentials,
-            std::vector<SecurityCredentialsSPtr> * svrCredentials);
+            /* [out][optional] */ std::vector<SecurityCredentialsSPtr> * credentials,
+            /* [out][optional] */ std::vector<SecurityCredentialsSPtr> * svrCredentials);
 
         static Common::ErrorCode AcquireSsl(
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            std::vector<SecurityCredentialsSPtr> * credentials,
-            std::vector<SecurityCredentialsSPtr> * svrCredentials);
+            /* [out][optional] */ std::vector<SecurityCredentialsSPtr> * credentials,
+            /* [out][optional] */ std::vector<SecurityCredentialsSPtr> * svrCredentials);
 
         static Common::ErrorCode AcquireSsl(
             Common::CertContextUPtr const & certContext,
             Common::Win32ULong credentialUse,
-            SecurityCredentialsSPtr & credentials);
+            /* [out] */ SecurityCredentialsSPtr & credentials);
 
-        static Common::ErrorCode AcquireAnonymousSslClient(std::vector<SecurityCredentialsSPtr> & credentials);
+        static Common::ErrorCode AcquireAnonymousSslClient(/* [out] */ std::vector<SecurityCredentialsSPtr> & credentials);
 
 #ifndef PLATFORM_UNIX
         static Common::ErrorCode LocalTimeStampToDateTime(TimeStamp localTimestamp, _Out_ Common::DateTime & dateTime);

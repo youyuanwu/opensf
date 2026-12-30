@@ -37,9 +37,9 @@ KAWIpcRingProducer::~KAWIpcRingProducer()
 }
 
 ktl::StatusCode KAWIpcRingProducer::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocatorTag,
-    KAWIpcRingProducer::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocatorTag,
+    /* [out] */ KAWIpcRingProducer::SPtr& Context
     )
 {
     KAWIpcRingProducer::SPtr context;
@@ -62,10 +62,10 @@ ktl::StatusCode KAWIpcRingProducer::Create(
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcRingProducer::OpenAsync(
-    KAWIpcRing& Ring,
-    EVENTHANDLEFD EventHandleFd,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ KAWIpcRing& Ring,
+    /* [in] */ EVENTHANDLEFD EventHandleFd,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     
@@ -182,7 +182,7 @@ Task KAWIpcRingProducer::CloseTask()
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcRingProducer::ProduceAsync(
-    KAWIpcMessage* Message
+    /* [in] */ KAWIpcMessage* Message
 )
 {
     KCoService$ApiEntry(true);

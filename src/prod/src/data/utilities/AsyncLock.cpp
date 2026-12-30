@@ -23,9 +23,9 @@ AsyncLock::~AsyncLock()
 }
 
 ktl::StatusCode AsyncLock::Create(
-    KAllocator& allocator,
-    std::uint32_t tag,
-    AsyncLock::SPtr & result) noexcept
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ std::uint32_t tag,
+    /* [out] */ AsyncLock::SPtr & result) noexcept
 {
     AsyncLock::SPtr pointer = _new(tag, allocator) AsyncLock();
 
@@ -43,7 +43,7 @@ ktl::StatusCode AsyncLock::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<bool> AsyncLock::AcquireAsync(Common::TimeSpan const & timeout) noexcept
+Awaitable<bool> AsyncLock::AcquireAsync(/* [in] */ Common::TimeSpan const & timeout) noexcept
 {
     Awaitable<void> locker = lock_.AcquireAsync();
 

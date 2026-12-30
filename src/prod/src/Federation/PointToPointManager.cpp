@@ -54,7 +54,7 @@ public:
     wstring RingName;
 };
 
-PointToPointManager::PointToPointManager(SiteNode & siteNode)
+PointToPointManager::PointToPointManager(/* [in] */ SiteNode & siteNode)
     : siteNode_(siteNode)
     , applicationActorMapClosed_(false)
     , loopbackDispatcher_(wformatString("{0}_loopback", siteNode.Id), siteNode, false /* forceEnqueue */, FederationConfig::GetConfig().LoopbackJobQueueThreadMax)
@@ -104,7 +104,7 @@ void PointToPointManager::Stop()
     this->loopbackDispatcher_.Close();
 }
 
-void PointToPointManager::AddPToPHeaders(Message & message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const
+void PointToPointManager::AddPToPHeaders(/* [in][out] */ Message & message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const
 {
     bool isToRemoteRing = (to->RingName != siteNode_.RingName);
     if (to->Id != siteNode_.Id || isToRemoteRing)
@@ -115,7 +115,7 @@ void PointToPointManager::AddPToPHeaders(Message & message, PartnerNodeSPtr cons
     message.Headers.Add(PToPHeader(this->siteNode_.Instance, to->Instance, actor, siteNode_.RingName, to->RingName, exactInstance));
 }
 
-void PointToPointManager::RemovePToPHeaders(Message & message)
+void PointToPointManager::RemovePToPHeaders(/* [in][out] */ Message & message)
 {
     message.Headers.TryRemoveHeader<PToPHeader>();
 
@@ -126,9 +126,9 @@ void PointToPointManager::RemovePToPHeaders(Message & message)
 }
 
 bool PointToPointManager::ProcessPToPHeaders(
-    Message & message,
-    PToPHeader & header,
-    PartnerNodeSPtr & source)
+    /* [in] */ Message & message,
+    /* [out] */ PToPHeader & header,
+    /* [out] */ PartnerNodeSPtr & source)
 {
     if (!message.Headers.TryReadFirst(header))
     {
@@ -160,7 +160,7 @@ bool PointToPointManager::ProcessPToPHeaders(
     return true;
 }
 
-bool PointToPointManager::GetFromInstance(Transport::Message & message, NodeInstance & fromInstance)
+bool PointToPointManager::GetFromInstance(/* [in][out] */ Transport::Message & message, NodeInstance & fromInstance)
 {
     PToPHeader header;
     if (!message.Headers.TryReadFirst(header))
@@ -398,7 +398,7 @@ shared_ptr<AsyncOperation> PointToPointManager::BeginPToPSendRequest(
     return requestAsyncOperation;
 }
 
-ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> const & operation, MessageUPtr & message) const
+ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> const & operation, /* [out] */ MessageUPtr & message) const
 {
     ErrorCode error = RequestAsyncOperation::End(operation, message);
     if (error.IsError(ErrorCodeValue::P2PNodeDoesNotMatchFault))
@@ -416,7 +416,7 @@ ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> con
     return error;
 }
 
-void PointToPointManager::ProcessIncomingTransportMessages(MessageUPtr & message, ISendTarget::SPtr const & replyTargetSPtr)
+void PointToPointManager::ProcessIncomingTransportMessages(/* [in] */ MessageUPtr & message, ISendTarget::SPtr const & replyTargetSPtr)
 {
     static_cast<void>(replyTargetSPtr);
 
@@ -528,7 +528,7 @@ void PointToPointManager::ProcessIncomingTransportMessages(MessageUPtr & message
     }
 }
 
-void PointToPointManager::DispatchOneWayAndRequestMessages(MessageUPtr & message, PartnerNodeSPtr const & from, NodeInstance const & fromInstance, PToPActor::Enum actor)
+void PointToPointManager::DispatchOneWayAndRequestMessages(/* [in] */ MessageUPtr & message, PartnerNodeSPtr const & from, NodeInstance const & fromInstance, PToPActor::Enum actor)
 {
     // Find the handler pair for the p2p actor
     if (actor < 0 || PToPActor::UpperBound <= actor)
@@ -564,7 +564,7 @@ void PointToPointManager::DispatchOneWayAndRequestMessages(MessageUPtr & message
     }
 }
 
-void PointToPointManager::ActorDispatchOneWay(MessageUPtr & message, OneWayReceiverContextUPtr & receiverContext)
+void PointToPointManager::ActorDispatchOneWay(/* [in][out] */ MessageUPtr & message, /* [in][out] */ OneWayReceiverContextUPtr & receiverContext)
 {
     MessageHandlerPair handlerPair;
 
@@ -613,7 +613,7 @@ void PointToPointManager::ActorDispatchOneWay(MessageUPtr & message, OneWayRecei
     }
 }
 
-void PointToPointManager::ActorDispatchRequest(MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext)
+void PointToPointManager::ActorDispatchRequest(/* [in][out] */ MessageUPtr & message, /* [in][out] */ RequestReceiverContextUPtr & requestReceiverContext)
 {
     MessageHandlerPair handlerPair;
 

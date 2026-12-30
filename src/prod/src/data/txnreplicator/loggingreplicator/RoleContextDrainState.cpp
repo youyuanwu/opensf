@@ -21,7 +21,7 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-RoleContextDrainState::RoleContextDrainState(IStatefulPartition & partition)
+RoleContextDrainState::RoleContextDrainState(/* [in] */ IStatefulPartition & partition)
     : KShared()
     , KObject()
     , lock_()
@@ -39,8 +39,8 @@ RoleContextDrainState::~RoleContextDrainState()
 }
 
 RoleContextDrainState::SPtr RoleContextDrainState::Create(
-    IStatefulPartition & partition,
-    KAllocator & allocator)
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ KAllocator & allocator)
 {
     RoleContextDrainState * pointer = _new(LOGGINGREPLICATOR_TAG, allocator) RoleContextDrainState(partition);
 
@@ -180,7 +180,7 @@ void RoleContextDrainState::BecomeActiveSecondaryCallerholdsLock()
         role_ = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY;
 }
 
-void RoleContextDrainState::ChangeRole(FABRIC_REPLICA_ROLE newRole)
+void RoleContextDrainState::ChangeRole(/* [in] */ FABRIC_REPLICA_ROLE newRole)
 {
     {
         std::lock_guard guard(lock_);

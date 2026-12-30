@@ -58,7 +58,7 @@ ErrorCode SingleCodePackageApplicationHost::Create(
     PCCertContext certContext,
     wstring const & serverThumbprint,
     CodePackageContext const & codeContext,
-    ApplicationHostSPtr & applicationHost)
+    /* [out] */ ApplicationHostSPtr & applicationHost)
 {
     applicationHost = make_shared<SingleCodePackageApplicationHost>(
         hostContext,
@@ -73,7 +73,7 @@ ErrorCode SingleCodePackageApplicationHost::Create(
 ErrorCode SingleCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,    
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    FabricRuntimeImplSPtr & fabricRuntime)
+    /* [out] */ FabricRuntimeImplSPtr & fabricRuntime)
 {
     if (fabricExitHandler.GetRawPointer() != nullptr)
     {
@@ -123,7 +123,7 @@ ErrorCode SingleCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
 
 ErrorCode SingleCodePackageApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    CodePackageActivationContextSPtr & codePackageActivationContext)
+    /* [out] */ CodePackageActivationContextSPtr & codePackageActivationContext)
 {
     {
         AcquireReadLock grab(codeContextLock_);
@@ -155,7 +155,7 @@ ErrorCode SingleCodePackageApplicationHost::OnGetCodePackageActivationContext(
 }
 
 ErrorCode SingleCodePackageApplicationHost::OnGetCodePackageActivator(
-    ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
+    /* [out] */ ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
 {
     if (this->HostContext.IsCodePackageActivatorHost)
     {

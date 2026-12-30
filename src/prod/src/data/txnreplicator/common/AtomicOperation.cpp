@@ -16,16 +16,16 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 AtomicOperation::AtomicOperation(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : TransactionBase(transactionId, isPrimaryTransaction)
 {
 }
 
 AtomicOperation::AtomicOperation(
-    ITransactionManager & replicator,
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : TransactionBase(replicator, transactionId, isPrimaryTransaction)
 {
 }
@@ -35,8 +35,8 @@ AtomicOperation::~AtomicOperation()
 }
 
 AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
-    ITransactionManager & replicator,
-    KAllocator & allocator)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ KAllocator & allocator)
 {
     std::int64_t id = TransactionBase::CreateTransactionId();
 
@@ -52,9 +52,9 @@ AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
 }
 
 AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction,
+    /* [in] */ KAllocator & allocator)
 {
     AtomicOperation* pointer = _new(TRANSACTION_TAG, allocator) AtomicOperation(
         transactionId,
@@ -65,11 +65,11 @@ AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
 }
 
 Awaitable<ktl::StatusCode> AtomicOperation::AddOperationAsync(
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     ktl::StatusCode status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 

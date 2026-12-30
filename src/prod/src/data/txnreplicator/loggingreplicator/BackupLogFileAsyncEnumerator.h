@@ -23,16 +23,16 @@ namespace Data
 
         public: // Statics
             static SPtr Create(
-                KWString const & fileName,
-                std::uint32_t logRecordCount,
-                Utilities::BlockHandle & blockHandle,
-                KAllocator & allocator);
+                /* [in] */ KWString const & fileName,
+                /* [in] */ std::uint32_t logRecordCount,
+                /* [in] */ Utilities::BlockHandle & blockHandle,
+                /* [in] */ KAllocator & allocator);
 
         public: // IAsyncEnumerator
             LogRecordLib::LogRecord::SPtr GetCurrent();
 
             ktl::Awaitable<bool> MoveNextAsync(
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             void Reset();
 
@@ -47,9 +47,9 @@ namespace Data
 
         private: // Constructor
             BackupLogFileAsyncEnumerator(
-                KWString const & fileName,
-                std::uint32_t logRecordCount,
-                Utilities::BlockHandle & blockHandle) noexcept;
+                /* [in] */ KWString const & fileName,
+                /* [in] */ std::uint32_t logRecordCount,
+                /* [in] */ Utilities::BlockHandle & blockHandle) noexcept;
 
         private: // Static constants
             static const std::uint8_t BlockSizeSectionSize = sizeof(std::uint32_t);

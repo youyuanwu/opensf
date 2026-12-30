@@ -117,9 +117,9 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateApplicationEntityHeal
 }
 
 ErrorCode EntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap &,
-    FABRIC_HEALTH_INFORMATION *,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap &,
+    /* [in] */ FABRIC_HEALTH_INFORMATION *,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_INVALID;
     healthReport.Value = nullptr;
@@ -128,8 +128,8 @@ ErrorCode EntityHealthInformation::ToPublicApi(
 
 ErrorCode EntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const &,
-    HealthInformation &,
-    AttributeList &)
+    /* [in][out] */ HealthInformation &,
+    /* [out] */ AttributeList &)
 {
     kind_ = FABRIC_HEALTH_REPORT_KIND_INVALID;
     return ErrorCode(ErrorCodeValue::InvalidArgument);
@@ -203,14 +203,14 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateSPtr(FABRIC_HEALTH_RE
 }
 
 Common::SfStatus EntityHealthInformation::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<Serialization::UChar const *>(&kind_);
     typeInformation.length = sizeof(kind_);   
     return FabricSerializationStatus::Success;
 }
 
-void EntityHealthInformation::WriteTo(TextWriter& writer, FormatOptions const &) const
+void EntityHealthInformation::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("{0}: {1}", kind_, this->EntityId);
     if (this->EntityInstance != opensf::invalid_instance_id)
@@ -229,7 +229,7 @@ wstring EntityHealthInformation::ToString() const
 Common::ErrorCode EntityHealthInformation::CheckAgainstInstance(
     FABRIC_INSTANCE_ID currentInstance, 
     bool isDeleteReport, 
-    bool & cleanPreviousReports) const
+    /* [out] */ bool & cleanPreviousReports) const
 {
     if (this->EntityInstance == currentInstance)
     {

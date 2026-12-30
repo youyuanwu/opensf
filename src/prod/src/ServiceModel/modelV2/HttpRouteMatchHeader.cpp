@@ -30,7 +30,7 @@ ErrorCode HttpRouteMatchHeader::TryValidate(wstring const &traceId) const
     return ErrorCodeValue::Success;
 }
 
-void HttpRouteMatchHeader::WriteTo(TextWriter & w, FormatOptions const &) const
+void HttpRouteMatchHeader::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

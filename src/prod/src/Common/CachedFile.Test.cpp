@@ -133,7 +133,7 @@ bool CachedFileTest::SetupTestCase()
     CachedFileTest::WriteToFile(filePath, TestFileContents);
 
     error = CachedFile::Create(filePath,
-            [] (wstring const & filePath, wstring & content)
+            [] (/* [in] */ wstring const & filePath, /* [out] */ wstring & content)
         {
             ErrorCode error(ErrorCodeValue::Success);
             File file;

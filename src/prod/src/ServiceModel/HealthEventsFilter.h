@@ -44,7 +44,7 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & str, 
-            HealthEventsFilter & eventsFilter);
+            /* [out] */ HealthEventsFilter & eventsFilter);
 
         FABRIC_FIELDS_01(healthStateFilter_);
 

@@ -49,7 +49,7 @@ shared_ptr<NodeResult> const & StopNodeStatus::GetNodeResult()
     return nodeResult_;
 }
 
-Common::ErrorCode StopNodeStatus::FromPublicApi(FABRIC_STOP_NODE_STATUS const & publicResult)
+Common::ErrorCode StopNodeStatus::FromPublicApi(/* [in] */ FABRIC_STOP_NODE_STATUS const & publicResult)
 {
     NodeResult nodeResult;
     auto error = nodeResult.FromPublicApi(*publicResult.NodeResult);
@@ -66,8 +66,8 @@ Common::ErrorCode StopNodeStatus::FromPublicApi(FABRIC_STOP_NODE_STATUS const & 
 }
 
 void StopNodeStatus::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_STOP_NODE_STATUS & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_STOP_NODE_STATUS & publicResult) const
 {
     if (nodeResult_)
     {

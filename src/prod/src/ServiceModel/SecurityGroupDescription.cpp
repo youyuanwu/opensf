@@ -100,7 +100,7 @@ bool SecurityGroupDescription::operator != (SecurityGroupDescription const & oth
     return !(*this == other);
 }
 
-void SecurityGroupDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void SecurityGroupDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecurityGroupDescription { ");
     w.Write("Name = {0}, ", Name);
@@ -331,9 +331,9 @@ void SecurityGroupDescription::clear()
 }
 
 void SecurityGroupDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    map<wstring, wstring> const& sids,
-    FABRIC_SECURITY_GROUP_DESCRIPTION & publicDescription) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ map<wstring, wstring> const& sids,
+    /* [out] */ FABRIC_SECURITY_GROUP_DESCRIPTION & publicDescription) const
 {
     auto iter = sids.find(this->Name);
     ASSERT_IF(iter == sids.end(), "Name {0} not found in sids", this->Name);

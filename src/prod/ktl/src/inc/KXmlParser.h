@@ -56,38 +56,38 @@ public:
 
         // Called when a new element is discovered - establishes a "current" element - loigcally a "push" operation
         virtual ktl::StatusCode OpenElement(
-            /* ElementNsLength elements */ wchar_t* ElementNs,
-            std::uint32_t  ElementNsLength,
-            /* ElementNameLength elements */ wchar_t* ElementName,
-            std::uint32_t  ElementNameLength,
-            /* null-terminated */ const wchar_t* StartElementSection) = 0;
+            /* [in][size_is(ElementNsLength)] */ wchar_t* ElementNs,
+            /* [in] */ std::uint32_t  ElementNsLength,
+            /* [in][size_is(ElementNameLength)] */ wchar_t* ElementName,
+            /* [in] */ std::uint32_t  ElementNameLength,
+            /* [in][string] */ const wchar_t* StartElementSection) = 0;
 
         // Called for every attribute on a discovered element
         virtual ktl::StatusCode AddAttribute(
-            bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
-            /* AttributeNsLength elements */ wchar_t* AttributeNs,
-            std::uint32_t  AttributeNsLength,
-            /* AttributeNameLength elements */ wchar_t* AttributeName,
-            std::uint32_t  AttributeNameLength,
-            /* ValueLength elements */ wchar_t* Value,
-            std::uint32_t  ValueLength
+            /* [in] */ bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
+            /* [in][size_is(AttributeNsLength)] */ wchar_t* AttributeNs,
+            /* [in] */ std::uint32_t  AttributeNsLength,
+            /* [in][size_is(AttributeNameLength)] */ wchar_t* AttributeName,
+            /* [in] */ std::uint32_t  AttributeNameLength,
+            /* [in][size_is(ValueLength)] */ wchar_t* Value,
+            /* [in] */ std::uint32_t  ValueLength
             ) = 0;
 
         // Called when is it known that all attributes for the current element have been discovered
         virtual ktl::StatusCode CloseAllAttributes() = 0;
 
         virtual ktl::StatusCode AddContent(
-            std::uint32_t  ContentIndex,
-            std::uint32_t  ContentType,
-            /* ContentLength elements */ wchar_t* ContentText,
-            std::uint32_t  ContentLength
+            /* [in] */ std::uint32_t  ContentIndex,
+            /* [in] */ std::uint32_t  ContentType,
+            /* [in][size_is(ContentLength)] */ wchar_t* ContentText,
+            /* [in] */ std::uint32_t  ContentLength
             ) = 0;
 
         // Called when the current element's end is has been discovered
-        virtual ktl::StatusCode CloseElement(std::uint32_t ElementSectionLength) = 0;
+        virtual ktl::StatusCode CloseElement(/* [in] */ std::uint32_t ElementSectionLength) = 0;
 
         // Called when the Parse() has completed
-        virtual ktl::StatusCode Done(bool Error) = 0;
+        virtual ktl::StatusCode Done(/* [in] */ bool Error) = 0;
 
         // Called for the current element to discovery the whitespace preservation rule for that element
         virtual bool ElementWhitespacePreserved() = 0;
@@ -98,12 +98,12 @@ public:
 
     // Factory
     static ktl::StatusCode
-    Create(KXmlParser::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag);
+    Create(/* [out] */ KXmlParser::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag);
 
     // Parse Src (for the length of SizeOfSrc) for an XML document; passing the discovered XML components to
     // the provides IHook instance.
     ktl::StatusCode
-    Parse(/* SizeOfSrc elements */ wchar_t* Src, std::uint32_t SizeOfSrc, IHook& HookToUse);
+    Parse(/* [in][size_is(SizeOfSrc)] */ wchar_t* Src, /* [in] */ std::uint32_t SizeOfSrc, /* [in] */ IHook& HookToUse);
 
     // Allow reuse of the instance.
     void 
@@ -117,13 +117,13 @@ public:
     GetFailedCharaterPosition();
 
 private:
-    ktl::StatusCode RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen);
+    ktl::StatusCode RecognizeIdent2(/* [out][size_is(IdentLen)] */ wchar_t*& Ident, /* [out] */ std::uint32_t& IdentLen, /* [out][nullable_result][size_is(NsPrefixLen)] */ wchar_t*& NsPrefix, /* [out] */ std::uint32_t& NsPrefixLen);
     ktl::StatusCode RecognizeElement();
     ktl::StatusCode RecognizeXmlHeader();
-    ktl::StatusCode RecognizeAttributes(bool HeaderAttributes);
-    ktl::StatusCode RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len);
+    ktl::StatusCode RecognizeAttributes(/* [in] */ bool HeaderAttributes);
+    ktl::StatusCode RecognizeQString(/* [out][size_is(Len)] */ wchar_t*& Target, /* [out] */ std::uint32_t& Len);
     ktl::StatusCode RecognizeContent();
-    ktl::StatusCode RecognizeCDATA(bool& Result);
+    ktl::StatusCode RecognizeCDATA(/* [out] */ bool& Result);
     ktl::StatusCode StripComments();
 
     inline bool IsSpace(wchar_t Char)
@@ -136,7 +136,7 @@ private:
                 (Char == 0x0020));      // or space
     }
 
-    inline std::int32_t StrNCmp(/* Size elements */ const wchar_t* String1, /* Size elements */ const wchar_t* String2, std::uint32_t Size)
+    inline std::int32_t StrNCmp(/* [in][size_is(Size)] */ const wchar_t* String1, /* [in][size_is(Size)] */ const wchar_t* String2, /* [in] */ std::uint32_t Size)
     {
         return std::wstring_view(String1, Size).compare(std::wstring_view(String2, Size));
     }
@@ -154,7 +154,7 @@ private:
     }
 
     inline bool
-    PeekMultiple(ktl::StatusCode& Status, /* LengthToPeek elements */ wchar_t const * const TestChars, std::uint32_t LengthToPeek)
+    PeekMultiple(/* [out] */ ktl::StatusCode& Status, /* [in][size_is(LengthToPeek)] */ wchar_t const * const TestChars, std::uint32_t LengthToPeek)
     {
         Status = ktl::status::success;
 

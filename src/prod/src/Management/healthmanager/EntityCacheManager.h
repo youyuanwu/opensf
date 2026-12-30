@@ -23,7 +23,7 @@ namespace Management
         public:
             EntityCacheManager(
                 Common::ComponentRoot const & root,
-                HealthManagerReplica & healthManagerReplica);
+                /* [in] */ HealthManagerReplica & healthManagerReplica);
 
             virtual ~EntityCacheManager();
             
@@ -79,7 +79,7 @@ namespace Management
                 SequenceStreamId const & sequenceStreamId,
                 FABRIC_INSTANCE_ID instance,
                 bool getHighestLsn,
-                SequenceStreamResult & sequenceStreamResult);
+                /* [in][out] */ SequenceStreamResult & sequenceStreamResult);
             Common::ErrorCode AcceptSequenceStream(
                 Common::ActivityId const & activityId,
                 SequenceStreamId const & sequenceStreamId,
@@ -95,8 +95,8 @@ namespace Management
 
             void TryAccept(
                 std::vector<ReportRequestContext> && contexts,
-                std::vector<ReportRequestContext> & acceptedReports,
-                std::vector<ReportRequestContext> & rejectedReports);
+                /* [in] */ std::vector<ReportRequestContext> & acceptedReports,
+                /* [in] */ std::vector<ReportRequestContext> & rejectedReports);
             bool TryAccept(RequestContext const & context);
       
         private:

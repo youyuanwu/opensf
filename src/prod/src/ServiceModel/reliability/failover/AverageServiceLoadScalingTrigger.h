@@ -65,8 +65,8 @@ namespace Reliability
         END_DYNAMIC_SIZE_ESTIMATION()
 
         virtual void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SCALING_TRIGGER & scalingPolicy) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SCALING_TRIGGER & scalingPolicy) const;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_SCALING_TRIGGER const &);
 

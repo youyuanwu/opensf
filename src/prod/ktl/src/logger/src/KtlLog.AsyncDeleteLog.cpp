@@ -17,7 +17,7 @@
 
 //** Delete Implementation
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Context)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(/* [out] */ AsyncDeleteLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
     if (!Context)
@@ -34,7 +34,7 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Conte
 }
 
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::AsyncDeleteLog(
-    RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
     :   _Owner(std::move(Owner))
 {
 }
@@ -45,8 +45,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::~AsyncDeleteLog()
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::StartDelete(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -68,7 +68,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::OnStart()
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(ktl::StatusCode Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(/* [in] */ ktl::StatusCode Status)
 {
 	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Complete", ktl::status::success,
 		(std::uint64_t)0,
@@ -82,8 +82,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(ktl::StatusCode Statu
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
-    std::uint8_t IsAcquired,
-    KAsyncLock& LockAttempted)
+    /* [in] */ std::uint8_t IsAcquired,
+    /* [in] */ KAsyncLock& LockAttempted)
 //
 // Continues from OnStart()
 {
@@ -126,8 +126,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
     
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::LogFileDeleteComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquireComplete()
 {

@@ -67,7 +67,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &parent);
             virtual Common::ErrorCode EndCheckExistence(
                 Common::AsyncOperationSPtr const &operation,
-                bool & result);
+                /* [out] */ bool & result);
 
             virtual Common::AsyncOperationSPtr BeginList(
                 std::wstring const & storeRelativePath,
@@ -80,10 +80,10 @@ namespace Management
                 Common::AsyncOperationSPtr const &parent);
             virtual Common::ErrorCode EndList(
                 Common::AsyncOperationSPtr const &operation,
-                StoreFileInfoMap & availableFiles,
-                std::vector<Management::FileStoreService::StoreFolderInfo> & availableFolders,
-                std::vector<std::wstring> & availableShares,
-                std::wstring & continuationToken);
+                /* [out] */ StoreFileInfoMap & availableFiles,
+                /* [out] */ std::vector<Management::FileStoreService::StoreFolderInfo> & availableFolders,
+                /* [out] */ std::vector<std::wstring> & availableShares,
+                /* [out] */ std::wstring & continuationToken);
 
             virtual Common::AsyncOperationSPtr BeginDelete(
                 std::wstring const & storeRelativePath,
@@ -101,7 +101,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent) override;
             virtual Common::ErrorCode EndListUploadSession(
                 Common::AsyncOperationSPtr const & operation,
-                UploadSession & uploadSession) override;
+                /* [out] */ UploadSession & uploadSession) override;
 
             virtual Common::AsyncOperationSPtr BeginCreateUploadSession(
                 std::wstring const & storeRelativePath,
@@ -125,8 +125,8 @@ namespace Management
                 Common::AsyncOperationSPtr const & operation) override;
 
             virtual Common::AsyncOperationSPtr BeginUploadChunkContent(
-                Transport::MessageUPtr &chunkContentMessage,
-                Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
+                /* [in][out] */ Transport::MessageUPtr &chunkContentMessage,
+                /* [in][out] */ Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent) override;

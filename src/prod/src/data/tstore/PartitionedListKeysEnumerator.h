@@ -16,9 +16,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator,
-                KAllocator & allocator,
-                KSharedPtr<IEnumerator<TKey>> & result)
+                /* [in] */ PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IEnumerator<TKey>> & result)
             {
                 ktl::StatusCode status;
                 KSharedPtr<IEnumerator<TKey>> output = _new(PENUM_TAG, allocator) PartitionedListKeysEnumerator(keyValueEnumerator);
@@ -51,12 +51,12 @@ namespace Data
             }
 
         private:
-            PartitionedListKeysEnumerator(PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator);
+            PartitionedListKeysEnumerator(/* [in] */ PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator);
             KSharedPtr<PartitionedListEnumerator<TKey, TValue>> keyValueEnumeratorSPtr_;
         };
         
         template<typename TKey, typename TValue>
-        PartitionedListKeysEnumerator<TKey, TValue>::PartitionedListKeysEnumerator(PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator)
+        PartitionedListKeysEnumerator<TKey, TValue>::PartitionedListKeysEnumerator(/* [in] */ PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator)
             : keyValueEnumeratorSPtr_(&keyValueEnumerator)
         {
         }

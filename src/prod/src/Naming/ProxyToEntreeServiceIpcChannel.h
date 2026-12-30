@@ -61,7 +61,7 @@ namespace Naming
 
         Common::ErrorCode EndSendToEntreeService(
             Common::AsyncOperationSPtr const &operation,
-            Transport::MessageUPtr &reply);
+            /* [out] */ Transport::MessageUPtr &reply);
 
         typedef BeginFunction BeginHandleNotification;
         typedef EndFunction EndHandleNotification;

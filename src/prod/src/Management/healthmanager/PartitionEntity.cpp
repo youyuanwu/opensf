@@ -21,7 +21,7 @@ StringLiteral const TraceComponent("PartitionEntity");
 
 PartitionEntity::PartitionEntity(
     AttributesStoreDataSPtr && attributes,
-    HealthManagerReplica & healthManagerReplica,
+    /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes), 
@@ -80,7 +80,7 @@ bool PartitionEntity::get_HasHierarchySystemReport() const
 Common::ErrorCode PartitionEntity::HasAttributeMatchCallerHoldsLock(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & hasMatch) const
+    /* [in][out] */ bool & hasMatch) const
 {
     auto error = this->InternalAttributes->HasAttributeMatch(attributeName, attributeValue, /*out*/hasMatch);
     if (!error.IsError(ErrorCodeValue::InvalidArgument))
@@ -140,8 +140,8 @@ Common::ErrorCode PartitionEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState, unhealthyEvaluations);
@@ -174,8 +174,8 @@ Common::ErrorCode PartitionEntity::EvaluateFilteredHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     ServiceModel::ReplicaHealthStateFilterList const & replicaFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::ReplicaHealthStateChunkList & replicas)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::ReplicaHealthStateChunkList & replicas)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState);
@@ -202,7 +202,7 @@ Common::ErrorCode PartitionEntity::EvaluateFilteredHealth(
 
 Common::ErrorCode PartitionEntity::GetCachedApplicationHealthPolicy(
     Common::ActivityId const & activityId,
-    std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy)
+    /* [in][out] */ std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy)
 {
     parentService_.Update(activityId);
     auto service = parentService_.GetLockedParent();
@@ -218,7 +218,7 @@ Common::ErrorCode PartitionEntity::GetCachedApplicationHealthPolicy(
 }
 
 Common::ErrorCode PartitionEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     if (!context.ApplicationPolicy)
     {
@@ -248,7 +248,7 @@ Common::ErrorCode PartitionEntity::UpdateContextHealthPoliciesCallerHoldsLock(
 }
 
 Common::ErrorCode PartitionEntity::GetReplicasAggregatedHealthStates(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     FABRIC_REPLICA_ID lastReplicaId = FABRIC_INVALID_REPLICA_ID;
     bool checkContinuationToken = false;
@@ -332,8 +332,8 @@ Common::ErrorCode PartitionEntity::EvaluateReplicaChunks(
     std::wstring const & serviceTypeName,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     ServiceModel::ReplicaHealthStateFilterList const & replicaFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::ReplicaHealthStateChunkList & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::ReplicaHealthStateChunkList & childrenHealthStates)
 {
     std::set<ReplicaEntitySPtr> replicas = GetReplicas();
 
@@ -404,9 +404,9 @@ Common::ErrorCode PartitionEntity::EvaluateReplicas(
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> const & replicasFilter,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-    std::vector<ServiceModel::ReplicaAggregatedHealthState> & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+    /* [in][out] */ std::vector<ServiceModel::ReplicaAggregatedHealthState> & childrenHealthStates)
 {
     std::set<ReplicaEntitySPtr> replicas = GetReplicas();
 
@@ -486,7 +486,7 @@ Common::ErrorCode PartitionEntity::EvaluateReplicas(
 
 Common::ErrorCode PartitionEntity::GetServiceTypeName(
     Common::ActivityId const & activityId,
-    std::wstring & serviceTypeName)
+    /* [in][out] */ std::wstring & serviceTypeName)
 {
     // Get service type specific health policy
     parentService_.Update(activityId);
@@ -513,7 +513,7 @@ Common::ErrorCode PartitionEntity::GetServiceTypeName(
 }
 
 Common::ErrorCode PartitionEntity::SetDetailQueryResult(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)
@@ -589,7 +589,7 @@ Common::ErrorCode PartitionEntity::SetDetailQueryResult(
 }
 
 Common::ErrorCode PartitionEntity::SetChildrenAggregatedHealthQueryResult(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     ASSERT_IF(
         context.ChildrenKind != HealthEntityKind::Replica, 
@@ -603,7 +603,7 @@ Common::ErrorCode PartitionEntity::SetChildrenAggregatedHealthQueryResult(
 }
 
 Common::ErrorCode PartitionEntity::SetEntityHealthState(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState)
 {
     ASSERT_IFNOT(context.ApplicationPolicy, "{0}: application health policy not set", context);

@@ -90,8 +90,8 @@ bool UpgradeSafetyCheckWrapper::Equals(UpgradeSafetyCheckWrapper const & other, 
 }
 
 void UpgradeSafetyCheckWrapper::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     if (safetyCheck_)
     {
@@ -147,8 +147,8 @@ bool UpgradeSafetyCheck::Equals(UpgradeSafetyCheck const & other, bool ignoreDyn
 }
 
 void UpgradeSafetyCheck::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     static_cast<void>(heap);
     static_cast<void>(safetyCheck);
@@ -190,7 +190,7 @@ Serialization::IFabricSerializable * UpgradeSafetyCheck::FabricSerializerActivat
 }
 
 Common::SfStatus UpgradeSafetyCheck::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
@@ -241,8 +241,8 @@ bool SeedNodeUpgradeSafetyCheck::Equals(UpgradeSafetyCheck const & other, bool i
 }
 
 void SeedNodeUpgradeSafetyCheck::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     auto seedNodeSafetyCheck = heap.AddItem<FABRIC_UPGRADE_SEED_NODE_SAFETY_CHECK>();
     seedNodeSafetyCheck->Reserved = nullptr;
@@ -291,8 +291,8 @@ bool PartitionUpgradeSafetyCheck::Equals(UpgradeSafetyCheck const & other, bool 
 }
 
 void PartitionUpgradeSafetyCheck::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     auto partitionSafetyCheck = heap.AddItem<FABRIC_UPGRADE_PARTITION_SAFETY_CHECK>();
     partitionSafetyCheck->PartitionId = partitionId_.AsGUID();

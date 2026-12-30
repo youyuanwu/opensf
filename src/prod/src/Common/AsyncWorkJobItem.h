@@ -64,7 +64,7 @@ namespace Common
     protected:
         virtual void StartWork(
             AsyncWorkReadyToCompleteCallback const & completeCallback,
-            bool & completedSync) = 0;
+            /* [out] */ bool & completedSync) = 0;
         virtual void EndWork() = 0;
         virtual void OnStartWorkTimedOut() = 0;
                 

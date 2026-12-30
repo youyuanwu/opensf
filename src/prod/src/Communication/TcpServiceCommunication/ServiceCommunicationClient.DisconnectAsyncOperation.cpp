@@ -15,7 +15,7 @@ using namespace Api;
 static const StringLiteral TraceType("ServiceCommunicationClient.DisconnectAsyncOperation");
 
 ServiceCommunicationClient::DisconnectAsyncOperation::DisconnectAsyncOperation(
-    ServiceCommunicationClient& owner,
+    /* [in] */ ServiceCommunicationClient& owner,
     TimeSpan const& timeout,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)

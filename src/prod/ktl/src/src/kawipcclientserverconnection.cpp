@@ -29,9 +29,9 @@ Revision History:
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClientServerConnection::OpenAsync(
-    KAWIpcClientPipe& ClientPipe,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ KAWIpcClientPipe& ClientPipe,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     KAWIpcClientPipe::SPtr clientPipe = &ClientPipe;

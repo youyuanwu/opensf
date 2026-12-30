@@ -37,7 +37,7 @@ ServiceCache::ProcessUpgradeAsyncOperation::~ProcessUpgradeAsyncOperation()
 
 ErrorCode ServiceCache::ProcessUpgradeAsyncOperation::End(
     AsyncOperationSPtr const& operation,
-    UpgradeApplicationReplyMessageBody & replyBody)
+    /* [out] */ UpgradeApplicationReplyMessageBody & replyBody)
 {
     auto thisPtr = AsyncOperation::End<ProcessUpgradeAsyncOperation>(operation);
     replyBody = move(thisPtr->replyBody_);

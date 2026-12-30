@@ -38,8 +38,8 @@ PartitionHealthStateChunkList::~PartitionHealthStateChunkList()
 }
 
 ErrorCode PartitionHealthStateChunkList::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST & publicPartitionHealthStateChunkList) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST & publicPartitionHealthStateChunkList) const
 {
     publicPartitionHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<PartitionHealthStateChunk, FABRIC_PARTITION_HEALTH_STATE_CHUNK, FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST>(

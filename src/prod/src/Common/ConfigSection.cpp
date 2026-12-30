@@ -163,7 +163,7 @@ void ConfigSection::ReadFromXml(XmlReaderUPtr const & xmlReader)
     }
 }
 
-void ConfigSection::ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SECTION & publicSection) const
+void ConfigSection::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONFIGURATION_SECTION & publicSection) const
 {
     publicSection.Name = heap.AddString(this->Name);
 

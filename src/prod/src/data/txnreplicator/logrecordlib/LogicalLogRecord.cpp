@@ -26,8 +26,8 @@ LogicalLogRecord::LogicalLogRecord()
 }
 
 LogicalLogRecord::LogicalLogRecord(
-    LogRecordType::Enum recordType,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogRecord(recordType, invalidPhysicalLogRecord)
     , replicationTask_()
     , replicatedData_(nullptr)
@@ -37,10 +37,10 @@ LogicalLogRecord::LogicalLogRecord(
 }
 
 LogicalLogRecord::LogicalLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , replicationTask_()
     , replicatedData_(nullptr)
@@ -59,7 +59,7 @@ LogicalLogRecord::~LogicalLogRecord()
     }
 }
 
-bool LogicalLogRecord::IsAllowedToThrottle(LogicalLogRecord const & logicalRecord)
+bool LogicalLogRecord::IsAllowedToThrottle(/* [in] */ LogicalLogRecord const & logicalRecord)
 {
     LogRecordType::Enum recordType = logicalRecord.RecordType;
 
@@ -102,16 +102,16 @@ Awaitable<ktl::StatusCode> LogicalLogRecord::AwaitReplication()
 }
 
 void LogicalLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void LogicalLogRecord::ReadLogical(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in][out] */ int & index)
 {
     __super::ReadLogical(operationData, index);
     
@@ -122,10 +122,10 @@ void LogicalLogRecord::ReadLogical(
 }
 
 void LogicalLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -158,8 +158,8 @@ std::uint32_t LogicalLogRecord::GetSizeOnWire() const
 }
 
 void LogicalLogRecord::ReadPrivate(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     static_cast<void>(isPhysicalRead);
 
@@ -182,7 +182,7 @@ void LogicalLogRecord::ReadPrivate(
     UpdateApproximateDiskSize();
 }
 
-bool LogicalLogRecord::Test_Equals(LogRecord const & other) const
+bool LogicalLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     return __super::Test_Equals(other);
 }

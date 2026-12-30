@@ -17,8 +17,8 @@ namespace Hosting2
             virtual ~ApplicationHostRegistrationTable();
 
             Common::ErrorCode Add(ApplicationHostRegistrationSPtr const & registration);
-            Common::ErrorCode Remove(std::wstring const & hostId, ApplicationHostRegistrationSPtr & registration);
-            Common::ErrorCode Find(std::wstring const & hostId, ApplicationHostRegistrationSPtr & registration);
+            Common::ErrorCode Remove(std::wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration);
+            Common::ErrorCode Find(std::wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration);
             std::vector<ApplicationHostRegistrationSPtr> Close();
 
         private:

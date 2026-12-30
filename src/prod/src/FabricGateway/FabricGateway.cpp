@@ -69,8 +69,8 @@ public:
     }
 
     static Common::ErrorCode End(
-        Common::AsyncOperationSPtr const& operation,
-        GatewaySPtr & server)
+        /* [in] */ Common::AsyncOperationSPtr const& operation,
+        /* [out] */ GatewaySPtr & server)
     {
         auto thisPtr = AsyncOperation::End<CreateAndOpenAsyncOperation>(operation);
         server = std::move(thisPtr->server_);
@@ -79,7 +79,7 @@ public:
 
 protected:
 
-    void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override
+    void OnStart(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr) override
     {
         //
         // Create the gateway and start it.
@@ -498,7 +498,7 @@ Gateway::Gateway(FabricNodeConfigSPtr const &config)
 
 Gateway::~Gateway() = default;
 
-ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, wstring const &address, GatewaySPtr &gatewaySPtr)
+ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, wstring const &address, /* [out] */ GatewaySPtr &gatewaySPtr)
 {
     gatewaySPtr = GatewaySPtr(new Gateway(config));
     gatewaySPtr->proxyIpcClient_ = make_unique<ProxyToEntreeServiceIpcChannel>(
@@ -512,7 +512,7 @@ ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, wstring const &add
 AsyncOperationSPtr Gateway::BeginCreateAndOpen(
     wstring const &address,
     FabricNodeConfigSPtr && nodeConfig,
-    AsyncCallback const& callback)
+    /* [in] */ AsyncCallback const& callback)
 {
     return AsyncOperation::CreateAndStart<CreateAndOpenAsyncOperation>(address, move(nodeConfig), nullptr, callback);
 }
@@ -520,14 +520,14 @@ AsyncOperationSPtr Gateway::BeginCreateAndOpen(
 AsyncOperationSPtr Gateway::BeginCreateAndOpen(
     wstring const &address,
     FailedEvent::EventHandler const & failedEventHandler,
-    AsyncCallback const& callback)
+    /* [in] */ AsyncCallback const& callback)
 {
     return AsyncOperation::CreateAndStart<CreateAndOpenAsyncOperation>(address, make_shared<FabricNodeConfig>(), failedEventHandler, callback);
 }
 
 ErrorCode Gateway::EndCreateAndOpen(
-    AsyncOperationSPtr const& operation,
-    GatewaySPtr &server)
+    /* [in] */ AsyncOperationSPtr const& operation,
+    /* [out] */ GatewaySPtr &server)
 {
     return CreateAndOpenAsyncOperation::End(operation, server);
 }

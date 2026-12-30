@@ -15,8 +15,8 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 
 ComProxyOperationDataStream::ComProxyOperationDataStream(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ComPointer<IFabricOperationDataStream> comOperationDataStream)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ComPointer<IFabricOperationDataStream> comOperationDataStream)
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceId)
     , comOperationDataStream_(comOperationDataStream)
@@ -38,10 +38,10 @@ ComProxyOperationDataStream::~ComProxyOperationDataStream()
 }
 
 NTSTATUS ComProxyOperationDataStream::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ComPointer<IFabricOperationDataStream> comOperationDataStream,
-    KAllocator & allocator,
-    ComProxyOperationDataStream::SPtr & comProxyOperationDataStream) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ComPointer<IFabricOperationDataStream> comOperationDataStream,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComProxyOperationDataStream::SPtr & comProxyOperationDataStream) noexcept
 {
     ComProxyOperationDataStream * pointer = _new(TRANSACTIONALREPLICATOR_TAG, allocator) ComProxyOperationDataStream(traceId, comOperationDataStream);
 
@@ -56,8 +56,8 @@ NTSTATUS ComProxyOperationDataStream::Create(
 }
 
 Awaitable<NTSTATUS> ComProxyOperationDataStream::GetNextAsync(
-    CancellationToken const & cancellationToken,
-    OperationData::CSPtr & result) noexcept
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ OperationData::CSPtr & result) noexcept
 {
     (void)cancellationToken;
     AsyncGetNextContext::SPtr context = _new(TRANSACTIONALREPLICATOR_TAG, GetThisAllocator()) AsyncGetNextContext();
@@ -87,7 +87,7 @@ ComProxyOperationDataStream::AsyncGetNextContext::~AsyncGetNextContext()
 {
 }
 
-Awaitable<NTSTATUS> ComProxyOperationDataStream::AsyncGetNextContext::GetNextAsync(OperationData::CSPtr & operation) noexcept
+Awaitable<NTSTATUS> ComProxyOperationDataStream::AsyncGetNextContext::GetNextAsync(/* [out] */ OperationData::CSPtr & operation) noexcept
 {
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), TRANSACTIONALREPLICATOR_TAG, tcs_);
     
@@ -129,7 +129,7 @@ Awaitable<NTSTATUS> ComProxyOperationDataStream::AsyncGetNextContext::GetNextAsy
     co_return status;
 }
             
-HRESULT ComProxyOperationDataStream::AsyncGetNextContext::OnEnd(IFabricAsyncOperationContext & context) noexcept
+HRESULT ComProxyOperationDataStream::AsyncGetNextContext::OnEnd(/* [in] */ IFabricAsyncOperationContext & context) noexcept
 {
     ComPointer<IFabricOperationData> comOperationData;
 

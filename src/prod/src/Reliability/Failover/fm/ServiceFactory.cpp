@@ -49,7 +49,7 @@ GlobalWString FailoverManagerServiceFactory::FMStoreFilename = make_global<wstri
 GlobalWString FailoverManagerServiceFactory::FMSharedLogFilename = make_global<wstring>(L"fmshared.log");
 
 FailoverManagerServiceFactory::FailoverManagerServiceFactory(
-    Reliability::IReliabilitySubsystem & reliabilitySubsystem,
+    /* [in] */ Reliability::IReliabilitySubsystem & reliabilitySubsystem,
     EventHandler const & readyEvent, 
     EventHandler const & failureEvent,
     ComponentRoot const & root)
@@ -87,7 +87,7 @@ ErrorCode FailoverManagerServiceFactory::CreateReplica(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    IStatefulServiceReplicaPtr & replicaResult)
+    /* [out] */ IStatefulServiceReplicaPtr & replicaResult)
 {
     WriteInfo(
         TraceFactory, 

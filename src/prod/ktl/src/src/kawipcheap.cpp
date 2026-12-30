@@ -84,9 +84,9 @@ void KAWIpcKIoBufferElement::OnDelete()
 }
 
 KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
-    KAWIpcPageAlignedHeap& Heap,
-    void* Buffer,
-    std::uint32_t Size
+    /* [in] */ KAWIpcPageAlignedHeap& Heap,
+    /* [in] */ void* Buffer,
+    /* [in] */ std::uint32_t Size
     )
 {    
     ktl::StatusCode status = ktl::status::success;
@@ -122,10 +122,10 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
 }
 
 ktl::StatusCode KAWIpcKIoBufferElement::Create(
-    KAWIpcPageAlignedHeap& Heap,
-    void* Buffer,
-    std::uint32_t Size,
-    KIoBufferElement::SPtr& Context
+    /* [in] */ KAWIpcPageAlignedHeap& Heap,
+    /* [in] */ void* Buffer,
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBufferElement::SPtr& Context
 )
 {
     ktl::StatusCode status;
@@ -199,7 +199,7 @@ KAWIpcPageAlignedHeap::~KAWIpcPageAlignedHeap()
 }
 
 KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
-    KAWIpcSharedMemory& SharedMemory
+    /* [in] */ KAWIpcSharedMemory& SharedMemory
     ) : _FreeIoBufferElements(FIELD_OFFSET(KAWIpcKIoBufferElement, _FreeListEntry))
 {
     ktl::StatusCode status;
@@ -254,10 +254,10 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
 }
 
 ktl::StatusCode KAWIpcPageAlignedHeap::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    KAWIpcSharedMemory& SharedMemory,
-    KAWIpcPageAlignedHeap::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAWIpcSharedMemory& SharedMemory,
+    /* [out] */ KAWIpcPageAlignedHeap::SPtr& Context
 )
 {
     KAWIpcPageAlignedHeap::SPtr context;
@@ -279,8 +279,8 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::OpenAsync(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     
@@ -394,8 +394,8 @@ Task KAWIpcPageAlignedHeap::CloseTask()
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::AllocateAsync(
-    std::uint32_t Size,
-    KIoBuffer::SPtr& IoBuffer
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer
 )
 {
     KCoService$ApiEntry(true);
@@ -435,9 +435,9 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::AllocateAsync(
 }
 
 ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
-    std::uint32_t Size,
-    KIoBuffer::SPtr& IoBuffer,
-    std::uint32_t& RemainingQuanta
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [out] */ std::uint32_t& RemainingQuanta
 )
 {
     //
@@ -603,8 +603,8 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::AllocateAsync(
-    std::uint32_t Size,
-    KIoBufferElement::SPtr& IoBufferElement
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement
 )
 {
     KCoService$ApiEntry(true);
@@ -644,9 +644,9 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::AllocateAsync(
 }
 
 ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
-    std::uint32_t Size,
-    KIoBufferElement::SPtr& IoBufferElement,
-    std::uint32_t& RemainingQuanta
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
+    /* [out] */ std::uint32_t& RemainingQuanta
 )
 {
     ktl::StatusCode status;
@@ -723,8 +723,8 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
 
 
 void KAWIpcPageAlignedHeap::Free(
-    std::uint32_t Size,
-    void* AllocationPtr
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ void* AllocationPtr
   )
 {
     std::uint32_t offset;

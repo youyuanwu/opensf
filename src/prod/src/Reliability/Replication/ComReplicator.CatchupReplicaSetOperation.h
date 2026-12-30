@@ -31,7 +31,7 @@ namespace Reliability
 
             virtual ~CatchupReplicaSetOperation() { }
 
-            static HRESULT End(IFabricAsyncOperationContext * context);
+            static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context);
 
         protected:
 

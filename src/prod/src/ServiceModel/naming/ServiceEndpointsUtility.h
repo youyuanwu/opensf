@@ -12,14 +12,14 @@ namespace Naming
     public:
         static void SetEndpoints(
             Reliability::ServiceReplicaSet const & replicaSet,
-            Common::ScopedHeap & heap,
-            Common::Win32ULong & countResult,
-            FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpointsResult);
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ Common::Win32ULong & countResult,
+            /* [out] */ FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpointsResult);
 
         static void SetPartitionInfo(
             Reliability::ServiceTableEntry const & ste,
             PartitionInfo const & partition,
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_PARTITION_INFORMATION & result);
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_PARTITION_INFORMATION & result);
     };
 }

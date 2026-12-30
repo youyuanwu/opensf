@@ -30,9 +30,9 @@ RvdLogStream::~RvdLogStream()
 
 //** RvdLogStreamImp
 RvdLogStreamImp::RvdLogStreamImp(
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& StreamDesc,
-    std::uint32_t UniqueInstanceId)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& StreamDesc,
+    /* [in] */ std::uint32_t UniqueInstanceId)
     : _Log(&Log),
       _LogStreamDescriptor(StreamDesc),
       _ThisInstanceId(UniqueInstanceId),
@@ -85,22 +85,22 @@ RvdLogStreamImp::QueryLogStreamUsage(
 
 
 void
-RvdLogStreamImp::QueryLogStreamType(RvdLogStreamType& LogStreamType)
+RvdLogStreamImp::QueryLogStreamType(/* [out] */ RvdLogStreamType& LogStreamType)
 {
     LogStreamType = _LogStreamDescriptor.Info.LogStreamType;
 }
     
 void
-RvdLogStreamImp::QueryLogStreamId(RvdLogStreamId& LogStreamId)
+RvdLogStreamImp::QueryLogStreamId(/* [out] */ RvdLogStreamId& LogStreamId)
 {
     LogStreamId = _LogStreamDescriptor.Info.LogStreamId;
 }
     
 ktl::StatusCode
 RvdLogStreamImp::QueryRecordRange(
-    RvdLogAsn* const LowestAsn,
-    RvdLogAsn* const HighestAsn,
-    RvdLogAsn* const LogTruncationAsn)
+    /* [out][optional] */ RvdLogAsn* const LowestAsn,
+    /* [out][optional] */ RvdLogAsn* const HighestAsn,
+    /* [out][optional] */ RvdLogAsn* const LogTruncationAsn)
 {
     RvdLogAsn low;
     RvdLogAsn high;
@@ -125,12 +125,12 @@ RvdLogStreamImp::QueryRecordRange(
 
 ktl::StatusCode
 RvdLogStreamImp::QueryRecord(
-    RvdLogAsn& RecordAsn,
-    RvdLogStream::AsyncReadContext::ReadType Type,
-    std::uint64_t* const Version,
-    RecordDisposition* const Disposition,
-    std::uint32_t* const IoBufferSize,
-    std::uint64_t* const DebugInfo1)
+    /* [in][out] */ RvdLogAsn& RecordAsn,
+    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out][optional] */ RecordDisposition* const Disposition,
+    /* [out][optional] */ std::uint32_t* const IoBufferSize,
+    /* [out][optional] */ std::uint64_t* const DebugInfo1)
 {
     std::uint64_t v;
     RecordDisposition rd;
@@ -191,11 +191,11 @@ RvdLogStreamImp::QueryRecord(
 
 ktl::StatusCode
 RvdLogStreamImp::QueryRecord(
-    RvdLogAsn RecordAsn,
-    std::uint64_t* const Version,
-    RecordDisposition* const Disposition,
-    std::uint32_t* const IoBufferSize,
-    std::uint64_t* const DebugInfo1)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out][optional] */ RecordDisposition* const Disposition,
+    /* [out][optional] */ std::uint32_t* const IoBufferSize,
+    /* [out][optional] */ std::uint64_t* const DebugInfo1)
 {
     return(QueryRecord(RecordAsn,
                          RvdLogStream::AsyncReadContext::ReadExactRecord,
@@ -207,9 +207,9 @@ RvdLogStreamImp::QueryRecord(
 
 ktl::StatusCode
 RvdLogStreamImp::QueryRecords(
-    RvdLogAsn LowestAsn,
-    RvdLogAsn HighestAsn,
-    KArray<RecordMetadata>& ResultsArray)
+    /* [in] */ RvdLogAsn LowestAsn,
+    /* [in] */ RvdLogAsn HighestAsn,
+    /* [in] */ KArray<RecordMetadata>& ResultsArray)
 {
     ResultsArray.Clear();
     return _LogStreamDescriptor.AsnIndex.GetEntries(LowestAsn, HighestAsn, ResultsArray);
@@ -217,8 +217,8 @@ RvdLogStreamImp::QueryRecords(
 
 ktl::StatusCode
 RvdLogStreamImp::DeleteRecord(
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version)
 {
     ktl::StatusCode status;
     RvdLogLsn minStreamLsnTruncationPoint = RvdLogLsn::Null();
@@ -246,7 +246,7 @@ RvdLogStreamImp::DeleteRecord(
 }
 
 ktl::StatusCode
-RvdLogStreamImp::SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal)
+RvdLogStreamImp::SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -301,8 +301,8 @@ RvdLogStreamImp::InitiateTruncationWrite(
 
 void
 RvdLogStreamImp::TruncateBelowVersion(
-    RvdLogAsn NewTruncationPoint,
-    std::uint64_t Version)
+    /* [in] */ RvdLogAsn NewTruncationPoint,
+    /* [in] */ std::uint64_t Version)
 {
     //
     // First check if the truncation is going to truncate any records at that LSN or
@@ -328,8 +328,8 @@ RvdLogStreamImp::TruncateBelowVersion(
 
 void
 RvdLogStreamImp::Truncate(
-    RvdLogAsn NewTruncationPoint,
-    RvdLogAsn PreferredTruncationPoint)
+    /* [in] */ RvdLogAsn NewTruncationPoint,
+    /* [in] */ RvdLogAsn PreferredTruncationPoint)
 {
     static_cast<void>(PreferredTruncationPoint);
     
@@ -361,8 +361,8 @@ RvdLogStreamImp::Truncate(
 
 void
 RvdLogStreamImp::OnTruncationComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase&       CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase&       CompletingSubOp)
 //
 // Continued from Truncate
 {
@@ -408,7 +408,7 @@ RvdLogStreamImp::OnTruncationComplete(
 
 //** Test support API
 void
-RvdLogStreamImp::GetPhysicalExtent(RvdLogLsn& Lowest, RvdLogLsn& Highest)
+RvdLogStreamImp::GetPhysicalExtent(/* [out] */ RvdLogLsn& Lowest, /* [out] */ RvdLogLsn& Highest)
 {
     Lowest = _LogStreamDescriptor.Info.LowestLsn;
     Highest = _LogStreamDescriptor.Info.NextLsn;

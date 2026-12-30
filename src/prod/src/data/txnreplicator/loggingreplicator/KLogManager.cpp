@@ -22,13 +22,13 @@ using namespace Data::Utilities;
 using namespace Data;
 
 KLogManager::KLogManager(
-    PartitionedReplicaId const & traceId,
-    IRuntimeFolders const & runtimeFolders,
-    Log::LogManager & dataLogManager,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IRuntimeFolders const & runtimeFolders,
+    /* [in] */ Log::LogManager & dataLogManager,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
     : LogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig)
     , runtimeFolders_(&runtimeFolders)
     , dataLogManager_(&dataLogManager)
@@ -47,14 +47,14 @@ KLogManager::~KLogManager()
 }
 
 KLogManager::SPtr KLogManager::Create(
-    PartitionedReplicaId const & traceId,
-    IRuntimeFolders const & runtimeFolders,
-    Log::LogManager & appHostLogManager,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IRuntimeFolders const & runtimeFolders,
+    /* [in] */ Log::LogManager & appHostLogManager,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ KAllocator & allocator)
 {
     KLogManager * pointer = _new(KTLLOGMANAGER_TAG, allocator) KLogManager(
         traceId,
@@ -70,9 +70,9 @@ KLogManager::SPtr KLogManager::Create(
 }
 
 Awaitable<ktl::StatusCode> KLogManager::CreateCopyLogAsync(
-    Epoch const startingEpoch,
-    std::int64_t startingLsn,
-    IndexingLogRecord::SPtr & newHead)
+    /* [in] */ Epoch const startingEpoch,
+    /* [in] */ std::int64_t startingLsn,
+    /* [out] */ IndexingLogRecord::SPtr & newHead)
 {
     ktl::StatusCode status;
     IFlushCallbackProcessor::SPtr flushCallbackProcessor = physicalLogWriter_->CallbackManager->FlushCallbackProcessor;
@@ -200,8 +200,8 @@ Awaitable<ktl::StatusCode> KLogManager::DeleteLogAsync()
 }
 
 Awaitable<void> KLogManager::DeleteLogFileAsync(
-    KString const & alias,
-    CancellationToken & cancellationToken)
+    /* [in] */ KString const & alias,
+    /* [in] */ CancellationToken & cancellationToken)
 {
     ktl::StatusCode status;
     KGuid logId;
@@ -366,8 +366,8 @@ void KLogManager::DisposeHandles() noexcept
 }
 
 ktl::StatusCode KLogManager::StringToGuid(
-    std::wstring const & guidString,
-    KGuid& guid
+    /* [in] */ std::wstring const & guidString,
+    /* [out] */ KGuid& guid
 )
 {
     bool success = false;
@@ -520,9 +520,9 @@ Awaitable<ktl::StatusCode> KLogManager::OpenPhysicalLogHandleAsync()
 }
 
 Awaitable<ktl::StatusCode> KLogManager::CreateLogFileAsync(
-    bool createNew,
-    CancellationToken const & cancellationToken,
-    Log::ILogicalLog::SPtr & result)
+    /* [in] */ bool createNew,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ Log::ILogicalLog::SPtr & result)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 

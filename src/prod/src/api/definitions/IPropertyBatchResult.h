@@ -17,7 +17,7 @@ namespace Api
         virtual Common::ErrorCode GetError() = 0;
 
         virtual Common::ErrorCode GetProperty(
-            Common::Win32ULong operationIndexInRequest,
-            Naming::NamePropertyResult &) = 0;
+            /* [in] */ Common::Win32ULong operationIndexInRequest,
+            /* [out] */ Naming::NamePropertyResult &) = 0;
     };
 }

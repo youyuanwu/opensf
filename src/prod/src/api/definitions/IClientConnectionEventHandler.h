@@ -16,6 +16,6 @@ namespace Api
 
         virtual Common::ErrorCode OnDisconnected(Naming::GatewayDescription const &, Common::ErrorCode const &) = 0;
 
-        virtual Common::ErrorCode OnClaimsRetrieval(std::shared_ptr<Transport::ClaimsRetrievalMetadata> const &, std::wstring & token) = 0;
+        virtual Common::ErrorCode OnClaimsRetrieval(std::shared_ptr<Transport::ClaimsRetrievalMetadata> const &, /* [out] */ std::wstring & token) = 0;
     };
 }

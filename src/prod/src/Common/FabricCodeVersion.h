@@ -57,11 +57,11 @@ namespace Common
         bool operator == (FabricCodeVersion const & other) const;
         bool operator != (FabricCodeVersion const & other) const;
 
-        void WriteTo(TextWriter&, FormatOptions const &) const;
+        void WriteTo(/* [in] */ TextWriter&, FormatOptions const &) const;
         
         std::wstring ToString() const;
-        static ErrorCode FromString(std::wstring const & fabricCodeVersionString, FabricCodeVersion & fabricCodeVersion);
-        static bool TryParse(std::wstring const &, FabricCodeVersion &);
+        static ErrorCode FromString(std::wstring const & fabricCodeVersionString, /* [out] */ FabricCodeVersion & fabricCodeVersion);
+        static bool TryParse(std::wstring const &, /* [out] */ FabricCodeVersion &);
         
         FABRIC_FIELDS_04(majorVersion_, minorVersion_, buildVersion_, hotfixVersion_);
 

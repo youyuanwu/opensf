@@ -17,18 +17,18 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyStream::CopyStream(
-    PartitionedReplicaId const & traceId,
-    ReplicatedLogManager & replicatedLogManager,
-    IStateProviderManager & stateManager,
-    ICheckpointManager & checkpointManager,
-    WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-    std::int64_t replicaId,
-    std::int64_t uptoLsn,
-    OperationDataStream & copyContext,
-    CopyStageBuffers & copyStageBuffers,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    bool hasPersistedState,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ ICheckpointManager & checkpointManager,
+    /* [in] */ WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ std::int64_t uptoLsn,
+    /* [in] */ OperationDataStream & copyContext,
+    /* [in] */ CopyStageBuffers & copyStageBuffers,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ bool hasPersistedState,
+    /* [in] */ KAllocator & allocator)
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceId)
     , replicatedLogManager_(&replicatedLogManager)
@@ -83,18 +83,18 @@ CopyStream::~CopyStream()
 }
 
 CopyStream::SPtr CopyStream::Create(
-    PartitionedReplicaId const & traceId,
-    ReplicatedLogManager & replicatedLogManager,
-    IStateProviderManager & stateManager,
-    ICheckpointManager & checkpointManager,
-    WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-    std::int64_t replicaId,
-    std::int64_t uptoLsn,
-    OperationDataStream & copyContext,
-    CopyStageBuffers & copyStageBuffers,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    bool hasPersistedState,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ ICheckpointManager & checkpointManager,
+    /* [in] */ WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ std::int64_t uptoLsn,
+    /* [in] */ OperationDataStream & copyContext,
+    /* [in] */ CopyStageBuffers & copyStageBuffers,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ bool hasPersistedState,
+    /* [in] */ KAllocator & allocator)
 {
     CopyStream * pointer = _new(COPYSTREAM_TAG, allocator) CopyStream(
         traceId, 
@@ -136,7 +136,7 @@ void CopyStream::Dispose()
 }
 
 Awaitable<ktl::StatusCode> CopyStream::GetNextAsync(
-    CancellationToken const & cancellationToken,
+    /* [in] */ CancellationToken const & cancellationToken,
     OperationData::CSPtr & result) noexcept
 {
     ktl::StatusCode status = co_await GetNextAsyncSafe(cancellationToken, result);
@@ -156,7 +156,7 @@ Awaitable<ktl::StatusCode> CopyStream::GetNextAsync(
 }
 
 Awaitable<ktl::StatusCode> CopyStream::GetNextAsyncSafe(
-    CancellationToken const & cancellationToken,
+    /* [in] */ CancellationToken const & cancellationToken,
     OperationData::CSPtr & result)
 {
     Common::TimeSpan apiCallLatency;
@@ -506,7 +506,7 @@ Finish:
     co_return status;
 }
 
-OperationData::CSPtr CopyStream::GetCopyMetadata(CopyStage::Enum copyStageToWrite)
+OperationData::CSPtr CopyStream::GetCopyMetadata(/* [in] */ CopyStage::Enum copyStageToWrite)
 {
     BinaryWriter bw(GetThisAllocator());
 

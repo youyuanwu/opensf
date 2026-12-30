@@ -31,8 +31,8 @@ namespace Common
         TextWriter()
         {}
 
-        void WriteBuffer(std::span<char const> buffer) { WriteAsciiBuffer(buffer); }
-        void WriteBuffer(std::span<wchar_t const> buffer) { WriteUnicodeBuffer(buffer); }
+        void WriteBuffer(/* [in] */ std::span<char const> buffer) { WriteAsciiBuffer(buffer); }
+        void WriteBuffer(/* [in] */ std::span<wchar_t const> buffer) { WriteUnicodeBuffer(buffer); }
         void WriteChar(wchar_t ch) { WriteUnicodeBuffer({&ch, 1}); }
         void WriteChar(char ch) { WriteAsciiBuffer({&ch, 1}); }
         virtual void Flush() = 0;
@@ -65,8 +65,8 @@ namespace Common
         
     protected:
         virtual ~TextWriter() {}
-        virtual void WriteAsciiBuffer(std::span<char const> buffer) = 0;
-        virtual void WriteUnicodeBuffer(std::span<wchar_t const> buffer) = 0;
+        virtual void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) = 0;
+        virtual void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) = 0;
     };
 
     class StringWriter : public TextWriter
@@ -75,8 +75,8 @@ namespace Common
 
     public:
         StringWriter(std::wstring& buffer, size_t size = 256);
-        void WriteAsciiBuffer(std::span<char const> buffer) override;
-        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
+        void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) override;
+        void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) override;
         void Flush() override {}
 
     private:
@@ -89,8 +89,8 @@ namespace Common
 
     public:
         StringWriterA(std::string& buffer, size_t size = 256);
-        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
-        void WriteAsciiBuffer(std::span<char const> buffer) override;
+        void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) override;
+        void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) override;
         void Flush() override {}
 
     private:

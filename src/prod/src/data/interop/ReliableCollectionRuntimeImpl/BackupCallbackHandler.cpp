@@ -9,10 +9,10 @@ import std;
 import opensf.common.tracing;
 
 HRESULT BackupCallbackHandler::Create(
-    KAllocator& allocator,
-    fnUploadAsync uploadAsyncCallback,
-    void* uploadAsyncCallbackContext,
-    BackupCallbackHandler::SPtr& result)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ fnUploadAsync uploadAsyncCallback,
+    /* [in] */ void* uploadAsyncCallbackContext,
+    /* [out] */ BackupCallbackHandler::SPtr& result)
 {
     BackupCallbackHandler* pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) BackupCallbackHandler(uploadAsyncCallback, uploadAsyncCallbackContext);
     if (!pointer)
@@ -23,10 +23,10 @@ HRESULT BackupCallbackHandler::Create(
 }
 
 HRESULT BackupCallbackHandler::Create(
-    KAllocator& allocator,
-    fnUploadAsync2 uploadAsyncCallback,
-    void* uploadAsyncCallbackContext,
-    BackupCallbackHandler::SPtr& result)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ fnUploadAsync2 uploadAsyncCallback,
+    /* [in] */ void* uploadAsyncCallbackContext,
+    /* [out] */ BackupCallbackHandler::SPtr& result)
 {
     BackupCallbackHandler* pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) BackupCallbackHandler(uploadAsyncCallback, uploadAsyncCallbackContext);
     if (!pointer)
@@ -37,8 +37,8 @@ HRESULT BackupCallbackHandler::Create(
 }
 
 ktl::Awaitable<bool> BackupCallbackHandler::UploadBackupAsync(
-    TxnReplicator::BackupInfo backupInfo,
-    ktl::CancellationToken const &)
+    /* [in] */ TxnReplicator::BackupInfo backupInfo,
+    /* [in] */ ktl::CancellationToken const &)
 {
     ktl::Awaitable<bool> awaitable;
     NTSTATUS status = STATUS_SUCCESS;
@@ -103,8 +103,8 @@ ktl::Awaitable<bool> BackupCallbackHandler::UploadBackupAsync(
 }
 
 BackupCallbackHandler::BackupCallbackHandler(
-    fnUploadAsync uploadAsyncCallback,
-    void* uploadAsyncCallbackContext)
+    /* [in] */ fnUploadAsync uploadAsyncCallback,
+    /* [in] */ void* uploadAsyncCallbackContext)
 {
     uploadAsyncCallback_ = uploadAsyncCallback;
     uploadAsyncCallbackContext_ = uploadAsyncCallbackContext;
@@ -112,8 +112,8 @@ BackupCallbackHandler::BackupCallbackHandler(
 }
 
 BackupCallbackHandler::BackupCallbackHandler(
-    fnUploadAsync2 uploadAsyncCallback,
-    void* uploadAsyncCallbackContext)
+    /* [in] */ fnUploadAsync2 uploadAsyncCallback,
+    /* [in] */ void* uploadAsyncCallbackContext)
 {
     uploadAsyncCallback2_ = uploadAsyncCallback;
     uploadAsyncCallbackContext_ = uploadAsyncCallbackContext;
@@ -124,7 +124,7 @@ BackupCallbackHandler::~BackupCallbackHandler()
 {
 }
 
-void BackupCallbackHandler::SetResult(bool result)
+void BackupCallbackHandler::SetResult(/* [in] */ bool result)
 {
     acsSPtr_->SetResult(result);
 }

@@ -18,7 +18,7 @@ namespace Management
 
             static Api::IUpgradeOrchestrationServiceAgentFactoryPtr Create();
 
-            virtual Common::ErrorCode CreateUpgradeOrchestrationServiceAgent(Api::IUpgradeOrchestrationServiceAgentPtr &);
+            virtual Common::ErrorCode CreateUpgradeOrchestrationServiceAgent(/* [out] */ Api::IUpgradeOrchestrationServiceAgentPtr &);
 
         private:
             UpgradeOrchestrationServiceAgentFactory();

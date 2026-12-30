@@ -15,11 +15,11 @@ using namespace TxnReplicator;
 using namespace Data::StateManager;
 
 ktl::StatusCode StateManagerTransactionContext::Create(
-    std::int64_t transactionId,
-    StateManagerLockContext& stateManagerLockContext,
-    OperationType::Enum operationType,
-    KAllocator& allocator,
-    SPtr& result) noexcept
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ StateManagerLockContext& stateManagerLockContext,
+    /* [in] */ OperationType::Enum operationType,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr& result) noexcept
 {
     ASSERT_IF(
         transactionId == Constants::InvalidTransactionId,
@@ -48,9 +48,9 @@ void StateManagerTransactionContext::Unlock()
 }
 
 StateManagerTransactionContext::StateManagerTransactionContext(
-    std::int64_t transactionId,
-    StateManagerLockContext & stateManagerLockContext,
-    OperationType::Enum operationType)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ StateManagerLockContext & stateManagerLockContext,
+    /* [in] */ OperationType::Enum operationType)
     : TxnReplicator::LockContext()
     , transactionId_(transactionId)
     , lockContextSPtr_(&stateManagerLockContext)

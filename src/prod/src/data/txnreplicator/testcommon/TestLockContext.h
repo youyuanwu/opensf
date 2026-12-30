@@ -19,13 +19,13 @@ namespace TxnReplicator
 
         public:
             static SPtr Create(
-                Data::Utilities::AsyncLock & lock,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::AsyncLock & lock,
+                /* [in] */ KAllocator & allocator);
 
             void Unlock() override;
 
         private:
-            TestLockContext(Data::Utilities::AsyncLock & lock);
+            TestLockContext(/* [in] */ Data::Utilities::AsyncLock & lock);
 
             Data::Utilities::AsyncLock::SPtr lock_;
         };

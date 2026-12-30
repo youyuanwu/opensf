@@ -69,9 +69,9 @@ public:
 	//
 
     ktl::Awaitable<ktl::StatusCode> StartTimerAsync(
-        std::uint32_t MSecsToWait,
-        KAsyncContextBase* const Parent,
-        KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
+        /* [in] */ std::uint32_t MSecsToWait,
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
     {
         // DEBUG: Trap promise corruption
         auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
@@ -98,11 +98,11 @@ public:
     }
 
     static ktl::Awaitable<ktl::StatusCode> StartTimerAsync(
-        KAllocator& Allocator,
-        std::uint32_t Tag,
-        std::uint32_t MSecsToWait,
-        KAsyncContextBase* const Parent,
-        KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t Tag,
+        /* [in] */ std::uint32_t MSecsToWait,
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
     {
         // DEBUG: Trap promise corruption
         auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
@@ -274,8 +274,8 @@ public:
 
         void
         ModifyParameters(
-            std::uint32_t Count,
-            /* Count elements */ const wchar_t* ModifyStrings[]
+            /* [in] */ std::uint32_t Count,
+            /* [in][size_is(Count)] */ const wchar_t* ModifyStrings[]
             );
     };
 
@@ -300,8 +300,8 @@ public:
         //
 
         void StartTimer(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase::CompletionCallback Callback
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase::CompletionCallback Callback
             );
 
         //
@@ -314,14 +314,14 @@ public:
         bool IsTimeIntervalStarted() const { return _StartTime.load() != Clock::time_point{}; }
 
         void SetTimerRoot(
-            KAdaptiveTimerRoot::SPtr NewTimerRoot
+            /* [in] */ KAdaptiveTimerRoot::SPtr NewTimerRoot
             );
 
     private:
         friend class KAdaptiveTimerRoot;
 
         TimerInstance(
-            KAdaptiveTimerRoot* TimerRoot
+            /* [in] */ KAdaptiveTimerRoot* TimerRoot
             );
 
         using Clock = std::chrono::steady_clock;
@@ -338,10 +338,10 @@ public:
 
     static ktl::StatusCode
     Create(
-        KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
-        Parameters const& InitialParameters,
-        KAllocator& Allocator,
-        std::uint32_t Tag
+        /* [out] */ KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
+        /* [in] */ Parameters const& InitialParameters,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t Tag
         );
 
     //
@@ -350,7 +350,7 @@ public:
 
     ktl::StatusCode
     AllocateTimerInstance(
-        KSharedPtr<TimerInstance>& Timer
+        /* [out] */ KSharedPtr<TimerInstance>& Timer
         );
 
     std::uint32_t GetCurrentTimeInterval() { return(_CurrentTimeInterval); };

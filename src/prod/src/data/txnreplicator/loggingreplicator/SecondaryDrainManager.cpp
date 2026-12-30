@@ -27,15 +27,15 @@ using namespace TestHooks;
 Common::StringLiteral const TraceComponent("SecondaryDrainManager");
 
 SecondaryDrainManager::SharedAtomicLong::SPtr SecondaryDrainManager::SharedAtomicLong::Create(
-    long startingCount,
-    KAllocator & allocator)
+    /* [in] */ long startingCount,
+    /* [in] */ KAllocator & allocator)
 {
     SecondaryDrainManager::SharedAtomicLong * pointer = _new(SECONDARYDRAINMANAGER_TAG, allocator)SecondaryDrainManager::SharedAtomicLong(startingCount);
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return SecondaryDrainManager::SharedAtomicLong::SPtr(pointer);
 }
 
-SecondaryDrainManager::SharedAtomicLong::SharedAtomicLong(long startingCount)
+SecondaryDrainManager::SharedAtomicLong::SharedAtomicLong(/* [in] */ long startingCount)
     : long_(startingCount)
 {
 }
@@ -50,19 +50,19 @@ long SecondaryDrainManager::SharedAtomicLong::DecrementAndGet()
 }
 
 SecondaryDrainManager::SecondaryDrainManager(
-    PartitionedReplicaId const & traceId,
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    RoleContextDrainState & roleContextDrainState,
-    OperationProcessor & recordsProcessor,
-    IStateReplicator & fabricReplicator,
-    IBackupLog & backupManager,
-    CheckpointManager & checkpointManager,
-    TransactionManager & transactionManager,
-    ReplicatedLogManager & replicatedLogManager,
-    IStateProviderManager & stateManager,
-    RecoveryManager & recoveryManager,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ RoleContextDrainState & roleContextDrainState,
+    /* [in] */ OperationProcessor & recordsProcessor,
+    /* [in] */ IStateReplicator & fabricReplicator,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ CheckpointManager & checkpointManager,
+    /* [in] */ TransactionManager & transactionManager,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ RecoveryManager & recoveryManager,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -112,20 +112,20 @@ SecondaryDrainManager::~SecondaryDrainManager()
 }
 
 SecondaryDrainManager::SPtr SecondaryDrainManager::Create(
-    PartitionedReplicaId const & traceId,
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    RoleContextDrainState & roleContextDrainState,
-    OperationProcessor & recordsProcessor,
-    IStateReplicator & fabricReplicator,
-    IBackupLog & backupManager,
-    CheckpointManager & checkpointManager,
-    TransactionManager & transactionManager,
-    ReplicatedLogManager & replicatedLogManager,
-    IStateProviderManager & stateManager,
-    RecoveryManager & recoveryManager,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ RoleContextDrainState & roleContextDrainState,
+    /* [in] */ OperationProcessor & recordsProcessor,
+    /* [in] */ IStateReplicator & fabricReplicator,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ CheckpointManager & checkpointManager,
+    /* [in] */ TransactionManager & transactionManager,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ RecoveryManager & recoveryManager,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     SecondaryDrainManager * pointer = _new(SECONDARYDRAINMANAGER_TAG, allocator)SecondaryDrainManager(
         traceId,
@@ -163,7 +163,7 @@ void SecondaryDrainManager::InitializeCopyAndReplicationDrainTcs()
 }
 
 void SecondaryDrainManager::OnSuccessfulRecovery(
-    std::int64_t recoveredLsn)
+    /* [in] */ std::int64_t recoveredLsn)
 {
     readConsistentAfterLsn_ = recoveredLsn;
 }
@@ -266,7 +266,7 @@ Task SecondaryDrainManager::BuildSecondaryAsync()
 }
 
 bool SecondaryDrainManager::CopiedUpdateEpoch(
-    UpdateEpochLogRecord & record)
+    /* [in] */ UpdateEpochLogRecord & record)
 {
     UpdateEpochLogRecord::SPtr recordPtr = &record;
     ASSERT_IFNOT(
@@ -330,7 +330,7 @@ bool SecondaryDrainManager::CopiedUpdateEpoch(
 }
 
 Awaitable<ktl::StatusCode> SecondaryDrainManager::CopyOrBuildReplicaAsync(
-    IOperationStream & copyStream)
+    /* [in] */ IOperationStream & copyStream)
 {
     IOperationStream::SPtr copyStreamPtr = &copyStream;
     IOperation::SPtr operation = nullptr;
@@ -531,10 +531,10 @@ Awaitable<ktl::StatusCode> SecondaryDrainManager::CopyOrBuildReplicaAsync(
 }
 
 Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainCopyStreamAsync(
-    IOperationStream & copyStream,
-    IOperation * operation,
-    BeginCheckpointLogRecord * copiedCheckpointRecord,
-    bool renamedCopyLogSuccessfully)
+    /* [in] */ IOperationStream & copyStream,
+    /* [in] */ IOperation * operation,
+    /* [in] */ BeginCheckpointLogRecord * copiedCheckpointRecord,
+    /* [in] */ bool renamedCopyLogSuccessfully)
 {
     BeginCheckpointLogRecord::SPtr copiedCheckpointRecordSPtr = copiedCheckpointRecord;
     IOperation::SPtr operationPtr = operation;
@@ -723,9 +723,9 @@ Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainCopyStreamAsync(
 }
 
 Task SecondaryDrainManager::AwaitFlushingCopiedRecordTask(
-    LogicalLogRecord & copiedRecord,
-    SharedAtomicLong & flushesOutstanding,
-    ktl::AwaitableCompletionSource<void> & allRecordsFlushedTcs)
+    /* [in] */ LogicalLogRecord & copiedRecord,
+    /* [in][out] */ SharedAtomicLong & flushesOutstanding,
+    /* [in] */ ktl::AwaitableCompletionSource<void> & allRecordsFlushedTcs)
 {
     KCoShared$ApiEntry();
 
@@ -759,10 +759,10 @@ Task SecondaryDrainManager::AwaitFlushingCopiedRecordTask(
 }
 
 Task SecondaryDrainManager::AcknowledgeCopyOperationTask(
-    AwaitableCompletionSource<void> & allRecordsFlushedTcs,
-    IOperation & operation,
-    Common::atomic_long & acksOutstanding,
-    AwaitableCompletionSource<void> & allOperationsAckedTcs)
+    /* [in] */ AwaitableCompletionSource<void> & allRecordsFlushedTcs,
+    /* [in] */ IOperation & operation,
+    /* [in][out] */ Common::atomic_long & acksOutstanding,
+    /* [in] */ AwaitableCompletionSource<void> & allOperationsAckedTcs)
 {
     KCoShared$ApiEntry();
 
@@ -796,7 +796,7 @@ Task SecondaryDrainManager::AcknowledgeCopyOperationTask(
     co_return;
 }
 
-Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainReplicationStreamAsync(IOperationStream & replicationStream)
+Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainReplicationStreamAsync(/* [in] */ IOperationStream & replicationStream)
 {
     IOperationStream::SPtr replicationStreamPtr = &replicationStream;
 
@@ -918,12 +918,12 @@ Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainReplicationStreamAsync(IO
 }
 
 Task SecondaryDrainManager::AwaitFlushingReplicatedRecordTask(
-    LogicalLogRecord & replicatedRecord,
-    IOperation & operation,
-    std::int64_t operationSize,
-    Common::atomic_long & acksOutstanding,
-    Common::atomic_long & bytesOutstanding,
-    AwaitableCompletionSource<void> & allOperationsAckedTcs)
+    /* [in] */ LogicalLogRecord & replicatedRecord,
+    /* [in] */ IOperation & operation,
+    /* [in] */ std::int64_t operationSize,
+    /* [in][out] */ Common::atomic_long & acksOutstanding,
+    /* [in][out] */ Common::atomic_long & bytesOutstanding,
+    /* [in] */ AwaitableCompletionSource<void> & allOperationsAckedTcs)
 {
     KCoShared$ApiEntry();
 
@@ -984,8 +984,8 @@ Task SecondaryDrainManager::AwaitFlushingReplicatedRecordTask(
 }
 
 Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainStateStreamAsync(
-    IOperationStream & copyStateStream,
-    IOperation::SPtr & result)
+    /* [in] */ IOperationStream & copyStateStream,
+    /* [out] */ IOperation::SPtr & result)
 {
     result = nullptr;
     IOperationStream::SPtr copyStateStreamPtr = &copyStateStream;
@@ -1102,7 +1102,7 @@ Awaitable<ktl::StatusCode> SecondaryDrainManager::DrainStateStreamAsync(
     co_return status;
 }
 
-Awaitable<void> SecondaryDrainManager::LogLogicalRecordOnSecondaryAsync(LogicalLogRecord & record)
+Awaitable<void> SecondaryDrainManager::LogLogicalRecordOnSecondaryAsync(/* [in] */ LogicalLogRecord & record)
 {
     LogicalLogRecord::SPtr recordPtr = &record;
     std::int64_t recordLsn = recordPtr->Lsn;
@@ -1148,7 +1148,7 @@ Awaitable<void> SecondaryDrainManager::LogLogicalRecordOnSecondaryAsync(LogicalL
     co_return;
 }
 
-void SecondaryDrainManager::StartLoggingOnSecondary(LogicalLogRecord & record)
+void SecondaryDrainManager::StartLoggingOnSecondary(/* [in] */ LogicalLogRecord & record)
 {
     LogicalLogRecord::SPtr recordPtr = &record;
     switch (recordPtr->RecordType)
@@ -1202,7 +1202,7 @@ void SecondaryDrainManager::StartLoggingOnSecondary(LogicalLogRecord & record)
     checkpointManager_->InsertPhysicalRecordsIfNecessaryOnSecondary(copiedUptoLsn_, roleContextDrainState_->DrainStream, *recordPtr);
 }
 
-Awaitable<ktl::StatusCode> SecondaryDrainManager::TruncateTailAsync(std::int64_t tailLsn)
+Awaitable<ktl::StatusCode> SecondaryDrainManager::TruncateTailAsync(/* [in] */ std::int64_t tailLsn)
 {
     EventSource::Events->TruncateTail(
         TracePartitionId,
@@ -1273,8 +1273,8 @@ Awaitable<ktl::StatusCode> SecondaryDrainManager::TruncateTailAsync(std::int64_t
 }
 
 Awaitable<ktl::StatusCode> SecondaryDrainManager::TruncateTailIfNecessary(
-    IOperationStream & copyStream,
-    IOperation::SPtr & result)
+    /* [in] */ IOperationStream & copyStream,
+    /* [out] */ IOperation::SPtr & result)
 {
     result = nullptr;
     IOperationStream::SPtr copyStreamPtr = &copyStream;
@@ -1333,7 +1333,7 @@ Awaitable<ktl::StatusCode> SecondaryDrainManager::TruncateTailIfNecessary(
     co_return status;
 }
 
-void SecondaryDrainManager::ProcessDuplicateRecord(LogRecord & record)
+void SecondaryDrainManager::ProcessDuplicateRecord(/* [in] */ LogRecord & record)
 {
     LogRecord::SPtr recordPtr = &record;
 

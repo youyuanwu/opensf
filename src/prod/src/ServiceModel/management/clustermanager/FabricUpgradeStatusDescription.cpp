@@ -126,9 +126,9 @@ FabricUpgradeState::Enum FabricUpgradeStatusDescription::GetUpgradeState() const
 }
 
 void FabricUpgradeStatusDescription::GetUpgradeDomains(
-    wstring &inProgressDomain,
-    vector<wstring> &pendingDomains,
-    vector<wstring> &completedDomains) const
+    /* [out] */ wstring &inProgressDomain,
+    /* [out] */ vector<wstring> &pendingDomains,
+    /* [out] */ vector<wstring> &completedDomains) const
 {
     inProgressDomain = inProgressUpgradeDomain_;
     pendingDomains = pendingUpgradeDomains_;
@@ -138,8 +138,8 @@ void FabricUpgradeStatusDescription::GetUpgradeDomains(
 void FabricUpgradeStatusDescription::GetChangedUpgradeDomains(
     wstring const & prevInProgress,
     vector<wstring> const & prevCompleted,
-    wstring &changedInProgressDomain,
-    vector<wstring> &changedCompletedDomains) const
+    /* [out] */ wstring &changedInProgressDomain,
+    /* [out] */ vector<wstring> &changedCompletedDomains) const
 {
     UpgradeHelper::GetChangedUpgradeDomains(
         inProgressUpgradeDomain_,
@@ -256,8 +256,8 @@ FABRIC_UPGRADE_STATE FabricUpgradeStatusDescription::ToPublicUpgradeState() cons
 }
 
 void FabricUpgradeStatusDescription::ToPublicUpgradeDomains(
-    ScopedHeap & heap,
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     UpgradeHelper::ToPublicUpgradeDomains(
         heap,
@@ -268,12 +268,12 @@ void FabricUpgradeStatusDescription::ToPublicUpgradeDomains(
 }
 
 ErrorCode FabricUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     FabricCodeVersion const & prevTargetCodeVersion,
     FabricConfigVersion const & prevTargetConfigVersion,
     wstring const & prevInProgress,
     vector<wstring> const & prevCompleted,
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     if (prevTargetCodeVersion != this->GetTargetCodeVersion())
     {
@@ -309,8 +309,8 @@ wchar_t const * FabricUpgradeStatusDescription::ToPublicNextUpgradeDomain() cons
 }
 
 void FabricUpgradeStatusDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_UPGRADE_PROGRESS & progressResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_PROGRESS & progressResult) const
 {
     if (upgradeDescription_)
     {

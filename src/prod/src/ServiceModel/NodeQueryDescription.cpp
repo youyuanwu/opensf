@@ -78,7 +78,7 @@ Common::ErrorCode NodeQueryDescription::FromPublicApi(FABRIC_NODE_QUERY_DESCRIPT
     return ErrorCode::Success();
 }
 
-void NodeQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void NodeQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     if (!nodeNameFilter_.empty())
     {

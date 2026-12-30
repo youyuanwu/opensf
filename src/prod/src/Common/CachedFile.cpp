@@ -92,9 +92,9 @@ private:
 };
 
 ErrorCode CachedFile::Create(
-    wstring const & filePath,
-    CachedFileReadCallback const & readCallback,
-    CachedFileSPtr & cachedFileSPtr
+    /* [in] */ wstring const & filePath,
+    /* [in] */ CachedFileReadCallback const & readCallback,
+    /* [out] */ CachedFileSPtr & cachedFileSPtr
     )
 {
     if(readCallback == nullptr)
@@ -129,7 +129,7 @@ CachedFile::~CachedFile ()
     this->changeMonitor_->Close().ReadValue();
 }
 
-ErrorCode CachedFile::ReadFileContent(std::wstring & content)
+ErrorCode CachedFile::ReadFileContent(/* [out] */ std::wstring & content)
 {
     {
         // Directly read from cache if it is valid

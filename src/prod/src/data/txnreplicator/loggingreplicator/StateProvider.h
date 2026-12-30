@@ -41,21 +41,21 @@ namespace Data
             // ComTransactionalReplicator.Test.cpp test case for create and delete found this bug
             // 
             static IStateProvider::SPtr Create(
-                LoggingReplicatorImpl & loggingReplicator,
-                KAllocator & allocator);
+                /* [in] */ LoggingReplicatorImpl & loggingReplicator,
+                /* [in] */ KAllocator & allocator);
             
             void Dispose() override;
 
-            HRESULT CreateAsyncOnDataLossContext(AsyncOnDataLossContext::SPtr & asyncContext) override;
+            HRESULT CreateAsyncOnDataLossContext(/* [out] */ AsyncOnDataLossContext::SPtr & asyncContext) override;
 
-            HRESULT CreateAsyncUpdateEpochContext(AsyncUpdateEpochContext::SPtr & asyncContext) override;
+            HRESULT CreateAsyncUpdateEpochContext(/* [out] */ AsyncUpdateEpochContext::SPtr & asyncContext) override;
 
-            HRESULT GetCopyContext(TxnReplicator::IOperationDataStream::SPtr & copyContextStream) override;
+            HRESULT GetCopyContext(/* [out] */ TxnReplicator::IOperationDataStream::SPtr & copyContextStream) override;
 
             HRESULT GetCopyState(
-                FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-                TxnReplicator::OperationDataStream & copyContextStream,
-                TxnReplicator::IOperationDataStream::SPtr & copyStateStream) override;
+                /* [in] */ FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+                /* [in] */ TxnReplicator::OperationDataStream & copyContextStream,
+                /* [out] */ TxnReplicator::IOperationDataStream::SPtr & copyStateStream) override;
 
             HRESULT GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER * lsn) override;
 
@@ -63,13 +63,13 @@ namespace Data
 
         private:
 
-            StateProvider(LoggingReplicatorImpl & loggingReplicator);
+            StateProvider(/* [in] */ LoggingReplicatorImpl & loggingReplicator);
 
-            ktl::Awaitable<NTSTATUS> OnDataLossAsync(bool & result);
+            ktl::Awaitable<NTSTATUS> OnDataLossAsync(/* [out] */ bool & result);
 
             ktl::Awaitable<NTSTATUS> UpdateEpochAsync(
-                FABRIC_EPOCH const * epoch,
-                LONG64 lastLsnInPreviousEpoch);
+                /* [in] */ FABRIC_EPOCH const * epoch,
+                /* [in] */ LONG64 lastLsnInPreviousEpoch);
 
             HRESULT Test_GetInjectedFault(std::wstring const & tag);
 
@@ -83,10 +83,10 @@ namespace Data
             public:
 
                 HRESULT StartUpdateEpoch(
-                    FABRIC_EPOCH const & epoch,
-                    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-                    KAsyncContextBase * const parentAsyncContext,
-                    KAsyncContextBase::CompletionCallback callback) override;
+                    /* [in] */ FABRIC_EPOCH const & epoch,
+                    /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+                    /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback callback) override;
 
             protected:
 
@@ -113,11 +113,11 @@ namespace Data
             public:
 
                 HRESULT StartOnDataLoss(
-                    KAsyncContextBase * const parentAsyncContext,
-                    KAsyncContextBase::CompletionCallback callback)override;
+                    /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback callback)override;
 
                 HRESULT GetResult(
-                    BOOLEAN & isStateChanged)override;
+                    /* [out] */ BOOLEAN & isStateChanged)override;
 
             protected:
 

@@ -111,7 +111,7 @@ std::wstring EntityHealthBase::GetStatsString() const
     return description;
 }
 
-void EntityHealthBase::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void EntityHealthBase::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

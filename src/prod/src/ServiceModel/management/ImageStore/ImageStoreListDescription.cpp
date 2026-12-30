@@ -33,7 +33,7 @@ ImageStoreListDescription::ImageStoreListDescription(
 {
 }
 
-Common::ErrorCode ImageStoreListDescription::FromPublicApi(FABRIC_IMAGE_STORE_LIST_DESCRIPTION const & listDes)
+Common::ErrorCode ImageStoreListDescription::FromPublicApi(/* [in] */ FABRIC_IMAGE_STORE_LIST_DESCRIPTION const & listDes)
 {
     auto hr = StringUtility::LpcwstrToWstring(listDes.RemoteLocation, true, remoteLocation_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
@@ -45,7 +45,7 @@ Common::ErrorCode ImageStoreListDescription::FromPublicApi(FABRIC_IMAGE_STORE_LI
     return ErrorCodeValue::Success;
 }
 
-void ImageStoreListDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_IMAGE_STORE_LIST_DESCRIPTION & listDes) const
+void ImageStoreListDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_IMAGE_STORE_LIST_DESCRIPTION & listDes) const
 {
     listDes.RemoteLocation = heap.AddString(remoteLocation_);
     listDes.ContinuationToken = heap.AddString(continuationToken_);

@@ -114,7 +114,7 @@ wstring CodePackageIdentifier::ToString() const
     return (ServicePackageId.ToString() + L":" + CodePackageName);
 }
 
-ErrorCode CodePackageIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, CodePackageIdentifier & codePackageIdentifier)
+ErrorCode CodePackageIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, /* [out] */ CodePackageIdentifier & codePackageIdentifier)
 {
     auto codePackageNameIterator = envMap.find(CodePackageIdentifier::EnvVarName_CodePackageName);
 

@@ -15,8 +15,8 @@ namespace Management
         public:
 
             ProcessUpgradeContextAsyncOperationBase(
-                RolloutManager &,
-                TUpgradeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ TUpgradeContext &,
                 std::string const & traceComponent,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -72,8 +72,8 @@ namespace Management
             virtual Common::TimeSpan GetUpgradeStatusPollInterval() = 0;
             virtual Common::TimeSpan GetHealthCheckInterval() = 0;
 
-            virtual Common::ErrorCode LoadRollforwardMessageBody(TUpgradeRequestBody &) = 0;
-            virtual Common::ErrorCode LoadRollbackMessageBody(TUpgradeRequestBody &) = 0;
+            virtual Common::ErrorCode LoadRollforwardMessageBody(/* [out] */ TUpgradeRequestBody &) = 0;
+            virtual Common::ErrorCode LoadRollbackMessageBody(/* [out] */ TUpgradeRequestBody &) = 0;
 
             virtual void TraceQueryableUpgradeStart() = 0;
             virtual void TraceQueryableUpgradeDomainComplete(std::vector<std::wstring> & recentlyCompletedUDs) = 0;
@@ -99,14 +99,14 @@ namespace Management
 
             virtual Common::ErrorCode EvaluateHealth(
                 Common::AsyncOperationSPtr const &,
-                bool & isHealthy,
-                std::vector<ServiceModel::HealthEvaluation> &) = 0;
+                /* [out] */ bool & isHealthy,
+                /* [out] */ std::vector<ServiceModel::HealthEvaluation> &) = 0;
 
             virtual Common::ErrorCode LoadVerifiedUpgradeDomains(
-                Store::StoreTransaction &,
-                std::vector<std::wstring> &) = 0;
+                /* [in] */ Store::StoreTransaction &,
+                /* [out] */ std::vector<std::wstring> &) = 0;
             virtual Common::ErrorCode UpdateVerifiedUpgradeDomains(
-                Store::StoreTransaction &,
+                /* [in] */ Store::StoreTransaction &,
                 std::vector<std::wstring> &&) = 0;
 
             virtual void StartSendRequest(Common::AsyncOperationSPtr const &);
@@ -216,7 +216,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
 
             template <class TStoreData>
-            Common::ErrorCode ClearVerifiedUpgradeDomains(Store::StoreTransaction const &, TStoreData &);
+            Common::ErrorCode ClearVerifiedUpgradeDomains(Store::StoreTransaction const &, /* [in][out] */ TStoreData &);
 
         protected:
 
@@ -241,7 +241,7 @@ namespace Management
             bool IsOverallUpgradeTimeoutExpired() const;
             bool IsUpgradeDomainTimeoutExpired() const;
             bool IsUpgradeTimeoutExpired() const;
-            bool IsUpgradeTimeoutExpired(UpgradeFailureReason::Enum &) const;
+            bool IsUpgradeTimeoutExpired(/* [out] */ UpgradeFailureReason::Enum &) const;
 
             Common::TimeSpan GetCommunicationTimeout() const;
             Common::TimeSpan GetImageBuilderTimeout() const;
@@ -270,7 +270,7 @@ namespace Management
 
             void ScheduleCheckHealth(Common::TimeSpan const delay, Common::AsyncOperationSPtr const &);
 
-            bool TryGetRequestForFM(Common::AsyncOperationSPtr const &, Transport::MessageUPtr &);
+            bool TryGetRequestForFM(Common::AsyncOperationSPtr const &, /* [out] */ Transport::MessageUPtr &);
             void ModifyRequestToFMBodies();
             Common::ErrorCode LoadRollbackMessageBody();
 

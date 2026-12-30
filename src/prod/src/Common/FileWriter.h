@@ -27,9 +27,9 @@ namespace Common
 
         void WriteUnicodeBOM();
 
-        void WriteAsciiBuffer(std::span<char const> buffer) override;
+        void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) override;
 
-        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
+        void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) override;
 
         Common::ErrorCode TryOpen(
             std::wstring const& fileName,

@@ -51,9 +51,9 @@ BOOL APIENTRY DllMain(
 	/* [in] */ BOOLEAN isInternal,
     /* [in] */ LPCWSTR workingDirectory,    
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+    /* [in][size_is(connectionStringsSize)] */ const LPCWSTR *connectionStrings,
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **nativeImageStoreClient)
+    /* [retval][out][nullable_result] */ void **nativeImageStoreClient)
 {
     Common::DllConfig::GetConfig();
 
@@ -89,7 +89,7 @@ BOOL APIENTRY DllMain(
 	/* [in] */ BOOLEAN isInternal,
     /* [in] */ LPCWSTR workingDirectory,    
     /* [in] */ REFIID riid,
-    /* [retval][out] */ void **nativeImageStoreClient)
+    /* [retval][out][nullable_result] */ void **nativeImageStoreClient)
 {
     Common::DllConfig::GetConfig();
 

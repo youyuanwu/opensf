@@ -40,13 +40,13 @@ extern volatile bool KDbgMirrorToDebugger;
 // Function prototype for the trace callback into the trace provider
 //
 typedef void (*KtlTraceCallback)(
-    const wchar_t* TypeText,
-    std::uint16_t Level,
-    const char* Text
+    /* [in] */ const wchar_t* TypeText,
+    /* [in] */ std::uint16_t Level,
+    /* [in] */ const char* Text
    );
 
 extern void RegisterKtlTraceCallback(
-    KtlTraceCallback Callback
+    /* [in] */ KtlTraceCallback Callback
 );  
 
 extern KtlTraceCallback g_KtlTraceCallback;
@@ -58,9 +58,9 @@ inline bool IsKtlTraceCallbackEnabled()
 }
 
 inline void InvokeKtlTraceCallback(
-    const wchar_t* TypeText,
-    std::uint16_t Level,
-    const char* Text
+    /* [in] */ const wchar_t* TypeText,
+    /* [in] */ std::uint16_t Level,
+    /* [in] */ const char* Text
     )
 {
     (*g_KtlTraceCallback)(TypeText, Level, Text);
@@ -793,11 +793,11 @@ __KTraceCancelCalled(
 
 inline void
 KTraceConfigurationChange(
-    const char* ClassName,
-    void* Context,
-    const char* ParameterName,
-    std::uint64_t OldValue,
-    std::uint64_t NewValue
+    /* [in] */ const char* ClassName,
+    /* [in] */ void* Context,
+    /* [in] */ const char* ParameterName,
+    /* [in] */ std::uint64_t OldValue,
+    /* [in] */ std::uint64_t NewValue
     )
 /*++
  *

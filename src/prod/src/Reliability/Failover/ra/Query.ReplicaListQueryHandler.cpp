@@ -86,10 +86,10 @@ void ReplicaListQueryHandler::ProcessQuery(
 
 ErrorCode ReplicaListQueryHandler::ValidateAndGetParameters(
     QueryArgumentMap const & queryArgs,
-    wstring & applicationName,
-    wstring & serviceManifestName,
-    FailoverUnitId & failoverUnitId,
-    bool & isFailoverUnitProvided)
+    /* [out] */ wstring & applicationName,
+    /* [out] */ wstring & serviceManifestName,
+    /* [out] */ FailoverUnitId & failoverUnitId,
+    /* [out] */ bool & isFailoverUnitProvided)
 {
     queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestName);
 

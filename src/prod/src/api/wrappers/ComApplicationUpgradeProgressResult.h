@@ -40,13 +40,13 @@ namespace Api
         FABRIC_APPLICATION_UPGRADE_STATE STDMETHODCALLTYPE get_UpgradeState();
 
         HRESULT STDMETHODCALLTYPE GetUpgradeDomains(
-            ULONG * itemCount,
-            const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** value);
+            /* [out] */ ULONG * itemCount,
+            /* [out] */ const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** value);
 
         HRESULT STDMETHODCALLTYPE GetChangedUpgradeDomains(
-            IFabricApplicationUpgradeProgressResult * previousProgress,
-            ULONG * itemCount,
-            const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** bufferedItems);
+            /* [in] */ IFabricApplicationUpgradeProgressResult * previousProgress,
+            /* [out] */ ULONG * itemCount,
+            /* [out] */ const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** bufferedItems);
 
         FABRIC_ROLLING_UPGRADE_MODE STDMETHODCALLTYPE get_RollingUpgradeMode();
 

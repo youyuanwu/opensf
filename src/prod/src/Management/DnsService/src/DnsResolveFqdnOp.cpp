@@ -12,13 +12,13 @@ using namespace DNS;
 
 /*static*/
 void DnsResolveFqdnOp::Create(
-    DnsResolveFqdnOp::SPtr& spResolveOp,
-    KAllocator& allocator,
-    IDnsTracer& tracer,
-    INetIoManager& netIoManager,
-    IDnsParser& dnsParser,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [out] */ DnsResolveFqdnOp::SPtr& spResolveOp,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 )
 {
     spResolveOp = _new(TAG, allocator) DnsResolveFqdnOp(tracer, netIoManager, dnsParser, networkParams, params);
@@ -26,11 +26,11 @@ void DnsResolveFqdnOp::Create(
 }
 
 DnsResolveFqdnOp::DnsResolveFqdnOp(
-    IDnsTracer& tracer,
-    INetIoManager& netIoManager,
-    IDnsParser& dnsParser,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 ) : _tracer(tracer),
 _params(params),
 _netIoManager(netIoManager),
@@ -78,8 +78,8 @@ void DnsResolveFqdnOp::OnStart()
 //***************************************
 
 void DnsResolveFqdnOp::OnBeforeStateChange(
-    LPCWSTR fromState,
-    LPCWSTR toState
+    /* [in] */ LPCWSTR fromState,
+    /* [in] */ LPCWSTR toState
 )
 {
     _tracer.Trace(DnsTraceLevel_Noise,
@@ -222,11 +222,11 @@ void DnsResolveFqdnOp::OnStateEnter_End()
 
 
 void DnsResolveFqdnOp::StartResolve(
-    KAsyncContextBase* const parent,
-    KStringView& activityId,
-    KString& strQuestion,
-    DnsResolveFqdnOpCallback resolveCallback,
-    PVOID context
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in] */ KStringView& activityId,
+    /* [in] */ KString& strQuestion,
+    /* [in] */ DnsResolveFqdnOpCallback resolveCallback,
+    /* [in][optional] */ PVOID context
 )
 {
     _activityId = activityId;
@@ -238,9 +238,9 @@ void DnsResolveFqdnOp::StartResolve(
 }
 
 void DnsResolveFqdnOp::OnDnsRemoteQueryCompleted(
-    KBuffer& buffer,
-    ULONG numberOfBytesInBuffer,
-    PVOID context
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG numberOfBytesInBuffer,
+    /* [in][optional] */ PVOID context
 )
 {
     (void)context;

@@ -6,7 +6,7 @@
 #pragma once
 
 // bufferMax counts UTF-16 code units, including space for the terminator.
-extern "C" int LoadStringResource(unsigned id, wchar_t* buffer, int bufferMax);
+extern "C" int LoadStringResource(unsigned id, /* [out][size_is(bufferMax)] */ wchar_t* buffer, int bufferMax);
 
 #include <inc/resourceids.h>
 

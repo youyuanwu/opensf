@@ -64,7 +64,7 @@ std::wstring NetworkType::EnumToString(ServiceModel::NetworkType::Enum val)
     return result;
 }
 
-ErrorCode NetworkType::FromString(wstring const & value, Enum & val)
+ErrorCode NetworkType::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     vector<wstring> enumValues;
     StringUtility::Split<wstring>(value, enumValues, NetworkType::NetworkSeparator, true);

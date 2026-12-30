@@ -133,8 +133,8 @@ void ServiceScalingPolicyDescription::WriteTo(Common::TextWriter& w, Common::For
 }
 
 void ServiceScalingPolicyDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_SCALING_POLICY & scalingPolicy) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_SCALING_POLICY & scalingPolicy) const
 {
     if (trigger_)
     {

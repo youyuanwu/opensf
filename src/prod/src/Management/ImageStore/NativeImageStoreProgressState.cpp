@@ -150,7 +150,7 @@ void NativeImageStoreProgressState::StopDispatchingUpdates()
     eventHandler_ = INativeImageStoreProgressEventHandlerPtr();
 }
 
-bool NativeImageStoreProgressState::TryGetEventHandler(INativeImageStoreProgressEventHandlerPtr & result)
+bool NativeImageStoreProgressState::TryGetEventHandler(/* [out] */ INativeImageStoreProgressEventHandlerPtr & result)
 {
     AcquireReadLock lock(lock_);
 

@@ -72,7 +72,7 @@ QueryResult::~QueryResult()
 {
 }
 
-void QueryResult::ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT & queryResult)
+void QueryResult::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT & queryResult)
 {
     queryResult.Kind = resultKind_;
    

@@ -110,7 +110,7 @@ void ServiceAttributesStoreData::SetAttributes(
 Common::ErrorCode ServiceAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & isMatch) const
+    /* [out] */ bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ApplicationName)
@@ -145,7 +145,7 @@ Common::ErrorCode ServiceAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ServiceAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    std::wstring & attributeValue) const
+    /* [in][out] */ std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ApplicationName)
     {
@@ -199,7 +199,7 @@ std::wstring const & ServiceAttributesStoreData::get_Type() const
     return Constants::StoreType_ServiceHealthAttributes; 
 }
 
-void ServiceAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:instanceId=={2},appName={3},serviceTypeName={4},{5})",

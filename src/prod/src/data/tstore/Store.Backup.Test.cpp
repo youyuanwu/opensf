@@ -46,7 +46,7 @@ namespace TStoreTests
             Cleanup();
         }
 
-        KString::SPtr CreateBackupFolderNameString(KAllocator & allocator)
+        KString::SPtr CreateBackupFolderNameString(/* [in] */ KAllocator & allocator)
         {
             KString::SPtr backupDirectory;
 
@@ -71,7 +71,7 @@ namespace TStoreTests
             return backupDirectory.RawPtr();
         }
 
-        ktl::Awaitable<void> PerformBackupAsync(KString & backupDirectory)
+        ktl::Awaitable<void> PerformBackupAsync(/* [in] */ KString & backupDirectory)
         {
             // Ensure the Backup directory exists.
             if (!Common::Directory::Exists(backupDirectory.operator wchar_t const *()))
@@ -91,7 +91,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> RestoreFromBackupAsync(KString & backupDirectory)
+        ktl::Awaitable<void> RestoreFromBackupAsync(/* [in] */ KString & backupDirectory)
         {
             // Remove all state from this store, in preparation for the Restore.
             co_await Store->ChangeRoleAsync(FABRIC_REPLICA_ROLE_NONE, CancellationToken::None);
@@ -105,7 +105,7 @@ namespace TStoreTests
             co_return;
         }
 
-        KString::SPtr ToString(std::uint32_t seed)
+        KString::SPtr ToString(/* [in] */ std::uint32_t seed)
         {
             KString::SPtr value;
             auto str = Common::wformatString("{0}", seed);

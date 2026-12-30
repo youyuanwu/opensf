@@ -50,8 +50,8 @@ DeployedApplicationQueryResult::DeployedApplicationQueryResult(
 }
 
 void DeployedApplicationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM & publicDeployedApplicationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM & publicDeployedApplicationQueryResult) const
 {
     publicDeployedApplicationQueryResult.ApplicationName = heap.AddString(applicationName_);
     publicDeployedApplicationQueryResult.ApplicationTypeName = heap.AddString(applicationTypeName_);
@@ -87,7 +87,7 @@ std::wstring DeployedApplicationQueryResult::ToString() const
     return wformatString(*this);
 }
 
-Common::ErrorCode DeployedApplicationQueryResult::FromPublicApi(FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM const & publicDeployedApplicationQueryResult)
+Common::ErrorCode DeployedApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM const & publicDeployedApplicationQueryResult)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDeployedApplicationQueryResult.ApplicationName, false, applicationName_);
     if (!error.IsSuccess()) { return error; }

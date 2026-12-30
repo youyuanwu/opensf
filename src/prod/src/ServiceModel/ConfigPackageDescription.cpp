@@ -125,10 +125,10 @@ ErrorCode ConfigPackageDescription::FromPublicApi(FABRIC_CONFIGURATION_PACKAGE_D
 }
 
 void ConfigPackageDescription::ToPublicApi(
-    ScopedHeap & heap,
-    std::wstring const& serviceManifestName,
-    wstring const& serviceManifestVersion,
-    FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION & publicDescription) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in] */ std::wstring const& serviceManifestName,
+    /* [in] */ wstring const& serviceManifestVersion,
+    /* [out] */ FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Version = heap.AddString(this->Version);

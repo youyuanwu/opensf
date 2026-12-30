@@ -47,10 +47,10 @@ KReadCache::~KReadCache(
 }
 
 KReadCache::KReadCache(
-    std::uint64_t TotalCacheSize,
-    std::uint64_t TargetBurstCacheSize,
-    std::uint32_t CorrelatedReferenceTimeoutInSeconds,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint64_t TotalCacheSize,
+    /* [in] */ std::uint64_t TargetBurstCacheSize,
+    /* [in] */ std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+    /* [in] */ std::uint32_t AllocationTag
     ) :
     _RangeCompare(&CacheItem::RangeCompare),
     _LruKCompare(&CacheItem::LruKCompare),
@@ -63,12 +63,12 @@ KReadCache::KReadCache(
 
 ktl::StatusCode
 KReadCache::Create(
-    std::uint64_t TotalCacheSize,
-    std::uint64_t TargetBurstCacheSize,
-    KReadCache::SPtr& ReadCache,
-    std::uint32_t CorrelatedReferenceTimeoutInSeconds,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint64_t TotalCacheSize,
+    /* [in] */ std::uint64_t TargetBurstCacheSize,
+    /* [out] */ KReadCache::SPtr& ReadCache,
+    /* [in] */ std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -125,8 +125,8 @@ Return Value:
 
 void
 KReadCache::SetCacheSize(
-    std::uint64_t TotalCacheSize,
-    std::uint64_t TargetBurstCacheSize
+    /* [in] */ std::uint64_t TotalCacheSize,
+    /* [in] */ std::uint64_t TargetBurstCacheSize
     )
 
 /*++
@@ -165,8 +165,8 @@ Return Value:
 
 void
 KReadCache::QueryCacheSize(
-    std::uint64_t& TotalCacheSize,
-    std::uint64_t& TargetBurstCacheSize
+    /* [out] */ std::uint64_t& TotalCacheSize,
+    /* [out] */ std::uint64_t& TargetBurstCacheSize
     )
 
 /*++
@@ -198,8 +198,8 @@ Return Value:
 
 void
 KReadCache::QueryCacheUsage(
-    std::uint64_t& TotalCacheUsage,
-    std::uint64_t& BurstCacheUsage
+    /* [out] */ std::uint64_t& TotalCacheUsage,
+    /* [out] */ std::uint64_t& BurstCacheUsage
     )
 
 /*++
@@ -231,9 +231,9 @@ Return Value:
 
 ktl::StatusCode
 KReadCache::Add(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    KIoBufferElement& IoBufferElement
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in][out] */ KIoBufferElement& IoBufferElement
     )
 
 /*++
@@ -302,10 +302,10 @@ Return Value:
 
 bool
 KReadCache::Query(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    std::uint64_t& ActualFileOffset,
-    KIoBufferElement::SPtr& IoBufferElement
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [out] */ std::uint64_t& ActualFileOffset,
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement
     )
 
 /*++
@@ -376,9 +376,9 @@ Return Value:
 
 bool
 KReadCache::QueryEqualOrNext(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    std::uint64_t& CacheItemFileOffset
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [out] */ std::uint64_t& CacheItemFileOffset
     )
 
 /*++
@@ -427,9 +427,9 @@ Return Value:
 
 void
 KReadCache::RemoveRange(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    std::uint64_t Length
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ std::uint64_t Length
     )
 
 /*++
@@ -466,8 +466,8 @@ Return Value:
 
 ktl::StatusCode
 KReadCache::AllocateRegisterForEviction(
-    RegisterForEvictionContext::SPtr& Async,
-    std::uint32_t AllocationTag
+    /* [out] */ RegisterForEvictionContext::SPtr& Async,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -506,11 +506,11 @@ Return Value:
 
 void
 KReadCache::RegisterForEviction(
-    RegisterForEvictionContext& Async,
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* const ParentAsync
+    /* [in][out] */ RegisterForEvictionContext& Async,
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync
     )
 
 /*++
@@ -559,7 +559,7 @@ Return Value:
 
 void
 KReadCache::Touch(
-    RegisterForEvictionContext& Async
+    /* [in] */ RegisterForEvictionContext& Async
     )
 
 /*++
@@ -590,10 +590,10 @@ Return Value:
 
 void
 KReadCache::Initialize(
-    std::uint64_t TotalCacheSize,
-    std::uint64_t TargetBurstCacheSize,
-    std::uint32_t CorrelatedReferenceTimeoutInSeconds,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint64_t TotalCacheSize,
+    /* [in] */ std::uint64_t TargetBurstCacheSize,
+    /* [in] */ std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     _TotalCacheSize = TotalCacheSize;
@@ -607,7 +607,7 @@ KReadCache::Initialize(
 
 void
 KReadCache::AdjustCacheUsage(
-    CacheItemList& DeleteList
+    /* [in][out] */ CacheItemList& DeleteList
     )
 
 /*++
@@ -701,7 +701,7 @@ Notes:
 
 void
 KReadCache::DeleteCacheItems(
-    CacheItemList& DeleteList
+    /* [in][out] */ CacheItemList& DeleteList
     )
 
 /*++
@@ -731,10 +731,10 @@ Return Value:
 
 void
 KReadCache::RemoveRangeHelper(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    std::uint64_t Length,
-    CacheItemList& DeleteList
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ std::uint64_t Length,
+    /* [in][out] */ CacheItemList& DeleteList
     )
 
 /*++
@@ -826,9 +826,9 @@ KReadCache::RegisterForEvictionContext::Initialize(
 
 void
 KReadCache::RegisterForEvictionContext::InitializeForRegister(
-    KReadCache& ReadCache,
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset
+    /* [in][out] */ KReadCache& ReadCache,
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset
     )
 {
     _ReadCache = &ReadCache;
@@ -928,19 +928,19 @@ KReadCache::CacheItem::~CacheItem(
 }
 
 KReadCache::CacheItem::CacheItem(
-    KReadCache& ReadCache,
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    KIoBufferElement& IoBufferElement
+    /* [in] */ KReadCache& ReadCache,
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ KIoBufferElement& IoBufferElement
     ) : _EvictionNotificationList(FIELD_OFFSET(RegisterForEvictionContext, RegisterForEvictionListEntry))
 {
     Initialize(ReadCache, FileId, FileOffset, IoBufferElement);
 }
 
 KReadCache::CacheItem::CacheItem(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    std::uint64_t Length
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ std::uint64_t Length
     ) : _EvictionNotificationList(FIELD_OFFSET(RegisterForEvictionContext, RegisterForEvictionListEntry))
 {
     Initialize(FileId, FileOffset, Length);
@@ -948,7 +948,7 @@ KReadCache::CacheItem::CacheItem(
 
 void
 KReadCache::CacheItem::UpdateHistory(
-    bool BypassCorrelatedReferenceCheck
+    /* [in] */ bool BypassCorrelatedReferenceCheck
     )
 
 /*++
@@ -1161,8 +1161,8 @@ Return Value:
 
 std::int32_t
 KReadCache::CacheItem::RangeCompare(
-    CacheItem& First,
-    CacheItem& Second
+    /* [in] */ CacheItem& First,
+    /* [in] */ CacheItem& Second
     )
 
 /*++
@@ -1218,8 +1218,8 @@ Return Value:
 
 std::int32_t
 KReadCache::CacheItem::LruKCompare(
-    CacheItem& First,
-    CacheItem& Second
+    /* [in] */ CacheItem& First,
+    /* [in] */ CacheItem& Second
     )
 
 /*++
@@ -1261,10 +1261,10 @@ Return Value:
 
 void
 KReadCache::CacheItem::Initialize(
-    KReadCache& ReadCache,
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    KIoBufferElement& IoBufferElement
+    /* [in] */ KReadCache& ReadCache,
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ KIoBufferElement& IoBufferElement
     )
 {
     std::uint32_t i;
@@ -1285,9 +1285,9 @@ KReadCache::CacheItem::Initialize(
 
 void
 KReadCache::CacheItem::Initialize(
-    const opensf::guid& FileId,
-    std::uint64_t FileOffset,
-    std::uint64_t Length
+    /* [in] */ const opensf::guid& FileId,
+    /* [in] */ std::uint64_t FileOffset,
+    /* [in] */ std::uint64_t Length
     )
 {
     std::uint32_t i;

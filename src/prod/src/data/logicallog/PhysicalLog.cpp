@@ -18,10 +18,10 @@ Common::StringLiteral const TraceComponent("PhysicalLog");
 
 FAILABLE
 PhysicalLog::PhysicalLog(
-    LogManager& manager,
-    KGuid id,
-    KString const & path,
-    KtlLogContainer& underlyingContainer)
+    /* [in] */ LogManager& manager,
+    /* [in] */ KGuid id,
+    /* [in] */ KString const & path,
+    /* [in] */ KtlLogContainer& underlyingContainer)
     : nextHandleId_(0)
     , id_(id)
     , path_(&path)
@@ -38,13 +38,13 @@ PhysicalLog::~PhysicalLog()
 }
 
 ktl::StatusCode PhysicalLog::Create(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    LogManager& manager,
-    KGuid const & id,
-    KString const & path,
-    KtlLogContainer& underlyingContainer,
-    PhysicalLog::SPtr& physicalLog)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ LogManager& manager,
+    /* [in] */ KGuid const & id,
+    /* [in] */ KString const & path,
+    /* [in] */ KtlLogContainer& underlyingContainer,
+    /* [out] */ PhysicalLog::SPtr& physicalLog)
 {
     ktl::StatusCode status;
 
@@ -65,7 +65,7 @@ ktl::StatusCode PhysicalLog::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> PhysicalLog::OpenAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLog::OpenAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -99,7 +99,7 @@ void PhysicalLog::OnServiceOpen()
     CompleteOpen(STATUS_SUCCESS);
 }
 
-Awaitable<ktl::StatusCode> PhysicalLog::CloseAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLog::CloseAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -128,9 +128,9 @@ Awaitable<ktl::StatusCode> PhysicalLog::CloseAsync(CancellationToken const & can
 // todo: add locking asserts to onserviceclose
 
 Awaitable<ktl::StatusCode> PhysicalLog::GetHandle(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    CancellationToken const& cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -208,10 +208,10 @@ Awaitable<ktl::StatusCode> PhysicalLog::GetHandle(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnCloseHandle(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    PhysicalLogHandle& toClose,
-    CancellationToken const& cancellationToken,
-    bool& lastHandleClosed)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ PhysicalLogHandle& toClose,
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [out] */ bool& lastHandleClosed)
 {
     // close may be started but waiting for activities to be released
 
@@ -265,10 +265,10 @@ Awaitable<ktl::StatusCode> PhysicalLog::OnCloseHandle(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnCloseLogicalLog(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    LogicalLog& toClose,
-    CancellationToken const & cancellationToken,
-    bool& lastHandleClosed)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ LogicalLog& toClose,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ bool& lastHandleClosed)
 {
     // close may be started but waiting for activities to be released
 
@@ -348,17 +348,17 @@ Awaitable<ktl::StatusCode> PhysicalLog::OnCloseLogicalLog(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    PhysicalLogHandle& owningHandle,
-    KGuid const & logicalLogId,
-    KString::CSPtr & optionalLogStreamAlias,
-    KString const & path,
-    KBuffer::SPtr securityDescriptor,
-    std::int64_t maximumSize,
-    std::uint32_t maximumBlockSize,
-    LogCreationFlags creationFlags,
-    CancellationToken const & cancellationToken,
-    ILogicalLog::SPtr& logicalLog)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ PhysicalLogHandle& owningHandle,
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in][optional] */ KString::CSPtr & optionalLogStreamAlias,
+    /* [in] */ KString const & path,
+    /* [in][optional] */ KBuffer::SPtr securityDescriptor,
+    /* [in] */ std::int64_t maximumSize,
+    /* [in] */ std::uint32_t maximumBlockSize,
+    /* [in] */ LogCreationFlags creationFlags,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ ILogicalLog::SPtr& logicalLog)
 {
     // close may be started but waiting for activities to be released
 
@@ -589,11 +589,11 @@ Awaitable<ktl::StatusCode> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnOpenLogicalLogAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    PhysicalLogHandle& owningHandle,
-    KGuid const & logicalLogId,
-    CancellationToken const & cancellationToken,
-    ILogicalLog::SPtr& logicalLog)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ PhysicalLogHandle& owningHandle,
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ ILogicalLog::SPtr& logicalLog)
 {
     // close may be started but waiting for activities to be released
 
@@ -740,20 +740,20 @@ Awaitable<ktl::StatusCode> PhysicalLog::OnOpenLogicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnRemoveAliasAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    KString const & alias,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ KString const & alias,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     // todo: implement
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnReplaceAliasLogsAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    KString const & sourceLogAliasName,
-    KString const & logAliasName,
-    KString const & backupLogAliasName,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ KString const & sourceLogAliasName,
+    /* [in] */ KString const & logAliasName,
+    /* [in] */ KString const & backupLogAliasName,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     {
         AsyncLockBlock(lock_)
@@ -963,12 +963,12 @@ Awaitable<ktl::StatusCode> PhysicalLog::OnReplaceAliasLogsAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLog::OnRecoverAliasLogsAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    KString const & sourceLogAliasName,
-    KString const & logAliasName,
-    KString const & backupLogAliasName,
-    CancellationToken const & cancellationToken,
-    KGuid& logicalLogId)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ KString const & sourceLogAliasName,
+    /* [in] */ KString const & logAliasName,
+    /* [in] */ KString const & backupLogAliasName,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ KGuid& logicalLogId)
 {
     KtlLogContainer::AsyncResolveAliasContext::SPtr context;
     ktl::StatusCode status = underlyingContainer_->CreateAsyncResolveAliasContext(context);

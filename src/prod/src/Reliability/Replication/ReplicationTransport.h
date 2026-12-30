@@ -96,14 +96,14 @@ namespace Reliability
             Common::ErrorCode SetSecurity(Transport::SecuritySettings const& securitySettings);
 
             template <class T>
-            void RegisterMessageProcessor(T & messageProcessor);
+            void RegisterMessageProcessor(/* [in] */ T & messageProcessor);
 
             template <class T>
-            void UnregisterMessageProcessor(T & messageProcessor);
+            void UnregisterMessageProcessor(/* [in] */ T & messageProcessor);
 
             Common::ErrorCode Start(
-                std::wstring const & publishAddress,
-                Transport::SecuritySettings const & securitySettings = Transport::SecuritySettings());
+                /* [in] */ std::wstring const & publishAddress,
+                /* [in][optional] */ Transport::SecuritySettings const & securitySettings = Transport::SecuritySettings());
 
             void Stop();
 
@@ -113,7 +113,7 @@ namespace Reliability
                 KBuffer const & buffer,
                 Common::Guid const & partitionId,
                 Transport::ISendTarget::SPtr const & receiverTarget, 
-                Transport::MessageUPtr && message, Common::TimeSpan const & messageExpiration) const;
+                /* [in] */ Transport::MessageUPtr && message, Common::TimeSpan const & messageExpiration) const;
 
             KBuffer::SPtr CreateSharedHeaders(
                 ReplicationEndpointId const & sendActor,
@@ -132,22 +132,22 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER completedSequenceNumber = Constants::InvalidLSN);
 
             static bool GetReplicationBatchOperationFromMessage(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 OperationAckCallback const & ackCallback,
-                std::vector<ComOperationCPtr> & batchOperation,
-                FABRIC_EPOCH & epoch,
-                FABRIC_SEQUENCE_NUMBER & completedSequenceNumber);
+                /* [out] */ std::vector<ComOperationCPtr> & batchOperation,
+                /* [out] */ FABRIC_EPOCH & epoch,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & completedSequenceNumber);
 
             template <class T>
             static bool ReadInBodyOperationHeader(
-                Transport::Message & message,
-                std::vector<Common::const_buffer> & msgBuffers,
-                T & header);
+                /* [in] */ Transport::Message & message,
+                /* [in][out] */ std::vector<Common::const_buffer> & msgBuffers,
+                /* [out] */ T & header);
 
             static bool ReadOperationHeaderInBodyBytes(
-                Transport::Message & message,
-                std::vector<Common::const_buffer> & msgBuffers,
-                Common::ByteBuffer & bodyHeaderBytes);
+                /* [in] */ Transport::Message & message,
+                /* [in][out] */ std::vector<Common::const_buffer> & msgBuffers,
+                /* [out] */ Common::ByteBuffer & bodyHeaderBytes);
 
             static Transport::MessageUPtr CreateCopyOperationMessage(
                 ComOperationCPtr const & operation,
@@ -157,21 +157,21 @@ namespace Reliability
                 bool enableReplicationOperationHeaderInBody);
 
             static bool GetCopyOperationFromMessage(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 OperationAckCallback const & ackCallback,
-                ComOperationCPtr & operation,
-                FABRIC_REPLICA_ID & replicaId,
-                FABRIC_EPOCH & epoch,
-                bool & isLast);
+                /* [out] */ ComOperationCPtr & operation,
+                /* [out] */ FABRIC_REPLICA_ID & replicaId,
+                /* [out] */ FABRIC_EPOCH & epoch,
+                /* [out] */ bool & isLast);
 
             static Transport::MessageUPtr CreateCopyContextOperationMessage(
                 ComOperationCPtr const & operation,
                 bool isLast);
 
             static bool GetCopyContextOperationFromMessage(
-                Transport::Message & message,
-                ComOperationCPtr & operation,
-                bool & isLast);
+                /* [in] */ Transport::Message & message,
+                /* [out] */ ComOperationCPtr & operation,
+                /* [out] */ bool & isLast);
 
             static Transport::MessageUPtr CreateStartCopyMessage(
                 FABRIC_EPOCH const & epoch,
@@ -179,10 +179,10 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber);
             
             static void GetStartCopyFromMessage(
-                Transport::Message & message,
-                FABRIC_EPOCH & epoch,
-                FABRIC_REPLICA_ID & replicaId,
-                FABRIC_SEQUENCE_NUMBER & replicationStartSequenceNumber);
+                /* [in] */ Transport::Message & message,
+                /* [out] */ FABRIC_EPOCH & epoch,
+                /* [out] */ FABRIC_REPLICA_ID & replicaId,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationStartSequenceNumber);
             
             static Transport::MessageUPtr CreateInduceFaultMessage(
                 FABRIC_REPLICA_ID targetReplicaId, 
@@ -190,10 +190,10 @@ namespace Reliability
                 std::wstring const & reason);
 
             static void GetInduceFaultFromMessage(
-                Transport::Message & message,
-                FABRIC_REPLICA_ID & targetReplicaId,
-                Common::Guid & targetReplicaIncarnationId,
-                std::wstring & reason);
+                /* [in] */ Transport::Message & message,
+                /* [out] */ FABRIC_REPLICA_ID & targetReplicaId,
+                /* [out] */ Common::Guid & targetReplicaIncarnationId,
+                /* [out] */ std::wstring & reason);
            
             static Transport::MessageUPtr CreateAckMessage(
                 FABRIC_SEQUENCE_NUMBER replicationReceivedLSN, 
@@ -203,27 +203,27 @@ namespace Reliability
                 int errorCodeValue = 0);
 
             static void GetAckFromMessage(
-                Transport::Message & message,
-                FABRIC_SEQUENCE_NUMBER & replicationReceivedLSN,
-                FABRIC_SEQUENCE_NUMBER & replicationQuorumLSN,
-                FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-                FABRIC_SEQUENCE_NUMBER & copyQuorumLSN,
-                int & errorCodeValue);
+                /* [in] */ Transport::Message & message,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationReceivedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationQuorumLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & copyQuorumLSN,
+                /* [out] */ int & errorCodeValue);
 
             static Transport::MessageUPtr CreateCopyContextAckMessage(
                 FABRIC_SEQUENCE_NUMBER sequenceNumber,
                 int errorCodeValue);
 
             static void GetCopyContextAckFromMessage(
-                Transport::Message & message,
-                FABRIC_SEQUENCE_NUMBER & sequenceNumber,
-                int & errorCodeValue);
+                /* [in] */ Transport::Message & message,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+                /* [out] */ int & errorCodeValue);
 
             static Transport::MessageUPtr CreateRequestAckMessage();
 
             void GeneratePublishEndpoint(
                 ReplicationEndpointId const & uniqueId,
-                std::wstring & endpoint) const;
+                /* [out] */ std::wstring & endpoint) const;
 
         private:
             ReplicationTransport(
@@ -253,7 +253,7 @@ namespace Reliability
         }; // end class ReplicationTransport
                 
         template <class T>
-        void ReplicationTransport::RegisterMessageProcessor(T & messageProcessor)
+        void ReplicationTransport::RegisterMessageProcessor(/* [in] */ T & messageProcessor)
         {
             ReplicatorEventSource::Events->TransportRegister(
                 endpoint_,
@@ -272,9 +272,9 @@ namespace Reliability
 
         template <class T>
         bool ReplicationTransport::ReadInBodyOperationHeader(
-            Transport::Message & message,
-            std::vector<Common::const_buffer> & msgBuffers,
-            T & header)
+            /* [in] */ Transport::Message & message,
+            /* [in][out] */ std::vector<Common::const_buffer> & msgBuffers,
+            /* [out] */ T & header)
         {
             bool bodyHeaderDetected = false;
             Common::ByteBuffer bodyHeaderBytes;
@@ -302,7 +302,7 @@ namespace Reliability
 
         template <class T>
         void ReplicationTransport::UnregisterMessageProcessor(
-            T & messageProcessor)
+            /* [in] */ T & messageProcessor)
         {
             ReplicatorEventSource::Events->TransportUnregister(
                 endpoint_,

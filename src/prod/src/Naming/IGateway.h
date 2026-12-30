@@ -18,7 +18,7 @@ namespace Naming
 
         typedef std::function<Common::ErrorCode(
             Common::AsyncOperationSPtr const &, 
-            Transport::MessageUPtr & )> EndHandleGatewayRequestFunction;
+            /* [out] */ Transport::MessageUPtr & )> EndHandleGatewayRequestFunction;
 
         virtual bool RegisterGatewayMessageHandler(
             Transport::Actor::Enum actor,
@@ -36,7 +36,7 @@ namespace Naming
 
         virtual Common::ErrorCode EndDispatchGatewayMessage(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            Transport::MessageUPtr & reply) = 0;
+            /* [out] */ Transport::MessageUPtr & reply) = 0;
 
     };
 }

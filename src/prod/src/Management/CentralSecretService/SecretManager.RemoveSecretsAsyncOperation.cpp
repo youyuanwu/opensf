@@ -161,7 +161,7 @@ void SecretManager::RemoveSecretsAsyncOperation::CompleteStoreOperation(
 
 ErrorCode SecretManager::RemoveSecretsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    vector<SecretReference> & secretReferences)
+    /* [out] */ vector<SecretReference> & secretReferences)
 {
     auto removalOperationSPtr = AsyncOperation::End<SecretManager::RemoveSecretsAsyncOperation>(operationSPtr);
 

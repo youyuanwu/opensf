@@ -30,7 +30,7 @@ namespace Data
             /// 
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the OpenAsync operation</param>
-            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Abort the log manager handle synchronously.
@@ -54,19 +54,19 @@ namespace Data
             /// <param name="cancellationToken">Used to cancel the CreatePhysicalLogAsync operation</param>
             /// <returns>An open IPhysicalLog handle used to further manipulate the created physical log</returns>
             virtual ktl::Awaitable<ktl::StatusCode> CreateAndOpenPhysicalLogAsync(
-                KString const & pathToCommonContainer,
-                KGuid const & physicalLogId,
-                std::int64_t containerSize,
-                std::uint32_t maximumNumberStreams,
-                std::uint32_t maximumLogicalLogBlockSize,
-                LogCreationFlags creationFlags,
-                ktl::CancellationToken const & cancellationToken,
-                IPhysicalLogHandle::SPtr& physicalLog) = 0;
+                /* [in] */ KString const & pathToCommonContainer,
+                /* [in] */ KGuid const & physicalLogId,
+                /* [in] */ std::int64_t containerSize,
+                /* [in] */ std::uint32_t maximumNumberStreams,
+                /* [in] */ std::uint32_t maximumLogicalLogBlockSize,
+                /* [in] */ LogCreationFlags creationFlags,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ IPhysicalLogHandle::SPtr& physicalLog) = 0;
 
             // Create and open the physical log using the settings provided by FabricNode.
             virtual ktl::Awaitable<ktl::StatusCode> CreateAndOpenPhysicalLogAsync(
-                ktl::CancellationToken const & cancellationToken,
-                IPhysicalLogHandle::SPtr& physicalLog) = 0;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ IPhysicalLogHandle::SPtr& physicalLog) = 0;
 
             /// <summary>
             /// Opens an existing physical log. Once this operation completes, the returned IPhysicalLog represents the 
@@ -77,15 +77,15 @@ namespace Data
             /// <param name="cancellationToken">Used to cancel the OpenPhysicalLogAsync operation</param>
             /// <returns>An open IPhysicalLog handle used to further manipulate the opened physical log</returns>
             virtual ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogAsync(
-                KString const & pathToCommonPhysicalLog,
-                KGuid const & physicalLogId,
-                ktl::CancellationToken const & cancellationToken,
-                IPhysicalLogHandle::SPtr& physicalLog) = 0;
+                /* [in] */ KString const & pathToCommonPhysicalLog,
+                /* [in] */ KGuid const & physicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ IPhysicalLogHandle::SPtr& physicalLog) = 0;
 
             // Open the physical log using the settings provided by FabricNode.
             virtual ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogAsync(
-                ktl::CancellationToken const & cancellationToken,
-                IPhysicalLogHandle::SPtr& physicalLog) = 0;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ IPhysicalLogHandle::SPtr& physicalLog) = 0;
 
             /// <summary>
             /// Deletes an existing log container
@@ -94,12 +94,12 @@ namespace Data
             /// <param name="physicalLogId">Supplies ID (Guid) of the log container</param>
             /// <param name="cancellationToken">Used to cancel the DeletePhysicalLogAsync operation</param>
             virtual ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(
-                KString const & pathToCommonPhysicalLog,
-                KGuid const & physicalLogId,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KString const & pathToCommonPhysicalLog,
+                /* [in] */ KGuid const & physicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             // Delete the physical log using the settings provided by FabricNode.
-            virtual ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
         };
     }
 }

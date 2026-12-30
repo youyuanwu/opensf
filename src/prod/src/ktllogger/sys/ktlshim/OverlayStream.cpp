@@ -14,7 +14,7 @@
 import std;
 
 OverlayGlobalContext::OverlayGlobalContext(
-    KActivityId ActivityId
+    /* [in] */ KActivityId ActivityId
     ) :
     KAsyncGlobalContext(ActivityId)
 {
@@ -29,10 +29,10 @@ OverlayGlobalContext::~OverlayGlobalContext()
 }
 
 ktl::StatusCode OverlayGlobalContext::Create(
-    OverlayStream& OS,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    OverlayGlobalContext::SPtr& GlobalContext
+    /* [in] */ OverlayStream& OS,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ OverlayGlobalContext::SPtr& GlobalContext
     )
 {
     KActivityId activityId = KLoggerUtilities::ActivityIdFromStreamId(OS.GetStreamId());
@@ -61,16 +61,16 @@ const std::uint32_t OverlayStream::_ThrottleLinkageOffset = FIELD_OFFSET(Overlay
                                                                  _ThrottleListEntry);
 
 OverlayStream::OverlayStream(
-    OverlayLog& OverlayLog,
-    RvdLogManager& BaseLogManager,
-    RvdLog& BaseSharedLog,
-    const KtlLogStreamId& StreamId,
-    const KGuid& DiskId,
-    KString const * const Path,
-    std::uint32_t MaxRecordSize,
-    std::int64_t StreamSize,
-    std::uint32_t StreamMetadataSize,
-    ThrottledKIoBufferAllocator &ThrottledAllocator
+    /* [in] */ OverlayLog& OverlayLog,
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ RvdLog& BaseSharedLog,
+    /* [in] */ const KtlLogStreamId& StreamId,
+    /* [in] */ const KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ std::uint32_t MaxRecordSize,
+    /* [in] */ std::int64_t StreamSize,
+    /* [in] */ std::uint32_t StreamMetadataSize,
+    /* [in] */ ThrottledKIoBufferAllocator &ThrottledAllocator
     ) :
        _OutstandingDedicatedWriteTable(OverlayStream::AsyncDestagingWriteContextOverlay::GetDedicatedLinksOffset(),
                                        KNodeTable<AsyncDestagingWriteContextOverlay>::CompareFunction(
@@ -188,11 +188,11 @@ OverlayStream::~OverlayStream()
 //
 ktl::StatusCode
 OverlayStream::CreateUnderlyingService(
-    WrappedServiceBase::SPtr& Context,
-    ServiceWrapper& FreeService,
-    ServiceWrapper::Operation& OperationOpen,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ WrappedServiceBase::SPtr& Context,
+    /* [in] */ ServiceWrapper& FreeService,
+    /* [in] */ ServiceWrapper::Operation& OperationOpen,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -246,8 +246,8 @@ bool OverlayStream::IsUnderPressureToFlush()
 }
 
 void OverlayStream::DeleteTailTruncatedRecords(
-    bool ForSharedLog,
-    RvdLogAsn RecordAsn
+    /* [in] */ bool ForSharedLog,
+    /* [in] */ RvdLogAsn RecordAsn
     )
 {
     std::uint64_t version;
@@ -282,7 +282,7 @@ void OverlayStream::DeleteTailTruncatedRecords(
 }
 
 ktl::StatusCode OverlayStream::DetermineStreamTailAsn(
-    KtlLogAsn& StreamTailAsn
+    /* [out] */ KtlLogAsn& StreamTailAsn
     )
 {
     ktl::StatusCode status;
@@ -334,7 +334,7 @@ ktl::StatusCode OverlayStream::DetermineStreamTailAsn(
 
 void
 OverlayStream::DoCompleteOpen(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _OpenDedicatedLog = nullptr;
@@ -383,7 +383,7 @@ OverlayStream::DoCompleteOpen(
 
 void
 OverlayStream::OpenServiceFSM(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::OpenServiceCompletion);
@@ -1130,8 +1130,8 @@ CloseDedicatedContainer:
 
 void
 OverlayStream::OpenServiceReadRecordCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {    
     ktl::StatusCode status = Async.Status();
@@ -1157,8 +1157,8 @@ OverlayStream::OpenServiceReadRecordCompletion(
 
 void
 OverlayStream::OpenServiceCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -1186,7 +1186,7 @@ OverlayStream::OnServiceReuse(
 //
 void
 OverlayStream::CloseServiceFSM(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CloseServiceCompletion);
@@ -1273,8 +1273,8 @@ OverlayStream::CloseServiceFSM(
 
 void
 OverlayStream::CloseServiceCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -1315,9 +1315,9 @@ OverlayStream::ReleaseRequestRef()
 
 ktl::StatusCode
 OverlayStream::StartServiceOpen(
-    KAsyncContextBase* const ParentAsync,
-    OpenCompletionCallback OpenCallbackPtr,
-    KAsyncGlobalContext* const
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+    /* [in][optional] */ KAsyncGlobalContext* const
 )
 {
     ktl::StatusCode status;
@@ -1329,8 +1329,8 @@ OverlayStream::StartServiceOpen(
 
 ktl::StatusCode
 OverlayStream::StartServiceClose(
-    KAsyncContextBase* const ParentAsync,
-    CloseCompletionCallback CloseCallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
 )
 {
     ktl::StatusCode status;
@@ -1341,10 +1341,10 @@ OverlayStream::StartServiceClose(
 }
 
 void ComputeLogUsage(
-    RvdLog& log,
-    std::uint64_t& totalSpace,
-    std::uint64_t& freeSpace,
-    std::uint64_t& usedSpace
+    /* [in] */ RvdLog& log,
+    /* [out] */ std::uint64_t& totalSpace,
+    /* [out] */ std::uint64_t& freeSpace,
+    /* [out] */ std::uint64_t& usedSpace
     )
 {
     log.QuerySpaceInformation(
@@ -1361,8 +1361,8 @@ void ComputeLogUsage(
 }
 
 ktl::StatusCode OverlayStream::ComputeLogSizeAndSpaceRemaining(
-    std::uint64_t& LogSize,
-    std::uint64_t& SpaceRemaining
+    /* [out] */ std::uint64_t& LogSize,
+    /* [out] */ std::uint64_t& SpaceRemaining
     )
 {
     ktl::StatusCode status;
@@ -1391,7 +1391,7 @@ ktl::StatusCode OverlayStream::ComputeLogSizeAndSpaceRemaining(
     return(STATUS_SUCCESS);
 }
 
-ktl::StatusCode OverlayStream::ComputeLogPercentageUsed(std::uint32_t& PercentUsed)
+ktl::StatusCode OverlayStream::ComputeLogPercentageUsed(/* [out] */ std::uint32_t& PercentUsed)
 {
     ktl::StatusCode status;
     std::uint64_t totalSpace;
@@ -1451,7 +1451,7 @@ void OverlayStream::CheckThresholdNotifications(
 }
 
 void OverlayStream::AddKtlLogStream(
-    KtlLogStreamKernel& KtlLogStream
+    /* [in] */ KtlLogStreamKernel& KtlLogStream
     )
 {        
     K_LOCK_BLOCK(_StreamUsersLock)
@@ -1461,7 +1461,7 @@ void OverlayStream::AddKtlLogStream(
 }
 
 void OverlayStream::RemoveKtlLogStream(
-    KtlLogStreamKernel& KtlLogStream
+    /* [in] */ KtlLogStreamKernel& KtlLogStream
     )
 {
     K_LOCK_BLOCK(_StreamUsersLock)
@@ -1471,7 +1471,7 @@ void OverlayStream::RemoveKtlLogStream(
 }
 
 bool OverlayStream::ThrottleWriteIfNeeded(
-    OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext
+    /* [in] */ OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext
     )
 {
     //
@@ -1542,7 +1542,7 @@ bool OverlayStream::ThrottleWriteIfNeeded(
 }
    
 void OverlayStream::UnthrottleWritesIfPossible(
-    bool ReleaseOne
+    /* [in] */ bool ReleaseOne
     )
 {
     OverlayStream::AsyncDestagingWriteContextOverlay* throttledWrite = NULL;
@@ -1601,7 +1601,7 @@ OverlayStream::QueryLogStreamUsage(
 
 void
 OverlayStream::QueryLogStreamType(
-    RvdLogStreamType& LogStreamType
+    /* [out] */ RvdLogStreamType& LogStreamType
     )
 {
     LogStreamType = _LogStreamType;
@@ -1609,7 +1609,7 @@ OverlayStream::QueryLogStreamType(
 
 void
 OverlayStream::QueryLogStreamId(
-    RvdLogStreamId& LogStreamId
+    /* [out] */ RvdLogStreamId& LogStreamId
     )
 {
     LogStreamId = _StreamId;
@@ -1617,9 +1617,9 @@ OverlayStream::QueryLogStreamId(
 
 ktl::StatusCode
 OverlayStream::QueryRecordRange(
-    RvdLogAsn* const LowestAsn,
-    RvdLogAsn* const HighestAsn,
-    RvdLogAsn* const LogTruncationAsn
+    /* [out][optional] */ RvdLogAsn* const LowestAsn,
+    /* [out][optional] */ RvdLogAsn* const HighestAsn,
+    /* [out][optional] */ RvdLogAsn* const LogTruncationAsn
     )
 {
     ktl::StatusCode status;
@@ -1741,7 +1741,7 @@ OverlayStream::QueryCurrentReservation(
 
 void
 OverlayStream::AsyncWriteContextOverlay::CompleteRequest(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
 )
 {
     if (ktl::status::succeeded(Status) && _LogSize != nullptr)
@@ -1776,7 +1776,7 @@ OverlayStream::AsyncWriteContextOverlay::OnCompleted(
 
 void
 OverlayStream::AsyncWriteContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncWriteContextOverlay::OperationCompletion);
@@ -1837,8 +1837,8 @@ OverlayStream::AsyncWriteContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncWriteContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {    
     ktl::StatusCode status = Async.Status();
@@ -1887,12 +1887,12 @@ OverlayStream::AsyncWriteContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncWriteContextOverlay::StartWrite(
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -1911,13 +1911,13 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
 
 void
 OverlayStream::AsyncWriteContextOverlay::StartWrite(
-    bool,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ bool,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -1941,13 +1941,13 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
 
 void
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -1966,15 +1966,15 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 void
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint64_t& LogSize,
-    std::uint64_t& LogSpaceRemaining,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [out] */ std::uint64_t& LogSize,
+    /* [out] */ std::uint64_t& LogSpaceRemaining,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -1993,14 +1993,14 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 void
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    bool,
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ bool,
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -2024,15 +2024,15 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 void
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    bool ForceFlush,
-    bool * const SendToShared,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ bool ForceFlush,
+    /* [out][optional] */ bool * const SendToShared,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -2074,7 +2074,7 @@ OverlayStream::AsyncWriteContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncWriteContextOverlay::AsyncWriteContextOverlay(
-    OverlayStream& OStream
+    /* [in] */ OverlayStream& OStream
     )
 {
     _OverlayStream = &OStream;
@@ -2084,7 +2084,7 @@ OverlayStream::AsyncWriteContextOverlay::AsyncWriteContextOverlay(
 
 ktl::StatusCode
 OverlayStream::CreateAsyncWriteContext(
-    AsyncWriteContext::SPtr& Context
+    /* [out] */ AsyncWriteContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -2147,8 +2147,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnCancel(
 }
 
 void OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
-    bool SharedWriteCompleted,
-    ktl::StatusCode Status
+    /* [in] */ bool SharedWriteCompleted,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     std::int32_t completedToCaller = 1;
@@ -2355,8 +2355,8 @@ finish:
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedWriteCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     //
@@ -2419,8 +2419,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedWriteCompletion(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedLogFullTimerWaitCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase&
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase&
 )
 {
     if (! _CompletedToCaller)
@@ -2443,8 +2443,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedLogFullTimerWaitCompleti
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -2481,7 +2481,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion2(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _SharedIoBuffer = nullptr;
@@ -2497,8 +2497,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion2(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletionAfterEventSet(
-    KAsyncContextBase* const,
-    KAsyncContextBase&
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase&
     )
 {
     //
@@ -2929,8 +2929,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStartAllocateBuffer(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::AllocateKIoBufferCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -2993,8 +2993,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStartContinue(
     
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ReservationCompletionWorker(Async.Status());
@@ -3002,7 +3002,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletion(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletionWorker(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     if (!ktl::status::succeeded(Status))
@@ -3052,8 +3052,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletionWorker(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedFlushCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -3138,8 +3138,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedFlushCompletion(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedTimerWaitCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase&
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase&
 )
 {
     KAsyncContextBase::CompletionCallback dedicatedCompletion(this,
@@ -3196,8 +3196,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedTimerWaitCompletion(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedTimerWaitCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase&
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase&
 )
 {
 
@@ -3231,13 +3231,13 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedTimerWaitCompletion(
 
 void
 OverlayStream::AsyncDestagingWriteContextOverlay::StartReservedWrite(
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    bool ForceFlush,
-    AsyncWriteContextOverlay& ParentAsyncContext
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ bool ForceFlush,
+    /* [in] */ AsyncWriteContextOverlay& ParentAsyncContext
     )
 {
     _CompletedToCaller = 0;
@@ -3293,11 +3293,11 @@ OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOver
 }
 
 OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOverlay(
-    OverlayStream& OStream,
-    ThrottledKIoBufferAllocator& ThrottledAllocator,
-    RvdLogStream& SharedLogStream,
-    RvdLog& DedicatedLogContainer,
-    RvdLogStream& DedicatedLogStream
+    /* [in] */ OverlayStream& OStream,
+    /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator,
+    /* [in] */ RvdLogStream& SharedLogStream,
+    /* [in] */ RvdLog& DedicatedLogContainer,
+    /* [in] */ RvdLogStream& DedicatedLogStream
     ) :
    _DedicatedCoalescedEvent(false, false),
    _ContainerOperation(*(OStream._OverlayLog->GetInstrumentedComponent()))
@@ -3393,7 +3393,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOver
 
 ktl::StatusCode
 OverlayStream::CreateAsyncDestagingWriteContext(
-    AsyncDestagingWriteContextOverlay::SPtr& Context
+    /* [out] */ AsyncDestagingWriteContextOverlay::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -3432,10 +3432,10 @@ OverlayStream::CreateAsyncDestagingWriteContext(
 }
 
 ktl::StatusCode OverlayStream::AsyncDestagingWriteContextOverlay::Create(
-    AsyncDestagingWriteContextOverlay::SPtr& Context,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    KActivityId ActivityId
+    /* [out] */ AsyncDestagingWriteContextOverlay::SPtr& Context,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KActivityId ActivityId
     )
 {
     ktl::StatusCode status;
@@ -3465,8 +3465,8 @@ ktl::StatusCode OverlayStream::AsyncDestagingWriteContextOverlay::Create(
 
 ktl::StatusCode
 OverlayStream::AddDestagingWrite(
-    KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
-    AsyncDestagingWriteContextOverlay& DestagingWrite
+    /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
+    /* [in] */ AsyncDestagingWriteContextOverlay& DestagingWrite
 )
 {
     K_LOCK_BLOCK(_Lock)
@@ -3488,8 +3488,8 @@ OverlayStream::AddDestagingWrite(
 
 ktl::StatusCode
 OverlayStream::RemoveDestagingWrite(
-    KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
-    AsyncDestagingWriteContextOverlay& DestagingWrite
+    /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
+    /* [in] */ AsyncDestagingWriteContextOverlay& DestagingWrite
 )
 {    
     K_LOCK_BLOCK(_Lock)
@@ -3516,7 +3516,7 @@ OverlayStream::RemoveDestagingWrite(
 
 RvdLogAsn
 OverlayStream::GetLowestDestagingWriteAsn(
-    KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable
+    /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable
     )
 {
     AsyncDestagingWriteContextOverlay* destagingWrite;
@@ -3535,8 +3535,8 @@ OverlayStream::GetLowestDestagingWriteAsn(
 
 bool
 OverlayStream::IsAsnInDestagingList(
-    KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
-    RvdLogAsn Asn
+    /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
+    /* [in] */ RvdLogAsn Asn
     )
 {
     AsyncDestagingWriteContextOverlay* destagingWrite = NULL;
@@ -3552,8 +3552,8 @@ OverlayStream::IsAsnInDestagingList(
 
 RvdLogAsn
 OverlayStream::SetTruncationPending(
-    KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
-    RvdLogAsn TruncationPendingAsn
+    /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
+    /* [in] */ RvdLogAsn TruncationPendingAsn
     )
 {
     AsyncDestagingWriteContextOverlay* destagingWrite = NULL;
@@ -3602,9 +3602,9 @@ OverlayStream::AsyncReadContextOverlay::OnCompleted(
 
 ktl::StatusCode
 OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
-    bool& ReadFromDedicated,
-    RvdLogAsn& AsnToRead,
-    RvdLogStream::AsyncReadContext::ReadType& ReadType
+    /* [out] */ bool& ReadFromDedicated,
+    /* [out] */ RvdLogAsn& AsnToRead,
+    /* [out] */ RvdLogStream::AsyncReadContext::ReadType& ReadType
 )
 {
     ktl::StatusCode status;
@@ -3970,9 +3970,9 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
 }
 
 ktl::StatusCode OverlayStream::AsyncReadContextOverlay::TrimLogicalLogRecord(
-    std::uint64_t& RecordStreamOffset,
-    std::uint32_t& RecordFullDataSize,
-    std::uint32_t& RecordTrimmedDataSize
+    /* [out] */ std::uint64_t& RecordStreamOffset,
+    /* [out] */ std::uint32_t& RecordFullDataSize,
+    /* [out] */ std::uint32_t& RecordTrimmedDataSize
     )
 {
     ktl::StatusCode status;
@@ -4097,7 +4097,7 @@ ktl::StatusCode OverlayStream::AsyncReadContextOverlay::TrimLogicalLogRecord(
 
 void
 OverlayStream::AsyncReadContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncReadContextOverlay::OperationCompletion);
@@ -4515,8 +4515,8 @@ OverlayStream::AsyncReadContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncReadContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -4551,12 +4551,12 @@ OverlayStream::AsyncReadContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncReadContextOverlay::StartRead(
-    RvdLogAsn RecordAsn,
-    std::uint64_t* const Version,
-    KBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -4578,14 +4578,14 @@ OverlayStream::AsyncReadContextOverlay::StartRead(
 
 void
 OverlayStream::AsyncReadContextOverlay::StartRead(
-    RvdLogAsn RecordAsn,
-    RvdLogStream::AsyncReadContext::ReadType Type,
-    RvdLogAsn* const ActualRecordAsn,
-    std::uint64_t* const Version,
-    KBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+    /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -4615,15 +4615,15 @@ OverlayStream::AsyncReadContextOverlay::StartRead(
 
 void
 OverlayStream::AsyncReadContextOverlay::StartRead(
-    RvdLogAsn RecordAsn,
-    RvdLogStream::AsyncReadContext::ReadType Type,
-    RvdLogAsn* const ActualRecordAsn,
-    std::uint64_t* const Version,
-    KBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    bool* const ReadFromDedicated,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+    /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [out][optional] */ bool* const ReadFromDedicated,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -4681,11 +4681,11 @@ OverlayStream::AsyncReadContextOverlay::OnReuse(
 }
 
 OverlayStream::AsyncReadContextOverlay::AsyncReadContextOverlay(
-    OverlayStream& OStream,
-    OverlayStream::CoalesceRecords* CoalesceRecords,
-    RvdLogStream& SharedLogStream,
-    RvdLog& DedicatedLogContainer,
-    RvdLogStream& DedicatedLogStream
+    /* [in] */ OverlayStream& OStream,
+    /* [in][optional] */ OverlayStream::CoalesceRecords* CoalesceRecords,
+    /* [in] */ RvdLogStream& SharedLogStream,
+    /* [in] */ RvdLog& DedicatedLogContainer,
+    /* [in] */ RvdLogStream& DedicatedLogStream
     )
 {
     ktl::StatusCode status;
@@ -4725,7 +4725,7 @@ OverlayStream::AsyncReadContextOverlay::AsyncReadContextOverlay(
 
 ktl::StatusCode
 OverlayStream::CreateAsyncReadContext(
-    AsyncReadContext::SPtr& Context
+    /* [out] */ AsyncReadContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -4780,12 +4780,12 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnCompleted(
 
 ktl::StatusCode
 OverlayStream::AsyncMultiRecordReadContextOverlay::VerifyRecordAndGatherStreamBlock(
-    KIoBuffer& IoBuffer,
-    KBuffer& MetadataBuffer,
-    KLogicalLogInformation::MetadataBlockHeader*& RecordMetadataHeader,
-    KLogicalLogInformation::StreamBlockHeader*& RecordStreamBlockHeader,
-    std::uint32_t& DataSizeInRecord,
-    std::uint32_t& DataOffsetInRecordMetadata
+    /* [in] */ KIoBuffer& IoBuffer,
+    /* [in] */ KBuffer& MetadataBuffer,
+    /* [out] */ KLogicalLogInformation::MetadataBlockHeader*& RecordMetadataHeader,
+    /* [out] */ KLogicalLogInformation::StreamBlockHeader*& RecordStreamBlockHeader,
+    /* [out] */ std::uint32_t& DataSizeInRecord,
+    /* [out] */ std::uint32_t& DataOffsetInRecordMetadata
     )
 {
     ktl::StatusCode status;
@@ -4815,7 +4815,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::VerifyRecordAndGatherStreamBl
 
 void
 OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {   
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncMultiRecordReadContextOverlay::OperationCompletion);
@@ -5234,8 +5234,8 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncMultiRecordReadContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -5265,11 +5265,11 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncMultiRecordReadContextOverlay::StartRead(
-    RvdLogAsn RecordAsn,
-    KIoBuffer& MetaDataBuffer,
-    KIoBuffer& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in][out] */ KIoBuffer& MetaDataBuffer,
+    /* [in][out] */ KIoBuffer& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -5293,8 +5293,8 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnReuse(
 }
 
 OverlayStream::AsyncMultiRecordReadContextOverlay::AsyncMultiRecordReadContextOverlay(
-    OverlayStream& OStream,
-    RvdLog& DedicatedLogContainer
+    /* [in] */ OverlayStream& OStream,
+    /* [in] */ RvdLog& DedicatedLogContainer
     )
 {
     ktl::StatusCode status;
@@ -5312,7 +5312,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::AsyncMultiRecordReadContextOv
 
 ktl::StatusCode
 OverlayStream::CreateAsyncMultiRecordReadContextOverlay(
-    AsyncMultiRecordReadContextOverlay::SPtr& Context
+    /* [out] */ AsyncMultiRecordReadContextOverlay::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -5348,13 +5348,13 @@ OverlayStream::CreateAsyncMultiRecordReadContextOverlay(
 
 ktl::StatusCode
 OverlayStream::QueryRecordAndVerifyCompleted(
-    bool ForSharedLog,
-    RvdLogAsn& RecordAsn,
-    RvdLogStream::AsyncReadContext::ReadType Type,
-    std::uint64_t* const Version,
-    RvdLogStream::RecordDisposition* const Disposition,
-    std::uint32_t* const IoBufferSize,
-    std::uint64_t* const DebugInfo1
+    /* [in] */ bool ForSharedLog,
+    /* [in][out] */ RvdLogAsn& RecordAsn,
+    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+    /* [out][optional] */ std::uint32_t* const IoBufferSize,
+    /* [out][optional] */ std::uint64_t* const DebugInfo1
     )
 {
     ktl::StatusCode status;
@@ -5432,12 +5432,12 @@ OverlayStream::QueryRecordAndVerifyCompleted(
 
 ktl::StatusCode
 OverlayStream::QueryRecord(
-    RvdLogAsn& RecordAsn,
-    RvdLogStream::AsyncReadContext::ReadType Type,
-    std::uint64_t* const Version,
-    RvdLogStream::RecordDisposition* const Disposition,
-    std::uint32_t* const IoBufferSize,
-    std::uint64_t* const DebugInfo1
+    /* [in][out] */ RvdLogAsn& RecordAsn,
+    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+    /* [out][optional] */ std::uint32_t* const IoBufferSize,
+    /* [out][optional] */ std::uint64_t* const DebugInfo1
 )
 {
     ktl::StatusCode status;
@@ -5598,11 +5598,11 @@ OverlayStream::QueryRecord(
 
 ktl::StatusCode
 OverlayStream::QueryRecord(
-    RvdLogAsn RecordAsn,
-    std::uint64_t* const Version,
-    RvdLogStream::RecordDisposition* const Disposition,
-    std::uint32_t* const IoBufferSize,
-    std::uint64_t* const DebugInfo1)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+    /* [out][optional] */ std::uint32_t* const IoBufferSize,
+    /* [out][optional] */ std::uint64_t* const DebugInfo1)
 {
     ktl::StatusCode status;
 
@@ -5638,9 +5638,9 @@ OverlayStream::QueryRecord(
 
 ktl::StatusCode
 OverlayStream::QueryRecords(
-RvdLogAsn LowestAsn,
-RvdLogAsn HighestAsn,
-KArray<RvdLogStream::RecordMetadata>& ResultsArray)
+/* [in] */ RvdLogAsn LowestAsn,
+/* [in] */ RvdLogAsn HighestAsn,
+/* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray)
 {
     ktl::StatusCode status;
     KArray<RvdLogStream::RecordMetadata> dedicatedResultsArray(GetThisAllocator());
@@ -5835,8 +5835,8 @@ KArray<RvdLogStream::RecordMetadata>& ResultsArray)
 
 ktl::StatusCode
 OverlayStream::DeleteRecord(
-    RvdLogAsn,
-    std::uint64_t)
+    /* [in] */ RvdLogAsn,
+    /* [in] */ std::uint64_t)
 {
     KInvariant(false);
     return(STATUS_NOT_IMPLEMENTED);
@@ -5846,8 +5846,8 @@ OverlayStream::DeleteRecord(
 
 void
 OverlayStream::TruncateSharedStreamIfPossible(
-    RvdLogAsn DesiredTruncationPoint,
-    std::uint64_t Version
+    /* [in] */ RvdLogAsn DesiredTruncationPoint,
+    /* [in] */ std::uint64_t Version
     )
 {
     //
@@ -5910,14 +5910,14 @@ OverlayStream::TruncateSharedStreamIfPossible(
 }
 
 void
-OverlayStream::TruncateBelowVersion(RvdLogAsn, std::uint64_t)
+OverlayStream::TruncateBelowVersion(/* [in] */ RvdLogAsn, /* [in] */ std::uint64_t)
 {
     // This is not exposed up through the KTLShim layer
     KInvariant(false);
 }
 
 void
-OverlayStream::Truncate(RvdLogAsn TruncationPoint, RvdLogAsn PreferredTruncationPoint)
+OverlayStream::Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogAsn PreferredTruncationPoint)
 {
     ktl::StatusCode status = TryAcquireRequestRef();
     if (! ktl::status::succeeded(status))
@@ -6074,7 +6074,7 @@ OverlayStream::AsyncReservationContextOverlay::OnCompleted(
 
 void
 OverlayStream::AsyncReservationContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncReservationContextOverlay::OperationCompletion);
@@ -6120,8 +6120,8 @@ OverlayStream::AsyncReservationContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncReservationContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {    
     ktl::StatusCode status = Async.Status();
@@ -6152,9 +6152,9 @@ OverlayStream::AsyncReservationContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncReservationContextOverlay::StartUpdateReservation(
-    std::int64_t Delta,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::int64_t Delta,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -6183,7 +6183,7 @@ OverlayStream::AsyncReservationContextOverlay::OnReuse(
 }
 
 OverlayStream::AsyncReservationContextOverlay::AsyncReservationContextOverlay(
-    OverlayStream& OStream
+    /* [in] */ OverlayStream& OStream
     )
 {
     ktl::StatusCode status;
@@ -6201,7 +6201,7 @@ OverlayStream::AsyncReservationContextOverlay::AsyncReservationContextOverlay(
 
 ktl::StatusCode
 OverlayStream::CreateUpdateReservationContext(
-    AsyncReservationContext::SPtr& Context
+    /* [out] */ AsyncReservationContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -6256,7 +6256,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnCompleted(
 
 void
 OverlayStream::AsyncWriteMetadataContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncWriteMetadataContextOverlay::OperationCompletion);
@@ -6362,8 +6362,8 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncWriteMetadataContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -6393,9 +6393,9 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncWriteMetadataContextOverlay::StartWriteMetadata(
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -6417,7 +6417,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncWriteMetadataContextOverlay::AsyncWriteMetadataContextOverlay(
-    OverlayStream& OStream
+    /* [in] */ OverlayStream& OStream
     )
 {
     _OverlayStream = &OStream;
@@ -6426,7 +6426,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::AsyncWriteMetadataContextOverla
 
 ktl::StatusCode
 OverlayStream::CreateAsyncWriteMetadataContext(
-    AsyncWriteMetadataContextOverlay::SPtr& Context
+    /* [out] */ AsyncWriteMetadataContextOverlay::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -6482,7 +6482,7 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnCompleted(
 
 void
 OverlayStream::AsyncReadMetadataContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncReadMetadataContextOverlay::OperationCompletion);
@@ -6593,8 +6593,8 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncReadMetadataContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {   
     ktl::StatusCode status = Async.Status();
@@ -6623,9 +6623,9 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncReadMetadataContextOverlay::StartReadMetadata(
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -6649,7 +6649,7 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncReadMetadataContextOverlay::AsyncReadMetadataContextOverlay(
-    OverlayStream& OStream
+    /* [in] */ OverlayStream& OStream
     )
 {
     _OverlayStream = &OStream;    
@@ -6658,7 +6658,7 @@ OverlayStream::AsyncReadMetadataContextOverlay::AsyncReadMetadataContextOverlay(
 
 ktl::StatusCode
 OverlayStream::CreateAsyncReadMetadataContext(
-    AsyncReadMetadataContextOverlay::SPtr& Context
+    /* [out] */ AsyncReadMetadataContextOverlay::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -6711,7 +6711,7 @@ OverlayStream::AsyncIoctlContextOverlay::OnCompleted(
 
 void
 OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncIoctlContextOverlay::OperationCompletion);
@@ -7156,8 +7156,8 @@ OverlayStream::AsyncIoctlContextOverlay::OnCancel(
 
 void
 OverlayStream::AsyncIoctlContextOverlay::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {    
     ktl::StatusCode status = Async.Status();
@@ -7187,12 +7187,12 @@ OverlayStream::AsyncIoctlContextOverlay::OnStart(
 
 void
 OverlayStream::AsyncIoctlContextOverlay::StartIoctl(
-    std::uint32_t ControlCode,
-    KBuffer* const InBuffer,
-    std::uint32_t& Result,
-    KBuffer::SPtr& OutBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint32_t ControlCode,
+    /* [in][optional] */ KBuffer* const InBuffer,
+    /* [out] */ std::uint32_t& Result,
+    /* [out] */ KBuffer::SPtr& OutBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -7219,8 +7219,8 @@ OverlayStream::AsyncIoctlContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncIoctlContextOverlay::AsyncIoctlContextOverlay(
-    OverlayStream& OStream,
-    RvdLog& DedicatedLogContainer
+    /* [in] */ OverlayStream& OStream,
+    /* [in] */ RvdLog& DedicatedLogContainer
     )
 {
     _OverlayStream = &OStream;
@@ -7230,7 +7230,7 @@ OverlayStream::AsyncIoctlContextOverlay::AsyncIoctlContextOverlay(
 
 ktl::StatusCode
 OverlayStream::CreateAsyncIoctlContext(
-    AsyncIoctlContextOverlay::SPtr& Context
+    /* [out] */ AsyncIoctlContextOverlay::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -7279,7 +7279,7 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnCompleted(
 
 void
 OverlayStream::AsyncCopySharedToDedicatedContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncCopySharedToDedicatedContext::OperationCompletion);
@@ -7458,8 +7458,8 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnCancel(
 
 void
 OverlayStream::AsyncCopySharedToDedicatedContext::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -7479,8 +7479,8 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnStart(
 
 void
 OverlayStream::AsyncCopySharedToDedicatedContext::StartCopySharedToDedicated(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -7499,9 +7499,9 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnReuse(
 
 
 OverlayStream::AsyncCopySharedToDedicatedContext::AsyncCopySharedToDedicatedContext(
-    OverlayStream& OStream,
-    RvdLogStream& SharedLogStream,
-    RvdLogStream& DedicatedLogStream
+    /* [in] */ OverlayStream& OStream,
+    /* [in] */ RvdLogStream& SharedLogStream,
+    /* [in] */ RvdLogStream& DedicatedLogStream
     ) : 
     _OverlayStream(&OStream),
     _SharedLogStream(&SharedLogStream),
@@ -7532,7 +7532,7 @@ OverlayStream::AsyncCopySharedToDedicatedContext::AsyncCopySharedToDedicatedCont
 
 ktl::StatusCode
 OverlayStream::CreateAsyncCopySharedToDedicatedContext(
-    AsyncCopySharedToDedicatedContext::SPtr& Context
+    /* [out] */ AsyncCopySharedToDedicatedContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -7582,7 +7582,7 @@ OverlayStream::AsyncCopySharedToBackupContext::OnCompleted(
 
 void
 OverlayStream::AsyncCopySharedToBackupContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncCopySharedToBackupContext::OperationCompletion);
@@ -7892,8 +7892,8 @@ OverlayStream::AsyncCopySharedToBackupContext::OnCancel(
 
 void
 OverlayStream::AsyncCopySharedToBackupContext::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -7913,8 +7913,8 @@ OverlayStream::AsyncCopySharedToBackupContext::OnStart(
 
 void
 OverlayStream::AsyncCopySharedToBackupContext::StartCopySharedToBackup(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -7933,9 +7933,9 @@ OverlayStream::AsyncCopySharedToBackupContext::OnReuse(
 
 
 OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
-    OverlayStream& OStream,
-    RvdLogManager& LogManager,
-    RvdLogStream& SharedLogStream
+    /* [in] */ OverlayStream& OStream,
+    /* [in] */ RvdLogManager& LogManager,
+    /* [in] */ RvdLogStream& SharedLogStream
     ) : 
     _OverlayStream(&OStream),
     _LogManager(&LogManager),
@@ -7957,7 +7957,7 @@ OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
 
 ktl::StatusCode
 OverlayStream::CreateAsyncCopySharedToBackupContext(
-    AsyncCopySharedToBackupContext::SPtr& Context
+    /* [out] */ AsyncCopySharedToBackupContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -7987,8 +7987,8 @@ OverlayStream::CreateAsyncCopySharedToBackupContext(
 }
 
 void OverlayStream::FreeKIoBuffer(
-    KActivityId ActivityId,
-    std::uint32_t Size
+    /* [in] */ KActivityId ActivityId,
+    /* [in] */ std::uint32_t Size
     )
 {
     _ThrottledAllocator->FreeKIoBuffer(ActivityId, Size);
@@ -7996,7 +7996,7 @@ void OverlayStream::FreeKIoBuffer(
 
 
 ktl::StatusCode OverlayStream::CreateTruncateCompletedWaiter(
-    KAsyncEvent::WaitContext::SPtr& WaitContext
+    /* [out] */ KAsyncEvent::WaitContext::SPtr& WaitContext
 )
 {
     ktl::StatusCode status;

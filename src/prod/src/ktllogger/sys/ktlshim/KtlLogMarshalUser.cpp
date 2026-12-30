@@ -22,11 +22,11 @@ RequestMarshallerUser::~RequestMarshallerUser()
 
 ktl::StatusCode
 RequestMarshallerUser::Create(
-    RequestMarshallerUser::SPtr& Result,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    std::uint32_t InKBufferSize,
-    std::uint32_t OutKBufferSize
+    /* [out] */ RequestMarshallerUser::SPtr& Result,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t InKBufferSize,
+    /* [in] */ std::uint32_t OutKBufferSize
     )
 {
     ktl::StatusCode status;
@@ -85,11 +85,11 @@ RequestMarshallerUser::Create(
 
 ktl::StatusCode
 RequestMarshallerUser::InitializeRequest(
-    REQUEST_TYPE RequestType,
-    std::uint32_t RequestVersion,
-    std::uint64_t RequestId,
-    OBJECT_TYPE ObjectType,
-    std::uint64_t ObjectId
+    /* [in] */ REQUEST_TYPE RequestType,
+    /* [in] */ std::uint32_t RequestVersion,
+    /* [in] */ std::uint64_t RequestId,
+    /* [in] */ OBJECT_TYPE ObjectType,
+    /* [in] */ std::uint64_t ObjectId
 )
 {
     ktl::StatusCode status;
@@ -159,10 +159,10 @@ RequestMarshallerUser::InitializeForCreateObject(
 
 ktl::StatusCode
 RequestMarshallerUser::InitializeForObjectMethod(
-    OBJECT_TYPE ObjectType,
-    std::uint64_t RequestId,
-    std::uint64_t ObjectId,
-    OBJECT_METHOD ObjectMethod
+    /* [in] */ OBJECT_TYPE ObjectType,
+    /* [in] */ std::uint64_t RequestId,
+    /* [in] */ std::uint64_t ObjectId,
+    /* [in] */ OBJECT_METHOD ObjectMethod
     )
 {
     ktl::StatusCode status;
@@ -201,8 +201,8 @@ RequestMarshallerUser::InitializeForObjectMethod(
 
 ktl::StatusCode
 RequestMarshallerUser::InitializeForDeleteObject(
-    OBJECT_TYPE ObjectType,
-    std::uint64_t ObjectId
+    /* [in] */ OBJECT_TYPE ObjectType,
+    /* [in] */ std::uint64_t ObjectId
     )
 {
     ktl::StatusCode status;
@@ -229,7 +229,7 @@ RequestMarshallerUser::Reset(
 
 ktl::StatusCode
 RequestMarshallerUser::InitializeForResponse(
-    std::uint32_t OutBufferSize
+    /* [in] */ std::uint32_t OutBufferSize
     )
 {
     ktl::StatusCode status;
@@ -268,8 +268,8 @@ RequestMarshallerUser::InitializeForResponse(
 
 ktl::StatusCode
 RequestMarshallerUser::ReadObject(
-    OBJECT_TYPE ObjectTypeExpected,
-    std::uint64_t& ObjectId
+    /* [in] */ OBJECT_TYPE ObjectTypeExpected,
+    /* [out] */ std::uint64_t& ObjectId
 )
 {
     ktl::StatusCode status;
@@ -293,9 +293,9 @@ RequestMarshallerUser::ReadObject(
 
 ktl::StatusCode
 RequestMarshallerUser::ReadKIoBufferPreAlloc(
-    KIoBuffer::SPtr& IoBuffer,
-    KIoBuffer::SPtr& PreAllocIoBuffer,
-    std::uint32_t& Size
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ KIoBuffer::SPtr& PreAllocIoBuffer,
+    /* [out] */ std::uint32_t& Size
 )
 {
     ktl::StatusCode status;
@@ -357,8 +357,8 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
 
 ktl::StatusCode
 RequestMarshallerUser::WriteKIoBufferElement(
-    KIoBufferElement& IoBufferElement,
-    bool MakeReadOnly
+    /* [in] */ KIoBufferElement& IoBufferElement,
+    /* [in] */ bool MakeReadOnly
     )
 {
     ktl::StatusCode status;
@@ -400,8 +400,8 @@ RequestMarshallerUser::WriteKIoBufferElement(
 
 ktl::StatusCode
 RequestMarshallerUser::WriteKIoBuffer(
-    KIoBuffer& IoBuffer,
-    bool MakeReadOnly
+    /* [in] */ KIoBuffer& IoBuffer,
+    /* [in] */ bool MakeReadOnly
 )
 {
     ktl::StatusCode status;

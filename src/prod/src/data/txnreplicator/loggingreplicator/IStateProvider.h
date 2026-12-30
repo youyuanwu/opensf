@@ -26,15 +26,15 @@ namespace Data
             class AsyncOnDataLossContext;
             class AsyncUpdateEpochContext;
 
-            virtual Common::SfResult CreateAsyncOnDataLossContext(KSharedPtr<AsyncOnDataLossContext> & asyncContext) = 0;
-            virtual Common::SfResult CreateAsyncUpdateEpochContext(KSharedPtr<AsyncUpdateEpochContext> & asyncContext) = 0;
+            virtual Common::SfResult CreateAsyncOnDataLossContext(/* [out] */ KSharedPtr<AsyncOnDataLossContext> & asyncContext) = 0;
+            virtual Common::SfResult CreateAsyncUpdateEpochContext(/* [out] */ KSharedPtr<AsyncUpdateEpochContext> & asyncContext) = 0;
 
-            virtual Common::SfResult GetCopyContext(TxnReplicator::IOperationDataStream::SPtr & copyContextStream) = 0;
+            virtual Common::SfResult GetCopyContext(/* [out] */ TxnReplicator::IOperationDataStream::SPtr & copyContextStream) = 0;
 
             virtual Common::SfResult GetCopyState(
-                FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-                TxnReplicator::OperationDataStream & copyContextStream,
-                TxnReplicator::IOperationDataStream::SPtr & copyStateStream) = 0;
+                /* [in] */ FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+                /* [in] */ TxnReplicator::OperationDataStream & copyContextStream,
+                /* [out] */ TxnReplicator::IOperationDataStream::SPtr & copyStateStream) = 0;
 
             virtual Common::SfResult GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER * lsn) = 0;
 

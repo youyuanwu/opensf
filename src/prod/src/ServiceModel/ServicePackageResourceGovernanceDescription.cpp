@@ -264,8 +264,8 @@ bool ServicePackageResourceGovernanceDescription::HasRgChange(
 }
 
 ErrorCode ServicePackageResourceGovernanceDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION & fabricSvcPkgResGovDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION & fabricSvcPkgResGovDesc) const
 {
     (void)heap;
     

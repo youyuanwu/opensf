@@ -27,10 +27,10 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_DATA_PACKAGE_DESCRIPTION const & publicDescription);
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            std::wstring const& serviceManifestName,
-            std::wstring const& serviceManifestVersion,
-            FABRIC_DATA_PACKAGE_DESCRIPTION & publicDescription) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [in] */ std::wstring const& serviceManifestName,
+            /* [in] */ std::wstring const& serviceManifestVersion,
+            /* [out] */ FABRIC_DATA_PACKAGE_DESCRIPTION & publicDescription) const;
 
         void clear();
 

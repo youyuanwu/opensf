@@ -30,7 +30,7 @@ namespace Management
             std::vector<ChaosScheduleTimeRangeUtc> const& get_ActiveTimes() const { return times_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_JOB const &);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE_JOB &) const;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_SCHEDULE_JOB &) const;
 
             FABRIC_FIELDS_03(
                 chaosParametersReferenceKey_,

@@ -36,7 +36,7 @@ void GatewayDescription::WriteTo(TextWriter & w, FormatOptions const &) const
     w << "]"; 
 }
 
-void GatewayDescription::ToPublicApi(ScopedHeap & heap, FABRIC_GATEWAY_INFORMATION & result) const
+void GatewayDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_GATEWAY_INFORMATION & result) const
 {
     result.NodeAddress = heap.AddString(address_);
     nodeInstance_.Id.ToPublicApi(result.NodeId);

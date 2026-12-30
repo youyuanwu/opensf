@@ -15,7 +15,7 @@ namespace Api
 
         /* [entry] */ HRESULT CreateFabricTokenValidationServiceAgent(
             /* [in] */ REFIID riid,
-            /* [out, retval] */ void ** fabricTokenValidationServiceAgent);
+            /* [out, retval][nullable_result] */ void ** fabricTokenValidationServiceAgent);
 
     private:
         ITokenValidationServiceAgentFactoryPtr impl_;

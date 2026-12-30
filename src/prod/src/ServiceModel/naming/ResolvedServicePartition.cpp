@@ -134,7 +134,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionSPtr const & other,
-        Common::Win32Long & compareResult) const
+        /* [out] */ Common::Win32Long & compareResult) const
     {
         if (!other)
         {
@@ -146,7 +146,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartition const & other,
-        Common::Win32Long & compareResult) const
+        /* [out] */ Common::Win32Long & compareResult) const
     {
         if (isServiceGroup_ != other.isServiceGroup_ ||
             partitionData_ != other.partitionData_)
@@ -173,7 +173,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionMetadata const &metadata,
-        Common::Win32Long & compareResult) const
+        /* [out] */ Common::Win32Long & compareResult) const
     {
         if (locations_.get_ConsistencyUnitId() != ConsistencyUnitId(metadata.PartitionId))
         {
@@ -224,7 +224,7 @@ namespace Naming
         }
     }
 
-    bool ResolvedServicePartition::TryGetName(NamingUri & name) const
+    bool ResolvedServicePartition::TryGetName(/* [out] */ NamingUri & name) const
     {
         return NamingUri::TryParse(locations_.get_ServiceName(), name);
     }
@@ -250,8 +250,8 @@ namespace Naming
     }
 
     void ResolvedServicePartition::ToPublicApi(
-        Common::ScopedHeap & heap,
-        FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
+        /* [in][out] */ Common::ScopedHeap & heap,
+        /* [out] */ FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
     {
         wstring name = L"";
         NamingUri nativeServiceName;

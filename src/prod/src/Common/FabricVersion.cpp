@@ -114,7 +114,7 @@ wstring FabricVersion::ToString() const
     return result;
 }
 
-ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, FabricVersion & fabricVersion)
+ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, /* [out] */ FabricVersion & fabricVersion)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(fabricVersionString, tokens, Delimiter);
@@ -142,7 +142,7 @@ ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, FabricV
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-bool FabricVersion::TryParse(std::wstring const & input, FabricVersion & fabricVersion)
+bool FabricVersion::TryParse(std::wstring const & input, /* [out] */ FabricVersion & fabricVersion)
 {
     auto error = FabricVersion::FromString(input, fabricVersion);
     return error.IsSuccess();

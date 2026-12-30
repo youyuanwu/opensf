@@ -48,7 +48,7 @@ NonActivatedApplicationHost::~NonActivatedApplicationHost()
 ErrorCode NonActivatedApplicationHost::Create(
     KtlSystem * ktlSystem,
     wstring const & runtimeServiceAddress,
-    ApplicationHostSPtr & applicationHost)
+    /* [out] */ ApplicationHostSPtr & applicationHost)
 {
     wstring hostId = Guid::NewGuid().ToString();
     WriteNoise(
@@ -64,7 +64,7 @@ ErrorCode NonActivatedApplicationHost::Create2(
     KtlSystem * ktlSystem,
     wstring const & runtimeServiceAddress,
     wstring const & hostId,
-    ApplicationHostSPtr & applicationHost)
+    /* [out] */ ApplicationHostSPtr & applicationHost)
 {
     WriteNoise(
         TraceType,
@@ -78,7 +78,7 @@ ErrorCode NonActivatedApplicationHost::Create2(
 ErrorCode NonActivatedApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,    
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    FabricRuntimeImplSPtr & fabricRuntime)
+    /* [out] */ FabricRuntimeImplSPtr & fabricRuntime)
 {
     if (fabricRuntimeContextUPtr)
     {
@@ -114,7 +114,7 @@ ErrorCode NonActivatedApplicationHost::OnCreateAndAddFabricRuntime(
 
 Common::ErrorCode NonActivatedApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    CodePackageActivationContextSPtr &)
+    /* [out] */ CodePackageActivationContextSPtr &)
 {
     Assert::CodingError(
         "NonActivatedApplicationHost::OnGetCodePackageActivationContext should never be called. CodePackage {0}",

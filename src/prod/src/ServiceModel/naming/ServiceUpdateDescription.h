@@ -128,25 +128,25 @@ namespace Naming
         Common::ErrorCode FromRepartitionDescription(FABRIC_SERVICE_PARTITION_KIND const publicKind, void * publicDescription);
 
         Common::ErrorCode TryUpdateServiceDescription(
-            Reliability::ServiceDescription &,
-            bool & isUpdated) const;
+            /* [in][out] */ Reliability::ServiceDescription &,
+            /* [out] */ bool & isUpdated) const;
 
         Common::ErrorCode TryUpdateServiceDescription(
-            PartitionedServiceDescriptor & psd,
-            bool & isUpdated,
-            std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
-            std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const;
+            /* [in][out] */ PartitionedServiceDescriptor & psd,
+            /* [out] */ bool & isUpdated,
+            /* [out] */ std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
+            /* [out] */ std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const;
 
         static Common::ErrorCode TryDiffForUpgrade(
-            Naming::PartitionedServiceDescriptor & targetPsd,
-            Naming::PartitionedServiceDescriptor & activePsd,
-            std::shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
-            std::shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult);
+            /* [in] */ Naming::PartitionedServiceDescriptor & targetPsd,
+            /* [in] */ Naming::PartitionedServiceDescriptor & activePsd,
+            /* [out] */ std::shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
+            /* [out] */ std::shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult);
 
         Common::ErrorCode IsValid() const;
 
         void WriteToEtw(uint16 contextSequenceId) const;
-        void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
+        void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
 
         FABRIC_FIELDS_15(
             updateFlags_, 
@@ -217,9 +217,9 @@ namespace Naming
         };
 
         Common::ErrorCode TryUpdateServiceDescription(
-            Reliability::ServiceDescription &,
+            /* [in][out] */ Reliability::ServiceDescription &,
             bool allowRepartition,
-            bool & isUpdated) const;
+            /* [out] */ bool & isUpdated) const;
 
         Common::ErrorCode TraceAndGetInvalidArgumentError(std::wstring && msg) const;
 

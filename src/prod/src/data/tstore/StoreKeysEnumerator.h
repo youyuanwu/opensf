@@ -18,16 +18,16 @@ namespace Data
             typedef KDelegate<std::uint32_t(const TKey & Key)> HashFunctionType;
 
             static ktl::StatusCode Create(
-                IComparer<TKey> & keyComparer,
-                StoreTransaction<TKey, TValue> & storeTransaction,
-                HashFunctionType hashFunc,
-                DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
-                ConsolidationManager<TKey, TValue> & consolidationManager,
-                std::int64_t visibilitySequenceNumber,
-                KSharedPtr<SnapshotComponent<TKey, TValue>> & snapshotComponentSPtr,
-                IEnumerator<TKey> & enumerator,
-                KAllocator & allocator,
-                KSharedPtr<IEnumerator<TKey>> & result)
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ StoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ HashFunctionType hashFunc,
+                /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
+                /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+                /* [in] */ std::int64_t visibilitySequenceNumber,
+                /* [in] */ KSharedPtr<SnapshotComponent<TKey, TValue>> & snapshotComponentSPtr,
+                /* [in] */ IEnumerator<TKey> & enumerator,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IEnumerator<TKey>> & result)
             {
                 result = _new(STORE_KEYS_ENUMERATOR_TAG, allocator) StoreKeysEnumerator(
                     keyComparer,
@@ -157,14 +157,14 @@ namespace Data
             }
 
             StoreKeysEnumerator(
-                IComparer<TKey> & keyComparer,
-                StoreTransaction<TKey, TValue> & storeTransaction,
-                HashFunctionType hashFunc,
-                DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
-                ConsolidationManager<TKey, TValue> & consolidationManager,
-                std::int64_t visibilitySequenceNumber,
-                KSharedPtr<SnapshotComponent<TKey, TValue>> & snapshotComponentSPtr,
-                IEnumerator<TKey> & enumerator);
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ StoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ HashFunctionType hashFunc,
+                /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
+                /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+                /* [in] */ std::int64_t visibilitySequenceNumber,
+                /* [in] */ KSharedPtr<SnapshotComponent<TKey, TValue>> & snapshotComponentSPtr,
+                /* [in] */ IEnumerator<TKey> & enumerator);
         
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
             KSharedPtr<StoreTransaction<TKey, TValue>> transactionSPtr_;
@@ -182,14 +182,14 @@ namespace Data
         
         template<typename TKey, typename TValue>
         StoreKeysEnumerator<TKey, TValue>::StoreKeysEnumerator(
-            IComparer<TKey> & keyComparer,
-            StoreTransaction<TKey, TValue> & storeTransaction,
-            HashFunctionType hashFunc,
-            DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
-            ConsolidationManager<TKey, TValue> & consolidationManager,
-            std::int64_t visibilitySequenceNumber,
-            KSharedPtr<SnapshotComponent<TKey, TValue>> & snapshotComponentSPtr,
-            IEnumerator<TKey> & enumerator) :
+            /* [in] */ IComparer<TKey> & keyComparer,
+            /* [in] */ StoreTransaction<TKey, TValue> & storeTransaction,
+            /* [in] */ HashFunctionType hashFunc,
+            /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
+            /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+            /* [in] */ std::int64_t visibilitySequenceNumber,
+            /* [in] */ KSharedPtr<SnapshotComponent<TKey, TValue>> & snapshotComponentSPtr,
+            /* [in] */ IEnumerator<TKey> & enumerator) :
             keyComparerSPtr_(&keyComparer),
             transactionSPtr_(&storeTransaction),
             differentialSPtr_(&differentialStoreComponent),

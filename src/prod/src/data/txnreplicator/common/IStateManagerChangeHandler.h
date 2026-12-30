@@ -13,19 +13,19 @@ namespace TxnReplicator
 
     public:
         virtual void OnRebuilt(
-            ITransactionalReplicator & source,
-            Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>> & stateProviders) = 0;
+            /* [in] */ ITransactionalReplicator & source,
+            /* [in] */ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>> & stateProviders) = 0;
 
         virtual void OnAdded(
-            ITransactionalReplicator & source,
-            ITransaction const & transaction,
-            KUri const & stateProviderName,
-            IStateProvider2 & stateProvider) = 0;
+            /* [in] */ ITransactionalReplicator & source,
+            /* [in] */ ITransaction const & transaction,
+            /* [in] */ KUri const & stateProviderName,
+            /* [in] */ IStateProvider2 & stateProvider) = 0;
 
         virtual void OnRemoved(
-            ITransactionalReplicator & source,
-            ITransaction const & transaction,
-            KUri const & stateProviderName,
-            IStateProvider2 & stateProvider) = 0;
+            /* [in] */ ITransactionalReplicator & source,
+            /* [in] */ ITransaction const & transaction,
+            /* [in] */ KUri const & stateProviderName,
+            /* [in] */ IStateProvider2 & stateProvider) = 0;
     };
 }

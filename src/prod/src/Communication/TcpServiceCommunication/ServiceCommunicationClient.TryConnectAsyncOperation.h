@@ -18,7 +18,7 @@ namespace Communication
 
         public:
             TryConnectAsyncOperation(
-                ServiceCommunicationClient  & client,
+                /* [in] */ ServiceCommunicationClient  & client,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);

@@ -137,8 +137,8 @@ void RepositoryCredentialsDescription::clear()
 }
 
 ErrorCode RepositoryCredentialsDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION & fabricCredential) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION & fabricCredential) const
 {
     fabricCredential.AccountName = heap.AddString(this->AccountName);
     fabricCredential.Password = heap.AddString(this->Password);

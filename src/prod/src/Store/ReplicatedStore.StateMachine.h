@@ -108,7 +108,7 @@ namespace Store
         bool IsClosed();
 
         void Abort();
-        Common::ErrorCode StartTransactionEvent(ReplicatedStoreState::Enum &);
+        Common::ErrorCode StartTransactionEvent(/* [out] */ ReplicatedStoreState::Enum &);
         void PostOpenEvent(StateMachineCallback const &, Common::ComponentRootSPtr const &);
         void PostChangeRoleEvent(::FABRIC_REPLICA_ROLE, StateMachineCallback const &, Common::ComponentRootSPtr const &);
         void PostCloseEvent(StateMachineCallback const &, Common::ComponentRootSPtr const &);

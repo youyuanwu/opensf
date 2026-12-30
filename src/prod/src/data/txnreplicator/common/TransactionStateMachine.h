@@ -38,8 +38,8 @@ namespace TxnReplicator
     public:
 
         static TransactionStateMachine::SPtr Create(
-            std::int64_t transactionId,
-            KAllocator & allocator);
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ KAllocator & allocator);
 
         __declspec(property(get = get_State)) TransactionState::Enum State;
         TransactionState::Enum get_State()
@@ -66,7 +66,7 @@ namespace TxnReplicator
         }
         
         template<typename AddOperationAction>
-        ktl::StatusCode OnAddOperation(AddOperationAction addOperationAction) noexcept
+        ktl::StatusCode OnAddOperation(/* [in] */ AddOperationAction addOperationAction) noexcept
         {
             ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -89,7 +89,7 @@ namespace TxnReplicator
         }
 
         template<typename UnregisterAction>
-        ktl::StatusCode OnUserDisposeBeginAbort(UnregisterAction unregisterAction) noexcept
+        ktl::StatusCode OnUserDisposeBeginAbort(/* [in] */ UnregisterAction unregisterAction) noexcept
         {
             ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -138,7 +138,7 @@ namespace TxnReplicator
 
     private:
 
-        TransactionStateMachine(std::int64_t transactionId);
+        TransactionStateMachine(/* [in] */ std::int64_t transactionId);
 
         ktl::StatusCode ValidateStateCallerHoldsLock() noexcept;
 

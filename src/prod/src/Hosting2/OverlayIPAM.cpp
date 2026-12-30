@@ -209,7 +209,7 @@ OverlayIPAM::OverlayIPAM(
     ComponentRootSPtr const & root,
     InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
     GhostChangeCallback const & ghostChangeCallback,
-    Common::TimeSpan const & poolRefreshRetryInterval)
+    /* [in] */ Common::TimeSpan const & poolRefreshRetryInterval)
     : RootedObject(*root),
       internalReplenishNetworkResourcesCallback_(internalReplenishNetworkResourcesCallback),
       ghostChangeCallback_(ghostChangeCallback),

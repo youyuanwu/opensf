@@ -15,7 +15,7 @@ using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void ServiceCorrelationScheme::WriteToTextWriter(TextWriter & w, ServiceCorrelationScheme::Enum const & val)
+void ServiceCorrelationScheme::WriteToTextWriter(/* [in] */ TextWriter & w, ServiceCorrelationScheme::Enum const & val)
 {
     switch (val)
     {
@@ -53,7 +53,7 @@ ServiceCorrelationScheme::Enum ServiceCorrelationScheme::GetScheme(std::wstring 
     }
 }
 
-FABRIC_SERVICE_CORRELATION_SCHEME ServiceCorrelationScheme::ToPublicApi(ServiceCorrelationScheme::Enum const & scheme)
+FABRIC_SERVICE_CORRELATION_SCHEME ServiceCorrelationScheme::ToPublicApi(/* [in] */ ServiceCorrelationScheme::Enum const & scheme)
 {
     switch (scheme)
     {

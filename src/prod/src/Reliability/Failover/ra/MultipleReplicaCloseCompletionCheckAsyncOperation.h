@@ -101,8 +101,8 @@ namespace Reliability
             void ProcessFailoverUnitWorkCompletion(
                 Infrastructure::MultipleEntityWork const & work,
                 Common::StopwatchTime now,
-                Infrastructure::EntityEntryBaseList & pendingFTs,
-                ServiceTypeRegistrationList & toBeTerminatedHosts) const;
+                /* [out] */ Infrastructure::EntityEntryBaseList & pendingFTs,
+                /* [out] */ ServiceTypeRegistrationList & toBeTerminatedHosts) const;
 
             void StartCloseCompletionCheck(
                 Common::AsyncOperationSPtr const& thisSPtr);

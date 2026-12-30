@@ -15,8 +15,8 @@ namespace Data
             K_FORCE_SHARED(KeysEnumerator)
         public:
             static ktl::StatusCode Create(
-                FastSkipList<TKey, TValue> & fastSkipList,
-                KSharedPtr<IFilterableEnumerator<TKey>> & result)
+                /* [in] */ FastSkipList<TKey, TValue> & fastSkipList,
+                /* [out] */ KSharedPtr<IFilterableEnumerator<TKey>> & result)
             {
                 result = _new(CONCURRENTSKIPLIST_TAG, fastSkipList.GetThisAllocator()) KeysEnumerator(fastSkipList);
                 if (!result)
@@ -39,7 +39,7 @@ namespace Data
                 }
             }
 
-            bool MoveTo(TKey const & key) override
+            bool MoveTo(/* [in] */ TKey const & key) override
             {
                 bool hasNext = true;
 
@@ -99,7 +99,7 @@ namespace Data
             }
 
         private:
-            KeysEnumerator(FastSkipList<TKey, TValue> & skipList) :
+            KeysEnumerator(/* [in] */ FastSkipList<TKey, TValue> & skipList) :
                 skipList_(&skipList),
                 current_(skipList.head_),
                 isFirstMove_(false) // should be true only when MoveTo is used

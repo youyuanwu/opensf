@@ -53,10 +53,10 @@ namespace Common
         BufferedSecurityDescriptor(Common::ByteBuffer && buffer);
         virtual ~BufferedSecurityDescriptor();
 
-        static Common::ErrorCode CreateSPtr(SecurityDescriptorSPtr & sd);
-        static Common::ErrorCode CreateSPtrFromKernelObject(HANDLE object, SecurityDescriptorSPtr & sd);
-        static Common::ErrorCode CreateSPtr(std::wstring const & accountName, SecurityDescriptorSPtr & sd);
-        static Common::ErrorCode CreateSPtr(PSECURITY_DESCRIPTOR const pSecurityDescriptor, SecurityDescriptorSPtr & sd);
+        static Common::ErrorCode CreateSPtr(/* [out] */ SecurityDescriptorSPtr & sd);
+        static Common::ErrorCode CreateSPtrFromKernelObject(HANDLE object, /* [out] */ SecurityDescriptorSPtr & sd);
+        static Common::ErrorCode CreateSPtr(std::wstring const & accountName, /* [out] */ SecurityDescriptorSPtr & sd);
+        static Common::ErrorCode CreateSPtr(PSECURITY_DESCRIPTOR const pSecurityDescriptor, /* [out] */ SecurityDescriptorSPtr & sd);
 
         // Create self-relative security descriptor from owner token and allowed SIDs.
         // The DACL will contain allowed ACE for the owner SID and each SID in allowedSIDs.
@@ -65,16 +65,16 @@ namespace Common
             bool allowOwner,
             std::vector<Common::SidSPtr> const & allowedSIDs,
             DWORD accessMask,
-            SecurityDescriptorSPtr & sd);
+            /* [out] */ SecurityDescriptorSPtr & sd);
 
         static Common::ErrorCode CreateAllowed(            
             std::vector<Common::SidSPtr> const & allowedSIDs,
             DWORD accessMask,
-            SecurityDescriptorSPtr & sd);
+            /* [out] */ SecurityDescriptorSPtr & sd);
 
         static Common::ErrorCode ConvertSecurityDescriptorStringToSecurityDescriptor(
             std::wstring const & stringSecurityDescriptor,
-            SecurityDescriptorSPtr & sd);
+            /* [out] */ SecurityDescriptorSPtr & sd);
 
         static PSECURITY_DESCRIPTOR GetPSECURITY_DESCRIPTOR(Common::ByteBuffer const & buffer);
 

@@ -13,10 +13,10 @@ using namespace Data::LogRecordLib;
 using namespace ktl;
 
 IncrementalBackupLogRecordsAsyncEnumerator::SPtr IncrementalBackupLogRecordsAsyncEnumerator::Create(
-    Data::Utilities::IAsyncEnumerator<LogRecord::SPtr>& source,
-    BackupLogRecord const & backupLogRecord,
-    IReplicatedLogManager const & loggingReplicator,
-    KAllocator & allocator)
+    /* [in] */ Data::Utilities::IAsyncEnumerator<LogRecord::SPtr>& source,
+    /* [in] */ BackupLogRecord const & backupLogRecord,
+    /* [in] */ IReplicatedLogManager const & loggingReplicator,
+    /* [in] */ KAllocator & allocator)
 {
     IncrementalBackupLogRecordsAsyncEnumerator * pointer = _new(INCREMENTAL_BACKUP_LOG_RECORDS_ASYNC_ENUMERATOR, allocator) IncrementalBackupLogRecordsAsyncEnumerator(
         source,
@@ -58,7 +58,7 @@ LogRecord::SPtr IncrementalBackupLogRecordsAsyncEnumerator::GetCurrent()
 }
 
 ktl::Awaitable<bool> IncrementalBackupLogRecordsAsyncEnumerator::MoveNextAsync(
-    CancellationToken const& cancellationToken)
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -158,9 +158,9 @@ ktl::Awaitable<void> IncrementalBackupLogRecordsAsyncEnumerator::VerifyDrainedAs
 }
 
 IncrementalBackupLogRecordsAsyncEnumerator::IncrementalBackupLogRecordsAsyncEnumerator(
-    Data::Utilities::IAsyncEnumerator<LogRecord::SPtr> & source,
-    BackupLogRecord const & backupLogRecord,
-    IReplicatedLogManager const & loggingReplicator) noexcept
+    /* [in] */ Data::Utilities::IAsyncEnumerator<LogRecord::SPtr> & source,
+    /* [in] */ BackupLogRecord const & backupLogRecord,
+    /* [in] */ IReplicatedLogManager const & loggingReplicator) noexcept
     : sourceSPtr_(&source)
     , backupLogRecordCSPtr_(&backupLogRecord)
     , loggingReplicatorCSPtr_(&loggingReplicator)

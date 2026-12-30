@@ -12,8 +12,8 @@ using namespace ktl;
 using namespace Data::TStore;
 
 ktl::StatusCode KeySizeEstimator::Create(
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -40,12 +40,12 @@ KeySizeEstimator::~KeySizeEstimator()
 {
 }
 
-void KeySizeEstimator::SetInitialEstimate(std::int64_t estimate)
+void KeySizeEstimator::SetInitialEstimate(/* [in] */ std::int64_t estimate)
 {
     initialEstimate_ = estimate;
 }
 
-void KeySizeEstimator::AddKeySize(std::int64_t totalSize, std::int64_t count)
+void KeySizeEstimator::AddKeySize(/* [in] */ std::int64_t totalSize, /* [in] */ std::int64_t count)
 {
     initialEstimate_ = -1;
     totalSize_ += totalSize;

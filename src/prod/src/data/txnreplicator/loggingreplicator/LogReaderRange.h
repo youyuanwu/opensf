@@ -25,14 +25,14 @@ namespace Data
             LogReaderRange();
 
             LogReaderRange(
-                std::int64_t fullcopyStartingLsn,
-                std::uint64_t startingRecordPosition,
-                KStringView const & readerName,
-                LogRecordLib::LogReaderType::Enum logReaderType);
+                /* [in] */ std::int64_t fullcopyStartingLsn,
+                /* [in] */ std::uint64_t startingRecordPosition,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogRecordLib::LogReaderType::Enum logReaderType);
 
-            LogReaderRange(LogReaderRange && other);
+            LogReaderRange(/* [in] */ LogReaderRange && other);
 
-            LogReaderRange(LogReaderRange const & other);
+            LogReaderRange(/* [in] */ LogReaderRange const & other);
 
             LogReaderRange & operator=(LogReaderRange const & other);
 

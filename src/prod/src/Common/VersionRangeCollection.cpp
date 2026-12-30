@@ -201,7 +201,7 @@ void VersionRangeCollection::MergeBack(vector<VersionRange> & sorted, VersionRan
 
 void VersionRangeCollection::Split(
     int64 endVersion, 
-    VersionRangeCollection & remainder)
+    /* [out] */ VersionRangeCollection & remainder)
 {
     vector<VersionRange> remainderRanges;
 	for (auto index = versionRanges_.size(); index > 0; --index)
@@ -390,10 +390,10 @@ void VersionRangeCollection::Remove(VersionRangeCollection const& versionRangeCo
 void VersionRangeCollection::Remove(
     VersionRange const & rangeToCheck,
     VersionRange const & rangeToRemove,
-    unique_ptr<VersionRange> & rangeToKeep,
-    unique_ptr<VersionRange> & rangeRemainder,
-    bool & advanceRangeToCheck,
-    bool & advanceRangeToRemove)
+    /* [out] */ unique_ptr<VersionRange> & rangeToKeep,
+    /* [out] */ unique_ptr<VersionRange> & rangeRemainder,
+    /* [out] */ bool & advanceRangeToCheck,
+    /* [out] */ bool & advanceRangeToRemove)
 {
     advanceRangeToCheck = false;
     advanceRangeToRemove = false;
@@ -464,7 +464,7 @@ bool VersionRangeCollection::Contains(int64 target)
     return this->Contains(target, where);
 }
 
-bool VersionRangeCollection::Contains(int64 target, int64 & endVersion)
+bool VersionRangeCollection::Contains(int64 target, /* [out] */ int64 & endVersion)
 {
     vector<VersionRange>::iterator where;
     if (this->Contains(target, where))
@@ -476,7 +476,7 @@ bool VersionRangeCollection::Contains(int64 target, int64 & endVersion)
     return false;
 }
 
-bool VersionRangeCollection::Contains(int64 target, vector<VersionRange>::iterator & where)
+bool VersionRangeCollection::Contains(int64 target, /* [out] */ vector<VersionRange>::iterator & where)
 {
     where = versionRanges_.end();
 

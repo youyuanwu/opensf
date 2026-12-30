@@ -33,8 +33,8 @@ namespace ServiceModel
         bool ShouldSetupCgroup() const;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION & fabricResourceGovernancePolicyDesc) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION & fabricResourceGovernancePolicyDesc) const;
 
         FABRIC_FIELDS_15(CodePackageRef, MemoryInMB, MemorySwapInMB, MemoryReservationInMB, CpuShares,
             CpuPercent, MaximumIOps, MaximumIOBytesps, BlockIOWeight, CpusetCpus, NanoCpus, CpuQuota,

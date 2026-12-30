@@ -39,7 +39,7 @@ ImageStoreCopyDescription::ImageStoreCopyDescription(
 {
 }
 
-Common::ErrorCode ImageStoreCopyDescription::FromPublicApi(FABRIC_IMAGE_STORE_COPY_DESCRIPTION const & copyDes)
+Common::ErrorCode ImageStoreCopyDescription::FromPublicApi(/* [in] */ FABRIC_IMAGE_STORE_COPY_DESCRIPTION const & copyDes)
 {
     auto hr = StringUtility::LpcwstrToWstring(copyDes.RemoteSource, false, remoteSource_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
@@ -58,7 +58,7 @@ Common::ErrorCode ImageStoreCopyDescription::FromPublicApi(FABRIC_IMAGE_STORE_CO
     return ErrorCodeValue::Success;
 }
 
-void ImageStoreCopyDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_IMAGE_STORE_COPY_DESCRIPTION & copyDes) const
+void ImageStoreCopyDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_IMAGE_STORE_COPY_DESCRIPTION & copyDes) const
 {
     copyDes.RemoteSource = heap.AddString(remoteSource_);
     copyDes.RemoteDestination = heap.AddString(remoteDestination_);

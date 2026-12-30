@@ -17,8 +17,8 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 Transaction::Transaction(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : TransactionBase(transactionId, isPrimaryTransaction)
     , isReplicatorAbortingBadTransaction_(false)
     , visibilityLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
@@ -29,9 +29,9 @@ Transaction::Transaction(
 }
 
 Transaction::Transaction(
-    ITransactionManager & replicator,
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : TransactionBase(replicator, transactionId, isPrimaryTransaction)
     , isReplicatorAbortingBadTransaction_(false)
     , visibilityLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
@@ -48,11 +48,11 @@ Transaction::~Transaction()
 }
 
 Transaction::FirstOperation::FirstOperation(
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext)
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext)
     : metaData_(metaData)
     , undo_(undo)
     , redo_(redo)
@@ -66,8 +66,8 @@ Transaction::FirstOperation::~FirstOperation()
 }
 
 Transaction::SPtr Transaction::CreateTransaction(
-    ITransactionManager & replicator,
-    KAllocator & allocator)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ KAllocator & allocator)
 {
     std::int64_t id = TransactionBase::CreateTransactionId();
 
@@ -84,12 +84,12 @@ Transaction::SPtr Transaction::CreateTransaction(
 }
 
 Transaction::FirstOperation::CSPtr Transaction::FirstOperation::Create(
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const context,
-    KAllocator & allocator)
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const context,
+    /* [in] */ KAllocator & allocator)
 {
     Transaction::FirstOperation* pointer = _new(TRANSACTION_TAG, allocator) Transaction::FirstOperation(
         metaData,
@@ -120,11 +120,11 @@ void Transaction::Dispose()
 }
 
 ktl::StatusCode Transaction::AddOperation(
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     auto callback = [&]() {
         return PrivateAddOperation(metaData, undo, redo, stateProviderId, operationContext);
@@ -194,7 +194,7 @@ ktl::StatusCode Transaction::AbortDuringDispose() noexcept
     return status;
 }
 
-Awaitable<ktl::StatusCode> Transaction::GetVisibilitySequenceNumberAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept
+Awaitable<ktl::StatusCode> Transaction::GetVisibilitySequenceNumberAsync(/* [out] */ FABRIC_SEQUENCE_NUMBER & vsn) noexcept
 {
     ktl::StatusCode status = StateMachine->OnBeginRead();
 
@@ -225,8 +225,8 @@ Awaitable<ktl::StatusCode> Transaction::CommitAsync() noexcept
 }
 
 Awaitable<ktl::StatusCode> Transaction::CommitAsync(
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ktl::StatusCode status = StateMachine->OnBeginCommit();
 
@@ -241,11 +241,11 @@ Awaitable<ktl::StatusCode> Transaction::CommitAsync(
 }
 
 ktl::StatusCode Transaction::PrivateAddOperation(
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     ktl::StatusCode result = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 
@@ -389,7 +389,7 @@ Awaitable<ktl::StatusCode> Transaction::AbortTransactionAsync() noexcept
     co_return status;
 }
 
-Awaitable<ktl::StatusCode> Transaction::PrivateGetVisibilitySequenceNumberAsync(std::int64_t & lsn) noexcept
+Awaitable<ktl::StatusCode> Transaction::PrivateGetVisibilitySequenceNumberAsync(/* [out] */ std::int64_t & lsn) noexcept
 {
     ITransactionManager::SPtr txMgr;
     ktl::StatusCode status = GetTransactionManager(txMgr);
@@ -409,8 +409,8 @@ Awaitable<ktl::StatusCode> Transaction::PrivateGetVisibilitySequenceNumberAsync(
 }
 
 Awaitable<ktl::StatusCode> Transaction::PrivateCommitAsync(
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ITransactionManager::SPtr txMgr;
     ktl::StatusCode status = GetTransactionManager(txMgr);

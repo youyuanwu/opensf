@@ -14,8 +14,8 @@ namespace TxnReplicator
         static BackupVersion Invalid();
 
         static std::int32_t Compare(
-            BackupVersion const & itemOne,
-            BackupVersion const & itemTwo);
+            /* [in] */ BackupVersion const & itemOne,
+            /* [in] */ BackupVersion const & itemTwo);
 
     public:
         __declspec(property(get = get_Epoch)) FABRIC_EPOCH Epoch;
@@ -28,19 +28,19 @@ namespace TxnReplicator
         BackupVersion();
 
         BackupVersion(
-            FABRIC_EPOCH epoch,
-            FABRIC_SEQUENCE_NUMBER lsn);
+            /* [in] */ FABRIC_EPOCH epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER lsn);
 
         BackupVersion & operator=(
-            const BackupVersion & other);
+            /* [in] */ const BackupVersion & other);
 
     public:
-        bool operator==(BackupVersion const & other) const;
-        bool operator!=(BackupVersion const & other) const;
-        bool operator>(BackupVersion const & other) const;
-        bool operator<(BackupVersion const & other) const;
-        bool operator>=(BackupVersion const & other) const;
-        bool operator<=(BackupVersion const & other) const;
+        bool operator==(/* [in] */ BackupVersion const & other) const;
+        bool operator!=(/* [in] */ BackupVersion const & other) const;
+        bool operator>(/* [in] */ BackupVersion const & other) const;
+        bool operator<(/* [in] */ BackupVersion const & other) const;
+        bool operator>=(/* [in] */ BackupVersion const & other) const;
+        bool operator<=(/* [in] */ BackupVersion const & other) const;
 
     private:
         FABRIC_EPOCH epoch_;

@@ -18,19 +18,19 @@ std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 
 size_t
-KAllocatorSupport::GetAllocatedSize(void* Mem)
+KAllocatorSupport::GetAllocatedSize(/* [in] */ void* Mem)
 {
     return (static_cast<Preamble*>(Mem) - 1)->AllocatedSize;
 }
 
 void*
-KAllocatorSupport::GetAllocationCaller(void* Mem)
+KAllocatorSupport::GetAllocationCaller(/* [in] */ void* Mem)
 {
     return (static_cast<Preamble*>(Mem) - 1)->AllocationCaller;
 }
 
 KAllocator&
-KAllocatorSupport::GetAllocator(void const * ApplicationObject)
+KAllocatorSupport::GetAllocator(/* [in] */ void const * ApplicationObject)
 {
     auto result = (static_cast<const Preamble*>(ApplicationObject) - 1)->Allocator;
     KInvariant(result != nullptr);
@@ -38,19 +38,19 @@ KAllocatorSupport::GetAllocator(void const * ApplicationObject)
 }
 
 std::uint32_t
-KAllocatorSupport::GetAllocationTag(void const * ApplicationObject)
+KAllocatorSupport::GetAllocationTag(/* [in] */ void const * ApplicationObject)
 {
     return (static_cast<const Preamble*>(ApplicationObject) - 1)->Tag;
 }
 
 void
-KAllocatorSupport::AssertValidLength(void* Obj, size_t Size)
+KAllocatorSupport::AssertValidLength(/* [in] */ void* Obj, /* [in] */ size_t Size)
 {
     KInvariant(GetAllocatedSize(Obj) == Size);
 }
 
 std::uint32_t
-KAllocatorSupport::GetArrayElementCount(void* Obj)
+KAllocatorSupport::GetArrayElementCount(/* [in] */ void* Obj)
 {
     auto preamble = static_cast<Preamble*>(Obj) - 1;
     std::uint32_t result = preamble->ArrayElementCount;
@@ -60,7 +60,7 @@ KAllocatorSupport::GetArrayElementCount(void* Obj)
 }
 
 void
-operator delete(void *, std::uint32_t, KAllocator&)
+operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocator&)
 {
     // Must use _delete
     KInvariant(true);
@@ -71,11 +71,11 @@ operator delete(void *, std::uint32_t, KAllocator&)
 //
 void*
 KAllocatorSupport::Allocate(
-	KAllocator& Allocator,
-	size_t Size,
-	std::uint32_t Tag,
-	void* Caller,
-	std::uint32_t NumberOfElements)
+	/* [in] */ KAllocator& Allocator,
+	/* [in] */ size_t Size,
+	/* [in] */ std::uint32_t Tag,
+	/* [in] */ void* Caller,
+	/* [in] */ std::uint32_t NumberOfElements)
 {
 	if (Size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
 	void* base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag);

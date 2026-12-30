@@ -53,8 +53,8 @@ KtlLoggerSharedLogSettings::KtlLoggerSharedLogSettings(KtlLoggerSharedLogSetting
 }
 
 ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
-    KTLLOGGER_SHARED_LOG_SETTINGS const & publicSettings,
-    KtlLoggerSharedLogSettingsUPtr & output)
+    /* [in] */ KTLLOGGER_SHARED_LOG_SETTINGS const & publicSettings,
+    /* [out] */ KtlLoggerSharedLogSettingsUPtr & output)
 {
     auto created = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
@@ -71,10 +71,10 @@ ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
 }
 
 Common::SfResult KtlLoggerSharedLogSettings::FromConfig(
-    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    std::wstring const & configurationPackageName,
-    std::wstring const & sectionName,
-    IFabricSharedLogSettingsResult ** sharedLogSettingsResult)
+    /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    /* [in] */ std::wstring const & configurationPackageName,
+    /* [in] */ std::wstring const & sectionName,
+    /* [out] */ IFabricSharedLogSettingsResult ** sharedLogSettingsResult)
 {
     // Validate code package activation context is not null
     if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
@@ -120,10 +120,10 @@ Common::SfResult KtlLoggerSharedLogSettings::FromConfig(
 
 // Get sharedLog settings from configuration package after merging with cluster config settings
 Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
-    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-    std::wstring const & sectionName,
-    KtlLoggerSharedLogSettingsUPtr & output)
+    /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    /* [in] */ Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+    /* [in] */ std::wstring const & sectionName,
+    /* [out] */ KtlLoggerSharedLogSettingsUPtr & output)
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
     ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
@@ -219,8 +219,8 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
 }
 
 void KtlLoggerSharedLogSettings::ToPublicApi(
-    ScopedHeap & heap,
-    KTLLOGGER_SHARED_LOG_SETTINGS & publicSettings) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ KTLLOGGER_SHARED_LOG_SETTINGS & publicSettings) const
 {
     publicSettings.ContainerPath = heap.AddString(containerPath_);
     publicSettings.ContainerId = heap.AddString(containerId_);
@@ -232,8 +232,8 @@ void KtlLoggerSharedLogSettings::ToPublicApi(
 }
 
 ErrorCode KtlLoggerSharedLogSettings::FromConfig(
-    SLConfigBase const & configBase,
-    KtlLoggerSharedLogSettingsUPtr & result)
+    /* [in] */ SLConfigBase const & configBase,
+    /* [out] */ KtlLoggerSharedLogSettingsUPtr & result)
 {
     result = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
@@ -252,12 +252,12 @@ ErrorCode KtlLoggerSharedLogSettings::FromConfig(
 }
 
 ErrorCode KtlLoggerSharedLogSettings::CreateForSystemService(
-    SLConfigBase const & configBase,
+    /* [in] */ SLConfigBase const & configBase,
     wstring const & workingDirectory,
     wstring const & sharedLogDirectory,
     wstring const & sharedLogFilename,
     Common::Guid const & logId,
-    KtlLoggerSharedLogSettingsUPtr & result)
+    /* [out] */ KtlLoggerSharedLogSettingsUPtr & result)
 {
     auto error = KtlLoggerSharedLogSettings::FromConfig(configBase, result);
     if (!error.IsSuccess()) { return error; }
@@ -368,7 +368,7 @@ ErrorCode KtlLoggerSharedLogSettings::GetSharedLogFullPath(
     wstring const & workingDirectory,
     wstring const & sharedLogDirectory,
     wstring const & sharedLogFilename,
-    wstring & sharedLogPath)
+    /* [out] */ wstring & sharedLogPath)
 {
 #if !defined(PLATFORM_UNIX)
         static_cast<void>(workingDirectory);
@@ -465,8 +465,8 @@ bool KtlLoggerSharedLogSettings::get_EnableHashSharedLogIdFromPath() const
 }
 
 ErrorCode KtlLoggerSharedLogSettings::MoveIfValid(
-    KtlLoggerSharedLogSettingsUPtr && toBeValidated,
-    KtlLoggerSharedLogSettingsUPtr & output)
+    /* [in] */ KtlLoggerSharedLogSettingsUPtr && toBeValidated,
+    /* [in] */ KtlLoggerSharedLogSettingsUPtr & output)
 {   
     output = move(toBeValidated);
     return ErrorCode();

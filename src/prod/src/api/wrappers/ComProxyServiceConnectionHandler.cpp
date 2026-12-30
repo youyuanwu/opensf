@@ -70,7 +70,7 @@ class ComProxyServiceConnectionHandler::DisconnectAsyncOperation : public ComPro
 
 public:
     DisconnectAsyncOperation(
-        IFabricServiceConnectionHandler & comImpl,
+        /* [in] */ IFabricServiceConnectionHandler & comImpl,
         wstring clientId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -122,7 +122,7 @@ class ComProxyServiceConnectionHandler::ConnectAsyncOperation : public ComProxyA
 
 public:
     ConnectAsyncOperation(
-        IFabricServiceConnectionHandler & comImpl,
+        /* [in] */ IFabricServiceConnectionHandler & comImpl,
         IClientConnectionPtr clientConnection,
         TimeSpan const & timeout,
         AsyncCallback const & callback,

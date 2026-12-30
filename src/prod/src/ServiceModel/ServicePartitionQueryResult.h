@@ -57,10 +57,10 @@ namespace ServiceModel
         ServicePartitionQueryResult const & operator = (ServicePartitionQueryResult && other);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM & publicServicePartitionQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM & publicServicePartitionQueryResult) const ;
 
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult);
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceResultKind_)

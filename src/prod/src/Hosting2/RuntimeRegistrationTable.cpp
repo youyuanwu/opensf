@@ -89,7 +89,7 @@ ErrorCode RuntimeRegistrationTable::Add(FabricRuntimeContext const & runtimeCont
 
 ErrorCode RuntimeRegistrationTable::Validate(
     wstring const & runtimeId, 
-    RuntimeRegistrationSPtr & registration)
+    /* [out] */ RuntimeRegistrationSPtr & registration)
 {
      {
         AcquireWriteLock lock(lock_);
@@ -110,7 +110,7 @@ ErrorCode RuntimeRegistrationTable::Validate(
 
 ErrorCode RuntimeRegistrationTable::Find(
     wstring const & runtimeId, 
-    RuntimeRegistrationSPtr & registration)
+    /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     {
         AcquireReadLock lock(lock_);
@@ -130,7 +130,7 @@ ErrorCode RuntimeRegistrationTable::Find(
 
 ErrorCode RuntimeRegistrationTable::Find(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
     {
         AcquireReadLock lock(lock_);
@@ -159,7 +159,7 @@ ErrorCode RuntimeRegistrationTable::Find(
 
 ErrorCode RuntimeRegistrationTable::Find(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
     {
         AcquireReadLock lock(lock_);
@@ -186,7 +186,7 @@ ErrorCode RuntimeRegistrationTable::Find(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, RuntimeRegistrationSPtr & registration)
+ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     EntrySPtr removed;
     {
@@ -228,7 +228,7 @@ ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, RuntimeReg
 
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
     wstring const & hostId, 
-    vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
     vector<EntrySPtr> removed;
 
@@ -278,7 +278,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     int64 servicePackageInstanceSeqNum,
-    vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
      vector<EntrySPtr> removed;
     {
@@ -330,7 +330,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     int64 codePackageInstanceSeqNum,
-    vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
     vector<EntrySPtr> removed;
     {

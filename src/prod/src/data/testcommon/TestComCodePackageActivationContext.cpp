@@ -14,7 +14,7 @@ using namespace Data::TestCommon;
 
 #define TESTCODEPACKAGE 'ppCT'
 
-TestComCodePackageActivationContext::TestComCodePackageActivationContext(LPCWSTR workingDirectory)
+TestComCodePackageActivationContext::TestComCodePackageActivationContext(/* [in] */ LPCWSTR workingDirectory)
 {
     NTSTATUS status = KString::Create(workDirectory_, GetThisAllocator(), workingDirectory);
     THROW_ON_FAILURE(status);
@@ -25,8 +25,8 @@ TestComCodePackageActivationContext::~TestComCodePackageActivationContext()
 }
 
 TestComCodePackageActivationContext::SPtr TestComCodePackageActivationContext::Create(
-    LPCWSTR workingDirectory,
-    KAllocator & allocator)
+    /* [in] */ LPCWSTR workingDirectory,
+    /* [in] */ KAllocator & allocator)
 {
     TestComCodePackageActivationContext * pointer = _new(TESTCODEPACKAGE, allocator) TestComCodePackageActivationContext(workingDirectory);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -106,8 +106,8 @@ HRESULT TestComCodePackageActivationContext::GetConfigurationPackageNames(
 }
 
 HRESULT TestComCodePackageActivationContext::GetCodePackage(
-    LPCWSTR CodePackageName,
-    IFabricCodePackage **codePackage)
+    /* [in][string] */ LPCWSTR CodePackageName,
+    /* [out] */ IFabricCodePackage **codePackage)
 {
     (void)CodePackageName;
     (void)codePackage;
@@ -116,8 +116,8 @@ HRESULT TestComCodePackageActivationContext::GetCodePackage(
 }
 
 HRESULT TestComCodePackageActivationContext::GetConfigurationPackage(
-    LPCWSTR ConfigPackageName,
-    IFabricConfigurationPackage **configPackage)
+    /* [in][string] */ LPCWSTR ConfigPackageName,
+    /* [out] */ IFabricConfigurationPackage **configPackage)
 {
     (void)ConfigPackageName;
     (void)configPackage;
@@ -126,8 +126,8 @@ HRESULT TestComCodePackageActivationContext::GetConfigurationPackage(
 }
 
 HRESULT TestComCodePackageActivationContext::GetDataPackage(
-    LPCWSTR DataPackageName,
-    IFabricDataPackage **dataPackage)
+    /* [in][string] */ LPCWSTR DataPackageName,
+    /* [out] */ IFabricDataPackage **dataPackage)
 {
     (void)DataPackageName;
     (void)dataPackage;

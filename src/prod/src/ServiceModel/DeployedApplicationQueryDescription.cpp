@@ -132,7 +132,7 @@ Common::ErrorCode DeployedApplicationQueryDescription::GetDescriptionFromQueryAr
     return error;
 }
 
-void DeployedApplicationQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void DeployedApplicationQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     // required parameter
     argMap.Insert(

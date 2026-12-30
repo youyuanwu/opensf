@@ -22,16 +22,16 @@ namespace DNS
 
     private:
         static void Create(
-            UdpWriteOp::SPtr& spWriteOp,
-            KAllocator& allocator,
-            UdpHandle socket,
-            INetIoManager& netIoManager
+            /* [out] */ UdpWriteOp::SPtr& spWriteOp,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ UdpHandle socket,
+            /* [in] */ INetIoManager& netIoManager
         );
 
     private:
         UdpWriteOp(
-            UdpHandle socket,
-            INetIoManager& netIoManager
+            /* [in] */ UdpHandle socket,
+            /* [in] */ INetIoManager& netIoManager
         );
 
     private:
@@ -43,18 +43,18 @@ namespace DNS
 
     public:
         void StartWrite(
-            KAsyncContextBase* const parent,
-            KBuffer& buffer,
-            ULONG numberOfBytesToWrite,
-            ISocketAddress& address,
-            UdpWriteOpCompletedCallback callback
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytesToWrite,
+            /* [in] */ ISocketAddress& address,
+            /* [in] */ UdpWriteOpCompletedCallback callback
         );
 
     private:
         // IUdpAsyncOp Impl.
         virtual void IOCP_Completion(
-            ULONG status,
-            ULONG bytesTransferred
+            /* [in] */ ULONG status,
+            /* [in] */ ULONG bytesTransferred
         ) override;
 
         virtual KBuffer::SPtr GetBuffer() override { return _spBuffer; }

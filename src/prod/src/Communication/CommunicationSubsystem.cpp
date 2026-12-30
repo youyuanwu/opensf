@@ -34,10 +34,10 @@ class CommunicationSubsystem::Impl : public Common::RootedObject
 {
 public:
     Impl(
-        Reliability::IReliabilitySubsystem &,
-        IHostingSubsystem &,
-        IRuntimeSharingHelper &,
-        Transport::IpcServer &,
+        /* [in] */ Reliability::IReliabilitySubsystem &,
+        /* [in] */ IHostingSubsystem &,
+        /* [in] */ IRuntimeSharingHelper &,
+        /* [in] */ Transport::IpcServer &,
         std::wstring const & entreeServiceListenAddress,
         std::wstring const & replicatorAddress,
         Transport::SecuritySettings const& clusterSecuritySettings,
@@ -195,10 +195,10 @@ private:
 };
 
 CommunicationSubsystem::Impl::Impl(
-    IReliabilitySubsystem & reliability,
-    IHostingSubsystem & hosting,
-    IRuntimeSharingHelper & runtime,
-    Transport::IpcServer & ipcServer,
+    /* [in] */ IReliabilitySubsystem & reliability,
+    /* [in] */ IHostingSubsystem & hosting,
+    /* [in] */ IRuntimeSharingHelper & runtime,
+    /* [in] */ Transport::IpcServer & ipcServer,
     wstring const & listenAddress,
     std::wstring const & replicatorAddress,
     Transport::SecuritySettings const& clusterSecuritySettings,
@@ -352,10 +352,10 @@ ErrorCode CommunicationSubsystem::Impl::SetNamingGatewaySecurity(Transport::Secu
 //
 
 CommunicationSubsystem::CommunicationSubsystem(
-    IReliabilitySubsystem & reliability,
-    IHostingSubsystem & hosting,
-    IRuntimeSharingHelper & runtime,
-    Transport::IpcServer & ipcServer,
+    /* [in] */ IReliabilitySubsystem & reliability,
+    /* [in] */ IHostingSubsystem & hosting,
+    /* [in] */ IRuntimeSharingHelper & runtime,
+    /* [in] */ Transport::IpcServer & ipcServer,
     wstring const & entreeServiceListenAddress,
     std::wstring const & replicatorAddress,
     Transport::SecuritySettings const& clusterSecuritySettings,

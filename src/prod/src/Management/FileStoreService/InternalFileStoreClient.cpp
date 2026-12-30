@@ -59,8 +59,8 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & operation,
-        std::wstring & stagingRelativePath,
-        StagingLocationInfo & stagingLocationInfo)
+        /* [out] */ std::wstring & stagingRelativePath,
+        /* [out] */ StagingLocationInfo & stagingLocationInfo)
     {
         auto casted = AsyncOperation::End<CopyToStagingLocationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -907,7 +907,7 @@ protected:
         TryComplete(operation->Parent, move(error));
     }
 
-    bool IsRetryable(ErrorCode const & error, bool & refreshPrimary)
+    bool IsRetryable(ErrorCode const & error, /* [out] */ bool & refreshPrimary)
     {
         
         switch(error.ReadValue())
@@ -1259,7 +1259,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, bool & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ bool & result)
     {
         auto thisSPtr = AsyncOperation::End<CheckExistenceAsyncOperation>(operation);
         result = thisSPtr->result_;
@@ -1358,10 +1358,10 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        StoreFileInfoMap & availableFiles,
-        vector<StoreFolderInfo> & availableFolders,
-        vector<wstring> & availableShares,
-        wstring & continuationToken)
+        /* [out] */ StoreFileInfoMap & availableFiles,
+        /* [out] */ vector<StoreFolderInfo> & availableFolders,
+        /* [out] */ vector<wstring> & availableShares,
+        /* [out] */ wstring & continuationToken)
     {
         auto thisSPtr = AsyncOperation::End<ListAsyncOperation>(operation);
 
@@ -1495,7 +1495,7 @@ public:
 
     ~ListUploadSessionAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, UploadSession & uploadSession)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ UploadSession & uploadSession)
     {
         auto thisSPtr = AsyncOperation::End<ListUploadSessionAsyncOperation>(operation);
         uploadSession = std::move(thisSPtr->uploadSession_);
@@ -2171,7 +2171,7 @@ AsyncOperationSPtr InternalFileStoreClient::BeginCheckExistence(
 
 ErrorCode InternalFileStoreClient::EndCheckExistence(
     Common::AsyncOperationSPtr const &operation,
-    bool & result)
+    /* [out] */ bool & result)
 {
     return CheckExistenceAsyncOperation::End(operation, result);
 }
@@ -2200,10 +2200,10 @@ AsyncOperationSPtr InternalFileStoreClient::BeginList(
 
 ErrorCode InternalFileStoreClient::EndList(
     AsyncOperationSPtr const &operation,
-    StoreFileInfoMap & availableFiles,
-    std::vector<StoreFolderInfo> & availableFolders,
-    std::vector<std::wstring> & availableShares,
-    wstring & continuationToken)
+    /* [out] */ StoreFileInfoMap & availableFiles,
+    /* [out] */ std::vector<StoreFolderInfo> & availableFolders,
+    /* [out] */ std::vector<std::wstring> & availableShares,
+    /* [out] */ wstring & continuationToken)
 {
     return ListAsyncOperation::End(operation, availableFiles, availableFolders, availableShares, continuationToken);
 }
@@ -2245,7 +2245,7 @@ AsyncOperationSPtr InternalFileStoreClient::BeginListUploadSession(
 
 ErrorCode InternalFileStoreClient::EndListUploadSession(
     Common::AsyncOperationSPtr const & operation,
-    UploadSession & uploadSession)
+    /* [out] */ UploadSession & uploadSession)
 {
     return ListUploadSessionAsyncOperation::End(operation, uploadSession);
 }

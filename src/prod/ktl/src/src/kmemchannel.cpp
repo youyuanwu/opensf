@@ -13,7 +13,7 @@ void KMemChannel::Reset()
     SetStatus(ktl::status::success);
 }
 
-void KMemChannel::Reset(std::uint32_t firstBlockSize, std::uint32_t minGrowBy, std::uint32_t maxGrowBy)
+void KMemChannel::Reset(/* [in] */ std::uint32_t firstBlockSize, /* [in] */ std::uint32_t minGrowBy, /* [in] */ std::uint32_t maxGrowBy)
 {
     Reset();
     _firstBlockSize = firstBlockSize;
@@ -21,7 +21,7 @@ void KMemChannel::Reset(std::uint32_t firstBlockSize, std::uint32_t minGrowBy, s
     _maxGrowBy = maxGrowBy;
 }
 
-ktl::StatusCode KMemChannel::Grow(std::uint32_t hint)
+ktl::StatusCode KMemChannel::Grow(/* [in] */ std::uint32_t hint)
 {
     std::uint32_t size = _firstBlockSize;
     if (!_blocks.empty())
@@ -44,7 +44,7 @@ ktl::StatusCode KMemChannel::Grow(std::uint32_t hint)
     catch (std::bad_alloc const&) { return Fail(ktl::status::insufficient_resources); }
 }
 
-ktl::StatusCode KMemChannel::Write(std::uint32_t count, void const* source)
+ktl::StatusCode KMemChannel::Write(/* [in] */ std::uint32_t count, /* [in][byte_count(count)] */ void const* source)
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
     if (count > UINT32_MAX - _cursor) { return Fail(ktl::status::integer_overflow); }
@@ -65,7 +65,7 @@ ktl::StatusCode KMemChannel::Write(std::uint32_t count, void const* source)
     return ktl::status::success;
 }
 
-ktl::StatusCode KMemChannel::Read(std::uint32_t count, void* destination, std::uint32_t* actuallyRead)
+ktl::StatusCode KMemChannel::Read(/* [in] */ std::uint32_t count, /* [out][byte_count(count)][bytes_written(*actuallyRead)] */ void* destination, /* [out][optional] */ std::uint32_t* actuallyRead)
 {
     if (actuallyRead) { *actuallyRead = 0; }
     if (!ktl::status::succeeded(Status())) { return Status(); }
@@ -89,7 +89,7 @@ ktl::StatusCode KMemChannel::Read(std::uint32_t count, void* destination, std::u
     return ktl::status::success;
 }
 
-ktl::StatusCode KMemChannel::SetCursor(std::uint32_t distance, std::uint32_t origin)
+ktl::StatusCode KMemChannel::SetCursor(/* [in] */ std::uint32_t distance, /* [in] */ std::uint32_t origin)
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
     int64_t position = distance;
@@ -110,7 +110,7 @@ ktl::StatusCode KMemChannel::SetCursor(std::uint32_t distance, std::uint32_t ori
     return ktl::status::success;
 }
 
-ktl::StatusCode KMemChannel::GetBlock(std::uint32_t index, KMemRef& result) const
+ktl::StatusCode KMemChannel::GetBlock(/* [in] */ std::uint32_t index, /* [out] */ KMemRef& result) const
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
     if (index >= _blocks.size()) { return ktl::status::no_more_entries; }

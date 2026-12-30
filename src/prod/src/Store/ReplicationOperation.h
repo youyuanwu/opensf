@@ -61,7 +61,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            byte const * value,
+            /* [in] */ byte const * value,
             size_t valueSizeInBytes,
             FILETIME const & lastModifiedOnPrimaryUtc)
             : operation_(operation)
@@ -81,7 +81,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            byte const * value,
+            /* [in] */ byte const * value,
             size_t valueSizeInBytes,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             FILETIME const & lastModifiedOnPrimaryUtc)
@@ -102,7 +102,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            KBuffer & buffer)
+            /* [in] */ KBuffer & buffer)
             : operation_(operation)
             , type_(type)
             , key_(key)
@@ -121,7 +121,7 @@ namespace Store
             std::wstring const & type,
             std::wstring const & key,
             std::wstring newKey,
-            byte const * value,
+            /* [in] */ byte const * value,
             size_t valueSizeInBytes,
             FILETIME const & lastModifiedOnPrimaryUtc)
             : operation_(operation)

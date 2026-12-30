@@ -29,13 +29,13 @@ namespace Api
         virtual ~ComProxyStorePostBackupHandler();
 
         virtual Common::AsyncOperationSPtr BeginPostBackup(
-            FABRIC_STORE_BACKUP_INFO const & info,
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent);
+            /* [in] */ FABRIC_STORE_BACKUP_INFO const & info,
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & parent);
 
         virtual Common::ErrorCode EndPostBackup(
-            Common::AsyncOperationSPtr const & operation,
-            bool & status);
+            /* [in] */ Common::AsyncOperationSPtr const & operation,
+            /* [out] */ bool & status);
 
     private:
         class PostBackupAsyncOperation;
@@ -53,10 +53,10 @@ namespace Api
 
     public:
         PostBackupAsyncOperation(
-            IFabricStorePostBackupHandler & comImpl,
-            FABRIC_STORE_BACKUP_INFO const & info,
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent)
+            /* [in] */ IFabricStorePostBackupHandler & comImpl,
+            /* [in] */ FABRIC_STORE_BACKUP_INFO const & info,
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & parent)
             : Common::ComProxyAsyncOperation(callback, parent)
             , comImpl_(comImpl)
             , info_(info)
@@ -119,9 +119,9 @@ namespace Api
     }
 
     Common::AsyncOperationSPtr ComProxyStorePostBackupHandler::BeginPostBackup(
-        FABRIC_STORE_BACKUP_INFO const & info,
-        Common::AsyncCallback const & callback,
-        Common::AsyncOperationSPtr const & parent)
+        /* [in] */ FABRIC_STORE_BACKUP_INFO const & info,
+        /* [in] */ Common::AsyncCallback const & callback,
+        /* [in] */ Common::AsyncOperationSPtr const & parent)
     {
         // this should invoke the customer's COM method BeginPostBackup
         // But how do we wrap the AsyncCallback and AsyncOperationSPtr into IFabricAsyncOperationCallback * and
@@ -139,8 +139,8 @@ namespace Api
     }
 
     Common::ErrorCode ComProxyStorePostBackupHandler::EndPostBackup(
-        Common::AsyncOperationSPtr const & operation,
-        bool & status)
+        /* [in] */ Common::AsyncOperationSPtr const & operation,
+        /* [out] */ bool & status)
     {
         auto error = PostBackupAsyncOperation::End(operation, status);
         return error;

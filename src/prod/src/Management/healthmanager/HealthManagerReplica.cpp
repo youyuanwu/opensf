@@ -31,7 +31,7 @@ class HealthManagerReplica::JobQueueHolder
 {
     DENY_COPY(JobQueueHolder)
 public:
-    explicit JobQueueHolder(HealthManagerReplica & replica)
+    explicit JobQueueHolder(/* [in] */ HealthManagerReplica & replica)
         : replica_(replica)
         , queryJobQueue_(
             L"HMQuery",
@@ -64,7 +64,7 @@ public:
 
     Common::ErrorCode AddQuery(
         Common::AsyncOperationSPtr const & queryOperation,
-        IQueryProcessor * queryProcessor)
+        /* [in] */ IQueryProcessor * queryProcessor)
     {
         QueryJobItem jobItem(queryOperation, queryProcessor);
         if (!queryJobQueue_.Enqueue(move(jobItem)))
@@ -157,7 +157,7 @@ private:
 
         QueryJobItem(
             Common::AsyncOperationSPtr const & queryOperation,
-            IQueryProcessor * queryProcessor)
+            /* [in] */ IQueryProcessor * queryProcessor)
             : Common::JobItem<HealthManagerReplica>()
             , queryOperation_(queryOperation)
             , queryProcessor_(queryProcessor)
@@ -329,10 +329,10 @@ private:
 };
 
 HealthManagerReplica::HealthManagerReplica(
-    Store::KeyValueStoreReplica & kvs,
+    /* [in] */ Store::KeyValueStoreReplica & kvs,
     Guid partitionId,
     FABRIC_REPLICA_ID replicaId,
-    FederationSubsystem & federation,
+    /* [in] */ FederationSubsystem & federation,
     ComponentRoot const & root)
     : PartitionedReplicaTraceComponent(Store::PartitionedReplicaId(partitionId, replicaId))
     , RootedObject(root)
@@ -423,8 +423,8 @@ ErrorCode HealthManagerReplica::IsApplicationHealthy(
     std::wstring const & applicationName,
     vector<wstring> const & upgradeDomains,
     ApplicationHealthPolicy const *policy,
-    bool & result,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const
+    /* [in][out] */ bool & result,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const
 {
     this->HealthManagerCounters->OnHealthQueryReceived();
 
@@ -452,7 +452,7 @@ ErrorCode HealthManagerReplica::IsApplicationHealthy(
 
 Common::ErrorCode HealthManagerReplica::GetClusterUpgradeSnapshot(
     Common::ActivityId const & activityId,
-    ClusterUpgradeStateSnapshot & snapshot) const
+    /* [in][out] */ ClusterUpgradeStateSnapshot & snapshot) const
 {
     ClusterEntitySPtr cluster;
     ErrorCode error = GetClusterEntity(activityId, cluster);
@@ -464,7 +464,7 @@ Common::ErrorCode HealthManagerReplica::GetClusterUpgradeSnapshot(
 Common::ErrorCode HealthManagerReplica::AppendToClusterUpgradeSnapshot(
     Common::ActivityId const & activityId,
     std::vector<std::wstring> const & upgradeDomains,
-    ClusterUpgradeStateSnapshot & snapshot) const
+    /* [in][out] */ ClusterUpgradeStateSnapshot & snapshot) const
 {
     ClusterEntitySPtr cluster;
     ErrorCode error = GetClusterEntity(activityId, cluster);
@@ -480,9 +480,9 @@ ErrorCode HealthManagerReplica::Test_IsClusterHealthy(
     ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradePolicy,
     ServiceModel::ApplicationHealthPolicyMapSPtr const & applicationHealthPolicies,
     ClusterUpgradeStateSnapshot const & baseline,
-    bool & result,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-    std::vector<std::wstring> & applicationsWithoutAppType) const
+    /* [in][out] */ bool & result,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+    /* [in][out] */ std::vector<std::wstring> & applicationsWithoutAppType) const
 {
     this->HealthManagerCounters->OnHealthQueryReceived();
 
@@ -564,9 +564,9 @@ ErrorCode HealthManagerReplica::IsClusterHealthy(
     ActivityId const & activityId,
     vector<wstring> const & upgradeDomains,
     ClusterUpgradeStateSnapshot const & baseline,
-    bool & result,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-    std::vector<std::wstring> & applicationsWithoutAppType) const
+    /* [in][out] */ bool & result,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+    /* [in][out] */ std::vector<std::wstring> & applicationsWithoutAppType) const
 {
     return Test_IsClusterHealthy(activityId, upgradeDomains, nullptr, nullptr, nullptr, baseline, result, unhealthyEvaluations, applicationsWithoutAppType);
 }
@@ -575,7 +575,7 @@ ErrorCode HealthManagerReplica::IsClusterHealthy(
 // State changes
 // **********************************
 ErrorCode HealthManagerReplica::OnOpen(
-    Store::IReplicatedStore * store,
+    /* [in] */ Store::IReplicatedStore * store,
     SystemServiceMessageFilterSPtr const & messageFilter)
 {
     HMEvents::Trace->ReplicaOpen(
@@ -709,7 +709,7 @@ void HealthManagerReplica::ReportTransientFault(Common::ErrorCode const & fatalE
 
  Common::ErrorCode HealthManagerReplica::AddQuery(
      Common::AsyncOperationSPtr const & queryOperation,
-     IQueryProcessor * queryProcessor)
+     /* [in] */ IQueryProcessor * queryProcessor)
  {
      ASSERT_IFNOT(jobQueueHolder_, "{0}: jobQueueHolder_ must exist on AddQuery", this->PartitionedReplicaId.TraceId);
      return jobQueueHolder_->AddQuery(queryOperation, queryProcessor);
@@ -745,7 +745,7 @@ ErrorCode HealthManagerReplica::RegisterMessageHandler()
         {
             return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
         },
-        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
         {
             return this->EndProcessQuery(operation, reply);
         });
@@ -837,7 +837,7 @@ Common::AsyncOperationSPtr HealthManagerReplica::BeginProcessQuery(
 
 Common::ErrorCode HealthManagerReplica::EndProcessQuery(
     Common::AsyncOperationSPtr const & operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return ProcessInnerQueryRequestAsyncOperation::End(operation, reply);
 }
@@ -1024,7 +1024,7 @@ void HealthManagerReplica::OnProcessRequestComplete(
 
 Common::ErrorCode HealthManagerReplica::GetClusterEntity(
     Common::ActivityId const & activityId,
-    ClusterEntitySPtr & cluster) const
+    /* [in][out] */ ClusterEntitySPtr & cluster) const
 {
     if (!entityManager_->IsReady())
     {
@@ -1044,7 +1044,7 @@ Common::ErrorCode HealthManagerReplica::GetClusterEntity(
 Common::ErrorCode HealthManagerReplica::GetApplicationEntity(
     Common::ActivityId const & activityId,
     std::wstring const & applicationName,
-    HealthEntitySPtr & entity) const
+    /* [in][out] */ HealthEntitySPtr & entity) const
 {
     if (!entityManager_->IsReady())
     {
@@ -1085,7 +1085,7 @@ AsyncOperationSPtr HealthManagerReplica::Test_BeginProcessRequest(
 
 Common::ErrorCode HealthManagerReplica::Test_EndProcessRequest(
     AsyncOperationSPtr const & operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     RequestReceiverContextUPtr requestContext;
     return ProcessRequestAsyncOperation::End(operation, reply, requestContext);

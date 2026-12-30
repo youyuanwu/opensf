@@ -325,7 +325,7 @@ using std::unique_ptr;
     typedef map<wstring, wstring> MapWString;
 
     template <class T, class TestObjV2>
-    void SerializeFromTruncated(TestObjV1<T> const &, TestObjV2 &);
+    void SerializeFromTruncated(TestObjV1<T> const &, /* [out] */ TestObjV2 &);
 
     // Helper macros
 
@@ -452,7 +452,7 @@ using std::unique_ptr;
     }
 
     template <class T, typename TestObjV2>
-    void SerializeFromTruncated(TestObjV1<T> const & objTruncated, TestObjV2 & objResult)
+    void SerializeFromTruncated(TestObjV1<T> const & objTruncated, /* [out] */ TestObjV2 & objResult)
     {
         vector<byte> buffer;
         expect(FabricSerializer::Serialize(&objTruncated, buffer).IsSuccess()) << fatal;

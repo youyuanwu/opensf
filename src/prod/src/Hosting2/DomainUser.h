@@ -34,7 +34,7 @@ namespace Hosting2
         __declspec(property(get=get_IsPasswordEncrypted)) bool const IsPasswordEncrypted;
         bool const get_IsPasswordEncrypted() const { return this->isPasswordEncrypted_; }
 
-        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(/* [out] */ Common::AccessTokenSPtr & userToken);
 
         Common::ErrorCode UpdateCachedCredentials();
 

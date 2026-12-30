@@ -23,14 +23,14 @@ namespace Management
         // Function that get access tokens that are not in the map,
         // and saves them both in the tokens list and the map.
         using GetAccessTokensCallback = std::function<Common::ErrorCode(
-            AccessTokensCollection & tokenMap,
-            AccessTokensList & tokens)>;
+            /* [in][out] */ AccessTokensCollection & tokenMap,
+            /* [in][out] */ AccessTokensList & tokens)>;
 
         class ImpersonatedSMBCopyContext
             : private Common::TextTraceComponent<Common::TraceTaskCodes::FileStoreService>
         {
         public:
-            static Common::ErrorCode Create(ImpersonatedSMBCopyContextSPtr & smbCopyContext);
+            static Common::ErrorCode Create(/* [in][out] */ ImpersonatedSMBCopyContextSPtr & smbCopyContext);
 
             static bool IsRetryableError(Common::ErrorCode const & error);
 

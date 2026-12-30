@@ -152,7 +152,7 @@ void ServiceTypeHealthPolicy::clear()
     this->MaxPercentUnhealthyReplicasPerPartition = 0;
 }
 
-ErrorCode ServiceTypeHealthPolicy::FromString(wstring const & serviceTypeHealthPolicyStr, ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
+ErrorCode ServiceTypeHealthPolicy::FromString(wstring const & serviceTypeHealthPolicyStr, /* [out] */ ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
 {
     return opensf::deserialize_json(serviceTypeHealthPolicy, serviceTypeHealthPolicyStr);
 }
@@ -176,8 +176,8 @@ ErrorCode ServiceTypeHealthPolicy::FromPublicApi(FABRIC_SERVICE_TYPE_HEALTH_POLI
 }
 
 void ServiceTypeHealthPolicy::ToPublicApi(
-    ScopedHeap &,
-    FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const
+    /* [in] */ ScopedHeap &,
+    /* [out] */ FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const
 {
     publicServiceTypeHealthPolicy.MaxPercentUnhealthyServices = this->MaxPercentUnhealthyServices;
     publicServiceTypeHealthPolicy.MaxPercentUnhealthyPartitionsPerService = this->MaxPercentUnhealthyPartitionsPerService;
@@ -186,7 +186,7 @@ void ServiceTypeHealthPolicy::ToPublicApi(
 
 ErrorCode ServiceTypeHealthPolicy::FromPublicApi(
     FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM const & publicServiceTypeHealthPolicyItem,
-    wstring & serviceTypeName)
+    /* [out] */ wstring & serviceTypeName)
 {
     if ((publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy == nullptr) || (publicServiceTypeHealthPolicyItem.ServiceTypeName == nullptr))
     {
@@ -204,9 +204,9 @@ ErrorCode ServiceTypeHealthPolicy::FromPublicApi(
 }
 
 void ServiceTypeHealthPolicy::ToPublicApiMapItem(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     wstring const & serviceTypeName,
-    FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const
+    /* [out] */ FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const
 {
     auto serviceTypeHealthPolicy = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY>();
     this->ToPublicApi(heap, *serviceTypeHealthPolicy);
@@ -214,7 +214,7 @@ void ServiceTypeHealthPolicy::ToPublicApiMapItem(
     publicServiceTypeHealthPolicyItem.ServiceTypeName = heap.AddString(serviceTypeName);
 }
 
-bool ServiceTypeHealthPolicy::TryValidate(wstring & validationErrorMessage) const
+bool ServiceTypeHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyServices, Constants::MaxPercentUnhealthyServices);
     if (error.IsSuccess())

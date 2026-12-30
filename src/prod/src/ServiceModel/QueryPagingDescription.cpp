@@ -48,14 +48,14 @@ Common::ErrorCode QueryPagingDescription::FromPublicApi(FABRIC_QUERY_PAGING_DESC
 }
 
 void QueryPagingDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_QUERY_PAGING_DESCRIPTION & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_QUERY_PAGING_DESCRIPTION & result) const
 {
     result.ContinuationToken = heap.AddString(continuationToken_);
     result.MaxResults = (long)maxResults_;
 }
 
-void QueryPagingDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void QueryPagingDescription::SetQueryArguments(/* [in][out] */ QueryArgumentMap & argMap) const
 {
     if (!continuationToken_.empty())
     {

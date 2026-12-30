@@ -81,8 +81,8 @@ EntityKindHealthStateCount & EntityKindHealthStateCount::operator=(EntityKindHea
 }
 
 Common::ErrorCode EntityKindHealthStateCount::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT & publicHealthCount) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT & publicHealthCount) const
 {
     publicHealthCount.EntityKind = EntityKind::ToPublicApi(entityKind_);
 
@@ -107,7 +107,7 @@ Common::ErrorCode EntityKindHealthStateCount::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void EntityKindHealthStateCount::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void EntityKindHealthStateCount::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("{0}: {1}", entityKind_, healthCount_);
 }

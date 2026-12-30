@@ -70,7 +70,7 @@ namespace TStoreTests
             return workingDirectorySPtr;
         }
 
-        KString::SPtr CreateFileString(KStringView const & name)
+        KString::SPtr CreateFileString(/* [in] */ KStringView const & name)
         {
             KString::SPtr fileName = GetWorkingDirectory();
 
@@ -84,7 +84,7 @@ namespace TStoreTests
         }
 
         KSharedPtr<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> GetEnumerator(
-           KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>> const & items)
+           /* [in] */ KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>> const & items)
         {
            KSharedPtr<ArrayKeyVersionedItemEnumerator<int, std::uint32_t>> arrayEnumeratorSPtr = nullptr;
            ktl::StatusCode status = ArrayKeyVersionedItemEnumerator<int, std::uint32_t>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
@@ -98,8 +98,8 @@ namespace TStoreTests
         }
 
         void CreateRecoveryStoreComponent(
-            MetadataTable & metadataTable,
-            RecoveryStoreComponent<int, std::uint32_t>::SPtr & result)
+            /* [in] */ MetadataTable & metadataTable,
+            /* [out] */ RecoveryStoreComponent<int, std::uint32_t>::SPtr & result)
         {
             auto workingDirectorySPtr = GetWorkingDirectory();
             auto traceId = CreateTraceComponent();
@@ -123,9 +123,9 @@ namespace TStoreTests
         }
 
         KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> GenerateCheckpointData(
-            std::uint32_t count,
-            std::uint32_t keySeedStart = 0,
-            std::uint32_t sequenceNumberStart = 0)
+            /* [in] */ std::uint32_t count,
+            /* [in] */ std::uint32_t keySeedStart = 0,
+            /* [in] */ std::uint32_t sequenceNumberStart = 0)
         {
             KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> itemsArray =
                 _new(TEST_TAG, GetAllocator()) KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>();
@@ -152,11 +152,11 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<CheckpointFile::SPtr> CreateCheckpointFileAsync(
-            KStringView & filename,
-            std::uint32_t fileId,
-            std::uint32_t numItems,
-            std::uint32_t keySeedStart = 0,
-            std::uint32_t sequenceNumberStart = 0)
+            /* [in] */ KStringView & filename,
+            /* [in] */ std::uint32_t fileId,
+            /* [in] */ std::uint32_t numItems,
+            /* [in] */ std::uint32_t keySeedStart = 0,
+            /* [in] */ std::uint32_t sequenceNumberStart = 0)
         {
             KString::SPtr filepath = CreateFileString(filename);
             

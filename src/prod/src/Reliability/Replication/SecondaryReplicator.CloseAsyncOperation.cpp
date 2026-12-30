@@ -25,7 +25,7 @@ using Common::ErrorCode;
 using Common::Threadpool;
 
 SecondaryReplicator::CloseAsyncOperation::CloseAsyncOperation(
-    SecondaryReplicator & parent,
+    /* [in] */ SecondaryReplicator & parent,
     bool isPromoting,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)

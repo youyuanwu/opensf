@@ -30,7 +30,7 @@ namespace Hosting2 {
                 int maxRetentionCount,
                 int32 maxFileSizeInKb,
                 int &stdoutPipeHandle,
-                Hosting2::ProcessConsoleRedirectorSPtr &stdoutProcessRedirector);
+                /* [out] */ Hosting2::ProcessConsoleRedirectorSPtr &stdoutProcessRedirector);
 
         static Common::ErrorCode CreateErrorRedirector(
                 std::string const &redirectedFileLocation,
@@ -38,7 +38,7 @@ namespace Hosting2 {
                 int maxRetentionCount,
                 int32 maxFileSizeInKb,
                 int &stderrPipeHandle,
-                Hosting2::ProcessConsoleRedirectorSPtr &stderrProcessRedirector);
+                /* [out] */ Hosting2::ProcessConsoleRedirectorSPtr &stderrProcessRedirector);
 
         static Common::ErrorCode Create(
                 std::string const & redirectedFileLocation,
@@ -47,7 +47,7 @@ namespace Hosting2 {
                 int maxRetentionCount,
                 int32 maxFileSizeInKb,
                 int & pipeHandle,
-                ProcessConsoleRedirectorSPtr & processRedirector);
+                /* [out] */ ProcessConsoleRedirectorSPtr & processRedirector);
 
         typedef std::function<void(void)> WaitCallback;
 

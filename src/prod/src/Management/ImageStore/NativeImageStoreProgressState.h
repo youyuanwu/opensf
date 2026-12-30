@@ -57,7 +57,7 @@ namespace Management
             std::wstring const & get_TraceId() const { return traceId_; }
 
             void OnCtor(std::wstring const & operationName);
-            bool TryGetEventHandler(Api::INativeImageStoreProgressEventHandlerPtr &);
+            bool TryGetEventHandler(/* [out] */ Api::INativeImageStoreProgressEventHandlerPtr &);
             void StartTimerIfNeeded();
             void ProgressTimerCallback();
 

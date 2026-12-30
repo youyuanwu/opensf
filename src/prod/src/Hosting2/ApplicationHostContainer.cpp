@@ -67,7 +67,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ApplicationHostSPtr & host)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ApplicationHostSPtr & host)
     {
         auto thisSPtr = AsyncOperation::End<OpenApplicationHostLinkedAsyncOperation>(operation);
         if (thisSPtr->Error.IsSuccess())
@@ -185,7 +185,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ApplicationHostSPtr & host)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ApplicationHostSPtr & host)
     {
         auto thisPtr = AsyncOperation::End<EnsureApplicationHostAsyncOperation>(operation);
         host = thisPtr->host_;
@@ -333,11 +333,11 @@ public:
     }
 
     SfResult Initialize(
-        GUID const & riid,
-        IFabricProcessExitHandler *exitHandler,
-        uint32 inTimeoutMilliseconds,
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ GUID const & riid,
+        /* [in] */ IFabricProcessExitHandler *exitHandler,
+        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -365,7 +365,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context, void **fabricRuntime)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context, /* [out] */ void **fabricRuntime)
     {
         auto thisOperation = CreateFabricRuntimeComAsyncOperationContext::FromContext(context);
         auto hr = thisOperation->Result;
@@ -375,7 +375,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         ApplicationHostContainer & appHostContainer = GetApplicationHostContainer();
         auto operation = appHostContainer.BeginCreateComFabricRuntime(
@@ -437,7 +437,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ComPointer<ComFabricRuntime> & comFabricRuntime)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ComPointer<ComFabricRuntime> & comFabricRuntime)
     {
         auto thisPtr = AsyncOperation::End<CreateComFabricRuntimeAsyncOperation>(operation);
         comFabricRuntime = thisPtr->result_;
@@ -606,10 +606,10 @@ public:
     }
 
     SfResult Initialize(
-        GUID const & riid,
-        uint32 inTimeoutMilliseconds,
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ GUID const & riid,
+        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -632,7 +632,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context, void **activationContext)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context, /* [out] */ void **activationContext)
     {
         auto thisOperation = GetActivationContextComAsyncOperationContext::FromContext(context);
         auto hr = thisOperation->Result;
@@ -642,7 +642,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         ApplicationHostContainer & appHostContainer = GetApplicationHostContainer();
         auto operation = appHostContainer.BeginGetComCodePackageActivationContext(
@@ -698,10 +698,10 @@ public:
     }
 
     SfResult Initialize(
-        GUID const & riid,
-        uint32 inTimeoutMilliseconds,
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ GUID const & riid,
+        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -724,7 +724,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context, void **activator)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context, /* [out] */ void **activator)
     {
         auto thisOperation = GetCodePackageActivatorComAsyncOperationContext::FromContext(context);
 
@@ -738,7 +738,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto & appHostContainer = ApplicationHostContainer::GetApplicationHostContainer();
 
@@ -807,7 +807,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
+        /* [out] */ ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
     {
         auto thisPtr = AsyncOperation::End<GetComCodePackageActivationContextAsyncOperation>(operation);
         if(thisPtr->Error.IsSuccess())
@@ -972,7 +972,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
+        /* [out] */ ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
     {
         auto thisPtr = AsyncOperation::End<GetComCodePackageActivatorAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -1137,9 +1137,9 @@ public:
     }
 
     SfResult Initialize(
-        uint32 inTimeoutMilliseconds,
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -1160,8 +1160,8 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context,
-        void ** nodeContext)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context,
+        /* [out] */ void ** nodeContext)
     {
         auto thisOperation = GetNodeContextComAsyncOperationContext::FromContext(context);
         auto hr = thisOperation->Result;
@@ -1171,7 +1171,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         ApplicationHostContainer & appHostContainer = GetApplicationHostContainer();
         auto operation = appHostContainer.BeginGetFabricNodeContext(
@@ -1231,7 +1231,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation,
-        ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
+        /* [out] */ ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
     {
         auto thisPtr = AsyncOperation::End<GetNodeContextAsyncOperation>(operation);
         if(thisPtr->Error.IsSuccess())
@@ -1484,7 +1484,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginCreateComFabricRuntime(
 
 ErrorCode ApplicationHostContainer::EndCreateComFabricRuntime(
     AsyncOperationSPtr const & operation,
-    ComPointer<ComFabricRuntime> & fabricRuntime)
+    /* [out] */ ComPointer<ComFabricRuntime> & fabricRuntime)
 {
     return CreateComFabricRuntimeAsyncOperation::End(operation, fabricRuntime);
 }
@@ -1503,7 +1503,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginGetComCodePackageActivationCon
 
 ErrorCode ApplicationHostContainer::EndGetComCodePackageActivationContext(
     AsyncOperationSPtr const & operation,
-    ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
+    /* [out] */ ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
 {
     return GetComCodePackageActivationContextAsyncOperation::End(operation, comCodePackageActivationContextCPtr);
 }
@@ -1522,7 +1522,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginGetComCodePackageActivator(
 
 ErrorCode ApplicationHostContainer::EndGetComCodePackageActivator(
     AsyncOperationSPtr const & operation,
-    ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
+    /* [out] */ ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
 {
     return GetComCodePackageActivatorAsyncOperation::End(operation, comCodePackageActivatorCPtr);
 }
@@ -1541,7 +1541,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginGetFabricNodeContext(
 
 ErrorCode ApplicationHostContainer::EndGetFabricNodeContext(
     AsyncOperationSPtr const & operation,
-    ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
+    /* [out] */ ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
 {
     return GetNodeContextAsyncOperation::End(operation, nodeContextResultCPtr);
 }
@@ -1747,7 +1747,7 @@ ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
 ErrorCode ApplicationHostContainer::CreateApplicationHost(
     ApplicationHostContext const & hostContext,
     ComPointer<IFabricCodePackageHost> const & codePackageHost,
-    ApplicationHostSPtr & host)
+    /* [out] */ ApplicationHostSPtr & host)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -1836,7 +1836,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginEnsureApplicationHost(
 
 ErrorCode ApplicationHostContainer::EndEnsureApplicationHost(
     AsyncOperationSPtr const & operation,
-    ApplicationHostSPtr & host)
+    /* [out] */ ApplicationHostSPtr & host)
 {
     return EnsureApplicationHostAsyncOperation::End(operation, host);
 }
@@ -1868,7 +1868,7 @@ void ApplicationHostContainer::Test_CloseApplicationHost()
 }
 
 ErrorCode ApplicationHostContainer::GetApplicationHostContext(
-    ApplicationHostContext & hostContext)
+    /* [out] */ ApplicationHostContext & hostContext)
 {
     EnvironmentMap envMap;
 
@@ -1885,7 +1885,7 @@ ErrorCode ApplicationHostContainer::GetApplicationHostContext(
 
 ErrorCode ApplicationHostContainer::GetApplicationHostContext(
     EnvironmentMap const & envMap,
-    ApplicationHostContext & hostContext)
+    /* [out] */ ApplicationHostContext & hostContext)
 {
 
     auto error = ApplicationHostContext::FromEnvironmentMap(envMap, hostContext);
@@ -1924,7 +1924,7 @@ ErrorCode ApplicationHostContainer::GetApplicationHostContext(
 
 ErrorCode ApplicationHostContainer::GetCodePackageContext(
     EnvironmentMap const & envMap,
-    CodePackageContext & codeContext)
+    /* [out] */ CodePackageContext & codeContext)
 {
     auto error = CodePackageContext::FromEnvironmentMap(envMap, codeContext);
     if (!error.IsSuccess())
@@ -1951,10 +1951,10 @@ ErrorCode ApplicationHostContainer::GetCodePackageContext(
 
 SfResult ApplicationHostContainer::FabricBeginCreateRuntime(
     /* [in] */ GUID const & riid,
-    /* [in] */ IFabricProcessExitHandler *exitHandler,
+    /* [in][optional] */ IFabricProcessExitHandler *exitHandler,
     /* [in] */ uint32 timeoutMilliseconds,
-    /* [in] */ IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ IFabricAsyncOperationContext **context)
+    /* [in][optional] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
     ErrorCode errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -1976,8 +1976,8 @@ SfResult ApplicationHostContainer::FabricBeginCreateRuntime(
 }
 
 SfResult ApplicationHostContainer::FabricEndCreateRuntime(
-    /* [in] */ IFabricAsyncOperationContext *context,
-    /* [retval][out] */ void **fabricRuntime)
+    /* [in][optional] */ IFabricAsyncOperationContext *context,
+    /* [retval][out][nullable_result] */ void **fabricRuntime)
 {
     if (context == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
@@ -1988,7 +1988,7 @@ SfResult ApplicationHostContainer::FabricEndCreateRuntime(
 
 SfResult ApplicationHostContainer::FabricCreateRuntime(
     /* [in] */ GUID const & riid,
-    /* [retval][out] */ void **fabricRuntime)
+    /* [retval][out][nullable_result] */ void **fabricRuntime)
 {
     if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
@@ -2020,8 +2020,8 @@ SfResult ApplicationHostContainer::FabricCreateRuntime(
 SfResult ApplicationHostContainer::FabricBeginGetActivationContext(
     /* [in] */ GUID const & riid,
     /* [in] */ uint32 timeoutMilliseconds,
-    /* [in] */ IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ IFabricAsyncOperationContext **context)
+    /* [in][optional] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
     ErrorCode errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -2042,8 +2042,8 @@ SfResult ApplicationHostContainer::FabricBeginGetActivationContext(
 }
 
 SfResult ApplicationHostContainer::FabricEndGetActivationContext(
-    /* [in] */ IFabricAsyncOperationContext *context,
-    /* [retval][out] */ void **activationContext)
+    /* [in][optional] */ IFabricAsyncOperationContext *context,
+    /* [retval][out][nullable_result] */ void **activationContext)
 {
     if (context == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
@@ -2053,7 +2053,7 @@ SfResult ApplicationHostContainer::FabricEndGetActivationContext(
 
 SfResult ApplicationHostContainer::FabricGetActivationContext(
     /* [in] */ GUID const & riid,
-    /* [retval][out] */ void **activationContext)
+    /* [retval][out][nullable_result] */ void **activationContext)
 {
     if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
@@ -2084,8 +2084,8 @@ SfResult ApplicationHostContainer::FabricGetActivationContext(
 SfResult ApplicationHostContainer::FabricBeginGetCodePackageActivator(
     /* [in] */ GUID const & riid,
     /* [in] */ uint32 timeoutMilliseconds,
-    /* [in] */ IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ IFabricAsyncOperationContext **context)
+    /* [in][optional] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
     auto errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -2110,8 +2110,8 @@ SfResult ApplicationHostContainer::FabricBeginGetCodePackageActivator(
 }
 
 SfResult ApplicationHostContainer::FabricEndGetCodePackageActivator(
-    /* [in] */ IFabricAsyncOperationContext *context,
-    /* [retval][out] */ void **activator)
+    /* [in][optional] */ IFabricAsyncOperationContext *context,
+    /* [retval][out][nullable_result] */ void **activator)
 {
     if (context == NULL || activator == NULL)
     {
@@ -2123,7 +2123,7 @@ SfResult ApplicationHostContainer::FabricEndGetCodePackageActivator(
 
 SfResult ApplicationHostContainer::FabricGetCodePackageActivator(
     /* [in] */ GUID const & riid,
-    /* [retval][out] */ void **activator)
+    /* [retval][out][nullable_result] */ void **activator)
 {
     if (activator == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
@@ -2151,8 +2151,8 @@ SfResult ApplicationHostContainer::FabricGetCodePackageActivator(
 
 SfResult ApplicationHostContainer::FabricBeginGetNodeContext(
     /* [in] */ uint32 timeoutMilliseconds,
-    /* [in] */ IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ IFabricAsyncOperationContext **context)
+    /* [in][optional] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
     ErrorCode errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -2172,8 +2172,8 @@ SfResult ApplicationHostContainer::FabricBeginGetNodeContext(
 }
 
 SfResult ApplicationHostContainer::FabricEndGetNodeContext(
-    /* [in] */ IFabricAsyncOperationContext *context,
-    /* [retval][out] */ void ** nodeContext)
+    /* [in][optional] */ IFabricAsyncOperationContext *context,
+    /* [retval][out][nullable_result] */ void ** nodeContext)
 {
     if (context == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
@@ -2186,7 +2186,7 @@ SfResult ApplicationHostContainer::FabricEndGetNodeContext(
 }
 
 SfResult ApplicationHostContainer::FabricGetNodeContext(
-    /* [retval][out] */ void ** nodeContext)
+    /* [retval][out][nullable_result] */ void ** nodeContext)
 {
     if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
@@ -2213,7 +2213,7 @@ SfResult ApplicationHostContainer::FabricGetNodeContext(
     }
 }
 SfResult ApplicationHostContainer::FabricRegisterCodePackageHost(
-    /* [in] */ IUnknown *codePackageHost)
+    /* [in][optional] */ IUnknown *codePackageHost)
 {
     if (codePackageHost == NULL)
     {
@@ -2252,7 +2252,7 @@ SfResult ApplicationHostContainer::FabricRegisterCodePackageHost(
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
-ErrorCode ApplicationHostContainer::GetNodeContext(FabricNodeContextResultImplSPtr & result)
+ErrorCode ApplicationHostContainer::GetNodeContext(/* [out] */ FabricNodeContextResultImplSPtr & result)
 {    
     ErrorCode error = ErrorCodeValue::NotFound;
     AcquireReadLock lock(lock_);
@@ -2302,7 +2302,7 @@ ErrorCode ApplicationHostContainer::StartTraceSessionInsideContainer()
 
 SfResult ApplicationHostContainer::FabricCreateBackupRestoreAgent(
     /* [in] */ GUID const & riid,
-    /* [retval][out] */ void **backupRestoreAgent)
+    /* [retval][out][nullable_result] */ void **backupRestoreAgent)
 {
     if (backupRestoreAgent == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 

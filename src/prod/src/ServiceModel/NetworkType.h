@@ -31,7 +31,7 @@ namespace ServiceModel
         }
 
         std::wstring EnumToString(ServiceModel::NetworkType::Enum val);
-        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
+        Common::ErrorCode FromString(std::wstring const & value, /* [out] */ Enum & val);
         FABRIC_CONTAINER_NETWORK_TYPE ToPublicApi(Enum networkType);
         bool IsMultiNetwork(std::wstring const & networkingMode);
     };

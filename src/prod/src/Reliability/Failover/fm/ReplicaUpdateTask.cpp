@@ -102,7 +102,7 @@ void ReplicaUpdateTask::CheckFailoverUnit(
     actions.push_back(make_unique<ReplicaUpdateAction>(*this, dropNeeded, isFullyProcessed));
 }
 
-void ReplicaUpdateTask::ProcessNormalReplica(LockedFailoverUnitPtr & failoverUnit, bool & isDropped, bool & isFullyProcessed)
+void ReplicaUpdateTask::ProcessNormalReplica(LockedFailoverUnitPtr & failoverUnit, /* [out] */ bool & isDropped, /* [out] */ bool & isFullyProcessed)
 {
     if (failoverUnitInfo_.ReplicaCount == 0)
     {

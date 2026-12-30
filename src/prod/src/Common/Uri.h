@@ -89,11 +89,11 @@ namespace Common
         Uri GetTrimQueryAndFragment() const;
 
         std::wstring ToString() const;
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
-        static bool TryParse(std::wstring const & uriText, Uri & uri);
-        static bool TryParseAndTraceOnFailure(std::wstring const & uriText, Uri & uri);
+        static bool TryParse(std::wstring const & uriText, /* [out] */ Uri & uri);
+        static bool TryParseAndTraceOnFailure(std::wstring const & uriText, /* [out] */ Uri & uri);
 
         bool IsPrefixOf(Uri const & other) const;
 
@@ -113,7 +113,7 @@ namespace Common
 
     private:
         class Parser;
-        static bool TryParse(std::wstring const & uriText, bool traceOnFailure, Uri & uri);
+        static bool TryParse(std::wstring const & uriText, bool traceOnFailure, /* [out] */ Uri & uri);
 
 
         std::vector<std::wstring> GetSegments(std::wstring const & path);

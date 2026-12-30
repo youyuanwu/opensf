@@ -18,10 +18,10 @@ using namespace Data::LogRecordLib;
 Common::StringLiteral const TraceComponent("MemoryLogManager");
 
 MemoryLogManager::MemoryLogManager(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig)
     , perfCounters_(perfCounters)
     , healthClient_(healthClient)
@@ -34,11 +34,11 @@ MemoryLogManager::~MemoryLogManager()
 }
 
 MemoryLogManager::SPtr MemoryLogManager::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     MemoryLogManager * pointer = _new(MEMORYLOGMANAGER_TAG, allocator) MemoryLogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -46,9 +46,9 @@ MemoryLogManager::SPtr MemoryLogManager::Create(
 }
 
 Awaitable<ktl::StatusCode> MemoryLogManager::CreateCopyLogAsync(
-    TxnReplicator::Epoch const startingEpoch,
-    std::int64_t startingLsn,
-    IndexingLogRecord::SPtr & newHead)
+    /* [in] */ TxnReplicator::Epoch const startingEpoch,
+    /* [in] */ std::int64_t startingLsn,
+    /* [in] */ IndexingLogRecord::SPtr & newHead)
 {
     IFlushCallbackProcessor::SPtr flushCallbackProcessor = physicalLogWriter_->CallbackManager->FlushCallbackProcessor;
 
@@ -120,9 +120,9 @@ Awaitable<ktl::StatusCode> MemoryLogManager::RenameCopyLogAtomicallyAsync()
 }
 
 Awaitable<ktl::StatusCode> MemoryLogManager::CreateLogFileAsync(
-    bool createNew,
-    ktl::CancellationToken const & cancellationToken,
-    Data::Log::ILogicalLog::SPtr & result)
+    /* [in] */ bool createNew,
+    /* [in] */ ktl::CancellationToken const & cancellationToken,
+    /* [out] */ Data::Log::ILogicalLog::SPtr & result)
 {
     static_cast<void>(createNew);
     static_cast<void>(cancellationToken);

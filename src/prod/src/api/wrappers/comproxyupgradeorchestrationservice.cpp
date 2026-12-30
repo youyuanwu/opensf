@@ -86,7 +86,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent);
         virtual Common::ErrorCode EndCallSystemService(
             Common::AsyncOperationSPtr const & asyncOperation,
-            std::wstring & outputBlob);
+            /* [in][out] */ std::wstring & outputBlob);
 
     private:
         class StartClusterConfigurationUpgradeOperation;
@@ -115,8 +115,8 @@ class ComProxyUpgradeOrchestrationService::StartClusterConfigurationUpgradeOpera
 
 public:
     StartClusterConfigurationUpgradeOperation(
-        IFabricUpgradeOrchestrationService & comImpl,
-        FABRIC_START_UPGRADE_DESCRIPTION * startUpgradeDescription,
+        /* [in] */ IFabricUpgradeOrchestrationService & comImpl,
+        /* [in] */ FABRIC_START_UPGRADE_DESCRIPTION * startUpgradeDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -174,7 +174,7 @@ class ComProxyUpgradeOrchestrationService::GetClusterConfigurationUpgradeStatusO
 
 public:
     GetClusterConfigurationUpgradeStatusOperation(
-        IFabricUpgradeOrchestrationService & comImpl,
+        /* [in] */ IFabricUpgradeOrchestrationService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -226,7 +226,7 @@ class ComProxyUpgradeOrchestrationService::GetClusterConfigurationOperation : pu
 
 public:
     GetClusterConfigurationOperation(
-        IFabricUpgradeOrchestrationService & comImpl,
+        /* [in] */ IFabricUpgradeOrchestrationService & comImpl,
         wstring const & apiVersion,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -282,7 +282,7 @@ class ComProxyUpgradeOrchestrationService::GetUpgradesPendingApprovalOperation :
 
 public:
     GetUpgradesPendingApprovalOperation(
-        IFabricUpgradeOrchestrationService & comImpl,
+        /* [in] */ IFabricUpgradeOrchestrationService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -328,7 +328,7 @@ class ComProxyUpgradeOrchestrationService::StartApprovedUpgradesOperation : publ
 
 public:
     StartApprovedUpgradesOperation(
-        IFabricUpgradeOrchestrationService & comImpl,
+        /* [in] */ IFabricUpgradeOrchestrationService & comImpl,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -510,7 +510,7 @@ AsyncOperationSPtr ComProxyUpgradeOrchestrationService::BeginCallSystemService(
 
 ErrorCode ComProxyUpgradeOrchestrationService::EndCallSystemService(
     Common::AsyncOperationSPtr const & asyncOperation,
-    std::wstring & outputBlob)
+    /* [in][out] */ std::wstring & outputBlob)
 {
 	return EndCallSystemServiceInternal(
 		asyncOperation,

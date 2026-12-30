@@ -100,7 +100,7 @@ namespace Query
         virtual Common::ErrorCode OnParallelQueryExecutionComplete(
             Common::ActivityId const & activityId,
             std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-            Transport::MessageUPtr & replyMessage)
+            /* [out] */ Transport::MessageUPtr & replyMessage)
         {
             std::vector<TEntityResult> entityQueryResult;
             std::map<TEntityKey, FABRIC_HEALTH_STATE> healthStateMap;
@@ -189,8 +189,8 @@ namespace Query
 
     protected:
         virtual Common::ErrorCode MergeEntityInformationQueryResults(
-            std::vector<TEntityResult> & mergedQueryResult,
-            ServiceModel::QueryResult & results)
+            /* [in][out] */ std::vector<TEntityResult> & mergedQueryResult,
+            /* [in] */ ServiceModel::QueryResult & results)
         {
             if (mergedQueryResult.size() == 0)
             {
@@ -219,7 +219,7 @@ namespace Query
         }
 
         virtual bool IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification) = 0;
-        virtual Common::ErrorCode AddEntityKeyFromHealthResult(ServiceModel::QueryResult & healthQueryResult, std::map<TEntityKey, FABRIC_HEALTH_STATE> & healthStateMap) = 0;
+        virtual Common::ErrorCode AddEntityKeyFromHealthResult(/* [in] */ ServiceModel::QueryResult & healthQueryResult, /* [in][out] */ std::map<TEntityKey, FABRIC_HEALTH_STATE> & healthStateMap) = 0;
         virtual TEntityKey GetEntityKeyFromEntityResult(TEntityResult const & entityInformation) = 0;
     };
 }

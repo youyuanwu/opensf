@@ -17,10 +17,10 @@ using boost::ut::fatal;
 #define DEFAULT_TXN_REPLICATOR_SETTING -1
 
 extern void TR_Test_InitializeKtlConfig(
-    KAllocator & allocator,
-    std::wstring workDir,
-    std::wstring fileName,
-    KtlLogger::SharedLogSettingsSPtr & sharedLogSettings);
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ std::wstring workDir,
+    /* [in] */ std::wstring fileName,
+    /* [out] */ KtlLogger::SharedLogSettingsSPtr & sharedLogSettings);
 
 namespace TransactionalReplicatorTests
 {
@@ -42,9 +42,9 @@ namespace TransactionalReplicatorTests
 
     public:
         Awaitable<TransactionalReplicator::SPtr> CreateAndOpenTransactionalReplicator(
-            TRANSACTIONAL_REPLICATOR_SETTINGS * config,
-            Data::Log::LogManager::SPtr & logManager,
-            KAllocator & allocator)
+            /* [in][optional] */ TRANSACTIONAL_REPLICATOR_SETTINGS * config,
+            /* [in] */ Data::Log::LogManager::SPtr & logManager,
+            /* [in] */ KAllocator & allocator)
         {
             NTSTATUS status;
 
@@ -108,25 +108,25 @@ namespace TransactionalReplicatorTests
         };
 
         void GetPublicApiSettings(
-            TRANSACTIONAL_REPLICATOR_SETTINGS * config,
-            int64 checkpointThresholdInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 slowApiMonitoringDuration = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 slowLogIODuration = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 slowLogIOCountThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 slowLogIOTimeThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 slowLogIOHealthReportDuration = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 maxAccumulatedBackupLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 minLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 truncationThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 throttlingThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 maxRecordSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 maxStreamSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 maxWriteQueueDepthInKB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 maxMetadataSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
-            int64 serializationVersion = DEFAULT_TXN_REPLICATOR_SETTING,
-            bool enableSecondaryCommitApplyAcknowledgement = false,
-            bool optimizeLogForLowerDiskUsage = true,
-            bool enableIncrementalBackupsAcrossReplicas = false)
+            /* [out] */ TRANSACTIONAL_REPLICATOR_SETTINGS * config,
+            /* [in] */ int64 checkpointThresholdInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 slowApiMonitoringDuration = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 slowLogIODuration = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 slowLogIOCountThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 slowLogIOTimeThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 slowLogIOHealthReportDuration = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 maxAccumulatedBackupLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 minLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 truncationThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 throttlingThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 maxRecordSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 maxStreamSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 maxWriteQueueDepthInKB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 maxMetadataSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ int64 serializationVersion = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ bool enableSecondaryCommitApplyAcknowledgement = false,
+            /* [in] */ bool optimizeLogForLowerDiskUsage = true,
+            /* [in] */ bool enableIncrementalBackupsAcrossReplicas = false)
         {
             // Set all values to 0 initially
             *config = { 0 };
@@ -224,8 +224,8 @@ namespace TransactionalReplicatorTests
         }
 
         void GetPublicApiSettingsFromReplicator(
-            TransactionalReplicator & replicator,
-            TRANSACTIONAL_REPLICATOR_SETTINGS * output)
+            /* [in] */ TransactionalReplicator & replicator,
+            /* [out] */ TRANSACTIONAL_REPLICATOR_SETTINGS * output)
         {
             TRInternalSettingsSPtr internalSettings = replicator.Config;
             TransactionalReplicatorSettingsUPtr obj;
@@ -236,7 +236,7 @@ namespace TransactionalReplicatorTests
             obj->ToPublicApi(*output);
         };
 
-        void GetDefaultApiSettings(TRANSACTIONAL_REPLICATOR_SETTINGS * output)
+        void GetDefaultApiSettings(/* [out] */ TRANSACTIONAL_REPLICATOR_SETTINGS * output)
         {
             *output = { 0 };
 
@@ -249,8 +249,8 @@ namespace TransactionalReplicatorTests
         };
 
         void VerifyExpectedAndActualPublicSettings(
-            TRANSACTIONAL_REPLICATOR_SETTINGS * initial,
-            TRANSACTIONAL_REPLICATOR_SETTINGS * output)
+            /* [in] */ TRANSACTIONAL_REPLICATOR_SETTINGS * initial,
+            /* [in] */ TRANSACTIONAL_REPLICATOR_SETTINGS * output)
         {
             // Verify all user settings from TRANSACTIONAL_REPLICATOR_SETTINGS match 
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_CHECKPOINT_THRESHOLD_MB)
@@ -355,15 +355,15 @@ namespace TransactionalReplicatorTests
         }
 
         void VerifyPublicApiValidationStatus(
-            TRANSACTIONAL_REPLICATOR_SETTINGS & initial,
-            TransactionalReplicatorSettingsUPtr & output,
-            bool expectedStatus)
+            /* [in] */ TRANSACTIONAL_REPLICATOR_SETTINGS & initial,
+            /* [in] */ TransactionalReplicatorSettingsUPtr & output,
+            /* [in] */ bool expectedStatus)
         {
             ErrorCode e = TransactionalReplicatorSettings::FromPublicApi(initial, output);
             expect(e.IsSuccess() == expectedStatus) << fatal;     // Confirm validation status
         }
 
-        DWORD DWord(int64 value)
+        DWORD DWord(/* [in] */ int64 value)
         {
             return static_cast<DWORD>(value);
         }

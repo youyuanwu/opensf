@@ -21,7 +21,7 @@ using namespace ktl;
 using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
-FaultyFileLog::FaultyFileLog([[maybe_unused]] PartitionedReplicaId const & traceId)
+FaultyFileLog::FaultyFileLog(/* [in] */ [[maybe_unused]] PartitionedReplicaId const & traceId)
 #ifdef PLATFORM_UNIX
     : Data::Log::FileLogicalLog()
 #else
@@ -40,9 +40,9 @@ FaultyFileLog::~FaultyFileLog()
 }
 
 ktl::StatusCode FaultyFileLog::Create(
-    PartitionedReplicaId const & traceId,
-    KAllocator& allocator,
-    FaultyFileLog::SPtr& fileLogicalLog)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ FaultyFileLog::SPtr& fileLogicalLog)
 {
     ktl::StatusCode status;
     FaultyFileLog::SPtr context;
@@ -67,10 +67,10 @@ ktl::StatusCode FaultyFileLog::Create(
 }
 
 Awaitable<ktl::StatusCode> FaultyFileLog::AppendAsync(
-    KBuffer const& buffer,
-    std::int32_t offsetIntoBuffer,
-    std::uint32_t count,
-    CancellationToken const& cancellationToken
+    /* [in] */ KBuffer const& buffer,
+    /* [in] */ std::int32_t offsetIntoBuffer,
+    /* [in] */ std::uint32_t count,
+    /* [in] */ CancellationToken const& cancellationToken
 )
 {
     if (appendAsyncDelayInMs_ > 0)
@@ -90,7 +90,7 @@ Awaitable<ktl::StatusCode> FaultyFileLog::AppendAsync(
     }
 }
 
-Awaitable<ktl::StatusCode> FaultyFileLog::FlushWithMarkerAsync(CancellationToken const& cancellationToken)
+Awaitable<ktl::StatusCode> FaultyFileLog::FlushWithMarkerAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     if (flushWithMarkerAsyncDelayInMs_ > 0)
     {

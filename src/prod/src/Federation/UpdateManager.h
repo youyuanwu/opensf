@@ -17,7 +17,7 @@ namespace Federation
         UpdateManager(SiteNode & siteNode);
         void Start();
         void Stop();
-        void ProcessUpdateRequestMessage(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void ProcessUpdateRequestMessage(/* [in] */ Transport::Message & message, RequestReceiverContext & requestReceiverContext);
 
     private:
         struct TimedRange
@@ -33,7 +33,7 @@ namespace Federation
         };
 
         void TimerCallback();
-        void ProcessUpdateReply(Transport::Message & message);
+        void ProcessUpdateReply(/* [in] */ Transport::Message & message);
 
         void RouteCallback(Common::AsyncOperationSPtr const & contextSPtr, NodeId targetLocation);
         void RouteUpdateRequest(Transport::MessageUPtr && updateRequestMessage, NodeId targetLocation);
@@ -42,7 +42,7 @@ namespace Federation
         size_t FindGapEndGreaterThan(NodeId target);
         void AddGap(NodeIdRange const & gap);
         void AddRange(NodeIdRange const & range, bool newRange);
-        bool TryGetNonExponentialTarget(NodeIdRange const & neighborhoodRange, NodeId & updateTarget);
+        bool TryGetNonExponentialTarget(NodeIdRange const & neighborhoodRange, /* [out] */ NodeId & updateTarget);
 
         SiteNode & siteNode_;
 

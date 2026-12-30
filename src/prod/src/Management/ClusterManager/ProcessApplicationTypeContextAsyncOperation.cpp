@@ -23,8 +23,8 @@ using namespace Management::ClusterManager;
 static StringLiteral const ApplicationTypeContextTraceComponent("ApplicationTypeContextAsyncOperation");
 
 ProcessApplicationTypeContextAsyncOperation::ProcessApplicationTypeContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ApplicationTypeContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationTypeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

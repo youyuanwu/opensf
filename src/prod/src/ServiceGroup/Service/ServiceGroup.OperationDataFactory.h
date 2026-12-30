@@ -54,7 +54,7 @@ namespace ServiceGroup
             // IFabricOperationData methods.
             //
 
-            STDMETHOD(GetData)(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
+            STDMETHOD(GetData)(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers)
             {
                 ASSERT_IF(NULL == count, "Unexpected length");
                 ASSERT_IF(NULL == buffers, "Unexpected buffer");
@@ -76,8 +76,8 @@ namespace ServiceGroup
             // Initialization.
             //
             STDMETHOD(FinalConstruct)(
-                ULONG segmentSizesCount,
-                ULONG * segmentSizes)
+                /* [in] */ ULONG segmentSizesCount,
+                /* [in][size_is(segmentSizesCount)] */ ULONG * segmentSizes)
             {
                 ASSERT_IF(0 == segmentSizesCount, "Unexpected length");
 

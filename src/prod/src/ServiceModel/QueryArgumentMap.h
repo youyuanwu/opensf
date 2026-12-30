@@ -21,33 +21,33 @@ namespace ServiceModel
         bool ContainsKey(std::wstring const & key) const;
 
         // Returns false if "key" not found. Input "value" is not touched if "key" not found.
-        bool TryGetValue(std::wstring const & key, std::wstring & value) const;
+        bool TryGetValue(std::wstring const & key, /* [out] */ std::wstring & value) const;
 
-        bool TryGetValue(std::wstring const & key, int64 & value) const;
+        bool TryGetValue(std::wstring const & key, /* [out] */ int64 & value) const;
 
-        bool TryGetValue(std::wstring const & key, Common::Guid & value) const;
+        bool TryGetValue(std::wstring const & key, /* [out] */ Common::Guid & value) const;
 
-        bool TryGetPartitionId(Common::Guid & value) const;
+        bool TryGetPartitionId(/* [out] */ Common::Guid & value) const;
 
-        bool TryGetReplicaId(int64 & value) const;
+        bool TryGetReplicaId(/* [out] */ int64 & value) const;
 
         // Returns true is value was found AND could be parsed.
         // Parsed value is stored in 'value's
-        bool TryGetBool(std::wstring const & key, bool & value) const;
+        bool TryGetBool(std::wstring const & key, /* [out] */ bool & value) const;
 
         // Returns success if int64 is found and could be parsed successfully.
         // Returns NameNotFound error is key is not found.
         // Returns InvalidArgument error if value could not be parsed.
-        Common::ErrorCode GetInt64(std::wstring const & key, int64 & value) const;
+        Common::ErrorCode GetInt64(std::wstring const & key, /* [out] */ int64 & value) const;
 
         // Returns true is value was found AND could be parsed.
         // Parsed value is stored in 'value'
-        bool TryGetInt64(std::wstring const & key, int64 & value) const;
+        bool TryGetInt64(std::wstring const & key, /* [out] */ int64 & value) const;
 
         // Returns success if bool is found and could be parsed successfully.
         // Returns NameNotFound error is key is not found.
         // Returns InvalidArgument error if value could not be parsed.
-        Common::ErrorCode GetBool(std::wstring const & key, bool & value) const;
+        Common::ErrorCode GetBool(std::wstring const & key, /* [out] */ bool & value) const;
 
         // This method does not throw exception but returns empty string if the key is not found.
         // This should be only used after it is known that the key is present in the map.
@@ -66,8 +66,8 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_STRING_PAIR_LIST & publicNodeQueryArgs) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_STRING_PAIR_LIST & publicNodeQueryArgs) const ;
 
         __declspec(property(get=get_Size)) size_t Size;
         size_t get_Size() const { return queryArgumentMap_.size(); }

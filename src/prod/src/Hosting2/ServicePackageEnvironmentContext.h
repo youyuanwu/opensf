@@ -78,14 +78,14 @@ namespace Hosting2
         std::vector<Common::Win32Long> get_FirewallPorts() const { return this->firewallPorts_; }
         void set_FirewallPorts(std::vector<Common::Win32Long> const& firewallPorts) { this->firewallPorts_ = firewallPorts; }
 
-        Common::ErrorCode GetIpAddressAssignedToCodePackage(std::wstring const & codePackageName, std::wstring & ipAddress);
+        Common::ErrorCode GetIpAddressAssignedToCodePackage(std::wstring const & codePackageName, /* [out] */ std::wstring & ipAddress);
 
         Common::ErrorCode GetNetworkResourceAssignedToCodePackage(
             std::wstring const & codePackageName,
-            std::wstring & openNetworkIpAddress,
-            std::map<std::wstring, std::wstring> & overlayNetworkResources);
+            /* [out] */ std::wstring & openNetworkIpAddress,
+            /* [out] */ std::map<std::wstring, std::wstring> & overlayNetworkResources);
 
-        void GetCodePackageOverlayNetworkNames(std::map<std::wstring, std::vector<std::wstring>> & codePackageNetworkNames);
+        void GetCodePackageOverlayNetworkNames(/* [out] */ std::map<std::wstring, std::vector<std::wstring>> & codePackageNetworkNames);
 
     private:
         std::vector<EndpointResourceSPtr> endpointResources_;    

@@ -20,8 +20,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ClearApplicationUpgradeContextAsyncOperation");
 
 ClearApplicationUpgradeContextAsyncOperation::ClearApplicationUpgradeContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ApplicationUpgradeContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationUpgradeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

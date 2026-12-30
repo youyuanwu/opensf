@@ -107,12 +107,12 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeDeployme
 
 ErrorCode TestDockerComposeImageBuilderProxy::EndBuildComposeDeploymentType(
     AsyncOperationSPtr const & operation,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring &,
-    wstring & applicationManifestContent,
-    ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList,
-    wstring &mergedComposeFile)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring &,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList,
+    /* [out] */ wstring &mergedComposeFile)
 {
     mergedComposeFile = L"dummy file";
     wstring dummyApplicationManifestId;
@@ -154,12 +154,12 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeApplicat
 
 ErrorCode TestDockerComposeImageBuilderProxy::EndBuildComposeApplicationTypeForUpgrade(
     AsyncOperationSPtr const & operation,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring & applicationManifestId,
-    wstring & applicationManifestContent,
-    ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList,
-    wstring & mergedComposeFile)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring & applicationManifestId,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList,
+    /* [out] */ wstring & mergedComposeFile)
 {
     return this->EndBuildComposeDeploymentType(
         operation,

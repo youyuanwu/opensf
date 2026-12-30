@@ -14,14 +14,14 @@ using namespace DNS;
 
 /*static*/
 void DnsResolveOp::Create(
-    DnsResolveOp::SPtr& spResolveOp,
-    KAllocator& allocator,
-    IDnsTracer& tracer,
-    INetIoManager& netIoManager,
-    IDnsParser& dnsParser,
-    IFabricResolve& fabricResolve,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [out] */ DnsResolveOp::SPtr& spResolveOp,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ IFabricResolve& fabricResolve,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 )
 {
     spResolveOp = _new(TAG, allocator) DnsResolveOp(tracer, netIoManager,dnsParser, fabricResolve, networkParams, params);
@@ -29,12 +29,12 @@ void DnsResolveOp::Create(
 }
 
 DnsResolveOp::DnsResolveOp(
-    IDnsTracer& tracer,
-    INetIoManager& netIoManager,
-    IDnsParser& dnsParser,
-    IFabricResolve& fabricResolve,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ IFabricResolve& fabricResolve,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 ) : _tracer(tracer),
 _params(params),
 _netIoManager(netIoManager),
@@ -98,8 +98,8 @@ void DnsResolveOp::OnStart()
 //***************************************
 
 void DnsResolveOp::OnBeforeStateChange(
-    LPCWSTR fromState,
-    LPCWSTR toState
+    /* [in] */ LPCWSTR fromState,
+    /* [in] */ LPCWSTR toState
 )
 {
     _tracer.Trace(DnsTraceLevel_Noise,
@@ -382,10 +382,10 @@ void DnsResolveOp::OnStateEnter_End()
 //***************************************
 
 void DnsResolveOp::StartResolve(
-    KAsyncContextBase* const parent,
-    KStringView& activityId,
-    IDnsMessage& message,
-    DnsResolveCallback resolveCallback
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in] */ KStringView& activityId,
+    /* [in] */ IDnsMessage& message,
+    /* [in] */ DnsResolveCallback resolveCallback
 )
 {
     _activityId = activityId;
@@ -396,8 +396,8 @@ void DnsResolveOp::StartResolve(
 }
 
 void DnsResolveOp::OnFabricResolveCompleted(
-    IDnsRecord& question,
-    KArray<KString::SPtr>& arrResults
+    /* [in] */ IDnsRecord& question,
+    /* [in] */ KArray<KString::SPtr>& arrResults
 )
 {
     const ULONG MaxResults = 16;
@@ -445,8 +445,8 @@ void DnsResolveOp::OnFabricResolveCompleted(
 }
 
 void DnsResolveOp::OnDnsResolveFqdnCompleted(
-    IDnsMessage* pMessage,
-    PVOID context
+    /* [in][optional] */ IDnsMessage* pMessage,
+    /* [in][optional] */ PVOID context
 )
 {
     KInvariant(context != nullptr);
@@ -488,7 +488,7 @@ void DnsResolveOp::OnDnsResolveFqdnCompleted(
 
 /*static*/
 void DnsResolveOp::Shuffle(
-    KArray<KString::SPtr>& arr
+    /* [in][out] */ KArray<KString::SPtr>& arr
 )
 {
     if (arr.Count() > 1)
@@ -499,10 +499,10 @@ void DnsResolveOp::Shuffle(
 
 /*static*/
 void DnsResolveOp::DnsAnswer::Create(
-    DnsResolveOp::DnsAnswer::SPtr& spAnswer,
-    KAllocator& allocator,
-    IDnsRecord& question,
-    KString& rawAnswer
+    /* [out] */ DnsResolveOp::DnsAnswer::SPtr& spAnswer,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsRecord& question,
+    /* [in] */ KString& rawAnswer
 )
 {
     spAnswer = _new(TAG, allocator) DnsResolveOp::DnsAnswer(question, rawAnswer);
@@ -510,8 +510,8 @@ void DnsResolveOp::DnsAnswer::Create(
 }
 
 DnsResolveOp::DnsAnswer::DnsAnswer(
-    IDnsRecord& question,
-    KString& rawAnswer
+    /* [in] */ IDnsRecord& question,
+    /* [in] */ KString& rawAnswer
 ) : _fIsFqdnHost(false),
 _spQuestion(&question),
 _spRawAnswer(&rawAnswer),
@@ -556,9 +556,9 @@ DnsResolveOp::DnsAnswer::~DnsAnswer()
 
 /*static*/
 void DnsResolveOp::DnsAnswer::FindHostAndPort(
-    KStringView strRawUri,
-    KStringView& strHost,
-    ULONG& port
+    /* [in] */ KStringView strRawUri,
+    /* [out] */ KStringView& strHost,
+    /* [out] */ ULONG& port
 )
 {
     KStringView strDS(L"//");

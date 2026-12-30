@@ -20,10 +20,10 @@ namespace Hosting2
             virtual ~ApplicationHostActivationTable();
 
             Common::ErrorCode Add(ApplicationHostProxySPtr const & hostProxy);
-            Common::ErrorCode Remove(std::wstring const & hostId, ApplicationHostProxySPtr & hostProxy);
-            Common::ErrorCode Find(std::wstring const & hostId, ApplicationHostProxySPtr & hostProxy);
-            Common::ErrorCode Find(ApplicationHostIsolationContext const & isolationContext, ApplicationHostProxySPtr & hostProxy);
-            Common::ErrorCode FindApplicationHostByCodePackageInstanceId(std::wstring const & codePackageInstanceId, ApplicationHostProxySPtr & hostProxy);
+            Common::ErrorCode Remove(std::wstring const & hostId, /* [out] */ ApplicationHostProxySPtr & hostProxy);
+            Common::ErrorCode Find(std::wstring const & hostId, /* [out] */ ApplicationHostProxySPtr & hostProxy);
+            Common::ErrorCode Find(ApplicationHostIsolationContext const & isolationContext, /* [out] */ ApplicationHostProxySPtr & hostProxy);
+            Common::ErrorCode FindApplicationHostByCodePackageInstanceId(std::wstring const & codePackageInstanceId, /* [out] */ ApplicationHostProxySPtr & hostProxy);
             std::vector<ApplicationHostProxySPtr> Close();
 
             void StartReportingToRM(std::wstring const & hostIdRM);

@@ -31,8 +31,8 @@ namespace ServiceModel
         void clear();
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION & fabricCredential) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION & fabricCredential) const;
 
         FABRIC_FIELDS_05(AccountName, Password, IsPasswordEncrypted, Email, Type);
 

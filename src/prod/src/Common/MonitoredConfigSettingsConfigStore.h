@@ -31,12 +31,12 @@ namespace Common
         Common::ErrorCode DisableChangeMonitoring();
 
     protected:
-        virtual Common::ErrorCode LoadConfigSettings(Common::ConfigSettings & settings) = 0;
+        virtual Common::ErrorCode LoadConfigSettings(/* [out] */ Common::ConfigSettings & settings) = 0;
         void Initialize();
 
     private:
 		Common::ErrorCode LoadConfigSettings_WithRetry(
-            Common::ConfigSettings & settings);
+            /* [out] */ Common::ConfigSettings & settings);
         void OnFileChanged();
 
         static const int MaxRetryIntervalInMillis;

@@ -15,8 +15,8 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 
 ComProxyOperationStream::ComProxyOperationStream(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ComPointer<IFabricOperationStream> comOperationStream)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ComPointer<IFabricOperationStream> comOperationStream)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -39,10 +39,10 @@ ComProxyOperationStream::~ComProxyOperationStream()
 }
 
 NTSTATUS ComProxyOperationStream::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ComPointer<IFabricOperationStream> comOperationStream,
-    KAllocator & allocator,
-    ComProxyOperationStream::SPtr & comProxyOperationStream)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ComPointer<IFabricOperationStream> comOperationStream,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComProxyOperationStream::SPtr & comProxyOperationStream)
 {
     ComProxyOperationStream * pointer = _new(TRANSACTIONALREPLICATOR_TAG, allocator) ComProxyOperationStream(traceId, comOperationStream);
 
@@ -56,7 +56,7 @@ NTSTATUS ComProxyOperationStream::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> ComProxyOperationStream::GetOperationAsync(IOperation::SPtr & result)
+Awaitable<NTSTATUS> ComProxyOperationStream::GetOperationAsync(/* [out] */ IOperation::SPtr & result)
 {
     TestHooks::ApiSignalHelper::WaitForSignalIfSet(testHookContext_, StateProviderSecondaryPumpBlock);
 
@@ -100,7 +100,7 @@ ComProxyOperationStream::AsyncGetOperationContext::~AsyncGetOperationContext()
 {
 }
 
-Awaitable<NTSTATUS> ComProxyOperationStream::AsyncGetOperationContext::GetNextOperationAsync(ComProxyOperation::SPtr & operation)
+Awaitable<NTSTATUS> ComProxyOperationStream::AsyncGetOperationContext::GetNextOperationAsync(/* [out] */ ComProxyOperation::SPtr & operation)
 {
     operation = nullptr;
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), TRANSACTIONALREPLICATOR_TAG, tcs_);
@@ -137,7 +137,7 @@ Awaitable<NTSTATUS> ComProxyOperationStream::AsyncGetOperationContext::GetNextOp
     co_return status;
 }
             
-HRESULT ComProxyOperationStream::AsyncGetOperationContext::OnEnd(IFabricAsyncOperationContext & context)
+HRESULT ComProxyOperationStream::AsyncGetOperationContext::OnEnd(/* [in] */ IFabricAsyncOperationContext & context)
 {
     ComPointer<IFabricOperation> comOperation;
 

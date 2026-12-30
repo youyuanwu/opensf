@@ -27,12 +27,12 @@ namespace ServiceModel
         static bool WriteToFile(std::wstring const& fileName, std::vector<EndpointDescription> const& endpointDescriptions);
         static bool ReadFromFile(std::wstring const& fileName, std::vector<EndpointDescription> & endpointDescriptions);
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_ENDPOINT_RESOURCE_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_ENDPOINT_RESOURCE_DESCRIPTION & publicDescription) const;
 
         static void ToPublicApi(
-            Common::ScopedHeap & heap,
-            std::vector<EndpointDescription> const & endpoints,
-            FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints);
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [in] */ std::vector<EndpointDescription> const & endpoints,
+            /* [out] */ FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints);
 
         void clear();
 

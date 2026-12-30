@@ -16,7 +16,7 @@ namespace Data
 
             __declspec(property(get = get_LogicalLog, put = put_LogicalLog)) KWeakRef<LogicalLog>::SPtr LogicalLog;
             KWeakRef<Data::Log::LogicalLog>::SPtr get_LogicalLog() const { return logicalLog_; }
-            void put_LogicalLog(KWeakRef<Data::Log::LogicalLog>::SPtr logicalLog) { logicalLog_ = logicalLog; }
+            void put_LogicalLog(/* [in] */ KWeakRef<Data::Log::LogicalLog>::SPtr logicalLog) { logicalLog_ = logicalLog; }
             
             __declspec(property(get = get_UnderlyingStream)) KtlLogStream::SPtr  UnderlyingStream;
             KtlLogStream::SPtr  get_UnderlyingStream() const { return underlyingStream_; }

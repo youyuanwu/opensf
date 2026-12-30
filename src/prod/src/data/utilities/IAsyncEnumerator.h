@@ -27,7 +27,7 @@ namespace Data
             // Returns TRUE if the enumerator successfully advanced to the next element
             // Returns FALSE if the enumerator passed the end of the collection
             //
-            virtual ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<bool> MoveNextAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
             
             //
             // Sets the enumerator to its initial position, which is before the first element

@@ -27,7 +27,7 @@ namespace ServiceModel
 {
     namespace ServicePackageActivationMode
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -37,7 +37,7 @@ namespace ServiceModel
             }
         }
 
-        FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(Enum internalLevel)
+        FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(/* [in] */ Enum internalLevel)
         {
             switch (internalLevel)
             {
@@ -52,7 +52,7 @@ namespace ServiceModel
             }
         }
 
-        ErrorCode FromPublicApi(FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE publicLevel, Enum & internalLevel)
+        ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE publicLevel, /* [out] */ Enum & internalLevel)
         {
             switch (publicLevel)
             {
@@ -143,7 +143,7 @@ namespace ServiceModel
 
     ErrorCode ServicePackageActivationContext::FromString(
         wstring const & activationContextStr, 
-        ServicePackageActivationContext & activationContext)
+        /* [out] */ ServicePackageActivationContext & activationContext)
     {
         if (activationContextStr.empty())
         {
@@ -176,7 +176,7 @@ namespace ServiceModel
     
     ErrorCode ServicePackageActivationContext::FromEnvironmentMap(
         EnvironmentMap const & envMap, 
-        ServicePackageActivationContext & activationContext)
+        /* [out] */ ServicePackageActivationContext & activationContext)
     {
         auto activationIdIterator = envMap.find(ServicePackageActivationContext::EnvVarName_ActivationGuid);
         if (activationIdIterator != envMap.end())

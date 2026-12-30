@@ -89,7 +89,7 @@ bool FabricConfigVersion::operator != (FabricConfigVersion const & other) const
     return !(*this == other);
 }
 
-void FabricConfigVersion::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
+void FabricConfigVersion::WriteTo(/* [in] */ Common::TextWriter& w, Common::FormatOptions const &) const
 {
     w.Write(ToString());
 }
@@ -116,7 +116,7 @@ ErrorCode FabricConfigVersion::FromString(wstring const & input)
     }
 }
 
-ErrorCode FabricConfigVersion::FromString(wstring const & input, FabricConfigVersion & result)
+ErrorCode FabricConfigVersion::FromString(wstring const & input, /* [out] */ FabricConfigVersion & result)
 {
     FabricConfigVersion configVersion;
     auto error = configVersion.FromString(input);
@@ -128,7 +128,7 @@ ErrorCode FabricConfigVersion::FromString(wstring const & input, FabricConfigVer
     return error;
 }
 
-bool FabricConfigVersion::TryParse(std::wstring const & input, FabricConfigVersion & result)
+bool FabricConfigVersion::TryParse(std::wstring const & input, /* [out] */ FabricConfigVersion & result)
 {
     auto error = FabricConfigVersion::FromString(input, result);
     return error.IsSuccess();

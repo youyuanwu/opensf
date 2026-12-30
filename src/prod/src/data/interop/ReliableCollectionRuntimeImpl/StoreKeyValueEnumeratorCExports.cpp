@@ -19,11 +19,11 @@ KAllocator& GetAllocator()
 }
 
 void StoreKeyValueEnumeratorCurrent(
-    IAsyncEnumerator<KeyValuePair<KString::SPtr, KeyValuePair<LONG64, KBuffer::SPtr>>>* enumerator,
-    LPCWSTR* key,
-    size_t *objectHandle,
-    Buffer* value,
-    LONG64* versionSequenceNumber)
+    /* [in] */ IAsyncEnumerator<KeyValuePair<KString::SPtr, KeyValuePair<LONG64, KBuffer::SPtr>>>* enumerator,
+    /* [out] */ LPCWSTR* key,
+    /* [out] */ size_t *objectHandle,
+    /* [out] */ Buffer* value,
+    /* [out] */ LONG64* versionSequenceNumber)
 {
     char* buffer;
     ULONG bufferLength;
@@ -49,7 +49,7 @@ void StoreKeyValueEnumeratorCurrent(
 }
 
 extern "C" void StoreKeyValueEnumerator_Release(
-    StoreKeyValueAsyncEnumeratorHandle enumerator)
+    /* [in] */ StoreKeyValueAsyncEnumeratorHandle enumerator)
 {
     IAsyncEnumerator<KeyValuePair<KString::SPtr, KeyValuePair<LONG64, KBuffer::SPtr>>>::SPtr enumeratorSPtr;
     enumeratorSPtr.Attach((IAsyncEnumerator<KeyValuePair<KString::SPtr, KeyValuePair<LONG64, KBuffer::SPtr>>>*)enumerator);
@@ -57,17 +57,17 @@ extern "C" void StoreKeyValueEnumerator_Release(
 }
 
 ktl::Task StoreKeyValueEnumeratorMoveNextAsyncInternal(
-    IAsyncEnumerator<KeyValuePair<KString::SPtr, KeyValuePair<LONG64, KBuffer::SPtr>>>* enumerator,
-    ktl::CancellationTokenSource** cts,
-    BOOL* advanced,
-    LPCWSTR* key,
-    size_t *objectHandle,
-    Buffer* value,
-    LONG64* versionSequenceNumber,
-    fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
-    void* ctx,
-    NTSTATUS& status,
-    BOOL& synchronousComplete)
+    /* [in] */ IAsyncEnumerator<KeyValuePair<KString::SPtr, KeyValuePair<LONG64, KBuffer::SPtr>>>* enumerator,
+    /* [out] */ ktl::CancellationTokenSource** cts,
+    /* [out] */ BOOL* advanced,
+    /* [out] */ LPCWSTR* key,
+    /* [out] */ size_t *objectHandle,
+    /* [out] */ Buffer* value,
+    /* [out] */ LONG64* versionSequenceNumber,
+    /* [in] */ fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ NTSTATUS& status,
+    /* [out] */ BOOL& synchronousComplete)
 {
     ktl::CancellationToken cancellationToken = ktl::CancellationToken::None;
     ktl::CancellationTokenSource::SPtr cancellationTokenSource = nullptr;
@@ -119,16 +119,16 @@ ktl::Task StoreKeyValueEnumeratorMoveNextAsyncInternal(
 }
 
 extern "C" HRESULT StoreKeyValueEnumerator_MoveNextAsync(
-    StoreKeyValueAsyncEnumeratorHandle enumerator,
-    CancellationTokenSourceHandle* cts,
-    BOOL* advanced,
-    LPCWSTR* key,
-    size_t* objectHandle,
-    Buffer* value,
-    int64_t* versionSequenceNumber,
-    fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StoreKeyValueAsyncEnumeratorHandle enumerator,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [out] */ BOOL* advanced,
+    /* [out] */ LPCWSTR* key,
+    /* [out] */ size_t* objectHandle,
+    /* [out] */ Buffer* value,
+    /* [out] */ int64_t* versionSequenceNumber,
+    /* [in] */ fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     NTSTATUS status;
     StoreKeyValueEnumeratorMoveNextAsyncInternal(

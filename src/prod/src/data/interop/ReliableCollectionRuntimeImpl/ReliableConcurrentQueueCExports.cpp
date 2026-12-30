@@ -79,16 +79,16 @@ ktl::Task ConcurrentQueueEnqueueAsyncInternal(
 }
 
 extern "C" HRESULT ConcurrentQueue_EnqueueAsync(
-    StateProviderHandle stateProviderHandle,
-    TransactionHandle txn,
-    size_t objectHandle,
-    void* bytes,
-    uint32_t bytesLength,
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProviderHandle,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ size_t objectHandle,
+    /* [in] */ void* bytes,
+    /* [in] */ uint32_t bytesLength,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
@@ -187,16 +187,16 @@ ktl::Task ConcurrentQueueTryDequeueAsyncInternal(
 }
 
 extern "C" HRESULT ConcurrentQueue_TryDequeueAsync(
-    StateProviderHandle stateProviderHandle,
-    TransactionHandle txn,
-    int64_t timeout,
-    size_t* objectHandle,
-    Buffer* value,
-    CancellationTokenSourceHandle* cts,
-    BOOL* succeeded,
-    fnNotifyTryDequeueAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProviderHandle,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ int64_t timeout,
+    /* [out] */ size_t* objectHandle,
+    /* [out] */ Buffer* value,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [out] */ BOOL* succeeded,
+    /* [in] */ fnNotifyTryDequeueAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     NTSTATUS status;
 
@@ -222,8 +222,8 @@ extern "C" HRESULT ConcurrentQueue_TryDequeueAsync(
 }
 
 extern "C" HRESULT ConcurrentQueue_GetCount(
-    StateProviderHandle stateProviderHandle,
-    int64_t* count)
+    /* [in] */ StateProviderHandle stateProviderHandle,
+    /* [out] */ int64_t* count)
 {
     NTSTATUS status = STATUS_SUCCESS;
 

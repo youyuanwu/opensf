@@ -15,8 +15,8 @@ namespace Data
             K_FORCE_SHARED(Enumerator)
         public:
             static ktl::StatusCode Create(
-                ReadOnlySortedList<TKey, TValue> & readOnlySortedList,
-                KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
+                /* [in] */ ReadOnlySortedList<TKey, TValue> & readOnlySortedList,
+                /* [out] */ KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
             {
                 result = _new(READONLYSORTEDLIST_TAG, readOnlySortedList.GetThisAllocator()) Enumerator(readOnlySortedList);
                 if (!result)
@@ -40,7 +40,7 @@ namespace Data
                 return static_cast<std::uint32_t>(index_) < listSPtr_->Count;
             }
         private:
-            Enumerator(ReadOnlySortedList<TKey, TValue> & readOnlySortedList) :
+            Enumerator(/* [in] */ ReadOnlySortedList<TKey, TValue> & readOnlySortedList) :
                 listSPtr_(&readOnlySortedList),
                 index_(-1)
             {

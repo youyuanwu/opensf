@@ -45,7 +45,7 @@ export namespace Hosting2
         static Common::ErrorCode ConvertToJsonString(
             std::wstring const & serviceInfo,
             std::vector<ServiceModel::EndpointDescription> const & endpointDescriptions,
-            std::wstring & endpointsJsonString);
+            /* [out] */ std::wstring & endpointsJsonString);
     };
 
     class ComCompletedOperationHelper

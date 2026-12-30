@@ -52,7 +52,7 @@ std::wstring QueryArgumentMap::FirstKey()
     return queryArgumentMap_.begin()->first.Key;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, wstring & value) const
+bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ wstring & value) const
 {
     auto entry = queryArgumentMap_.find(QueryArgumentMapKey(key));
     if (entry == queryArgumentMap_.end()) { return false; }
@@ -61,7 +61,7 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, wstring & value) const
 }
 
 
-bool QueryArgumentMap::TryGetInt64(wstring const & key, int64 & value) const
+bool QueryArgumentMap::TryGetInt64(wstring const & key, /* [out] */ int64 & value) const
 {
     wstring foundValueString;
 
@@ -77,7 +77,7 @@ bool QueryArgumentMap::TryGetInt64(wstring const & key, int64 & value) const
     return false;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, int64 & value) const
+bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ int64 & value) const
 {
     wstring stringVal;
     if (TryGetValue(key, stringVal))
@@ -91,7 +91,7 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, int64 & value) const
     return false;
 }
 
-Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, int64 & value) const
+Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, /* [out] */ int64 & value) const
 {
     wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
@@ -114,7 +114,7 @@ Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, int64 & value)
     }
 }
 
-Common::ErrorCode QueryArgumentMap::GetBool(wstring const & key, bool & value) const
+Common::ErrorCode QueryArgumentMap::GetBool(wstring const & key, /* [out] */ bool & value) const
 {
     wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
@@ -135,7 +135,7 @@ Common::ErrorCode QueryArgumentMap::GetBool(wstring const & key, bool & value) c
     }
 }
 
-bool QueryArgumentMap::TryGetBool(wstring const & key, bool & value) const
+bool QueryArgumentMap::TryGetBool(wstring const & key, /* [out] */ bool & value) const
 {
     wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
@@ -149,7 +149,7 @@ bool QueryArgumentMap::TryGetBool(wstring const & key, bool & value) const
     return false;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, Guid & value) const
+bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ Guid & value) const
 {
     wstring stringVal;
     if (!TryGetValue(key, stringVal))
@@ -170,19 +170,19 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, Guid & value) const
     return true;
 }
 
-bool QueryArgumentMap::TryGetPartitionId(Guid & value) const
+bool QueryArgumentMap::TryGetPartitionId(/* [out] */ Guid & value) const
 {
     return TryGetValue(QueryResourceProperties::Partition::PartitionId, value);
 }
 
-bool QueryArgumentMap::TryGetReplicaId(int64 & value) const
+bool QueryArgumentMap::TryGetReplicaId(/* [out] */ int64 & value) const
 {
     return TryGetValue(QueryResourceProperties::Replica::ReplicaId, value);
 }
 
 void QueryArgumentMap::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_STRING_PAIR_LIST & publicNodeQueryArgs) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_STRING_PAIR_LIST & publicNodeQueryArgs) const
 {
     publicNodeQueryArgs.Count = 0;
 

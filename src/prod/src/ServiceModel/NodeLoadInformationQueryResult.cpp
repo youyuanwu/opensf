@@ -31,8 +31,8 @@ NodeLoadInformationQueryResult::NodeLoadInformationQueryResult(
 }
 
 void NodeLoadInformationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_LOAD_INFORMATION & publicNodeLoadInformationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_LOAD_INFORMATION & publicNodeLoadInformationQueryResult) const
 {
     publicNodeLoadInformationQueryResult.NodeName = heap.AddString(nodeName_);
     auto nodeLoadMetricInformationList = heap.AddItem<::FABRIC_NODE_LOAD_METRIC_INFORMATION_LIST>();
@@ -52,7 +52,7 @@ void NodeLoadInformationQueryResult::ToPublicApi(
     publicNodeLoadInformationQueryResult.Reserved = nullptr;
 }
 
-ErrorCode NodeLoadInformationQueryResult::FromPublicApi(FABRIC_NODE_LOAD_INFORMATION const& publicQueryResult)
+ErrorCode NodeLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_NODE_LOAD_INFORMATION const& publicQueryResult)
 {    
     auto hr = StringUtility::LpcwstrToWstring(publicQueryResult.NodeName, false, nodeName_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }

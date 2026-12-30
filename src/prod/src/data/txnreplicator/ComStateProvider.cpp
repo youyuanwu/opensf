@@ -14,7 +14,7 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-ComStateProvider::ComStateProvider(Data::Utilities::PartitionedReplicaId const & traceId)
+ComStateProvider::ComStateProvider(/* [in] */ Data::Utilities::PartitionedReplicaId const & traceId)
     : KObject()
     , KShared()
     , innerStateProvider_()
@@ -37,9 +37,9 @@ ComStateProvider::~ComStateProvider()
 }
 
 NTSTATUS ComStateProvider::Create(
-    KAllocator & allocator,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    ComStateProvider::SPtr & object)
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [out] */ ComStateProvider::SPtr & object)
 {
     ComStateProvider * pointer = _new(TRANSACTIONALREPLICATOR_TAG, allocator) ComStateProvider(prId);
 
@@ -52,16 +52,16 @@ NTSTATUS ComStateProvider::Create(
     return STATUS_SUCCESS;
 }
 
-void ComStateProvider::Initialize(IStateProvider & innerStateProvider)
+void ComStateProvider::Initialize(/* [in] */ IStateProvider & innerStateProvider)
 {
     innerStateProvider_ = &innerStateProvider;
 }
 
 HRESULT ComStateProvider::BeginUpdateEpoch(
-    FABRIC_EPOCH const * epoch,
-    FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-    IFabricAsyncOperationCallback * callback,
-    IFabricAsyncOperationContext ** context)
+    /* [in] */ FABRIC_EPOCH const * epoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+    /* [in] */ IFabricAsyncOperationCallback * callback,
+    /* [out] */ IFabricAsyncOperationContext ** context)
 {
     if (!epoch)
     {
@@ -103,7 +103,7 @@ HRESULT ComStateProvider::BeginUpdateEpoch(
         });
 }
 
-HRESULT ComStateProvider::EndUpdateEpoch(IFabricAsyncOperationContext * context)
+HRESULT ComStateProvider::EndUpdateEpoch(/* [in] */ IFabricAsyncOperationContext * context)
 {
     if (!context)
     {
@@ -118,8 +118,8 @@ HRESULT ComStateProvider::EndUpdateEpoch(IFabricAsyncOperationContext * context)
 }
 
 HRESULT ComStateProvider::BeginOnDataLoss(
-    IFabricAsyncOperationCallback * callback,
-    IFabricAsyncOperationContext ** context)
+    /* [in] */ IFabricAsyncOperationCallback * callback,
+    /* [out] */ IFabricAsyncOperationContext ** context)
 {
     if (!callback)
     {
@@ -155,8 +155,8 @@ HRESULT ComStateProvider::BeginOnDataLoss(
 }
 
 HRESULT ComStateProvider::EndOnDataLoss(
-    IFabricAsyncOperationContext * context,
-    BOOLEAN * isStateChanged)
+    /* [in] */ IFabricAsyncOperationContext * context,
+    /* [out] */ BOOLEAN * isStateChanged)
 {
     if (!context)
     {
@@ -180,7 +180,7 @@ HRESULT ComStateProvider::EndOnDataLoss(
     return hr;
 }
 
-HRESULT ComStateProvider::GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER * sequenceNumber)
+HRESULT ComStateProvider::GetLastCommittedSequenceNumber(/* [out] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber)
 {
     if (!sequenceNumber)
     {
@@ -191,7 +191,7 @@ HRESULT ComStateProvider::GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER 
     return error;
 }
 
-HRESULT ComStateProvider::GetCopyContext(IFabricOperationDataStream ** copyContextStream)
+HRESULT ComStateProvider::GetCopyContext(/* [out] */ IFabricOperationDataStream ** copyContextStream)
 {
     if (!copyContextStream)
     {
@@ -223,9 +223,9 @@ HRESULT ComStateProvider::GetCopyContext(IFabricOperationDataStream ** copyConte
 }
 
 HRESULT ComStateProvider::GetCopyState(
-    FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    IFabricOperationDataStream * copyContextStream,
-    IFabricOperationDataStream ** copyStateStream)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+    /* [in] */ IFabricOperationDataStream * copyContextStream,
+    /* [out] */ IFabricOperationDataStream ** copyStateStream)
 {
     if (!copyStateStream)
     {

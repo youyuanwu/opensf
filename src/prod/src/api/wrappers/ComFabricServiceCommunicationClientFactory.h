@@ -19,7 +19,7 @@ namespace Api
             /* [in] */ const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
             /* [in] */ IFabricCommunicationMessageHandler *notificationHandler,
             /* [in] */ IFabricServiceConnectionEventHandler *connectionEventHandler,
-            /* [out, retval] */ IFabricServiceCommunicationClient ** client);
+            /* [out, retval][nullable_result] */ IFabricServiceCommunicationClient ** client);
 
     private:
         IServiceCommunicationClientFactoryPtr impl_;

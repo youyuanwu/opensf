@@ -51,11 +51,11 @@ namespace Transport
         bool ShouldSuspendAccept_CallerHoldingLock() const;
         bool ShouldThrottle_CallerHoldingLock(uint newConnectionAccepted = 0) const;
         void ReduceIncomingConnections_CallerHoldingLock(
-            std::vector<TcpConnectionSPtr> & abortedConnections,
-            ConnectionGroup* topGroup = nullptr,
-            Common::Endpoint const* topGroupId = nullptr);
+            /* [out] */ std::vector<TcpConnectionSPtr> & abortedConnections,
+            /* [in][optional] */ ConnectionGroup* topGroup = nullptr,
+            /* [in][optional] */ Common::Endpoint const* topGroupId = nullptr);
 
-        ConnectionGroup* GetTopConnectionGroup_CallerHoldingLock(Common::Endpoint const* & groupIdPtr);
+        ConnectionGroup* GetTopConnectionGroup_CallerHoldingLock(/* [out] */ Common::Endpoint const* & groupIdPtr);
 
         void ResumeAcceptIfNeeded_CallerHoldingLock();
 

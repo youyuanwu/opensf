@@ -39,9 +39,9 @@ KHttpNetworkEndpoint::~KHttpNetworkEndpoint()
 
 ktl::StatusCode
 KHttpNetworkEndpoint::Create(
-     KUriView&   HttpUri,
-     KAllocator& Allocator,
-    KNetworkEndpoint::SPtr& NewEp
+     /* [in] */ KUriView&   HttpUri,
+     /* [in] */ KAllocator& Allocator,
+    /* [out] */ KNetworkEndpoint::SPtr& NewEp
     )
 {
     if (HttpUri.IsEmpty() || !HttpUri.IsValid())
@@ -96,9 +96,9 @@ KRvdTcpNetworkEndpoint::~KRvdTcpNetworkEndpoint()
 
 ktl::StatusCode
 KRvdTcpNetworkEndpoint::Create(
-     KUriView&   ProposedUri,
-     KAllocator& Allocator,
-    KNetworkEndpoint::SPtr& NewEp
+     /* [in] */ KUriView&   ProposedUri,
+     /* [in] */ KAllocator& Allocator,
+    /* [out] */ KNetworkEndpoint::SPtr& NewEp
     )
 {
     NewEp = 0;

@@ -19,9 +19,9 @@ NullableStringStateSerializer::~NullableStringStateSerializer()
 }
 
 ktl::StatusCode NullableStringStateSerializer::Create(
-    KAllocator & allocator,
-    NullableStringStateSerializer::SPtr & result,
-    Data::Utilities::Encoding encoding)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ NullableStringStateSerializer::SPtr & result,
+    /* [in][optional] */ Data::Utilities::Encoding encoding)
 {
     result = _new(NULLABLE_STRING_SERIALIZER_TAG, allocator) NullableStringStateSerializer(encoding);
 
@@ -34,8 +34,8 @@ ktl::StatusCode NullableStringStateSerializer::Create(
 }
 
 void NullableStringStateSerializer::Write(
-    KString::SPtr value,
-    BinaryWriter& binaryWriter)
+    /* [in] */ KString::SPtr value,
+    /* [in] */ BinaryWriter& binaryWriter)
 {
     if (value == nullptr)
     {
@@ -47,7 +47,7 @@ void NullableStringStateSerializer::Write(
     binaryWriter.Write(*value, encoding_);
 }
 
-KString::SPtr NullableStringStateSerializer::Read(BinaryReader& binaryReader)
+KString::SPtr NullableStringStateSerializer::Read(/* [in] */ BinaryReader& binaryReader)
 {
     bool hasValue;
     binaryReader.Read(hasValue);

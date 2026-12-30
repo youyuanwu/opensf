@@ -11,9 +11,9 @@ namespace Management
 	{
 		using QueryMetadataFunction =
 			std::function<Common::ErrorCode(
-				std::wstring const & resourceName,
-				Common::ActivityId const & activityId,
-				ResourceMetadata & metadata)>;
+				/* [in] */ std::wstring const & resourceName,
+				/* [in] */ Common::ActivityId const & activityId,
+				/* [out] */ ResourceMetadata & metadata)>;
 
 		class Context
 		{

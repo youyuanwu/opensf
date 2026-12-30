@@ -82,8 +82,8 @@ Common::ErrorCode TestErrorEvent::FromPublicApi(
 }
 
 ErrorCode TestErrorEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & result) const
 {
     auto publicTestErrorEvent = heap.AddItem<FABRIC_TEST_ERROR_EVENT>();
     publicTestErrorEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);

@@ -23,18 +23,18 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    ValueCheckpointFile& valueCheckpointFile,
-                    KeyCheckpointFile& keyCheckpointFile,
-                    SharedBinaryWriter& valueBuffer,
-                    SharedBinaryWriter& keyBuffer,
-                    ktl::io::KFileStream& valueFileStream,
-                    ktl::io::KFileStream& keyFileStream,
-                    std::uint64_t logicalTimeStamp,
-                    Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                    Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-                    StoreTraceComponent & traceComponent,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+                    /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                    /* [in] */ SharedBinaryWriter& valueBuffer,
+                    /* [in] */ SharedBinaryWriter& keyBuffer,
+                    /* [in] */ ktl::io::KFileStream& valueFileStream,
+                    /* [in] */ ktl::io::KFileStream& keyFileStream,
+                    /* [in] */ std::uint64_t logicalTimeStamp,
+                    /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                    /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -72,9 +72,9 @@ namespace Data
             // Values is allowed to be null so it should pass by pointer.
             //
             ktl::Awaitable<void> BlockAlignedWriteItemAsync(
-                KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
-                KSharedPtr<KBuffer> value,
-                bool shouldSerialize)
+                /* [in] */ KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
+                /* [in] */ KSharedPtr<KBuffer> value,
+                /* [in] */ bool shouldSerialize)
             {
                 co_await valueBlockAlignedWriterSPtr_->BlockAlignedWriteValueAsync(item, value, shouldSerialize);
                 co_await keyBlockAlignedWriterSPtr_->BlockAlignedWriteKeyAsync(item);
@@ -89,16 +89,16 @@ namespace Data
         private:
 
             BlockAlignedWriter(
-                ValueCheckpointFile& valueCheckpointFile,
-                KeyCheckpointFile& keyCheckpointFile,
-                SharedBinaryWriter& valueBuffer,
-                SharedBinaryWriter& keyBuffer,
-                ktl::io::KFileStream& valueFileStream,
-                ktl::io::KFileStream& keyFileStream,
-                std::uint64_t logicalTimeStamp,
-                Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+                /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                /* [in] */ SharedBinaryWriter& valueBuffer,
+                /* [in] */ SharedBinaryWriter& keyBuffer,
+                /* [in] */ ktl::io::KFileStream& valueFileStream,
+                /* [in] */ ktl::io::KFileStream& keyFileStream,
+                /* [in] */ std::uint64_t logicalTimeStamp,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             KSharedPtr<ValueCheckpointFile> valueCheckpointFileSPtr_;
             KSharedPtr<KeyCheckpointFile> keyCheckpointFileSPtr_;
@@ -116,16 +116,16 @@ namespace Data
 
         template<typename TKey, typename TValue>
         BlockAlignedWriter<TKey, TValue>::BlockAlignedWriter(
-            ValueCheckpointFile& valueCheckpointFile,
-            KeyCheckpointFile& keyCheckpointFile,
-            SharedBinaryWriter& valueBuffer,
-            SharedBinaryWriter& keyBuffer,
-            ktl::io::KFileStream& valueFileStream,
-            ktl::io::KFileStream& keyFileStream,
-            std::uint64_t logicalTimeStamp,
-            Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            StoreTraceComponent & traceComponent)
+            /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+            /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+            /* [in] */ SharedBinaryWriter& valueBuffer,
+            /* [in] */ SharedBinaryWriter& keyBuffer,
+            /* [in] */ ktl::io::KFileStream& valueFileStream,
+            /* [in] */ ktl::io::KFileStream& keyFileStream,
+            /* [in] */ std::uint64_t logicalTimeStamp,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            /* [in] */ StoreTraceComponent & traceComponent)
             :valueCheckpointFileSPtr_(&valueCheckpointFile),
             keyCheckpointFileSPtr_(&keyCheckpointFile),
             valueBufferSPtr_(&valueBuffer),

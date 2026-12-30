@@ -9,19 +9,19 @@ class KDuration
 {
 public:
     constexpr KDuration() = default;
-    constexpr KDuration(std::int64_t ticks) : _duration(ticks) {}
+    constexpr KDuration(/* [in] */ std::int64_t ticks) : _duration(ticks) {}
     constexpr operator std::int64_t() const { return _duration.count(); }
     constexpr bool IsValid() const { return _duration != ktl::time::ticks::zero(); }
     constexpr auto operator<=>(KDuration const&) const = default;
     constexpr KDuration operator+(KDuration other) const { return (_duration + other._duration).count(); }
     constexpr KDuration& operator+=(KDuration other) { _duration += other._duration; return *this; }
 
-    void SetSeconds(std::int32_t seconds) { _duration = std::chrono::seconds(seconds); }
-    void SetMilliseconds(std::int32_t milliseconds) { _duration = std::chrono::milliseconds(milliseconds); }
+    void SetSeconds(/* [in] */ std::int32_t seconds) { _duration = std::chrono::seconds(seconds); }
+    void SetMilliseconds(/* [in] */ std::int32_t milliseconds) { _duration = std::chrono::milliseconds(milliseconds); }
     std::int64_t Seconds() const { return std::chrono::duration_cast<std::chrono::seconds>(_duration).count(); }
     std::int64_t Milliseconds() const { return std::chrono::duration_cast<std::chrono::milliseconds>(_duration).count(); }
 
-    ktl::StatusCode ToString(KAllocator& allocator, KString::SPtr& result) const
+    ktl::StatusCode ToString(/* [in] */ KAllocator& allocator, /* [out] */ KString::SPtr& result) const
     {
         auto text = KString::Create(allocator, KStringView::MaxIso8601Duration);
         if (!text) { return ktl::status::insufficient_resources; }
@@ -30,7 +30,7 @@ public:
         return ktl::status::success;
     }
 
-    bool FromString(KStringView const& text)
+    bool FromString(/* [in] */ KStringView const& text)
     {
         std::int64_t ticks;
         if (!text.ToTimeFromDuration(ticks)) { return false; }
@@ -47,7 +47,7 @@ class KDateTime
 {
 public:
     constexpr KDateTime() = default;
-    constexpr KDateTime(std::int64_t ticks) : _value(ktl::time::epoch + ktl::time::ticks(ticks)) {}
+    constexpr KDateTime(/* [in] */ std::int64_t ticks) : _value(ktl::time::epoch + ktl::time::ticks(ticks)) {}
     static KDateTime Now()
     {
         KDateTime now;
@@ -64,7 +64,7 @@ public:
     void NormalizeToSeconds() { _value = std::chrono::floor<std::chrono::seconds>(_value); }
     void NormalizeToMilliseconds() { _value = std::chrono::floor<std::chrono::milliseconds>(_value); }
 
-    ktl::StatusCode ToString(KAllocator& allocator, KString::SPtr& result) const
+    ktl::StatusCode ToString(/* [in] */ KAllocator& allocator, /* [out] */ KString::SPtr& result) const
     {
         auto text = KString::Create(allocator, KStringView::MaxIso8601DateTime);
         if (!text) { return ktl::status::insufficient_resources; }

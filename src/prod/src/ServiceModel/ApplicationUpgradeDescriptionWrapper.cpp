@@ -29,7 +29,7 @@ ApplicationUpgradeDescriptionWrapper::ApplicationUpgradeDescriptionWrapper()
 {
 }
 
-Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &publicDesc)
+Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(/* [in] */ FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &publicDesc)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDesc.ApplicationName, false, applicationName_);
     if (!error.IsSuccess()) { return error; }
@@ -111,7 +111,7 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(FABRIC_APP
     return ErrorCodeValue::Success;
 }
 
-void ApplicationUpgradeDescriptionWrapper::ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
+void ApplicationUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
 {
     publicDescription.ApplicationName = heap.AddString(applicationName_);
     publicDescription.TargetApplicationTypeVersion = heap.AddString(targetAppTypeVersion_);

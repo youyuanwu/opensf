@@ -24,42 +24,42 @@ namespace Management
                 std::wstring const & resourceTypeName);
 
             Common::AsyncOperationSPtr RegisterResource(
-                std::wstring const & resourceName,
+                /* [in] */ std::wstring const & resourceName,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const &);
 
             Common::AsyncOperationSPtr RegisterResources(
-                std::vector<std::wstring> const & resourceNames,
+                /* [in] */ std::vector<std::wstring> const & resourceNames,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const &);
 
             Common::AsyncOperationSPtr UnregisterResource(
-                std::wstring const & resourceName,
+                /* [in] */ std::wstring const & resourceName,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const &);
 
             Common::AsyncOperationSPtr UnregisterResources(
-                std::vector<std::wstring> const & resourceNames,
+                /* [in] */ std::vector<std::wstring> const & resourceNames,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const &);
 
             Common::AsyncOperationSPtr ClaimResource(
-                Claim const & claim,
+                /* [in] */ Claim const & claim,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const &);
 
             Common::AsyncOperationSPtr ReleaseResource(
-                Claim const & claim,
+                /* [in] */ Claim const & claim,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent,

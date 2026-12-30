@@ -29,48 +29,48 @@ namespace DNS
 
     public:
         static void Create(
-            FabricDnsService::SPtr& spService,
-            KAllocator& allocator,
-            IDnsTracer& tracer,
-            LPCWSTR serviceTypeName,
-            FABRIC_URI serviceName,
-            ULONG initializationDataLength,
-            const byte *initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_REPLICA_ID replicaId
+            /* [out] */ FabricDnsService::SPtr& spService,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ LPCWSTR serviceTypeName,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in][size_is(initializationDataLength)] */ const byte *initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_REPLICA_ID replicaId
             );
 
     private:
         FabricDnsService(
-            IDnsTracer& tracer,
-            LPCWSTR serviceTypeName,
-            FABRIC_URI serviceName,
-            ULONG initializationDataLength,
-            const byte* initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_REPLICA_ID replicaId
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ LPCWSTR serviceTypeName,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in][size_is(initializationDataLength)] */ const byte* initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_REPLICA_ID replicaId
             );
 
     public:
         // IFabricStatelessServiceInstance Impl.
         virtual HRESULT BeginOpen(
-            IFabricStatelessServicePartition* partition,
-            IFabricAsyncOperationCallback* callback,
-            IFabricAsyncOperationContext** context
+            /* [in] */ IFabricStatelessServicePartition* partition,
+            /* [in] */ IFabricAsyncOperationCallback* callback,
+            /* [out] */ IFabricAsyncOperationContext** context
             ) override;
 
         virtual HRESULT EndOpen(
-            IFabricAsyncOperationContext* context,
-            IFabricStringResult** serviceAddress
+            /* [in] */ IFabricAsyncOperationContext* context,
+            /* [out] */ IFabricStringResult** serviceAddress
             ) override;
 
         virtual HRESULT BeginClose(
-            IFabricAsyncOperationCallback* callback,
-            IFabricAsyncOperationContext** context
+            /* [in] */ IFabricAsyncOperationCallback* callback,
+            /* [out] */ IFabricAsyncOperationContext** context
             ) override;
 
         virtual HRESULT EndClose(
-            IFabricAsyncOperationContext* context
+            /* [in] */ IFabricAsyncOperationContext* context
             ) override;
 
         virtual void Abort(void) override;
@@ -78,16 +78,16 @@ namespace DNS
     public:
         // IFabricServiceNotificationEventHandler Impl.
         virtual HRESULT OnNotification(
-            IFabricServiceNotification*
+            /* [in] */ IFabricServiceNotification*
         ) override;
 
     private:
         void OnCloseCompleted(
-            NTSTATUS status
+            /* [in] */ NTSTATUS status
         );
 
         void LoadConfig(
-            DnsServiceParams& params
+            /* [out] */ DnsServiceParams& params
         );
 
         bool RegisterServiceNotifications();

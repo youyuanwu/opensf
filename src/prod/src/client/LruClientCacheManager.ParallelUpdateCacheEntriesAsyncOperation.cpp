@@ -19,7 +19,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("CacheManager.ParallelUpdateCacheEntriesAsyncOperation");
 
 LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::ParallelUpdateCacheEntriesAsyncOperation(
-    LruClientCacheManager & owner,
+    /* [in] */ LruClientCacheManager & owner,
     multimap<NamingUri, ResolvedServicePartitionSPtr> && rsps,
     Common::ActivityId const & activityId,
     TimeSpan const timeout,
@@ -35,7 +35,7 @@ LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::ParallelUpdateC
 
 ErrorCode LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    vector<ResolvedServicePartitionSPtr> & result)
+    /* [out] */ vector<ResolvedServicePartitionSPtr> & result)
 {
     auto casted = AsyncOperation::End<ParallelUpdateCacheEntriesAsyncOperation>(operation);
 

@@ -39,7 +39,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            bool & isEncrypted) const;
+            /* [out] */ bool & isEncrypted) const;
 
         virtual void GetSections(
             Common::StringCollection & sectionNames, 

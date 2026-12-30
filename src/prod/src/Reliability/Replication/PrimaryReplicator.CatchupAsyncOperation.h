@@ -15,7 +15,7 @@ namespace Reliability
 
         public:
             CatchupAsyncOperation(
-                PrimaryReplicator & parent,
+                /* [in] */ PrimaryReplicator & parent,
                 FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);

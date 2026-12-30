@@ -7,7 +7,7 @@ import opensf.data.log;
 
 using namespace Data::Log;
 
-bool Data::Log::IsValidKtlLoggerMode(KtlLoggerMode const & ktlLoggerMode)
+bool Data::Log::IsValidKtlLoggerMode(/* [in] */ KtlLoggerMode const & ktlLoggerMode)
 {
     return ktlLoggerMode == KtlLoggerMode::Default || ktlLoggerMode == KtlLoggerMode::InProc || ktlLoggerMode == KtlLoggerMode::OutOfProc;
 }

@@ -19,7 +19,7 @@ using namespace Query;
 
 StringLiteral const TraceComponent("VolumeQueryDescription");
 
-void VolumeQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void VolumeQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     if (!volumeNameFilter_.empty())
     {

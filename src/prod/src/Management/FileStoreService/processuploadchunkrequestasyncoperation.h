@@ -17,7 +17,7 @@ namespace Management
 
         public:
             ProcessUploadChunkRequestAsyncOperation(
-                RequestManager & requestManager,
+                /* [in] */ RequestManager & requestManager,
                 UploadChunkRequest && uploadChunkMessage,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -27,7 +27,7 @@ namespace Management
 
             virtual ~ProcessUploadChunkRequestAsyncOperation();
 
-            virtual void WriteTrace(Common::ErrorCode const &error) override;
+            virtual void WriteTrace(/* [in] */ Common::ErrorCode const &error) override;
 
             __declspec(property(get = get_StagingFullPath)) std::wstring const & StagingFullPath;
             std::wstring const & get_StagingFullPath() const { return stagingFullPath_; }
@@ -48,12 +48,12 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                Transport::MessageUPtr & reply,
+                /* [out] */ Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);
 
             Common::ErrorCode ValidateRequest();
 
-            void OnRequestCompleted(Common::ErrorCode & error) override;
+            void OnRequestCompleted(/* [in][out] */ Common::ErrorCode & error) override;
         private:
 
             class UploadChunkAsyncOperation;

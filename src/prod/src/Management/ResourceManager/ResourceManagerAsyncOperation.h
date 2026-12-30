@@ -28,9 +28,9 @@ namespace Management
 
 			template<typename TAsyncOperation>
 			static Common::AsyncOperationSPtr CreateAndStart(
-				Management::ResourceManager::Context & context,
-				Transport::MessageUPtr request,
-				TReceiverContextUPtr requestContext,
+				/* [in] */ Management::ResourceManager::Context & context,
+				/* [in] */ Transport::MessageUPtr request,
+				/* [in] */ TReceiverContextUPtr requestContext,
 				Common::TimeSpan const & timeout,
 				Common::AsyncCallback const & callback,
 				Common::AsyncOperationSPtr const & root)
@@ -64,14 +64,14 @@ namespace Management
 		{
 		public:
 			CompletedResourceManagerAsyncOperation(
-				Management::ResourceManager::Context & executionContext,
-				Common::ErrorCode const & error,
+				/* [in] */ Management::ResourceManager::Context & executionContext,
+				/* [in] */ Common::ErrorCode const & error,
 				Common::AsyncCallback const & callback,
 				Common::AsyncOperationSPtr const & parent);
 
 			static Common::AsyncOperationSPtr CreateAndStart(
-				Management::ResourceManager::Context & context,
-				Common::ErrorCode const & error,
+				/* [in] */ Management::ResourceManager::Context & context,
+				/* [in] */ Common::ErrorCode const & error,
 				Common::AsyncCallback const & callback,
 				Common::AsyncOperationSPtr const & parent);
 		protected:

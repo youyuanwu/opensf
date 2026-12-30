@@ -21,33 +21,33 @@ namespace DNS
 
     public:
         static void Create(
-            DnsService::SPtr& spDnsService,
-            KAllocator& allocator,
-            const IDnsTracer::SPtr& spTracer,
-            const IDnsParser::SPtr& spDnsParser,
-            const INetIoManager::SPtr& spNetIoManager,
-            const IFabricResolve::SPtr& spFabricResolve,
-            const IDnsCache::SPtr& spDnsCache,
-            IFabricStatelessServicePartition2& fabricHealth,
-            const DnsServiceParams& params
+            /* [out] */ DnsService::SPtr& spDnsService,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ const IDnsParser::SPtr& spDnsParser,
+            /* [in] */ const INetIoManager::SPtr& spNetIoManager,
+            /* [in] */ const IFabricResolve::SPtr& spFabricResolve,
+            /* [in] */ const IDnsCache::SPtr& spDnsCache,
+            /* [in] */ IFabricStatelessServicePartition2& fabricHealth,
+            /* [in] */ const DnsServiceParams& params
         );
 
     private:
         DnsService(
-            const IDnsTracer::SPtr& spTracer,
-            const IDnsParser::SPtr& spDnsParser,
-            const INetIoManager::SPtr& spNetIoManager,
-            const IFabricResolve::SPtr& spFabricResolve,
-            const IDnsCache::SPtr& spDnsCache,
-            IFabricStatelessServicePartition2& fabricHealth,
-            const DnsServiceParams& params
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ const IDnsParser::SPtr& spDnsParser,
+            /* [in] */ const INetIoManager::SPtr& spNetIoManager,
+            /* [in] */ const IFabricResolve::SPtr& spFabricResolve,
+            /* [in] */ const IDnsCache::SPtr& spDnsCache,
+            /* [in] */ IFabricStatelessServicePartition2& fabricHealth,
+            /* [in] */ const DnsServiceParams& params
         );
 
     public:
         // IDnsService Impl.
         virtual bool Open(
-            USHORT& port,
-            DnsServiceCallback callback
+            /* [in][out] */ USHORT& port,
+            /* [in] */ DnsServiceCallback callback
         );
 
         virtual void CloseAsync();
@@ -62,24 +62,24 @@ namespace DNS
 
     private:
         void OnUdpListenerClosed(
-            NTSTATUS status
+            /* [in] */ NTSTATUS status
         );
 
         void OnExchangeOpCompleted(
-            KAsyncContextBase* const parent,
-            KAsyncContextBase& instance
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KAsyncContextBase& instance
         );
 
         void OnOpenCompleted(
-            KAsyncContextBase* const parent,
-            KAsyncServiceBase& instance,
-            NTSTATUS status
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KAsyncServiceBase& instance,
+            /* [in] */ NTSTATUS status
         );
 
         void OnCloseCompleted(
-            KAsyncContextBase* const parent,
-            KAsyncServiceBase& instance,
-            NTSTATUS status
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KAsyncServiceBase& instance,
+            /* [in] */ NTSTATUS status
         );
 
     private:

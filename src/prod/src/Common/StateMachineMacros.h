@@ -264,7 +264,7 @@ public:                                                                         
         return TransitionTo(TARGET_STATE, ENTRY_MASK);                                                                      \
     }                                                                                                                       \
                                                                                                                             \
-    Common::ErrorCode TransitionTo##TARGET_STATE(uint64 & before)                                                           \
+    Common::ErrorCode TransitionTo##TARGET_STATE(/* [out] */ uint64 & before)                                                           \
     {                                                                                                                       \
         return TransitionTo(TARGET_STATE, ENTRY_MASK, before);                                                              \
     }                                                                                                                       \

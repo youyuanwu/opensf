@@ -14,7 +14,7 @@ namespace Naming
 
     public:
         ForwardToTokenValidationServiceAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr &&message,
             Common::TimeSpan timeout,
             Common::AsyncCallback const& callback,

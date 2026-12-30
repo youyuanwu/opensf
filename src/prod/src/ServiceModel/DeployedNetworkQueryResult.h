@@ -24,11 +24,11 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM const & deployedNetworkQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM const & deployedNetworkQueryResult);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM & publicDeployedNetworkQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM & publicDeployedNetworkQueryResult) const;
 
         __declspec(property(get = get_NetworkName)) std::wstring const & NetworkName;
         std::wstring const & get_NetworkName() const { return networkName_; }

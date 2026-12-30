@@ -25,9 +25,9 @@ RvdLogManager::~RvdLogManager()
 
 ktl::StatusCode
 RvdLogManager::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    RvdLogManager::SPtr& Result)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ RvdLogManager::SPtr& Result)
 {
     Result = _new(AllocationTag, Allocator) RvdLogManagerImp(32);
     if (Result == nullptr)
@@ -45,7 +45,7 @@ RvdLogManager::Create(
 }
 
 //** RvdLogManagerImp Implementation
-RvdLogManagerImp::RvdLogManagerImp(std::uint32_t MaxNumberOfLogsHint)
+RvdLogManagerImp::RvdLogManagerImp(/* [in] */ std::uint32_t MaxNumberOfLogsHint)
     :   _ActivityCount(0),
         _IsActive(false)
 {
@@ -60,8 +60,8 @@ RvdLogManagerImp::~RvdLogManagerImp()
 
 ktl::StatusCode
 RvdLogManagerImp::Activate(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 //
 //  Description: This method starts an operation on an RvdLogManager instance. A RvdLogManager
 //               acts as the "root" of a complete Log Service and hosts the all other objects
@@ -121,11 +121,11 @@ RvdLogManagerImp::DiskLogDestructed()
 
 ktl::StatusCode
 RvdLogManagerImp::FindOrCreateLog(
-    bool const MustCreate,
-    KGuid& DiskId,
-    RvdLogId& LogId,
-    std::wstring_view OptionalLoggerPath,
-    KSharedPtr<RvdOnDiskLog>& ResultRvdLog)
+    /* [in] */ bool const MustCreate,
+    /* [in] */ KGuid& DiskId,
+    /* [in] */ RvdLogId& LogId,
+    /* [in] */ std::wstring_view OptionalLoggerPath,
+    /* [out] */ KSharedPtr<RvdOnDiskLog>& ResultRvdLog)
 //
 //  Common logic for maintaining _OnDiskLogObjectArray for log open, create, and delete Async Contexts
 //
@@ -243,8 +243,8 @@ RvdLogManagerImp::FindOrCreateLog(
 //** RegisterVerificationCallback
 ktl::StatusCode
 RvdLogManagerImp::RegisterVerificationCallback(
-    const RvdLogStreamType& LogStreamType,
-    VerificationCallback Callback)
+    /* [in] */ const RvdLogStreamType& LogStreamType,
+    /* [in] */ VerificationCallback Callback)
 {
     try
     {
@@ -256,7 +256,7 @@ RvdLogManagerImp::RegisterVerificationCallback(
 
 //** UnRegisterVerificationCallback
 RvdLogManager::VerificationCallback
-RvdLogManagerImp::UnRegisterVerificationCallback(const RvdLogStreamType& LogStreamType)
+RvdLogManagerImp::UnRegisterVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType)
 {
     auto entry = _callbacks.extract(LogStreamType.Get());
     return entry ? std::move(entry.mapped()) : VerificationCallback{};
@@ -264,7 +264,7 @@ RvdLogManagerImp::UnRegisterVerificationCallback(const RvdLogStreamType& LogStre
 
 //** QueryVerificationCallback
 RvdLogManager::VerificationCallback
-RvdLogManagerImp::QueryVerificationCallback(const RvdLogStreamType& LogStreamType)
+RvdLogManagerImp::QueryVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType)
 {
     auto found = _callbacks.find(LogStreamType.Get());
     return found == _callbacks.end() ? VerificationCallback{} : found->second;

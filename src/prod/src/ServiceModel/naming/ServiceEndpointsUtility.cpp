@@ -25,9 +25,9 @@ StringLiteral const TraceComponent("NamingUtility");
 
 void ServiceEndpointsUtility::SetEndpoints(
     ServiceReplicaSet const & replicaSet,
-    ScopedHeap & heap,
-    Common::Win32ULong & countResult,
-    FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpointsResult)
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ Common::Win32ULong & countResult,
+    /* [out] */ FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpointsResult)
 {
     if (endpointsResult == nullptr)
     { 
@@ -78,8 +78,8 @@ void ServiceEndpointsUtility::SetEndpoints(
 void ServiceEndpointsUtility::SetPartitionInfo(
     ServiceTableEntry const & ste,
     PartitionInfo const & partition,
-    ScopedHeap & heap,
-    FABRIC_SERVICE_PARTITION_INFORMATION & result)
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_PARTITION_INFORMATION & result)
 {
     switch (partition.PartitionScheme)
     {

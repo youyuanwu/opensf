@@ -17,8 +17,8 @@ using namespace Data::Utilities;
 #define MAX_TRACEID_LENGTH 128
 
 PartitionedReplicaId::PartitionedReplicaId(
-    KGuid const & partitionId,
-    std::int64_t replicaId)
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ std::int64_t replicaId)
     : traceId_() 
     , partitionId_(partitionId)
     , replicaId_(replicaId)
@@ -50,9 +50,9 @@ PartitionedReplicaId::~PartitionedReplicaId()
 }
 
 PartitionedReplicaId::SPtr PartitionedReplicaId::Create(
-    KGuid const & partitionId,
-    std::int64_t replicaId,
-    KAllocator & allocator)
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ KAllocator & allocator)
 {
     PartitionedReplicaId * pointer = _new(PARTITIONED_REPLICAID_TAG, allocator)PartitionedReplicaId(partitionId, replicaId);
     ASSERT_IF(pointer == nullptr, "PartitionedReplicaId: OOM while allocating");

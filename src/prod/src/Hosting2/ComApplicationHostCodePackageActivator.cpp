@@ -33,7 +33,7 @@ class ComApplicationHostCodePackageActivator::ActivateCodePackageComAsyncOperati
     DENY_COPY(ActivateCodePackageComAsyncOperationContext)
 
 public:
-    explicit ActivateCodePackageComAsyncOperationContext(ComApplicationHostCodePackageActivator & owner)
+    explicit ActivateCodePackageComAsyncOperationContext(/* [in] */ ComApplicationHostCodePackageActivator & owner)
         : HostComAsyncOperationContext()
         , owner_(owner)
         , codePackageNames_()
@@ -46,11 +46,11 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        FABRIC_STRING_LIST *codePackageNames,
-        FABRIC_STRING_MAP *environment,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ FABRIC_STRING_LIST *codePackageNames,
+        /* [in] */ FABRIC_STRING_MAP *environment,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0)
@@ -83,7 +83,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -93,7 +93,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.activatorImpl_->BeginActivateCodePackage(
             codePackageNames_,
@@ -141,7 +141,7 @@ class ComApplicationHostCodePackageActivator::DeactivateCodePackageComAsyncOpera
     DENY_COPY(DeactivateCodePackageComAsyncOperationContext)
 
 public:
-    explicit DeactivateCodePackageComAsyncOperationContext(ComApplicationHostCodePackageActivator & owner)
+    explicit DeactivateCodePackageComAsyncOperationContext(/* [in] */ ComApplicationHostCodePackageActivator & owner)
         : HostComAsyncOperationContext()
         , owner_(owner)
         , codePackageNames_()
@@ -154,10 +154,10 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        FABRIC_STRING_LIST *codePackageNames,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ FABRIC_STRING_LIST *codePackageNames,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0)
@@ -181,7 +181,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -191,7 +191,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.activatorImpl_->BeginDeactivateCodePackage(
             codePackageNames_,

@@ -17,8 +17,8 @@ namespace Data
       public:
          static ktl::StatusCode
             Create(
-               KAllocator& allocator,
-               LockHashValue::SPtr& result);
+               /* [in] */ KAllocator& allocator,
+               /* [out] */ LockHashValue::SPtr& result);
 
          LockResourceControlBlock ResourceControlBlock;
 

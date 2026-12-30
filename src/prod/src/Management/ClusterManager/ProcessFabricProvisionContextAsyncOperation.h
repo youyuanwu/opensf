@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ProcessFabricProvisionContextAsyncOperation(
-                RolloutManager &,
-                FabricProvisionContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ FabricProvisionContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

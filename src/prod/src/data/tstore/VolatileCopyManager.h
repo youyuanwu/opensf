@@ -36,12 +36,12 @@ namespace Data
             }
 
             static ktl::StatusCode Create(
-                ConsolidationManager<TKey, TValue> & consolidationManager,
-                Data::StateManager::IStateSerializer<TKey> & keySerializer,
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey> & keySerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
 
@@ -66,7 +66,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<void> AddCopyDataAsync(OperationData const & data) override
+            ktl::Awaitable<void> AddCopyDataAsync(/* [in] */ OperationData const & data) override
             {
                 std::int64_t receivedBytes = OperationData::GetOperationSize(data);
 
@@ -116,7 +116,7 @@ namespace Data
                 return operation;
             }
 
-            void ProcessVersionCopyOperation(OperationData const & data)
+            void ProcessVersionCopyOperation(/* [in] */ OperationData const & data)
             {
                 STORE_ASSERT(copyProtocolVersion_ == CopyManager::InvalidCopyProtocolVersion, "unexpected copy operation: Version received multiple times");
                 STORE_ASSERT(data.BufferCount == 1, "unexpected copy operation: unexpected number of buffers={1}", data.BufferCount);
@@ -139,7 +139,7 @@ namespace Data
                     copyProtocolVersion_);
             }
 
-            void ProcessMetadataCopyOperation(OperationData const & data)
+            void ProcessMetadataCopyOperation(/* [in] */ OperationData const & data)
             {
                 STORE_ASSERT(copyProtocolVersion_ == VolatileCopyVersion, "unexpected copy operation: Version received multiple times");
                 STORE_ASSERT(data.BufferCount == 1, "unexpected copy operation: unexpected number of buffers={1}", data.BufferCount);
@@ -154,7 +154,7 @@ namespace Data
                     metadataSizeBytes);
             }
 
-            void ProcessDataCopyOperation(OperationData const & data)
+            void ProcessDataCopyOperation(/* [in] */ OperationData const & data)
             {
                 std::int64_t keysInChunk = 0;
 
@@ -186,7 +186,7 @@ namespace Data
                     valueMemoryBuffer.Position);
             }
 
-            void ProcessCompleteCopyOperation(OperationData const & data)
+            void ProcessCompleteCopyOperation(/* [in] */ OperationData const & data)
             {
                 STORE_ASSERT(copyProtocolVersion_ == VolatileCopyVersion, "unexpected copy operation: Version received multiple times");
                 STORE_ASSERT(metadataBuffer_ != nullptr && metadataBuffer_->QuerySize() > 0, "did not receive metadata size");
@@ -215,7 +215,7 @@ namespace Data
             // 
             // Note: Largest Key size supported is ULONG32_MAX in bytes.
             //
-            KSharedPtr<KeyData<TKey, TValue>> ReadKey(BinaryReader & memoryBuffer)
+            KSharedPtr<KeyData<TKey, TValue>> ReadKey(/* [in] */ BinaryReader & memoryBuffer)
             {
                 // Read all the metadata from the input buffer at once
                 memoryBuffer.Read(metadataBuffer_->QuerySize(), metadataBuffer_);
@@ -286,8 +286,8 @@ namespace Data
             }
 
             void ReadValue(
-                BinaryReader & memoryBuffer,
-                VersionedItem<TValue> & versionedItem)
+                /* [in] */ BinaryReader & memoryBuffer,
+                /* [in] */ VersionedItem<TValue> & versionedItem)
             {
                 // Assumes that the memoryBuffer is at the correct position already
 
@@ -304,10 +304,10 @@ namespace Data
 
         private:
             VolatileCopyManager(
-                ConsolidationManager<TKey, TValue> & consolidationManager,
-                Data::StateManager::IStateSerializer<TKey> & keySerializer,
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey> & keySerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             bool copyCompleted_;
             std::uint32_t copyProtocolVersion_;
@@ -326,10 +326,10 @@ namespace Data
 
         template<typename TKey, typename TValue>
         VolatileCopyManager<TKey, TValue>::VolatileCopyManager(
-            ConsolidationManager<TKey, TValue> & consolidationManager,
-            Data::StateManager::IStateSerializer<TKey> & keySerializer,
-            Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-            StoreTraceComponent & traceComponent)
+            /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey> & keySerializer,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+            /* [in] */ StoreTraceComponent & traceComponent)
             : consolidationManagerSPtr_(&consolidationManager)
             , keySerializerSPtr_(&keySerializer)
             , valueSerializerSPtr_(&valueSerializer)

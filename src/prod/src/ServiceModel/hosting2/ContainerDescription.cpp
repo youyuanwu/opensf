@@ -160,8 +160,8 @@ void ContainerDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 ErrorCode ContainerDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_DESCRIPTION & fabricContainerDescription) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_DESCRIPTION & fabricContainerDescription) const
 {
     fabricContainerDescription.ApplicationName = heap.AddString(this->ApplicationName);
     fabricContainerDescription.ServiceName = heap.AddString(this->ServiceName);

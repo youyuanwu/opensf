@@ -26,7 +26,7 @@ namespace Transport
             w << "CredentialType(" << static_cast<int>(e) << ')';
         }
 
-        bool TryParse(std::wstring const & inputString, Enum & result)
+        bool TryParse(std::wstring const & inputString, /* [out] */ Enum & result)
         {
             const wchar_t * providerPtr = inputString.c_str();
             if (Common::StringUtility::AreEqualCaseInsensitive(providerPtr, L"None"))

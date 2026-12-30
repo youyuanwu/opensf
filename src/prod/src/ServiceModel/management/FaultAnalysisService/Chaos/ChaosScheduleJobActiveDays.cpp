@@ -45,8 +45,8 @@ ErrorCode ChaosScheduleJobActiveDays::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleJobActiveDays::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS & result) const
 {
     (void)heap;
 

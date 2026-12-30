@@ -10,8 +10,8 @@ import std;
 using namespace DNS;
 
 BOOLEAN DNS::CompareKString(
-    const KString::SPtr& spKeyOne,
-    const KString::SPtr& spKeyTwo
+    /* [in] */ const KString::SPtr& spKeyOne,
+    /* [in] */ const KString::SPtr& spKeyTwo
 )
 {
     if (*spKeyOne == *spKeyTwo)

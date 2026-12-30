@@ -13,11 +13,11 @@ using namespace DNS;
 
 /*static*/
 void FabricGetDnsNameOp::Create(
-    FabricGetDnsNameOp::SPtr& spNotification,
-    KAllocator& allocator,
-    IDnsCache& cache,
-    KString& serviceName,
-    IFabricServiceManagementClient& fabricServiceClient
+    /* [out] */ FabricGetDnsNameOp::SPtr& spNotification,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsCache& cache,
+    /* [in] */ KString& serviceName,
+    /* [in] */ IFabricServiceManagementClient& fabricServiceClient
 )
 {
     spNotification = _new(TAG, allocator) FabricGetDnsNameOp(cache, serviceName, fabricServiceClient);
@@ -25,9 +25,9 @@ void FabricGetDnsNameOp::Create(
 }
 
 FabricGetDnsNameOp::FabricGetDnsNameOp(
-    IDnsCache& cache,
-    KString& serviceName,
-    IFabricServiceManagementClient& fabricServiceClient
+    /* [in] */ IDnsCache& cache,
+    /* [in] */ KString& serviceName,
+    /* [in] */ IFabricServiceManagementClient& fabricServiceClient
 ) : _cache(cache),
 _spServiceName(&serviceName)
 {
@@ -63,14 +63,14 @@ void FabricGetDnsNameOp::OnStart()
 }
 
 void FabricGetDnsNameOp::StartResolve(
-    KAsyncContextBase* const parent
+    /* [in] */ KAsyncContextBase* const parent
 )
 {
     Start(parent, nullptr/*completionCallback*/);
 }
 
 void FabricGetDnsNameOp::OnFabricGetServiceDescriptionCompleted(
-    IFabricAsyncOperationContext* pContext
+    /* [in] */ IFabricAsyncOperationContext* pContext
 )
 {
     KString::SPtr spDnsName;

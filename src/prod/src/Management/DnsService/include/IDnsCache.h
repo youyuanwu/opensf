@@ -21,7 +21,7 @@ namespace DNS
 
     public:
         virtual void OnDnsCachePut(
-            KString& dnsName
+            /* [in] */ KString& dnsName
         ) = 0;
     };
 
@@ -31,43 +31,43 @@ namespace DNS
 
     public:
         virtual DnsNameType Read(
-            KString& dnsName,
-            KString::SPtr& serviceName
+            /* [in] */ KString& dnsName,
+            /* [out] */ KString::SPtr& serviceName
         ) = 0;
 
         virtual bool IsDnsNameKnown(
-            KString& dnsName
+            /* [in] */ KString& dnsName
         ) = 0;
 
         virtual bool IsServiceKnown(
-            KString& serviceName
+            /* [in] */ KString& serviceName
         ) = 0;
 
         virtual void MarkNameAsPublic(
-            KString& dnsName
+            /* [in] */ KString& dnsName
         ) = 0;
 
         virtual void Put(
-            KString& dnsName,
-            KString& serviceName
+            /* [in] */ KString& dnsName,
+            /* [in] */ KString& serviceName
         ) = 0;
 
         virtual void Remove(
-            KString& serviceName
+            /* [in] */ KString& serviceName
         ) = 0;
 
         virtual void RegisterNotification(
-            IDnsCacheNotification& notification
+            /* [in] */ IDnsCacheNotification& notification
         ) = 0;
 
         virtual void UnregisterNotification(
-            IDnsCacheNotification& notification
+            /* [in] */ IDnsCacheNotification& notification
         ) = 0;
     };
 
     void CreateDnsCache(
-        IDnsCache::SPtr& spCache,
-        KAllocator& allocator,
-        ULONG maxSize
+        /* [out] */ IDnsCache::SPtr& spCache,
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ ULONG maxSize
     );
 }

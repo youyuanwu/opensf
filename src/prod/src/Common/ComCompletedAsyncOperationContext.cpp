@@ -13,7 +13,7 @@ import opensf.fabriccommon;
 
 namespace Common
 {
-    HRESULT ComCompletedAsyncOperationContext::End(IFabricAsyncOperationContext * context)
+    HRESULT ComCompletedAsyncOperationContext::End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
 
@@ -25,26 +25,26 @@ namespace Common
     }
 
     HRESULT STDMETHODCALLTYPE ComCompletedAsyncOperationContext::Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         return Initialize(S_OK, rootSPtr, callback);
     }
 
     HRESULT STDMETHODCALLTYPE ComCompletedAsyncOperationContext::Initialize(
-        HRESULT completionResult,
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ HRESULT completionResult,
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         return Initialize(completionResult, TimeSpan::Zero, rootSPtr, callback);
     }
 
     
     HRESULT STDMETHODCALLTYPE ComCompletedAsyncOperationContext::Initialize(
-        HRESULT completionResult,
-        TimeSpan delayTime,
-        ComponentRootSPtr const & rootSPtr,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ HRESULT completionResult,
+        /* [in] */ TimeSpan delayTime,
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
         completionResult_ = completionResult;
         delayTime_ = delayTime;
@@ -54,7 +54,7 @@ namespace Common
     }
 
     void ComCompletedAsyncOperationContext::OnStart(
-        Common::AsyncOperationSPtr const & proxySPtr)
+        /* [in] */ Common::AsyncOperationSPtr const & proxySPtr)
     {
         if (delayTime_ == TimeSpan::Zero)
         {

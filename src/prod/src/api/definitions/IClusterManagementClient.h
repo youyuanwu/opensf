@@ -53,7 +53,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetNodeDeactivationStatus(
             Common::AsyncOperationSPtr const &parent,
-            Reliability::NodeDeactivationStatus::Enum &) = 0;
+            /* [out] */ Reliability::NodeDeactivationStatus::Enum &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginNodeStateRemoved(
             std::wstring const &nodeName,
@@ -131,7 +131,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetFabricUpgradeProgress(
             Common::AsyncOperationSPtr const &operation,
-            IUpgradeProgressResultPtr &result) = 0;
+            /* [in][out] */ IUpgradeProgressResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginMoveNextFabricUpgradeDomain(
             IUpgradeProgressResultPtr const& progress,
@@ -165,7 +165,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetClusterManifest(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) = 0;
+            /* [in][out] */ std::wstring &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetClusterVersion(
             Common::TimeSpan const timeoutMilliseconds,
@@ -173,7 +173,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetClusterVersion(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) = 0;
+            /* [in][out] */ std::wstring &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginStartInfrastructureTask(
             Management::ClusterManager::InfrastructureTaskDescription const&,
@@ -182,7 +182,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndStartInfrastructureTask(
             Common::AsyncOperationSPtr const &operation,
-            bool & isComplete) = 0;
+            /* [out] */ bool & isComplete) = 0;
 
         virtual Common::AsyncOperationSPtr BeginFinishInfrastructureTask(
             Management::ClusterManager::TaskInstance const&,
@@ -191,7 +191,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndFinishInfrastructureTask(
             Common::AsyncOperationSPtr const &operation,
-            bool & isComplete) = 0;
+            /* [out] */ bool & isComplete) = 0;
 
         virtual Common::AsyncOperationSPtr BeginAddUnreliableTransportBehavior(
             std::wstring const & nodeName,
@@ -222,7 +222,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetTransportBehaviorList(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring>& result) = 0;
+            /* [in][out] */ std::vector<std::wstring>& result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginStopNode(
             std::wstring const & nodeName,
@@ -292,7 +292,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetClusterConfigurationUpgradeStatus(
             Common::AsyncOperationSPtr const &,
-            IFabricOrchestrationUpgradeStatusResultPtr &result) = 0;
+            /* [out] */ IFabricOrchestrationUpgradeStatusResultPtr &result) = 0;
 
         // GetClusterConfiguration
         virtual Common::AsyncOperationSPtr BeginGetClusterConfiguration(
@@ -302,7 +302,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetClusterConfiguration(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) = 0;
+            /* [in][out] */ std::wstring &result) = 0;
 
         // GetUpgradesPendingApproval
         virtual Common::AsyncOperationSPtr BeginGetUpgradesPendingApproval(
@@ -327,7 +327,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetUpgradeOrchestrationServiceState(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) = 0;
+            /* [in][out] */ std::wstring &result) = 0;
 
 		virtual Common::AsyncOperationSPtr BeginSetUpgradeOrchestrationServiceState(
 			std::wstring const & state,
@@ -337,6 +337,6 @@ namespace Api
 
 		virtual Common::ErrorCode EndSetUpgradeOrchestrationServiceState(
 			Common::AsyncOperationSPtr const & operation,
-			Api::IFabricUpgradeOrchestrationServiceStateResultPtr & result) = 0;
+			/* [in][out] */ Api::IFabricUpgradeOrchestrationServiceStateResultPtr & result) = 0;
     };
 }

@@ -19,7 +19,7 @@ namespace Management
         public:
             QueryRequestContext(
                 Store::ReplicaActivityId const & replicaActivityId,
-                ServiceModel::QueryArgumentMap & queryArgs);
+                /* [in] */ ServiceModel::QueryArgumentMap & queryArgs);
 
             QueryRequestContext(QueryRequestContext && other);
             QueryRequestContext & operator = (QueryRequestContext && other);
@@ -81,23 +81,23 @@ namespace Management
             Common::ErrorCode ClearContinuationToken();
             Common::ErrorCode ClearMaxResults();
 
-            Common::ErrorCode GetEventsFilter(std::unique_ptr<ServiceModel::HealthEventsFilter> & eventsFilter) const;
-            Common::ErrorCode GetServicesFilter(std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> & servicesFilter) const;
-            Common::ErrorCode GetDeployedApplicationsFilter(std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> & deployedApplicationsFilter) const;
-            Common::ErrorCode GetPartitionsFilter(std::unique_ptr<ServiceModel::PartitionHealthStatesFilter> & partitionsFilter) const;
-            Common::ErrorCode GetNodesFilter(std::unique_ptr<ServiceModel::NodeHealthStatesFilter> & nodesFilter) const;
-            Common::ErrorCode GetApplicationsFilter(std::unique_ptr<ServiceModel::ApplicationHealthStatesFilter> & applicationsFilter) const;
-            Common::ErrorCode GetReplicasFilter(std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> & replicasFilter) const;
-            Common::ErrorCode GetDeployedServicePackagesFilter(std::unique_ptr<ServiceModel::DeployedServicePackageHealthStatesFilter> & deployedServicePackagesFilter) const;
+            Common::ErrorCode GetEventsFilter(/* [in][out] */ std::unique_ptr<ServiceModel::HealthEventsFilter> & eventsFilter) const;
+            Common::ErrorCode GetServicesFilter(/* [in][out] */ std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> & servicesFilter) const;
+            Common::ErrorCode GetDeployedApplicationsFilter(/* [in][out] */ std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> & deployedApplicationsFilter) const;
+            Common::ErrorCode GetPartitionsFilter(/* [in][out] */ std::unique_ptr<ServiceModel::PartitionHealthStatesFilter> & partitionsFilter) const;
+            Common::ErrorCode GetNodesFilter(/* [in][out] */ std::unique_ptr<ServiceModel::NodeHealthStatesFilter> & nodesFilter) const;
+            Common::ErrorCode GetApplicationsFilter(/* [in][out] */ std::unique_ptr<ServiceModel::ApplicationHealthStatesFilter> & applicationsFilter) const;
+            Common::ErrorCode GetReplicasFilter(/* [in][out] */ std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> & replicasFilter) const;
+            Common::ErrorCode GetDeployedServicePackagesFilter(/* [in][out] */ std::unique_ptr<ServiceModel::DeployedServicePackageHealthStatesFilter> & deployedServicePackagesFilter) const;
 
-            Common::ErrorCode GetPartitionHealthStatsFilter(ServiceModel::PartitionHealthStatisticsFilterUPtr & filter) const;
-            Common::ErrorCode GetServiceHealthStatsFilter(ServiceModel::ServiceHealthStatisticsFilterUPtr & filter) const;
-            Common::ErrorCode GetApplicationHealthStatsFilter(ServiceModel::ApplicationHealthStatisticsFilterUPtr & filter) const;
-            Common::ErrorCode GetDeployedApplicationHealthStatsFilter(ServiceModel::DeployedApplicationHealthStatisticsFilterUPtr & filter) const;
-            Common::ErrorCode GetClusterHealthStatsFilter(ServiceModel::ClusterHealthStatisticsFilterUPtr & filter) const;
+            Common::ErrorCode GetPartitionHealthStatsFilter(/* [in][out] */ ServiceModel::PartitionHealthStatisticsFilterUPtr & filter) const;
+            Common::ErrorCode GetServiceHealthStatsFilter(/* [in][out] */ ServiceModel::ServiceHealthStatisticsFilterUPtr & filter) const;
+            Common::ErrorCode GetApplicationHealthStatsFilter(/* [in][out] */ ServiceModel::ApplicationHealthStatisticsFilterUPtr & filter) const;
+            Common::ErrorCode GetDeployedApplicationHealthStatsFilter(/* [in][out] */ ServiceModel::DeployedApplicationHealthStatisticsFilterUPtr & filter) const;
+            Common::ErrorCode GetClusterHealthStatsFilter(/* [in][out] */ ServiceModel::ClusterHealthStatisticsFilterUPtr & filter) const;
 
-            Common::ErrorCode GetNodesFilter(ServiceModel::NodeHealthStateFilterListWrapper & nodesFilter) const;
-            Common::ErrorCode GetApplicationsFilter(ServiceModel::ApplicationHealthStateFilterListWrapper & applicationsFilter) const;
+            Common::ErrorCode GetNodesFilter(/* [in][out] */ ServiceModel::NodeHealthStateFilterListWrapper & nodesFilter) const;
+            Common::ErrorCode GetApplicationsFilter(/* [in][out] */ ServiceModel::ApplicationHealthStateFilterListWrapper & applicationsFilter) const;
 
             ServiceModel::QueryResult MoveQueryResult() { return std::move(queryResult_); }
 
@@ -105,7 +105,7 @@ namespace Management
 
             std::wstring GetFilterDescription() const;
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             void WriteToEtw(uint16 contextSequenceId) const;
 
             template<class TAggregatedChild>

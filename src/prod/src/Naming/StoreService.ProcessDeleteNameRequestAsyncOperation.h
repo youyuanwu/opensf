@@ -12,16 +12,16 @@ namespace Naming
     public:
         ProcessDeleteNameRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
 
         ProcessDeleteNameRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             bool isExplicitRequest,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
@@ -62,12 +62,12 @@ namespace Naming
 
         void FinishDeleteName(Common::AsyncOperationSPtr const &);
         
-        Common::ErrorCode PrepareDeleteCurrentName(TransactionSPtr & txSPtr);
+        Common::ErrorCode PrepareDeleteCurrentName(/* [out] */ TransactionSPtr & txSPtr);
 
-        Common::ErrorCode CreateRevertDeleteTransaction(TransactionSPtr & txSPtr);
+        Common::ErrorCode CreateRevertDeleteTransaction(/* [out] */ TransactionSPtr & txSPtr);
 
         Common::ErrorCode CheckNameCanBeDeleted(
-            EnumerationSPtr & enumSPtr,
+            /* [in] */ EnumerationSPtr & enumSPtr,
             Common::NamingUri const & name,
             std::wstring const & nameStrig,
             HierarchyNameData const & nameData);

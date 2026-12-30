@@ -11,7 +11,7 @@ import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-CheckpointPerformanceCounterWriter::CheckpointPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters)
+CheckpointPerformanceCounterWriter::CheckpointPerformanceCounterWriter(/* [in] */ StorePerformanceCountersSPtr & perfCounters)
     : PerformanceCounterWriter(perfCounters != nullptr ? &(perfCounters->CheckpointFileWriteBytesPerSec) : nullptr)
 {
 
@@ -32,7 +32,7 @@ void CheckpointPerformanceCounterWriter::ResetMeasurement()
     diskWriteWatch_.Reset();
 }
 
-std::uint64_t CheckpointPerformanceCounterWriter::UpdatePerformanceCounter(std::uint64_t bytesWritten)
+std::uint64_t CheckpointPerformanceCounterWriter::UpdatePerformanceCounter(/* [in] */ std::uint64_t bytesWritten)
 {
     std::uint64_t writeTicks = static_cast<std::uint64_t>(diskWriteWatch_.ElapsedTicks);
     std::uint64_t writeBytesPerSec = bytesWritten * Constants::TicksPerSecond / (writeTicks + 1);

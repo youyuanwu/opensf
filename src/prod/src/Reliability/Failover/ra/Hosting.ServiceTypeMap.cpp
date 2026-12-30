@@ -134,7 +134,7 @@ void ServiceTypeMap::OnReplyFromFM(std::vector<ServiceTypeInfo> const & infos)
 void ServiceTypeMap::Add(
     std::wstring const & activityId,
     Hosting2::ServiceTypeRegistrationSPtr const & registration,
-    bool & isSendRequired)
+    /* [out] */ bool & isSendRequired)
 {
     AcquireWriteLock grab(lock_);
     auto it = map_.find(registration->ServiceTypeId);

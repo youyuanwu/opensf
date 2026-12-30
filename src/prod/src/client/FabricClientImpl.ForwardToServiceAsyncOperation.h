@@ -11,13 +11,13 @@ namespace Client
     {
     public:
         ForwardToServiceAsyncOperation(
-            FabricClientImpl & client,
+            /* [in] */ FabricClientImpl & client,
             ClientServerRequestMessageUPtr && message,
             Common::NamingUri const & name,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent,
-            Common::ErrorCode && = Common::ErrorCode::Success());
+            /* [in][optional] */ Common::ErrorCode && = Common::ErrorCode::Success());
 
         __declspec(property(get=get_Action)) std::wstring const & Action;
         std::wstring const & get_Action() const { return action_; }
@@ -25,14 +25,14 @@ namespace Client
         __declspec(property(get=get_Name)) Common::NamingUri const & Name;
         Common::NamingUri const & get_Name() const { return name_; }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, ClientServerReplyMessageUPtr &);
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, ClientServerReplyMessageUPtr &, Common::ActivityId & activityId);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, /* [out] */ ClientServerReplyMessageUPtr &);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, /* [out] */ ClientServerReplyMessageUPtr &, /* [out] */ Common::ActivityId & activityId);
 
     protected:
         void OnStartOperation(Common::AsyncOperationSPtr const &);
 
     private:
-        static Common::ErrorCode InternalEnd(Common::AsyncOperationSPtr const &, ClientServerReplyMessageUPtr &, Common::ActivityId & activityId);
+        static Common::ErrorCode InternalEnd(Common::AsyncOperationSPtr const &, /* [out] */ ClientServerReplyMessageUPtr &, /* [out] */ Common::ActivityId & activityId);
         void OnForwardToServiceComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         ClientServerRequestMessageUPtr message_;

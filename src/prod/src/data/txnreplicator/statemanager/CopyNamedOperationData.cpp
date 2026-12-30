@@ -23,11 +23,11 @@ const std::uint32_t CopyNamedOperationData::ManagedHeaderCount = 2;
 const std::uint32_t CopyNamedOperationData::CurrentWriteMetadataOperationDataCount = 1;
 
 ktl::StatusCode CopyNamedOperationData::Create(
-    std::int64_t stateProviderId,
-    SerializationMode::Enum serailizationMode,
-    KAllocator & allocator,
-    OperationData const & userOperationData,
-    CSPtr & result) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ SerializationMode::Enum serailizationMode,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ OperationData const & userOperationData,
+    /* [out] */ CSPtr & result) noexcept
 {
     std::uint32_t metadataCount = serailizationMode == SerializationMode::Native ?
         CurrentWriteMetadataOperationDataCount :
@@ -53,9 +53,9 @@ ktl::StatusCode CopyNamedOperationData::Create(
 }
 
 ktl::StatusCode CopyNamedOperationData::Create(
-    KAllocator & allocator,
-    OperationData const & inputOperationData,
-    CSPtr & result) noexcept
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ OperationData const & inputOperationData,
+    /* [out] */ CSPtr & result) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -98,11 +98,11 @@ OperationData::CSPtr CopyNamedOperationData::get_UserOperationData() const noexc
 }
 
 ktl::StatusCode CopyNamedOperationData::DeserializeContext(
-    OperationData const & operationData,
-    KAllocator & allocator,
-    std::uint32_t & metadataOperationDataCount,
-    std::int64_t & stateProviderId,
-    OperationData::CSPtr & userOperationData) noexcept
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint32_t & metadataOperationDataCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ OperationData::CSPtr & userOperationData) noexcept
 {
     ASSERT_IFNOT(operationData.BufferCount > 0, "Operation data should have at least one buffer during de-serialize context");
 
@@ -118,11 +118,11 @@ ktl::StatusCode CopyNamedOperationData::DeserializeContext(
 }
 
 ktl::StatusCode CopyNamedOperationData::DeserializeNativeContext(
-    OperationData const & operationData,
-    KAllocator & allocator,
-    std::uint32_t & metadataOperationDataCount,
-    std::int64_t & stateProviderId,
-    OperationData::CSPtr & userOperationData) noexcept
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint32_t & metadataOperationDataCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ OperationData::CSPtr & userOperationData) noexcept
 {
     KBuffer::CSPtr headerBufferSPtr((operationData)[0]);
     ASSERT_IFNOT(headerBufferSPtr != nullptr, "Null header buffer");
@@ -161,11 +161,11 @@ ktl::StatusCode CopyNamedOperationData::DeserializeNativeContext(
 }
 
 ktl::StatusCode CopyNamedOperationData::DeserializeManagedContext(
-    OperationData const & operationData,
-    KAllocator & allocator,
-    std::uint32_t & metadataOperationDataCount,
-    std::int64_t & stateProviderId,
-    OperationData::CSPtr & userOperationData) noexcept
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint32_t & metadataOperationDataCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ OperationData::CSPtr & userOperationData) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -224,7 +224,7 @@ ktl::StatusCode CopyNamedOperationData::DeserializeManagedContext(
 }
 
 ktl::StatusCode CopyNamedOperationData::Serialize(
-    SerializationMode::Enum mode) noexcept
+    /* [in] */ SerializationMode::Enum mode) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -329,9 +329,9 @@ ktl::StatusCode CopyNamedOperationData::CreateManagedContext() noexcept
 }
 
 CopyNamedOperationData::CopyNamedOperationData(
-    std::uint32_t metadataCount,
-    std::int64_t stateProviderId,
-    OperationData const & userOperationData) noexcept
+    /* [in] */ std::uint32_t metadataCount,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ OperationData const & userOperationData) noexcept
     : OperationData()
     , metadataCount_(metadataCount)
     , stateProviderId_(stateProviderId)
@@ -341,10 +341,10 @@ CopyNamedOperationData::CopyNamedOperationData(
 }
 
 CopyNamedOperationData::CopyNamedOperationData(
-    std::uint32_t metadataCount,
-    std::int64_t stateProviderId,
-    SerializationMode::Enum mode,
-    OperationData const & userOperationData) noexcept
+    /* [in] */ std::uint32_t metadataCount,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ SerializationMode::Enum mode,
+    /* [in] */ OperationData const & userOperationData) noexcept
     : OperationData()
     , metadataCount_(metadataCount)
     , stateProviderId_(stateProviderId)

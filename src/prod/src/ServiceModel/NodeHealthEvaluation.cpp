@@ -43,8 +43,8 @@ NodeHealthEvaluation::~NodeHealthEvaluation()
 }
 
 ErrorCode NodeHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicNodeHealthEvaluation = heap.AddItem<FABRIC_NODE_HEALTH_EVALUATION>();
 

@@ -21,7 +21,7 @@ namespace ReplicationComponent {
     using std::move;
 
     PrimaryReplicator::UpdateEpochAsyncOperation::UpdateEpochAsyncOperation(
-        PrimaryReplicator & parent,
+        /* [in] */ PrimaryReplicator & parent,
         FABRIC_EPOCH const & epoch,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

@@ -14,13 +14,13 @@ namespace Data
             K_FORCE_SHARED_WITH_INHERITANCE(FilePropertySection);
 
         public:
-            virtual void Write(BinaryWriter&);
+            virtual void Write(/* [in] */ BinaryWriter&);
 
             template<typename TProperties>
             static KSharedPtr<TProperties> Read(
-                BinaryReader& reader,
-                BlockHandle const & handle,
-                KAllocator& allocator)
+                /* [in] */ BinaryReader& reader,
+                /* [in] */ BlockHandle const & handle,
+                /* [in] */ KAllocator& allocator)
             {
                 KSharedPtr<TProperties> properties;
                 ktl::StatusCode status = TProperties::Create(allocator, properties);
@@ -71,9 +71,9 @@ namespace Data
             
         protected:
             virtual void ReadProperty(
-                BinaryReader& reader,
-                std::uint32_t property,
-                std::uint32_t valueSize);
+                /* [in] */ BinaryReader& reader,
+                /* [in] */ std::uint32_t property,
+                /* [in] */ std::uint32_t valueSize);
         };
     }
 }

@@ -15,13 +15,13 @@ namespace Reliability
 
         public:
             OnDataLossAsyncOperation(
-                Replicator & parent,
+                /* [in] */ Replicator & parent,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
            
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                bool & isStateChanged);
+                /* [out] */ bool & isStateChanged);
 
         protected:
             virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr);

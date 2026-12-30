@@ -25,7 +25,7 @@ namespace Data
             // Returns true if the record can be throttled or not
             // Some records like commit records are never throttled
             // 
-            static bool IsAllowedToThrottle(LogicalLogRecord const & logicalRecord);
+            static bool IsAllowedToThrottle(/* [in] */ LogicalLogRecord const & logicalRecord);
 
             virtual std::wstring ToString() const override;
 
@@ -82,41 +82,41 @@ namespace Data
 
             ktl::Awaitable<ktl::StatusCode> AwaitReplication();
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
             LogicalLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             LogicalLogRecord(
-                LogRecordType::Enum recordType,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             virtual void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             virtual void ReadLogical(
-                Utilities::OperationData const & operationData,
-                int & index) override;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in][out] */ int & index) override;
 
             virtual void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
             virtual std::uint32_t GetSizeOnWire() const;
 
         private:
 
             void ReadPrivate(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead);
 
             static const std::uint32_t DiskSpaceUsed;
             static const std::uint32_t SizeOnWire;

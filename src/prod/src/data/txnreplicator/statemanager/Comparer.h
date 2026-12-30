@@ -14,15 +14,15 @@ namespace Data
         public:
             // #9019461 KUri should support Compare that actually orders.
             // Compare function is used in the StateManager to sort the metadata array.
-            static std::int32_t Compare(Metadata::SPtr const & itemOne, Metadata::SPtr const & itemTwo);
+            static std::int32_t Compare(/* [in] */ Metadata::SPtr const & itemOne, /* [in] */ Metadata::SPtr const & itemTwo);
 
             // #9019461 KUri should support Compare that actually orders.
             // Compare function is used in CheckpointManager Binary insertion sort to find the right position to insert.
-            static std::int32_t Compare(Metadata::CSPtr const & itemOne, Metadata::CSPtr const & itemTwo);
+            static std::int32_t Compare(/* [in] */ Metadata::CSPtr const & itemOne, /* [in] */ Metadata::CSPtr const & itemTwo);
 
-            static bool Equals(KUri::CSPtr const & keyOne, KUri::CSPtr const & keyTwo);
+            static bool Equals(/* [in] */ KUri::CSPtr const & keyOne, /* [in] */ KUri::CSPtr const & keyTwo);
 
-            static bool Equals(KString::CSPtr const & keyOne, KString::CSPtr const & keyTwo);
+            static bool Equals(/* [in] */ KString::CSPtr const & keyOne, /* [in] */ KString::CSPtr const & keyTwo);
         };
     }
 }

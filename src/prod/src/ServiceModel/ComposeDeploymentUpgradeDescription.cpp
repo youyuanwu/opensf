@@ -185,7 +185,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::Validate()
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &filePath, ByteBuffer &fileContents)
+ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &filePath, /* [out] */ ByteBuffer &fileContents)
 {
     File composeFile;
     auto error = composeFile.TryOpen(

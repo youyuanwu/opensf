@@ -26,7 +26,7 @@ namespace Reliability
 
             virtual ~OpenInstanceAsyncOperation() {}
 
-            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
+            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation);
 
         protected:
             void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;

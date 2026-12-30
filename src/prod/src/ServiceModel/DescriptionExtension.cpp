@@ -125,13 +125,13 @@ ErrorCode DescriptionExtension::WriteToXml(XmlWriterUPtr const & xmlWriter)
 	return xmlWriter->WriteEndElement();
 }
 
-void DescriptionExtension::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION & publicDescription) const
+void DescriptionExtension::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Value = heap.AddString(this->Value);
 }
 
-ErrorCode DescriptionExtension::FromPublicApi(FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION const & publicDescription)
+ErrorCode DescriptionExtension::FromPublicApi(/* [in] */ FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION const & publicDescription)
 {
     this->Name = publicDescription.Name;
     this->Value = publicDescription.Value;

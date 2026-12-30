@@ -59,7 +59,7 @@ NetworkInformation const & NetworkInformation::operator = (NetworkInformation &&
     return *this;
 }
 
-Common::ErrorCode NetworkInformation::FromPublicApi(FABRIC_NETWORK_INFORMATION const &networkInformation)
+Common::ErrorCode NetworkInformation::FromPublicApi(/* [in] */ FABRIC_NETWORK_INFORMATION const &networkInformation)
 {    
     if (networkInformation.NetworkType == FABRIC_NETWORK_TYPE_LOCAL)
     {
@@ -95,8 +95,8 @@ Common::ErrorCode NetworkInformation::FromPublicApi(FABRIC_NETWORK_INFORMATION c
 }
 
 void NetworkInformation::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_NETWORK_INFORMATION & publicNetworkInformation) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_NETWORK_INFORMATION & publicNetworkInformation) const
 {
     if (networkType_ == FABRIC_NETWORK_TYPE_LOCAL)
     {
@@ -123,7 +123,7 @@ void NetworkInformation::ToPublicApi(
     }
 }
 
-void NetworkInformation::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void NetworkInformation::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("NetworkInformation({0} : {1}, {2}, {3})", networkName_, networkType_, networkAddressPrefix_, networkStatus_);
 }

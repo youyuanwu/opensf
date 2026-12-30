@@ -21,7 +21,7 @@ using namespace Management::HealthManager;
 StringLiteral const TraceComponent("ProcessInnerQuery");
 
 ProcessInnerQueryRequestAsyncOperation::ProcessInnerQueryRequestAsyncOperation(
-     EntityCacheManager & entityManager,
+     /* [in] */ EntityCacheManager & entityManager,
     Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId,
     Common::ErrorCode const & passedThroughError,
@@ -47,7 +47,7 @@ ProcessInnerQueryRequestAsyncOperation::~ProcessInnerQueryRequestAsyncOperation(
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    MessageUPtr & reply)
+    /* [out] */ MessageUPtr & reply)
 {
     auto casted = AsyncOperation::End<ProcessInnerQueryRequestAsyncOperation>(asyncOperation);
 
@@ -222,7 +222,7 @@ void ProcessInnerQueryRequestAsyncOperation::StartProcessQuery(Common::AsyncOper
     }
 }
 
-ErrorCode ProcessInnerQueryRequestAsyncOperation::GetNodeIdFromQueryArguments(NodeHealthId & nodeId)
+ErrorCode ProcessInnerQueryRequestAsyncOperation::GetNodeIdFromQueryArguments(/* [out] */ NodeHealthId & nodeId)
 {
     wstring nodeIdArg;
     if (!queryArgs_.TryGetValue(QueryResourceProperties::Node::Id, nodeIdArg))
@@ -264,7 +264,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::GetNodeIdFromQueryArguments(No
 Common::ErrorCode ProcessInnerQueryRequestAsyncOperation::GetStringQueryArgument(
     std::wstring const & queryParameterName,
     bool acceptEmpty,
-    std::wstring & queryParameterValue)
+    /* [in][out] */ std::wstring & queryParameterValue)
 {
     return this->GetStringQueryArgument(queryParameterName, acceptEmpty, false, queryParameterValue);
 }
@@ -273,7 +273,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::GetStringQueryArgument(
     wstring const & queryParameterName,
     bool acceptEmpty,
     bool isOptionalArg,
-    std::wstring & queryParameterValue)
+    /* [in][out] */ std::wstring & queryParameterValue)
 {
     if (!queryArgs_.TryGetValue(queryParameterName, queryParameterValue))
     {
@@ -306,7 +306,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::GetStringQueryArgument(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateClusterHealthChunkQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     context.ContextId = *Constants::StoreType_ClusterTypeString;
     context.ContextKind = RequestContextKind::QueryEntityHealthStateChunk;
@@ -328,7 +328,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateClusterHealthChunkQueryC
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateClusterQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     context.ContextKind = RequestContextKind::QueryEntityDetail;
     context.ContextId = *Constants::StoreType_ClusterTypeString;
@@ -350,7 +350,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateClusterQueryContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateNodeQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Find the NodeId argument (required).
     NodeHealthId nodeId;
@@ -374,7 +374,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateNodeQueryContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateNodeQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Go to cluster then return all Nodes children
     wstring const & clusterId = *Constants::StoreType_ClusterTypeString;
@@ -405,7 +405,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateNodeQueryListContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Find the PartitionId argument (required).
     wstring partitionIdArg;
@@ -431,7 +431,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Find the service name
     wstring serviceName;
@@ -483,7 +483,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryListContex
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Find the PartitionId and Replica Id arguments (required).
     wstring partitionIdArg;
@@ -526,7 +526,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring partitionIdArg;
     auto error = GetStringQueryArgument(QueryResourceProperties::Partition::PartitionId, false, /*out*/ partitionIdArg);
@@ -559,7 +559,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryListContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Find the service name (required)
     wstring serviceName;
@@ -580,7 +580,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring applicationName;
     // Application name can be null for ad-hoc services
@@ -620,7 +620,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryListContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
@@ -640,7 +640,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryContext(
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Go to cluster then return all Applications children
     AttributesMap filters;
@@ -678,7 +678,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryListCont
     return entityManager_.Cluster.ProcessQuery(*Constants::StoreType_ClusterTypeString, context);
 }
 
-ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationUnhealthyEvaluationContext(QueryRequestContext & context)
+ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationUnhealthyEvaluationContext(/* [in] */ QueryRequestContext & context)
 {
     AttributesMap filters;
     wstring applicationName;
@@ -697,7 +697,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationUnhealthyEval
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
@@ -733,7 +733,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQuery
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
@@ -762,7 +762,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQuery
 // Do the above recursively, and have each recursive child function call return result items for us to add to the list pager.
 // Because of the structure of the health store, nodes do not directly have children, so we can't query a node.
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNodeQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     // Get the node name
     // queryArgs_ is where the following method tries to get the node name from
@@ -820,7 +820,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNo
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQueryContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
@@ -865,7 +865,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQu
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQueryListContext(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);

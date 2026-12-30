@@ -186,7 +186,7 @@ namespace Common
     protected:
         void StartWork(
             AsyncWorkReadyToCompleteCallback const & completeCallback,
-            bool & completedSync) override
+            /* [out] */ bool & completedSync) override
         {
             completedSync = this->ExpectedCompletedSync;
 

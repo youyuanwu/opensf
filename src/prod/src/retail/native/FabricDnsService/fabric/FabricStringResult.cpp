@@ -10,9 +10,9 @@ using namespace DNS;
 
 /*static*/
 void FabricStringResult::Create(
-    FabricStringResult::SPtr& spResult,
-    KAllocator& allocator,
-    KStringView strAddress
+    /* [out] */ FabricStringResult::SPtr& spResult,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KStringView strAddress
     )
 {
     spResult = _new(TAG, allocator) FabricStringResult(strAddress);
@@ -20,7 +20,7 @@ void FabricStringResult::Create(
 }
 
 FabricStringResult::FabricStringResult(
-    KStringView strAddress
+    /* [in] */ KStringView strAddress
     ) : _strAddress(strAddress)
 {
 }

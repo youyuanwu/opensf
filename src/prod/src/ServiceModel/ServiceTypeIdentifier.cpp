@@ -137,7 +137,7 @@ wstring ServiceTypeIdentifier::ToString() const
 
 ErrorCode ServiceTypeIdentifier::FromString(
     wstring const & qualifiedServiceTypeName, 
-    ServiceTypeIdentifier & serviceTypeIdentifier)
+    /* [out] */ ServiceTypeIdentifier & serviceTypeIdentifier)
 {
     auto pos = qualifiedServiceTypeName.find_last_of(*ServiceTypeIdentifier::Delimiter);
     if (pos == wstring::npos)

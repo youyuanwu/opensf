@@ -24,7 +24,7 @@ namespace Naming
 
     StoreService::ProcessEnumerateSubNamesRequestAsyncOperation::ProcessEnumerateSubNamesRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
+        /* [in] */ NamingStore & namingStore,
         StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -143,7 +143,7 @@ namespace Naming
 
     ErrorCode StoreService::ProcessEnumerateSubNamesRequestAsyncOperation::InitializeEnumeration(
         TransactionSPtr const & txSPtr,
-        EnumerationSPtr & enumSPtr)
+        /* [out] */ EnumerationSPtr & enumSPtr)
     {
         HierarchyNameData nameData;
         ErrorCode error = this->ReadHierarchyNameData(txSPtr, this->Name, nameData);
@@ -629,7 +629,7 @@ namespace Naming
     ErrorCode StoreService::ProcessEnumerateSubNamesRequestAsyncOperation::ReadHierarchyNameData(
         TransactionSPtr const & txSPtr,
         NamingUri const & name,
-        HierarchyNameData & nameData)
+        /* [out] */ HierarchyNameData & nameData)
     {
         wstring nameString = name.ToString();
 

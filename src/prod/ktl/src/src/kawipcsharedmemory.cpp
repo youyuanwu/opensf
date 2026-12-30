@@ -76,7 +76,7 @@ KAWIpcSharedMemory::~KAWIpcSharedMemory()
 }
 
 KAWIpcSharedMemory::KAWIpcSharedMemory(
-    std::uint32_t Size
+    /* [in] */ std::uint32_t Size
     )
 {
     ktl::StatusCode status;
@@ -121,10 +121,10 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
 
 
 KAWIpcSharedMemory::KAWIpcSharedMemory(
-    SHAREDMEMORYID SharedMemoryId,
-    std::uint32_t StartingOffset,
-    std::uint32_t Size,
-    std::uint32_t ClientBaseOffset
+    /* [in] */ SHAREDMEMORYID SharedMemoryId,
+    /* [in] */ std::uint32_t StartingOffset,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t ClientBaseOffset
     )
 {
     ktl::StatusCode status;
@@ -154,10 +154,10 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
 }
 
 ktl::StatusCode KAWIpcSharedMemory::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    std::uint32_t Size,
-    KAWIpcSharedMemory::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KAWIpcSharedMemory::SPtr& Context
 )
 {
     KAWIpcSharedMemory::SPtr context;
@@ -179,13 +179,13 @@ ktl::StatusCode KAWIpcSharedMemory::Create(
 }
 
 ktl::StatusCode KAWIpcSharedMemory::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    SHAREDMEMORYID SharedMemoryId,
-    std::uint32_t StartingOffset,
-    std::uint32_t Size,
-    std::uint32_t ClientBaseOffset,
-    KAWIpcSharedMemory::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ SHAREDMEMORYID SharedMemoryId,
+    /* [in] */ std::uint32_t StartingOffset,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t ClientBaseOffset,
+    /* [out] */ KAWIpcSharedMemory::SPtr& Context
 )
 {
     ktl::StatusCode status;
@@ -209,8 +209,8 @@ ktl::StatusCode KAWIpcSharedMemory::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;

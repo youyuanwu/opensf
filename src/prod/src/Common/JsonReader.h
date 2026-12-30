@@ -391,7 +391,7 @@ namespace Common
             return S_OK;
         }
 
-        HRESULT GetFieldName(LPWSTR pszBuffer, ULONG nLength)
+        HRESULT GetFieldName(/* [in][size_is(nLength)] */ LPWSTR pszBuffer, /* [in] */ ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER;
 
@@ -400,7 +400,7 @@ namespace Common
             return GetStringValue(pszBuffer, nLength);
         }
 
-        HRESULT GetStringValue(LPWSTR pszBuffer, ULONG nLength)
+        HRESULT GetStringValue(/* [in][size_is(nLength)] */ LPWSTR pszBuffer, /* [in] */ ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER; 
 
@@ -1511,14 +1511,14 @@ namespace Common
             return m_reader.GetStringLength(pnLength);
         }
 
-        STDMETHODIMP GetFieldName(LPWSTR pszBuffer, ULONG nLength)
+        STDMETHODIMP GetFieldName(/* [in][size_is(nLength)] */ LPWSTR pszBuffer, /* [in] */ ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER;
 
             return m_reader.GetFieldName(pszBuffer, nLength);
         }
 
-        STDMETHODIMP GetStringValue(LPWSTR pszBuffer, ULONG nLength)
+        STDMETHODIMP GetStringValue(/* [in][size_is(nLength)] */ LPWSTR pszBuffer, /* [in] */ ULONG nLength)
         {
             if(!pszBuffer) return E_POINTER; 
 

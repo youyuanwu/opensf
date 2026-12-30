@@ -21,8 +21,8 @@ std::int64_t TransactionBase::lastTransactionId_ = KDateTime::Now();
 std::mutex TransactionBase::transactionIdLock_;
 
 TransactionBase::TransactionBase(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : KObject()
     , KShared()
     , transactionId_(transactionId)
@@ -41,9 +41,9 @@ TransactionBase::TransactionBase(
 }
 
 TransactionBase::TransactionBase(
-    ITransactionManager & replicator,
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : KObject()
     , KShared()
     , transactionId_(transactionId)
@@ -104,9 +104,9 @@ std::int64_t TransactionBase::CreateTransactionId()
 }
 
 TransactionBase::SPtr TransactionBase::CreateTransaction(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction,
+    /* [in] */ KAllocator & allocator)
 {
     std::int64_t positiveTransactionId;
     TransactionBase::SPtr transaction;
@@ -203,7 +203,7 @@ bool TransactionBase::IsRetriableException(Exception const & e)
 }
 
 bool TransactionBase::IsRetriableNTSTATUS(
-    ktl::StatusCode status) noexcept
+    /* [in] */ ktl::StatusCode status) noexcept
 {
     return status == StatusConverter::NoWriteQuorum ||
         status == StatusConverter::ReconfigurationPending ||
@@ -244,7 +244,7 @@ bool TransactionBase::operator!=(TransactionBase const &other) const
 }
 
 ktl::StatusCode TransactionBase::AddLockContext(
-    LockContext & lockContext) noexcept
+    /* [in] */ LockContext & lockContext) noexcept
 {
     return lockContexts_.Append(&lockContext);
 }

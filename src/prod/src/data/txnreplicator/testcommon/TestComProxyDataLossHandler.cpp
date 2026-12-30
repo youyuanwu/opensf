@@ -17,8 +17,8 @@ using namespace Data;
 using namespace Data::Utilities;
 
 ComPointer<IFabricDataLossHandler> TestComProxyDataLossHandler::Create(
-    KAllocator & allocator,
-    TxnReplicator::IDataLossHandler * const dataLossHandler)
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler)
 {
     TestComProxyDataLossHandler * pointer = _new(TEST_COMPROXY_DATALOSS_HANDLER_TAG, allocator) TestComProxyDataLossHandler(dataLossHandler);
     ASSERT_IF(pointer == nullptr, "OOM while allocating TestComProxyDataLossHandler");
@@ -76,7 +76,7 @@ HRESULT TestComProxyDataLossHandler::EndOnDataLoss(
 }
 
 TestComProxyDataLossHandler::TestComProxyDataLossHandler(
-    TxnReplicator::IDataLossHandler * const dataLossHandler)
+    /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler)
     : KObject()
     , KShared()
     , dataLossHandlerSPtr_(dataLossHandler)

@@ -101,8 +101,8 @@ ServiceTableEntry const & ServiceNotificationResult::get_Partition() const
 }
 
 void ServiceNotificationResult::GetNotification(
-    ScopedHeap & heap,
-    FABRIC_SERVICE_NOTIFICATION & notification) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_NOTIFICATION & notification) const
 {
     notification.ServiceName = heap.AddString(this->Partition.ServiceName);
 

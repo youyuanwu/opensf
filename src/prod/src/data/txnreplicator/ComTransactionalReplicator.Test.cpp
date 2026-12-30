@@ -17,10 +17,10 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 extern void TR_Test_InitializeKtlConfig(
-    KAllocator & allocator,
-    std::wstring workDir,
-    std::wstring fileName,
-    KtlLogger::SharedLogSettingsSPtr & sharedLogSettings)
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ std::wstring workDir,
+    /* [in] */ std::wstring fileName,
+    /* [out] */ KtlLogger::SharedLogSettingsSPtr & sharedLogSettings)
 {
     auto settings = std::make_unique<KtlLogManager::SharedLogContainerSettings>();
     KString::SPtr sharedLogFileName;
@@ -90,10 +90,10 @@ namespace TransactionalReplicatorTests
         ITransactionalReplicatorFactoryUPtr transactionalReplicatorFactory_;
 
         void Create(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager,
-            KGuid partitionId = KGuid(true),
-            TxnReplicator::IDataLossHandler * const dataLossHandler = nullptr)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager,
+            /* [in][optional] */ KGuid partitionId = KGuid(true),
+            /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler = nullptr)
         {
             KAllocator & allocator = ktlSystem.NonPagedAllocator();
 
@@ -222,10 +222,10 @@ namespace TransactionalReplicatorTests
         };
 
         void ChangeRole(
-            FABRIC_EPOCH epoch,
-            FABRIC_REPLICA_ROLE newRole,
-            ULONG timeoutInMs = 10000,
-            HRESULT expectedBeginCRResult = S_OK)
+            /* [in] */ FABRIC_EPOCH epoch,
+            /* [in] */ FABRIC_REPLICA_ROLE newRole,
+            /* [in][optional] */ ULONG timeoutInMs = 10000,
+            /* [in][optional] */ HRESULT expectedBeginCRResult = S_OK)
         {
             HRESULT hr = S_OK;
             auto resetEvent = std::make_shared<ManualResetEvent>(false);
@@ -254,7 +254,7 @@ namespace TransactionalReplicatorTests
             }
         };
 
-        void OnDataLoss(BOOLEAN * isStateChanged)
+        void OnDataLoss(/* [in] */ BOOLEAN * isStateChanged)
         {
             HRESULT hr = S_OK;
             auto resetEvent = std::make_shared<ManualResetEvent>(false);
@@ -282,8 +282,8 @@ namespace TransactionalReplicatorTests
         }
 
         void Test_Create(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Destruct();
@@ -291,8 +291,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_OpenClose(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -302,8 +302,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_ChangeRoleToPrimary(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -320,8 +320,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_CRFails_AllFurtherCRFails(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -345,11 +345,11 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_BasicOperations(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager,
-            bool initParameterNull,
-            ULONG32 bufferCount = 2,
-            ULONG32 bufferSize = 16)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager,
+            /* [in] */ bool initParameterNull,
+            /* [in][optional] */ ULONG32 bufferCount = 2,
+            /* [in][optional] */ ULONG32 bufferSize = 16)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             Create(ktlSystem, logManager);
@@ -451,8 +451,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_GetOrAdd(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             Create(ktlSystem, logManager);
@@ -556,9 +556,9 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_TestStateProviderCheckpoint(
-            bool openTwice,
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ bool openTwice,
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             KGuid partitionId;
@@ -726,8 +726,8 @@ namespace TransactionalReplicatorTests
 
 
         void Test_TestStateProvider_Copy(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             KGuid partitionId;
@@ -902,8 +902,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_VersionManager(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             NTSTATUS status = STATUS_UNSUCCESSFUL;
             KGuid partitionId;
@@ -1025,8 +1025,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_ChangeRoleToIdle(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -1043,8 +1043,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_PrimarySwap(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             Create(ktlSystem, logManager);
             Open();
@@ -1064,8 +1064,8 @@ namespace TransactionalReplicatorTests
         };
 
         void Test_DataLossHandler(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager)
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager)
         {
             KGuid partitionId;
             partitionId.CreateNew();
@@ -1089,9 +1089,9 @@ namespace TransactionalReplicatorTests
         };
 
         OperationData::SPtr CreateInitParameters(
-            KAllocator & allocator,
-            ULONG32 bufferCount,
-            ULONG32 bufferSize)
+            /* [in] */ KAllocator & allocator,
+            /* [in][optional] */ ULONG32 bufferCount,
+            /* [in][optional] */ ULONG32 bufferSize)
         {
             OperationData::SPtr initParameters = OperationData::Create(allocator);
 
@@ -1130,9 +1130,9 @@ namespace TransactionalReplicatorTests
         }
 
         void VerifyInitParameters(
-            OperationData const & initParameters,
-            ULONG32 bufferCount,
-            ULONG32 bufferSize)
+            /* [in] */ OperationData const & initParameters,
+            /* [in][optional] */ ULONG32 bufferCount,
+            /* [in][optional] */ ULONG32 bufferSize)
         {
             CODING_ERROR_ASSERT(bufferCount == initParameters.get_BufferCount());
 

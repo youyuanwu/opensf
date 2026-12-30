@@ -383,7 +383,7 @@ namespace Naming
     bool FauxStore::TryGetProperty(
         NamingUri const & name, 
         std::wstring const & propName, 
-        PropertyData & propData)
+        /* [out] */ PropertyData & propData)
     {
         AcquireReadLock lock(lock_);
         if (NameExistsCallerHoldsLock(name))

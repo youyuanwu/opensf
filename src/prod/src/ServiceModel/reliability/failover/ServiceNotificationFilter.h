@@ -36,7 +36,7 @@ namespace Reliability
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;
-        void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
+        void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
 
         FABRIC_FIELDS_03(filterId_, name_, flags_);
 

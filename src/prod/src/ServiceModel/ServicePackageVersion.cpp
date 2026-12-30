@@ -116,7 +116,7 @@ wstring ServicePackageVersion::ToString() const
     return result;
 }
 
-ErrorCode ServicePackageVersion::FromString(wstring const & servicePackageVersionString, ServicePackageVersion & servicePackageVersion)
+ErrorCode ServicePackageVersion::FromString(wstring const & servicePackageVersionString, /* [out] */ ServicePackageVersion & servicePackageVersion)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(servicePackageVersionString, tokens, Delimiter);
@@ -143,7 +143,7 @@ void ServicePackageVersion::ToEnvironmentMap(EnvironmentMap & envMap) const
     envMap[ServicePackageVersion::EnvVarName_ServicePackageVersion] = ToString();
 }
 
-ErrorCode ServicePackageVersion::FromEnvironmentMap(EnvironmentMap const & envMap, ServicePackageVersion & servicePackageVersion)
+ErrorCode ServicePackageVersion::FromEnvironmentMap(EnvironmentMap const & envMap, /* [out] */ ServicePackageVersion & servicePackageVersion)
 {
     auto servicePackageVersionIter = envMap.find(ServicePackageVersion::EnvVarName_ServicePackageVersion);
 

@@ -19,8 +19,8 @@ using namespace std;
 using namespace Management::RepairManager;
 
 RepairManagerQueryMessageHandler::RepairManagerQueryMessageHandler(
-    RepairManagerServiceReplica & owner,
-    QueryMessageHandler & queryMessageHandler,
+    /* [in] */ RepairManagerServiceReplica & owner,
+    /* [in] */ QueryMessageHandler & queryMessageHandler,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
     TimeSpan const timeout,

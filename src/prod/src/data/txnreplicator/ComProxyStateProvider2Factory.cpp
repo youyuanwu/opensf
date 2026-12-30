@@ -14,9 +14,9 @@ using namespace Data;
 using namespace TxnReplicator;
 
 NTSTATUS ComProxyStateProvider2Factory::Create(
-    ComPointer<IFabricStateProvider2Factory> & factory,
-    KAllocator & allocator,
-    ComProxyStateProvider2Factory::SPtr & result)
+    /* [in] */ ComPointer<IFabricStateProvider2Factory> & factory,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComProxyStateProvider2Factory::SPtr & result)
 {
     ComProxyStateProvider2Factory::SPtr tmpPtr(_new(COM_PROXY_STATE_PROVIDER_FACTORY, allocator)ComProxyStateProvider2Factory(factory));
 
@@ -35,8 +35,8 @@ NTSTATUS ComProxyStateProvider2Factory::Create(
 }
 
 NTSTATUS ComProxyStateProvider2Factory::Create(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    IStateProvider2::SPtr& stateProvider) noexcept
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ IStateProvider2::SPtr& stateProvider) noexcept
 {
     LPCWSTR comTypeName = *factoryArguments.TypeName;
     FABRIC_URI comName = factoryArguments.Name->Get(KUriView::eRaw);
@@ -94,7 +94,7 @@ NTSTATUS ComProxyStateProvider2Factory::Create(
     return STATUS_SUCCESS;
 }
 
-ComProxyStateProvider2Factory::ComProxyStateProvider2Factory(ComPointer<IFabricStateProvider2Factory> & factory)
+ComProxyStateProvider2Factory::ComProxyStateProvider2Factory(/* [in] */ ComPointer<IFabricStateProvider2Factory> & factory)
     : KObject()
     , KShared()
     , comFactory_(factory)

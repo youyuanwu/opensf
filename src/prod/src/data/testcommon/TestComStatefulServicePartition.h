@@ -22,18 +22,18 @@ namespace Data
             K_END_COM_INTERFACE_LIST()
             
         public:
-            static SPtr Create(KAllocator & allocator);
-            static SPtr Create(KGuid partitionId,KAllocator & allocator);
+            static SPtr Create(/* [in] */ KAllocator & allocator);
+            static SPtr Create(/* [in] */ KGuid partitionId,/* [in] */ KAllocator & allocator);
 
             // IFabricStatefulServicePartition members
             HRESULT STDMETHODCALLTYPE GetPartitionInfo(FABRIC_SERVICE_PARTITION_INFORMATION const **bufferedValue);
             HRESULT STDMETHODCALLTYPE GetReadStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS *readStatus);
             HRESULT STDMETHODCALLTYPE GetWriteStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS *writeStatus);
             HRESULT STDMETHODCALLTYPE CreateReplicator(
-                ::IFabricStateProvider *stateProvider,
-                ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-                ::IFabricReplicator **replicator,
-                ::IFabricStateReplicator **stateReplicator);
+                /* [in] */ ::IFabricStateProvider *stateProvider,
+                /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+                /* [out] */ ::IFabricReplicator **replicator,
+                /* [out] */ ::IFabricStateReplicator **stateReplicator);
             HRESULT STDMETHODCALLTYPE ReportLoad(ULONG metricCount, FABRIC_LOAD_METRIC const *metrics);
             HRESULT STDMETHODCALLTYPE ReportFault(FABRIC_FAULT_TYPE faultType);
 
@@ -42,7 +42,7 @@ namespace Data
             void SetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus);
 
         private:
-            TestComStatefulServicePartition(KGuid partitionId);
+            TestComStatefulServicePartition(/* [in] */ KGuid partitionId);
 
         private:
             FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus_;

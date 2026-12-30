@@ -19,7 +19,7 @@ using namespace Management::HealthManager;
 StringLiteral const TraceComponent("ProcessReport");
 
 GetSequenceStreamProgressAsyncOperation::GetSequenceStreamProgressAsyncOperation(
-     EntityCacheManager & entityManager,
+     /* [in] */ EntityCacheManager & entityManager,
     Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId,
     Transport::MessageUPtr && request,

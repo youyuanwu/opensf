@@ -46,9 +46,9 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_STATE_CHUNK const & publicApplicationHealthStateChunk);
 
-        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_HEALTH_STATE_CHUNK & publicApplicationHealthStateChunk) const;
+        Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [in][out] */ FABRIC_APPLICATION_HEALTH_STATE_CHUNK & publicApplicationHealthStateChunk) const;
 
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)

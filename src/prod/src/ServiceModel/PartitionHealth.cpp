@@ -51,8 +51,8 @@ PartitionHealth::~PartitionHealth()
 }
 
 Common::ErrorCode PartitionHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_PARTITION_HEALTH & publicPartitionHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_HEALTH & publicPartitionHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -154,7 +154,7 @@ Common::ErrorCode PartitionHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void PartitionHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void PartitionHealth::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

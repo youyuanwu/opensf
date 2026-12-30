@@ -30,28 +30,28 @@ namespace Data
 
         public: // Statics
             static ktl::StatusCode Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                KWString const & fileName,
-                CheckpointFileBlocks const & blocks,
-                CheckpointFileProperties const & properties,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KWString const & fileName,
+                /* [in] */ CheckpointFileBlocks const & blocks,
+                /* [in] */ CheckpointFileProperties const & properties,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
             static ktl::StatusCode ReadMetadata(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                Utilities::BinaryReader & reader,
-                KAllocator & allocator,
-                SerializableMetadata::CSPtr & result) noexcept;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ Utilities::BinaryReader & reader,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SerializableMetadata::CSPtr & result) noexcept;
 
             static ktl::StatusCode CheckpointFileAsyncEnumerator::DeSerialize(
-                Data::Utilities::BinaryReader & binaryReader,
-                KAllocator & allocator,
-                Data::Utilities::OperationData::CSPtr & result) noexcept;
+                /* [in] */ Data::Utilities::BinaryReader & binaryReader,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept;
 
         public: // IAsyncEnumerator
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                SerializableMetadata::CSPtr & result) noexcept;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ SerializableMetadata::CSPtr & result) noexcept;
 
             ktl::StatusCode Reset() noexcept;
 
@@ -66,10 +66,10 @@ namespace Data
 
         private: // Constructor
             CheckpointFileAsyncEnumerator(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                KWString const & fileName,
-                CheckpointFileBlocks const & blocks,
-                CheckpointFileProperties const & properties) noexcept;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KWString const & fileName,
+                /* [in] */ CheckpointFileBlocks const & blocks,
+                /* [in] */ CheckpointFileProperties const & properties) noexcept;
 
         private: // Static constants
             static const std::int64_t BlockSizeSectionSize;

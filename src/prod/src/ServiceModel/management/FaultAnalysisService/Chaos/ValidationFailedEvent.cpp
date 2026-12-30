@@ -80,8 +80,8 @@ ErrorCode ValidationFailedEvent::FromPublicApi(
 }
 
 ErrorCode ValidationFailedEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & result) const
 {
     auto publicValidationFailedEvent = heap.AddItem<FABRIC_VALIDATION_FAILED_EVENT>();
     publicValidationFailedEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);

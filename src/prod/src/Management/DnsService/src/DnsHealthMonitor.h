@@ -16,21 +16,21 @@ namespace DNS
 
     public:
         static void Create(
-            DnsHealthMonitor::SPtr& spHealth,
-            KAllocator& allocator,
-            const DnsServiceParams& params,
-            IFabricStatelessServicePartition2& fabricHealth
+            /* [out] */ DnsHealthMonitor::SPtr& spHealth,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const DnsServiceParams& params,
+            /* [in] */ IFabricStatelessServicePartition2& fabricHealth
         );
 
     private:
         DnsHealthMonitor(
-            const DnsServiceParams& params,
-            IFabricStatelessServicePartition2& fabricHealth
+            /* [in] */ const DnsServiceParams& params,
+            /* [in] */ IFabricStatelessServicePartition2& fabricHealth
         );
 
     public:
         bool StartMonitor(
-            KAsyncContextBase* const parent
+            /* [in][optional] */ KAsyncContextBase* const parent
         );
 
     private:
@@ -46,8 +46,8 @@ namespace DNS
     private:
         void StartTimer();
         void OnTimer(
-            KAsyncContextBase* const,
-            KAsyncContextBase&
+            /* [in][optional] */ KAsyncContextBase* const,
+            /* [in] */ KAsyncContextBase&
         );
 
     private:

@@ -18,7 +18,7 @@ namespace Management
         public:
             ClusterEntity(
                 AttributesStoreDataSPtr && attributes,
-                HealthManagerReplica & healthManagerReplica,
+                /* [in] */ HealthManagerReplica & healthManagerReplica,
                 HealthEntityState::Enum entityState);
 
             virtual ~ClusterEntity();
@@ -30,12 +30,12 @@ namespace Management
 
             Common::ErrorCode GetClusterUpgradeSnapshot(
                 Common::ActivityId const & activityId,
-                ClusterUpgradeStateSnapshot & snapshot);
+                /* [in][out] */ ClusterUpgradeStateSnapshot & snapshot);
 
             Common::ErrorCode AppendToClusterUpgradeSnapshot(
                 Common::ActivityId const & activityId,
                 std::vector<std::wstring> const & upgradeDomains,
-                ClusterUpgradeStateSnapshot & snapshot);
+                /* [in][out] */ ClusterUpgradeStateSnapshot & snapshot);
 
             // Called by CM during cluster upgrades
             Common::ErrorCode EvaluateHealth(
@@ -45,12 +45,12 @@ namespace Management
                 ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradePolicy,
                 ServiceModel::ApplicationHealthPolicyMapSPtr const & applicationHealthPolicies,
                 ClusterUpgradeStateSnapshot const & baseline,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-                std::vector<std::wstring> & applicationsWithoutAppType);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+                /* [in][out] */ std::vector<std::wstring> & applicationsWithoutAppType);
 
             Common::ErrorCode GetClusterHealthPolicy(
-                ServiceModel::ClusterHealthPolicySPtr & healthPolicy);
+                /* [in][out] */ ServiceModel::ClusterHealthPolicySPtr & healthPolicy);
 
             // Called by CM through IHealthAggregator. Used to update the policies in preparation for upgrade.
             // The policies are used for cluster evaluation on queries and upgrade health checking during upgrade.
@@ -71,16 +71,16 @@ namespace Management
 
         protected:
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                QueryRequestContext & context) override;
+                /* [in][out] */ QueryRequestContext & context) override;
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                QueryRequestContext & context,
+                /* [in][out] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 ServiceModel::HealthEvaluationList && unhealthyEvaluations) override;
 
             virtual Common::ErrorCode SetChildrenAggregatedHealthQueryResult(
-                QueryRequestContext & context) override;
+                /* [in][out] */ QueryRequestContext & context) override;
 
             bool CleanupChildren();
 
@@ -90,14 +90,14 @@ namespace Management
             static bool CanIgnoreChildEvaluationError(Common::ErrorCode const & error);
 
             Common::ErrorCode GetClusterAndApplicationHealthPoliciesIfNotSet(
-                ServiceModel::ClusterHealthPolicySPtr & healthPolicy,
-                ServiceModel::ApplicationHealthPolicyMapSPtr & applicationHealthPolicies);
+                /* [in][out] */ ServiceModel::ClusterHealthPolicySPtr & healthPolicy,
+                /* [in][out] */ ServiceModel::ApplicationHealthPolicyMapSPtr & applicationHealthPolicies);
 
             Common::ErrorCode GetClusterUpgradeHealthPolicy(
-                ServiceModel::ClusterUpgradeHealthPolicySPtr & upgradeHealthPolicy);
+                /* [in][out] */ ServiceModel::ClusterUpgradeHealthPolicySPtr & upgradeHealthPolicy);
 
             Common::ErrorCode GetNodesAggregatedHealthStates(
-                QueryRequestContext & context);
+                /* [in][out] */ QueryRequestContext & context);
 
             Common::ErrorCode EvaluateNodesForClusterUpgrade(
                 Common::ActivityId const & activityId,
@@ -105,41 +105,41 @@ namespace Management
                 ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradeHealthPolicy,
                 std::vector<std::wstring> const & upgradeDomains,
                 ClusterUpgradeStateSnapshot const & baseline,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::HealthEvaluationList & unhealthyEvaluations);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations);
 
             Common::ErrorCode EvaluateNodeChunks(
                 Common::ActivityId const & activityId,
                 ServiceModel::ClusterHealthPolicy const & healthPolicy,
                 ServiceModel::NodeHealthStateFilterList const & nodeFilters,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::NodeHealthStateChunkList & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::NodeHealthStateChunkList & childrenHealthStates);
 
             Common::ErrorCode EvaluateNodes(
                 Common::ActivityId const & activityId,
                 ServiceModel::ClusterHealthPolicy const & healthPolicy,
                 ServiceModel::NodeHealthStatesFilterUPtr const & nodesFilter,
                 HealthStatisticsUPtr const & healthStats,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-                ServiceModel::NodeAggregatedHealthStateList & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+                /* [in][out] */ ServiceModel::NodeAggregatedHealthStateList & childrenHealthStates);
 
             Common::ErrorCode EvaluateApplicationsForClusterUpgrade(
                 Common::ActivityId const & activityId,
                 ServiceModel::ClusterHealthPolicy const & healthPolicy,
                 ServiceModel::ApplicationHealthPolicyMap const & applicationHealthPolicies,
                 std::vector<std::wstring> const & upgradeDomains,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-                std::vector<std::wstring> & applicationsWithoutAppType);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+                /* [in][out] */ std::vector<std::wstring> & applicationsWithoutAppType);
 
             Common::ErrorCode EvaluateApplicationChunks(
                 Common::ActivityId const & activityId,
                 ServiceModel::ClusterHealthPolicy const & healthPolicy,
                 ServiceModel::ApplicationHealthPolicyMap const & applicationHealthPolicies,
                 ServiceModel::ApplicationHealthStateFilterList const & applicationFilters,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::ApplicationHealthStateChunkList & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::ApplicationHealthStateChunkList & childrenHealthStates);
 
             Common::ErrorCode EvaluateApplications(
                 Common::ActivityId const & activityId,
@@ -148,37 +148,37 @@ namespace Management
                 ServiceModel::ApplicationHealthStatesFilterUPtr const & applicationsFilter,
                 HealthStatisticsUPtr const & healthStats,
                 ServiceModel::ClusterHealthStatisticsFilterUPtr const & healthStatsFilter,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-                ServiceModel::ApplicationAggregatedHealthStateList & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+                /* [in][out] */ ServiceModel::ApplicationAggregatedHealthStateList & childrenHealthStates);
 
             Common::ErrorCode ComputeApplicationsHealth(
                 Common::ActivityId const & activityId,
                 ServiceModel::HealthEvaluationList && systemAppUnhealthyChildren,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                GroupHealthStateCount & applicationsHealthCount,
-                std::map<std::wstring, GroupHealthStateCount> & appsPerAppType,
-                ServiceModel::HealthEvaluationList & unhealthyEvaluations);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in] */ GroupHealthStateCount & applicationsHealthCount,
+                /* [in] */ std::map<std::wstring, GroupHealthStateCount> & appsPerAppType,
+                /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations);
 
             Common::ErrorCode ComputeDetailQueryResult(
-                QueryRequestContext & context,
+                /* [in][out] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 ServiceModel::HealthEvaluationList && unhealthyEvaluations);
 
             Common::ErrorCode ComputeQueryEntityHealthStateChunkResult(
-                QueryRequestContext & context,
+                /* [in][out] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState);
 
             Common::ErrorCode GetApplicationsAggregatedHealthStates(
-                QueryRequestContext & context);
+                /* [in][out] */ QueryRequestContext & context);
 
             // Get application aggregated health state and unhealthy evaluations
             Common::ErrorCode GetApplicationUnhealthyEvaluations(
                 QueryRequestContext & context);
 
             Common::ErrorCode GetDeployedApplicationsOnNodeAggregatedHealthStates(
-                QueryRequestContext & context);
+                /* [in][out] */ QueryRequestContext & context);
 
             void HealthStatsTimerCallback();
 
@@ -196,11 +196,11 @@ namespace Management
                 ServiceModel::NodeHealthStatesFilterUPtr const & nodesFilter,
                 ServiceModel::ApplicationHealthStatesFilterUPtr const & applicationsFilter,
                 ServiceModel::ClusterHealthStatisticsFilterUPtr const & healthStatsFilter,
-                ServiceModel::NodeAggregatedHealthStateList & nodeHealthStates,
-                ServiceModel::ApplicationAggregatedHealthStateList & applicationHealthStates,
-                CachedClusterHealthSPtr & partialClusterHealth,
-                bool & cached,
-                Common::TimeSpan & elapsed);
+                /* [in][out] */ ServiceModel::NodeAggregatedHealthStateList & nodeHealthStates,
+                /* [in][out] */ ServiceModel::ApplicationAggregatedHealthStateList & applicationHealthStates,
+                /* [in][out] */ CachedClusterHealthSPtr & partialClusterHealth,
+                /* [in][out] */ bool & cached,
+                /* [in][out] */ Common::TimeSpan & elapsed);
 
         private:
             // Flag set when the result of previous query that respects caching restrictions is cached.

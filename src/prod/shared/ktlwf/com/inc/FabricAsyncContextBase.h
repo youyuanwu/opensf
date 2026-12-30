@@ -26,9 +26,9 @@ namespace Ktl
         protected:
             friend class AsyncCallInAdapter;
 
-            BOOLEAN Complete(HRESULT Hr);
-            BOOLEAN Complete(Common::ErrorCode ErrorCode);
-            BOOLEAN Complete(Common::ErrorCodeValue::Enum ErrorCode);
+            BOOLEAN Complete(/* [in] */ HRESULT Hr);
+            BOOLEAN Complete(/* [in] */ Common::ErrorCode ErrorCode);
+            BOOLEAN Complete(/* [in] */ Common::ErrorCodeValue::Enum ErrorCode);
 
             VOID OnReuse() override;
 

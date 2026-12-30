@@ -108,8 +108,8 @@ void DeployedServiceReplicaDetailQueryResult::SetDeployedServiceReplicaQueryResu
 }
 
 ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult)
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult)
 {
     publicResult.Kind = kind_;
     publicResult.Value = nullptr;

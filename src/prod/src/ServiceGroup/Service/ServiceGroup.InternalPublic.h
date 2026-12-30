@@ -10,7 +10,7 @@
 //
 // Service Group Exports.
 //
-HRESULT CreateServiceGroupFactoryBuilder(IFabricCodePackageActivationContext * activationContext, IFabricServiceGroupFactoryBuilder ** builder);
+HRESULT CreateServiceGroupFactoryBuilder(/* [in] */ IFabricCodePackageActivationContext * activationContext, /* [out] */ IFabricServiceGroupFactoryBuilder ** builder);
 
 // Queryable interface for concrete IFabricStatefulServiceFactory used internally
 static const GUID IID_InternalIStatefulServiceGroupFactory =

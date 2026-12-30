@@ -12,10 +12,10 @@ using namespace DNS;
 
 /*static*/
 void UdpWriteOp::Create(
-    UdpWriteOp::SPtr& spWriteOp,
-    KAllocator& allocator,
-    UdpHandle socket,
-    INetIoManager& netIoManager
+    /* [out] */ UdpWriteOp::SPtr& spWriteOp,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ UdpHandle socket,
+    /* [in] */ INetIoManager& netIoManager
 )
 {
     spWriteOp = _new(TAG, allocator) UdpWriteOp(socket, netIoManager);
@@ -23,8 +23,8 @@ void UdpWriteOp::Create(
 }
 
 UdpWriteOp::UdpWriteOp(
-    UdpHandle socket,
-    INetIoManager& netIoManager
+    /* [in] */ UdpHandle socket,
+    /* [in] */ INetIoManager& netIoManager
 ) : _socket(socket),
 _netIoManager(netIoManager),
 _numberOfBytesToWrite(0),
@@ -37,11 +37,11 @@ UdpWriteOp::~UdpWriteOp()
 }
 
 void UdpWriteOp::StartWrite(
-    KAsyncContextBase* const parent,
-    KBuffer& buffer,
-    ULONG numberOfBytesToWrite,
-    ISocketAddress& address,
-    UdpWriteOpCompletedCallback callback
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG numberOfBytesToWrite,
+    /* [in] */ ISocketAddress& address,
+    /* [in] */ UdpWriteOpCompletedCallback callback
 )
 {
     _bytesTransferred = 0;
@@ -103,8 +103,8 @@ void UdpWriteOp::OnCompleted()
 }
 
 void UdpWriteOp::IOCP_Completion(
-    ULONG status,
-    ULONG bytesTransferred
+    /* [in] */ ULONG status,
+    /* [in] */ ULONG bytesTransferred
 )
 {
     _bytesTransferred = bytesTransferred;

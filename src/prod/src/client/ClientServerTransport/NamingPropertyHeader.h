@@ -26,7 +26,7 @@ namespace Naming
         __declspec (property(get=get_PropertyName)) std::wstring const & PropertyName;
         std::wstring const & get_PropertyName() { return propertyName_; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w.Write(
             "NamingPropertyHeader[{0}:{1}]",

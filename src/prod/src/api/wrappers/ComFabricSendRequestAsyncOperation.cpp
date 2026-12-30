@@ -33,7 +33,7 @@ namespace Api
             ComAsyncOperationContext)
 
     public:
-        ComFabricSendRequestAsyncOperation(ICommunicationMessageSenderPtr & impl)
+        ComFabricSendRequestAsyncOperation(/* [in] */ ICommunicationMessageSenderPtr & impl)
             : ComAsyncOperationContext()
             , impl_(impl)
             , request_()
@@ -43,12 +43,12 @@ namespace Api
         }
 
         HRESULT Initialize(
-            IFabricServiceCommunicationMessage *request,
-            DWORD timeoutInMilliSeconds,
-            IFabricAsyncOperationCallback * callback,
+            /* [in] */ IFabricServiceCommunicationMessage *request,
+            /* [in] */ DWORD timeoutInMilliSeconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
             Common::ComponentRootSPtr const & rootSPtr);
 
-        static HRESULT End(IFabricAsyncOperationContext * context, IFabricServiceCommunicationMessage **reply);
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, /* [out] */ IFabricServiceCommunicationMessage **reply);
 
     protected:
         virtual void OnStart(Common::AsyncOperationSPtr const & proxySPtr);
@@ -72,9 +72,9 @@ using namespace Api;
 using namespace Transport;
 
 HRESULT ComFabricSendRequestAsyncOperation::Initialize(
-    IFabricServiceCommunicationMessage *request,
-    DWORD timeoutInMilliSeconds,
-    IFabricAsyncOperationCallback * callback,
+    /* [in] */ IFabricServiceCommunicationMessage *request,
+    /* [in] */ DWORD timeoutInMilliSeconds,
+    /* [in] */ IFabricAsyncOperationCallback * callback,
     Common::ComponentRootSPtr const & rootSPtr)
 {
     HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -95,7 +95,7 @@ HRESULT ComFabricSendRequestAsyncOperation::Initialize(
     return hr;
 }
 
-HRESULT ComFabricSendRequestAsyncOperation::End(IFabricAsyncOperationContext * context, IFabricServiceCommunicationMessage **reply)
+HRESULT ComFabricSendRequestAsyncOperation::End(/* [in] */ IFabricAsyncOperationContext * context, /* [out] */ IFabricServiceCommunicationMessage **reply)
 {
     if (context == NULL) { return E_POINTER; }
 

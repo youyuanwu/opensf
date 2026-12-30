@@ -60,13 +60,13 @@ namespace TStoreTests
          return fakeStreamSPtr_;
       }
 
-      KString::SPtr CreateFileName(KString& name)
+      KString::SPtr CreateFileName(/* [in] */ KString& name)
       {
           KString::SPtr temp = nullptr;
           return CreateFileName(KWString(GetAllocator(), name), temp);
       }
 
-      KString::SPtr CreateFileName(KWString const & name, KString::SPtr& currentFilePathSPtr)
+      KString::SPtr CreateFileName(/* [in] */ KWString const & name, /* [out] */ KString::SPtr& currentFilePathSPtr)
       {
          using Data::Utilities::KPath;
          auto directory = Common::Directory::GetCurrentDirectory();
@@ -74,7 +74,7 @@ namespace TStoreTests
          return KPath::CreatePath(*currentFilePathSPtr, GetAllocator());
       }
 
-      ktl::Awaitable<void> CreateFileStreamAsync(KWString& name)
+      ktl::Awaitable<void> CreateFileStreamAsync(/* [in] */ KWString& name)
       {
          KWString fileName(GetAllocator(), *CreateFileName(name, currentFilePath_));
          ktl::StatusCode status = co_await FileFormatTestHelper::CreateBlockFile(
@@ -120,7 +120,7 @@ namespace TStoreTests
          Validate(*expectedMetadataTable.Table, *actualMetadataTable.Table);
       }
 
-      ktl::Awaitable<void> FlipBitAndVerifyCorruptionAsync(std::uint64_t byteIndex, ktl::io::KFileStream& filestream)
+      ktl::Awaitable<void> FlipBitAndVerifyCorruptionAsync(/* [in] */ std::uint64_t byteIndex, ktl::io::KFileStream& filestream)
       {
           bool hasEx = false;
           // Flip a random bit.
@@ -177,8 +177,8 @@ namespace TStoreTests
       KString::SPtr currentFilePath_;
 
       void Validate(
-         IDictionary<std::uint32_t, FileMetadata::SPtr>& expectedTable,
-         IDictionary<std::uint32_t, FileMetadata::SPtr>& actualTable)
+         /* [in] */ IDictionary<std::uint32_t, FileMetadata::SPtr>& expectedTable,
+         /* [in] */ IDictionary<std::uint32_t, FileMetadata::SPtr>& actualTable)
       {
          CODING_ERROR_ASSERT(expectedTable.Count == actualTable.Count);
 

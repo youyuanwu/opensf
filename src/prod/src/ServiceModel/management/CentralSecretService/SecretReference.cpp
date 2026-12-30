@@ -39,7 +39,7 @@ SecretReference::SecretReference(std::wstring const & name, std::wstring const &
 {
 }
 
-ErrorCode SecretReference::FromPublicApi(FABRIC_SECRET_REFERENCE const & reference)
+ErrorCode SecretReference::FromPublicApi(/* [in] */ FABRIC_SECRET_REFERENCE const & reference)
 {
     ErrorCode error = StringUtility::LpcwstrToWstring2(reference.Name, false, this->name_);
     if (!error.IsSuccess())
@@ -56,7 +56,7 @@ ErrorCode SecretReference::FromPublicApi(FABRIC_SECRET_REFERENCE const & referen
     return ErrorCode::Success();
 }
 
-ErrorCode SecretReference::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET_REFERENCE & reference) const
+ErrorCode SecretReference::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE & reference) const
 {
     reference.Name = heap.AddString(this->name_);
     reference.Version = heap.AddString(this->version_, true);
@@ -109,7 +109,7 @@ ErrorCode SecretReference::Validate(bool strict, bool asResource) const
     return ErrorCode::Success();
 }
 
-void SecretReference::WriteTo(TextWriter & writer, FormatOptions const & options) const
+void SecretReference::WriteTo(/* [in] */ TextWriter & writer, FormatOptions const & options) const
 {
     (void)options;
 

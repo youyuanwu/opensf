@@ -54,9 +54,9 @@ namespace Store
 
         static Common::ErrorCode FromPublicApi(
             FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 const &, 
-            std::unique_ptr<TSReplicatedStoreSettings> &);
+            /* [out] */ std::unique_ptr<TSReplicatedStoreSettings> &);
 
-        void ToPublicApi(Common::ScopedHeap &, FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 &) const override;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 &) const override;
 
         static Api::IKeyValueStoreReplicaSettings_V2ResultPtr GetKeyValueStoreReplicaDefaultSettings(
             std::wstring const & workingDirectory,

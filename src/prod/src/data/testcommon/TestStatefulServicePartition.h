@@ -15,23 +15,23 @@ namespace Data
             K_FORCE_SHARED(TestStatefulServicePartition)
 
         public:
-            static SPtr Create(KAllocator & allocator);
-            static SPtr Create(KGuid partitionId,KAllocator & allocator);
+            static SPtr Create(/* [in] */ KAllocator & allocator);
+            static SPtr Create(/* [in] */ KGuid partitionId,/* [in] */ KAllocator & allocator);
 
-            ktl::StatusCode GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue) override;
+            ktl::StatusCode GetPartitionInfo(/* [out] */ const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue) override;
             
-            ktl::StatusCode GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* ReadStatus) override;
+            ktl::StatusCode GetReadStatus(/* [out] */ FABRIC_SERVICE_PARTITION_ACCESS_STATUS* ReadStatus) override;
 
-            ktl::StatusCode GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* WriteStatus) override;
+            ktl::StatusCode GetWriteStatus(/* [out] */ FABRIC_SERVICE_PARTITION_ACCESS_STATUS* WriteStatus) override;
             
-            ktl::StatusCode ReportFault(FABRIC_FAULT_TYPE FaultType) override;
+            ktl::StatusCode ReportFault(/* [in] */ FABRIC_FAULT_TYPE FaultType) override;
 
         public: // Test APIs.
             void SetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus);
             void SetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus);
 
         private:
-            TestStatefulServicePartition(KGuid partitionId);
+            TestStatefulServicePartition(/* [in] */ KGuid partitionId);
 
         private:
             FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus_;

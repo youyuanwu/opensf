@@ -15,9 +15,9 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyHeader::CopyHeader(
-    std::uint32_t version,
-    CopyStage::Enum copyStage,
-    std::int64_t primaryReplicaId)
+    /* [in] */ std::uint32_t version,
+    /* [in] */ CopyStage::Enum copyStage,
+    /* [in] */ std::int64_t primaryReplicaId)
     : version_(version)
     , copyStage_(copyStage)
     , primaryReplicaId_(primaryReplicaId)
@@ -29,10 +29,10 @@ CopyHeader::~CopyHeader()
 }
 
 CopyHeader::SPtr CopyHeader::Create(
-    std::uint32_t version,
-    CopyStage::Enum copyStage,
-    std::int64_t primaryReplicaId,
-    KAllocator & allocator)
+    /* [in] */ std::uint32_t version,
+    /* [in] */ CopyStage::Enum copyStage,
+    /* [in] */ std::int64_t primaryReplicaId,
+    /* [in] */ KAllocator & allocator)
 {
     CopyHeader* pointer = _new(COPYHEADER_TAG, allocator)CopyHeader(
         version, 
@@ -44,8 +44,8 @@ CopyHeader::SPtr CopyHeader::Create(
 }
 
 CopyHeader::SPtr CopyHeader::Deserialize(
-    OperationData const & operationData,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator)
 {
     KBuffer::CSPtr buffer = operationData[0];
     BinaryReader br(*buffer, allocator);
@@ -71,8 +71,8 @@ CopyHeader::SPtr CopyHeader::Deserialize(
 }
 
 KBuffer::SPtr CopyHeader::Serialize(
-    CopyHeader const & copyHeader,
-    KAllocator & allocator)
+    /* [in] */ CopyHeader const & copyHeader,
+    /* [in] */ KAllocator & allocator)
 {
     BinaryWriter bw(allocator);
 

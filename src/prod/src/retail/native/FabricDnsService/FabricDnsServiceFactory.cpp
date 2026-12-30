@@ -11,9 +11,9 @@ using namespace DNS;
 
 /*static*/
 void FabricDnsServiceFactory::Create(
-    FabricDnsServiceFactory::SPtr& spFactory,
-    KAllocator& allocator,
-    IDnsTracer& tracer
+    /* [out] */ FabricDnsServiceFactory::SPtr& spFactory,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer
     )
 {
     spFactory = _new(TAG, allocator) FabricDnsServiceFactory(tracer);
@@ -21,7 +21,7 @@ void FabricDnsServiceFactory::Create(
 }
 
 FabricDnsServiceFactory::FabricDnsServiceFactory(
-    IDnsTracer& tracer
+    /* [in] */ IDnsTracer& tracer
     ) : _tracer(tracer)
 {
 }
@@ -31,13 +31,13 @@ FabricDnsServiceFactory::~FabricDnsServiceFactory()
 }
 
 HRESULT FabricDnsServiceFactory::CreateInstance(
-    LPCWSTR serviceTypeName,
-    FABRIC_URI serviceName,
-    ULONG initializationDataLength,
-    const byte* initializationData,
-    FABRIC_PARTITION_ID partitionId,
-    FABRIC_INSTANCE_ID instanceId,
-    IFabricStatelessServiceInstance** serviceInstance
+    /* [in] */ LPCWSTR serviceTypeName,
+    /* [in] */ FABRIC_URI serviceName,
+    /* [in] */ ULONG initializationDataLength,
+    /* [in][size_is(initializationDataLength)] */ const byte* initializationData,
+    /* [in] */ FABRIC_PARTITION_ID partitionId,
+    /* [in] */ FABRIC_INSTANCE_ID instanceId,
+    /* [out] */ IFabricStatelessServiceInstance** serviceInstance
     )
 {
     FabricDnsService::SPtr spService;

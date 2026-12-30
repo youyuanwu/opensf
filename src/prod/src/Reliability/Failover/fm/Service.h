@@ -39,7 +39,7 @@ namespace Reliability
         protected:
 
             virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition) override;
-            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation) override;
+            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation) override;
             virtual Common::ErrorCode OnClose() override;
             virtual void OnAbort() override;
 

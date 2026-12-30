@@ -32,14 +32,14 @@ namespace ServiceModel
             std::wstring const & key,
             std::wstring const & value);
 
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         
         Common::ErrorCode FromPublicApi(FABRIC_STRING_PAIR_LIST const & attributeList);
         
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_STRING_PAIR_LIST & attributes) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_STRING_PAIR_LIST & attributes) const;
 
         FABRIC_FIELDS_01(attributes_);
 

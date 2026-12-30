@@ -18,14 +18,14 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
             Utilities::OperationData::CSPtr Current() override;
 
             bool MoveNext() override;
 
-            ktl::StatusCode Add(KBuffer const & buffer);
+            ktl::StatusCode Add(/* [in] */ KBuffer const & buffer);
 
         private:
             std::vector<KBuffer::CSPtr> bufferCollection_;

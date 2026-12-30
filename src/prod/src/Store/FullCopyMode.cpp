@@ -20,7 +20,7 @@ namespace Store
     namespace FullCopyMode
     {
         FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE ToPublicApi(
-            Enum internalMode)
+            /* [in] */ Enum internalMode)
         {
             switch (internalMode)
             {
@@ -39,8 +39,8 @@ namespace Store
         }
 
         ErrorCode FromPublicApi(
-            FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE publicMode,
-            Enum & internalMode)
+            /* [in] */ FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE publicMode,
+            /* [out] */ Enum & internalMode)
         {
             switch (publicMode)
             {
@@ -65,7 +65,7 @@ namespace Store
             }
         }
 
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {			
             switch (e)
             {

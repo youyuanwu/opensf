@@ -12,7 +12,7 @@ namespace Federation
         DENY_COPY(PointToPointManager);
 
     public:
-        explicit PointToPointManager(SiteNode & siteNode);
+        explicit PointToPointManager(/* [in] */ SiteNode & siteNode);
 
         ~PointToPointManager();
 
@@ -27,7 +27,7 @@ namespace Federation
 
         bool UnRegisterMessageHandler(Transport::Actor::Enum actor, IMessageFilterSPtr const & filter);
 
-        void ProcessIncomingTransportMessages(Transport::MessageUPtr & message, Transport::ISendTarget::SPtr const & sender);
+        void ProcessIncomingTransportMessages(/* [in] */ Transport::MessageUPtr & message, Transport::ISendTarget::SPtr const & sender);
 
         void CancelPToPRequest(Transport::MessageId const & messageId);
 
@@ -51,15 +51,15 @@ namespace Federation
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) const;
 
-        Common::ErrorCode EndPToPSendRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
+        Common::ErrorCode EndPToPSendRequest(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply) const;
 
-        void ActorDispatchOneWay(Transport::MessageUPtr & message, OneWayReceiverContextUPtr & receiverContext);
+        void ActorDispatchOneWay(/* [in][out] */ Transport::MessageUPtr & message, /* [in][out] */ OneWayReceiverContextUPtr & receiverContext);
 
-        void ActorDispatchRequest(Transport::MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext);
+        void ActorDispatchRequest(/* [in][out] */ Transport::MessageUPtr & message, /* [in][out] */ RequestReceiverContextUPtr & requestReceiverContext);
 
-        static void RemovePToPHeaders(Transport::Message & message);
+        static void RemovePToPHeaders(/* [in][out] */ Transport::Message & message);
 
-        static bool GetFromInstance(Transport::Message & message, NodeInstance & fromInstance);
+        static bool GetFromInstance(/* [in][out] */ Transport::Message & message, NodeInstance & fromInstance);
 
     private:
         SiteNode & siteNode_;
@@ -104,10 +104,10 @@ namespace Federation
 
         MessageHandlerPair pointToPointActorMap_[PToPActor::UpperBound];
 
-        void AddPToPHeaders(Transport::Message & message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const;
+        void AddPToPHeaders(/* [in][out] */ Transport::Message & message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const;
 
-        bool ProcessPToPHeaders(Transport::Message & message, PToPHeader & header, PartnerNodeSPtr & source);
+        bool ProcessPToPHeaders(/* [in] */ Transport::Message & message, /* [out] */ PToPHeader & header, /* [out] */ PartnerNodeSPtr & source);
 
-        void DispatchOneWayAndRequestMessages(Transport::MessageUPtr & message, PartnerNodeSPtr const & from, NodeInstance const & fromInstance, PToPActor::Enum actor);
+        void DispatchOneWayAndRequestMessages(/* [in] */ Transport::MessageUPtr & message, PartnerNodeSPtr const & from, NodeInstance const & fromInstance, PToPActor::Enum actor);
     };
 }

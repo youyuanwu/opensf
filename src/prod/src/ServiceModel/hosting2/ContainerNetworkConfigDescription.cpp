@@ -52,8 +52,8 @@ ContainerNetworkConfigDescription::ContainerNetworkConfigDescription(
 }
 
 ErrorCode ContainerNetworkConfigDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION & fabricContainerNetworkConfig) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION & fabricContainerNetworkConfig) const
 {
     fabricContainerNetworkConfig.OpenNetworkAssignedIp = heap.AddString(this->OpenNetworkAssignedIp);
 
@@ -132,9 +132,9 @@ void ContainerNetworkConfigDescription::ToEnvironmentMap(Common::EnvironmentMap 
 }
 
 void ContainerNetworkConfigDescription::GetNetworkNames(
-    std::vector<std::wstring> & networkTypesToFilter,
-    std::vector<std::wstring> & networkNames,
-    std::wstring & networkNameList) const
+    /* [in] */ std::vector<std::wstring> & networkTypesToFilter,
+    /* [out] */ std::vector<std::wstring> & networkNames,
+    /* [out] */ std::wstring & networkNameList) const
 {
     if ((NetworkType & NetworkType::Enum::Isolated) == NetworkType::Enum::Isolated)
     {

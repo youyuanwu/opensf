@@ -32,7 +32,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.ForwardToFileStoreServiceAsyncOperation");
 
     EntreeService::ForwardToFileStoreServiceAsyncOperation::ForwardToFileStoreServiceAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan const timeout,
         AsyncCallback const & callback, 

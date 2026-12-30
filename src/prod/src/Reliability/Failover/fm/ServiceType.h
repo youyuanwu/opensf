@@ -54,8 +54,8 @@ namespace Reliability
 
             bool IsServiceTypeDisabled(Federation::NodeId const& nodeId) const;
 
-            bool TryGetCodePackageName(std::wstring & codePackageName) const;
-            bool TryGetServicePackageVersionInstance(ServiceModel::ServicePackageVersionInstance & servicePackageVersionInstance) const;
+            bool TryGetCodePackageName(/* [out] */ std::wstring & codePackageName) const;
+            bool TryGetServicePackageVersionInstance(/* [out] */ ServiceModel::ServicePackageVersionInstance & servicePackageVersionInstance) const;
 
             void PostUpdate(Common::DateTime updateTime);
 

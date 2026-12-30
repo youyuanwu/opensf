@@ -18,10 +18,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                OperationData::SPtr valueOperationData,
-                OperationData::SPtr newValueOperationData,
-                RedoUndoOperationData::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ OperationData::SPtr valueOperationData,
+                /* [in][optional] */ OperationData::SPtr newValueOperationData,
+                /* [out] */ RedoUndoOperationData::SPtr & result);
 
         public:
             __declspec(property(get = get_ValueOperationData)) OperationData::SPtr ValueOperationData;
@@ -37,15 +37,15 @@ namespace Data
             }
 
             static RedoUndoOperationData::SPtr Deserialize(
-               OperationData const & operationData,
-               KAllocator& allocator);
+               /* [in] */ OperationData const & operationData,
+               /* [in] */ KAllocator& allocator);
 
         private:
            void Serialize();
 
            RedoUndoOperationData(
-                OperationData::SPtr valueOperationData,
-                OperationData::SPtr newValueOperationData);
+                /* [in][optional] */ OperationData::SPtr valueOperationData,
+                /* [in][optional] */ OperationData::SPtr newValueOperationData);
 
             static const std::uint32_t SerializedMetadataSize =
                 sizeof(std::uint32_t)+

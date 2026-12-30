@@ -65,8 +65,8 @@ DeployedCodePackageQueryResult::DeployedCodePackageQueryResult(
 }
 
 void DeployedCodePackageQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedCodePackageQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedCodePackageQueryResult) const
 {
     publicDeployedCodePackageQueryResult.CodePackageName = heap.AddString(codePackageName_);
     publicDeployedCodePackageQueryResult.CodePackageVersion = heap.AddString(codePackageVersion_);
@@ -115,7 +115,7 @@ std::wstring DeployedCodePackageQueryResult::ToString() const
     return objectString;
 }
 
-Common::ErrorCode DeployedCodePackageQueryResult::FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedCodePackageQueryResult)
+Common::ErrorCode DeployedCodePackageQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedCodePackageQueryResult)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDeployedCodePackageQueryResult.CodePackageName, true, codePackageName_);
     if (!error.IsSuccess())

@@ -1848,7 +1848,7 @@ private:
         }
     }
 
-    uint64 GetStartAndEndPosition(uint64 chunkSize, uint64 sequenceId, uint64 &startPosition, uint64 & endPosition)
+    uint64 GetStartAndEndPosition(uint64 chunkSize, uint64 sequenceId, /* [out] */ uint64 &startPosition, /* [out] */ uint64 & endPosition)
     {
         if (fileSize_ != 0)
         {
@@ -2233,7 +2233,7 @@ Common::AsyncOperationSPtr FileSender::BeginSendFileToGateway(
     }
 }
 
-ErrorCode FileSender::EndSendFileToGateway(Common::AsyncOperationSPtr const &operation, Guid const & operationId, bool &isUsingChunkBasedUpload)
+ErrorCode FileSender::EndSendFileToGateway(Common::AsyncOperationSPtr const &operation, Guid const & operationId, /* [out] */ bool &isUsingChunkBasedUpload)
 {
     isUsingChunkBasedUpload = UseChunkBasedUpload;
     if (!usingFileChunkUploads_.TryGetAndRemove(operationId, isUsingChunkBasedUpload))

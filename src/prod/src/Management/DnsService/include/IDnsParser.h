@@ -56,68 +56,68 @@ namespace DNS
 
     public:
         virtual bool Serialize(
-            KBuffer& buffer,
-            ULONG& numberOfBytesWritten,
-            IDnsMessage& message,
-            ULONG ttl,
-            DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
+            /* [out] */ KBuffer& buffer,
+            /* [out] */ ULONG& numberOfBytesWritten,
+            /* [in] */ IDnsMessage& message,
+            /* [in] */ ULONG ttl,
+            /* [in] */ DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
         ) const = 0;
 
         virtual bool Deserialize(
-            IDnsMessage::SPtr& message,
-            KBuffer& buffer,
-            ULONG numberOfBytes,
-            bool fIncludeUnsupportedRecords = false
+            /* [out] */ IDnsMessage::SPtr& message,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytes,
+            /* [in] */ bool fIncludeUnsupportedRecords = false
         ) const = 0;
 
         virtual bool GetHeader(
-            USHORT& id,
-            USHORT& flags,
-            USHORT& questionCount,
-            USHORT& answerCount,
-            USHORT& nsCount,
-            USHORT& adCount,
-            KBuffer& buffer,
-            ULONG numberOfBytes
+            /* [out] */ USHORT& id,
+            /* [out] */ USHORT& flags,
+            /* [out] */ USHORT& questionCount,
+            /* [out] */ USHORT& answerCount,
+            /* [out] */ USHORT& nsCount,
+            /* [out] */ USHORT& adCount,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytes
         ) const = 0;
 
         virtual bool SetHeader(
-            KBuffer& buffer,
-            USHORT id,
-            USHORT flags,
-            USHORT qdCount,
-            USHORT anCount,
-            USHORT nsCount,
-            USHORT adCount
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ USHORT id,
+            /* [in] */ USHORT flags,
+            /* [in] */ USHORT qdCount,
+            /* [in] */ USHORT anCount,
+            /* [in] */ USHORT nsCount,
+            /* [in] */ USHORT adCount
         ) const = 0;
 
         virtual IDnsMessage::SPtr CreateQuestionMessage(
-            USHORT id,
-            KString& strQuestion,
-            DnsRecordType type,
-            DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
+            /* [in] */ USHORT id,
+            /* [in] */ KString& strQuestion,
+            /* [in] */ DnsRecordType type,
+            /* [in] */ DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordA(
-            IDnsRecord& question,
-            ULONG address
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ ULONG address
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordTxt(
-            IDnsRecord& question,
-            KString& strText
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strText
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordSrv(
-            IDnsRecord& question,
-            KString& strHost,
-            USHORT port
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strHost,
+            /* [in] */ USHORT port
         ) const = 0;
     };
 
     void CreateDnsParser(
-        IDnsParser::SPtr& spDnsParser,
-        KAllocator& allocator
+        /* [out] */ IDnsParser::SPtr& spDnsParser,
+        /* [in] */ KAllocator& allocator
     );
 
     namespace DnsFlags
@@ -139,11 +139,11 @@ namespace DNS
             RC_NXDOMAIN = 3
         };
 
-        void SetFlag(USHORT& flags, DNS_FLAG flag);
-        void UnsetFlag(USHORT& flags, DNS_FLAG flag);
-        bool IsFlagSet(USHORT flags, DNS_FLAG flag);
-        void SetResponseCode(USHORT& flags, DNS_RESPONSE_CODE code);
-        USHORT GetResponseCode(USHORT flags);
-        bool IsSuccessResponseCode(USHORT rc);
+        void SetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag);
+        void UnsetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag);
+        bool IsFlagSet(/* [in] */ USHORT flags, DNS_FLAG flag);
+        void SetResponseCode(/* [out] */ USHORT& flags, DNS_RESPONSE_CODE code);
+        USHORT GetResponseCode(/* [in] */ USHORT flags);
+        bool IsSuccessResponseCode(/* [in] */ USHORT rc);
     };
 }

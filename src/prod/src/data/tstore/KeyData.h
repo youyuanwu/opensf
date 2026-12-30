@@ -23,12 +23,12 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    TKey& key,
-                    VersionedItem<TValue>& versionedItem,
-                    std::uint64_t logicalTimeStamp,
-                    std::int64_t keySize,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ TKey& key,
+                    /* [in] */ VersionedItem<TValue>& versionedItem,
+                    /* [in] */ std::uint64_t logicalTimeStamp,
+                    /* [in] */ std::int64_t keySize,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(KEYDATA_TAG, allocator) KeyData(key, versionedItem, logicalTimeStamp, keySize);
@@ -81,10 +81,10 @@ namespace Data
             std::int64_t keySize_;
 
             KeyData(
-                TKey& key,
-                VersionedItem<TValue>& versionedItem,
-                std::uint64_t logicalTimeStamp,
-                std::int64_t keySize)
+                /* [in] */ TKey& key,
+                /* [in] */ VersionedItem<TValue>& versionedItem,
+                /* [in] */ std::uint64_t logicalTimeStamp,
+                /* [in] */ std::int64_t keySize)
                 : key_(key),
                 versionedItem_(&versionedItem),
                 logicalTimeStamp_(logicalTimeStamp),

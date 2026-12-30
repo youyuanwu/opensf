@@ -20,7 +20,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & = Common::AsyncOperationSPtr()) = 0;
         virtual Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &) = 0;
+            /* [out] */ Transport::MessageUPtr &) = 0;
 
         // wrappers for communicating with other store services
         virtual Common::AsyncOperationSPtr BeginRequestReplyToPeer(
@@ -32,7 +32,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndRequestReplyToPeer(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &) = 0;
+            /* [out] */ Transport::MessageUPtr &) = 0;
 
         virtual bool ShouldAbortProcessing() = 0;
     };

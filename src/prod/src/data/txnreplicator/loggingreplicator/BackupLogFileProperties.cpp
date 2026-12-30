@@ -12,8 +12,8 @@ using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
 ktl::StatusCode BackupLogFileProperties::Create(
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(BACKUP_LOG_FILE_PROPERTIES_TAG, allocator) BackupLogFileProperties();
     if (result == nullptr)
@@ -30,24 +30,24 @@ ktl::StatusCode BackupLogFileProperties::Create(
 }
 
 std::uint32_t BackupLogFileProperties::get_Count() const { return count_; }
-void BackupLogFileProperties::put_Count(std::uint32_t blocksHandle) { count_ = blocksHandle; }
+void BackupLogFileProperties::put_Count(/* [in] */ std::uint32_t blocksHandle) { count_ = blocksHandle; }
 
 TxnReplicator::Epoch BackupLogFileProperties::get_IndexingRecordEpoch() const { return indexingRecordEpoch_; }
-void BackupLogFileProperties::put_IndexingRecordEpoch(TxnReplicator::Epoch epoch) { indexingRecordEpoch_ = epoch; }
+void BackupLogFileProperties::put_IndexingRecordEpoch(/* [in] */ TxnReplicator::Epoch epoch) { indexingRecordEpoch_ = epoch; }
 
 FABRIC_SEQUENCE_NUMBER BackupLogFileProperties::get_IndexingRecordLSN() const { return indexingRecordLSN_; }
-void BackupLogFileProperties::put_IndexingRecordLSN(FABRIC_SEQUENCE_NUMBER LSN) { indexingRecordLSN_ = LSN; }
+void BackupLogFileProperties::put_IndexingRecordLSN(/* [in] */ FABRIC_SEQUENCE_NUMBER LSN) { indexingRecordLSN_ = LSN; }
 
 TxnReplicator::Epoch BackupLogFileProperties::get_LastBackedUpEpoch() const { return lastBackedUpEpoch_; }
-void BackupLogFileProperties::put_LastBackedUpEpoch(TxnReplicator::Epoch epoch) { lastBackedUpEpoch_ = epoch; }
+void BackupLogFileProperties::put_LastBackedUpEpoch(/* [in] */ TxnReplicator::Epoch epoch) { lastBackedUpEpoch_ = epoch; }
 
 FABRIC_SEQUENCE_NUMBER BackupLogFileProperties::get_LastBackedUpLSN() const { return lastBackedUpLSN_; }
-void BackupLogFileProperties::put_LastBackedUpLSN(FABRIC_SEQUENCE_NUMBER LSN) { lastBackedUpLSN_ = LSN; }
+void BackupLogFileProperties::put_LastBackedUpLSN(/* [in] */ FABRIC_SEQUENCE_NUMBER LSN) { lastBackedUpLSN_ = LSN; }
 
 BlockHandle::SPtr BackupLogFileProperties::get_RecordsHandle() const { return recordsHandle_.Get(); }
-void BackupLogFileProperties::put_RecordsHandle(BlockHandle & blocksHandle) { recordsHandle_.Put(&blocksHandle); }
+void BackupLogFileProperties::put_RecordsHandle(/* [in] */ BlockHandle & blocksHandle) { recordsHandle_.Put(&blocksHandle); }
 
-void BackupLogFileProperties::Write(BinaryWriter& writer)
+void BackupLogFileProperties::Write(/* [in] */ BinaryWriter& writer)
 {
     // Allow the base class to write first.    
     FileProperties::Write(writer);
@@ -86,9 +86,9 @@ void BackupLogFileProperties::Write(BinaryWriter& writer)
 }
 
 void BackupLogFileProperties::ReadProperty(
-    BinaryReader& reader,
-    KStringView const& property,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader& reader,
+    /* [in] */ KStringView const& property,
+    /* [in] */ std::uint32_t valueSize)
 {
     // Properties are key-value pairs, so read in corresponding properties
     if (property.Compare(CountPropertyName) == 0)

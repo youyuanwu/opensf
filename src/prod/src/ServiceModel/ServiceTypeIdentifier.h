@@ -76,7 +76,7 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & qualifiedServiceTypeName, 
-            ServiceTypeIdentifier & serviceTypeIdentifier);
+            /* [out] */ ServiceTypeIdentifier & serviceTypeIdentifier);
 
         static std::wstring GetQualifiedServiceTypeName(
             ServicePackageIdentifier const & packageIdentifier, 

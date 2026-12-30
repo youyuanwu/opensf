@@ -22,7 +22,7 @@ namespace Store
             LastValidEnum = FileStreamRebuildCopy
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(CopyType)
     }

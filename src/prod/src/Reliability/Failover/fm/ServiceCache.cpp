@@ -303,7 +303,7 @@ void ServiceCache::GetServices(vector<ServiceInfoSPtr> & services) const
     }
 }
 
-void ServiceCache::GetServiceQueryResults(ServiceCacheFilter const & filter, vector<ServiceQueryResult> & serviceResults) const
+void ServiceCache::GetServiceQueryResults(ServiceCacheFilter const & filter, /* [out] */ vector<ServiceQueryResult> & serviceResults) const
 {
     auto currentFabricCodeVersion = fm_.FabricUpgradeManager.CurrentVersionInstance.Version.CodeVersion;
 
@@ -321,7 +321,7 @@ void ServiceCache::GetServiceQueryResults(ServiceCacheFilter const & filter, vec
     }
 }
 
-void ServiceCache::GetServiceGroupMemberQueryResults(ServiceCacheFilter const & filter, vector<ServiceGroupMemberQueryResult> & serviceGroupMemberResults) const
+void ServiceCache::GetServiceGroupMemberQueryResults(ServiceCacheFilter const & filter, /* [out] */ vector<ServiceGroupMemberQueryResult> & serviceGroupMemberResults) const
 {
     auto currentFabricCodeVersion = fm_.FabricUpgradeManager.CurrentVersionInstance.Version.CodeVersion;
 
@@ -339,7 +339,7 @@ void ServiceCache::GetServiceGroupMemberQueryResults(ServiceCacheFilter const & 
     }
 }
 
-ErrorCode ServiceCache::GetServiceDescription(wstring const& serviceName, ServiceDescription & serviceDescription) const
+ErrorCode ServiceCache::GetServiceDescription(wstring const& serviceName, /* [out] */ ServiceDescription & serviceDescription) const
 {
     AcquireReadLock grab(lock_);
 
@@ -353,7 +353,7 @@ ErrorCode ServiceCache::GetServiceDescription(wstring const& serviceName, Servic
     return ErrorCode::Success();
 }
 
-ErrorCode ServiceCache::GetFMServiceForGFUMTransfer(ServiceInfoSPtr & serviceInfo) const
+ErrorCode ServiceCache::GetFMServiceForGFUMTransfer(/* [out] */ ServiceInfoSPtr & serviceInfo) const
 {
     ASSERT_IFNOT(fm_.IsMaster, "Only FMM request the FM service for GFUM transfer");
 
@@ -1125,7 +1125,7 @@ AsyncOperationSPtr ServiceCache::BeginProcessServiceTypeNotification(
 
 ErrorCode ServiceCache::EndProcessServiceTypeNotification(
     AsyncOperationSPtr const& operation,
-    vector<ServiceTypeInfo> & processedInfos)
+    /* [out] */ vector<ServiceTypeInfo> & processedInfos)
 {
     return ServiceTypeNotificationAsyncOperation::End(operation, processedInfos);
 }
@@ -1939,7 +1939,7 @@ AsyncOperationSPtr ServiceCache::BeginProcessUpgrade(
 
 ErrorCode ServiceCache::EndProcessUpgrade(
     AsyncOperationSPtr const& operation,
-    UpgradeApplicationReplyMessageBody & replyBody)
+    /* [out] */ UpgradeApplicationReplyMessageBody & replyBody)
 {
     return ProcessUpgradeAsyncOperation::End(operation, replyBody);
 }
@@ -2136,7 +2136,7 @@ ErrorCode ServiceCache::ProcessUpgradeReply(
 
 ErrorCode ServiceCache::GetLockedService(
     wstring const& serviceName,
-    LockedServiceInfo & lockedServiceInfo) const
+    /* [out] */ LockedServiceInfo & lockedServiceInfo) const
 {
     ServiceEntrySPtr entry;
 
@@ -2160,8 +2160,8 @@ ErrorCode ServiceCache::CreateOrGetLockedService(
     ServiceTypeSPtr const& serviceType,
     FABRIC_SEQUENCE_NUMBER healthSequence,
     bool isServiceUpdatedNeeded,
-    LockedServiceInfo & lockedServiceInfo,
-    bool & isNewService)
+    /* [out] */ LockedServiceInfo & lockedServiceInfo,
+    /* [out] */ bool & isNewService)
 {
     isNewService = false;
 
@@ -2206,7 +2206,7 @@ ErrorCode ServiceCache::CreateOrGetLockedService(
 
 ErrorCode ServiceCache::GetLockedServiceType(
     ServiceTypeIdentifier const& serviceTypeId,
-    LockedServiceType & lockedServiceType) const
+    /* [out] */ LockedServiceType & lockedServiceType) const
 {
     ServiceTypeEntrySPtr entry;
 
@@ -2228,8 +2228,8 @@ ErrorCode ServiceCache::GetLockedServiceType(
 ErrorCode ServiceCache::CreateOrGetLockedServiceType(
     ServiceTypeIdentifier const& serviceTypeId,
     ApplicationEntrySPtr const& applicationEntry,
-    LockedServiceType & lockedServiceType,
-    bool & isNewServiceType)
+    /* [out] */ LockedServiceType & lockedServiceType,
+    /* [out] */ bool & isNewServiceType)
 {
     isNewServiceType = false;
 
@@ -2274,7 +2274,7 @@ ErrorCode ServiceCache::CreateOrGetLockedServiceType(
 
 ErrorCode ServiceCache::GetLockedApplication(
     ApplicationIdentifier const& applicationId,
-    LockedApplicationInfo & lockedApplication) const
+    /* [out] */ LockedApplicationInfo & lockedApplication) const
 {
     ApplicationEntrySPtr entry;
 
@@ -2301,8 +2301,8 @@ ErrorCode ServiceCache::CreateOrGetLockedApplication(
     ApplicationCapacityDescription const& capacityDescription,
     ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
     ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
-    LockedApplicationInfo & lockedApplication,
-    bool & isNewApplication)
+    /* [out] */ LockedApplicationInfo & lockedApplication,
+    /* [out] */ bool & isNewApplication)
 {
     isNewApplication = false;
 

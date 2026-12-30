@@ -915,13 +915,13 @@ namespace ReplicationUnitTest
             bool isCopy,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             OperationAckCallback ackCallback,
-            ComOperationCPtr & operation,
+            /* [out] */ ComOperationCPtr & operation,
             FABRIC_SEQUENCE_NUMBER lastOperationInBatch,
             bool isLast,
             FABRIC_EPOCH const & opEpoch = Constants::InvalidEpoch);
         
         void GetFinalState(
-            wstring & state);
+            /* [out] */ wstring & state);
         void Close(bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void Close(ErrorCodeValue::Enum expectedErrorCodeValue, bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void StartClose(ErrorCodeValue::Enum expectedErrorCodeValue, bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
@@ -1501,7 +1501,7 @@ namespace ReplicationUnitTest
         bool isCopy,
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         OperationAckCallback ackCallback,
-        ComOperationCPtr & operation,
+        /* [out] */ ComOperationCPtr & operation,
         FABRIC_SEQUENCE_NUMBER lastOperationInBatch,
         bool isLast,
         FABRIC_EPOCH const & opEpoch
@@ -1586,7 +1586,7 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::GetFinalState(
-        wstring & state)
+        /* [out] */ wstring & state)
     {
         FABRIC_SEQUENCE_NUMBER replRLSN;
         FABRIC_SEQUENCE_NUMBER replQLSN;

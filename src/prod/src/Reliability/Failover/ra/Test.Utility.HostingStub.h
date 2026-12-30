@@ -221,8 +221,8 @@ namespace Reliability
                     ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
                     Reliability::ServiceDescription const & serviceDescription,
                     ServiceModel::ServicePackageActivationContext const & activationContext,
-                    uint64 & sequenceNumber,
-                    Hosting2::ServiceTypeRegistrationSPtr & registration) override
+                    /* [out] */ uint64 & sequenceNumber,
+                    /* [out] */ Hosting2::ServiceTypeRegistrationSPtr & registration) override
                 {
                     sequenceNumber = 0;
 
@@ -259,7 +259,7 @@ namespace Reliability
                 Common::ErrorCode GetHostId(
                     ServiceModel::VersionedServiceTypeIdentifier const &,
                     std::wstring const &,
-                    std::wstring &)
+                    /* [out] */ std::wstring &)
                 {
                     return Common::ErrorCodeValue::NotImplemented;
                 }
@@ -268,7 +268,7 @@ namespace Reliability
                     ServiceModel::VersionedServiceTypeIdentifier const &,
                     std::wstring const &,
                     ServiceModel::ServicePackageActivationContext const &,
-                    std::wstring &)
+                    /* [out] */ std::wstring &)
                 {
                     return Common::ErrorCodeValue::NotImplemented;
                 }
@@ -289,7 +289,7 @@ namespace Reliability
 
                 Common::ErrorCode AnalyzeApplicationUpgrade(
                     ServiceModel::ApplicationUpgradeSpecification const & upgradeSpec,
-                    AffectedRuntimesSet & affectedRuntimeIds)
+                    /* [out] */ AffectedRuntimesSet & affectedRuntimeIds)
                 {
                     AnalyzeApplicationUpgradeCalls.push_back(upgradeSpec);
                     affectedRuntimeIds = AffectedRuntimes;
@@ -370,7 +370,7 @@ namespace Reliability
                 }
 
                 Common::ErrorCode EndValidateFabricUpgrade(
-                    bool & shouldRestartReplica,
+                    /* [out] */ bool & shouldRestartReplica,
                     Common::AsyncOperationSPtr const & operation) override
                 {
                     return ValidateFabricAsyncApiStub::End(operation, shouldRestartReplica);
@@ -547,7 +547,7 @@ namespace Reliability
 
                 Common::ErrorCode EndRestartDeployedPackage(
                     Common::AsyncOperationSPtr const &,
-                    Transport::MessageUPtr&) override
+                    /* [out] */ Transport::MessageUPtr&) override
                 {
                     Common::Assert::CodingError("NotImpl");
                 }
@@ -595,8 +595,8 @@ namespace Reliability
                     ServiceModel::VersionedServiceTypeIdentifier const & ,
                     Reliability::ServiceDescription const & ,
                     ServiceModel::ServicePackageActivationContext const & ,
-                    uint64 & sequenceNumber,
-                    Hosting2::ServiceTypeRegistrationSPtr & registration) override
+                    /* [out] */ uint64 & sequenceNumber,
+                    /* [out] */ Hosting2::ServiceTypeRegistrationSPtr & registration) override
                 {
                     sequenceNumber = 0;
                     registration = Hosting2::ServiceTypeRegistrationSPtr();
@@ -606,7 +606,7 @@ namespace Reliability
                 Common::ErrorCode GetHostId(
                     ServiceModel::VersionedServiceTypeIdentifier const &,
                     std::wstring const &,
-                    std::wstring &)
+                    /* [out] */ std::wstring &)
                 {
                     return Common::ErrorCodeValue::NotImplemented;
                 }
@@ -615,7 +615,7 @@ namespace Reliability
                     ServiceModel::VersionedServiceTypeIdentifier const &,
                     std::wstring const &,
                     ServiceModel::ServicePackageActivationContext const &,
-                    std::wstring &)
+                    /* [out] */ std::wstring &)
                 {
                     return Common::ErrorCodeValue::NotImplemented;
                 }
@@ -636,7 +636,7 @@ namespace Reliability
 
                 Common::ErrorCode AnalyzeApplicationUpgrade(
                     ServiceModel::ApplicationUpgradeSpecification const & ,
-                    AffectedRuntimesSet & )
+                    /* [out] */ AffectedRuntimesSet & )
                 {
                     Common::Assert::CodingError("not impl");
                 }
@@ -707,7 +707,7 @@ namespace Reliability
                 }
 
                 Common::ErrorCode EndValidateFabricUpgrade(
-                    bool & ,
+                    /* [out] */ bool & ,
                     Common::AsyncOperationSPtr const & ) override
                 {
                     Common::Assert::CodingError("not impl");
@@ -864,7 +864,7 @@ namespace Reliability
 
                 Common::ErrorCode EndRestartDeployedPackage(
                     Common::AsyncOperationSPtr const &,
-                    Transport::MessageUPtr&) override
+                    /* [out] */ Transport::MessageUPtr&) override
                 {
                     Common::Assert::CodingError("NotImpl");
                 }

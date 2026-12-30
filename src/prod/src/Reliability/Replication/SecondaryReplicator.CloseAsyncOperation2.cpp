@@ -28,7 +28,7 @@ using Common::Threadpool;
 using std::make_unique;
 
 SecondaryReplicator::CloseAsyncOperation2::CloseAsyncOperation2(
-    SecondaryReplicator & parent,
+    /* [in] */ SecondaryReplicator & parent,
     bool isPromoting,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)

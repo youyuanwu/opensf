@@ -43,10 +43,10 @@ public:
     std::uint32_t Count() const { return _Count; }
     bool IsEmpty() const { return _Head.Flink == &_Head; }
 
-    void InsertHead(T* object) { Insert(object, _Head.Flink); }
+    void InsertHead(/* [in] */ T* object) { Insert(object, _Head.Flink); }
     void AppendTail(T* object) { Insert(object, &_Head); }
-    void InsertBefore(T* object, T* target) { Insert(object, Link(target)); }
-    void InsertAfter(T* object, T* target) { Insert(object, Link(target)->Flink); }
+    void InsertBefore(/* [in] */ T* object, /* [in] */ T* target) { Insert(object, Link(target)); }
+    void InsertAfter(/* [in] */ T* object, /* [in] */ T* target) { Insert(object, Link(target)->Flink); }
 
     void AppendTail(KNodeList& source)
     {
@@ -149,11 +149,11 @@ public:
     using Base::Predecessor;
     using Base::Successor;
 
-    void InsertHead(KSharedPtr<T> object) { Base::InsertHead(object.Detach()); }
+    void InsertHead(/* [in] */ KSharedPtr<T> object) { Base::InsertHead(object.Detach()); }
     void AppendTail(KSharedPtr<T> object) { Base::AppendTail(object.Detach()); }
     void AppendTail(KNodeListShared& source) { Base::AppendTail(source); }
-    void InsertBefore(KSharedPtr<T> object, T* target) { Base::InsertBefore(object.Detach(), target); }
-    void InsertAfter(KSharedPtr<T> object, T* target) { Base::InsertAfter(object.Detach(), target); }
+    void InsertBefore(/* [in] */ KSharedPtr<T> object, /* [in] */ T* target) { Base::InsertBefore(object.Detach(), target); }
+    void InsertAfter(/* [in] */ KSharedPtr<T> object, /* [in] */ T* target) { Base::InsertAfter(object.Detach(), target); }
 
     KSharedPtr<T> RemoveHead() { return Take(Base::RemoveHead()); }
     KSharedPtr<T> RemoveTail() { return Take(Base::RemoveTail()); }

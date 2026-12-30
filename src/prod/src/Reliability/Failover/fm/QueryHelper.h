@@ -14,7 +14,7 @@ namespace Reliability
             DENY_COPY(FMQueryHelper);
 
         public:
-            FMQueryHelper(FailoverManager & fm);
+            FMQueryHelper(/* [in] */ FailoverManager & fm);
             virtual ~FMQueryHelper();
             Common::AsyncOperationSPtr BeginProcessQueryMessage(
                 Transport::Message & message,
@@ -23,7 +23,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const & parent);
             Common::ErrorCode EndProcessQueryMessage(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             Common::TimeSpan timeout_;
 
@@ -56,7 +56,7 @@ namespace Reliability
             Common::ErrorCode GetReplicaListByServiceNames(ServiceModel::QueryArgumentMap const & queryArgs, ServiceModel::QueryResult & queryResult, Common::ActivityId const & activityId);
             Common::ErrorCode ProcessNIMQuery(Query::QueryNames::Enum queryname, ServiceModel::QueryArgumentMap const & queryArgs, ServiceModel::QueryResult & queryResult, Common::ActivityId const & activityId);
 
-            void ConvertToLoadMetricReport(std::vector<LoadBalancingComponent::LoadMetricStats> const &, std::vector<ServiceModel::LoadMetricReport> &);
+            void ConvertToLoadMetricReport(std::vector<LoadBalancingComponent::LoadMetricStats> const &, /* [out] */ std::vector<ServiceModel::LoadMetricReport> &);
 
             bool IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, DWORD replicaStatusFilter);
 			bool IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, DWORD nodeStatusFilter);
@@ -77,7 +77,7 @@ namespace Reliability
 
             Common::ErrorCode EndProcessQuery(
                 Common::AsyncOperationSPtr const & operation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             class MovePrimaryAsyncOperation;
 
@@ -106,7 +106,7 @@ namespace Reliability
             bool TryGetLockedFailoverUnit(
                 FailoverUnitId const& failoverUnitId,
                 Common::ActivityId const & activityId,
-                LockedFailoverUnitPtr & failoverUnitPtr
+                /* [out] */ LockedFailoverUnitPtr & failoverUnitPtr
                 ) const;
 
             Common::ErrorCode VerifyNodeExistsAndIsUp(Federation::NodeId const & nodeId)const;

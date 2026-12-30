@@ -38,28 +38,28 @@ namespace Data
             
         public:
             static ktl::StatusCode Create(
-                FileLogicalLogReadStream::SPtr& readStream,
-                KBlockFile& logFile,
-                FileLogicalLog& fileLogicalLog,
-                ktl::io::KFileStream& underlyingStream,
-                KAllocator& allocator,
-                std::uint32_t allocationTag);
+                /* [out] */ FileLogicalLogReadStream::SPtr& readStream,
+                /* [in] */ KBlockFile& logFile,
+                /* [in] */ FileLogicalLog& fileLogicalLog,
+                /* [in] */ ktl::io::KFileStream& underlyingStream,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ std::uint32_t allocationTag);
 
             // assumption: lock is taken outside
             ktl::StatusCode InvalidateForWrite(
-                std::int64_t StreamOffset,
-                std::int64_t Length);
+                /* [in] */ std::int64_t StreamOffset,
+                /* [in] */ std::int64_t Length);
 
             ktl::Awaitable<ktl::StatusCode> InvalidateForWriteAsync(
-                std::int64_t StreamOffset,
-                std::int64_t Length);
+                /* [in] */ std::int64_t StreamOffset,
+                /* [in] */ std::int64_t Length);
 
             // assumption: lock is taken outside
             ktl::StatusCode InvalidateForTruncate(
-                std::int64_t StreamOffset);
+                /* [in] */ std::int64_t StreamOffset);
 
             ktl::Awaitable<ktl::StatusCode> InvalidateForTruncateAsync(
-                std::int64_t StreamOffset);
+                /* [in] */ std::int64_t StreamOffset);
 
         protected:
             ktl::Awaitable<ktl::StatusCode> Initialize();
@@ -74,20 +74,20 @@ namespace Data
             ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                KBuffer& Buffer,
-                std::uint32_t& BytesRead,
-                std::uint32_t Offset,
-                std::uint32_t Count) override;
+                /* [in] */ KBuffer& Buffer,
+                /* [out] */ std::uint32_t& BytesRead,
+                /* [in] */ std::uint32_t Offset,
+                /* [in] */ std::uint32_t Count) override;
 
             ktl::Awaitable<ktl::StatusCode> WriteAsync(
-                KBuffer const & Buffer,
-                std::uint32_t Offset,
-                std::uint32_t Count) override;
+                /* [in] */ KBuffer const & Buffer,
+                /* [in] */ std::uint32_t Offset,
+                /* [in] */ std::uint32_t Count) override;
 
             ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
             
             std::int64_t GetPosition() const override;
-            void SetPosition(std::int64_t Position) override;
+            void SetPosition(/* [in] */ std::int64_t Position) override;
             std::int64_t GetLength() const override;
 
             //
@@ -95,9 +95,9 @@ namespace Data
             //
         private:
             FileLogicalLogReadStream(
-                KBlockFile& logFile,
-                FileLogicalLog& fileLogicalLog,
-                ktl::io::KFileStream& underlyingStream
+                /* [in] */ KBlockFile& logFile,
+                /* [in] */ FileLogicalLog& fileLogicalLog,
+                /* [in] */ ktl::io::KFileStream& underlyingStream
                 );
 
             ktl::Task DisposeTask();

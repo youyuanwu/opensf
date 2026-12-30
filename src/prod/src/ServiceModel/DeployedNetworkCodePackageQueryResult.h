@@ -30,13 +30,13 @@ namespace ServiceModel
 
         ~DeployedNetworkCodePackageQueryResult() = default;
 
-        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM const & deployedNetworkCodePackageQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM const & deployedNetworkCodePackageQueryResult);
 
         std::wstring ToString() const;
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedNetworkCodePackageQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedNetworkCodePackageQueryResult) const;
 
         __declspec(property(get = get_ApplicationName)) std::wstring const & ApplicationName;
         std::wstring const & get_ApplicationName() const { return applicationName_; }

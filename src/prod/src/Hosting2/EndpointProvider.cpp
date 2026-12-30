@@ -160,7 +160,7 @@ void EndpointProvider::UnclaimPort(uint const claimedPort)
         claimedPort);
 }
 
-ErrorCode EndpointProvider::GetPrincipal(EndpointResourceSPtr const & endpointResource, SecurityPrincipalInformationSPtr & principal)
+ErrorCode EndpointProvider::GetPrincipal(EndpointResourceSPtr const & endpointResource, /* [out] */ SecurityPrincipalInformationSPtr & principal)
 {
     EnvironmentResource::ResourceAccess resourceAccess;
     auto error  = endpointResource->GetDefaultSecurityAccess(resourceAccess);

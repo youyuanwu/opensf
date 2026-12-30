@@ -13,10 +13,10 @@ import std;
 using namespace Data::Utilities;
 
 ktl::StatusCode BlockHandle::Create(
-    std::uint64_t Offset,
-    std::uint64_t Size,
-    KAllocator & allocator,
-    BlockHandle::SPtr& result) noexcept
+    /* [in] */ std::uint64_t Offset,
+    /* [in] */ std::uint64_t Size,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ BlockHandle::SPtr& result) noexcept
 {
     result = _new(BLOCKHANDLE_TAG, allocator) BlockHandle(Offset, Size);
     if (result == nullptr)
@@ -34,8 +34,8 @@ ktl::StatusCode BlockHandle::Create(
 }
 
 BlockHandle::BlockHandle(
-    std::uint64_t Offset,
-    std::uint64_t Size)
+    /* [in] */ std::uint64_t Offset,
+    /* [in] */ std::uint64_t Size)
     : Offset_(Offset)
     , Size_(Size)
 {
@@ -56,8 +56,8 @@ std::uint64_t BlockHandle::EndOffset() const
 }
 
 BlockHandle::SPtr BlockHandle::Read(
-    BinaryReader & binaryReader,
-    KAllocator & allocator)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ KAllocator & allocator)
 {
     std::uint64_t offset;
     std::uint64_t size;
@@ -71,7 +71,7 @@ BlockHandle::SPtr BlockHandle::Read(
     return result;
 }
 
-void BlockHandle::Write(BinaryWriter & binaryWriter)
+void BlockHandle::Write(/* [in] */ BinaryWriter & binaryWriter)
 {
     binaryWriter.Write(Offset_);
     binaryWriter.Write(Size_);

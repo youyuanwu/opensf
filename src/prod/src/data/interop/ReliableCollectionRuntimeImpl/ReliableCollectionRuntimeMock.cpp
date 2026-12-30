@@ -41,23 +41,23 @@ void MOCK_ReliableServices_Initialize(AddPartitionContextCallback add, RemovePar
     addContextWorkerThread.join();
 }
 */
-void MOCK_Store_Release(StateProviderHandle stateProviderHandle) { }
+void MOCK_Store_Release(/* [in] */ StateProviderHandle stateProviderHandle) { }
 
-void MOCK_Transaction_Release(TransactionHandle txn) {}
+void MOCK_Transaction_Release(/* [in] */ TransactionHandle txn) {}
 
 HRESULT MOCK_TxnReplicator_GetOrAddStateProviderAsync(
-    TxnReplicatorHandle txnReplicator,
-    TransactionHandle txn,
-    LPCWSTR name,
-    LPCWSTR lang,
-    StateProvider_Info* stateProviderInfo,
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    StateProviderHandle* stateProvider,
-    BOOL* alreadyExist,
-    fnNotifyGetOrAddStateProviderAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR name,
+    /* [in] */ LPCWSTR lang,
+    /* [in] */ StateProvider_Info* stateProviderInfo,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [out] */ StateProviderHandle* stateProvider,
+    /* [out] */ BOOL* alreadyExist,
+    /* [in] */ fnNotifyGetOrAddStateProviderAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     *alreadyExist = true;
     *stateProvider = (StateProviderHandle)0x100;
@@ -67,27 +67,27 @@ HRESULT MOCK_TxnReplicator_GetOrAddStateProviderAsync(
 }
 
 HRESULT MOCK_TxnReplicator_CreateTransaction(
-    TxnReplicatorHandle txnReplicator,
-    TransactionHandle* txn)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [out] */ TransactionHandle* txn)
 {
     *txn = (TransactionHandle) 0x200;
     return S_OK;
 }
 
 void MOCK_TxnReplicator_Release(
-    TxnReplicatorHandle txnReplicator)
+    /* [in] */ TxnReplicatorHandle txnReplicator)
 {
 }
 
 HRESULT MOCK_TxnReplicator_BackupAsync(
-    TxnReplicatorHandle txnReplicator,
-    fnUploadAsync uploadAsyncCallback,
-    Backup_Option backupOption,
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [in] */ fnUploadAsync uploadAsyncCallback,
+    /* [in] */ Backup_Option backupOption,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     Backup_Info backup_info = {};
     uploadAsyncCallback(ctx, backup_info,
@@ -100,14 +100,14 @@ HRESULT MOCK_TxnReplicator_BackupAsync(
 }
 
 HRESULT MOCK_TxnReplicator_BackupAsync2(
-    TxnReplicatorHandle txnReplicator,
-    fnUploadAsync2 uploadAsyncCallback,
-    Backup_Option backupOption,
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [in] */ fnUploadAsync2 uploadAsyncCallback,
+    /* [in] */ Backup_Option backupOption,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     Backup_Info2 backup_info = {};
     uploadAsyncCallback(ctx, &backup_info, sizeof(backup_info),
@@ -120,14 +120,14 @@ HRESULT MOCK_TxnReplicator_BackupAsync2(
 }
 
 HRESULT MOCK_TxnReplicator_RestoreAsync(
-    TxnReplicatorHandle txnReplicator,
-    LPCWSTR backupFolder,
-    Restore_Policy restorePolicy,
-    int64_t timeout,
-    CancellationTokenSourceHandle*  cts,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronouscomplete)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [in] */ LPCWSTR backupFolder,
+    /* [in] */ Restore_Policy restorePolicy,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle*  cts,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronouscomplete)
 {
     if (cts != nullptr)
         *cts = (CancellationTokenSourceHandle)0x900;
@@ -136,10 +136,10 @@ HRESULT MOCK_TxnReplicator_RestoreAsync(
 }
 
 HRESULT MOCK_Transaction_CommitAsync(
-    TransactionHandle txn,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     *synchronousComplete = false;
     callback(ctx, S_OK);
@@ -147,7 +147,7 @@ HRESULT MOCK_Transaction_CommitAsync(
 }
 
 HRESULT MOCK_Transaction_Abort(
-    TransactionHandle txn)
+    /* [in] */ TransactionHandle txn)
 {
     return S_OK;
 }
@@ -159,25 +159,25 @@ using std::vector;
 map<u16string, vector<char>> g_dict;
 
 HRESULT MOCK_Store_GetCount(
-    StateProviderHandle stateProvider,
-    int64_t* count)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [out] */ int64_t* count)
 {
     *count = g_dict.size();
     return S_OK;
 }
 
 HRESULT MOCK_Store_AddAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    LPCWSTR key,
-    size_t objectHandle,
-    void* bytes,                    // serailized byte array of object
-    uint32_t bytesLength,             // byte array length
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR key,
+    /* [in] */ size_t objectHandle,
+    /* [in] */ void* bytes,                    // serailized byte array of object
+    /* [in] */ uint32_t bytesLength,             // byte array length
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     *synchronousComplete = false;
     char* pchBytes = reinterpret_cast<char *>(bytes);
@@ -191,19 +191,19 @@ HRESULT MOCK_Store_AddAsync(
 }
 
 HRESULT MOCK_Store_ConditionalUpdateAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    LPCWSTR key,
-    size_t objectHandle,
-    void* bytes,
-    uint32_t bytesLength,
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    int64_t conditionalVersion,
-    BOOL* updated,
-    fnNotifyUpdateAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR key,
+    /* [in] */ size_t objectHandle,
+    /* [in] */ void* bytes,
+    /* [in] */ uint32_t bytesLength,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [in] */ int64_t conditionalVersion,
+    /* [out] */ BOOL* updated,
+    /* [in] */ fnNotifyUpdateAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {    
     u16string u16key((char16_t*)key);
 
@@ -225,16 +225,16 @@ HRESULT MOCK_Store_ConditionalUpdateAsync(
 }
 
 HRESULT MOCK_Store_ConditionalRemoveAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    LPCWSTR key,
-    int64_t timeout,
-    CancellationTokenSourceHandle* cts,
-    int64_t conditionalVersion,
-    BOOL* removed,
-    fnNotifyRemoveAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR key,
+    /* [in] */ int64_t timeout,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [in] */ int64_t conditionalVersion,
+    /* [out] */ BOOL* removed,
+    /* [in] */ fnNotifyRemoveAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     u16string u16key((char16_t*)key);
     
@@ -255,19 +255,19 @@ HRESULT MOCK_Store_ConditionalRemoveAsync(
 }
 
 HRESULT MOCK_Store_ConditionalGetAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    LPCWSTR key,
-    int64_t timeout,
-    Store_LockMode lockMode,
-    size_t* objectHandle,
-    Buffer* value,
-    int64_t* versionSequenceNumber,
-    CancellationTokenSourceHandle* cts,
-    BOOL* found,
-    fnNotifyGetAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR key,
+    /* [in] */ int64_t timeout,
+    /* [in] */ Store_LockMode lockMode,
+    /* [out] */ size_t* objectHandle,
+    /* [out] */ Buffer* value,
+    /* [out] */ int64_t* versionSequenceNumber,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [out] */ BOOL* found,
+    /* [in] */ fnNotifyGetAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     u16string u16key((char16_t*)key);
 
@@ -298,16 +298,16 @@ HRESULT MOCK_Store_ConditionalGetAsync(
 }
 
 HRESULT MOCK_Store_ContainsKeyAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    LPCWSTR key,
-    int64_t timeout,
-    Store_LockMode lockMode,
-    CancellationTokenSourceHandle* cts,
-    BOOL* found,
-    fnNotifyContainsKeyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR key,
+    /* [in] */ int64_t timeout,
+    /* [in] */ Store_LockMode lockMode,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [out] */ BOOL* found,
+    /* [in] */ fnNotifyContainsKeyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     u16string u16key((char16_t*)key);
     
@@ -384,14 +384,14 @@ private :
 };
 
 HRESULT MOCK_Store_CreateKeyEnumeratorAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    LPCWSTR firstKey,
-    LPCWSTR lastKey,
-    StoreKeyEnumeratorHandle* enumerator,
-    fnNotifyCreateKeyEnumeratorAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR firstKey,
+    /* [in] */ LPCWSTR lastKey,
+    /* [out] */ StoreKeyEnumeratorHandle* enumerator,
+    /* [in] */ fnNotifyCreateKeyEnumeratorAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     *enumerator = NULL;
     *synchronousComplete = false;
@@ -421,12 +421,12 @@ void MOCK_StoreKeyEnumerator_Release(StoreKeyEnumeratorHandle enumerator)
 }
 
 HRESULT MOCK_Store_CreateEnumeratorAsync(
-    StateProviderHandle stateProvider,
-    TransactionHandle txn,
-    StoreKeyValueAsyncEnumeratorHandle* enumerator,
-    fnNotifyCreateEnumeratorAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ TransactionHandle txn,
+    /* [out] */ StoreKeyValueAsyncEnumeratorHandle* enumerator,
+    /* [in] */ fnNotifyCreateEnumeratorAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     *enumerator = NULL;
     *synchronousComplete = false;
@@ -435,14 +435,14 @@ HRESULT MOCK_Store_CreateEnumeratorAsync(
 }
 
 HRESULT MOCK_Store_CreateRangedEnumeratorAsync(
-    StoreHandle store,
-    TransactionHandle txn,
-    LPCWSTR firstKey,
-    LPCWSTR lastKey,
-    StoreKeyValueAsyncEnumeratorHandle* enumerator,
-    fnNotifyCreateEnumeratorAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StoreHandle store,
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ LPCWSTR firstKey,
+    /* [in] */ LPCWSTR lastKey,
+    /* [out] */ StoreKeyValueAsyncEnumeratorHandle* enumerator,
+    /* [in] */ fnNotifyCreateEnumeratorAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     *enumerator = NULL;
     *synchronousComplete = false;
@@ -453,7 +453,7 @@ HRESULT MOCK_Store_CreateRangedEnumeratorAsync(
 }
 
 void MOCK_StoreKeyValueEnumerator_Release(
-    StoreKeyValueAsyncEnumeratorHandle enumerator)
+    /* [in] */ StoreKeyValueAsyncEnumeratorHandle enumerator)
 {
     KeyEnumerator *pEnumerator = (KeyEnumerator *)enumerator;
 
@@ -461,16 +461,16 @@ void MOCK_StoreKeyValueEnumerator_Release(
 }
 
 HRESULT MOCK_StoreKeyValueEnumerator_MoveNextAsync(
-    StoreKeyValueAsyncEnumeratorHandle enumerator,
-    CancellationTokenSourceHandle* cts,
-    BOOL* advanced,
-    LPCWSTR* key,
-    size_t* objectHandle,
-    Buffer* value,
-    int64_t* versionSequenceNumber,
-    fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ StoreKeyValueAsyncEnumeratorHandle enumerator,
+    /* [out] */ CancellationTokenSourceHandle* cts,
+    /* [out] */ BOOL* advanced,
+    /* [out] */ LPCWSTR* key,
+    /* [out] */ size_t* objectHandle,
+    /* [out] */ Buffer* value,
+    /* [out] */ int64_t* versionSequenceNumber,
+    /* [in] */ fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     KeyEnumerator *pEnumerator = (KeyEnumerator *)enumerator;
     *advanced = pEnumerator->MoveNext();
@@ -493,39 +493,39 @@ void MOCK_CancellationTokenSource_Release(CancellationTokenSourceHandle cts) {}
 void MOCK_Buffer_Release(BufferHandle handle) {}
 
 HRESULT MOCK_Store_SetNotifyStoreChangeCallback(
-    StateProviderHandle stateProvider,
-    fnNotifyStoreChangeCallback callback,
-    fnCleanupContextCallback cleanupCallback,
-    void *ctx)
+    /* [in] */ StateProviderHandle stateProvider,
+    /* [in] */ fnNotifyStoreChangeCallback callback,
+    /* [in] */ fnCleanupContextCallback cleanupCallback,
+    /* [in] */ void *ctx)
 {
     return S_OK;
 }
 
 HRESULT MOCK_TxnReplicator_SetNotifyStateManagerChangeCallback(
-    TxnReplicatorHandle txnReplicator,
-    fnNotifyStateManagerChangeCallback callback,
-    fnCleanupContextCallback cleanupCallback,
-    void *ctx)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [in] */ fnNotifyStateManagerChangeCallback callback,
+    /* [in] */ fnCleanupContextCallback cleanupCallback,
+    /* [in] */ void *ctx)
 {
     return S_OK;
 }
 
 HRESULT MOCK_StateProvider_GetInfo(
-    StateProviderHandle stateProviderHandle,
-    LPCWSTR lang,
-    StateProvider_Info* stateProvider_Info)
+    /* [in] */ StateProviderHandle stateProviderHandle,
+    /* [in] */ LPCWSTR lang,
+    /* [out] */ StateProvider_Info* stateProvider_Info)
 {
     return S_OK;
 }
 
-void MOCK_AddRef(void* handle)
+void MOCK_AddRef(/* [in] */ void* handle)
 {
 
 }
 
 HRESULT MOCK_TxnReplicator_GetInfo(
-    TxnReplicatorHandle txnReplicator,
-    TxnReplicator_Info* info)
+    /* [in] */ TxnReplicatorHandle txnReplicator,
+    /* [in][out] */ TxnReplicator_Info* info)
 {
     info->LastStableSequenceNumber = 1000;
     info->LastCommittedSequenceNumber = 1000;

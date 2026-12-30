@@ -13,8 +13,8 @@ namespace Api
         ~IResolvedServicePartitionResult() {};
 
         virtual Common::ErrorCode GetPartition(
-            Common::ScopedHeap & heap,
-            FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) = 0;
+            /* [in][out] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) = 0;
 
         virtual Reliability::ServiceReplicaSet const& GetServiceReplicaSet() = 0;
         virtual Common::ErrorCode CompareVersion(IResolvedServicePartitionResultPtr other, Common::Win32Long *result) = 0;

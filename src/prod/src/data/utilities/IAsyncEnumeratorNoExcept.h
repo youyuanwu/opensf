@@ -23,8 +23,8 @@ namespace Data
             // Returns STATUS_NOT_FOUND if the enumerator passed the end of the collection
             //
             virtual ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                T & result) noexcept = 0;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ T & result) noexcept = 0;
             
             //
             // Sets the enumerator to its initial position, which is before the first element

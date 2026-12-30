@@ -10,7 +10,7 @@ import opensf.servicemodel.modelv2;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
-void ApplicationScopedVolumeProvider::WriteToTextWriter(TextWriter & w, Enum const & val)
+void ApplicationScopedVolumeProvider::WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & val)
 {
     switch (val)
     {

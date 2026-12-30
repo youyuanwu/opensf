@@ -25,7 +25,7 @@ namespace Management
         public:
             virtual ~TokenValidationServiceAgent();
 
-            static Common::ErrorCode Create(std::shared_ptr<TokenValidationServiceAgent> & result);
+            static Common::ErrorCode Create(/* [out] */ std::shared_ptr<TokenValidationServiceAgent> & result);
 
             __declspec(property(get=get_TraceId)) std::wstring const & TraceId;
             std::wstring const & get_TraceId() const { return NodeTraceComponent::TraceId; }
@@ -36,7 +36,7 @@ namespace Management
                 ::FABRIC_PARTITION_ID,
                 ::FABRIC_REPLICA_ID,
                 Api::ITokenValidationServicePtr const &,  
-                std::wstring & serviceAddress);
+                /* [out] */ std::wstring & serviceAddress);
 
             virtual void UnregisterTokenValidationService(
                 ::FABRIC_PARTITION_ID,
@@ -46,18 +46,18 @@ namespace Management
         private:
            TokenValidationServiceAgent(
                  Federation::NodeInstance const & nodeInstance,
-                Transport::IpcClient & ipcClient,
+                /* [in] */ Transport::IpcClient & ipcClient,
                 Common::ComPointer<IFabricRuntime> const & runtimeCPtr);
 
            void GetTokenServiceMetadata(Api::ITokenValidationServicePtr const &,
-                Transport::IpcReceiverContextUPtr & );
+                /* [in] */ Transport::IpcReceiverContextUPtr & );
            
            
            class DispatchMessageAsyncOperationBase;
            class ValidateTokenAsyncOperation;
 
             void ReplaceServiceLocation(SystemServices::SystemServiceLocation const & location);
-            void DispatchMessage(Api::ITokenValidationServicePtr const &, Transport::MessageUPtr &, Transport::IpcReceiverContextUPtr &);
+            void DispatchMessage(Api::ITokenValidationServicePtr const &, /* [in] */ Transport::MessageUPtr &, /* [in] */ Transport::IpcReceiverContextUPtr &);
             void OnDispatchMessageComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
             Common::ErrorCode Initialize();
 

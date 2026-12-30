@@ -30,7 +30,7 @@ ComGatewayResourceManagerAgentFactory::~ComGatewayResourceManagerAgentFactory()
 
 HRESULT ComGatewayResourceManagerAgentFactory::CreateFabricGatewayResourceManagerAgent(
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricGatewayResourceManagerAgent)
+    /* [out, retval][nullable_result] */ void ** fabricGatewayResourceManagerAgent)
 {
     if (riid != IID_IFabricGatewayResourceManagerAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricGatewayResourceManagerAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

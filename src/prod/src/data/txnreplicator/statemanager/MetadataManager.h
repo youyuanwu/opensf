@@ -45,9 +45,9 @@ namespace Data
             //
             // Port Note: Does not take ILoggingReplicator because it is not used.
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceType,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public: // In-flight transaction related APIs
             bool TryRemoveInflightTransaction(std::int64_t transactionId) noexcept;
@@ -56,47 +56,47 @@ namespace Data
              
         public:
             ktl::Awaitable<void> AcquireLockAndAddAsync(
-                KUri const & key,
-                Metadata & metadata,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ KUri const & key,
+                /* [in] */ Metadata & metadata,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             // Adds a new state provider metadata.
             // Note that the add can be Transient or Committed.
             bool TryAdd(
-                KUri const & key,
-                Metadata & metadata);
+                /* [in] */ KUri const & key,
+                /* [in] */ Metadata & metadata);
 
             // Add a soft deleted state provider.
             bool AddDeleted(
-                std::int64_t stateProviderId,
-                Metadata & metadata);
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ Metadata & metadata);
 
             // Add a soft deleted state provider.
             bool TryRemoveDeleted(
-                std::int64_t stateProviderId,
-                Metadata::SPtr & metadata);
+                /* [in] */ std::int64_t stateProviderId,
+                /* [out] */ Metadata::SPtr & metadata);
 
             // Checks if any State Provider exists (Transient + Committed)
             bool IsEmpty() const;
 
             // Check if State Provider exists (Committed only)
             bool ContainsKey(
-                KUri const & key,
-                bool allowTransientState = false) const;
+                /* [in] */ KUri const & key,
+                /* [in] */ bool allowTransientState = false) const;
 
             // Change: In managed code the GetMetadata logic is unnecessarily duplicated.
             bool TryGetMetadata(
-                KUri const & key,
-                bool allowTransientState,
-                Metadata::SPtr & result) const;
+                /* [in] */ KUri const & key,
+                /* [in] */ bool allowTransientState,
+                /* [out] */ Metadata::SPtr & result) const;
             bool TryGetMetadata(
-                std::int64_t stateProviderId,
-                Metadata::SPtr & result) const;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [out] */ Metadata::SPtr & result) const;
 
             bool TryGetDeletedMetadata(
-                std::int64_t stateProviderId,
-                Metadata::SPtr & metadata) const;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [out] */ Metadata::SPtr & metadata) const;
 
             // Get the Enumerator of active state providers collection.
             // The returned enumerator includes every metadata in InMemoryState, call with GetMetadataMoveNext() and Current()
@@ -104,52 +104,52 @@ namespace Data
             IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>>::SPtr GetMetadataCollection() const;
 
             ktl::StatusCode GetInMemoryMetadataArray(
-                StateProviderFilterMode::FilterMode filterMode,
-                std::vector<Metadata::CSPtr> & outputArray) const noexcept;
+                /* [in] */ StateProviderFilterMode::FilterMode filterMode,
+                /* [out] */ std::vector<Metadata::CSPtr> & outputArray) const noexcept;
 
             ktl::StatusCode GetDeletedMetadataArray(
-                std::vector<Metadata::SPtr> & outputArray) const noexcept;
+                /* [out] */ std::vector<Metadata::SPtr> & outputArray) const noexcept;
             ktl::StatusCode GetDeletedConstMetadataArray(
-                std::vector<Metadata::CSPtr> & outputArray) const noexcept;
+                /* [out] */ std::vector<Metadata::CSPtr> & outputArray) const noexcept;
 
             ktl::StatusCode MarkAllDeletedStateProviders(
-                MetadataMode::Enum metadataMode) noexcept;
+                /* [in] */ MetadataMode::Enum metadataMode) noexcept;
 
             //
             // Checks whether the input state provider id is deleted or stale
             //
             bool IsStateProviderDeletedOrStale(
-                std::int64_t stateProviderId,
-                MetadataMode::Enum filterMode) const;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ MetadataMode::Enum filterMode) const;
 
             //
             // Acquire read lock.
             //
             [[nodiscard]] ktl::Awaitable<ktl::StatusCode> LockForReadAsync(
-                KUri const & key,
-                std::int64_t stateProviderId,
-                TxnReplicator::TransactionBase const & transaction,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken,
-                StateManagerLockContext::SPtr & lockContextSPtr) noexcept;
+                /* [in] */ KUri const & key,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ TxnReplicator::TransactionBase const & transaction,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ StateManagerLockContext::SPtr & lockContextSPtr) noexcept;
 
             //
             // Acquire write lock.
             //
             [[nodiscard]] ktl::Awaitable<ktl::StatusCode> LockForWriteAsync(
-                KUri const & key,
-                std::int64_t stateProviderId,
-                TxnReplicator::TransactionBase const & transaction,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken,
-                StateManagerLockContext::SPtr & lockContextSPtr) noexcept;
+                /* [in] */ KUri const & key,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ TxnReplicator::TransactionBase const & transaction,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ StateManagerLockContext::SPtr & lockContextSPtr) noexcept;
 
             void MoveStateProvidersToDeletedList();
 
             ktl::Awaitable<Metadata::SPtr> ResurrectStateProviderAsync(
-                std::int64_t stateProviderId,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             /// <summary>
             /// Deletes state provider key from the dictionary. 
@@ -157,8 +157,8 @@ namespace Data
             /// Hence lock has already been acquired and no lock is needed.
             /// </summary>
             void SoftDelete(
-                KUri const & key,
-                MetadataMode::Enum metadataMode);
+                /* [in] */ KUri const & key,
+                /* [in] */ MetadataMode::Enum metadataMode);
 
             //
             // Release all the resources associated with the transaction.
@@ -167,25 +167,25 @@ namespace Data
             // If called during Abort code path, Apply could not have been called.
             //
             ktl::StatusCode Unlock(
-                StateManagerTransactionContext const & transactionContext) noexcept;
+                /* [in] */ StateManagerTransactionContext const & transactionContext) noexcept;
 
             bool GetChildrenMetadata(
-                std::int64_t parentId,
-                std::vector<Metadata::SPtr> & childrenMetadata) const;
+                /* [in] */ std::int64_t parentId,
+                /* [out] */ std::vector<Metadata::SPtr> & childrenMetadata) const;
 
             bool GetChildren(
-                std::int64_t parentId,
-                KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr & children) const;
+                /* [in] */ std::int64_t parentId,
+                /* [out] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr & children) const;
 
             void AddChild(
-                std::int64_t parentStateProviderId,
-                Metadata & childMetadata);
+                /* [in] */ std::int64_t parentStateProviderId,
+                /* [in] */ Metadata & childMetadata);
 
             bool TryRemoveParent(
-                std::int64_t parentStateProviderId,
-                std::vector<Metadata::SPtr> & childrenMetadata);
+                /* [in] */ std::int64_t parentStateProviderId,
+                /* [out] */ std::vector<Metadata::SPtr> & childrenMetadata);
 
-            void ResetTransientState(KUri const & stateProviderName);
+            void ResetTransientState(/* [in] */ KUri const & stateProviderName);
 
             void Dispose() override;
 
@@ -198,36 +198,36 @@ namespace Data
             // Query the Lock Manager.
             //
             bool TryGetLockContext(
-                KUri const & stateProviderName,
-                StateManagerLockContext::SPtr & lockContextSPtr) const;
+                /* [in] */ KUri const & stateProviderName,
+                /* [out] */ StateManagerLockContext::SPtr & lockContextSPtr) const;
 
         private: // Constructor
             NOFAIL MetadataManager(
-                Utilities::PartitionedReplicaId const & partitionedReplicId,
-                Utilities::ConcurrentSkipList<std::int64_t, Metadata::SPtr> & stateProviderIdMap,
-                Utilities::ConcurrentSkipList<std::int64_t, Metadata::SPtr> & deletedStateProviderIdMap,
-                Data::Utilities::ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
-                Data::Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept;
+                /* [in] */ Utilities::PartitionedReplicaId const & partitionedReplicId,
+                /* [in] */ Utilities::ConcurrentSkipList<std::int64_t, Metadata::SPtr> & stateProviderIdMap,
+                /* [in] */ Utilities::ConcurrentSkipList<std::int64_t, Metadata::SPtr> & deletedStateProviderIdMap,
+                /* [in] */ Data::Utilities::ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
+                /* [in] */ Data::Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept;
 
         private: // Private methods
             ktl::StatusCode TrackKeyLock(std::int64_t transactionId, KUri const& key) noexcept;
 
             bool DoesTransactionContainKeyLock(
-                std::int64_t transactionId,
-                KUri const & key) const;
+                /* [in] */ std::int64_t transactionId,
+                /* [in] */ KUri const & key) const;
 
             // 
             // Remove all resources held for a given state provider.
             // This includes removing the state provider and its lock.
             // 
             ktl::StatusCode Remove(
-                KUri const & stateProviderName,
-                std::int64_t stateProviderId,
-                std::int64_t transactionId) noexcept;
+                /* [in] */ KUri const & stateProviderName,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ std::int64_t transactionId) noexcept;
 
             ktl::StatusCode RemoveLock(
-                StateManagerLockContext & lockContext,
-                std::int64_t transactionId) noexcept;
+                /* [in] */ StateManagerLockContext & lockContext,
+                /* [in] */ std::int64_t transactionId) noexcept;
 
         private:
             // Maps state provider id to Metadata. Active only.

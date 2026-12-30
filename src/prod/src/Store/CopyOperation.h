@@ -85,7 +85,7 @@ namespace Store
         __declspec(property(get=get_FileStreamCopyOperationData)) std::unique_ptr<FileStreamCopyOperationData> const & FileStreamData;
         std::unique_ptr<FileStreamCopyOperationData> const & get_FileStreamCopyOperationData() const { return fileStreamCopyOperationDataUPtr_; }
 
-        Common::ErrorCode TakeReplicationOperations(std::vector<ReplicationOperation> & operations)
+        Common::ErrorCode TakeReplicationOperations(/* [out] */ std::vector<ReplicationOperation> & operations)
         {
             operations = move(operations_);
             return Common::ErrorCodeValue::Success;

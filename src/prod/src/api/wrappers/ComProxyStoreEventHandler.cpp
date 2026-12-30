@@ -36,12 +36,12 @@ namespace Api
         void OnDataLoss(void);
 
         Common::AsyncOperationSPtr BeginOnDataLoss(
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & state);
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & state);
 
         Common::ErrorCode EndOnDataLoss(
-            Common::AsyncOperationSPtr const & asyncOperation,
-            bool & isStateChanged);
+            /* [in] */ Common::AsyncOperationSPtr const & asyncOperation,
+            /* [out] */ bool & isStateChanged);
 
     private:
         class OnDataLossAsyncOperation;
@@ -66,9 +66,9 @@ namespace Api
 
     public:
         OnDataLossAsyncOperation(
-            IFabricStoreEventHandler2 & comImpl,
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent)
+            /* [in] */ IFabricStoreEventHandler2 & comImpl,
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & parent)
             : Common::ComProxyAsyncOperation(callback, parent)
             , comImpl_(comImpl)
             , status_(false)
@@ -160,8 +160,8 @@ namespace Api
     }
 
     Common::AsyncOperationSPtr ComProxyStoreEventHandler::BeginOnDataLoss(
-        Common::AsyncCallback const & callback,
-        Common::AsyncOperationSPtr const & state)
+        /* [in] */ Common::AsyncCallback const & callback,
+        /* [in] */ Common::AsyncOperationSPtr const & state)
     {
         ASSERT_IFNOT((comImpl_.GetRawPointer() == NULL) != (comImpl2_.GetRawPointer() == NULL), "Only one must be implemented.");
 
@@ -181,8 +181,8 @@ namespace Api
     }
 
     Common::ErrorCode ComProxyStoreEventHandler::EndOnDataLoss(
-        Common::AsyncOperationSPtr const & operation,
-        bool & status)
+        /* [in] */ Common::AsyncOperationSPtr const & operation,
+        /* [out] */ bool & status)
     {
         ASSERT_IFNOT((comImpl_.GetRawPointer() == NULL) != (comImpl2_.GetRawPointer() == NULL), "Only one must be implemented.");
 

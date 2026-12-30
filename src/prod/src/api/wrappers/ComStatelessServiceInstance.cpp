@@ -36,7 +36,7 @@ class ComStatelessServiceInstance::OpenOperationContext :
         ComAsyncOperationContext)
 
     public:
-        OpenOperationContext(ComStatelessServiceInstance & owner)
+        OpenOperationContext(/* [in] */ ComStatelessServiceInstance & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             partition_(),
@@ -49,9 +49,9 @@ class ComStatelessServiceInstance::OpenOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            IFabricStatelessServicePartition *partition,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ IFabricStatelessServicePartition *partition,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -62,7 +62,7 @@ class ComStatelessServiceInstance::OpenOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
         {
             if (context == NULL || serviceAddress == NULL) { return E_POINTER; }
 
@@ -127,7 +127,7 @@ class ComStatelessServiceInstance::CloseOperationContext :
         ComAsyncOperationContext)
 
     public:
-        CloseOperationContext(ComStatelessServiceInstance & owner)
+        CloseOperationContext(/* [in] */ ComStatelessServiceInstance & owner)
             : ComAsyncOperationContext(),
             owner_(owner)
         {
@@ -138,8 +138,8 @@ class ComStatelessServiceInstance::CloseOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -147,7 +147,7 @@ class ComStatelessServiceInstance::CloseOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(IFabricAsyncOperationContext * context)
+        static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 

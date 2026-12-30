@@ -29,11 +29,11 @@ namespace Federation
 
         void Stop();
 
-        void OnPToPOneWayMessage(Transport::MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext);
+        void OnPToPOneWayMessage(/* [in] */ Transport::MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext);
 
-        void OnPToPRequestMessage(Transport::MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext);
+        void OnPToPRequestMessage(/* [in] */ Transport::MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext);
 
-        void OnRoutedBroadcastMessage(Transport::MessageUPtr & message, BroadcastHeader && header, RequestReceiverContextUPtr & requestReceiverContext);
+        void OnRoutedBroadcastMessage(/* [in] */ Transport::MessageUPtr & message, BroadcastHeader && header, RequestReceiverContextUPtr & requestReceiverContext);
 
         void ProcessBroadcastAck(Transport::MessageId const & contextId, std::wstring const & ringName, NodeIdRange range, Common::ErrorCode error);
 
@@ -44,11 +44,11 @@ namespace Federation
 
         void InternalBroadcast(Transport::MessageUPtr && message, BroadcastHeader const & header);
 
-        BroadcastHeader AddBroadcastHeaders(Transport::Message & message, bool expectsReply, bool expectsAck);
+        BroadcastHeader AddBroadcastHeaders(/* [in] */ Transport::Message & message, bool expectsReply, bool expectsAck);
 
-        void ProcessBroadcastMessage(Transport::MessageUPtr & message, PartnerNodeSPtr const & hopFrom);
+        void ProcessBroadcastMessage(/* [in] */ Transport::MessageUPtr & message, PartnerNodeSPtr const & hopFrom);
 
-        bool DispatchBroadcastMessage(Transport::MessageUPtr & message, BroadcastHeader const & broadcastHeader, RequestReceiverContextUPtr && routedRequestContext = nullptr);
+        bool DispatchBroadcastMessage(/* [in] */ Transport::MessageUPtr & message, BroadcastHeader const & broadcastHeader, RequestReceiverContextUPtr && routedRequestContext = nullptr);
 
         void ForwardAndDispatch(Transport::MessageUPtr & message, PartnerNodeSPtr const & hopFrom, BroadcastHeader const & header, RequestReceiverContextUPtr && requestContext);
 
@@ -60,7 +60,7 @@ namespace Federation
 
         void RouteBroadcastMessageToHole(Transport::MessageUPtr && message, Transport::MessageId const & broadcastId, NodeIdRange nodeIdRange, Common::TimeSpan timeout);
 
-        void DispatchReplyMessage(Transport::Message & reply, Transport::MessageId const & broadcastId, NodeIdRange const & range);
+        void DispatchReplyMessage(/* [in] */ Transport::Message & reply, Transport::MessageId const & broadcastId, NodeIdRange const & range);
 
         void OnBroadcastCompleted(Transport::MessageId const & broadcastId);
 

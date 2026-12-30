@@ -52,10 +52,10 @@ public:
     static
     ktl::StatusCode
     Create(
-        std::uint32_t Size,
-        KBuffer::SPtr& Buffer,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in] */ std::uint32_t Size,
+        /* [out] */ KBuffer::SPtr& Buffer,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     /*++
@@ -82,10 +82,10 @@ public:
     static
     ktl::StatusCode
     Create(
-        KUniquePtr<std::uint8_t>& AllocationToUse,
-        KBuffer::SPtr& Buffer,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse,
+        /* [out] */ KBuffer::SPtr& Buffer,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
         /*++
@@ -117,12 +117,12 @@ public:
     static
     ktl::StatusCode
     CreateOrCopyFrom(
-        KBuffer::SPtr& TargetBuffer,
-        KBuffer const & SourceBuffer,
-        std::uint32_t SourceOffset,
-        std::uint32_t Length,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in][out] */ KBuffer::SPtr& TargetBuffer,
+        /* [in] */ KBuffer const & SourceBuffer,
+        /* [in] */ std::uint32_t SourceOffset,
+        /* [in] */ std::uint32_t Length,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     /*++
@@ -151,10 +151,10 @@ public:
     static
     ktl::StatusCode
     CreateOrCopy(
-        KBuffer::SPtr& TargetBuffer,
-        KBuffer const * SourceBuffer,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in][out] */ KBuffer::SPtr& TargetBuffer,
+        /* [in][optional] */ KBuffer const * SourceBuffer,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     /*++
@@ -185,18 +185,18 @@ public:
     static
     ktl::StatusCode
     CreateOrCopy(
-        KBuffer::SPtr& TargetBuffer,
-        /* SourceBufferSize bytes */ const void* SourceBuffer,
-        std::uint32_t SourceBufferSize,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in][out] */ KBuffer::SPtr& TargetBuffer,
+        /* [in][byte_count(SourceBufferSize)] */ const void* SourceBuffer,
+        /* [in] */ std::uint32_t SourceBufferSize,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     virtual ktl::StatusCode
     SetSize(
-        std::uint32_t NewSize,
-        bool PreserveOldContents = false,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in] */ std::uint32_t NewSize,
+        /* [in] */ bool PreserveOldContents = false,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) = 0;
 
     virtual void const *
@@ -213,38 +213,38 @@ public:
 
     virtual void
     Zero(
-        std::uint32_t Offset,
-        std::uint32_t Length
+        /* [in] */ std::uint32_t Offset,
+        /* [in] */ std::uint32_t Length
         ) = 0;
 
     virtual void
     CopyFrom(
-        std::uint32_t TargetOffset,
-        KBuffer const & SourceBuffer,
-        std::uint32_t SourceOffset,
-        std::uint32_t Length
+        /* [in] */ std::uint32_t TargetOffset,
+        /* [in] */ KBuffer const & SourceBuffer,
+        /* [in] */ std::uint32_t SourceOffset,
+        /* [in] */ std::uint32_t Length
         ) = 0;
 
     virtual ktl::StatusCode
     CloneFrom(
-        KBuffer const & SourceBuffer,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in] */ KBuffer const & SourceBuffer,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) = 0;        
 
     virtual void
     Move(
-        std::uint32_t TargetOffset,
-        std::uint32_t SourceOffset,
-        std::uint32_t Length
+        /* [in] */ std::uint32_t TargetOffset,
+        /* [in] */ std::uint32_t SourceOffset,
+        /* [in] */ std::uint32_t Length
         ) = 0;
 
     virtual bool
     operator==(
-        KBuffer const& Right
+        /* [in] */ KBuffer const& Right
         ) = 0;
         
     virtual bool
     operator!=(
-        KBuffer const & Right
+        /* [in] */ KBuffer const & Right
         ) = 0;
 };

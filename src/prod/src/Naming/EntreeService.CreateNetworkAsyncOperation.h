@@ -13,7 +13,7 @@ namespace Naming
         static const std::wstring TraceId;
 
         CreateNetworkAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback, 

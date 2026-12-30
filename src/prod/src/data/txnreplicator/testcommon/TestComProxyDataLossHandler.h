@@ -23,8 +23,8 @@ namespace TxnReplicator
 
         public:
             static Common::ComPointer<IFabricDataLossHandler> Create(
-                KAllocator & allocator,
-                TxnReplicator::IDataLossHandler * const dataLossHandler = nullptr);
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler = nullptr);
 
             STDMETHOD_(HRESULT, BeginOnDataLoss)(
                 /* [in] */ IFabricAsyncOperationCallback * callback,
@@ -37,7 +37,7 @@ namespace TxnReplicator
         private:
             // Constructor
             TestComProxyDataLossHandler(
-                TxnReplicator::IDataLossHandler * const dataLossHandler);
+                /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler);
 
         private:
             // Parent. Note that this can be pointing at nullptr.

@@ -474,7 +474,7 @@ namespace Reliability
             void FinishBuildIdleReplica(
                 Replica & replica, 
                 FailoverUnitEntityExecutionContext & executionContext, 
-                bool & sendToFM);
+                /* [out] */ bool & sendToFM);
 
             void StartRemoveIdleReplica(Replica & replica);
             void FinishRemoveIdleReplica(Replica & replica);
@@ -526,7 +526,7 @@ namespace Reliability
             bool TryComposeFMMessage(
                 Federation::NodeInstance const & nodeInstance,
                 Common::StopwatchTime now,
-                Communication::FMMessageData & description) const;
+                /* [out] */ Communication::FMMessageData & description) const;
 
             void OnFMMessageSent(
                 Common::StopwatchTime now,
@@ -736,7 +736,7 @@ namespace Reliability
             void StartPhase1GetLSN(FailoverUnitEntityExecutionContext & executionContext);
             void UpdateStateAndSendGetLSNMessage(Infrastructure::StateMachineActionQueue & actionQueue);
             bool SendPhase1GetLSNMessage(Replica const & replica, Infrastructure::StateMachineActionQueue & actionQueue) const;
-            ReconfigurationProgressStages::Enum CheckPhase1GetLSNProgress(int64 & primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
+            ReconfigurationProgressStages::Enum CheckPhase1GetLSNProgress(/* [out] */ int64 & primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
             bool CheckDataLossAtPhase1GetLSN(ReplicaSetCountsAtGetLsn const & pcCounter, ReplicaSetCountsAtGetLsn const & ccCounter, Infrastructure::StateMachineActionQueue & actionQueue);
             void FinishPhase1GetLSN(int64 primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
             bool IsRemoteReplicaRestartNeededAfterGetLsn(Replica const & remoteReplica) const;

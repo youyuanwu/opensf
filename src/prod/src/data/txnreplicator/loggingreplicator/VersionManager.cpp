@@ -51,7 +51,7 @@ VersionManager::~VersionManager()
 {
 }
 
-VersionManager::SPtr VersionManager::Create(KAllocator & allocator)
+VersionManager::SPtr VersionManager::Create(/* [in] */ KAllocator & allocator)
 {
     VersionManager * pointer = _new(VERSION_MANAGER_TAG, allocator) VersionManager();
    
@@ -60,7 +60,7 @@ VersionManager::SPtr VersionManager::Create(KAllocator & allocator)
     return SPtr(pointer);
 }
 
-void VersionManager::Initialize(IVersionProvider & versionProvider)
+void VersionManager::Initialize(/* [in] */ IVersionProvider & versionProvider)
 {
     ktl::StatusCode status = versionProvider.GetWeakIfRef(versionProviderSPtr_);
     THROW_ON_FAILURE(status);
@@ -78,14 +78,14 @@ void VersionManager::Reuse()
     lastDispatchingBarrier_.Put(nullptr);
 }
 
-void VersionManager::UpdateDispatchingBarrierTask(CompletionTask & barrierTask)
+void VersionManager::UpdateDispatchingBarrierTask(/* [in] */ CompletionTask & barrierTask)
 {
     lastDispatchingBarrier_.Put(&barrierTask);
 }
 
 Awaitable<ktl::StatusCode> VersionManager::TryRemoveCheckpointAsync(
-    std::int64_t checkpointLSNToBeRemoved,
-    std::int64_t nextCheckpointLSN) noexcept
+    /* [in] */ std::int64_t checkpointLSNToBeRemoved,
+    /* [in] */ std::int64_t nextCheckpointLSN) noexcept
 {
     KShared$ApiEntry();
 
@@ -120,10 +120,10 @@ Awaitable<ktl::StatusCode> VersionManager::TryRemoveCheckpointAsync(
 }
 
 ktl::StatusCode VersionManager::TryRemoveVersion(
-    std::int64_t stateProviderId,
-    std::int64_t commitLSN,
-    std::int64_t nextCommitLSN,
-    TryRemoveVersionResult::SPtr & result) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t commitLSN,
+    /* [in] */ std::int64_t nextCommitLSN,
+    /* [out] */ TryRemoveVersionResult::SPtr & result) noexcept
 {
     result = nullptr;
 
@@ -193,7 +193,7 @@ ktl::StatusCode VersionManager::TryRemoveVersion(
     return status;
 }
 
-Awaitable<ktl::StatusCode> VersionManager::RegisterAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept
+Awaitable<ktl::StatusCode> VersionManager::RegisterAsync(/* [out] */ FABRIC_SEQUENCE_NUMBER & vsn) noexcept
 {
     KShared$ApiEntry();
 
@@ -239,7 +239,7 @@ Awaitable<ktl::StatusCode> VersionManager::RegisterAsync(FABRIC_SEQUENCE_NUMBER 
     co_return status;
 }
 
-ktl::StatusCode VersionManager::UnRegister(FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept
+ktl::StatusCode VersionManager::UnRegister(/* [in] */ FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept
 {
     AwaitableCompletionSource<std::int64_t>::SPtr notification = nullptr;
 
@@ -265,9 +265,9 @@ ktl::StatusCode VersionManager::UnRegister(FABRIC_SEQUENCE_NUMBER visibilityVers
 }
 
 bool VersionManager::Test_VerifyState(
-    std::int32_t versionCount,
-    std::int32_t notificationCount,
-    std::int32_t registeredNotificationsCount)
+    /* [in] */ std::int32_t versionCount,
+    /* [in] */ std::int32_t notificationCount,
+    /* [in] */ std::int32_t registeredNotificationsCount)
 {
     std::shared_lock guard(versionListLock_);
     size_t count = 0;
@@ -283,8 +283,8 @@ VersionManager::Versions::const_iterator VersionManager::FirstBlockingReader(std
 }
 
 Task VersionManager::ProcessNotificationTask(
-    AwaitableCompletionSource<std::int64_t> & acs,
-    NotificationKey & key)
+    /* [in] */ AwaitableCompletionSource<std::int64_t> & acs,
+    /* [in] */ NotificationKey & key)
 {
     KShared$ApiEntry();
 

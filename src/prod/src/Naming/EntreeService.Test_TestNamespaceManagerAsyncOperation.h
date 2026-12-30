@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         Test_TestNamespaceManagerAsyncOperation(
-            GatewayProperties &,
+            /* [in] */ GatewayProperties &,
             Transport::MessageUPtr &&,
             Common::TimeSpan timeout,
             Common::AsyncCallback const &,

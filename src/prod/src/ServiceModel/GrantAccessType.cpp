@@ -14,7 +14,7 @@ using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void GrantAccessType::WriteToTextWriter(TextWriter & w, GrantAccessType::Enum const & val)
+void GrantAccessType::WriteToTextWriter(/* [in] */ TextWriter & w, GrantAccessType::Enum const & val)
 {
     switch (val)
     {

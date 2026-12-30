@@ -40,8 +40,8 @@ ContainerDeactivationArgs::ContainerDeactivationArgs(
 }
 
 ErrorCode ContainerDeactivationArgs::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_DEACTIVATION_ARGS & fabricDeactivationArgs) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_DEACTIVATION_ARGS & fabricDeactivationArgs) const
 {
     fabricDeactivationArgs.ContainerName = heap.AddString(this->ContainerName);
     fabricDeactivationArgs.ConfiguredForAutoRemove = this->ConfiguredForAutoRemove;

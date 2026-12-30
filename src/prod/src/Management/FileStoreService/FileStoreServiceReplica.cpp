@@ -33,7 +33,7 @@ FileStoreServiceReplica::FileStoreServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     wstring const & serviceName,
-    ServiceRoutingAgentProxy & routingAgentProxy,
+    /* [in] */ ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     NodeInfo const & nodeInfo,
     FileStoreServiceFactoryHolder const & factoryHolder)
@@ -195,7 +195,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
+ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
 {
     WriteInfo(
         TraceComponent,
@@ -365,8 +365,8 @@ void FileStoreServiceReplica::OnAbort()
 //
 
 AsyncOperationSPtr FileStoreServiceReplica::BeginOnDataLoss(
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & parent)
+    /* [in] */ AsyncCallback const & callback,
+    /* [in] */ AsyncOperationSPtr const & parent)
 {
     RequestManagerSPtr requestManager;
     {
@@ -386,8 +386,8 @@ AsyncOperationSPtr FileStoreServiceReplica::BeginOnDataLoss(
 }
 
 ErrorCode FileStoreServiceReplica::EndOnDataLoss(
-    AsyncOperationSPtr const & operation,
-    bool & isStateChanged)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [out] */ bool & isStateChanged)
 {
     RequestManagerSPtr requestManager;
     {
@@ -540,7 +540,7 @@ void FileStoreServiceReplica::RequestMessageHandler(
     }
 }
 
-ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(int64 & sequenceNumber)
+ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(/* [out] */ int64 & sequenceNumber)
 {
     ErrorCode error;
     ManualResetEvent operationDone;

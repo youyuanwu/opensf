@@ -54,7 +54,7 @@ namespace ServiceModel
 
         DeployServicePackageToNodeMessage const & operator= (DeployServicePackageToNodeMessage && other);
 
-        Common::ErrorCode GetSharingPoliciesFromRest(std::wstring & result);
+        Common::ErrorCode GetSharingPoliciesFromRest(/* [out] */ std::wstring & result);
 
         FABRIC_FIELDS_05(serviceManifestName_, applicationTypeName_, applicationTypeVersion_, nodeName_, packageSharingPolicies_)
 

@@ -98,7 +98,7 @@ class ComTransaction::CommitOperationContext :
         ComAsyncOperationContext)
 
     public:
-        CommitOperationContext(ComTransaction & owner)
+        CommitOperationContext(/* [in] */ ComTransaction & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             commitSequenceNumber_(),
@@ -111,9 +111,9 @@ class ComTransaction::CommitOperationContext :
         }
 
         HRESULT Initialize(
-            ComponentRootSPtr const & rootSPtr,
-            DWORD timeoutMilliseconds,
-            IFabricAsyncOperationCallback * callback)
+            /* [in] */ ComponentRootSPtr const & rootSPtr,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -124,8 +124,8 @@ class ComTransaction::CommitOperationContext :
         }
 
         static HRESULT End(
-            IFabricAsyncOperationContext * context,
-            FABRIC_SEQUENCE_NUMBER *commitSequenceNumber)
+            /* [in] */ IFabricAsyncOperationContext * context,
+            /* [out] */ FABRIC_SEQUENCE_NUMBER *commitSequenceNumber)
         {
             if (context == NULL || commitSequenceNumber == NULL) { return E_POINTER; }
 

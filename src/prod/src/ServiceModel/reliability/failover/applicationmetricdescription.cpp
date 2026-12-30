@@ -87,7 +87,7 @@ bool ApplicationMetricDescription::operator != (ApplicationMetricDescription con
     return !(*this == other);
 }
 
-Common::ErrorCode ApplicationMetricDescription::FromPublicApi(FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription)
+Common::ErrorCode ApplicationMetricDescription::FromPublicApi(/* [in] */ FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription)
 {
     auto hr = StringUtility::LpcwstrToWstring(nativeDescription.Name, false, name_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
@@ -99,7 +99,7 @@ Common::ErrorCode ApplicationMetricDescription::FromPublicApi(FABRIC_APPLICATION
     return ErrorCode::Success();
 }
 
-bool ApplicationMetricDescription::TryValidate(wstring & validationErrorMessage, uint maximumNodes) const
+bool ApplicationMetricDescription::TryValidate(/* [out] */ wstring & validationErrorMessage, uint maximumNodes) const
 {
     if (name_.size() == 0)
     {

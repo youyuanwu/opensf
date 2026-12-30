@@ -91,7 +91,7 @@ namespace Common
         return Uri::IsPrefixOf(other);
     }
 
-    bool NamingUri::TryParse(std::wstring const & input, NamingUri & output)
+    bool NamingUri::TryParse(std::wstring const & input, /* [out] */ NamingUri & output)
     {
         if (StringUtility::StartsWith<std::wstring>(input, InvalidRootNamingUriString))
         {
@@ -111,7 +111,7 @@ namespace Common
         return false;
     }
 
-    bool NamingUri::TryParse(FABRIC_URI name, NamingUri & output)
+    bool NamingUri::TryParse(FABRIC_URI name, /* [out] */ NamingUri & output)
     {
         if (name == NULL)
         {
@@ -126,7 +126,7 @@ namespace Common
     SfResult NamingUri::TryParse(
         FABRIC_URI name,
         std::wstring const & traceId,
-        NamingUri & nameUri)
+        /* [out] */ NamingUri & nameUri)
     {
         // Validate and parse the input name pointer
         if (name == NULL)
@@ -163,7 +163,7 @@ namespace Common
     ErrorCode NamingUri::TryParse(
         FABRIC_URI name,
         StringLiteral const & parameterName,
-        NamingUri & nameUri)
+        /* [in][out] */ NamingUri & nameUri)
     {
         // Validate and parse the input name pointer
         if (name == NULL)
@@ -200,7 +200,7 @@ namespace Common
     ErrorCode NamingUri::TryParse(
         std::wstring const & nameText,
         std::wstring const & traceId,
-        NamingUri & nameUri)
+        /* [out] */ NamingUri & nameUri)
     {
         auto error = ParameterValidator::IsValid(
             nameText.c_str(),
@@ -319,7 +319,7 @@ namespace Common
         return ErrorCode::Success();
     }
 
-    bool NamingUri::TryCombine(std::wstring const & path, NamingUri & result) const
+    bool NamingUri::TryCombine(std::wstring const & path, /* [out] */ NamingUri & result) const
     {
         wstring temp(this->ToString());
 
@@ -350,7 +350,7 @@ namespace Common
         return result;
     }
 
-    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, std::wstring &escapedId)
+    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, /* [in][out] */ std::wstring &escapedId)
     {
         std::wstring temp = name;
         StringUtility::TrimLeading<std::wstring>(temp, NamingUri::RootNamingUriString);
@@ -359,7 +359,7 @@ namespace Common
         return EscapeString(temp, escapedId);
     }
 
-    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, bool useDelimiter, std::wstring &escapedId)
+    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, bool useDelimiter, /* [in][out] */ std::wstring &escapedId)
     {
         std::wstring temp = name;
         std::wstring tempId;
@@ -372,7 +372,7 @@ namespace Common
         return EscapeString(tempId, escapedId);
     }
 
-    ErrorCode NamingUri::IdToFabricName(std::wstring const& scheme, std::wstring const& id, std::wstring &name)
+    ErrorCode NamingUri::IdToFabricName(std::wstring const& scheme, std::wstring const& id, /* [in][out] */ std::wstring &name)
     {
         ASSERT_IF(scheme.empty(), "IdToFabricName - scheme cannot be empty");
 
@@ -452,7 +452,7 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode NamingUri::EscapeString(std::wstring const & input, std::wstring &output)
+    ErrorCode NamingUri::EscapeString(std::wstring const & input, /* [in][out] */ std::wstring &output)
     {
 #if defined(PLATFORM_UNIX)
         std::wstring protocol;
@@ -518,7 +518,7 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode NamingUri::UnescapeString(std::wstring const& input, std::wstring& output)
+    ErrorCode NamingUri::UnescapeString(std::wstring const& input, /* [in][out] */ std::wstring& output)
     {
 #if defined(PLATFORM_UNIX)
         std::wstring protocol;

@@ -549,7 +549,7 @@ wstring ReplicationSession::ToString() const
     return content;
 }
 
-void ReplicationSession::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicationSession::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "\r\n{0}->{1}: {2}\t{3} acksSkipped={4} IsIdleFaultedDueToSlowProgress={5} IsActiveFaultedDueToSlowProgress={6}\r\n",

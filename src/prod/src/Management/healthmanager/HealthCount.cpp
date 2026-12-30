@@ -112,7 +112,7 @@ FABRIC_HEALTH_STATE HealthCount::GetHealthState(unsigned char maxPercentUnhealth
     return FABRIC_HEALTH_STATE_ERROR;
 }
 
-void HealthCount::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthCount::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("ok:{0}/w:{1}/e:{2}", okCount_, warningCount_, errorCount_);
 }

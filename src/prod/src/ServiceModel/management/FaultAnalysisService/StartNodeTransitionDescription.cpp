@@ -144,7 +144,7 @@ Common::ErrorCode StartNodeTransitionDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StartNodeTransitionDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_DESCRIPTION & result) const
+void StartNodeTransitionDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_NODE_TRANSITION_DESCRIPTION & result) const
 {
     if (nodeTransitionType_ == FABRIC_NODE_TRANSITION_TYPE_START)
     {

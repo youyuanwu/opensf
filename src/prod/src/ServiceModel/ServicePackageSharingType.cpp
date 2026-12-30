@@ -40,7 +40,7 @@ void ServicePackageSharingType::WriteToTextWriter(TextWriter & w, Enum const & v
     }
 }
 
-ErrorCode ServicePackageSharingType::FromString(wstring const & value, Enum & val)
+ErrorCode ServicePackageSharingType::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"None")
     {
@@ -78,7 +78,7 @@ ErrorCode ServicePackageSharingType::FromString(wstring const & value, Enum & va
     }
 }
 
-ErrorCode ServicePackageSharingType::FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE value, Enum & val)
+ErrorCode ServicePackageSharingType::FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE value, /* [out] */ Enum & val)
 {
     if(value == FABRIC_PACKAGE_SHARING_POLICY_SCOPE_NONE)
     {
@@ -111,7 +111,7 @@ ErrorCode ServicePackageSharingType::FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SC
     }
 }
 
-ErrorCode ServicePackageSharingType::ToPublic(Enum const & value, FABRIC_PACKAGE_SHARING_POLICY_SCOPE & val)
+ErrorCode ServicePackageSharingType::ToPublic(Enum const & value, /* [out] */ FABRIC_PACKAGE_SHARING_POLICY_SCOPE & val)
 {
     switch (value)
     {

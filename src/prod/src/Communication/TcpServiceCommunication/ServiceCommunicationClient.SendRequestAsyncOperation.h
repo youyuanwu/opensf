@@ -20,7 +20,7 @@ namespace Communication
 
         public:
             SendRequestAsyncOperation(
-                ServiceCommunicationClient  & client,
+                /* [in] */ ServiceCommunicationClient  & client,
                 Transport::MessageUPtr && message,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
@@ -28,7 +28,7 @@ namespace Communication
 
             virtual ~SendRequestAsyncOperation() {}
 
-            static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply);
+            static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply);
 
         protected:
 

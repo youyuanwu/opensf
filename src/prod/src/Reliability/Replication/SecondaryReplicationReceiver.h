@@ -61,9 +61,9 @@ namespace Reliability
             }
             
             static std::wstring GetHealthReportWarningDescription(
-                OperationQueueUPtr const & queue,
-                uint const & queueUsage,
-                uint const & queueUsageThreshold);
+                /* [in] */ OperationQueueUPtr const & queue,
+                /* [in] */ uint const & queueUsage,
+                /* [in] */ uint const & queueUsageThreshold);
 
             void DiscardOutOfOrderOperations();
 
@@ -96,24 +96,24 @@ namespace Reliability
             void ProcessStartCopyOperation(
                 FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber,
                 FABRIC_EPOCH const & startCopyEpoch,
-                bool & progressDone);
+                /* [out] */ bool & progressDone);
 
             bool ProcessReplicationOperation(
                 std::vector<ComOperationCPtr> && batchOperation, 
                 FABRIC_SEQUENCE_NUMBER completedSequenceNumber,
-                bool & checkForceSendAck);
+                /* [out] */ bool & checkForceSendAck);
 
             bool OnAckReplicationOperation(
                 ComOperation const & operation,
-                ProgressVectorEntryUPtr & pendingUpdateEpoch);
+                /* [out] */ ProgressVectorEntryUPtr & pendingUpdateEpoch);
 
             void OnAckEndOfStreamOperation(ComOperation const & operation);
 
             void UpdateStateProviderEpochDone(bool closeInProgress);
 
             void GetAck(
-                FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
-                FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN);
 
             FABRIC_SEQUENCE_NUMBER GetAckProgress();
         
@@ -135,9 +135,9 @@ namespace Reliability
                         
             void UpdateEpochIfNeededCallerHoldsLock(
                 ComOperationCPtr const & operation,
-                bool & needFullBarrier);
+                /* [out] */ bool & needFullBarrier);
             bool TryDispatchReplication(
-                bool & checkForceSendAck);
+                /* [out] */ bool & checkForceSendAck);
 
             void CleanQueue(
                 Common::ComponentRoot const & root,

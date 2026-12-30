@@ -27,7 +27,7 @@ namespace Common
         }
 
         RootedObjectWeakHolder(
-            TRootedObject & rootedObject,
+            /* [in] */ TRootedObject & rootedObject,
             ComponentRootSPtr const & root) 
             : root_(root),
             rootedObject_(rootedObject)

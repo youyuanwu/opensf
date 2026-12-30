@@ -577,7 +577,7 @@ IClaimsTokenAuthenticator * EntreeServiceProxy::CreateClaimsTokenAuthenticator()
 }
 
 void EntreeServiceProxy::ClaimsHandler(
-    IClaimsTokenAuthenticator *tokenAuthenticator,
+    /* [in] */ IClaimsTokenAuthenticator *tokenAuthenticator,
     wstring const& token,
     SecurityContextSPtr const& context)
 {
@@ -626,7 +626,7 @@ void EntreeServiceProxy::ValidateAadToken(
 }
 
 void EntreeServiceProxy::OnAuthenticateComplete(
-    IClaimsTokenAuthenticator *tokenAuthenticator,
+    /* [in] */ IClaimsTokenAuthenticator *tokenAuthenticator,
     AsyncOperationSPtr const& operation,
     SecurityContextSPtr const& context)
 {
@@ -674,8 +674,8 @@ AsyncOperationSPtr EntreeServiceProxy::BeginAuthenticate(
 
 ErrorCode EntreeServiceProxy::EndAuthenticate(
     AsyncOperationSPtr const& operation,
-    TimeSpan &expirationTime,
-    vector<Claim> &claimsList)
+    /* [out] */ TimeSpan &expirationTime,
+    /* [out] */ vector<Claim> &claimsList)
 {
     MessageUPtr replyMessage;
     auto error = EndProcessRequest(operation, replyMessage);
@@ -714,7 +714,7 @@ AsyncOperationSPtr EntreeServiceProxy::BeginProcessRequest(
 
 ErrorCode EntreeServiceProxy::EndProcessRequest(
     AsyncOperationSPtr const &operation,
-    MessageUPtr &reply)
+    /* [out] */ MessageUPtr &reply)
 {
     return proxyToEntreeServiceTransport_.EndSendToEntreeService(
         operation,
@@ -738,7 +738,7 @@ AsyncOperationSPtr EntreeServiceProxy::BeginReport(
 
 ErrorCode EntreeServiceProxy::EndReport(
     AsyncOperationSPtr const & operation,
-    MessageUPtr & reply)
+    /* [out] */ MessageUPtr & reply)
 {
     return proxyToEntreeServiceTransport_.EndSendToEntreeService(
         operation,

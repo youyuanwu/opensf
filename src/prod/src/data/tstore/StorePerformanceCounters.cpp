@@ -15,9 +15,9 @@ using namespace Data::TStore;
 INITIALIZE_COUNTER_SET(StorePerformanceCounters)
 
 StorePerformanceCountersSPtr StorePerformanceCounters::CreateInstance(
-    Common::Guid const& partitionId,
-    FABRIC_REPLICA_ID const& replicaId,
-    std::int64_t const& stateProviderId)
+    /* [in] */ Common::Guid const& partitionId,
+    /* [in] */ FABRIC_REPLICA_ID const& replicaId,
+    /* [in] */ std::int64_t const& stateProviderId)
 {
     std::wstring id;
     Common::StringWriter writer(id);

@@ -209,7 +209,7 @@ ErrorCode EntryPointDescription::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_D
     return ErrorCode::Success();
 }
 
-void EntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void EntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     publicDescription.Kind = EntryPointType::ToPublicApi(this->EntryPointType);
 

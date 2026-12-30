@@ -62,7 +62,7 @@ Common::ErrorCode StopNodeDescriptionInternal::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StopNodeDescriptionInternal::ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_INTERNAL & result) const
+void StopNodeDescriptionInternal::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_STOP_NODE_DESCRIPTION_INTERNAL & result) const
 {
     Trace.WriteInfo(TraceComponent, "Inside StopNodeDescriptionInternal::FromPublicApi");
 

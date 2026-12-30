@@ -13,10 +13,10 @@ using namespace ktl;
 using namespace Data::TStore;
 
 ktl::StatusCode PostMergeMetadataTableInformation::Create(
-    std::vector<std::uint32_t> deletedFileIds,
-    FileMetadata::SPtr newMergedFileSPtr, // Can be null
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ std::vector<std::uint32_t> deletedFileIds,
+    /* [in] */ FileMetadata::SPtr newMergedFileSPtr, // Can be null
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
     SPtr output = _new(POSTMERGEMETADATAINFO_TAG, allocator) PostMergeMetadataTableInformation(
@@ -38,8 +38,8 @@ ktl::StatusCode PostMergeMetadataTableInformation::Create(
 }
 
 PostMergeMetadataTableInformation::PostMergeMetadataTableInformation(
-    std::vector<std::uint32_t> deletedFileIds,
-    FileMetadata::SPtr newMergedFileSPtr)
+    /* [in] */ std::vector<std::uint32_t> deletedFileIds,
+    /* [in] */ FileMetadata::SPtr newMergedFileSPtr)
     : DeletedFileIds(std::move(deletedFileIds)),
       NewMergedFileSPtr(std::move(newMergedFileSPtr))
 {

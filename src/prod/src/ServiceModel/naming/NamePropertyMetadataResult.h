@@ -36,7 +36,7 @@ namespace Naming
         inline Common::NamingUri const & get_Name() const { return name_; }
         inline uint32 get_OperationIndex() const { return operationIndex_; }
 
-        void ToPublicApi(Common::ScopedHeap &, FABRIC_NAMED_PROPERTY_METADATA &) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_NAMED_PROPERTY_METADATA &) const;
 
         FABRIC_FIELDS_04(lastModifiedUtc_, sequenceNumber_, operationIndex_, name_);
 

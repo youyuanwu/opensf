@@ -63,7 +63,7 @@ ErrorCode ApplicationNetworkQueryDescription::FromPublicApi(FABRIC_APPLICATION_N
     return ErrorCode::Success();
 }
 
-void ApplicationNetworkQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void ApplicationNetworkQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     if (!applicationName_.IsRootNamingUri)
     {

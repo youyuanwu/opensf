@@ -71,8 +71,8 @@ ReplicaLoadInformationQueryResult const & ReplicaLoadInformationQueryResult::ope
 }
 
 void ReplicaLoadInformationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REPLICA_LOAD_INFORMATION & queryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICA_LOAD_INFORMATION & queryResult) const
 {
     queryResult.PartitionId = partitionId_.AsGUID();
     queryResult.ReplicaOrInstanceId = replicaOrInstanceId_;
@@ -92,7 +92,7 @@ void ReplicaLoadInformationQueryResult::ToPublicApi(
     queryResult.LoadMetricReports = loadMetricReportsList.GetRawPointer();
 }
 
-ErrorCode ReplicaLoadInformationQueryResult::FromPublicApi(FABRIC_REPLICA_LOAD_INFORMATION const& queryResult)
+ErrorCode ReplicaLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_REPLICA_LOAD_INFORMATION const& queryResult)
 {
     ErrorCode error = ErrorCode::Success();
     partitionId_ = Guid(queryResult.PartitionId);

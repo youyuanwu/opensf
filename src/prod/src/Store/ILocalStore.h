@@ -55,13 +55,13 @@ namespace Store
         // - SequenceNumberDeferred: Avoids writing the sequence number now because it will be updated
         //   later during this transaction.
         virtual Common::ErrorCode Insert(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & key,
-            void const * value,
-            size_t valueSizeInBytes,
-            FABRIC_SEQUENCE_NUMBER operationNumber = ILocalStore::OperationNumberUnspecified,
-            FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & key,
+            /* [in] */ void const * value,
+            /* [in] */ size_t valueSizeInBytes,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER operationNumber = ILocalStore::OperationNumberUnspecified,
+            /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
 
         // Updates an existing row.
         //
@@ -75,30 +75,30 @@ namespace Store
         // - SequenceNumberDeferred: Avoids writing the sequence number now because it will be updated
         //   later during this transaction.
         virtual Common::ErrorCode Update(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & key,
-            FABRIC_SEQUENCE_NUMBER checkOperationNumber,
-            std::wstring const & newKey,
-            void const * newValue,
-            size_t valueSizeInBytes,
-            FABRIC_SEQUENCE_NUMBER operationNumber = ILocalStore::OperationNumberUnspecified,
-            FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & key,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER checkOperationNumber,
+            /* [in] */ std::wstring const & newKey,
+            /* [in][optional] */ void const * newValue,
+            /* [in] */ size_t valueSizeInBytes,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER operationNumber = ILocalStore::OperationNumberUnspecified,
+            /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
 
         // Deletes an existing row.
         // checkSequenceNumber: If not 0, the update only occurs if the existing sequenceNumber
         //   matches checkSequenceNumber exactly.
         virtual Common::ErrorCode Delete(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & key,
-            FABRIC_SEQUENCE_NUMBER checkOperationNumber = ILocalStore::OperationNumberUnspecified) = 0;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & key,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER checkOperationNumber = ILocalStore::OperationNumberUnspecified) = 0;
 
         virtual Common::ErrorCode GetOperationLSN(
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            ::FABRIC_SEQUENCE_NUMBER & operationLSN)
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & operationLSN)
         {
             (void)transaction;
             (void)type;
@@ -134,16 +134,16 @@ namespace Store
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            ::FABRIC_SEQUENCE_NUMBER operationLSN) = 0;
+            /* [in] */ ::FABRIC_SEQUENCE_NUMBER operationLSN) = 0;
 
         virtual Common::ErrorCode CreateEnumerationByOperationLSN(
-            TransactionSPtr const & transaction,
-            FABRIC_SEQUENCE_NUMBER fromOperationNumber,
-            EnumerationSPtr & enumerationSPtr) = 0;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER fromOperationNumber,
+            /* [out] */ EnumerationSPtr & enumerationSPtr) = 0;
 
         virtual Common::ErrorCode GetLastChangeOperationLSN(
-            TransactionSPtr const & transaction,
-            ::FABRIC_SEQUENCE_NUMBER & operationLSN) = 0;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & operationLSN) = 0;
 
         /// <summary>
         /// Backs up the local store to the specified directory.
@@ -173,7 +173,7 @@ namespace Store
         // specific backup directory structure for backup and should override this function.
         virtual Common::ErrorCode MergeBackupChain(
             std::map<Common::Win32ULong, std::wstring> const & backupChainOrderedDirList,
-            std::wstring & mergedBackupDir)
+            /* [out] */ std::wstring & mergedBackupDir)
         {
             (void)backupChainOrderedDirList;
             (void)mergedBackupDir;
@@ -208,12 +208,12 @@ namespace Store
         // Query
         //
 
-        virtual Common::ErrorCode EstimateRowCount(size_t &)
+        virtual Common::ErrorCode EstimateRowCount(/* [out] */ size_t &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }
 
-        virtual Common::ErrorCode EstimateDbSizeBytes(size_t &)
+        virtual Common::ErrorCode EstimateDbSizeBytes(/* [out] */ size_t &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }

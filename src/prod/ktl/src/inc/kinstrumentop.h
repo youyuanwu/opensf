@@ -45,30 +45,30 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
     using Clock = std::chrono::steady_clock;
     
     public:
-        static ktl::StatusCode Create(KInstrumentedComponent::SPtr& IC,
-                               KAllocator& Allocator,
-                               std::uint32_t AllocationTag
+        static ktl::StatusCode Create(/* [out] */ KInstrumentedComponent::SPtr& IC,
+                               /* [in] */ KAllocator& Allocator,
+                               /* [in] */ std::uint32_t AllocationTag
             );
         
         static const std::uint32_t DefaultReportFrequency = 60 * 1000;   // every minute
         
         ktl::StatusCode SetComponentName(
-            std::wstring_view Component
+            /* [in] */ std::wstring_view Component
             );
         
         ktl::StatusCode SetComponentName(
-            std::wstring_view ComponentPrefix,
-            opensf::guid Guid
+            /* [in] */ std::wstring_view ComponentPrefix,
+            /* [in] */ opensf::guid Guid
             );
 
         ktl::StatusCode SetComponentName(
-            std::wstring_view ComponentPrefix,
-            opensf::guid Guid1,
-            opensf::guid Guid2
+            /* [in] */ std::wstring_view ComponentPrefix,
+            /* [in] */ opensf::guid Guid1,
+            /* [in] */ opensf::guid Guid2
             );
 
         inline void SetReportFrequency(
-            std::uint64_t ReportFrequency
+            /* [in] */ std::uint64_t ReportFrequency
         )
         {
             _ReportFrequency = ReportFrequency;
@@ -125,17 +125,17 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         }
 
         inline void GetResults(
-            std::uint64_t& SampleTime,
-            std::uint32_t& OperationCount,
-            std::uint64_t& OperationMinSize,
-            std::uint64_t& OperationMaxSize,
-            std::int64_t& OperationTotalSize,
-            std::int64_t& OperationTotalTime,
-            std::uint64_t& OperationMinTime,
-            std::uint64_t& OperationMaxTime,
-            std::int64_t& BetweenOperationTotalTime,
-            std::uint64_t& BetweenOperationMinTime,
-            std::uint64_t& BetweenOperationMaxTime
+            /* [out] */ std::uint64_t& SampleTime,
+            /* [out] */ std::uint32_t& OperationCount,
+            /* [out] */ std::uint64_t& OperationMinSize,
+            /* [out] */ std::uint64_t& OperationMaxSize,
+            /* [out] */ std::int64_t& OperationTotalSize,
+            /* [out] */ std::int64_t& OperationTotalTime,
+            /* [out] */ std::uint64_t& OperationMinTime,
+            /* [out] */ std::uint64_t& OperationMaxTime,
+            /* [out] */ std::int64_t& BetweenOperationTotalTime,
+            /* [out] */ std::uint64_t& BetweenOperationMinTime,
+            /* [out] */ std::uint64_t& BetweenOperationMaxTime
         )
         {
             auto const start = _SampleStartTime.load();
@@ -173,8 +173,8 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         }
         
         inline void AccountForOperationEnd(
-            std::uint64_t OperationTime,
-            std::uint64_t OperationSize
+            /* [in] */ std::uint64_t OperationTime,
+            /* [in] */ std::uint64_t OperationSize
         )
         {
             if (_SampleStartTime.load() == Clock::time_point{})
@@ -242,11 +242,11 @@ class KInstrumentedOperation
 {
     public:
         KInstrumentedOperation();
-        KInstrumentedOperation(KInstrumentedComponent& InstrumentedComponent);
+        KInstrumentedOperation(/* [in] */ KInstrumentedComponent& InstrumentedComponent);
         ~KInstrumentedOperation();
 
         inline void SetInstrumentedComponent(
-            KInstrumentedComponent& InstrumentedComponent
+            /* [in] */ KInstrumentedComponent& InstrumentedComponent
         )
         {
             _InstrumentedComponent = &InstrumentedComponent;
@@ -260,7 +260,7 @@ class KInstrumentedOperation
         }
 
         inline void EndOperation(
-            std::uint64_t Size
+            /* [in] */ std::uint64_t Size
             )
         {
             using namespace std::chrono;

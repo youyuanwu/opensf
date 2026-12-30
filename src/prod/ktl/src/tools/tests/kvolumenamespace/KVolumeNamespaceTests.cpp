@@ -36,13 +36,13 @@ class TestContext : public KAsyncContextBase {
         static
         NTSTATUS
         Create(
-            TestContext::SPtr& Context
+            /* [out] */ TestContext::SPtr& Context
             );
 
         VOID
         Completion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         NTSTATUS
@@ -70,7 +70,7 @@ TestContext::TestContext(
 
 NTSTATUS
 TestContext::Create(
-    TestContext::SPtr& Context
+    /* [out] */ TestContext::SPtr& Context
     )
 {
     TestContext* context;
@@ -87,8 +87,8 @@ TestContext::Create(
 
 VOID
 TestContext::Completion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -226,8 +226,8 @@ DeleteDirAsync(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = false)
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 CreateAFileAsync(
-    KWString& FileName,
-    KAllocator& Allocator
+    /* [in] */ KWString& FileName,
+    /* [in] */ KAllocator& Allocator
     )
 {
     NTSTATUS status;
@@ -246,8 +246,8 @@ CreateAFileAsync(
 
 ktl::Awaitable<NTSTATUS>
 VerifyAFileAsync(
-    KWString& FileName,
-    KAllocator& Allocator
+    /* [in] */ KWString& FileName,
+    /* [in] */ KAllocator& Allocator
     )
 {
     NTSTATUS status;
@@ -265,8 +265,8 @@ VerifyAFileAsync(
 
 ktl::Awaitable<NTSTATUS>
 DeleteAFileAsync(
-    KWString& FileName,
-    KAllocator& Allocator
+    /* [in] */ KWString& FileName,
+    /* [in] */ KAllocator& Allocator
     )
 {
     NTSTATUS status;
@@ -345,8 +345,8 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
 
 NTSTATUS
 CreateAFile(
-    KWString& FileName,
-    KAllocator& Allocator
+    /* [in] */ KWString& FileName,
+    /* [in] */ KAllocator& Allocator
     )
 {
     NTSTATUS status;
@@ -369,8 +369,8 @@ CreateAFile(
 
 NTSTATUS
 VerifyAFile(
-    KWString& FileName,
-    KAllocator& Allocator
+    /* [in] */ KWString& FileName,
+    /* [in] */ KAllocator& Allocator
     )
 {
     NTSTATUS status;
@@ -392,8 +392,8 @@ VerifyAFile(
 
 NTSTATUS
 DeleteAFile(
-    KWString& FileName,
-    KAllocator& Allocator
+    /* [in] */ KWString& FileName,
+    /* [in] */ KAllocator& Allocator
     )
 {
     NTSTATUS status;
@@ -411,8 +411,8 @@ DeleteAFile(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 TestRenameFilesAsync(
-    KAllocator& Allocator,
-    WCHAR* DirPath
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ WCHAR* DirPath
     )
 {
     //
@@ -604,8 +604,8 @@ TestRenameFilesAsync(
 
 NTSTATUS
 TestRenameFiles(
-    KAllocator& Allocator,
-    WCHAR* DirPath
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ WCHAR* DirPath
     )
 {
     //
@@ -1205,8 +1205,8 @@ Finish:
 #if defined(K_UseResumable)
 ktl::Awaitable<void>
 LongPathnameTestAsync(
-    KAllocator& Allocator,
-    WCHAR* DirPath
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ WCHAR* DirPath
     )
 {
     NTSTATUS status;

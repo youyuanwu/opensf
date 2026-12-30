@@ -33,13 +33,13 @@ namespace ServiceModel
         void put_NodeLoadMetricInformation(std::vector<ServiceModel::NodeLoadMetricInformation> && nodeLoadMetricInformation) { nodeLoadMetricInformation_ = move(nodeLoadMetricInformation); }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_NODE_LOAD_INFORMATION & publicNodeQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_NODE_LOAD_INFORMATION & publicNodeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_NODE_LOAD_INFORMATION const& publicNodeQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_NODE_LOAD_INFORMATION const& publicNodeQueryResult);
 
         FABRIC_FIELDS_02(
             nodeName_,

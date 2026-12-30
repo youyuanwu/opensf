@@ -27,7 +27,7 @@ namespace Naming
     {
     }
 
-    ErrorCode ServiceGroupDescriptor::Create(PartitionedServiceDescriptor const & serviceDescription, ServiceGroupDescriptor & result)
+    ErrorCode ServiceGroupDescriptor::Create(/* [in] */ PartitionedServiceDescriptor const & serviceDescription, /* [out] */ ServiceGroupDescriptor & result)
     {
         // unpack the CServiceGroupDescription store in the intialization data of the serviceDescription
         std::vector<byte> initData(serviceDescription.Service.InitializationData);
@@ -43,7 +43,7 @@ namespace Naming
         return error;
     }
         
-    void ServiceGroupDescriptor::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_DESCRIPTION & serviceGroupDescription) const
+    void ServiceGroupDescriptor::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_GROUP_DESCRIPTION & serviceGroupDescription) const
     {
         // service description for service group
         auto serviceDescription = heap.AddItem<FABRIC_SERVICE_DESCRIPTION>();
@@ -105,7 +105,7 @@ namespace Naming
         serviceGroupDescription.MemberCount = static_cast<uint32>(serviceGroupDescription_.ServiceGroupMemberData.size());
     }
 
-    ErrorCode ServiceGroupDescriptor::GetServiceDescriptorForMember(NamingUri const & name, PartitionedServiceDescriptor & memberServiceDescription)
+    ErrorCode ServiceGroupDescriptor::GetServiceDescriptorForMember(/* [in] */ NamingUri const & name, /* [out] */ PartitionedServiceDescriptor & memberServiceDescription)
     {
         for (auto it = begin(serviceGroupDescription_.ServiceGroupMemberData); it != end(serviceGroupDescription_.ServiceGroupMemberData); ++it)
         {

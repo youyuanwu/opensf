@@ -160,7 +160,7 @@ namespace Store
         return ErrorCodeValue::Success;
     }
 
-    void ReplicatedStoreSettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS & publicSettings) const
+    void ReplicatedStoreSettings::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS & publicSettings) const
     {
         publicSettings.SecondaryNotificationMode = SecondaryNotificationMode::ToPublicApi(secondaryNotificationMode_);
         publicSettings.TransactionDrainTimeoutInSeconds = static_cast<Win32ULong>(transactionDrainTimeout_.TotalSeconds());

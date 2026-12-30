@@ -17,8 +17,8 @@ using namespace Data;
 using namespace Data::Utilities;
 
 TestBackupCallbackHandler::SPtr TestBackupCallbackHandler::Create(
-    KString const & externalBackupFolderPath,
-    KAllocator & allocator)
+    /* [in] */ KString const & externalBackupFolderPath,
+    /* [in] */ KAllocator & allocator)
 {
     TestBackupCallbackHandler * result = _new(TEST_BACKUP_CALLBACK_HANDLER_TAG, allocator) TestBackupCallbackHandler(externalBackupFolderPath);
 
@@ -29,8 +29,8 @@ TestBackupCallbackHandler::SPtr TestBackupCallbackHandler::Create(
 }
 
 ktl::Awaitable<bool> TestBackupCallbackHandler::UploadBackupAsync(
-    BackupInfo backupInfo,
-    CancellationToken const & cancellationToken)
+    /* [in] */ BackupInfo backupInfo,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     if (backupCallbackACSSPtr_ != nullptr)
     {
@@ -50,13 +50,13 @@ ktl::Awaitable<bool> TestBackupCallbackHandler::UploadBackupAsync(
 }
 
 void TestBackupCallbackHandler::SetBackupCallbackACS(
-    AwaitableCompletionSource<void> & acs) noexcept
+    /* [in] */ AwaitableCompletionSource<void> & acs) noexcept
 {
     backupCallbackACSSPtr_ = &acs;
 }
 
 TestBackupCallbackHandler::TestBackupCallbackHandler(
-    KString const & externalBackupFolderPath)
+    /* [in] */ KString const & externalBackupFolderPath)
     : externalBackupFolderPath_(&externalBackupFolderPath)
     , backupInfoArray_(GetThisAllocator())
 {

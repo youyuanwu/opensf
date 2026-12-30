@@ -17,7 +17,7 @@ namespace Api
 
         virtual Common::ErrorCode RegisterCommunicationListener(
             Communication::TcpServiceCommunication::ServiceMethodCallDispatcherSPtr const & dispatcher,
-            std::wstring &endpointAddress)=0;
+            /* [out] */ std::wstring &endpointAddress)=0;
             
         virtual  Common::AsyncOperationSPtr BeginUnregisterCommunicationListener(
             std::wstring const & servicePath,

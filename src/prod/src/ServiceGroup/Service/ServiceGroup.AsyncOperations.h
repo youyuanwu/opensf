@@ -45,19 +45,19 @@ namespace ServiceGroup
         //
         BOOLEAN STDMETHODCALLTYPE IsCompleted(void);
         BOOLEAN STDMETHODCALLTYPE CompletedSynchronously(void);
-        STDMETHOD(get_Callback)(IFabricAsyncOperationCallback** state);
+        STDMETHOD(get_Callback)(/* [out] */ IFabricAsyncOperationCallback** state);
         STDMETHOD(Cancel)(void);
         //
         // IFabricAsyncOperationCallback methods.
         //
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext* context);
+        void STDMETHODCALLTYPE Invoke(/* [in] */ IFabricAsyncOperationContext* context);
         //
         // Extra routines.
         //
         STDMETHOD(set_IsCompleted)(void);
-        STDMETHOD(set_CompletedSynchronously)(BOOLEAN completedSynchronously);
-        STDMETHOD(set_Callback)(IFabricAsyncOperationCallback* state);
-        STDMETHOD(Wait)(DWORD dwMilliseconds);
+        STDMETHOD(set_CompletedSynchronously)(/* [in] */ BOOLEAN completedSynchronously);
+        STDMETHOD(set_Callback)(/* [in] */ IFabricAsyncOperationCallback* state);
+        STDMETHOD(Wait)(/* [in] */ DWORD dwMilliseconds);
         //
         // Initialize/Cleanup of the operation context.
         //
@@ -84,13 +84,13 @@ namespace ServiceGroup
         //
         // Overrides.
         //
-        STDMETHOD(set_Callback)(IFabricAsyncOperationCallback* state);
-        STDMETHOD(get_Callback)(IFabricAsyncOperationCallback** state);
+        STDMETHOD(set_Callback)(/* [in] */ IFabricAsyncOperationCallback* state);
+        STDMETHOD(get_Callback)(/* [out] */ IFabricAsyncOperationCallback** state);
         //
         // Additional methods.
         //
-        STDMETHOD(set_Operation)(HRESULT errorCode, IFabricOperation* operation);
-        STDMETHOD(get_Operation)(IFabricOperation** operation);
+        STDMETHOD(set_Operation)(/* [in] */ HRESULT errorCode, /* [in][optional] */ IFabricOperation* operation);
+        STDMETHOD(get_Operation)(/* [out] */ IFabricOperation** operation);
         //
         // Cleanup of the operation context.
         //
@@ -113,13 +113,13 @@ namespace ServiceGroup
         //
         // Overrides.
         //
-        STDMETHOD(set_Callback)(IFabricAsyncOperationCallback* state);
-        STDMETHOD(get_Callback)(IFabricAsyncOperationCallback** state);
+        STDMETHOD(set_Callback)(/* [in] */ IFabricAsyncOperationCallback* state);
+        STDMETHOD(get_Callback)(/* [out] */ IFabricAsyncOperationCallback** state);
         //
         // Additional methods.
         //
-        STDMETHOD(set_OperationData)(HRESULT errorCode, IFabricOperationData* operationData);
-        STDMETHOD(get_OperationData)(IFabricOperationData** operationData);
+        STDMETHOD(set_OperationData)(/* [in] */ HRESULT errorCode, /* [in][optional] */ IFabricOperationData* operationData);
+        STDMETHOD(get_OperationData)(/* [out] */ IFabricOperationData** operationData);
         //
         // Cleanup of the operation context.
         //
@@ -137,7 +137,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CBaseAsyncOperation(CBaseAsyncOperation* parent);
+        CBaseAsyncOperation(/* [in][optional] */ CBaseAsyncOperation* parent);
         virtual ~CBaseAsyncOperation(void);
         //
         // Overrides from CAsyncOperationContext.
@@ -148,7 +148,7 @@ namespace ServiceGroup
         //
         STDMETHOD(Begin)(void) = 0;
         STDMETHOD(End)(void);
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         BOOLEAN HasStartedSuccessfully(void);
     
     protected:
@@ -170,7 +170,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CCompositeAsyncOperation(CBaseAsyncOperation* parent);
+        CCompositeAsyncOperation(/* [in][optional] */ CBaseAsyncOperation* parent);
         virtual ~CCompositeAsyncOperation(void);
         //
         // Overrides from CBaseAsyncOperation/CAsyncOperationContext.
@@ -184,7 +184,7 @@ namespace ServiceGroup
         //
         // Additional methods.
         //
-        STDMETHOD(Compose)(CBaseAsyncOperation* operation);
+        STDMETHOD(Compose)(/* [in] */ CBaseAsyncOperation* operation);
     
     protected:
         std::atomic<LONGLONG> count_;
@@ -199,7 +199,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CCompositeAsyncOperationAsync(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId);
+        CCompositeAsyncOperationAsync(/* [in][optional] */ CBaseAsyncOperation* parent, /* [in] */ FABRIC_PARTITION_ID partitionId);
         virtual ~CCompositeAsyncOperationAsync(void);
         //
         // Overrides from CCompositeAsyncOperation.
@@ -223,12 +223,12 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CSingleAsyncOperation(CBaseAsyncOperation* parent);
+        CSingleAsyncOperation(/* [in][optional] */ CBaseAsyncOperation* parent);
         virtual ~CSingleAsyncOperation(void);
         //
         // Overrides from CAsyncOperationContext.
         //
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext* context);
+        void STDMETHODCALLTYPE Invoke(/* [in] */ IFabricAsyncOperationContext* context);
     };
     
     class CStatefulAsyncOperation : public CSingleAsyncOperation
@@ -240,8 +240,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulAsyncOperation(
-            CBaseAsyncOperation* parent,
-            IFabricStatefulServiceReplica* serviceReplica
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStatefulServiceReplica* serviceReplica
             );
         virtual ~CStatefulAsyncOperation(void);
     
@@ -258,14 +258,14 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulAsyncOperationAsync(
-            CBaseAsyncOperation* parent,
-            IFabricStatefulServiceReplica* serviceReplica
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStatefulServiceReplica* serviceReplica
             );
         virtual ~CStatefulAsyncOperationAsync(void);
         //
         // Overrides from CBaseAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
     };
     
     class CStatefulOpenOperation : public CStatefulAsyncOperationAsync
@@ -277,10 +277,10 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulOpenOperation(
-            CBaseAsyncOperation* parent,
-            FABRIC_REPLICA_OPEN_MODE openMode,
-            IFabricStatefulServiceReplica* serviceReplica,
-            IFabricStatefulServicePartition* servicePartition
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_REPLICA_OPEN_MODE openMode,
+            /* [in] */ IFabricStatefulServiceReplica* serviceReplica,
+            /* [in] */ IFabricStatefulServicePartition* servicePartition
             );
         virtual ~CStatefulOpenOperation(void);
         //
@@ -290,11 +290,11 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         //
         // Additional methods.
         //
-        STDMETHOD(get_Replicator)(IFabricReplicator** replicator);
+        STDMETHOD(get_Replicator)(/* [out] */ IFabricReplicator** replicator);
     
     protected:
         FABRIC_REPLICA_OPEN_MODE openMode_; //
@@ -311,8 +311,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCloseOperation(
-            CBaseAsyncOperation* parent,
-            IFabricStatefulServiceReplica* serviceReplica
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStatefulServiceReplica* serviceReplica
             );
         virtual ~CStatefulCloseOperation(void);
         //
@@ -322,7 +322,7 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
     };
     
     class CStatefulChangeRoleOperation : public CStatefulAsyncOperationAsync
@@ -334,10 +334,10 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulChangeRoleOperation(
-            CBaseAsyncOperation* parent,
-            std::wstring const & serviceName,
-            IFabricStatefulServiceReplica* serviceReplica,
-            FABRIC_REPLICA_ROLE newReplicaRole
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ std::wstring const & serviceName,
+            /* [in] */ IFabricStatefulServiceReplica* serviceReplica,
+            /* [in] */ FABRIC_REPLICA_ROLE newReplicaRole
             );
         virtual ~CStatefulChangeRoleOperation(void);
         //
@@ -347,11 +347,11 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         //
         // Additional methods.
         //
-        STDMETHOD(get_ServiceEndpoint)(IFabricStringResult** serviceEndpoint);
+        STDMETHOD(get_ServiceEndpoint)(/* [out] */ IFabricStringResult** serviceEndpoint);
         //
         // Properties.
         //
@@ -373,8 +373,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatelessAsyncOperation(
-            CBaseAsyncOperation* parent,
-            IFabricStatelessServiceInstance* serviceInstance
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStatelessServiceInstance* serviceInstance
             );
         virtual ~CStatelessAsyncOperation(void);
     
@@ -391,14 +391,14 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatelessAsyncOperationAsync(
-            CBaseAsyncOperation* parent,
-            IFabricStatelessServiceInstance* serviceInstance
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStatelessServiceInstance* serviceInstance
             );
         virtual ~CStatelessAsyncOperationAsync(void);
         //
         // Overrides from CBaseAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
     };
     
     class CStatelessOpenOperation : public CStatelessAsyncOperationAsync
@@ -410,10 +410,10 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatelessOpenOperation(
-            CBaseAsyncOperation* parent,
-            std::wstring const & serviceName,
-            IFabricStatelessServiceInstance* serviceInstance,
-            IFabricStatelessServicePartition* servicePartition
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ std::wstring const & serviceName,
+            /* [in] */ IFabricStatelessServiceInstance* serviceInstance,
+            /* [in] */ IFabricStatelessServicePartition* servicePartition
             );
         virtual ~CStatelessOpenOperation(void);
         //
@@ -423,11 +423,11 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         //
         // Additional methods.
         //
-        STDMETHOD(get_ServiceEndpoint)(IFabricStringResult** serviceEndpoint);
+        STDMETHOD(get_ServiceEndpoint)(/* [out] */ IFabricStringResult** serviceEndpoint);
         //
         // Properties.
         //
@@ -449,8 +449,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatelessCloseOperation(
-            CBaseAsyncOperation* parent,
-            IFabricStatelessServiceInstance* serviceInstance
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStatelessServiceInstance* serviceInstance
             );
         virtual ~CStatelessCloseOperation(void);
         //
@@ -460,7 +460,7 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
     };
     
     class CStatefulCompositeChangeRoleOperation : public CCompositeAsyncOperationAsync
@@ -471,13 +471,13 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CStatefulCompositeChangeRoleOperation(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId, FABRIC_REPLICA_ROLE newReplicaRole);
+        CStatefulCompositeChangeRoleOperation(/* [in][optional] */ CBaseAsyncOperation* parent, /* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_REPLICA_ROLE newReplicaRole);
         virtual ~CStatefulCompositeChangeRoleOperation(void);
         //
         // Additional methods.
         //
-        STDMETHOD(get_ServiceEndpoint)(IFabricStringResult** serviceEndpoint);
-        STDMETHOD(get_ReplicaRole)(FABRIC_REPLICA_ROLE* newReplicaRole);
+        STDMETHOD(get_ServiceEndpoint)(/* [out] */ IFabricStringResult** serviceEndpoint);
+        STDMETHOD(get_ReplicaRole)(/* [out] */ FABRIC_REPLICA_ROLE* newReplicaRole);
     private:
         FABRIC_REPLICA_ROLE newReplicaRole_;
     };
@@ -490,12 +490,12 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CStatelessCompositeOpenOperation(CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId);
+        CStatelessCompositeOpenOperation(/* [in][optional] */ CBaseAsyncOperation* parent, /* [in] */ FABRIC_PARTITION_ID partitionId);
         virtual ~CStatelessCompositeOpenOperation(void);
         //
         // Additional methods.
         //
-        STDMETHOD(get_ServiceEndpoint)(IFabricStringResult** serviceEndpoint);
+        STDMETHOD(get_ServiceEndpoint)(/* [out] */ IFabricStringResult** serviceEndpoint);
     };
     
     class CCompositeServiceEndpoint : 
@@ -523,7 +523,7 @@ namespace ServiceGroup
         //
         // Additional methods.
         //
-        STDMETHOD(Compose)(IFabricStringResult* serviceEndpoint, std::wstring const & serviceName);
+        STDMETHOD(Compose)(/* [in] */ IFabricStringResult* serviceEndpoint, /* [in] */ std::wstring const & serviceName);
     
     protected:
         std::wstring serviceEndpoint_;
@@ -538,14 +538,14 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStateProviderAsyncOperationAsync(
-            CBaseAsyncOperation* parent,
-            IFabricStateProvider* stateProvider
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStateProvider* stateProvider
             );
         virtual ~CStateProviderAsyncOperationAsync(void);
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
     
     protected:
         IFabricStateProvider* stateProvider_; //
@@ -560,8 +560,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulOnDataLossOperation(
-            CBaseAsyncOperation* parent,
-            IFabricStateProvider* stateProvider
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStateProvider* stateProvider
             );
         virtual ~CStatefulOnDataLossOperation(void);
         //
@@ -571,11 +571,11 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         //
         // Additional methods.
         //
-        STDMETHOD(get_IsStateChanged)(BOOLEAN* isStateChanged);
+        STDMETHOD(get_IsStateChanged)(/* [out] */ BOOLEAN* isStateChanged);
     
     protected:
         BOOLEAN isStateChanged_; //
@@ -589,12 +589,12 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CStatefulCompositeOnDataLossOperation( CBaseAsyncOperation* parent, FABRIC_PARTITION_ID partitionId);
+        CStatefulCompositeOnDataLossOperation( /* [in][optional] */ CBaseAsyncOperation* parent, /* [in] */ FABRIC_PARTITION_ID partitionId);
         virtual ~CStatefulCompositeOnDataLossOperation(void);
         //
         // Additional methods.
         //
-        STDMETHOD(get_IsStateChanged)(BOOLEAN* isStateChanged);
+        STDMETHOD(get_IsStateChanged)(/* [out] */ BOOLEAN* isStateChanged);
     };
 
     class CEmptyOperationDataAsyncEnumerator : 
@@ -619,12 +619,12 @@ namespace ServiceGroup
         // IFabricOperationDataStream methods.
         //
         STDMETHOD(BeginGetNext)(
-            IFabricAsyncOperationCallback* callback,
-            IFabricAsyncOperationContext** context
+            /* [in] */ IFabricAsyncOperationCallback* callback,
+            /* [out] */ IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndGetNext)( 
-            IFabricAsyncOperationContext* context,
-            IFabricOperationData** operationData
+            /* [in] */ IFabricAsyncOperationContext* context,
+            /* [out] */ IFabricOperationData** operationData
             );
     };
 
@@ -653,11 +653,11 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CAtomicGroupCommitRollbackOperation(
-            CBaseAsyncOperation* parent,
-            IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
-            BOOLEAN isCommit,
-            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            FABRIC_SEQUENCE_NUMBER sequenceNumber
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
+            /* [in] */ BOOLEAN isCommit,
+            /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER sequenceNumber
             );
         virtual ~CAtomicGroupCommitRollbackOperation(void);
         //
@@ -667,7 +667,7 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         
     private:
         IFabricAtomicGroupStateProvider* atomicGroupStateProvider_;
@@ -685,11 +685,11 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CAtomicGroupCommitRollbackOperationAsync(
-            CBaseAsyncOperation* parent,
-            IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
-            BOOLEAN isCommit,
-            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            FABRIC_SEQUENCE_NUMBER sequenceNumber
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
+            /* [in] */ BOOLEAN isCommit,
+            /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER sequenceNumber
             );
         virtual ~CAtomicGroupCommitRollbackOperationAsync(void);
         //
@@ -699,7 +699,7 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         
     private:
         IFabricAtomicGroupStateProvider* atomicGroupStateProvider_;
@@ -717,9 +717,9 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CAtomicGroupUndoProgressOperation(
-            CBaseAsyncOperation* parent,
-            IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
-            FABRIC_SEQUENCE_NUMBER sequenceNumber
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricAtomicGroupStateProvider* atomicGroupStateProvider,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER sequenceNumber
             );
         virtual ~CAtomicGroupUndoProgressOperation(void);
         //
@@ -729,7 +729,7 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         
     private:
         IFabricAtomicGroupStateProvider* atomicGroupStateProvider_;
@@ -745,10 +745,10 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CUpdateEpochOperationAsync(
-            CBaseAsyncOperation* parent,
-            IFabricStateProvider* stateProvider,
-            FABRIC_EPOCH const & epoch,
-            FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ IFabricStateProvider* stateProvider,
+            /* [in] */ FABRIC_EPOCH const & epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber
             );
         virtual ~CUpdateEpochOperationAsync(void);
         //
@@ -758,7 +758,7 @@ namespace ServiceGroup
         //
         // Overrides from CSingleAsyncOperation.
         //
-        STDMETHOD(Complete)(IFabricAsyncOperationContext* context);
+        STDMETHOD(Complete)(/* [in][optional] */ IFabricAsyncOperationContext* context);
         
     private:
         
@@ -780,12 +780,12 @@ namespace ServiceGroup
         //
         // Override from COperationContext.
         //
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext* context);
+        void STDMETHODCALLTYPE Invoke(/* [in] */ IFabricAsyncOperationContext* context);
 
         //
         // Additional methods.
         //
-        HRESULT set_OperationContext(IFabricAsyncOperationContext* context)
+        HRESULT set_OperationContext(/* [in] */ IFabricAsyncOperationContext* context)
         {
             if (NULL != context)
             {
@@ -795,7 +795,7 @@ namespace ServiceGroup
             serviceContext_ = context;
             return S_OK;
         }
-        HRESULT get_OperationContext(IFabricAsyncOperationContext** context)
+        HRESULT get_OperationContext(/* [out] */ IFabricAsyncOperationContext** context)
         {
             if (NULL == context)
             {
@@ -839,8 +839,8 @@ namespace ServiceGroup
         // Initialization.
         //
         HRESULT FinalConstruct(
-            Common::Guid const & serviceGroupGuid,
-            std::map<Common::Guid, IFabricOperationDataStream*> & copyOperationEnumerators
+            /* [in] */ Common::Guid const & serviceGroupGuid,
+            /* [in] */ std::map<Common::Guid, IFabricOperationDataStream*> & copyOperationEnumerators
             );
                 
         BEGIN_COM_INTERFACE_LIST(CCopyOperationDataAsyncEnumerator)
@@ -852,12 +852,12 @@ namespace ServiceGroup
         // IFabricOperationDataStream methods.
         //
         STDMETHOD(BeginGetNext)(
-            IFabricAsyncOperationCallback* callback,
-            IFabricAsyncOperationContext** context
+            /* [in] */ IFabricAsyncOperationCallback* callback,
+            /* [out] */ IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndGetNext)(
-            IFabricAsyncOperationContext* context,
-            IFabricOperationData** operationData
+            /* [in] */ IFabricAsyncOperationContext* context,
+            /* [out] */ IFabricOperationData** operationData
             );
 
     protected:
@@ -865,13 +865,13 @@ namespace ServiceGroup
         // Additional methods
         //    
         BOOLEAN IsEmptyOperationData(
-            IFabricOperationData* operationData
+            /* [in] */ IFabricOperationData* operationData
             );
         
         HRESULT GetExtendedOperationDataBuffer(
-            IFabricOperationData* operationData,
-            Common::Guid const & partitionId,
-            IFabricOperationData** extendedOperationData
+            /* [in] */ IFabricOperationData* operationData,
+            /* [in] */ Common::Guid const & partitionId,
+            /* [out] */ IFabricOperationData** extendedOperationData
             );
     
     protected:
@@ -891,7 +891,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CCopyContextOperationData(IFabricOperationData* operationData);
+        CCopyContextOperationData(/* [in] */ IFabricOperationData* operationData);
         virtual ~CCopyContextOperationData();        
     
         BEGIN_COM_INTERFACE_LIST(CCopyContextOperationData)
@@ -902,8 +902,8 @@ namespace ServiceGroup
         // IFabricOperationData methods.
         //
         STDMETHOD(GetData)(
-            ULONG * count,
-            const FABRIC_OPERATION_DATA_BUFFER ** buffers
+            /* [out] */ ULONG * count,
+            /* [out] */ const FABRIC_OPERATION_DATA_BUFFER ** buffers
             );            
 
     private:
@@ -929,8 +929,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCompositeOpenUndoCloseAsyncOperationAsync(
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId
             );
         virtual ~CStatefulCompositeOpenUndoCloseAsyncOperationAsync(void);
         //
@@ -943,9 +943,9 @@ namespace ServiceGroup
         // Addtional methods.
         //
         HRESULT Register(
-            CCompositeAsyncOperationAsync* openOperationAsync,
-            CCompositeAsyncOperationAsync* undoOperationAsync,
-            CCompositeAsyncOperationAsync* closeOperationAsync
+            /* [in] */ CCompositeAsyncOperationAsync* openOperationAsync,
+            /* [in][optional] */ CCompositeAsyncOperationAsync* undoOperationAsync,
+            /* [in] */ CCompositeAsyncOperationAsync* closeOperationAsync
             );
 
     private:
@@ -971,8 +971,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCompositeOnDataLossUndoAsyncOperationAsync(
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId
             );
         virtual ~CStatefulCompositeOnDataLossUndoAsyncOperationAsync(void);
         //
@@ -985,10 +985,10 @@ namespace ServiceGroup
         // Addtional methods.
         //
         HRESULT Register(
-            CStatefulCompositeOnDataLossOperation* dataLossOperationAsync,
-            CCompositeAsyncOperationAsync* undoOperationAsync
+            /* [in] */ CStatefulCompositeOnDataLossOperation* dataLossOperationAsync,
+            /* [in][optional] */ CCompositeAsyncOperationAsync* undoOperationAsync
             );
-        STDMETHOD(get_IsStateChanged)(BOOLEAN* isStateChanged);
+        STDMETHOD(get_IsStateChanged)(/* [out] */ BOOLEAN* isStateChanged);
 
     private:
         CStatefulCompositeOnDataLossOperation* dataLossOperationAsync_;
@@ -1017,11 +1017,11 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCompositeRollbackWithPostProcessingOperationAsync(
-            CStatefulServiceGroup* owner,
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId,
-            Common::StringLiteral const & traceType, // must be passed const reference to global constant
-            std::wstring const & operationName       // must be passed const reference to global constant
+            /* [in] */ CStatefulServiceGroup* owner,
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ Common::StringLiteral const & traceType, // must be passed const reference to global constant
+            /* [in] */ std::wstring const & operationName       // must be passed const reference to global constant
             );
         virtual ~CStatefulCompositeRollbackWithPostProcessingOperationAsync(void);
         //
@@ -1034,8 +1034,8 @@ namespace ServiceGroup
         // Addtional methods.
         //
         HRESULT Register(
-            CCompositeAsyncOperationAsync* rollbackOperationAsync,
-            CCompositeAsyncOperationAsync* postProcessingOperationAsync
+            /* [in] */ CCompositeAsyncOperationAsync* rollbackOperationAsync,
+            /* [in] */ CCompositeAsyncOperationAsync* postProcessingOperationAsync
             );
 
     protected:
@@ -1066,11 +1066,11 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCompositeRollbackUpdateEpochOperationAsync(
-            CStatefulServiceGroup* owner,
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_EPOCH const & epoch,
-            FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber
+            /* [in] */ CStatefulServiceGroup* owner,
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_EPOCH const & epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber
             );
         virtual ~CStatefulCompositeRollbackUpdateEpochOperationAsync(void);
         
@@ -1099,9 +1099,9 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCompositeRollbackCloseOperationAsync(
-            CStatefulServiceGroup* owner,
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId
+            /* [in] */ CStatefulServiceGroup* owner,
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId
             );
         virtual ~CStatefulCompositeRollbackCloseOperationAsync(void);
 
@@ -1121,17 +1121,17 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatefulCompositeRollbackChangeRoleOperationAsync(
-            CStatefulServiceGroup* owner,
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId
+            /* [in] */ CStatefulServiceGroup* owner,
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId
             );
         virtual ~CStatefulCompositeRollbackChangeRoleOperationAsync(void);
 
         //
         // Additional methods.
         //
-        STDMETHOD(get_ServiceEndpoint)(IFabricStringResult** serviceEndpoint);
-        STDMETHOD(get_ReplicaRole)(FABRIC_REPLICA_ROLE* newReplicaRole);
+        STDMETHOD(get_ServiceEndpoint)(/* [out] */ IFabricStringResult** serviceEndpoint);
+        STDMETHOD(get_ReplicaRole)(/* [out] */ FABRIC_REPLICA_ROLE* newReplicaRole);
 
     protected:
         //
@@ -1156,8 +1156,8 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CStatelessCompositeOpenCloseAsyncOperationAsync(
-            CBaseAsyncOperation* parent,
-            FABRIC_PARTITION_ID partitionId
+            /* [in][optional] */ CBaseAsyncOperation* parent,
+            /* [in] */ FABRIC_PARTITION_ID partitionId
             );
         virtual ~CStatelessCompositeOpenCloseAsyncOperationAsync(void);
         //
@@ -1169,10 +1169,10 @@ namespace ServiceGroup
         //
         // Addtional methods.
         //
-        HRESULT get_ServiceEndpoint(IFabricStringResult** serviceEndpoint);
+        HRESULT get_ServiceEndpoint(/* [out] */ IFabricStringResult** serviceEndpoint);
         HRESULT Register(
-            CStatelessCompositeOpenOperation* openOperationAsync,
-            CCompositeAsyncOperationAsync* closeOperationAsync
+            /* [in] */ CStatelessCompositeOpenOperation* openOperationAsync,
+            /* [in] */ CCompositeAsyncOperationAsync* closeOperationAsync
             );
 
     private:
@@ -1190,10 +1190,10 @@ namespace ServiceGroup
         // Constructor/Destructor.
         //
         CCompositeAtomicGroupCommitRollbackOperationAsync(
-            CStatefulServiceGroup* owner,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            BOOLEAN isCommit
+            /* [in] */ CStatefulServiceGroup* owner,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            /* [in] */ BOOLEAN isCommit
             );
         virtual ~CCompositeAtomicGroupCommitRollbackOperationAsync(void);
         //

@@ -16,11 +16,11 @@ using namespace Data::TStore;
 using namespace Data::Utilities;
 
 KeyCheckpointFile::KeyCheckpointFile(
-    KString& filename,
-    std::uint32_t fileId,
-    KBlockFile& file,
-    bool isValueAReferenceType,
-    StoreTraceComponent & component) :
+    /* [in] */ KString& filename,
+    /* [in] */ std::uint32_t fileId,
+    /* [in] */ KBlockFile& file,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ StoreTraceComponent & component) :
     isValueAReferenceType_(isValueAReferenceType),
     filenameSPtr_(&filename),
     fileSPtr_(&file),
@@ -47,10 +47,10 @@ KeyCheckpointFile::KeyCheckpointFile(
 
 //reserved for openAsync
 KeyCheckpointFile::KeyCheckpointFile(
-    KString& filename,
-    KBlockFile& file,
-    bool isValueAReferenceType,
-    StoreTraceComponent & traceComponent) :
+    /* [in] */ KString& filename,
+    /* [in] */ KBlockFile& file,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ StoreTraceComponent & traceComponent) :
     isValueAReferenceType_(isValueAReferenceType),
     filenameSPtr_(&filename),
     fileSPtr_(&file),
@@ -79,12 +79,12 @@ KeyCheckpointFile::~KeyCheckpointFile()
 //reserved for openAsync
 ktl::StatusCode
 KeyCheckpointFile::Create(
-    StoreTraceComponent & traceComponent,
-    KString& filename,
-    bool isValueAReferenceType,
-    KBlockFile& file,
-    KAllocator& allocator,
-    KeyCheckpointFile::SPtr& result)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString& filename,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ KBlockFile& file,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ KeyCheckpointFile::SPtr& result)
 {
     ktl::StatusCode status;
 
@@ -107,13 +107,13 @@ KeyCheckpointFile::Create(
 
 ktl::StatusCode
 KeyCheckpointFile::Create(
-    StoreTraceComponent & traceComponent,
-    KString& filename,
-    bool isValueAReferenceType,
-    std::uint32_t fileId,
-    KBlockFile& file,
-    KAllocator& allocator,
-    KeyCheckpointFile::SPtr& result)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString& filename,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ std::uint32_t fileId,
+    /* [in] */ KBlockFile& file,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ KeyCheckpointFile::SPtr& result)
 {
     ktl::StatusCode status;
 
@@ -135,10 +135,10 @@ KeyCheckpointFile::Create(
 }
 
 ktl::Awaitable<KeyCheckpointFile::SPtr> KeyCheckpointFile::CreateAsync(
-    StoreTraceComponent & traceComponent,
-    KString& filename,
-    bool isValueAReferenceType,
-    KAllocator& allocator)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString& filename,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ KAllocator& allocator)
 {
     KBlockFile::SPtr fileSPtr = nullptr;
     KeyCheckpointFile::SPtr checkpointFileSPtr = nullptr;
@@ -170,11 +170,11 @@ ktl::Awaitable<KeyCheckpointFile::SPtr> KeyCheckpointFile::CreateAsync(
 }
 
 ktl::Awaitable<KeyCheckpointFile::SPtr> KeyCheckpointFile::CreateAsync(
-    StoreTraceComponent & traceComponent,
-    KString& filename,
-    bool isValueAReferenceType,
-    std::uint32_t fileId,
-    KAllocator& allocator)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString& filename,
+    /* [in] */ bool isValueAReferenceType,
+    /* [in] */ std::uint32_t fileId,
+    /* [in] */ KAllocator& allocator)
 {
     KBlockFile::SPtr fileSPtr = nullptr;
     KeyCheckpointFile::SPtr checkpointFileSPtr = nullptr;
@@ -206,10 +206,10 @@ ktl::Awaitable<KeyCheckpointFile::SPtr> KeyCheckpointFile::CreateAsync(
 }
 
 ktl::Awaitable<KSharedPtr<KeyCheckpointFile>> KeyCheckpointFile::OpenAsync(
-    KAllocator& allocator,
-    KString& filename,
-    StoreTraceComponent & traceComponent,
-    bool isValueReferenceType)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KString& filename,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ bool isValueReferenceType)
 {
     StoreEventSource::Events->KeyCheckpointFileOpenAsync(traceComponent.PartitionId, traceComponent.TraceTag, ToStringLiteral(filename), L"opening");
     bool exists = StorageFile::Exists(filename.operator wchar_t const *());
@@ -246,8 +246,8 @@ ktl::Awaitable<KSharedPtr<KeyCheckpointFile>> KeyCheckpointFile::OpenAsync(
 
 
 ktl::Awaitable<void> KeyCheckpointFile::FlushAsync(
-    ktl::io::KFileStream& fileStream,
-    SharedBinaryWriter& writer)
+    /* [in] */ ktl::io::KFileStream& fileStream,
+    /* [in] */ SharedBinaryWriter& writer)
 {
     // If there's any buffered keys in memory, flush them to disk first.
     ktl::io::KFileStream::SPtr fileStreamSPtr(&fileStream);
@@ -288,8 +288,8 @@ ktl::Awaitable<void> KeyCheckpointFile::FlushAsync(
 
 
 ktl::Awaitable<void> KeyCheckpointFile::FlushMemoryBufferAsync(
-    ktl::io::KFileStream& stream,
-    SharedBinaryWriter& writer)
+    /* [in] */ ktl::io::KFileStream& stream,
+    /* [in] */ SharedBinaryWriter& writer)
 {
     SharedBinaryWriter::SPtr memoryBufferSPtr(&writer);
     //// Checksum the chunk.
@@ -403,9 +403,9 @@ ktl::Awaitable<void> KeyCheckpointFile::CloseAsync()
 }
 
 ktl::Awaitable<KBlockFile::SPtr> KeyCheckpointFile::CreateBlockFileAsync(
-    KString& filename,
-    KAllocator& allocator,
-    KBlockFile::CreateDisposition createType)
+    /* [in] */ KString& filename,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KBlockFile::CreateDisposition createType)
 {
     KWString filePath(allocator, filename);
 

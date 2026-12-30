@@ -51,7 +51,7 @@ namespace Common
         static void GetEnvironmentVariableW(std::wstring const & name, std::wstring & outValue, std::wstring const & defaultValue);
         static std::wstring GetEnvironmentVariableW(std::wstring const & name);
         static bool SetEnvironmentVariableW(std::wstring const & name, std::wstring const & value);
-        static bool ExpandEnvironmentStringsW(std::wstring const & str, std::wstring & expandedStr);
+        static bool ExpandEnvironmentStringsW(std::wstring const & str, /* [out] */ std::wstring & expandedStr);
 
 #if defined(PLATFORM_UNIX)
         static void GetEnvironmentVariable(std::wstring const & name, std::wstring & value, NOCLEAR flag)
@@ -78,7 +78,7 @@ namespace Common
         {
             return SetEnvironmentVariableW(name, value);
         }
-        static bool ExpandEnvironmentStrings(std::wstring const & str, std::wstring & expandedStr)
+        static bool ExpandEnvironmentStrings(std::wstring const & str, /* [out] */ std::wstring & expandedStr)
         {
             return ExpandEnvironmentStringsW(str, expandedStr);
         }
@@ -97,15 +97,15 @@ namespace Common
         static std::wstring GetCurrentModuleFileName() {std::wstring result; GetCurrentModuleFileName(result); return result;}
         static void GetModuleFileName(ModuleHandle module, std::wstring & buffer);
         static Win32ULong GetNumberOfProcessors();
-        static Common::ErrorCode GetAvailableMemoryInBytes(uint64 & memoryInBytes);
+        static Common::ErrorCode GetAvailableMemoryInBytes(/* [out] */ uint64 & memoryInBytes);
 
-        static Common::ErrorCode GetCurrentModuleFileName2(std::wstring & moduleFileName);
-        static Common::ErrorCode GetModuleFileName2(ModuleHandle module, std::wstring & moduleFileName);
+        static Common::ErrorCode GetCurrentModuleFileName2(/* [out] */ std::wstring & moduleFileName);
+        static Common::ErrorCode GetModuleFileName2(ModuleHandle module, /* [out] */ std::wstring & moduleFileName);
         static Common::DateTime GetLastRebootTime();
 
-        static Common::ErrorCode Expand(std::wstring const & str, std::wstring & expandedStr);
+        static Common::ErrorCode Expand(std::wstring const & str, /* [out] */ std::wstring & expandedStr);
         static std::wstring Expand(std::wstring const & str);
-        static bool GetEnvironmentMap(EnvironmentMap & envMap);
+        static bool GetEnvironmentMap(/* [out] */ EnvironmentMap & envMap);
 
 #if !defined(PLATFORM_UNIX)
         static DWORD_PTR GetActiveProcessorsMask();
@@ -114,8 +114,8 @@ namespace Common
         static Common::ErrorCode GetCurrentModuleFileVersion2(__out std::wstring & fileVersion);
         static Common::ErrorCode GetEnvironmentMap(HANDLE userTokenHandle, bool inherit, __out EnvironmentMap & envMap);
 #endif
-        static void ToEnvironmentBlock(EnvironmentMap const & envMap, std::vector<wchar_t> & envBlock);
-        static void FromEnvironmentBlock(void * envBlock, EnvironmentMap & envMap);
+        static void ToEnvironmentBlock(EnvironmentMap const & envMap, /* [out] */ std::vector<wchar_t> & envBlock);
+        static void FromEnvironmentBlock(void * envBlock, /* [out] */ EnvironmentMap & envMap);
         static std::wstring ToString(EnvironmentMap const & envMap);
 
         static std::string GetHomeFolder();

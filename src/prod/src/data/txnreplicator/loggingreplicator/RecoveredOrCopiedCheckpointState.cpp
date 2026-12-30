@@ -25,7 +25,7 @@ RecoveredOrCopiedCheckpointState::~RecoveredOrCopiedCheckpointState()
 {
 }
  
-RecoveredOrCopiedCheckpointState::SPtr RecoveredOrCopiedCheckpointState::Create(KAllocator & allocator)
+RecoveredOrCopiedCheckpointState::SPtr RecoveredOrCopiedCheckpointState::Create(/* [in] */ KAllocator & allocator)
 {
     RecoveredOrCopiedCheckpointState * pointer = _new(LOGGINGREPLICATOR_TAG, allocator)RecoveredOrCopiedCheckpointState();
 

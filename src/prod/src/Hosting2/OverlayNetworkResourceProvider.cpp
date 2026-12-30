@@ -700,7 +700,7 @@ namespace Hosting2
 
     OverlayNetworkResourceProvider::OverlayNetworkResourceProvider(
         ComponentRootSPtr const & root,
-        OverlayNetworkDefinitionSPtr networkDefinition,
+        /* [in] */ OverlayNetworkDefinitionSPtr networkDefinition,
         InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
         GhostChangeCallback const & ghostChangeCallback)
         : RootedObject(*root),
@@ -722,8 +722,8 @@ namespace Hosting2
 
     OverlayNetworkResourceProvider::OverlayNetworkResourceProvider(
         ComponentRootSPtr const & root,
-        IOverlayIPAMSPtr ipamClient,
-        OverlayNetworkDefinitionSPtr networkDefinition,
+        /* [in] */ IOverlayIPAMSPtr ipamClient,
+        /* [in] */ OverlayNetworkDefinitionSPtr networkDefinition,
         InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
         GhostChangeCallback const & ghostChangeCallback)
         : RootedObject(*root),
@@ -795,7 +795,7 @@ namespace Hosting2
 
     Common::ErrorCode OverlayNetworkResourceProvider::EndAcquireNetworkResources(
         Common::AsyncOperationSPtr const & operation,
-        std::vector<std::wstring> & assignedNetworkResources)
+        /* [out] */ std::vector<std::wstring> & assignedNetworkResources)
     {
         return AcquireNetworkResourcesAsyncOperation::End(operation, assignedNetworkResources);
     }

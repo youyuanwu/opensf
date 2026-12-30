@@ -12,10 +12,10 @@ import std;
 using namespace DNS;
 
 void DNS::CreateNetIoManager(
-    INetIoManager::SPtr& spManager,
-    KAllocator& allocator,
-    const IDnsTracer::SPtr& spTracer,
-    ULONG numberOfConcurrentQueries
+    /* [out] */ INetIoManager::SPtr& spManager,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ ULONG numberOfConcurrentQueries
 )
 {
     NetIoManager::SPtr sp;
@@ -26,10 +26,10 @@ void DNS::CreateNetIoManager(
 
 /*static*/
 void NetIoManager::Create(
-    NetIoManager::SPtr& spManager,
-    KAllocator& allocator,
-    const IDnsTracer::SPtr& spTracer,
-    ULONG numberOfConcurrentQueries
+    /* [out] */ NetIoManager::SPtr& spManager,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ ULONG numberOfConcurrentQueries
 )
 {
     spManager = _new(TAG, allocator) NetIoManager(spTracer, numberOfConcurrentQueries);
@@ -37,8 +37,8 @@ void NetIoManager::Create(
 }
 
 NetIoManager::NetIoManager(
-    const IDnsTracer::SPtr& spTracer,
-    ULONG numberOfConcurrentQueries
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ ULONG numberOfConcurrentQueries
 ) : _efd(-1),
 _spTracer(spTracer),
 _htSockets(numberOfConcurrentQueries, K_DefaultHashFunction, GetThisAllocator())
@@ -150,7 +150,7 @@ void NetIoManager::OnCompleted()
 //***************************************
 
 void NetIoManager::StartManager(
-    KAsyncContextBase* const parent
+    /* [in][optional] */ KAsyncContextBase* const parent
 )
 {
     Start(parent, nullptr);
@@ -163,8 +163,8 @@ void NetIoManager::CloseAsync()
 }
 
 void NetIoManager::CreateUdpListener(
-    IUdpListener::SPtr& spListener,
-    bool fEnableSocketAddressReuse
+    /* [out] */ IUdpListener::SPtr& spListener,
+    /* [in] */ bool fEnableSocketAddressReuse
 )
 {
     UdpListener::SPtr spInternal;
@@ -175,7 +175,7 @@ void NetIoManager::CreateUdpListener(
 
 #if defined(PLATFORM_UNIX)
 bool NetIoManager::RegisterSocket(
-    int socket
+    /* [in] */ int socket
 )
 {
     K_LOCK_BLOCK(_lockSockets)
@@ -206,7 +206,7 @@ bool NetIoManager::RegisterSocket(
 }
 
 void NetIoManager::UnregisterSocket(
-    int socket
+    /* [in] */ int socket
 )
 {
     K_LOCK_BLOCK(_lockSockets)
@@ -248,9 +248,9 @@ void NetIoManager::UnregisterSocket(
 }
 
 int NetIoManager::ReadInternal(
-    int socket,
-    IUdpAsyncOp& overlapOp,
-    ULONG& bytesRead
+    /* [in] */ int socket,
+    /* [in] */ IUdpAsyncOp& overlapOp,
+    /* [out] */ ULONG& bytesRead
 )
 {
     bytesRead = 0;
@@ -275,9 +275,9 @@ int NetIoManager::ReadInternal(
 }
 
 int NetIoManager::ReadAsync(
-    int socket,
-    IUdpAsyncOp& overlapOp,
-    ULONG& bytesRead
+    /* [in] */ int socket,
+    /* [in] */ IUdpAsyncOp& overlapOp,
+    /* [out] */ ULONG& bytesRead
 )
 {
     int result = ReadInternal(socket, overlapOp, bytesRead);
@@ -324,11 +324,11 @@ int NetIoManager::ReadAsync(
 }
 
 int NetIoManager::WriteInternal(
-    int socket,
-    KBuffer& buffer,
-    ULONG count,
-    ISocketAddress& address,
-    ULONG& bytesWritten
+    /* [in] */ int socket,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG count,
+    /* [in] */ ISocketAddress& address,
+    /* [out] */ ULONG& bytesWritten
 )
 {
     auto sent = sendto(socket, buffer.GetBuffer(), count, 0/*flags*/,
@@ -343,12 +343,12 @@ int NetIoManager::WriteInternal(
 }
 
 int NetIoManager::WriteAsync(
-    int socket,
-    KBuffer& buffer,
-    ULONG count,
-    ISocketAddress& address,
-    IUdpAsyncOp& overlapOp,
-    ULONG& bytesWritten
+    /* [in] */ int socket,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG count,
+    /* [in] */ ISocketAddress& address,
+    /* [in] */ IUdpAsyncOp& overlapOp,
+    /* [out] */ ULONG& bytesWritten
 )
 {
     bytesWritten = 0;

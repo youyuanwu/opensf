@@ -17,10 +17,10 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("PhysicalLogHandle");
 
 PhysicalLogHandle::PhysicalLogHandle(
-    LogManager& manager,
-    PhysicalLog& owner,
-    std::int64_t id,
-    Data::Utilities::PartitionedReplicaId const & prId)
+    /* [in] */ LogManager& manager,
+    /* [in] */ PhysicalLog& owner,
+    /* [in] */ std::int64_t id,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId)
     : KAsyncServiceBase()
     , KWeakRefType<PhysicalLogHandle>()
     , PartitionedReplicaTraceComponent(prId)
@@ -35,13 +35,13 @@ PhysicalLogHandle::~PhysicalLogHandle()
 }
 
 ktl::StatusCode PhysicalLogHandle::Create(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    LogManager& manager,
-    PhysicalLog& owner,
-    std::int64_t id,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    PhysicalLogHandle::SPtr& handle)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ LogManager& manager,
+    /* [in] */ PhysicalLog& owner,
+    /* [in] */ std::int64_t id,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [out] */ PhysicalLogHandle::SPtr& handle)
 {
     ktl::StatusCode status;
 
@@ -74,7 +74,7 @@ ktl::StatusCode PhysicalLogHandle::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> PhysicalLogHandle::OpenAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::OpenAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -148,7 +148,7 @@ Task PhysicalLogHandle::AbortTask()
     }
 }
 
-Awaitable<ktl::StatusCode> PhysicalLogHandle::CloseAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::CloseAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -206,15 +206,15 @@ Task PhysicalLogHandle::CloseTask()
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::CreateAndOpenLogicalLogAsync(
-    KGuid const & logicalLogId,
-    KString::CSPtr & optionalLogStreamAlias,
-    KString const & path,
-    KBuffer::SPtr securityDescriptor,
-    std::int64_t maximumSize,
-    std::uint32_t maximumBlockSize,
-    LogCreationFlags creationFlags,
-    CancellationToken const& cancellationToken,
-    ILogicalLog::SPtr& logicalLog)
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in][optional] */ KString::CSPtr & optionalLogStreamAlias,
+    /* [in] */ KString const & path,
+    /* [in] */ KBuffer::SPtr securityDescriptor,
+    /* [in] */ std::int64_t maximumSize,
+    /* [in] */ std::uint32_t maximumBlockSize,
+    /* [in] */ LogCreationFlags creationFlags,
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [out] */ ILogicalLog::SPtr& logicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -241,9 +241,9 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::CreateAndOpenLogicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::OpenLogicalLogAsync(
-    KGuid const & logicalLogId,
-    CancellationToken const & cancellationToken,
-    ILogicalLog::SPtr& logicalLog)
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ ILogicalLog::SPtr& logicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -256,8 +256,8 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::OpenLogicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::DeleteLogicalLogAsync(
-    KGuid const & logicalLogId,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
     
@@ -293,8 +293,8 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::DeleteLogicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
-    KGuid const & logicalLogId,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -328,9 +328,9 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::AssignAliasAsync(
-    KGuid const & logicalLogId,
-    KString const & alias,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in] */ KString const & alias,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
     
@@ -366,9 +366,9 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::AssignAliasAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::ResolveAliasAsync(
-    KString const & alias,
-    CancellationToken const & cancellationToken,
-    KGuid& logicalLogId)
+    /* [in] */ KString const & alias,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ KGuid& logicalLogId)
 {
     KCoService$ApiEntry(true);
 
@@ -407,8 +407,8 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::ResolveAliasAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::RemoveAliasAsync(
-    KString const & alias,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & alias,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -443,10 +443,10 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::RemoveAliasAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::ReplaceAliasLogsAsync(
-    KString const & sourceLogAliasName,
-    KString const & logAliasName,
-    KString const & backupLogAliasName,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & sourceLogAliasName,
+    /* [in] */ KString const & logAliasName,
+    /* [in] */ KString const & backupLogAliasName,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -459,11 +459,11 @@ Awaitable<ktl::StatusCode> PhysicalLogHandle::ReplaceAliasLogsAsync(
 }
 
 Awaitable<ktl::StatusCode> PhysicalLogHandle::RecoverAliasLogsAsync(
-    KString const & sourceLogAliasName,
-    KString const & logAliasName,
-    KString const & backupLogAliasName,
-    CancellationToken const & cancellationToken,
-    KGuid& logicalLogId)
+    /* [in] */ KString const & sourceLogAliasName,
+    /* [in] */ KString const & logAliasName,
+    /* [in] */ KString const & backupLogAliasName,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ KGuid& logicalLogId)
 {
     KCoService$ApiEntry(true);
 

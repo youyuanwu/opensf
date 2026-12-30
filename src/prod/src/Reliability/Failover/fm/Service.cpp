@@ -63,7 +63,7 @@ ErrorCode FailoverManagerService::OnOpen(ComPointer<IFabricStatefulServicePartit
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FailoverManagerService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
+ErrorCode FailoverManagerService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
 {
     TraceInfo(
         TraceTaskCodes::FM,

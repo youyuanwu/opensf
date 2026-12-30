@@ -57,7 +57,7 @@ namespace Hosting2
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & codePackageInstanceIdStr,
-            CodePackageInstanceIdentifier & codePackageInstanceId);
+            /* [out] */ CodePackageInstanceIdentifier & codePackageInstanceId);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
@@ -65,7 +65,7 @@ namespace Hosting2
 
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            CodePackageInstanceIdentifier & CodePackageInstanceIdentifier);
+            /* [out] */ CodePackageInstanceIdentifier & CodePackageInstanceIdentifier);
         
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 

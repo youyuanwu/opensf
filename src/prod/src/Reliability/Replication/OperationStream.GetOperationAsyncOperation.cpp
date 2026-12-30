@@ -26,7 +26,7 @@ using Common::ErrorCode;
 using std::move;
 
 OperationStream::GetOperationAsyncOperation::GetOperationAsyncOperation(
-    OperationStream & parent,
+    /* [in] */ OperationStream & parent,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & state)
     :   AsyncOperation(callback, state),
@@ -191,7 +191,7 @@ void OperationStream::GetOperationAsyncOperation::FinishUpdateSecondaryEpoch(
 
 ErrorCode OperationStream::GetOperationAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    IFabricOperation * & operation)
+    /* [out] */ IFabricOperation * & operation)
 {
     auto casted = AsyncOperation::End<GetOperationAsyncOperation>(asyncOperation);
     operation = casted->operation_;

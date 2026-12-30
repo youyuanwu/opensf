@@ -23,7 +23,7 @@ namespace ServiceModel
             Full = 2,
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
         GrantAccessType::Enum GetGrantAccessType(std::wstring const & val);
 		std::wstring ToString(ServiceModel::GrantAccessType::Enum);

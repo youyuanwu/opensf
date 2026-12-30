@@ -52,12 +52,12 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & servicePackageVersionInstanceString, 
-            ServicePackageVersionInstance & servicePackageVersionInstance);
+            /* [out] */ ServicePackageVersionInstance & servicePackageVersionInstance);
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            ServicePackageVersionInstance & servicePackageVersionInstance);
+            /* [out] */ ServicePackageVersionInstance & servicePackageVersionInstance);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 

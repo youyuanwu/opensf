@@ -20,10 +20,10 @@ namespace Data
             K_FORCE_SHARED(SnapshotContainer)
         public:
             static ktl::StatusCode Create(
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                SPtr& result)
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -68,12 +68,12 @@ namespace Data
                 delayRemoveTcsSPtr_ = &delayRemoveTcs;
             }
 
-            bool ContainsKey(std::int64_t key)
+            bool ContainsKey(/* [in] */ std::int64_t key)
             {
                 return containerSPtr_->ContainsKey(key);
             }
 
-            KSharedPtr<SnapshotComponent<TKey, TValue>> Read(std::int64_t key)
+            KSharedPtr<SnapshotComponent<TKey, TValue>> Read(/* [in] */ std::int64_t key)
             {
                 KSharedPtr<SnapshotComponent<TKey, TValue>> componentSPtr = nullptr;
                 if (containerSPtr_->TryGetValue(key, componentSPtr))
@@ -84,14 +84,14 @@ namespace Data
                 return nullptr;
             }
 
-            KSharedPtr<SnapshotComponent<TKey, TValue>> GetOrAdd(std::int64_t key, SnapshotComponent<TKey, TValue> & value)
+            KSharedPtr<SnapshotComponent<TKey, TValue>> GetOrAdd(/* [in] */ std::int64_t key, /* [in] */ SnapshotComponent<TKey, TValue> & value)
             {
                 KSharedPtr<SnapshotComponent<TKey, TValue>> valueSPtr = &value;
                 auto result = containerSPtr_->GetOrAdd(key, valueSPtr);
                 return result;
             }
 
-            bool TryAddFileMetadata(std::int64_t lsn, FileMetadata & fileMetadata)
+            bool TryAddFileMetadata(/* [in] */ std::int64_t lsn, /* [in] */ FileMetadata & fileMetadata)
             {
                 ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr defaultConcurrentDict = nullptr;
 
@@ -117,7 +117,7 @@ namespace Data
                 return false;
             }
 
-            ktl::Awaitable<void> RemoveAsync(std::int64_t key)
+            ktl::Awaitable<void> RemoveAsync(/* [in] */ std::int64_t key)
             {
                 KShared$ApiEntry();
                 SharedException::CSPtr exceptionCSPtr = nullptr;
@@ -205,7 +205,7 @@ namespace Data
                 return containerSPtr_->Count;
             }
             
-            std::int64_t GetMemorySize(std::int64_t keySize)
+            std::int64_t GetMemorySize(/* [in] */ std::int64_t keySize)
             {
                 std::int64_t size = 0;
                 auto enumeratorSPtr = containerSPtr_->GetEnumerator();
@@ -273,7 +273,7 @@ namespace Data
             }
 
         private:
-            void AssertException(KStringView const & methodName, ktl::Exception const & exception)
+            void AssertException(/* [in] */ KStringView const & methodName, /* [in] */ ktl::Exception const & exception)
             {
                 KDynStringA stackString(this->GetThisAllocator());
                 Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -285,7 +285,7 @@ namespace Data
                     exception.GetStatus());
             }
 
-            SnapshotContainer(Data::StateManager::IStateSerializer<TValue> & valueSerializer, StoreTraceComponent & traceComponent)
+            SnapshotContainer(/* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer, /* [in] */ StoreTraceComponent & traceComponent)
                 : valueSerializerSPtr_(&valueSerializer),
                 containerSPtr_(nullptr),
                 fileMetadataTableLsnMapSPtr_(nullptr),

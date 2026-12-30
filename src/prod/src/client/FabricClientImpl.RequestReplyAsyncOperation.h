@@ -11,28 +11,28 @@ namespace Client
     {
     public:
         RequestReplyAsyncOperation(
-            FabricClientImpl & client,
-            Common::NamingUri const& associatedName,
-            ClientServerRequestMessageUPtr && message,
-            Common::TimeSpan timeout,
-            Common::AsyncCallback const& callback,
-            Common::AsyncOperationSPtr const& parent,
-            Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
+            /* [in] */ FabricClientImpl & client,
+            /* [in] */ Common::NamingUri const& associatedName,
+            /* [in] */ ClientServerRequestMessageUPtr && message,
+            /* [in] */ Common::TimeSpan timeout,
+            /* [in] */ Common::AsyncCallback const& callback,
+            /* [in] */ Common::AsyncOperationSPtr const& parent,
+            /* [in][optional] */ Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            ClientServerReplyMessageUPtr & reply);
+            /* [out] */ ClientServerReplyMessageUPtr & reply);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            ClientServerReplyMessageUPtr & reply,
-            Common::ActivityId & activityId);
+            /* [out] */ ClientServerReplyMessageUPtr & reply,
+            /* [out] */ Common::ActivityId & activityId);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            ClientServerReplyMessageUPtr & reply,
-            Common::NamingUri & associatedName,
-            Transport::FabricActivityHeader & activityHeader);
+            /* [out] */ ClientServerReplyMessageUPtr & reply,
+            /* [out] */ Common::NamingUri & associatedName,
+            /* [out] */ Transport::FabricActivityHeader & activityHeader);
 
     protected:
         virtual void OnStartOperation(Common::AsyncOperationSPtr const & thisSPtr);

@@ -117,7 +117,7 @@ namespace Common
 
         explicit Endpoint(Socket const & socket);
 
-        static ErrorCode GetSockName(Socket const & socket, Endpoint & localEndpoint);
+        static ErrorCode GetSockName(Socket const & socket, /* [out] */ Endpoint & localEndpoint);
 
         void ToString( std::wstring & result) const;
 
@@ -203,7 +203,7 @@ namespace Common
 #else
         void GetIpString(_Out_writes_(size) WCHAR * ipString, socklen_t size = INET6_ADDRSTRLEN) const;
 #endif
-        void GetIpString(std::wstring & ipString) const;
+        void GetIpString(/* [out] */ std::wstring & ipString) const;
         std::wstring GetIpString() const;
         std::wstring GetIpString2() const; // [] enclosure is added if IPv6
 

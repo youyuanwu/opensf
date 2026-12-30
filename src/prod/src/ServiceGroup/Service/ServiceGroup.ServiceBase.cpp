@@ -28,10 +28,10 @@ CBaseServiceGroup::~CBaseServiceGroup(void)
 // Refreshes load metric information based on new data.
 //
 HRESULT CBaseServiceGroup::UpdateLoadMetrics(
-    FABRIC_PARTITION_ID partitionId,
-    ULONG metricCount,
-    const FABRIC_LOAD_METRIC* metrics,
-    FABRIC_LOAD_METRIC** computedMetrics)
+    /* [in] */ FABRIC_PARTITION_ID partitionId,
+    /* [in] */ ULONG metricCount,
+    /* [in] */ const FABRIC_LOAD_METRIC* metrics,
+    /* [out] */ FABRIC_LOAD_METRIC** computedMetrics)
 {
 
     ServiceGroupCommonEventSource::GetEvents().Info_0_ServiceGroupCommon(

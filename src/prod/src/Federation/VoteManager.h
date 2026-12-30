@@ -18,7 +18,7 @@ namespace Federation
         void Start();
         void Stop();
 
-        void UpdateGlobalTickets(Transport::Message & message, NodeInstance const & from);
+        void UpdateGlobalTickets(/* [in] */ Transport::Message & message, NodeInstance const & from);
         bool UpdateGlobalTickets(GlobalLease & globalLease, NodeInstance const & from);
         void GenerateGlobalLease(std::vector<VoteTicket> & tickets);
         GlobalLease GenerateGlobalLease(NodeInstance const & target);
@@ -29,17 +29,17 @@ namespace Federation
 
         bool CheckGapRecovery(NodeIdRange const & range, std::vector<NodeId> & pendingVotes);
 
-        void VotePingHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void VotePingReplyHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void VoteTransferRequestHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void VoteTransferReplyHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void VoteRenewRequestHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void VoteRenewReplyHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void DelayedArbitrateReplyHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
-        void ArbitrateOneWayMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void VotePingHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void VotePingReplyHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void VoteTransferRequestHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void VoteTransferReplyHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void VoteRenewRequestHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void VoteRenewReplyHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void DelayedArbitrateReplyHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void ArbitrateOneWayMessageHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
-        void ArbitrateRequestHandler(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
-        void TicketGapRequestHandler(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void ArbitrateRequestHandler(/* [in] */ Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void TicketGapRequestHandler(/* [in] */ Transport::Message & message, RequestReceiverContext & requestReceiverContext);
 
         void OnRoutingTokenChanged();
 
@@ -96,8 +96,8 @@ namespace Federation
 
         void ConvertSuperTickets();
 
-        void PrepareTicketsForTransfer(VoteRequest const & request, std::vector<TicketTransfer> & transfers, NodeInstance const & destination);
-        void AcceptTransferredTickets(std::vector<TicketTransfer> tickets, NodeInstance const & from);
+        void PrepareTicketsForTransfer(VoteRequest const & request, /* [out] */ std::vector<TicketTransfer> & transfers, /* [in] */ NodeInstance const & destination);
+        void AcceptTransferredTickets(std::vector<TicketTransfer> tickets, /* [in] */ NodeInstance const & from);
 
         void UpdateGlobalLeaseExpirationCallerHoldingLock();
         void WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock();

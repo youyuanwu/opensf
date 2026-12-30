@@ -12,15 +12,15 @@ using namespace DNS;
 
 /*static*/
 void DnsExchangeOp::Create(
-    DnsExchangeOp::SPtr& spExchangeOp,
-    KAllocator& allocator,
-    IDnsTracer& tracer,
-    IDnsParser& dnsParser,
-    INetIoManager& netIoManager,
-    IUdpListener& udpServer,
-    IFabricResolve& fabricResolve,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [out] */ DnsExchangeOp::SPtr& spExchangeOp,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IUdpListener& udpServer,
+    /* [in] */ IFabricResolve& fabricResolve,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 )
 {
     spExchangeOp = _new(TAG, allocator) DnsExchangeOp(tracer, dnsParser, netIoManager, udpServer, fabricResolve, networkParams, params);
@@ -28,13 +28,13 @@ void DnsExchangeOp::Create(
 }
 
 DnsExchangeOp::DnsExchangeOp(
-    IDnsTracer& tracer,
-    IDnsParser& dnsParser,
-    INetIoManager& netIoManager,
-    IUdpListener& udpServer,
-    IFabricResolve& fabricResolve,
-    INetworkParams& networkParams,
-    const DnsServiceParams& params
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ IDnsParser& dnsParser,
+    /* [in] */ INetIoManager& netIoManager,
+    /* [in] */ IUdpListener& udpServer,
+    /* [in] */ IFabricResolve& fabricResolve,
+    /* [in] */ INetworkParams& networkParams,
+    /* [in] */ const DnsServiceParams& params
 ) : _tracer(tracer),
 _dnsParser(dnsParser),
 _netIoManager(netIoManager),
@@ -91,8 +91,8 @@ void DnsExchangeOp::OnReuse()
 //***************************************
 
 void DnsExchangeOp::OnBeforeStateChange(
-    LPCWSTR fromState,
-    LPCWSTR toState
+    /* [in] */ LPCWSTR fromState,
+    /* [in] */ LPCWSTR toState
 )
 {
     _tracer.Trace(DnsTraceLevel_Noise, 
@@ -319,8 +319,8 @@ void DnsExchangeOp::OnStateEnter_End()
 
 
 void DnsExchangeOp::StartExchange(
-    KAsyncContextBase* const parent,
-    KAsyncContextBase::CompletionCallback callbackPtr
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback callbackPtr
 )
 {
     KGuid aid;
@@ -343,9 +343,9 @@ void DnsExchangeOp::StartExchange(
 }
 
 void DnsExchangeOp::OnUdpReadCompleted(
-    NTSTATUS status,
-    KBuffer& buffer,
-    ULONG bytesRead
+    /* [in] */ NTSTATUS status,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG bytesRead
 )
 {
     IDnsMessage::SPtr spMessage;
@@ -382,7 +382,7 @@ void DnsExchangeOp::OnUdpReadCompleted(
 }
 
 void DnsExchangeOp::OnDnsResolveCompleted(
-    IDnsMessage& message
+    /* [in] */ IDnsMessage& message
 )
 {
     USHORT flags = message.Flags();
@@ -392,9 +392,9 @@ void DnsExchangeOp::OnDnsResolveCompleted(
 }
 
 void DnsExchangeOp::OnDnsRemoteQueryCompleted(
-    KBuffer& buffer,
-    ULONG numberOfBytesInBuffer,
-    PVOID context
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG numberOfBytesInBuffer,
+    /* [in][optional] */ PVOID context
 )
 {
     (void)buffer;
@@ -404,8 +404,8 @@ void DnsExchangeOp::OnDnsRemoteQueryCompleted(
 }
 
 void DnsExchangeOp::OnUdpWriteCompleted(
-    NTSTATUS status,
-    ULONG bytesSent
+    /* [in] */ NTSTATUS status,
+    /* [in] */ ULONG bytesSent
 )
 {
     if ((status != STATUS_SUCCESS) || (bytesSent == 0))

@@ -25,7 +25,7 @@ namespace Management
 
             Common::ErrorCode TryAdd(std::wstring const & key, bool const isFolder);
 
-            Common::ErrorCode Contains(std::wstring const & key, bool & contains);
+            Common::ErrorCode Contains(std::wstring const & key, /* [out] */ bool & contains);
 
             bool Remove(std::wstring const & key);
 

@@ -25,8 +25,8 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & replyMsgUPtr,
-                Transport::IpcReceiverContextUPtr & receiverContextUPtr);
+                /* [out] */ Transport::MessageUPtr & replyMsgUPtr,
+                /* [out] */ Transport::IpcReceiverContextUPtr & receiverContextUPtr);
 
         protected:
             using Store::ReplicaActivityTraceComponent<Common::TraceTaskCodes::CentralSecretService>::ActivityId;

@@ -28,22 +28,22 @@ namespace Data
             virtual bool IsLogUnavailableDueToRestore() const noexcept = 0;
 
             virtual ktl::Awaitable<TxnReplicator::BackupInfo> BackupAsync(
-                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler) = 0;
+                /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler) = 0;
 
             virtual ktl::Awaitable<TxnReplicator::BackupInfo> BackupAsync(
-                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-                FABRIC_BACKUP_OPTION backupOption,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             virtual ktl::Awaitable<void> RestoreAsync(
-                KString const & backupFolder) = 0;
+                /* [in] */ KString const & backupFolder) = 0;
 
             virtual ktl::Awaitable<void> RestoreAsync(
-                KString const & backupFolder,
-                FABRIC_RESTORE_POLICY restorePolicy,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KString const & backupFolder,
+                /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             virtual void EnableBackup() noexcept  = 0;
             virtual ktl::Awaitable<void> DisableBackupAndDrainAsync() = 0;

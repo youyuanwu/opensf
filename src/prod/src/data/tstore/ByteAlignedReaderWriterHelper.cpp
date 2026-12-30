@@ -19,17 +19,17 @@ ByteAlignedReaderWriterHelper::~ByteAlignedReaderWriterHelper()
 {
 }
 
-bool ByteAlignedReaderWriterHelper::IsAligned(std::uint32_t position)
+bool ByteAlignedReaderWriterHelper::IsAligned(/* [in] */ std::uint32_t position)
 {
    return ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(position) == 0;
 }
 
-void ByteAlignedReaderWriterHelper::AssertIfNotAligned(std::uint32_t position)
+void ByteAlignedReaderWriterHelper::AssertIfNotAligned(/* [in] */ std::uint32_t position)
 {
     KInvariant(ByteAlignedReaderWriterHelper::IsAligned(position));
 }
 
-void ByteAlignedReaderWriterHelper::ThrowIfNotAligned(std::uint32_t position)
+void ByteAlignedReaderWriterHelper::ThrowIfNotAligned(/* [in] */ std::uint32_t position)
 {
    if (IsAligned(ByteAlignedReaderWriterHelper::IsAligned(position)))
    {
@@ -37,7 +37,7 @@ void ByteAlignedReaderWriterHelper::ThrowIfNotAligned(std::uint32_t position)
    }
 }
 
-void ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(BinaryWriter& writer)
+void ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(/* [in] */ BinaryWriter& writer)
 {
    std::uint32_t numberOfPaddingBytes = GetNumberOfPaddingBytes(writer.Position);
    std::uint32_t quotient = static_cast<std::uint32_t>(numberOfPaddingBytes / Constants::BadFoodLength);
@@ -50,7 +50,7 @@ void ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(BinaryWriter& write
    WriteBadFood(writer, remainder);
 }
 
-void ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(BinaryReader& reader)
+void ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(/* [in] */ BinaryReader& reader)
 {
    std::uint32_t numberOfPaddingBytes = GetNumberOfPaddingBytes(reader.Position);
 
@@ -66,7 +66,7 @@ void ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(BinaryReader& reader
    ByteAlignedReaderWriterHelper::ReadBadFood(reader, remainder);
 }
 
-void ByteAlignedReaderWriterHelper::AppendBadFood(BinaryWriter& writer, std::uint32_t size)
+void ByteAlignedReaderWriterHelper::AppendBadFood(/* [in] */ BinaryWriter& writer, /* [in] */ std::uint32_t size)
 {
    std::uint32_t quotient = size / Constants::BadFoodLength;
    for (std::uint32_t i = 0; i < quotient; i++)
@@ -78,7 +78,7 @@ void ByteAlignedReaderWriterHelper::AppendBadFood(BinaryWriter& writer, std::uin
    WriteBadFood(writer, remainder);
 }
 
-std::uint32_t ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(std::uint32_t position)
+std::uint32_t ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(/* [in] */ std::uint32_t position)
 {
    std::uint32_t remainder = position%Constants::Alignment;
    if (remainder == 0)
@@ -91,7 +91,7 @@ std::uint32_t ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(std::uint32
    return result;
 }
 
-void ByteAlignedReaderWriterHelper::WriteBadFood(BinaryWriter& writer, std::uint32_t size)
+void ByteAlignedReaderWriterHelper::WriteBadFood(/* [in] */ BinaryWriter& writer, /* [in] */ std::uint32_t size)
 {
    KInvariant(size <= Constants::BadFoodLength);
    for (std::uint32_t i = 0; i < size; i++)
@@ -100,7 +100,7 @@ void ByteAlignedReaderWriterHelper::WriteBadFood(BinaryWriter& writer, std::uint
    }
 }
 
-void ByteAlignedReaderWriterHelper::ReadBadFood(BinaryReader& reader, std::uint32_t size)
+void ByteAlignedReaderWriterHelper::ReadBadFood(/* [in] */ BinaryReader& reader, /* [in] */ std::uint32_t size)
 {
    KInvariant(size <= Constants::BadFoodLength);
    for (std::uint32_t i = 0; i < size; i++)

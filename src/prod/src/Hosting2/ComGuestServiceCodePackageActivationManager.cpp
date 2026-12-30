@@ -37,7 +37,7 @@ class ComGuestServiceCodePackageActivationManager::ActivateCodePackagesComAsyncO
 
 public:
     explicit ActivateCodePackagesComAsyncOperationContext(
-        ComGuestServiceCodePackageActivationManager & owner)
+        /* [in] */ ComGuestServiceCodePackageActivationManager & owner)
         : HostComAsyncOperationContext(),
         owner_(owner),
         timeout_()
@@ -49,10 +49,10 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        FABRIC_STRING_MAP *environment,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ FABRIC_STRING_MAP *environment,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -77,7 +77,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -86,7 +86,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.BeginActivateCodePackagesAndWaitForEvent(
             move(environment_),
@@ -133,7 +133,7 @@ class ComGuestServiceCodePackageActivationManager::DeactivateCodePackagesComAsyn
 
 public:
     explicit DeactivateCodePackagesComAsyncOperationContext(
-        ComGuestServiceCodePackageActivationManager & owner)
+        /* [in] */ ComGuestServiceCodePackageActivationManager & owner)
         : HostComAsyncOperationContext(),
         owner_(owner),
         timeout_()
@@ -145,9 +145,9 @@ public:
     }
 
     SfResult Initialize(
-        ComponentRootSPtr const & rootSPtr,
-        uint32 timeoutMilliseconds,
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ ComponentRootSPtr const & rootSPtr,
+        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
@@ -157,7 +157,7 @@ public:
         return HResultValues::Success;
     }
 
-    static SfResult End(IFabricAsyncOperationContext * context)
+    static SfResult End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -166,7 +166,7 @@ public:
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & proxySPtr)
+    void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.BeginDeactivateCodePackages(
             timeout_,
@@ -331,7 +331,7 @@ class ComGuestServiceCodePackageActivationManager::EventWaitAsyncOperation
 
 public:
     EventWaitAsyncOperation(
-        ComGuestServiceCodePackageActivationManager & owner,
+        /* [in] */ ComGuestServiceCodePackageActivationManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -408,7 +408,7 @@ class ComGuestServiceCodePackageActivationManager::ActivateCodePackagesAndWaitFo
 
 public:
     ActivateCodePackagesAndWaitForEventAsyncOperation(
-        ComGuestServiceCodePackageActivationManager & owner,
+        /* [in] */ ComGuestServiceCodePackageActivationManager & owner,
         EnvironmentMap && environment,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -725,7 +725,7 @@ void ComGuestServiceCodePackageActivationManager::AbortCodePackages()
 
 ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
     ComPointer<IGuestServiceInstance> const & serviceInstance,
-    uint64 & registrationHandle)
+    /* [out] */ uint64 & registrationHandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -742,7 +742,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
 
 ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceReplica(
     ComPointer<IGuestServiceReplica> const & serviceReplica,
-    uint64 & registrationHandle)
+    /* [out] */ uint64 & registrationHandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 

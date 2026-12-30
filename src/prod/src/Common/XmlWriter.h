@@ -33,11 +33,11 @@ namespace Common
     public:
         XmlWriter(ComProxyXmlLiteWriterUPtr & xmlLiteWriter);
         ~XmlWriter();
-        static ErrorCode Create(std::wstring const & fileName, XmlWriterUPtr & writer, bool writeByteOrderMark = true, bool indent = true);
+        static ErrorCode Create(std::wstring const & fileName, /* [out] */ XmlWriterUPtr & writer, bool writeByteOrderMark = true, bool indent = true);
 
         static ErrorCode Create(
                 Common::ComPointer<IUnknown> const& output, 
-                XmlWriterUPtr & writer,
+                /* [out] */ XmlWriterUPtr & writer,
                 bool writeByteOrderMark = true, 
                 bool indent = true);
 

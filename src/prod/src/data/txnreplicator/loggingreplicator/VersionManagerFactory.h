@@ -15,10 +15,10 @@ namespace Data
         {
         public:
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                TxnReplicator::IVersionProvider & versionProvider,
-                KAllocator & allocator,
-                TxnReplicator::IVersionManager::SPtr & versionManager);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ TxnReplicator::IVersionProvider & versionProvider,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ TxnReplicator::IVersionManager::SPtr & versionManager);
         };
     }
 }

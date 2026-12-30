@@ -84,7 +84,7 @@ public:
         });
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<RequestReplyAsyncOperation>(operation);
         reply = move(casted->reply_);
@@ -124,7 +124,7 @@ public:
         owner_.InvokeHandler(thisSPtr, move(message_));
     }
 
-    static ErrorCode End(AsyncOperationSPtr const &operation, ClientServerReplyMessageUPtr & reply)
+    static ErrorCode End(AsyncOperationSPtr const &operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<ProcessNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())

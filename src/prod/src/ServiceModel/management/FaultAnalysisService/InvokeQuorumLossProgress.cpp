@@ -49,7 +49,7 @@ InvokeQuorumLossProgress::InvokeQuorumLossProgress(
 { 
 }
 
-Common::ErrorCode InvokeQuorumLossProgress::FromPublicApi(FABRIC_PARTITION_QUORUM_LOSS_PROGRESS const & publicProgress)
+Common::ErrorCode InvokeQuorumLossProgress::FromPublicApi(/* [in] */ FABRIC_PARTITION_QUORUM_LOSS_PROGRESS const & publicProgress)
 {
     state_ = TestCommandProgressState::FromPublicApi(publicProgress.State);
 
@@ -67,8 +67,8 @@ Common::ErrorCode InvokeQuorumLossProgress::FromPublicApi(FABRIC_PARTITION_QUORU
 }
 
 void InvokeQuorumLossProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PARTITION_QUORUM_LOSS_PROGRESS & progress) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_QUORUM_LOSS_PROGRESS & progress) const
 {
     if (result_)
     {

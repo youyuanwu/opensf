@@ -23,7 +23,7 @@ namespace Hosting2
             std::vector<byte> const & initializationData, 
             Common::Guid const & partitionId,
             FABRIC_INSTANCE_ID instanceId, 
-            Common::ComPointer<::IFabricStatelessServiceInstance> & service);
+            /* [out] */ Common::ComPointer<::IFabricStatelessServiceInstance> & service);
             
     private:
         Common::ComPointer<::IFabricStatelessServiceFactory> const factory_;

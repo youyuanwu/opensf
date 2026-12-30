@@ -32,7 +32,7 @@ void RunAsPolicyTypeEntryPointType::WriteToTextWriter(TextWriter & w, Enum const
     }
 }
 
-ErrorCode RunAsPolicyTypeEntryPointType::FromString(wstring const & value, Enum & val)
+ErrorCode RunAsPolicyTypeEntryPointType::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"Setup")
     {

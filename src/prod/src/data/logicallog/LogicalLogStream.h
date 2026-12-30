@@ -28,18 +28,18 @@ namespace Data
         public:
 
             static ktl::StatusCode Create(
-                std::uint32_t allocationTag,
-                KAllocator& allocator,
-                LogicalLog& parent,
-                std::uint16_t interfaceVersion,
-                std::int32_t sequentialAccessReadSize,
-                std::uint32_t streamArrayIndex,
-                Data::Utilities::PartitionedReplicaId const & prId,
-                LogicalLogStream::SPtr& stream);
+                /* [in] */ std::uint32_t allocationTag,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ LogicalLog& parent,
+                /* [in] */ std::uint16_t interfaceVersion,
+                /* [in] */ std::int32_t sequentialAccessReadSize,
+                /* [in] */ std::uint32_t streamArrayIndex,
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [out] */ LogicalLogStream::SPtr& stream);
 
             void InvalidateReadAhead();
 
-            void SetSequentialAccessReadSize(std::int32_t sequentialAccessReadSize);
+            void SetSequentialAccessReadSize(/* [in] */ std::int32_t sequentialAccessReadSize);
 
             std::int64_t GetLength() const override;
 
@@ -54,7 +54,7 @@ namespace Data
 
             __declspec(property(get = GetPosition, put = SetPosition)) std::int64_t Position;
             std::int64_t GetPosition() const override { return readContext_.ReadLocation; }
-            void SetPosition(std::int64_t value) override { Seek(value, Common::SeekOrigin::Begin); }
+            void SetPosition(/* [in] */ std::int64_t value) override { Seek(value, Common::SeekOrigin::Begin); }
 
             void Dispose() override;
 
@@ -64,30 +64,30 @@ namespace Data
 
             // todo: fix Buffer SAL in KStream::ReadAsync
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                KBuffer& buffer,
-                std::uint32_t& bytesRead,
-                std::uint32_t offsetIntoBuffer = 0,
-                std::uint32_t count = 0) override;
+                /* [out] */ KBuffer& buffer,
+                /* [out] */ std::uint32_t& bytesRead,
+                /* [in] */ std::uint32_t offsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t count = 0) override;
 
             ktl::Awaitable<ktl::StatusCode> WriteAsync(
-                KBuffer const & buffer,
-                std::uint32_t offsetIntoBuffer = 0,
-                std::uint32_t count = 0) override;
+                /* [in] */ KBuffer const & buffer,
+                /* [in] */ std::uint32_t offsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t count = 0) override;
 
             std::int64_t Seek(
-                std::int64_t offset,
-                Common::SeekOrigin::Enum seekOrigin);
+                /* [in] */ std::int64_t offset,
+                /* [in] */ Common::SeekOrigin::Enum seekOrigin);
 
         private:
 
             void Cleanup();
 
             LogicalLogStream(
-                LogicalLog& parent,
-                std::uint16_t interfaceVersion,
-                std::int32_t sequentialAccessReadSize,
-                std::uint32_t streamArrayIndex,
-                Data::Utilities::PartitionedReplicaId const & prId);
+                /* [in] */ LogicalLog& parent,
+                /* [in] */ std::uint16_t interfaceVersion,
+                /* [in] */ std::int32_t sequentialAccessReadSize,
+                /* [in] */ std::uint32_t streamArrayIndex,
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId);
 
             KSharedPtr<LogicalLog> parent_;
             LogicalLogReadContext readContext_;

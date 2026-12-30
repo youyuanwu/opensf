@@ -20,7 +20,7 @@ using namespace Api;
 static const StringLiteral TraceType("ServiceCommunicationClient.SendRequestAsyncOperation");
 
 ServiceCommunicationClient::SendRequestAsyncOperation::SendRequestAsyncOperation(
-    ServiceCommunicationClient& owner,
+    /* [in] */ ServiceCommunicationClient& owner,
     MessageUPtr&& message,
     TimeSpan const& timeout,
     AsyncCallback const& callback,
@@ -32,7 +32,7 @@ ServiceCommunicationClient::SendRequestAsyncOperation::SendRequestAsyncOperation
 {
 }
 
-ErrorCode ServiceCommunicationClient::SendRequestAsyncOperation::End(AsyncOperationSPtr const& operation, MessageUPtr& reply)
+ErrorCode ServiceCommunicationClient::SendRequestAsyncOperation::End(AsyncOperationSPtr const& operation, /* [out] */ MessageUPtr& reply)
 {
     auto casted = AsyncOperation::End<SendRequestAsyncOperation>(operation);
 

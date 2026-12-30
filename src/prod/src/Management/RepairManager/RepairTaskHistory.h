@@ -40,7 +40,7 @@ namespace Management
             Common::DateTime const & get_CompletedUtcTimestamp() const { return completedUtcTimestamp_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_REPAIR_TASK_HISTORY const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_TASK_HISTORY &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_REPAIR_TASK_HISTORY &) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 

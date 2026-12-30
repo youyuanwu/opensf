@@ -13,7 +13,7 @@ namespace Client
         DENY_COPY(CallSystemServiceResult);
 
     public:
-        CallSystemServiceResult(std::wstring && result);
+        CallSystemServiceResult(/* [in] */ std::wstring && result);
 
         std::wstring const & GetResult();
 

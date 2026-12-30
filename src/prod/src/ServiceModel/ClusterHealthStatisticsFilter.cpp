@@ -59,7 +59,7 @@ wstring ClusterHealthStatisticsFilter::ToString() const
 
 ErrorCode ClusterHealthStatisticsFilter::FromString(
     wstring const & str,
-    ClusterHealthStatisticsFilter & filter)
+    /* [out] */ ClusterHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

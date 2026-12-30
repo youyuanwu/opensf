@@ -53,11 +53,11 @@ void LLRecordObject::Clear()
 }
 
 ktl::StatusCode LLRecordObject::Initialize(
-    std::uint32_t HeaderSkipOffset,
-    std::uint32_t CoreLoggerOverhead,
-    void* MetadataBuffer,
-    std::uint32_t MetadataBufferSize,
-    KIoBuffer* IoBuffer
+    /* [in] */ std::uint32_t HeaderSkipOffset,
+    /* [in] */ std::uint32_t CoreLoggerOverhead,
+    /* [in] */ void* MetadataBuffer,
+    /* [in] */ std::uint32_t MetadataBufferSize,
+    /* [in][optional] */ KIoBuffer* IoBuffer
     )
 {
     _MetadataBuffer = (std::uint8_t*)MetadataBuffer;
@@ -70,19 +70,19 @@ ktl::StatusCode LLRecordObject::Initialize(
 }
 
 ktl::StatusCode LLRecordObject::Initialize(
-    std::uint32_t HeaderSkipOffset,
-    std::uint32_t CoreLoggerOverhead,
-    KBuffer& MetadataBuffer,
-    KIoBuffer* IoBuffer
+    /* [in] */ std::uint32_t HeaderSkipOffset,
+    /* [in] */ std::uint32_t CoreLoggerOverhead,
+    /* [in] */ KBuffer& MetadataBuffer,
+    /* [in][optional] */ KIoBuffer* IoBuffer
     )
 {
     return(Initialize(HeaderSkipOffset, CoreLoggerOverhead, (std::uint8_t*)MetadataBuffer.GetBuffer(), MetadataBuffer.QuerySize(), IoBuffer));
 }
 
 ktl::StatusCode LLRecordObject::Initialize(
-    std::uint32_t HeaderSkipOffset,
-    std::uint32_t CoreLoggerOverhead,
-    KIoBuffer& IoBuffer
+    /* [in] */ std::uint32_t HeaderSkipOffset,
+    /* [in] */ std::uint32_t CoreLoggerOverhead,
+    /* [in] */ KIoBuffer& IoBuffer
     )
 {
     ktl::StatusCode status;
@@ -121,10 +121,10 @@ ktl::StatusCode LLRecordObject::Initialize(
 }
 
 ktl::StatusCode LLRecordObject::Initialize(
-    std::uint32_t HeaderSkipOffset,
-    std::uint32_t CoreLoggerOverhead,
-    KIoBuffer& MetadataIoBuffer,
-    KIoBuffer& IoBuffer
+    /* [in] */ std::uint32_t HeaderSkipOffset,
+    /* [in] */ std::uint32_t CoreLoggerOverhead,
+    /* [in] */ KIoBuffer& MetadataIoBuffer,
+    /* [in] */ KIoBuffer& IoBuffer
     )
 {
     ktl::StatusCode status;
@@ -139,7 +139,7 @@ ktl::StatusCode LLRecordObject::Initialize(
 }
 
 ktl::StatusCode LLRecordObject::InitializeExisting(
-    bool IgnoreDataSize
+    /* [in] */ bool IgnoreDataSize
     )
 {
     ktl::StatusCode status;
@@ -211,9 +211,9 @@ void LLRecordObject::UpdateValidationInformation(
 }
 
 void LLRecordObject::UpdateHeaderInformation(
-    std::uint64_t StreamOffset,
-    std::uint64_t Version,
-    std::uint64_t HeadTruncationPoint
+    /* [in] */ std::uint64_t StreamOffset,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint64_t HeadTruncationPoint
     )
 {
     _StreamBlockHeader->StreamOffset = StreamOffset;
@@ -222,11 +222,11 @@ void LLRecordObject::UpdateHeaderInformation(
 }
 
 void LLRecordObject::UpdateHeaderInformation(
-    std::uint64_t StreamOffset,
-    std::uint64_t Version,
-    std::uint32_t DataSize,
-    std::uint64_t HeadTruncationPoint,
-    std::uint32_t Flags
+    /* [in] */ std::uint64_t StreamOffset,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint32_t DataSize,
+    /* [in] */ std::uint64_t HeadTruncationPoint,
+    /* [in] */ std::uint32_t Flags
     )
 {
     _MetadataHeader->Flags = Flags;
@@ -241,9 +241,9 @@ void LLRecordObject::UpdateHeaderInformation(
 }
 
 void LLRecordObject::UpdateHeaderInformation(
-    std::uint64_t Version,
-    std::uint64_t HeadTruncationPoint,
-    std::uint32_t Flags
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint64_t HeadTruncationPoint,
+    /* [in] */ std::uint32_t Flags
     )
 {
     _MetadataHeader->Flags = Flags;
@@ -255,11 +255,11 @@ void LLRecordObject::UpdateHeaderInformation(
 }
 
 void LLRecordObject::InitializeHeadersForNewRecord(
-    KtlLogStreamId StreamId,
-    std::uint64_t StreamOffset,
-    std::uint64_t Version,
-    std::uint64_t HeadTruncationPoint,
-    std::uint32_t Flags
+    /* [in] */ KtlLogStreamId StreamId,
+    /* [in] */ std::uint64_t StreamOffset,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint64_t HeadTruncationPoint,
+    /* [in] */ std::uint32_t Flags
     )
 {
     ktl::StatusCode status;
@@ -362,10 +362,10 @@ ktl::StatusCode LLRecordObject::TrimIoBufferToSizeNeeded()
 }
 
 void LLRecordObject::TrimEndOfRecord(
-    std::uint32_t NewDataSize,
-    std::uint64_t Version,
-    std::uint64_t HeadTruncationPoint,
-    std::uint32_t Flags
+    /* [in] */ std::uint32_t NewDataSize,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint64_t HeadTruncationPoint,
+    /* [in] */ std::uint32_t Flags
     )
 {
     UpdateHeaderInformation(_StreamBlockHeader->StreamOffset, Version, NewDataSize, HeadTruncationPoint, Flags);
@@ -373,7 +373,7 @@ void LLRecordObject::TrimEndOfRecord(
 }
 
 bool LLRecordObject::CopyFrom(
-    LLRecordObject& Source
+    /* [in][out] */ LLRecordObject& Source
     )
 {    
     //
@@ -481,9 +481,9 @@ bool LLRecordObject::CopyFrom(
 
 
 bool LLRecordObject::CopyFrom(
-    std::uint8_t*& Source,
-    std::uint32_t& SourceOffset,
-    std::uint32_t& NumberOfBytes
+    /* [in] */ std::uint8_t*& Source,
+    /* [in] */ std::uint32_t& SourceOffset,
+    /* [in] */ std::uint32_t& NumberOfBytes
     )
 {
     //
@@ -545,9 +545,9 @@ bool LLRecordObject::CopyFrom(
 }
 
 bool LLRecordObject::CopyFrom(
-    KIoBuffer& Source,
-    std::uint32_t& SourceOffset,
-    std::uint32_t& NumberOfBytes
+    /* [in] */ KIoBuffer& Source,
+    /* [in] */ std::uint32_t& SourceOffset,
+    /* [in] */ std::uint32_t& NumberOfBytes
     )
 {
     std::uint32_t numberElements = Source.QueryNumberOfIoBufferElements();
@@ -592,9 +592,9 @@ bool LLRecordObject::CopyFrom(
 
 
 ktl::StatusCode LLRecordObject::ExtendIoBuffer(
-    KIoBuffer& IoBuffer,
-    std::uint32_t IoBufferOffset,
-    std::uint32_t SizeToExtend
+    /* [in] */ KIoBuffer& IoBuffer,
+    /* [in] */ std::uint32_t IoBufferOffset,
+    /* [in] */ std::uint32_t SizeToExtend
 )
 {
     ktl::StatusCode status;
@@ -619,9 +619,9 @@ ktl::StatusCode LLRecordObject::ExtendIoBuffer(
 //
 void
 KtlLogVerify::ComputeCrc64ForIoBuffer(
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint32_t NumberBytesToChecksum,
-    std::uint64_t& Crc64
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ std::uint32_t NumberBytesToChecksum,
+    /* [in][out] */ std::uint64_t& Crc64
     )
 {
     KIoBufferElement::SPtr ioBufferElement;
@@ -644,12 +644,12 @@ KtlLogVerify::ComputeCrc64ForIoBuffer(
 
 void
 KtlLogVerify::ComputeRecordVerification(
-    KtlLogVerify::KtlVerificationData& VerificationData,
-    KtlLogAsn RecordAsn,
-    std::uint64_t Version,
-    std::uint32_t MetaDataLength,
-    const KIoBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer
+    /* [out] */ KtlLogVerify::KtlVerificationData& VerificationData,
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint32_t MetaDataLength,
+    /* [in] */ const KIoBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer
     )
 {
     static_cast<void>(RecordAsn);
@@ -666,9 +666,9 @@ KtlLogVerify::ComputeRecordVerification(
 
 ktl::StatusCode
 KtlLogVerify::VerifyRecordCallback(
-    /* MetaDataBufferSize bytes */ std::uint8_t const *const MetaDataBuffer,
-    std::uint32_t MetaDataBufferSize,
-    const KIoBuffer::SPtr& IoBuffer
+    /* [in][byte_count(MetaDataBufferSize)] */ std::uint8_t const *const MetaDataBuffer,
+    /* [in] */ std::uint32_t MetaDataBufferSize,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer
 )
 {
     ktl::StatusCode status;

@@ -147,7 +147,7 @@ private:
 
     }
 
-    Common::ErrorCode TriggerMovePrimaryOperation(std::wstring const & serviceName, Guid const& failoverUnitId, Federation::NodeId const & currentPrimary, Federation::NodeId & newPrimary, bool isRetry)
+    Common::ErrorCode TriggerMovePrimaryOperation(std::wstring const & serviceName, Guid const& failoverUnitId, Federation::NodeId const & currentPrimary, /* [in][out] */ Federation::NodeId & newPrimary, bool isRetry)
     {
         if (!timeoutHelper_.IsExpired)
         {
@@ -320,7 +320,7 @@ private:
     Common::ErrorCode TriggerMoveSecondaryOperation(std::wstring const & serviceName,
         Common::Guid const & failoverUnitId,
         Federation::NodeId const & currentSecondaryNodeId,
-        Federation::NodeId & newSecondaryNodeId,
+        /* [in][out] */ Federation::NodeId & newSecondaryNodeId,
         bool isRetry)
     {
         if (!timeoutHelper_.IsExpired)
@@ -475,7 +475,7 @@ class FMQueryHelper::ProcessQueryAsyncOperation : public TimedAsyncOperation
 {
 public:
     ProcessQueryAsyncOperation(
-        FMQueryHelper &owner,
+        /* [in] */ FMQueryHelper &owner,
         Query::QueryNames::Enum queryName,
         ServiceModel::QueryArgumentMap const & queryArgs,
         Common::ActivityId const & activityId,
@@ -492,7 +492,7 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & asyncOperation,
-        Transport::MessageUPtr &reply)
+        /* [out] */ Transport::MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
         if (casted->reply_)
@@ -638,7 +638,7 @@ private:
     Transport::MessageUPtr reply_;
 };
 
-FMQueryHelper::FMQueryHelper(FailoverManager & fm)
+FMQueryHelper::FMQueryHelper(/* [in] */ FailoverManager & fm)
     : fm_(fm)
     , queryMessageHandler_(make_unique<QueryMessageHandler>(fm_, fm_.IsMaster ? QueryAddresses::FMMAddressSegment : QueryAddresses::FMAddressSegment))
 {
@@ -653,7 +653,7 @@ ErrorCode FMQueryHelper::OnOpen()
     {
         return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
     },
-        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
     {
         return this->EndProcessQuery(operation, reply);
     });
@@ -672,7 +672,7 @@ Common::AsyncOperationSPtr FMQueryHelper::BeginProcessQueryMessage(
 
 Common::ErrorCode FMQueryHelper::EndProcessQueryMessage(
     Common::AsyncOperationSPtr const & asyncOperation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return queryMessageHandler_->EndProcessQueryMessage(asyncOperation, reply);
 }
@@ -697,7 +697,7 @@ Common::AsyncOperationSPtr FMQueryHelper::BeginProcessQuery(
 
 Common::ErrorCode FMQueryHelper::EndProcessQuery(
     Common::AsyncOperationSPtr const & operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return ProcessQueryAsyncOperation::End(operation, reply);
 }
@@ -1852,7 +1852,7 @@ bool FMQueryHelper::IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, DWORD nodeStatu
 
 void FMQueryHelper::ConvertToLoadMetricReport(
     std::vector<LoadBalancingComponent::LoadMetricStats> const & loadMetricStats,
-    vector<LoadMetricReport> & loadMetricReport)
+    /* [in][out] */ vector<LoadMetricReport> & loadMetricReport)
 {
     for(auto iter = loadMetricStats.begin(); iter != loadMetricStats.end();++iter)
     {
@@ -1943,7 +1943,7 @@ Common::ErrorCode FMQueryHelper::EndMoveSecondaryOperation(
 bool FMQueryHelper::TryGetLockedFailoverUnit(
     FailoverUnitId const& failoverUnitId,
     ActivityId const & activityId,
-    LockedFailoverUnitPtr & failoverUnitPtr) const
+    /* [out] */ LockedFailoverUnitPtr & failoverUnitPtr) const
 {
     if (!fm_.FailoverUnitCacheObj.TryGetLockedFailoverUnit(failoverUnitId, failoverUnitPtr))
     {

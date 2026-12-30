@@ -174,8 +174,8 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::Complete(
 void MultipleReplicaCloseCompletionCheckAsyncOperation::ProcessFailoverUnitWorkCompletion(
     Infrastructure::MultipleEntityWork const & work,
     Common::StopwatchTime now,
-    EntityEntryBaseList & pendingFTs,
-    vector<Hosting2::ServiceTypeRegistrationSPtr> & toBeTerminatedHosts) const
+    /* [out] */ EntityEntryBaseList & pendingFTs,
+    /* [out] */ vector<Hosting2::ServiceTypeRegistrationSPtr> & toBeTerminatedHosts) const
 {
     bool hasTerminationWindowExpired = IsTerminateEnabled && (now - startTime_) >= maxWaitBeforeTermination_->GetValue();
     set<wstring> terminatedHostIds;

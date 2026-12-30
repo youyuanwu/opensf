@@ -13,8 +13,8 @@ using namespace Data::Utilities;
 
 
 StoreInitializationParameters::StoreInitializationParameters(
-    StoreBehavior storeBehavior,
-    bool allowReadableSecondary)
+    /* [in] */ StoreBehavior storeBehavior,
+    /* [in] */ bool allowReadableSecondary)
     : storeBehavior_(storeBehavior),
     allowReadableSecondary_(allowReadableSecondary),
     version_(SerializationVersion)
@@ -27,8 +27,8 @@ StoreInitializationParameters::~StoreInitializationParameters()
 
 //reserved for fileproperties.h
 ktl::StatusCode StoreInitializationParameters::Create(
-    KAllocator & allocator,
-    StoreInitializationParameters::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ StoreInitializationParameters::SPtr & result)
 {
     ktl::StatusCode status;
     SPtr output = _new(STOREINITPARAM_TAG, allocator) StoreInitializationParameters(StoreBehavior::SingleVersion, true);
@@ -49,10 +49,10 @@ ktl::StatusCode StoreInitializationParameters::Create(
 }
 
 ktl::StatusCode StoreInitializationParameters::Create(
-    KAllocator & allocator,
-    StoreBehavior storeBehavior,
-    bool allowReadableSecondary,
-    StoreInitializationParameters::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ StoreBehavior storeBehavior,
+    /* [in] */ bool allowReadableSecondary,
+    /* [out] */ StoreInitializationParameters::SPtr & result)
 {
     ktl::StatusCode status;
     SPtr output = _new(STOREINITPARAM_TAG, allocator) StoreInitializationParameters(storeBehavior, allowReadableSecondary);
@@ -73,7 +73,7 @@ ktl::StatusCode StoreInitializationParameters::Create(
 }
 
 
-void StoreInitializationParameters::Write(BinaryWriter & writer)
+void StoreInitializationParameters::Write(/* [in] */ BinaryWriter & writer)
 {
     // 'behavior' - byte
     writer.Write(storeBehaviorPropertyName_);
@@ -88,9 +88,9 @@ void StoreInitializationParameters::Write(BinaryWriter & writer)
 }
 
 void StoreInitializationParameters::ReadProperty(
-    BinaryReader & reader,
-    KStringView const & property,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader & reader,
+    /* [in] */ KStringView const & property,
+    /* [in] */ std::uint32_t valueSize)
 {
     if (property == storeBehaviorPropertyName_)
     {
@@ -109,8 +109,8 @@ void StoreInitializationParameters::ReadProperty(
 }
 
 StoreInitializationParameters::SPtr StoreInitializationParameters::FromOperationData(
-    KAllocator& allocator,
-    OperationData const & initializationContext)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ OperationData const & initializationContext)
 {
     KBuffer::SPtr bufferSPtr = const_cast<KBuffer *>(initializationContext[0].RawPtr());
     BinaryReader reader(*bufferSPtr, allocator);
@@ -138,7 +138,7 @@ StoreInitializationParameters::SPtr StoreInitializationParameters::FromOperation
     return initializationParametersSPtr;
 }
 
-OperationData::SPtr StoreInitializationParameters::ToOperationData(KAllocator& allocator)
+OperationData::SPtr StoreInitializationParameters::ToOperationData(/* [in] */ KAllocator& allocator)
 {
     OperationData::SPtr initParameters = OperationData::Create(allocator);
 

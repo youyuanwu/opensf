@@ -18,10 +18,10 @@ const std::uint32_t UpdateEpochLogRecord::DiskSpaceUsed = sizeof(std::int32_t) +
 const std::uint32_t UpdateEpochLogRecord::SizeOnWireIncrement = sizeof(std::int32_t) + (4 * sizeof(std::int64_t));
 
 UpdateEpochLogRecord::UpdateEpochLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , epoch_(Epoch::InvalidEpoch())
     , primaryReplicaId_(Constants::InvalidReplicaId)
@@ -33,9 +33,9 @@ UpdateEpochLogRecord::UpdateEpochLogRecord(
 }
 
 UpdateEpochLogRecord::UpdateEpochLogRecord(
-    Epoch const & epoch,
-    std::int64_t primaryReplicaId,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ Epoch const & epoch,
+    /* [in] */ std::int64_t primaryReplicaId,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(LogRecordType::Enum::UpdateEpoch, invalidPhysicalLogRecord)
     , epoch_(epoch)
     , primaryReplicaId_(primaryReplicaId)
@@ -44,7 +44,7 @@ UpdateEpochLogRecord::UpdateEpochLogRecord(
     UpdateApproximateDiskSize();
 }
 
-UpdateEpochLogRecord::UpdateEpochLogRecord(PhysicalLogRecord & invalidPhysicalLogRecord)
+UpdateEpochLogRecord::UpdateEpochLogRecord(/* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(LogRecordType::Enum::UpdateEpoch, invalidPhysicalLogRecord)
     , epoch_(Epoch::ZeroEpoch())
     , primaryReplicaId_(Constants::UniversalReplicaId)
@@ -57,8 +57,8 @@ UpdateEpochLogRecord::~UpdateEpochLogRecord()
 }
 
 UpdateEpochLogRecord::SPtr UpdateEpochLogRecord::CreateZeroUpdateEpochLogRecord(
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     UpdateEpochLogRecord * pointer = _new(UPDATEEPOCHLOGRECORD_TAG, allocator)UpdateEpochLogRecord(invalidPhysicalLogRecord);
 
@@ -78,11 +78,11 @@ std::wstring UpdateEpochLogRecord::ToString() const
 }
 
 UpdateEpochLogRecord::SPtr UpdateEpochLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     UpdateEpochLogRecord* pointer = _new(UPDATEEPOCHLOGRECORD_TAG, allocator) UpdateEpochLogRecord(
         recordType, 
@@ -95,10 +95,10 @@ UpdateEpochLogRecord::SPtr UpdateEpochLogRecord::Create(
 }
 
 UpdateEpochLogRecord::SPtr UpdateEpochLogRecord::Create(
-    Epoch const & epoch,
-    std::int64_t primaryReplicaId,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ Epoch const & epoch,
+    /* [in] */ std::int64_t primaryReplicaId,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     UpdateEpochLogRecord* pointer = _new(UPDATEEPOCHLOGRECORD_TAG, allocator) UpdateEpochLogRecord(
         epoch, 
@@ -115,8 +115,8 @@ void UpdateEpochLogRecord::UpdateApproximateDiskSize()
 }
 
 void UpdateEpochLogRecord::ReadLogical(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ int & index)
 {
     __super::ReadLogical(operationData, index);
     KBuffer::CSPtr buffer = OperationData::IncrementIndexAndGetBuffer(operationData, index);
@@ -125,16 +125,16 @@ void UpdateEpochLogRecord::ReadLogical(
 }
 
 void UpdateEpochLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void UpdateEpochLogRecord::ReadPrivate(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     static_cast<void>(isPhysicalRead);
 
@@ -165,10 +165,10 @@ void UpdateEpochLogRecord::ReadPrivate(
 }
 
 void UpdateEpochLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -196,7 +196,7 @@ std::uint32_t UpdateEpochLogRecord::GetSizeOnWire() const
     return __super::GetSizeOnWire() + SizeOnWireIncrement;
 }
 
-bool UpdateEpochLogRecord::Test_Equals(LogRecord const & other) const
+bool UpdateEpochLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     UpdateEpochLogRecord const & otherUpdateEpochLogRecord = dynamic_cast<UpdateEpochLogRecord const &>(other);
 

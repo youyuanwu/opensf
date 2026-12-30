@@ -18,7 +18,7 @@ namespace Naming
            Common::NamingUri const & lastEnumeratedName,
             int64 subnamesVersion);
 
-        static Common::ErrorCode Create(std::wstring const & escapedToken, EnumerateSubNamesToken & token);
+        static Common::ErrorCode Create(std::wstring const & escapedToken, /* [out] */ EnumerateSubNamesToken & token);
 
         __declspec(property(get=get_NamingUri)) Common::NamingUri const & LastEnumeratedName;
         __declspec(property(get=get_SubnamesVersion)) int64 SubnamesVersion;
@@ -28,9 +28,9 @@ namespace Naming
         int64 get_SubnamesVersion() const { return subnamesVersion_; }
         bool get_IsValid() const { return isValid_; }
 
-        Common::ErrorCode ToEscapedString(std::wstring & escapedToken) const;
+        Common::ErrorCode ToEscapedString(/* [out] */ std::wstring & escapedToken) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_03(lastEnumeratedName_, subnamesVersion_, isValid_);
 

@@ -34,7 +34,7 @@ namespace Management
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                Serialization::FabricTypeInformation & typeInformation) const;
+                /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
             static std::shared_ptr<Management::ClusterManager::VolumeDescription> CreateSPtr(VolumeProvider::Enum provider);
 
@@ -106,16 +106,16 @@ namespace Management
             }
 
             void TakeBaseForSeaBreezePrivatePreview2QueryResult(
-                std::wstring & volumeName,
-                std::wstring & description)
+                /* [out] */ std::wstring & volumeName,
+                /* [out] */ std::wstring & description)
             {
                 volumeName = move(volumeName_);
                 description = move(description_);
             }
             void TakeForSeaBreezePrivatePreview2QueryResult(
-                std::wstring & accountName,
-                std::wstring & accountKey,
-                std::wstring & shareName)
+                /* [out] */ std::wstring & accountName,
+                /* [out] */ std::wstring & accountKey,
+                /* [out] */ std::wstring & shareName)
             {
                 accountName = move(accountName_);
                 accountKey = move(accountKey_);

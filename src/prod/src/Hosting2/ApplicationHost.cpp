@@ -52,9 +52,9 @@ public:
     // In production, we will use the common default ktl system that is never deactivated (hence no leak detection)
     //
     KtlSystemWrapper(
-        ApplicationHost & owner,
-        KtlSystem * ktlSystem,
-        bool useGlobalKtlSystem)
+        /* [in] */ ApplicationHost & owner,
+        /* [in] */ KtlSystem * ktlSystem,
+        /* [in] */ bool useGlobalKtlSystem)
         : owner_(owner)
         , isKtlSystemShared_(false)
         , useGlobalKtlSystem_(useGlobalKtlSystem)
@@ -267,7 +267,7 @@ public:
 
     ErrorCode Find(
         CodePackageInstanceIdentifier const & codePackageInstanceId, 
-        EntrySPtr & entry)
+        /* [out] */ EntrySPtr & entry)
     {
         {
             AcquireReadLock lock(lock_);
@@ -310,7 +310,7 @@ public:
     ErrorCode Remove(
         CodePackageInstanceIdentifier const & codePackageInstanceId, 
         CodePackageActivationId const & activationId,
-        EntrySPtr & entry)
+        /* [out] */ EntrySPtr & entry)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -379,9 +379,9 @@ ErrorCode ApplicationHost::AddCodePackage(
 
 ErrorCode ApplicationHost::FindCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    CodePackageActivationId & activationId,
-    CodePackageActivationContextSPtr & activationContext,
-    bool & isValid)
+    /* [out] */ CodePackageActivationId & activationId,
+    /* [out] */ CodePackageActivationContextSPtr & activationContext,
+    /* [out] */ bool & isValid)
 {
     CodePackageTable::EntrySPtr entry;
     auto error = codePackageTable_->Find(
@@ -409,7 +409,7 @@ ErrorCode ApplicationHost::ValidateCodePackage(
 ErrorCode ApplicationHost::RemoveCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     CodePackageActivationId const & activationId,
-    bool & isValid)
+    /* [out] */ bool & isValid)
 {
     CodePackageTable::EntrySPtr entry;
     auto error = codePackageTable_->Remove(
@@ -512,7 +512,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Remove(wstring const & runtimeId, FabricRuntimeImplSPtr & runtime)
+    ErrorCode Remove(wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
     {
         {
             AcquireWriteLock writeLock(lock_);
@@ -535,7 +535,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Find(wstring const & runtimeId, FabricRuntimeImplSPtr & runtime)
+    ErrorCode Find(wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
     {
         {
             AcquireReadLock readLock(lock_);
@@ -1959,7 +1959,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ComPointer<ComFabricRuntime> & comFabricRuntime)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ComPointer<ComFabricRuntime> & comFabricRuntime)
     {
         auto thisPtr = AsyncOperation::End<CreateComFabricRuntimeAsyncOperation>(operation);
         comFabricRuntime = thisPtr->result_;
@@ -2799,13 +2799,13 @@ AsyncOperationSPtr ApplicationHost::BeginCreateComFabricRuntime(
 
 ErrorCode ApplicationHost::EndCreateComFabricRuntime(
     AsyncOperationSPtr const & operation,
-    ComPointer<ComFabricRuntime> & comFabricRuntime)
+    /* [out] */ ComPointer<ComFabricRuntime> & comFabricRuntime)
 {
     return CreateComFabricRuntimeAsyncOperation::End(operation, comFabricRuntime);
 }
 
 #if !defined(PLATFORM_UNIX)
-ErrorCode ApplicationHost::CreateBackupRestoreAgent(ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent)
+ErrorCode ApplicationHost::CreateBackupRestoreAgent(/* [out] */ ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent)
 {
     if (!BackupRestoreServiceConfig::IsBackupRestoreServiceConfigured())
     {
@@ -2817,12 +2817,12 @@ ErrorCode ApplicationHost::CreateBackupRestoreAgent(ComPointer<ComFabricBackupRe
 }
 #endif
 
-ErrorCode ApplicationHost::GetFabricRuntime(wstring const & runtimeId, FabricRuntimeImplSPtr & runtime)
+ErrorCode ApplicationHost::GetFabricRuntime(wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
 {
     return runtimeTable_->Find(runtimeId, runtime);
 }
 
-ErrorCode ApplicationHost::GetKtlSystem(KtlSystem ** ktlSystem)
+ErrorCode ApplicationHost::GetKtlSystem(/* [out] */ KtlSystem ** ktlSystem)
 {
     (*ktlSystem) = &ktlSystemWrapper_->KtlSystemObject;
     return ErrorCodeValue::Success;
@@ -2830,13 +2830,13 @@ ErrorCode ApplicationHost::GetKtlSystem(KtlSystem ** ktlSystem)
 
 ErrorCode ApplicationHost::GetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    CodePackageActivationContextSPtr & codePackageActivationContext)
+    /* [out] */ CodePackageActivationContextSPtr & codePackageActivationContext)
 {
     return this->OnGetCodePackageActivationContext(codeContext, codePackageActivationContext);
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivator(
-    ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
+    /* [out] */ ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
 {
     return this->OnGetCodePackageActivator(codePackageActivator);
 }
@@ -2880,7 +2880,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
 
 ErrorCode ApplicationHost::EndGetFactoryAndCreateInstance(
     AsyncOperationSPtr const & operation,
-    ComPointer<IFabricStatelessServiceInstance> & statelessService)
+    /* [out] */ ComPointer<IFabricStatelessServiceInstance> & statelessService)
 {
     statelessService = static_cast<GetFactoryAndCreateInstanceAsyncOperation*>(operation.get())->StatelessService;
     return GetFactoryAndCreateInstanceAsyncOperation::End(operation);
@@ -2913,7 +2913,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
 
 ErrorCode ApplicationHost::EndGetFactoryAndCreateReplica(
     AsyncOperationSPtr const & operation,
-    ComPointer<IFabricStatefulServiceReplica> & statefulService)
+    /* [out] */ ComPointer<IFabricStatefulServiceReplica> & statefulService)
 {
     statefulService = static_cast<GetFactoryAndCreateReplicaAsyncOperation*>(operation.get())->StatefulService;
     return GetFactoryAndCreateReplicaAsyncOperation::End(operation);
@@ -2939,7 +2939,7 @@ ErrorCode ApplicationHost::GetHostInformation(
     return error;
 }
 
-ErrorCode ApplicationHost::OnGetCodePackageActivator(ApplicationHostCodePackageActivatorSPtr & )
+ErrorCode ApplicationHost::OnGetCodePackageActivator(/* [out] */ ApplicationHostCodePackageActivatorSPtr & )
 {
     //
     // ApplicationHost types that support code package activation 
@@ -2958,8 +2958,8 @@ Common::ErrorCode ApplicationHost::OnCodePackageEvent(CodePackageEventDescriptio
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivationContext(
-    wstring const & runtimeId,
-    ComPointer<IFabricCodePackageActivationContext> & outCodePackageActivationContext)
+    /* [in] */ wstring const & runtimeId,
+    /* [out] */ ComPointer<IFabricCodePackageActivationContext> & outCodePackageActivationContext)
 {
     FabricRuntimeImplSPtr fabricRuntime;
     CodePackageActivationContextSPtr codePackageActivationContextSPtr;
@@ -2992,7 +2992,7 @@ ErrorCode ApplicationHost::GetCodePackageActivationContext(
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivator(
-    ComPointer<IFabricCodePackageActivator> & codePackageActivator)
+    /* [out] */ ComPointer<IFabricCodePackageActivator> & codePackageActivator)
 {
     ApplicationHostCodePackageActivatorSPtr codePackageActivatorSPtr;
 

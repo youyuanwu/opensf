@@ -157,7 +157,7 @@ namespace ClientServerTransport
 
         static bool TryGetErrorOnClientOperationFailureAction(
             Transport::Message & message,
-            Common::ErrorCode & error)
+            /* [out] */ Common::ErrorCode & error)
         {
             Naming::ClientOperationFailureMessageBody body;
             if (message.GetBody(body))

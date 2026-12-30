@@ -36,8 +36,8 @@ SystemApplicationHealthEvaluation::SystemApplicationHealthEvaluation(
 }
 
 ErrorCode SystemApplicationHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicSystemApplicationHealthEvaluation = heap.AddItem<FABRIC_SYSTEM_APPLICATION_HEALTH_EVALUATION>();
 

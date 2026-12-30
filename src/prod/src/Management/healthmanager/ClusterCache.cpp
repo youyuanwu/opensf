@@ -21,7 +21,7 @@ StringLiteral const TraceComponent("ClusterCache");
 
 ClusterCache::ClusterCache(
     Common::ComponentRoot const & root,
-    HealthManagerReplica & healthManagerReplica)
+    /* [in] */ HealthManagerReplica & healthManagerReplica)
     : HealthEntityCache(root, healthManagerReplica)
 {
 }
@@ -33,7 +33,7 @@ ClusterCache::~ClusterCache()
 HEALTH_ENTITY_CACHE_ENTITY_TEMPLATED_METHODS_DEFINITIONS(ClusterCache, ClusterHealthId, ClusterEntity, ClusterAttributesStoreData)
 
 Common::ErrorCode ClusterCache::GetClusterHealthPolicy(
-    ServiceModel::ClusterHealthPolicySPtr & healthPolicy) const
+    /* [in][out] */ ServiceModel::ClusterHealthPolicySPtr & healthPolicy) const
 {
     auto cluster = cluster_.lock();
     if (cluster)

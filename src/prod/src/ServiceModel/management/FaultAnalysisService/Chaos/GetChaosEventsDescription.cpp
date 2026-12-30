@@ -113,8 +113,8 @@ Common::ErrorCode GetChaosEventsDescription::FromPublicApi(
 }
 
 void GetChaosEventsDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION & result) const
 {
     auto publicEventsSegmentFilterPtr = heap.AddItem<FABRIC_CHAOS_EVENTS_SEGMENT_FILTER>();
     filterSPtr_->ToPublicApi(heap, *publicEventsSegmentFilterPtr);

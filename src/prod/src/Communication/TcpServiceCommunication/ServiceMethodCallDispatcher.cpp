@@ -31,7 +31,7 @@ class ServiceMethodCallDispatcher::DispatchMessageAsyncOperation
 
 public:
     DispatchMessageAsyncOperation(
-        IServiceCommunicationMessageHandler & service,
+        /* [in] */ IServiceCommunicationMessageHandler & service,
         MessageUPtr && message,
         ReceiverContextUPtr && receiverContext,
         TimeSpan const & timeout,

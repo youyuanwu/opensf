@@ -25,7 +25,7 @@ namespace Management
             __declspec (property(get=get_Type)) std::wstring const & Type;
             virtual std::wstring const & get_Type() const;
 
-            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const override;
+            virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const override;
 
             std::wstring GetDeploymentNameKeyPrefix() const;
 

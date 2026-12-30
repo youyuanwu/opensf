@@ -153,8 +153,8 @@ NodeQueryResult::~NodeQueryResult()
 }
 
 void NodeQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const
 {
     publicNodeQueryResult.NodeName = heap.AddString(nodeName_);
     publicNodeQueryResult.IpAddressOrFQDN = heap.AddString(ipAddressOrFQDN_);
@@ -199,7 +199,7 @@ void NodeQueryResult::ToPublicApi(
     publicNodeQueryResult.Reserved = publicNodeQueryResultEx1.GetRawPointer();
 }
 
-ErrorCode NodeQueryResult::FromPublicApi(FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult)
+ErrorCode NodeQueryResult::FromPublicApi(/* [in] */ FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult)
 {
     nodeName_ = publicNodeQueryResult.NodeName;
     ipAddressOrFQDN_ = publicNodeQueryResult.IpAddressOrFQDN;

@@ -19,15 +19,15 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                StoreBehavior storeBehavior,
-                bool allowReadableSecondary,
-                StoreInitializationParameters::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ StoreBehavior storeBehavior,
+                /* [in] */ bool allowReadableSecondary,
+                /* [out] */ StoreInitializationParameters::SPtr & result);
 
             //reserved for fileproperties.h
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                StoreInitializationParameters::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ StoreInitializationParameters::SPtr & result);
 
             __declspec(property(get = get_StoreBehavior)) StoreBehavior StoreBehaviorProperty;
             StoreBehavior get_StoreBehavior() const
@@ -47,32 +47,32 @@ namespace Data
                 return version_;
             }
             
-            void Write(Data::Utilities::BinaryWriter& writer) override;
+            void Write(/* [in] */ Data::Utilities::BinaryWriter& writer) override;
 
             //
             // Read the given property value.
             //
             void ReadProperty(
-                Data::Utilities::BinaryReader& reader,
-                KStringView const& property,
-                std::uint32_t valueSize) override;
+                /* [in] */ Data::Utilities::BinaryReader& reader,
+                /* [in] */ KStringView const& property,
+                /* [in] */ std::uint32_t valueSize) override;
 
-            Data::Utilities::OperationData::SPtr ToOperationData(KAllocator& allocator);
+            Data::Utilities::OperationData::SPtr ToOperationData(/* [in] */ KAllocator& allocator);
 
             static StoreInitializationParameters::SPtr FromOperationData(
-                KAllocator & allocator,
-                Data::Utilities::OperationData const & initializationContext);
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ Data::Utilities::OperationData const & initializationContext);
 
         private:
 
-            void put_Version(std::uint32_t version)
+            void put_Version(/* [in] */ std::uint32_t version)
             {
                 version_ = version;
             }
 
             StoreInitializationParameters(
-                StoreBehavior storeBehavior,
-                bool allowReadableSecondary);
+                /* [in] */ StoreBehavior storeBehavior,
+                /* [in] */ bool allowReadableSecondary);
 
             static const std::uint32_t SerializationVersion = 1;
 

@@ -48,7 +48,7 @@ namespace Management
             bool AreNodeTasksEqual(InfrastructureTaskDescription const &) const;
 
             Common::ErrorCode FromPublicApi(FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION &) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);

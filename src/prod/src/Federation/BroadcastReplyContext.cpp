@@ -65,7 +65,7 @@ Common::AsyncOperationSPtr BroadcastReplyContext::BeginReceive(TimeSpan timeout,
     return this->replies_->BeginDequeue(timeout, callback, parent);
 }
 
-Common::ErrorCode BroadcastReplyContext::EndReceive(AsyncOperationSPtr const & operation, MessageUPtr & message, NodeInstance & replySender)
+Common::ErrorCode BroadcastReplyContext::EndReceive(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & message, /* [out] */ NodeInstance & replySender)
 {
     ++this->readCount_;
 

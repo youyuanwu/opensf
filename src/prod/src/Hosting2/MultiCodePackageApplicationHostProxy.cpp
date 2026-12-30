@@ -55,8 +55,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            CodePackageActivationId & activationId,
-            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
+            /* [out] */ CodePackageActivationId & activationId,
+            /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -77,7 +77,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerInfo) override;
+            /* [out] */ std::wstring & containerInfo) override;
 
         virtual bool HasHostedCodePackages() override;
 
@@ -108,7 +108,7 @@ namespace Hosting2
         virtual void OnAbort() override;
 
     private:
-        Common::ErrorCode GetProcessDescription(ProcessDescriptionUPtr & processDescription);
+        Common::ErrorCode GetProcessDescription(/* [out] */ ProcessDescriptionUPtr & processDescription);
         void NotifyTermination(std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> const & hostedCodePackages);
 
     private:
@@ -214,7 +214,7 @@ public:
     ErrorCode Remove(
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
-        CodePackageInstanceSPtr & codePackageInstance)
+        /* [out] */ CodePackageInstanceSPtr & codePackageInstance)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -286,7 +286,7 @@ class MultiCodePackageApplicationHostProxy::OpenAsyncOperation :
 
 public:
     OpenAsyncOperation(
-        MultiCodePackageApplicationHostProxy & owner,
+        /* [in] */ MultiCodePackageApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -462,7 +462,7 @@ class MultiCodePackageApplicationHostProxy::CloseAsyncOperation :
 
 public:
     CloseAsyncOperation(
-        MultiCodePackageApplicationHostProxy & owner,
+        /* [in] */ MultiCodePackageApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -579,7 +579,7 @@ class MultiCodePackageApplicationHostProxy::ActivateCodePackageAsyncOperation :
 
 public:
     ActivateCodePackageAsyncOperation(
-        MultiCodePackageApplicationHostProxy & owner,
+        /* [in] */ MultiCodePackageApplicationHostProxy & owner,
         CodePackageInstanceSPtr const & codePackageInstance,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -802,7 +802,7 @@ class MultiCodePackageApplicationHostProxy::DeactivateCodePackageAsyncOperation 
 
 public:
     DeactivateCodePackageAsyncOperation(
-        MultiCodePackageApplicationHostProxy & owner,
+        /* [in] */ MultiCodePackageApplicationHostProxy & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
         TimeSpan const timeout,
@@ -1015,8 +1015,8 @@ AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginActivateCodePackag
 
 ErrorCode MultiCodePackageApplicationHostProxy::EndActivateCodePackage(
     AsyncOperationSPtr const & operation,
-    CodePackageActivationId & activationId,
-    CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+    /* [out] */ CodePackageActivationId & activationId,
+    /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
 {
     if (codePackageRuntimeInformation_)
     {
@@ -1063,7 +1063,7 @@ AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode MultiCodePackageApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    wstring & containerInfo)
+    /* [out] */ wstring & containerInfo)
 {
     containerInfo = L"Operation not Supported";
     return CompletedAsyncOperation::End(operation);
@@ -1189,7 +1189,7 @@ void MultiCodePackageApplicationHostProxy::OnAbort()
 }
 
 ErrorCode MultiCodePackageApplicationHostProxy::GetProcessDescription(
-    ProcessDescriptionUPtr & processDescription)
+    /* [out] */ ProcessDescriptionUPtr & processDescription)
 {
     wstring appDirectory;
     wstring tempDirectory;

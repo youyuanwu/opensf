@@ -38,14 +38,14 @@ namespace Management
             virtual Common::ErrorCode GetApplicationTypeInfo(
                 std::wstring const & buildPath, 
                 Common::TimeSpan const,
-                ServiceModelTypeName &,
-                ServiceModelVersion &) override;
+                /* [out] */ ServiceModelTypeName &,
+                /* [out] */ ServiceModelVersion &) override;
 
             virtual Common::ErrorCode BuildManifestContexts(
                 std::vector<ApplicationTypeContext> const& applicationTypeContexts,
                 Common::TimeSpan const timeout,
-                std::vector<StoreDataApplicationManifest> & appManifestContexts,
-                std::vector<StoreDataServiceManifest> & serviceManifestContexts);
+                /* [out] */ std::vector<StoreDataApplicationManifest> & appManifestContexts,
+                /* [out] */ std::vector<StoreDataServiceManifest> & serviceManifestContexts);
 
             virtual Common::ErrorCode Test_BuildApplicationType(
                 Common::ActivityId const & activityId,
@@ -54,10 +54,10 @@ namespace Management
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &,
                 Common::TimeSpan const,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &);
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &);
 
             virtual Common::ErrorCode ValidateComposeFile(
                 Common::ByteBuffer const &,
@@ -91,12 +91,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeDeploymentType(
                 Common::AsyncOperationSPtr const &operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                std::wstring &)
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ std::wstring &)
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -124,12 +124,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeApplicationTypeForUpgrade(
                 Common::AsyncOperationSPtr const &operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                std::wstring &)
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ std::wstring &)
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -153,11 +153,11 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildApplicationType(
                 Common::AsyncOperationSPtr const & operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &)
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &)
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -169,7 +169,7 @@ namespace Management
                 ServiceModelVersion const &,
                 std::map<std::wstring, std::wstring> const &,
                 Common::TimeSpan const,
-                DigestedApplicationDescription &);
+                /* [out] */ DigestedApplicationDescription &);
 
             Common::AsyncOperationSPtr BeginBuildSingleInstanceApplicationForUpgrade(
                 Common::ActivityId const &,
@@ -192,12 +192,12 @@ namespace Management
 
             Common::ErrorCode EndBuildSingleInstanceApplicationForUpgrade(
                 Common::AsyncOperationSPtr const &operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & ,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                DigestedApplicationDescription &,
-                DigestedApplicationDescription &)
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & ,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ DigestedApplicationDescription &,
+                /* [out] */ DigestedApplicationDescription &)
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -221,11 +221,11 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildSingleInstanceApplication(
                 Common::AsyncOperationSPtr const & operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                DigestedApplicationDescription &) override
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ DigestedApplicationDescription &) override
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -249,7 +249,7 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildApplication(
                 Common::AsyncOperationSPtr const & operation,
-                DigestedApplicationDescription &)
+                /* [out] */ DigestedApplicationDescription &)
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -274,8 +274,8 @@ namespace Management
 
             virtual Common::ErrorCode EndUpgradeApplication(
                 Common::AsyncOperationSPtr const & operation,
-                DigestedApplicationDescription &,
-                DigestedApplicationDescription &)
+                /* [out] */ DigestedApplicationDescription &,
+                /* [out] */ DigestedApplicationDescription &)
             {
                 return Common::CompletedAsyncOperation::End(operation);
             }
@@ -284,7 +284,7 @@ namespace Management
                 std::wstring const & codeFilepath,
                 std::wstring const & clusterManifestFilepath,
                 Common::TimeSpan const timeout,
-                Common::FabricVersion &);
+                /* [out] */ Common::FabricVersion &);
 
             virtual Common::ErrorCode ProvisionFabric(
                 std::wstring const & codeFilepath,
@@ -294,13 +294,13 @@ namespace Management
             virtual Common::ErrorCode GetClusterManifestContents(
                 Common::FabricConfigVersion const &,
                 Common::TimeSpan const timeout,
-                std::wstring & clusterManifestContents);
+                /* [out] */ std::wstring & clusterManifestContents);
 
             virtual Common::ErrorCode UpgradeFabric(
                 Common::FabricVersion const & currentVersion,
                 Common::FabricVersion const & targetVersion,
                 Common::TimeSpan const timeout,
-                bool & isConfigOnly);
+                /* [out] */ bool & isConfigOnly);
 
             virtual Common::ErrorCode Test_CleanupApplication(
                 ServiceModelTypeName const &,
@@ -427,7 +427,7 @@ namespace Management
                     ServiceModelVersion const & appTypeVersion,
                     std::wstring const & name,
                     std::wstring const & version,
-                    ServiceModelServiceManifestDescription &);
+                    /* [out] */ ServiceModelServiceManifestDescription &);
 
             private:
                 SharedStateSPtr sharedState_;

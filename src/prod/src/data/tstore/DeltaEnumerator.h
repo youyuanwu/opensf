@@ -22,10 +22,10 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList,
-            std::uint32_t highestIndex,
-            KAllocator & allocator,
-            KSharedPtr<DeltaEnumerator> & result)
+            /* [in] */ ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList,
+            /* [in] */ std::uint32_t highestIndex,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ KSharedPtr<DeltaEnumerator> & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(DELATAENUM_TAG, allocator) DeltaEnumerator(deltaList, highestIndex);
@@ -66,7 +66,7 @@ namespace Data
          }
 
       private:
-         NOFAIL DeltaEnumerator(ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, std::uint32_t highestIndex);
+         NOFAIL DeltaEnumerator(/* [in] */ ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, /* [in] */ std::uint32_t highestIndex);
 
          KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> componentSPtr_;
          KSharedPtr<DifferentialStoreComponent<TKey, TValue>> currentComponent_;
@@ -75,7 +75,7 @@ namespace Data
       };
 
       template <typename TKey, typename TValue>
-      DeltaEnumerator<TKey, TValue>::DeltaEnumerator(ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, std::uint32_t highestIndex)
+      DeltaEnumerator<TKey, TValue>::DeltaEnumerator(/* [in] */ ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, /* [in] */ std::uint32_t highestIndex)
          : componentSPtr_(&deltaList),
          index_(highestIndex)
       {

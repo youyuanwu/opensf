@@ -30,143 +30,143 @@ namespace Data
 
         public:
             static SPtr Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                IStateProvider2Factory & stateProviderFactory,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IStateProvider2Factory & stateProviderFactory,
+                /* [in] */ KAllocator & allocator);
 
         public: // Factory APIs
              ktl::StatusCode CreateStateProvider(
-                KUri const & name,
-                std::int64_t stateProviderId,
-                KString const & typeString,
-                Utilities::OperationData const * const initializationParameters,
-                TxnReplicator::IStateProvider2::SPtr & outStateProvider) noexcept;
+                /* [in] */ KUri const & name,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ KString const & typeString,
+                /* [in][optional] */ Utilities::OperationData const * const initializationParameters,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & outStateProvider) noexcept;
 
         public: // Single: Life cycle APIs 
             ktl::StatusCode Initialize(
-                Metadata const & metadata,
-                KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-                KStringView const & workFolder,
-                KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+                /* [in] */ KStringView const & workFolder,
+                /* [in][optional] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> OpenAsync(
-                Metadata const & metadata,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> ChangeRoleAsync(
-                Metadata const & metadata,
-                FABRIC_REPLICA_ROLE role,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ FABRIC_REPLICA_ROLE role,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> CloseAsync(
-                Metadata const & metadata,
-                FailureAction failureAction,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ FailureAction failureAction,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             void Abort(
-                Metadata const & metadata) noexcept;
+                /* [in] */ Metadata const & metadata) noexcept;
 
         public: // Checkpoint API
             ktl::Awaitable<ktl::StatusCode> RecoverCheckpointAsync(
-                Metadata const & metadata,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         public: // Copy operations
             ktl::Awaitable<ktl::StatusCode> BeginSettingCurrentStateAsync(
-                Metadata const & metadata) noexcept;
+                /* [in] */ Metadata const & metadata) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> SetCurrentStateAsync(
-                Metadata const & metadata,
-                std::int64_t stateRecordNumber,
-                Data::Utilities::OperationData const & data,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ std::int64_t stateRecordNumber,
+                /* [in] */ Data::Utilities::OperationData const & data,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> EndSettingCurrentStateAsync(
-                Metadata const & metadata,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         public: // Multiple: Life cycle operations
             ktl::Awaitable<ktl::StatusCode> OpenAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> ChangeRoleAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                FABRIC_REPLICA_ROLE role,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ FABRIC_REPLICA_ROLE role,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> CloseAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                FailureAction failureAction,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ FailureAction failureAction,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             void Abort(
-                std::span<Metadata::CSPtr const> metadataArray,
-                std::uint32_t startingIndex,
-                std::uint32_t count) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ std::uint32_t startingIndex,
+                /* [in] */ std::uint32_t count) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> EndSettingCurrentStateAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         public: // Multiple: Checkpoint operations
             ktl::StatusCode PrepareCheckpoint(
-                std::span<Metadata::CSPtr const> metadataArray,
-                FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> PerformCheckpointAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> CompleteCheckpointAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> RecoverCheckpointAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> RestoreCheckpointAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                std::span<KString::CSPtr const> backupDirectoryArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ std::span<KString::CSPtr const> backupDirectoryArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> RemoveStateAsync(
-                std::span<Metadata::CSPtr const> metadataArray,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         public: // Remove State Provider operations.
             ktl::Awaitable<ktl::StatusCode> PrepareForRemoveAsync(
-                Metadata const & metadata,
-                TxnReplicator::Transaction const & transaction,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ TxnReplicator::Transaction const & transaction,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> RemoveStateAsync(
-                Metadata const & metadata,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         private: // Checkpoint operations
             ktl::StatusCode PrepareCheckpoint(
-                Metadata const & metadata,
-                FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> PerformCheckpointAsync(
-                Metadata const & metadata,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> CompleteCheckpointAsync(
-                Metadata const & metadata,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> RestoreCheckpointAsync(
-                Metadata const & metadata,
-                KString const & backupDirectory,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ KString const & backupDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         private:
             NOFAIL ApiDispatcher(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                IStateProvider2Factory & stateProviderFactory) noexcept;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IStateProvider2Factory & stateProviderFactory) noexcept;
 
         private:
             static Common::WStringLiteral const OpenAsync_FunctionName;

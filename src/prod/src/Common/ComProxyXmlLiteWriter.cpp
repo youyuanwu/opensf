@@ -30,8 +30,8 @@ ComProxyXmlLiteWriter::~ComProxyXmlLiteWriter()
 }
 
 ErrorCode ComProxyXmlLiteWriter::Create(
-    std::wstring const & outputName,
-    ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
+    /* [in] */ std::wstring const & outputName,
+    /* [out] */ ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
     bool writeByteOrderMark, 
     bool indent)
 {
@@ -65,7 +65,7 @@ ErrorCode ComProxyXmlLiteWriter::Create(
 
 ErrorCode ComProxyXmlLiteWriter::Create(
     ComPointer<IUnknown> const& output,
-    ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
+    /* [out] */ ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
     bool writeByteOrderMark,
     bool indent)
 {

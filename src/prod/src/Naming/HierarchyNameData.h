@@ -50,7 +50,7 @@ namespace Naming
         {
         public:
             Flags();
-            void WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const &) const;
 
             __declspec (property(get=get_Value)) int Value;
             int get_Value() const { return value_; }

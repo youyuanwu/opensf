@@ -62,7 +62,7 @@ namespace Common
         return result;
     }
 
-    bool DateTime::TryParse (std::wstring const & str, DateTime & result)
+    bool DateTime::TryParse (std::wstring const & str, /* [out] */ DateTime & result)
     {
         // assumes string in the forms
         // 2005/07/06-12:30:08.869, 2016-04-20T10:30:30.999Z

@@ -81,7 +81,7 @@ ApplicationPackageDescription const & ApplicationPackageDescription::operator = 
     return *this;
 }
 
-void ApplicationPackageDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ApplicationPackageDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationPackageDescription: { ");
     

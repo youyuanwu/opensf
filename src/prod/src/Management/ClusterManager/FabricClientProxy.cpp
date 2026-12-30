@@ -27,7 +27,7 @@ class FabricClientProxy::ServiceAsyncOperationBase
 {
 public:
     ServiceAsyncOperationBase(
-        FabricClientProxy const & owner,
+        /* [in] */ FabricClientProxy const & owner,
         wstring const & serviceName,
         Common::ActivityId const & activityId,
         TimeSpan const timeout,
@@ -102,7 +102,7 @@ class FabricClientProxy::CreateServiceAsyncOperation : public ServiceAsyncOperat
 {
 public:
     CreateServiceAsyncOperation(
-        FabricClientProxy const & owner,
+        /* [in] */ FabricClientProxy const & owner,
         PartitionedServiceDescriptor const & psd,
         ServiceModelVersion const & packageVersion,
         uint64 instanceId,
@@ -195,7 +195,7 @@ class FabricClientProxy::DeleteServiceAsyncOperation : public ServiceAsyncOperat
 {
 public: 
     DeleteServiceAsyncOperation(
-        FabricClientProxy const & owner,
+        /* [in] */ FabricClientProxy const & owner,
         NamingUri const & appName,
         ServiceModel::DeleteServiceDescription const & description,
         Common::ActivityId const & activityId,
@@ -366,7 +366,7 @@ Common::AsyncOperationSPtr FabricClientProxy::BeginGetProperty(
 
 Common::ErrorCode FabricClientProxy::EndGetProperty(
     Common::AsyncOperationSPtr const & operation,
-    Naming::NamePropertyResult & result) const
+    /* [in][out] */ Naming::NamePropertyResult & result) const
 {
     return propertyMgmtClient_->EndGetProperty(operation, result);
 }
@@ -389,7 +389,7 @@ Common::AsyncOperationSPtr FabricClientProxy::BeginSubmitPropertyBatch(
 
 Common::ErrorCode FabricClientProxy::EndSubmitPropertyBatch(
     Common::AsyncOperationSPtr const & operation,
-    IPropertyBatchResultPtr & result) const
+    /* [in][out] */ IPropertyBatchResultPtr & result) const
 {
     return propertyMgmtClient_->EndSubmitPropertyBatch(operation, result);
 }
@@ -498,7 +498,7 @@ AsyncOperationSPtr FabricClientProxy::BeginGetServiceDescription(
 
 ErrorCode FabricClientProxy::EndGetServiceDescription(
     AsyncOperationSPtr const & operation,
-    Naming::PartitionedServiceDescriptor & description) const
+    /* [out] */ Naming::PartitionedServiceDescriptor & description) const
 {
     return serviceMgmtClient_->EndGetServiceDescription(
         operation,
@@ -629,7 +629,7 @@ AsyncOperationSPtr FabricClientProxy::BeginGetNodeDeactivationStatus(
 
 ErrorCode FabricClientProxy::EndGetNodeDeactivationStatus(
     AsyncOperationSPtr const & operation,
-    Reliability::NodeDeactivationStatus::Enum & status) const
+    /* [out] */ Reliability::NodeDeactivationStatus::Enum & status) const
 {
     return clusterMgmtClient_->EndGetNodeDeactivationStatus(operation, status);
 }

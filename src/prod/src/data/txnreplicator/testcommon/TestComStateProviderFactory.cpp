@@ -13,8 +13,8 @@ using namespace Common;
 using namespace TxnReplicator::TestCommon;
 
 ComPointer<IFabricStateProvider2Factory> TestComStateProvider2Factory::Create(
-    Data::StateManager::IStateProvider2Factory & factory,
-    KAllocator & allocator)
+    /* [in] */ Data::StateManager::IStateProvider2Factory & factory,
+    /* [in] */ KAllocator & allocator)
 {
     TestComStateProvider2Factory * pointer = _new(TEST_COM_STATE_PROVIDER_FACTORY_TAG, allocator) TestComStateProvider2Factory(factory);
     ASSERT_IF(pointer == nullptr, "OOM while allocating TestComStateProvider2Factory");
@@ -26,8 +26,8 @@ ComPointer<IFabricStateProvider2Factory> TestComStateProvider2Factory::Create(
 }
 
 HRESULT TestComStateProvider2Factory::Create(
-    FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
-    HANDLE * stateProvider) // IStateProvider2* *
+    /* [in] */ FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
+    /* [out] */ HANDLE * stateProvider) // IStateProvider2* *
 {
     KStringView typeString(factoryArguments->typeName);
     KUriView nameUri(factoryArguments->name);
@@ -73,7 +73,7 @@ HRESULT TestComStateProvider2Factory::Create(
     return S_OK;
 }
 
-TestComStateProvider2Factory::TestComStateProvider2Factory(Data::StateManager::IStateProvider2Factory & factory)
+TestComStateProvider2Factory::TestComStateProvider2Factory(/* [in] */ Data::StateManager::IStateProvider2Factory & factory)
     : KObject()
     , KShared()
     , innerFactory_(&factory)

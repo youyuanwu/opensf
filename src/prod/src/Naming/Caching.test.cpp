@@ -247,9 +247,9 @@ namespace Naming
         {
         public:
             EntreeServiceWrapper(
-                Federation::IRouter & innerRingCommunication,
-                Reliability::ServiceResolver & fmClient,
-                Reliability::ServiceAdminClient & adminClient,
+                /* [in] */ Federation::IRouter & innerRingCommunication,
+                /* [in] */ Reliability::ServiceResolver & fmClient,
+                /* [in] */ Reliability::ServiceAdminClient & adminClient,
                 Federation::NodeInstance const & instance,
                 FabricNodeConfigSPtr const & nodeConfig,
                 wstring const & listenAddress,
@@ -389,32 +389,32 @@ namespace Naming
 
         ServiceDescription CreateServiceDescription(NamingUri const &, int partitionCount, int replicaCount, int minWrite, bool isStateful = true);
 
-        void SynchronousCreateName(FabricClientImpl & client, NamingUri const & name);
+        void SynchronousCreateName(/* [in] */ FabricClientImpl & client, NamingUri const & name);
 
-        void SynchronousCreateService(FabricClientImpl & client, PartitionedServiceDescriptor const & psd, FauxFM & fm, bool placeServiceInFM = true);
+        void SynchronousCreateService(/* [in] */ FabricClientImpl & client, PartitionedServiceDescriptor const & psd, /* [in] */ FauxFM & fm, bool placeServiceInFM = true);
 
-        void SynchronousDeleteService(FabricClientImpl & client, NamingUri const & name, FauxFM & fm);
+        void SynchronousDeleteService(/* [in] */ FabricClientImpl & client, NamingUri const & name, /* [in] */ FauxFM & fm);
 
         void GetNotificationsInBatches(
-            FabricClientImpl & client,
+            /* [in] */ FabricClientImpl & client,
             vector<ServiceLocationNotificationRequestData> const & requests,
             ErrorCodeValue::Enum const expectedError,
             int minExpectedMessageCount,
-            vector<ResolvedServicePartitionSPtr> & results,
-            vector<AddressDetectionFailureSPtr> & failures);
+            /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
+            /* [out] */ vector<AddressDetectionFailureSPtr> & failures);
 
         void StartGetNotifications(
-            FabricClientImpl & client,
-            AutoResetEvent & wait,
+            /* [in] */ FabricClientImpl & client,
+            /* [in] */ AutoResetEvent & wait,
             vector<ServiceLocationNotificationRequestData> const & requests,
             ErrorCodeValue::Enum const expectedError,
-            vector<ResolvedServicePartitionSPtr> & results,
-            vector<AddressDetectionFailureSPtr> & failures);
+            /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
+            /* [out] */ vector<AddressDetectionFailureSPtr> & failures);
 
-        void FinishWait(AutoResetEvent & wait, TimeSpan const timeout, bool success = true);
+        void FinishWait(/* [in] */ AutoResetEvent & wait, TimeSpan const timeout, bool success = true);
 
         AsyncOperationSPtr BeginResolveServicePartition(
-            FabricClientImpl & client,
+            /* [in] */ FabricClientImpl & client,
             NamingUri const & name, 
             PartitionKey const & partitionKey, 
             TimeSpan timeout,
@@ -424,12 +424,12 @@ namespace Naming
 
         void EndResolveServicePartition(
             AsyncOperationSPtr const & resolveOperation,
-            FabricClientImpl & client,
-            ResolvedServicePartitionSPtr & partition,
+            /* [in] */ FabricClientImpl & client,
+            /* [out] */ ResolvedServicePartitionSPtr & partition,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
         ResolvedServicePartitionSPtr SyncResolveService(
-            FabricClientImpl & client,
+            /* [in] */ FabricClientImpl & client,
             NamingUri const & name, 
             PartitionKey const & partitionKey, 
             ResolvedServicePartitionSPtr const & previous,
@@ -437,23 +437,23 @@ namespace Naming
 
         static void CheckResolvedServicePartition(
             ResolvedServicePartitionSPtr const & location,
-            FauxFM & fm,
-            FauxStore & store,
+            /* [in] */ FauxFM & fm,
+            /* [in] */ FauxStore & store,
             ConsistencyUnitId const & cuid);
 
         static void CheckResolvedServicePartition(
             ResolvedServicePartitionSPtr const & location,
-            FauxFM & fm,
+            /* [in] */ FauxFM & fm,
             int64 storeVersion,
             ConsistencyUnitId const & cuid);
 
         void CheckResolvedServicePartition(
             vector<ResolvedServicePartitionSPtr> const & partitions,
             size_t expectedCount,
-            FauxFM & fm,
-            FauxStore & store,
-            vector<NamingUri> & serviceName,
-            map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations);
+            /* [in] */ FauxFM & fm,
+            /* [in] */ FauxStore & store,
+            /* [out] */ vector<NamingUri> & serviceName,
+            /* [out] */ map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations);
 
         void CompareResolvedServicePartitions(
             ResolvedServicePartitionSPtr const & left,
@@ -2612,7 +2612,7 @@ namespace Naming
             vector<byte>());
     }
 
-    void CachingTest::SynchronousCreateName(FabricClientImpl & client, NamingUri const & nameToTest)
+    void CachingTest::SynchronousCreateName(/* [in] */ FabricClientImpl & client, NamingUri const & nameToTest)
     {
         AutoResetEvent wait;
         auto ptr = client.BeginCreateName(
@@ -2630,7 +2630,7 @@ namespace Naming
 		expect(error.IsSuccess()) << Common::formatString("SynchronousCreateName {0}", nameToTest.Name.c_str()) << fatal;
     }
 
-    void CachingTest::SynchronousCreateService(FabricClientImpl & client, PartitionedServiceDescriptor const & psd, FauxFM & fm, bool placeServiceInFM)
+    void CachingTest::SynchronousCreateService(/* [in] */ FabricClientImpl & client, PartitionedServiceDescriptor const & psd, /* [in] */ FauxFM & fm, bool placeServiceInFM)
     {
         AutoResetEvent wait;
         ServiceModel::PartitionedServiceDescWrapper wrapper;
@@ -2653,7 +2653,7 @@ namespace Naming
         fm.DirectlyAddService(psd.Service, psd.Cuids, placeServiceInFM);
     }
 
-    void CachingTest::SynchronousDeleteService(FabricClientImpl & client, NamingUri const & name, FauxFM & fm)
+    void CachingTest::SynchronousDeleteService(/* [in] */ FabricClientImpl & client, NamingUri const & name, /* [in] */ FauxFM & fm)
     {
         AutoResetEvent wait;
         auto ptr = client.BeginInternalDeleteService(
@@ -2675,12 +2675,12 @@ namespace Naming
     }
 
     void CachingTest::GetNotificationsInBatches(
-        FabricClientImpl & client,
+        /* [in] */ FabricClientImpl & client,
         vector<ServiceLocationNotificationRequestData> const & requests,
         ErrorCodeValue::Enum const expectedError,
         int minExpectedMessageCount,
-        vector<ResolvedServicePartitionSPtr> & results,
-        vector<AddressDetectionFailureSPtr> & failures)
+        /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
+        /* [out] */ vector<AddressDetectionFailureSPtr> & failures)
     {
         Trace.WriteInfo("CachingTestSource", "Register for notifications for {0} requests", requests.size());
 
@@ -2826,12 +2826,12 @@ namespace Naming
     }
 
     void CachingTest::StartGetNotifications(
-        FabricClientImpl & client,
-        AutoResetEvent & wait,
+        /* [in] */ FabricClientImpl & client,
+        /* [in] */ AutoResetEvent & wait,
         vector<ServiceLocationNotificationRequestData> const & requests,
         ErrorCodeValue::Enum const expectedError,
-        vector<ResolvedServicePartitionSPtr> & results,
-        vector<AddressDetectionFailureSPtr> & failures)
+        /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
+        /* [out] */ vector<AddressDetectionFailureSPtr> & failures)
     {
         vector<ServiceLocationNotificationRequestData> copy(requests);
         results.clear();
@@ -2854,7 +2854,7 @@ namespace Naming
     }
     
     void CachingTest::FinishWait(
-        AutoResetEvent & wait,
+        /* [in] */ AutoResetEvent & wait,
         TimeSpan const timeout, 
         bool success)
     {
@@ -2864,7 +2864,7 @@ namespace Naming
     }
 
     AsyncOperationSPtr CachingTest::BeginResolveServicePartition(
-        FabricClientImpl & client,
+        /* [in] */ FabricClientImpl & client,
         NamingUri const & name, 
         PartitionKey const & partitionKey, 
         TimeSpan timeout,
@@ -2891,8 +2891,8 @@ namespace Naming
 
     void CachingTest::EndResolveServicePartition(
         AsyncOperationSPtr const & resolveOperation,
-        FabricClientImpl & client,
-        ResolvedServicePartitionSPtr & partition,
+        /* [in] */ FabricClientImpl & client,
+        /* [out] */ ResolvedServicePartitionSPtr & partition,
         ErrorCodeValue::Enum expected)
     {
         Api::IResolvedServicePartitionResultPtr resultPtr; 
@@ -2910,7 +2910,7 @@ namespace Naming
     }
 
     ResolvedServicePartitionSPtr CachingTest::SyncResolveService(
-        FabricClientImpl & client,
+        /* [in] */ FabricClientImpl & client,
         NamingUri const & name, 
         PartitionKey const & partitionKey, 
         ResolvedServicePartitionSPtr const & previous,
@@ -2938,10 +2938,10 @@ namespace Naming
     void CachingTest::CheckResolvedServicePartition(
         vector<ResolvedServicePartitionSPtr> const & partitions,
         size_t expectedCount,
-        FauxFM & fm,
-        FauxStore & store,
-        vector<NamingUri> & serviceNames,
-        map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations)
+        /* [in] */ FauxFM & fm,
+        /* [in] */ FauxStore & store,
+        /* [out] */ vector<NamingUri> & serviceNames,
+        /* [out] */ map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations)
     {
         expect(partitions.size() == expectedCount) << fatal;
         for (ResolvedServicePartitionSPtr const & result : partitions)
@@ -2957,8 +2957,8 @@ namespace Naming
 
     void CachingTest::CheckResolvedServicePartition(
         ResolvedServicePartitionSPtr const & location,
-        FauxFM & fm,
-        FauxStore & store,
+        /* [in] */ FauxFM & fm,
+        /* [in] */ FauxStore & store,
         ConsistencyUnitId const & cuid)
     {
         expect(fm.GetCuidFMVersion(cuid) == location->FMVersion) << fatal;
@@ -2968,7 +2968,7 @@ namespace Naming
 
     void CachingTest::CheckResolvedServicePartition(
         ResolvedServicePartitionSPtr const & location,
-        FauxFM & fm,
+        /* [in] */ FauxFM & fm,
         int64 storeVersion,
         ConsistencyUnitId const & cuid)
     {

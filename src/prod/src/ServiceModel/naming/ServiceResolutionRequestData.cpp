@@ -83,7 +83,7 @@ namespace Naming
         includePsd_ = value;
     }
 
-    void ServiceResolutionRequestData::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
+    void ServiceResolutionRequestData::WriteTo(/* [in] */ Common::TextWriter& w, Common::FormatOptions const &) const
     {
         w.Write("[{0}, {1}, {2}, psd={3}]", key_, version_, cuid_, includePsd_);
     }

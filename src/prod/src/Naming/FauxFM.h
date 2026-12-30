@@ -42,7 +42,7 @@ namespace Naming
                     
             virtual Common::ErrorCode EndProcessRequest(
                 Common::AsyncOperationSPtr const & operation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             virtual Common::AsyncOperationSPtr BeginRequestReplyToPeer(
                 Transport::MessageUPtr &&,
@@ -53,7 +53,7 @@ namespace Naming
                 Common::AsyncOperationSPtr const &) { return Common::AsyncOperationSPtr(); }
             virtual Common::ErrorCode EndRequestReplyToPeer(
                 Common::AsyncOperationSPtr const &,
-                Transport::MessageUPtr &) { return Common::ErrorCodeValue::NotImplemented; }
+                /* [out] */ Transport::MessageUPtr &) { return Common::ErrorCodeValue::NotImplemented; }
 
             virtual bool ShouldAbortProcessing() { return false; }
 
@@ -85,7 +85,7 @@ namespace Naming
             void RegisterHandler();
 
             void FMMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 Federation::RequestReceiverContextUPtr && requestReceiverContext);
 
             void OnFMProcessRequestComplete(

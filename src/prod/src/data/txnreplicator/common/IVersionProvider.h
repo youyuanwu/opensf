@@ -13,6 +13,6 @@ namespace TxnReplicator
         K_WEAKREF_INTERFACE(IVersionProvider)
 
     public:
-        virtual ktl::StatusCode GetVersion(std::int64_t & version) const noexcept = 0;
+        virtual ktl::StatusCode GetVersion(/* [out] */ std::int64_t & version) const noexcept = 0;
     };
 }

@@ -64,7 +64,7 @@ namespace Reliability
 
             std::wstring ToString() const;
             
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
             void WriteToEtw(uint16 contextSequenceId) const;
 

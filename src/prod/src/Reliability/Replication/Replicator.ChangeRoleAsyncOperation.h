@@ -16,7 +16,7 @@ namespace Reliability
 
         public:
             ChangeRoleAsyncOperation(
-                Replicator & parent,
+                /* [in] */ Replicator & parent,
                 FABRIC_EPOCH const & epoch,
                 FABRIC_REPLICA_ROLE newRole,
                 Common::AsyncCallback const & callback, 

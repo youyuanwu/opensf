@@ -17,7 +17,7 @@ namespace TxnReplicator
 
     public: 
         // Initialize the VersionManager
-        virtual void Initialize(IVersionProvider & versionProvider) = 0;
+        virtual void Initialize(/* [in] */ IVersionProvider & versionProvider) = 0;
 
         // Clean up the states
         virtual void Reuse() = 0;

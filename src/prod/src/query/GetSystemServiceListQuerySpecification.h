@@ -13,7 +13,7 @@ namespace Query
     public:
          GetSystemServiceListQuerySpecification();
          virtual bool IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification);
-         virtual Common::ErrorCode AddEntityKeyFromHealthResult(ServiceModel::QueryResult & queryResult, std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap);
+         virtual Common::ErrorCode AddEntityKeyFromHealthResult(/* [in] */ ServiceModel::QueryResult & queryResult, /* [in][out] */ std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap);
          virtual std::wstring GetEntityKeyFromEntityResult(ServiceModel::ServiceQueryResult const & entityInformation);
     };
 }

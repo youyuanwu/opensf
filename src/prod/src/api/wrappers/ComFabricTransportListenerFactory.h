@@ -21,7 +21,7 @@ namespace Api
             /* [in] */ IFabricTransportMessageHandler *clientRequestHandler,
             /* [in] */ IFabricTransportConnectionHandler *clientConnectionHandler,
             /* [in] */ IFabricTransportMessageDisposer *diposeProcessor,
-            /* [out, retval] */ IFabricTransportListener ** listener);
+            /* [out, retval][nullable_result] */ IFabricTransportListener ** listener);
 
     private:
         IServiceCommunicationListenerFactory & impl_;

@@ -115,7 +115,7 @@ void FailoverUnitProxy::CloseAsyncOperation::ProcessActions(AsyncOperationSPtr c
     }
 }
 
-void FailoverUnitProxy::CloseAsyncOperation::DoCloseInstance(AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously)
+void FailoverUnitProxy::CloseAsyncOperation::DoCloseInstance(AsyncOperationSPtr const & thisSPtr, int const nextStep, /* [out] */ bool & isCompletedSynchronously)
 {
     if(owner_.replicaState_ == FailoverUnitProxyStates::Opened && owner_.statelessService_)
     {
@@ -171,7 +171,7 @@ void FailoverUnitProxy::CloseAsyncOperation::FinishCloseInstance(AsyncOperationS
     }
 }
 
-void FailoverUnitProxy::CloseAsyncOperation::DoCloseReplica(AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously)
+void FailoverUnitProxy::CloseAsyncOperation::DoCloseReplica(AsyncOperationSPtr const & thisSPtr, int const nextStep, /* [out] */ bool & isCompletedSynchronously)
 {
     if(owner_.replicaState_ == FailoverUnitProxyStates::Opened && owner_.statefulService_)
     {
@@ -227,7 +227,7 @@ void FailoverUnitProxy::CloseAsyncOperation::FinishCloseReplica(AsyncOperationSP
     }
 }
 
-void FailoverUnitProxy::CloseAsyncOperation::DoCloseReplicator(AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously)
+void FailoverUnitProxy::CloseAsyncOperation::DoCloseReplicator(AsyncOperationSPtr const & thisSPtr, int const nextStep, /* [out] */ bool & isCompletedSynchronously)
 {
     if(owner_.replicatorState_ == ReplicatorStates::Opened && owner_.replicator_)
     {

@@ -37,41 +37,41 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
     virtual void OnBeforeStateChange(
-        LPCWSTR fromState,
-        LPCWSTR toState
+        /* [in] */ LPCWSTR fromState,
+        /* [in] */ LPCWSTR toState
     ) override;
 
     public:
-        typedef KDelegate<void(IDnsMessage&)> DnsResolveCallback;
+        typedef KDelegate<void(/* [in] */ IDnsMessage&)> DnsResolveCallback;
 
     public:
         static void Create(
-            DnsResolveOp::SPtr& spResolveOp,
-            KAllocator& allocator,
-            IDnsTracer& tracer,
-            INetIoManager& netIoManager,
-            IDnsParser& dnsParser,
-            IFabricResolve& fabricResolve,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [out] */ DnsResolveOp::SPtr& spResolveOp,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ IFabricResolve& fabricResolve,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     private:
         DnsResolveOp(
-            IDnsTracer& tracer,
-            INetIoManager& netIoManager,
-            IDnsParser& dnsParser,
-            IFabricResolve& fabricResolve,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ IFabricResolve& fabricResolve,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     public:
         void StartResolve(
-            KAsyncContextBase* const parent,
-            KStringView& activityId,
-            IDnsMessage& message,
-            DnsResolveCallback resolveCallback
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KStringView& activityId,
+            /* [in] */ IDnsMessage& message,
+            /* [in] */ DnsResolveCallback resolveCallback
         );
 
     private:
@@ -85,22 +85,22 @@ namespace DNS
 
     private:
         void OnFabricResolveCompleted(
-            IDnsRecord& question,
-            KArray<KString::SPtr>& arrResults
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KArray<KString::SPtr>& arrResults
         );
 
         void OnDnsResolveCompleted(
-            KAsyncContextBase* const,
-            KAsyncContextBase&
+            /* [in][optional] */ KAsyncContextBase* const,
+            /* [in] */ KAsyncContextBase&
         );
 
         void OnDnsResolveFqdnCompleted(
-            IDnsMessage* message,
-            PVOID context
+            /* [in][optional] */ IDnsMessage* message,
+            /* [in][optional] */ PVOID context
         );
 
         static void Shuffle(
-            KArray<KString::SPtr>& arr
+            /* [in][out] */ KArray<KString::SPtr>& arr
         );
 
     private:
@@ -134,16 +134,16 @@ namespace DNS
 
         public:
             static void Create(
-                DnsAnswer::SPtr& spAnswer,
-                KAllocator& allocator,
-                IDnsRecord& question,
-                KString& rawAnswer
+                /* [out] */ DnsAnswer::SPtr& spAnswer,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ IDnsRecord& question,
+                /* [in] */ KString& rawAnswer
             );
 
         private:
             DnsAnswer(
-                IDnsRecord& question,
-                KString& rawAnswer
+                /* [in] */ IDnsRecord& question,
+                /* [in] */ KString& rawAnswer
             );
 
         public:
@@ -154,13 +154,13 @@ namespace DNS
             ULONG HostIpAddress() const { return _hostIpAddress; } // network byte order
             ULONG Port() const { return _port; }
 
-            void SetHostIpAddress(ULONG address) { _hostIpAddress = address; }
+            void SetHostIpAddress(/* [in] */ ULONG address) { _hostIpAddress = address; }
 
         private:
             static void FindHostAndPort(
-                KStringView strRawUri,
-                KStringView& strHost,
-                ULONG& port
+                /* [in] */ KStringView strRawUri,
+                /* [out] */ KStringView& strHost,
+                /* [out] */ ULONG& port
             );
 
         private:

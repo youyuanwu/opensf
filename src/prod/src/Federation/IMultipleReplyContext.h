@@ -9,10 +9,10 @@ namespace Federation
 {
     struct IMultipleReplyContext
     {
-        virtual Common::AsyncOperationSPtr BeginReceive(Common::TimeSpan timeout, Common::AsyncCallback const & callback, Common::AsyncOperationSPtr const & parent) = 0;
+        virtual Common::AsyncOperationSPtr BeginReceive(/* [in] */ Common::TimeSpan timeout, /* [in] */ Common::AsyncCallback const & callback, /* [in] */ Common::AsyncOperationSPtr const & parent) = 0;
 
         // empty message if all replies have been received
-        virtual Common::ErrorCode EndReceive(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & message, NodeInstance & replySender) = 0;
+        virtual Common::ErrorCode EndReceive(/* [in] */ Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & message, /* [out] */ NodeInstance & replySender) = 0;
 
         // Success or broadcast failed
         virtual void Close() = 0;

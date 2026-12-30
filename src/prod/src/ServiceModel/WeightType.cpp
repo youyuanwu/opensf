@@ -15,7 +15,7 @@ using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void WeightType::WriteToTextWriter(TextWriter & w, WeightType::Enum const & val)
+void WeightType::WriteToTextWriter(/* [in] */ TextWriter & w, WeightType::Enum const & val)
 {
     switch (val)
     {
@@ -60,7 +60,7 @@ WeightType::Enum WeightType::GetWeightType(std::wstring const & val)
     }
 }
 
-FABRIC_SERVICE_LOAD_METRIC_WEIGHT WeightType::ToPublicApi(WeightType::Enum const & weight)
+FABRIC_SERVICE_LOAD_METRIC_WEIGHT WeightType::ToPublicApi(/* [in] */ WeightType::Enum const & weight)
 {
     switch (weight)
     {

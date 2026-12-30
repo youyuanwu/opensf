@@ -12,14 +12,14 @@ using namespace Data::Utilities;
 using namespace Data::StateManager;
 
 ktl::StatusCode Factory::Create(
-    PartitionedReplicaId const & traceId,
-    TxnReplicator::IRuntimeFolders & runtimeFolders,
-    IStatefulPartition & partition,
-    IStateProvider2Factory & stateProviderFactory,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    bool hasPersistedState,
-    KAllocator & allocator,
-    IStateManager::SPtr & stateManager)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ TxnReplicator::IRuntimeFolders & runtimeFolders,
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ IStateProvider2Factory & stateProviderFactory,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ bool hasPersistedState,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ IStateManager::SPtr & stateManager)
 {
     StateManager::SPtr tmpStateManager = nullptr;
     ktl::StatusCode status = StateManager::Create(

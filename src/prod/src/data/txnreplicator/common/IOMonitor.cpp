@@ -24,11 +24,11 @@ using namespace Common;
 Common::StringLiteral const TraceComponent("IOMonitor");
 
 IOMonitor::IOMonitor(
-    PartitionedReplicaId const & traceId,
-    std::wstring const & operationName,
-    Common::SystemHealthReportCode::Enum healthReportCode,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ std::wstring const & operationName,
+    /* [in] */ Common::SystemHealthReportCode::Enum healthReportCode,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -68,12 +68,12 @@ IOMonitor::~IOMonitor()
 }
 
 IOMonitor::SPtr IOMonitor::Create(
-    PartitionedReplicaId const & traceId,
-    std::wstring const & operationName,
-    Common::SystemHealthReportCode::Enum healthReportCode,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ std::wstring const & operationName,
+    /* [in] */ Common::SystemHealthReportCode::Enum healthReportCode,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ KAllocator & allocator)
 {
     IOMonitor * pointer = _new(LOGIOTRACKER_TAG, allocator)IOMonitor(
         traceId,
@@ -92,7 +92,7 @@ IOMonitor::SPtr IOMonitor::Create(
     return IOMonitor::SPtr(pointer);
 }
 
-TimeSpan IOMonitor::ComputeRefreshTime(Common::TimeSpan const & timeThreshold)
+TimeSpan IOMonitor::ComputeRefreshTime(/* [in] */ Common::TimeSpan const & timeThreshold)
 {
     return TimeSpan::FromMilliseconds(static_cast<double>(timeThreshold.TotalPositiveMilliseconds()) / 2);
 }

@@ -18,7 +18,7 @@ using namespace Federation;
 using namespace Naming;
 
 EntreeService::ProcessServiceNotificationRequestAsyncOperation::ProcessServiceNotificationRequestAsyncOperation(
-    GatewayProperties & properties,
+    /* [in] */ GatewayProperties & properties,
     MessageUPtr && receivedMessage,
     TimeSpan timeout,
     AsyncCallback const & callback, 

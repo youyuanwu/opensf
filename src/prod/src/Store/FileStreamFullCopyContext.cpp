@@ -41,7 +41,7 @@ FileStreamFullCopyContext::FileStreamFullCopyContext(
 ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
     bool isFirstChunk, 
     size_t targetCopyOperationSize,
-    unique_ptr<FileStreamCopyOperationData> & result)
+    /* [out] */ unique_ptr<FileStreamCopyOperationData> & result)
 {
     result = nullptr;
 

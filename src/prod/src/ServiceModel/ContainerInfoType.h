@@ -26,7 +26,7 @@ namespace ServiceModel
 
         class TextWriter;
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        bool FromWString(std::wstring const & string, Enum & val);
+        bool FromWString(std::wstring const & string, /* [out] */ Enum & val);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ContainerInfoType)
     };

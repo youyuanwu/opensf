@@ -61,8 +61,8 @@ ErrorCode AttributeList::FromPublicApi(FABRIC_STRING_PAIR_LIST const & attribute
 }
 
 Common::ErrorCode AttributeList::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_STRING_PAIR_LIST & attributes) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_STRING_PAIR_LIST & attributes) const
 {
     Common::Win32ULong count = static_cast<Common::Win32ULong>(attributes_.size());
     auto nativeAttributes = heap.AddArray<FABRIC_STRING_PAIR>(count);

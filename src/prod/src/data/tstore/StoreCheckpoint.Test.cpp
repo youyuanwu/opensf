@@ -36,7 +36,7 @@ namespace TStoreTests
             Cleanup();
         }
 
-        KString::SPtr GetStringValue(wchar_t const * value)
+        KString::SPtr GetStringValue(/* [in] */ wchar_t const * value)
         {
             KString::SPtr result;
             auto status = KString::Create(result, GetAllocator(), value);
@@ -45,12 +45,12 @@ namespace TStoreTests
             return result;
         }
 
-        KString::SPtr GenerateString(std::int64_t seed)
+        KString::SPtr GenerateString(/* [in] */ std::int64_t seed)
         {
             return GetStringValue(Common::wformatString("value{0}", seed).c_str());
         }
 
-        ktl::Awaitable<void> AddKeyAsync(std::int64_t key, KString::SPtr value)
+        ktl::Awaitable<void> AddKeyAsync(/* [in] */ std::int64_t key, /* [in] */ KString::SPtr value)
         {
             auto txn = CreateWriteTransaction();
             co_await Store->AddAsync(*txn->StoreTransactionSPtr, key, value, DefaultTimeout, CancellationToken::None);
@@ -58,7 +58,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> UpdateKeyAsync(std::int64_t key, KString::SPtr updateValue)
+        ktl::Awaitable<void> UpdateKeyAsync(/* [in] */ std::int64_t key, /* [in] */ KString::SPtr updateValue)
         {
             auto txn = CreateWriteTransaction();
             bool result = co_await Store->ConditionalUpdateAsync(*txn->StoreTransactionSPtr, key, updateValue, DefaultTimeout, CancellationToken::None);
@@ -67,7 +67,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> RemoveKeyAsync(std::int64_t key)
+        ktl::Awaitable<void> RemoveKeyAsync(/* [in] */ std::int64_t key)
         {
             auto txn = CreateWriteTransaction();
             bool result = co_await Store->ConditionalRemoveAsync(*txn->StoreTransactionSPtr, key, DefaultTimeout, CancellationToken::None);
@@ -83,7 +83,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> VerifyKeyExistsAsync(std::int64_t key, KString::SPtr expectedValue)
+        ktl::Awaitable<void> VerifyKeyExistsAsync(/* [in] */ std::int64_t key, /* [in] */ KString::SPtr expectedValue)
         {
             co_await static_cast<TStoreTestBase *>(this)->VerifyKeyExistsAsync(
                 *Store, key, nullptr, expectedValue, StringEquals);
@@ -91,10 +91,10 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> VerifyKeysExistAsync(
-            std::int64_t startKey,
-            std::int64_t count,
-            ktl::AwaitableCompletionSource<bool> & signalStart,
-            bool mustHaveKey)
+            /* [in] */ std::int64_t startKey,
+            /* [in] */ std::int64_t count,
+            /* [in] */ ktl::AwaitableCompletionSource<bool> & signalStart,
+            /* [in] */ bool mustHaveKey)
         {
             auto txn = CreateWriteTransaction();
             co_await CorHelper::ThreadPoolThread(GetAllocator().GetKtlSystem().DefaultThreadPool()); // Move to background thread
@@ -120,10 +120,10 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> AddAndCheckpointAsync(
-            std::int64_t count,
-            std::int64_t startKey,
-            std::int64_t endKey,
-            ktl::AwaitableCompletionSource<bool> & signalStart)
+            /* [in] */ std::int64_t count,
+            /* [in] */ std::int64_t startKey,
+            /* [in] */ std::int64_t endKey,
+            /* [in] */ ktl::AwaitableCompletionSource<bool> & signalStart)
         {
             std::int64_t numKeys = endKey - startKey;
             std::int64_t keysPerCheckpoint = numKeys / count;
@@ -153,7 +153,7 @@ namespace TStoreTests
             }
         }
 
-        ktl::Awaitable<void> PopulateConsolidatedAndDifferentialAsync(std::int64_t consolidatedCount, std::int64_t differentialCount, bool isUpdate)
+        ktl::Awaitable<void> PopulateConsolidatedAndDifferentialAsync(/* [in] */ std::int64_t consolidatedCount, /* [in] */ std::int64_t differentialCount, bool isUpdate)
         {
             std::int64_t highestConsolidatedValue = 2 * consolidatedCount;
             std::int64_t highestDifferentialValue = 2 * differentialCount;
@@ -194,7 +194,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> DoOperationAsync(std::int64_t key, std::uint32_t cyclePosition)
+        ktl::Awaitable<void> DoOperationAsync(/* [in] */ std::int64_t key, /* [in] */ std::uint32_t cyclePosition)
         {
             auto value = GenerateString(key);
             switch (cyclePosition % 3)
@@ -214,7 +214,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> TwoDeltaTestAsync(std::uint32_t numVersionsFirstDifferential, std::uint32_t numVersionsSecondDifferential, std::uint32_t numIterations = 9)
+        ktl::Awaitable<void> TwoDeltaTestAsync(/* [in] */ std::uint32_t numVersionsFirstDifferential, /* [in] */ std::uint32_t numVersionsSecondDifferential, /* [in] */ std::uint32_t numIterations = 9)
         {
             std::int64_t checkpointLSN = 1;
 

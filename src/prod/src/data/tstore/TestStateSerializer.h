@@ -25,8 +25,8 @@ namespace TStoreTests
     public:
 
 		static ktl::StatusCode Create(
-			KAllocator& allocator,
-			SPtr& result)
+			/* [in] */ KAllocator& allocator,
+			/* [out] */ SPtr& result)
 		{
 			ktl::StatusCode status;
 			SPtr output = _new(TEST_TAG, allocator) TestStateSerializer();
@@ -47,13 +47,13 @@ namespace TStoreTests
 		}
 
         void Write(
-            T value,
-            BinaryWriter& binaryWriter)
+            /* [in] */ T value,
+            /* [in] */ BinaryWriter& binaryWriter)
         {
             binaryWriter.Write(value);
         }
 
-        T Read(BinaryReader& binaryReader)
+        T Read(/* [in] */ BinaryReader& binaryReader)
         {
             T value;
             binaryReader.Read(value);

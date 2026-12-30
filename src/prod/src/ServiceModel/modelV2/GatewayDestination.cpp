@@ -73,8 +73,8 @@ ErrorCode GatewayDestination::FromPublicApi(
 }
 
 void GatewayDestination::ToPublicApi(
-    ScopedHeap & heap,
-    TRAFFIC_ROUTING_DESTINATION & publicRoutingDestination) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ TRAFFIC_ROUTING_DESTINATION & publicRoutingDestination) const
 {
     publicRoutingDestination.ApplicationName = heap.AddString(applicationName_);
     publicRoutingDestination.ServiceName = heap.AddString(serviceName_);

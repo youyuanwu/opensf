@@ -22,7 +22,7 @@ import opensf.fabricfaultanalysisservice.internal;
 // 
 /* [entry] */ HRESULT CreateFabricFaultAnalysisServiceAgent( 
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricFaultAnalysisServiceAgent)
+    /* [out, retval][nullable_result] */ void ** fabricFaultAnalysisServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

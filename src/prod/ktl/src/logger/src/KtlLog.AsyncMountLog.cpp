@@ -585,7 +585,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::Recovery::~Recovery()
 
 //** Mount Implementation
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncMountLog(AsyncMountLog::SPtr& Context)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncMountLog(/* [out] */ AsyncMountLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncMountLog(this);
     if (!Context)
@@ -601,7 +601,7 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncMountLog(AsyncMountLog::SPtr& Context
     return status;    
 }
 
-RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::AsyncMountLog(RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
+RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::AsyncMountLog(/* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
     :   _Owner(std::move(Owner))
 {
 }
@@ -612,14 +612,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::~AsyncMountLog()
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::StartMount(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::DoComplete(ktl::StatusCode Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::DoComplete(/* [in] */ ktl::StatusCode Status)
 {
     if (!_Owner->_IsOpen)
     {
@@ -645,8 +645,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::OnStart()
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
-    std::uint8_t IsAcquired,
-    KAsyncLock& LockAttempted)
+    /* [in] */ std::uint8_t IsAcquired,
+    /* [in] */ KAsyncLock& LockAttempted)
 //
 // Continues from OnStart()
 {
@@ -707,8 +707,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 {
     static_cast<void>(Parent);
 
@@ -745,8 +745,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 {
     static_cast<void>(Parent);
 
@@ -816,8 +816,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquiredComplete()
 {
@@ -861,8 +861,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
 
 void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::RecoveryComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continues from LogFileOpenComplete()
 {

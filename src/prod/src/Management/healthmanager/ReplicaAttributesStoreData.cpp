@@ -144,7 +144,7 @@ void ReplicaAttributesStoreData::SetAttributes(
 Common::ErrorCode ReplicaAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & isMatch) const
+    /* [out] */ bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::NodeId)
@@ -179,7 +179,7 @@ Common::ErrorCode ReplicaAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ReplicaAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    std::wstring & attributeValue) const
+    /* [in][out] */ std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::NodeId)
     {
@@ -233,7 +233,7 @@ std::wstring const & ReplicaAttributesStoreData::get_Type() const
     return Constants::StoreType_ReplicaHealthAttributes; 
 }
 
-void ReplicaAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicaAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:nodeId='{2}',instanceId={3},nodeInstance={4},{5})",
@@ -259,8 +259,8 @@ void ReplicaAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
 
 Common::ErrorCode ReplicaAttributesStoreData::TryAcceptHealthReport(
     ServiceModel::HealthReport const & healthReport,
-    bool & skipLsnCheck,
-    bool & replaceAttributesMetadata) const
+    /* [in][out] */ bool & skipLsnCheck,
+    /* [out] */ bool & replaceAttributesMetadata) const
 {
     replaceAttributesMetadata = false;
     FABRIC_HEALTH_REPORT_KIND currentKind = this->UseInstance ? FABRIC_HEALTH_REPORT_KIND_STATEFUL_SERVICE_REPLICA : FABRIC_HEALTH_REPORT_KIND_STATELESS_SERVICE_INSTANCE;

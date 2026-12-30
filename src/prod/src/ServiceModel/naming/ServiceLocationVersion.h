@@ -79,7 +79,7 @@ namespace Naming
 
         int64 CompareTo(ServiceLocationVersion const & other) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);

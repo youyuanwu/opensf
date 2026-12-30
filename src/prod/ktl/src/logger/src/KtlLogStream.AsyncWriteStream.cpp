@@ -47,8 +47,8 @@ RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(RvdLogStreamImp* const Owner
 }
 
 RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& ForStreamDesc)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& ForStreamDesc)
     :   _Type(AsyncWriteStream::Type::UserWriteOp),
         _AsnIndex(nullptr),
         _StreamDesc(ForStreamDesc),
@@ -61,7 +61,7 @@ RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::UserWriteOpCtorInit(RvdLogManagerImp::RvdOnDiskLog& Log)
+RvdLogStreamImp::AsyncWriteStream::UserWriteOpCtorInit(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log)
 {
     _LowPriorityIO = false;
     _AsyncActivitiesLeft = 0;
@@ -87,7 +87,7 @@ RvdLogStreamImp::AsyncWriteStream::UserWriteOpCtorInit(RvdLogManagerImp::RvdOnDi
 
 
 //* PhysicalCheckPointWriteOp form of ctor
-RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(RvdLogManagerImp::RvdOnDiskLog& Log)
+RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log)
     :   _Type(AsyncWriteStream::Type::PhysicalCheckPointWriteOp),
         _AsyncActivitiesLeft(0),
         _Log(nullptr),                              // bound to log only while an op is active
@@ -122,9 +122,9 @@ RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(RvdLogManagerImp::RvdOnDiskL
 
 //* LogicalCheckPointWriteOp, LogicalCheckPointSegmentWriteOp, and TruncateWriteOp and form of ctor
 RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& StreamDesc,
-    AsyncWriteStream::Type InstanceType)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& StreamDesc,
+    /* [in] */ AsyncWriteStream::Type InstanceType)
     :   _Type(InstanceType),
         _AsyncActivitiesLeft(0),
         _Log(nullptr),                              // bound to log only while an op is active
@@ -206,7 +206,7 @@ RvdLogStreamImp::AsyncWriteStream::AsyncWriteStream(
 }
 
 ktl::StatusCode
-RvdLogStreamImp::AsyncWriteStream::CommonCtorInit(RvdLogManagerImp::RvdOnDiskLog& Log)
+RvdLogStreamImp::AsyncWriteStream::CommonCtorInit(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log)
 {
     // BUG, richhas, xxxxxx, todo: Allocate one page aligned buffer for use as the first buffer of the
     //                             record header and metadata - all need this and most cases only need this
@@ -276,7 +276,7 @@ RvdLogStreamImp::AsyncReserveStream::~AsyncReserveStream()
 {
 }
 
-RvdLogStreamImp::AsyncReserveStream::AsyncReserveStream(RvdLogStreamImp& Owner)
+RvdLogStreamImp::AsyncReserveStream::AsyncReserveStream(/* [in] */ RvdLogStreamImp& Owner)
     :   _Owner(&Owner)
 {
     ktl::StatusCode    status = RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
@@ -291,7 +291,7 @@ RvdLogStreamImp::AsyncReserveStream::AsyncReserveStream(RvdLogStreamImp& Owner)
 }
 
 ktl::StatusCode
-RvdLogStreamImp::CreateUpdateReservationContext(RvdLogStream::AsyncReservationContext::SPtr& Context)
+RvdLogStreamImp::CreateUpdateReservationContext(/* [out] */ RvdLogStream::AsyncReservationContext::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncReserveStream(*this);
     if (!Context)
@@ -310,9 +310,9 @@ RvdLogStreamImp::CreateUpdateReservationContext(RvdLogStream::AsyncReservationCo
 
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
-    KAllocator& Allocator,
-    RvdLogStreamImp& Owner,
-    AsyncWriteStream::SPtr& Context)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ RvdLogStreamImp& Owner,
+    /* [out] */ AsyncWriteStream::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(
                                                     *Owner._Log,
@@ -336,10 +336,10 @@ RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
 
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
-    KAllocator& Allocator,
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& LogStreamDescriptor,
-    KSharedPtr<AsyncWriteStream>& Context)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& LogStreamDescriptor,
+    /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
     Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(
                                                     Log,
@@ -362,7 +362,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
 
 //* UserWriteOp form of AsyncWriteContext Factory
 ktl::StatusCode
-RvdLogStreamImp::CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr& Context)
+RvdLogStreamImp::CreateAsyncWriteContext(/* [out] */ RvdLogStream::AsyncWriteContext::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncWriteStream(this);
     if (!Context)
@@ -381,9 +381,9 @@ RvdLogStreamImp::CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr& 
 //* PhysicalCheckPointWriteOp form of AsyncWriteContext Factory
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::CreateCheckpointStreamAsyncWriteContext(
-    KAllocator& Allocator,
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    KSharedPtr<AsyncWriteStream>& Context)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
     Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log);
     if (!Context)
@@ -402,10 +402,10 @@ RvdLogStreamImp::AsyncWriteStream::CreateCheckpointStreamAsyncWriteContext(
 //* LogicalCheckPointWriteOp form of AsyncWriteContext Factory
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::CreateCheckpointRecordAsyncWriteContext(
-    KAllocator& Allocator,
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& ForStreamDesc,
-    KSharedPtr<AsyncWriteStream>& Context)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& ForStreamDesc,
+    /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
     Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::LogicalCheckPointWriteOp);
     if (!Context)
@@ -424,10 +424,10 @@ RvdLogStreamImp::AsyncWriteStream::CreateCheckpointRecordAsyncWriteContext(
 //* LogicalCheckPointSegmentWriteOp form of AsyncWriteContext Factory
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::CreateCheckpointAsyncSegmentWriteContext(
-    KAllocator& Allocator,
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& ForStreamDesc,
-    KSharedPtr<AsyncWriteStream>& Context)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& ForStreamDesc,
+    /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 
 {
     Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::LogicalCheckPointSegmentWriteOp);
@@ -453,10 +453,10 @@ RvdLogStreamImp::AsyncWriteStream::CreateCheckpointAsyncSegmentWriteContext(
 //* TruncateWriteOp form of AsyncWriteContext Factory
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::CreateTruncationAsyncWriteContext(
-    KAllocator& Allocator,
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    LogStreamDescriptor& ForStreamDesc,
-    KSharedPtr<AsyncWriteStream>& Context)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ LogStreamDescriptor& ForStreamDesc,
+    /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
     Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::TruncateWriteOp);
     if (!Context)
@@ -482,7 +482,7 @@ RvdLogStreamImp::AsyncWriteStream::~AsyncWriteStream()
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::DoCommonComplete(ktl::StatusCode Status)
+RvdLogStreamImp::AsyncWriteStream::DoCommonComplete(/* [in] */ ktl::StatusCode Status)
 {
     KInvariant(_AsyncActivitiesLeft == 0);
 
@@ -555,8 +555,8 @@ RvdLogStreamImp::AsyncWriteStream::OnCompleted()
 
 void
 RvdLogStreamImp::AsyncWriteStream::QuantaAcquiredCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 // Continued from OnStart*()
 {
     static_cast<void>(CompletingSubOp);
@@ -615,9 +615,9 @@ RvdLogStreamImp::AsyncWriteStream::GetNextAsyncOrderedGateKey()
 
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::ComputePhysicalWritePlan(
-    KIoBuffer& CompleteRecordBuffer,
-    std::uint64_t& FirstSegmentFileOffset,
-    std::uint64_t& SecondSegmentFileOffset)
+    /* [in] */ KIoBuffer& CompleteRecordBuffer,
+    /* [out] */ std::uint64_t& FirstSegmentFileOffset,
+    /* [out] */ std::uint64_t& SecondSegmentFileOffset)
 //
 // Builds _WorkingIoBuffer0 (and _WorkingIoBuffer1 if split EOF write). Returns
 // file offsets for first and optional second segments of the write.
@@ -697,8 +697,8 @@ RvdLogStreamImp::AsyncWriteStream::RelieveAsyncActivity()
 
 void
 RvdLogStreamImp::AsyncWriteStream::LogFileWriteCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continued as write to the log file complete
 {
@@ -757,9 +757,9 @@ RvdLogStreamImp::AsyncWriteStream::CommonRecordWriteCompletion()
 
 void
 RvdLogStreamImp::AsyncReserveStream::StartUpdateReservation(
-    std::int64_t Delta,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::int64_t Delta,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _Delta = Delta;
     Start(ParentAsyncContext, CallbackPtr);
@@ -779,9 +779,9 @@ RvdLogStreamImp::AsyncReserveStream::OnStart()
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartUpdateReservation(
-    std::int64_t DeltaReserve,                                 // Amount to adjust the current reserve by
-    KAsyncContextBase *const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::int64_t DeltaReserve,                                 // Amount to adjust the current reserve by
+    /* [in][optional] */ KAsyncContextBase *const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UpdateReservationOp);
     _ReservationDelta = DeltaReserve;
@@ -865,7 +865,7 @@ RvdLogStreamImp::AsyncWriteStream::OnContinueUpdateReservation()
 }
 
 void
-RvdLogStreamImp::AsyncReserveStream::OnReserveUpdated(KAsyncContextBase* const Parent, KAsyncContextBase& SubOp)
+RvdLogStreamImp::AsyncReserveStream::OnReserveUpdated(/* [in] */ KAsyncContextBase* const Parent, /* [in][optional] */ KAsyncContextBase& SubOp)
 {
     static_cast<void>(Parent);
 
@@ -882,12 +882,12 @@ RvdLogStreamImp::AsyncReserveStream::OnReserveUpdated(KAsyncContextBase* const P
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartWrite(
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UserWriteOp);
 
@@ -986,13 +986,13 @@ RvdLogStreamImp::AsyncWriteStream::StartWrite(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartWrite(
-    bool LowPriorityIO,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ bool LowPriorityIO,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UserWriteOp);
 
@@ -1017,13 +1017,13 @@ RvdLogStreamImp::AsyncWriteStream::StartWrite(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UserWriteOp);
 
@@ -1047,15 +1047,15 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint64_t& LogSize,
-    std::uint64_t& LogSpaceRemaining,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [out] */ std::uint64_t& LogSize,
+    /* [out] */ std::uint64_t& LogSpaceRemaining,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KTraceFailedAsyncRequest(ktl::status::not_implemented, this, 0, 0);
     KInvariant(false);
@@ -1082,14 +1082,14 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
-    bool LowPriorityIO,
-    std::uint64_t ReserveToUse,
-    RvdLogAsn RecordAsn,
-    std::uint64_t Version,
-    const KBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ bool LowPriorityIO,
+    /* [in] */ std::uint64_t ReserveToUse,
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UserWriteOp);
 
@@ -1117,8 +1117,8 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
 // resulting completion status of this op.
 void
 RvdLogStreamImp::AsyncWriteStream::StartForcedCheckpointWrite(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _RecordAsn = RvdLogAsn::Null();
     _Version = 0;
@@ -1135,7 +1135,7 @@ RvdLogStreamImp::AsyncWriteStream::StartForcedCheckpointWrite(
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::DoUserRecordWriteComplete(ktl::StatusCode Status)
+RvdLogStreamImp::AsyncWriteStream::DoUserRecordWriteComplete(/* [in] */ ktl::StatusCode Status)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UserWriteOp);
     --_Log->_CountOfOutstandingWrites;
@@ -2071,8 +2071,8 @@ RvdLogStreamImp::AsyncWriteStream::OnCompletedUserRecordWrite()         // Calle
 
 void
 RvdLogStreamImp::AsyncWriteStream::SubCheckpointWriteCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 {
     ktl::StatusCode status = CompletingSubOp.Status();
     CompletingSubOp.Reuse();
@@ -2085,8 +2085,8 @@ RvdLogStreamImp::AsyncWriteStream::SubCheckpointWriteCompletion(
 
 void
 RvdLogStreamImp::AsyncWriteStream::ForcedCheckpointWriteCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //  Continued from OnContinueUserRecordWrite()
 {
     static_cast<void>(Parent);
@@ -2114,11 +2114,11 @@ RvdLogStreamImp::AsyncWriteStream::ForcedCheckpointWriteCompletion(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartTruncation(
-    bool ForceTruncation,
-    RvdLogLsn LsnTruncationPointForStream,
-    RvdLogManagerImp::RvdOnDiskLog::SPtr& Log,             // This is passed because TruncateWriteOps don't keep
-    KAsyncContextBase* const ParentAsyncContext,       // ia sptr ref to its Log while its not an active operation.
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ bool ForceTruncation,
+    /* [in] */ RvdLogLsn LsnTruncationPointForStream,
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr& Log,             // This is passed because TruncateWriteOps don't keep
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,       // ia sptr ref to its Log while its not an active operation.
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::TruncateWriteOp);
     KInvariant(!_Log);
@@ -2133,7 +2133,7 @@ RvdLogStreamImp::AsyncWriteStream::StartTruncation(
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::DoTruncationComplete(ktl::StatusCode Status)
+RvdLogStreamImp::AsyncWriteStream::DoTruncationComplete(/* [in] */ ktl::StatusCode Status)
 {
     KInvariant(_Type == AsyncWriteStream::Type::TruncateWriteOp);
 
@@ -2418,8 +2418,8 @@ RvdLogStreamImp::AsyncWriteStream::OnContinueTruncation()
 
 void
 RvdLogStreamImp::AsyncWriteStream::TruncateCheckPointWriteComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 {
     static_cast<void>(Parent);
 
@@ -2444,8 +2444,8 @@ RvdLogStreamImp::AsyncWriteStream::TruncateCheckPointWriteComplete(
 
 void
 RvdLogStreamImp::AsyncWriteStream::TruncateTrimComplete(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 {
     static_cast<void>(Parent);
 
@@ -2492,13 +2492,13 @@ RvdLogStreamImp::AsyncWriteStream::OnCompletedTruncation()              // Calle
 
 ktl::StatusCode
 RvdLogStreamImp::AsyncWriteStream::PrepareForCheckPointRecordWrite(
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    RvdLogLsn WriteAt,
-    RvdLogLsn HighestCompletedLsn,
-    RvdLogLsn LastCheckPointStreamLsn,
-    RvdLogLsn PreviousLsnInStream,
-    std::uint32_t& ResultingLsnSpace,
-    RvdLogLsn& HighestRecordLsnGenerated)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ RvdLogLsn WriteAt,
+    /* [in] */ RvdLogLsn HighestCompletedLsn,
+    /* [in] */ RvdLogLsn LastCheckPointStreamLsn,
+    /* [in] */ RvdLogLsn PreviousLsnInStream,
+    /* [out] */ std::uint32_t& ResultingLsnSpace,
+    /* [out] */ RvdLogLsn& HighestRecordLsnGenerated)
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointWriteOp);
     KInvariant(Status() == K_STATUS_NOT_STARTED);
@@ -2592,8 +2592,8 @@ RvdLogStreamImp::AsyncWriteStream::CancelPrepareForCheckPointRecordWrite()
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartCheckPointRecordWrite(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointWriteOp);
     KInvariant(_Log);
@@ -2617,7 +2617,7 @@ RvdLogStreamImp::AsyncWriteStream::StartCheckPointRecordWrite(
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::DoCheckPointRecordWriteComplete(ktl::StatusCode Status)
+RvdLogStreamImp::AsyncWriteStream::DoCheckPointRecordWriteComplete(/* [in] */ ktl::StatusCode Status)
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointWriteOp);
     KInvariant(!_IsInputOpQueueSuspended);
@@ -2660,7 +2660,7 @@ RvdLogStreamImp::AsyncWriteStream::OnCheckPointRecordWriteStart()
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::ScheduleNextSegmentWrite(AsyncWriteStream& SegWriteOp)
+RvdLogStreamImp::AsyncWriteStream::ScheduleNextSegmentWrite(/* [in] */ AsyncWriteStream& SegWriteOp)
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointWriteOp);
     KInvariant(SegWriteOp._Type == AsyncWriteStream::Type::LogicalCheckPointSegmentWriteOp);
@@ -2710,8 +2710,8 @@ RvdLogStreamImp::AsyncWriteStream::ScheduleNextSegmentWrite(AsyncWriteStream& Se
 
 void
 RvdLogStreamImp::AsyncWriteStream::OnCheckpointSegmentWriteCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continued from: ScheduleNextSegmentWrite()
 {
@@ -2760,16 +2760,16 @@ RvdLogStreamImp::AsyncWriteStream::OnCheckpointSegmentWriteCompletion(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartCheckPointRecordSegmentWrite(
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    RvdLogLsn WriteAt,
-    KIoBuffer::SPtr BaseIoBuffer,
-    std::uint32_t BaseIoBufferOffset,
-    std::uint32_t SizeToWrite,
-    RvdLogLsn HighestCompletedLsn,
-    RvdLogLsn LastCheckPointStreamLsn,
-    RvdLogLsn PreviousLsnInStream,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ RvdLogLsn WriteAt,
+    /* [in] */ KIoBuffer::SPtr BaseIoBuffer,
+    /* [in] */ std::uint32_t BaseIoBufferOffset,
+    /* [in] */ std::uint32_t SizeToWrite,
+    /* [in] */ RvdLogLsn HighestCompletedLsn,
+    /* [in] */ RvdLogLsn LastCheckPointStreamLsn,
+    /* [in] */ RvdLogLsn PreviousLsnInStream,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointSegmentWriteOp);
     KInvariant(Status() == K_STATUS_NOT_STARTED);
@@ -2795,7 +2795,7 @@ RvdLogStreamImp::AsyncWriteStream::StartCheckPointRecordSegmentWrite(
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::DoCheckPointRecordSegmentWriteComplete(ktl::StatusCode Status)
+RvdLogStreamImp::AsyncWriteStream::DoCheckPointRecordSegmentWriteComplete(/* [in] */ ktl::StatusCode Status)
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointSegmentWriteOp);
 
@@ -2878,13 +2878,13 @@ RvdLogStreamImp::AsyncWriteStream::OnCheckPointRecordSegmentWriteCompletion()
 
 void
 RvdLogStreamImp::AsyncWriteStream::PrepareForPhysicalCheckPointWrite(
-    RvdLogManagerImp::RvdOnDiskLog& Log,
-    RvdLogLsn WriteAt,
-    RvdLogLsn HighestCompletedLsn,
-    RvdLogLsn LastCheckPointStreamLsn,
-    RvdLogLsn PreviousLsnInStream,
-    std::uint64_t& ResultingLsnSpace,
-    RvdLogLsn& HighestLsnGenerated)
+    /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+    /* [in] */ RvdLogLsn WriteAt,
+    /* [in] */ RvdLogLsn HighestCompletedLsn,
+    /* [in] */ RvdLogLsn LastCheckPointStreamLsn,
+    /* [in] */ RvdLogLsn PreviousLsnInStream,
+    /* [out] */ std::uint64_t& ResultingLsnSpace,
+    /* [out] */ RvdLogLsn& HighestLsnGenerated)
 {
     KInvariant(_Type == AsyncWriteStream::Type::PhysicalCheckPointWriteOp);
     KInvariant(Status() == K_STATUS_NOT_STARTED);
@@ -2931,8 +2931,8 @@ RvdLogStreamImp::AsyncWriteStream::CancelPrepareForPhysicalCheckPointWrite()
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartPhysicalCheckPointWrite(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KInvariant(_Type == AsyncWriteStream::Type::PhysicalCheckPointWriteOp);
     KInvariant(_Log);
@@ -2945,7 +2945,7 @@ RvdLogStreamImp::AsyncWriteStream::StartPhysicalCheckPointWrite(
 }
 
 void
-RvdLogStreamImp::AsyncWriteStream::DoPhysicalCheckPointWriteComplete(ktl::StatusCode Status)
+RvdLogStreamImp::AsyncWriteStream::DoPhysicalCheckPointWriteComplete(/* [in] */ ktl::StatusCode Status)
 {
     KInvariant(_Type == AsyncWriteStream::Type::PhysicalCheckPointWriteOp);
 
@@ -3025,8 +3025,8 @@ RvdLogStreamImp::AsyncWriteStream::OnPhysicalCheckPointWriteCompletion()
 
 void
 RvdLogStreamImp::AsyncWriteStream::CompleteHeaderAndStartWrites(
-    KIoBuffer&  FullRecordBuffer,
-    std::uint32_t       FullRecordSize)
+    /* [in][out] */ KIoBuffer&  FullRecordBuffer,
+    /* [in] */ std::uint32_t       FullRecordSize)
 {
     KIoBufferElement*   currentElement = FullRecordBuffer.First();
     RvdLogRecordHeader* recordHeader = (RvdLogRecordHeader*)(currentElement->GetBuffer());

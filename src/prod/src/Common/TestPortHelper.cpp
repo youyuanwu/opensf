@@ -340,10 +340,10 @@ static vector<string> ReadProcLines(string const & path)
 
 template <typename TTcpTable, typename TTcpRow>
 ULONG GetTcpTableImpl(
-    string const & procFile,
-    TTcpTable * TcpTable,
-    PULONG SizePointer,
-    BOOL Order)
+    /* [in] */ string const & procFile,
+    /* [out] */ TTcpTable * TcpTable,
+    /* [in][out] */ PULONG SizePointer,
+    /* [in] */ BOOL Order)
 {
     Invariant(!Order);
 
@@ -384,12 +384,12 @@ ULONG GetTcpTableImpl(
     return opensf::win32::Success;
 }
 
-ULONG GetTcpTable2(PMIB_TCPTABLE2 TcpTable, PULONG SizePointer, BOOL Order)
+ULONG GetTcpTable2(/* [out] */ PMIB_TCPTABLE2 TcpTable, /* [in][out] */ PULONG SizePointer, /* [in] */ BOOL Order)
 {
     return GetTcpTableImpl<MIB_TCPTABLE2, MIB_TCPROW2>("/proc/net/tcp", TcpTable, SizePointer, Order);
 }
 
-ULONG GetTcp6Table2(PMIB_TCP6TABLE2 TcpTable, PULONG SizePointer, BOOL Order)
+ULONG GetTcp6Table2(/* [out] */ PMIB_TCP6TABLE2 TcpTable, /* [in][out] */ PULONG SizePointer, /* [in] */ BOOL Order)
 {
     return GetTcpTableImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>("/proc/net/tcp6", TcpTable, SizePointer, Order);
 }

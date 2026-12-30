@@ -24,8 +24,8 @@ namespace ServiceModel
         std::wstring const & get_ConfigVersion() const { return configVersion_; }
         
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

@@ -12,20 +12,20 @@ import std;
 
 using namespace TxnReplicator;
 
-ktl::StatusCode TryRemoveVersionResult::Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept
+ktl::StatusCode TryRemoveVersionResult::Create(/* [in] */ bool canBeRemoved, /* [in] */ KAllocator& allocator, /* [out] */ SPtr& result) noexcept
 {
     return Create(canBeRemoved, {}, {}, allocator, result);
 }
 
-ktl::StatusCode TryRemoveVersionResult::Create(bool canBeRemoved, Versions versions, Notifications notifications,
-                                       KAllocator& allocator, SPtr& result) noexcept
+ktl::StatusCode TryRemoveVersionResult::Create(/* [in] */ bool canBeRemoved, /* [in] */ Versions versions, /* [in] */ Notifications notifications,
+                                       /* [in] */ KAllocator& allocator, /* [out] */ SPtr& result) noexcept
 {
     result = _new(TRY_REMOVE_VERSION_RESULT_TAG, allocator) TryRemoveVersionResult(
         canBeRemoved, std::move(versions), std::move(notifications));
     return result ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
 }
 
-TryRemoveVersionResult::TryRemoveVersionResult(bool canBeRemoved, Versions versions, Notifications notifications) noexcept
+TryRemoveVersionResult::TryRemoveVersionResult(/* [in] */ bool canBeRemoved, /* [in] */ Versions versions, /* [in] */ Notifications notifications) noexcept
     : CanBeRemoved(canBeRemoved)
     , EnumerationSet(std::move(versions))
     , EnumerationCompletionNotifications(std::move(notifications))

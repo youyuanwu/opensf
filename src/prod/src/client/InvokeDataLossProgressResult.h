@@ -15,7 +15,7 @@ namespace Client
 
     public:
         InvokeDataLossProgressResult(
-            std::shared_ptr<Management::FaultAnalysisService::InvokeDataLossProgress> &&progress);
+            /* [in] */ std::shared_ptr<Management::FaultAnalysisService::InvokeDataLossProgress> &&progress);
 
         std::shared_ptr<Management::FaultAnalysisService::InvokeDataLossProgress> const & GetProgress();
 

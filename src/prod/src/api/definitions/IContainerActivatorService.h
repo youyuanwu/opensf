@@ -24,7 +24,7 @@ namespace Api
 
         virtual Common::ErrorCode EndActivateContainer(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerId) = 0;
+            /* [out] */ std::wstring & containerId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateContainer(
             Hosting2::ContainerDeactivationArgs const & deactivationArgs,
@@ -61,7 +61,7 @@ namespace Api
 
         virtual Common::ErrorCode EndInvokeContainerApi(
             Common::AsyncOperationSPtr const & operation,
-            Hosting2::ContainerApiExecutionResponse & apiExecResp) = 0;
+            /* [out] */ Hosting2::ContainerApiExecutionResponse & apiExecResp) = 0;
 
         virtual Common::AsyncOperationSPtr BeginContainerUpdateRoutes(
             Hosting2::ContainerUpdateRoutesRequest const & updateRoutesRequest,

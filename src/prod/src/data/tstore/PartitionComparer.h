@@ -22,9 +22,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                    IComparer<TKey>& comparer,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ IComparer<TKey>& comparer,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PARTITIONCOMPARER_TAG, allocator) PartitionComparer(comparer);
@@ -45,7 +45,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            int Compare(const IPartition<TKey, TValue>& x, const IPartition<TKey, TValue>& y) const
+            int Compare(/* [in] */ const IPartition<TKey, TValue>& x, /* [in] */ const IPartition<TKey, TValue>& y) const
             {
                 const TKey& xKey = x.GetFirstKey();
                 const TKey& yKey = y.GetFirstKey();
@@ -54,11 +54,11 @@ namespace Data
 
         private:
             KSharedPtr<IComparer<TKey>> comparerSPtr_;
-            PartitionComparer(IComparer<TKey>& comparer);
+            PartitionComparer(/* [in] */ IComparer<TKey>& comparer);
         };
 
         template <typename TKey, typename TValue>
-        PartitionComparer<TKey, TValue>::PartitionComparer(IComparer<TKey>& comparer)
+        PartitionComparer<TKey, TValue>::PartitionComparer(/* [in] */ IComparer<TKey>& comparer)
             : comparerSPtr_(&comparer)
         {
         }

@@ -17,15 +17,15 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("TruncateTailManager");
 
 TruncateTailManager::TruncateTailManager(
-    PartitionedReplicaId const & traceId,
-    ReplicatedLogManager & replicatedLogManager,
-    TransactionMap & transactionsMap,
-    IStateProviderManager & stateManager,
-    IBackupLog & backupManager,
-    std::int64_t tailLsn,
-    ApplyContext::Enum falseProgressApplyContext,
-    RecoveryPhysicalLogReader & recoveryLogsReader,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ TransactionMap & transactionsMap,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ std::int64_t tailLsn,
+    /* [in] */ ApplyContext::Enum falseProgressApplyContext,
+    /* [in] */ RecoveryPhysicalLogReader & recoveryLogsReader,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -55,16 +55,16 @@ TruncateTailManager::~TruncateTailManager()
 }
 
 TruncateTailManager::SPtr TruncateTailManager::Create(
-    PartitionedReplicaId const & traceId,
-    ReplicatedLogManager & replicatedLogManager,
-    TransactionMap & transactionsMap,
-    IStateProviderManager & stateManager,
-    IBackupLog & backupManager,
-    std::int64_t tailLsn,
-    ApplyContext::Enum falseProgressApplyContext,
-    RecoveryPhysicalLogReader & recoveryLogsReader,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ TransactionMap & transactionsMap,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ std::int64_t tailLsn,
+    /* [in] */ ApplyContext::Enum falseProgressApplyContext,
+    /* [in] */ RecoveryPhysicalLogReader & recoveryLogsReader,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     TruncateTailManager * pointer = _new(TRUNCATETAILMANAGER_TAG, allocator) TruncateTailManager(
         traceId,
@@ -82,7 +82,7 @@ TruncateTailManager::SPtr TruncateTailManager::Create(
     return TruncateTailManager::SPtr(pointer);
 }
 
-Awaitable<ktl::StatusCode> TruncateTailManager::TruncateTailAsync(LogRecord::SPtr & newTail) noexcept
+Awaitable<ktl::StatusCode> TruncateTailManager::TruncateTailAsync(/* [out] */ LogRecord::SPtr & newTail) noexcept
 {
     ASSERT_IFNOT(
         tailLsn_ < replicatedLogManager_->CurrentLogTailLsn,

@@ -22,7 +22,7 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ClientRequestAsyncOperation");
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    ClusterManagerReplica & owner,
+    /* [in] */ ClusterManagerReplica & owner,
     MessageUPtr && request,
     RequestReceiverContextUPtr && requestContext,
     TimeSpan const timeout,
@@ -42,7 +42,7 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
 }
 
 ClientRequestAsyncOperation::ClientRequestAsyncOperation(
-    ClusterManagerReplica & owner,
+    /* [in] */ ClusterManagerReplica & owner,
     ErrorCode const & error,
     MessageUPtr && request,
     RequestReceiverContextUPtr && requestContext,
@@ -165,8 +165,8 @@ void ClientRequestAsyncOperation::FinishRequest(AsyncOperationSPtr const & thisS
 
 ErrorCode ClientRequestAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    MessageUPtr & reply,
-    RequestReceiverContextUPtr & requestContext)
+    /* [out] */ MessageUPtr & reply,
+    /* [out] */ RequestReceiverContextUPtr & requestContext)
 {
     auto casted = AsyncOperation::End<ClientRequestAsyncOperation>(asyncOperation);
 

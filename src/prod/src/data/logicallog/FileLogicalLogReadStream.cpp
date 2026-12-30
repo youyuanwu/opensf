@@ -37,12 +37,12 @@ Task FileLogicalLogReadStream::DisposeTask()
 }
 
 ktl::StatusCode FileLogicalLogReadStream::Create(
-    FileLogicalLogReadStream::SPtr& readStream,
-    KBlockFile& logFile,
-    FileLogicalLog& fileLogicalLog,
-    ktl::io::KFileStream& underlyingStream,
-    KAllocator& allocator,
-    std::uint32_t allocationTag)
+    /* [out] */ FileLogicalLogReadStream::SPtr& readStream,
+    /* [in] */ KBlockFile& logFile,
+    /* [in] */ FileLogicalLog& fileLogicalLog,
+    /* [in] */ ktl::io::KFileStream& underlyingStream,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ std::uint32_t allocationTag)
 {
     ktl::StatusCode status;
     FileLogicalLogReadStream::SPtr context;
@@ -68,9 +68,9 @@ ktl::StatusCode FileLogicalLogReadStream::Create(
 
 FAILABLE
 FileLogicalLogReadStream::FileLogicalLogReadStream(
-    KBlockFile& logFile,
-    FileLogicalLog& fileLogicalLog,
-    ktl::io::KFileStream& underlyingStream)
+    /* [in] */ KBlockFile& logFile,
+    /* [in] */ FileLogicalLog& fileLogicalLog,
+    /* [in] */ ktl::io::KFileStream& underlyingStream)
 {
     ktl::StatusCode status;
     ReaderWriterAsyncLock::SPtr lock;
@@ -91,8 +91,8 @@ FileLogicalLogReadStream::FileLogicalLogReadStream(
 }
 
 ktl::StatusCode FileLogicalLogReadStream::InvalidateForWrite(
-    std::int64_t StreamOffset,
-    std::int64_t Length)
+    /* [in] */ std::int64_t StreamOffset,
+    /* [in] */ std::int64_t Length)
 {
     CODING_ERROR_ASSERT(apiLock_->IsActiveWriter);
 
@@ -109,8 +109,8 @@ ktl::StatusCode FileLogicalLogReadStream::InvalidateForWrite(
 }
 
 Awaitable<ktl::StatusCode> FileLogicalLogReadStream::InvalidateForWriteAsync(
-    std::int64_t StreamOffset,
-    std::int64_t Length)
+    /* [in] */ std::int64_t StreamOffset,
+    /* [in] */ std::int64_t Length)
 {
     bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
@@ -124,7 +124,7 @@ Awaitable<ktl::StatusCode> FileLogicalLogReadStream::InvalidateForWriteAsync(
     co_return InvalidateForWrite(StreamOffset, Length);
 }
 
-ktl::StatusCode FileLogicalLogReadStream::InvalidateForTruncate(std::int64_t StreamOffset)
+ktl::StatusCode FileLogicalLogReadStream::InvalidateForTruncate(/* [in] */ std::int64_t StreamOffset)
 {
     CODING_ERROR_ASSERT(apiLock_->IsActiveWriter);
 
@@ -140,7 +140,7 @@ ktl::StatusCode FileLogicalLogReadStream::InvalidateForTruncate(std::int64_t Str
     return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> FileLogicalLogReadStream::InvalidateForTruncateAsync(std::int64_t StreamOffset)
+Awaitable<ktl::StatusCode> FileLogicalLogReadStream::InvalidateForTruncateAsync(/* [in] */ std::int64_t StreamOffset)
 {
     bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
@@ -214,10 +214,10 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::CloseAsync()
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::ReadAsync(
-    KBuffer& Buffer,
-    std::uint32_t& BytesRead,
-    std::uint32_t Offset,
-    std::uint32_t Count
+    /* [in] */ KBuffer& Buffer,
+    /* [out] */ std::uint32_t& BytesRead,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Count
 )
 {
     bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
@@ -246,9 +246,9 @@ ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::ReadAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::WriteAsync(
-    KBuffer const & Buffer,
-    std::uint32_t Offset,
-    std::uint32_t Count
+    /* [in] */ KBuffer const & Buffer,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Count
 )
 {
     bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
@@ -313,7 +313,7 @@ std::int64_t FileLogicalLogReadStream::GetPosition() const
     return underlyingStream_->GetPosition();
 }
 
-void FileLogicalLogReadStream::SetPosition(std::int64_t Position)
+void FileLogicalLogReadStream::SetPosition(/* [in] */ std::int64_t Position)
 {
     // Must not be racing with anything.  Can't acquire the lock sync without deadlock.
     CODING_ERROR_ASSERT(!apiLock_->IsActiveWriter);

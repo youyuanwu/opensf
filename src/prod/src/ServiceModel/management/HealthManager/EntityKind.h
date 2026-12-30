@@ -31,7 +31,7 @@ namespace Management
                 LAST_STATE = Cluster,
             };
 
-            void WriteToTextWriter(Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e);
 
             Enum FromPublicApi(FABRIC_HEALTH_ENTITY_KIND entityKind);
             FABRIC_HEALTH_ENTITY_KIND ToPublicApi(Enum const);

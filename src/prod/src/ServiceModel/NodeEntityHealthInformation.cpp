@@ -44,9 +44,9 @@ NodeEntityHealthInformation::NodeEntityHealthInformation(
 }
 
 ErrorCode NodeEntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION * healthInformation,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ FABRIC_HEALTH_INFORMATION * healthInformation,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto nodeHealthInformation = heap.AddItem<FABRIC_NODE_HEALTH_REPORT>();
     nodeHealthInformation->NodeName = heap.AddString(nodeName_);
@@ -59,8 +59,8 @@ ErrorCode NodeEntityHealthInformation::ToPublicApi(
 
 ErrorCode NodeEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    HealthInformation & commonHealthInformation,
-    AttributeList & attributes)
+    /* [in][out] */ HealthInformation & commonHealthInformation,
+    /* [out] */ AttributeList & attributes)
 {
     kind_ = healthReport.Kind;
 

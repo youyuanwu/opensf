@@ -91,7 +91,7 @@ Common::ErrorCode SelectedPartition::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void SelectedPartition::ToPublicApi(ScopedHeap & heap, FABRIC_SELECTED_PARTITION & result) const
+void SelectedPartition::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SELECTED_PARTITION & result) const
 {
     result.ServiceName = heap.AddString(serviceName_.Name);
     result.PartitionId = partitionId_.AsGUID();

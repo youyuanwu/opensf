@@ -36,7 +36,7 @@ ErrorCode ImageStoreAccessDescription::Create(
     AccessTokenSPtr const & imageStoreAccessToken,
     wstring const & localCache,
     wstring const & localRoot,
-    ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription)
+    /* [out] */ ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription)
 {
     ASSERT_IF(!imageStoreAccessToken, "imageStoreAccessToken should not be null");
 
@@ -88,7 +88,7 @@ ErrorCode ImageStoreAccessDescription::CheckAccess(
     std::wstring const & path,
     AccessTokenSPtr const & accessToken,
     Common::Win32ULong const accessMask,
-    bool & hasAccess)
+    /* [out] */ bool & hasAccess)
 {
 #if !defined(PLATFORM_UNIX)
     wstring tempFileName = Path::Combine(path, File::GetTempFileNameW());

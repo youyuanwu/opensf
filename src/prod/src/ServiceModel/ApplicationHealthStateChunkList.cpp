@@ -38,8 +38,8 @@ ApplicationHealthStateChunkList::~ApplicationHealthStateChunkList()
 }
 
 ErrorCode ApplicationHealthStateChunkList::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST & publicApplicationHealthStateChunkList) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST & publicApplicationHealthStateChunkList) const
 {
     publicApplicationHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<ApplicationHealthStateChunk, FABRIC_APPLICATION_HEALTH_STATE_CHUNK, FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST>(

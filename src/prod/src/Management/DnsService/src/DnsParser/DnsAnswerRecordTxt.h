@@ -17,16 +17,16 @@ namespace DNS
 
     public:
         static void Create(
-            DnsAnswerRecordTxt::SPtr& spRecord,
-            KAllocator& allocator,
-            IDnsRecord& question,
-            KString& strText
+            /* [out] */ DnsAnswerRecordTxt::SPtr& spRecord,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strText
         );
 
     private:
         DnsAnswerRecordTxt(
-            IDnsRecord& question,
-            KString& strText
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strText
         );
 
     public:
@@ -36,8 +36,8 @@ namespace DNS
         KString& Text() const { return *_spText; }
 
         bool Serialize(
-            BinaryWriter& writer,
-            ULONG ttl
+            /* [in] */ BinaryWriter& writer,
+            /* [in] */ ULONG ttl
         ) const;
 
     private:

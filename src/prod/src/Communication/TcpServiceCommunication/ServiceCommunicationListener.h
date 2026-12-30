@@ -51,7 +51,7 @@ namespace Communication
 
             virtual Common::ErrorCode EndOpen(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                std::wstring & serviceAddress);
+                /* [out] */ std::wstring & serviceAddress);
 
             virtual Common::AsyncOperationSPtr BeginClose(
                 Common::AsyncCallback const & callback,

@@ -39,7 +39,7 @@ class ApplicationHostProxy::UpdateCodePackageContextAsyncOperation :
 
 public:
     UpdateCodePackageContextAsyncOperation(
-        ApplicationHostProxy & owner,
+        /* [in] */ ApplicationHostProxy & owner,
         CodePackageContext const & codePackageContext,
         CodePackageActivationId const & codePackageActivationId,
         TimeSpan const timeout,
@@ -231,7 +231,7 @@ ErrorCode ApplicationHostProxy::Create(
     HostingSubsystemHolder const & hostingHolder,
     ApplicationHostIsolationContext const & isolationContext,
     CodePackageInstanceSPtr const & codePackageInstance,
-    ApplicationHostProxySPtr & applicationHostProxy)
+    /* [out] */ ApplicationHostProxySPtr & applicationHostProxy)
 {
     ASSERT_IF(
         codePackageInstance->EntryPoint.EntryPointType == EntryPointType::None,
@@ -388,7 +388,7 @@ ErrorCode ApplicationHostProxy::AddHostContextAndRuntimeConnection(EnvironmentMa
     return error;
 }
 
-ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(EnvironmentMap & envMap)
+ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(/* [in][out] */ EnvironmentMap & envMap)
 {
     envMap[Constants::EnvironmentVariable::RuntimeSslConnectionAddress] = Hosting.RuntimeServiceAddressForContainers;
 
@@ -434,7 +434,7 @@ ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(EnvironmentMap & env
 }
 
 ErrorCode ApplicationHostProxy::GetCurrentProcessEnvironmentVariables(
-    EnvironmentMap & envMap,
+    /* [in] */ EnvironmentMap & envMap,
     wstring const & tempDirectory,
     wstring const & fabricBinFolder)
 {

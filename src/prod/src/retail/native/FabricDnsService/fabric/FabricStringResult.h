@@ -22,14 +22,14 @@ namespace DNS
 
     public:
         static void Create(
-            FabricStringResult::SPtr& spStringResult,
-            KAllocator& allocator,
-            KStringView strAddress
+            /* [out] */ FabricStringResult::SPtr& spStringResult,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ KStringView strAddress
             );
 
     private:
         FabricStringResult(
-            KStringView strAddress
+            /* [in] */ KStringView strAddress
             );
 
     public:

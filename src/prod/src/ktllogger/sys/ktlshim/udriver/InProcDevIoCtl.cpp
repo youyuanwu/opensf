@@ -17,14 +17,14 @@ class OpenCloseUser : public OpenCloseDriver, public KThreadPool::WorkItem
     
     public:     
         void StartOpenDevice(
-            const KStringView& FileName,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in] */ const KStringView& FileName,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         ) override;
             
         void StartWaitForCloseDevice(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         ) override;
 
         void SignalCloseDevice(
@@ -40,7 +40,7 @@ class OpenCloseUser : public OpenCloseDriver, public KThreadPool::WorkItem
         }
 
         void* GetKernelPointerFromObjectId(
-            std::uint64_t ObjectId
+            /* [in] */ std::uint64_t ObjectId
         ) override ;
         
     protected:
@@ -86,19 +86,19 @@ class DevIoControlInprocUser : public DevIoControlUser
     friend DevIoControlInprocKernel;
     
     DevIoControlInprocUser(
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t AllocationTag
     );
     
     public:
         void StartDeviceIoControl(
-            OpenCloseDriver::SPtr& OpenCloseHandle,
-            std::uint32_t Ioctl,
-            KBuffer::SPtr InKBuffer,
-            std::uint32_t InBufferSize,
-            KBuffer::SPtr OutKBuffer,
-            std::uint32_t OutBufferSize,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in] */ OpenCloseDriver::SPtr& OpenCloseHandle,
+            /* [in] */ std::uint32_t Ioctl,
+            /* [in] */ KBuffer::SPtr InKBuffer,
+            /* [in] */ std::uint32_t InBufferSize,
+            /* [in][optional] */ KBuffer::SPtr OutKBuffer,
+            /* [in] */ std::uint32_t OutBufferSize,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         ) override ;
             
         std::uint32_t GetOutBufferSize() override
@@ -107,7 +107,7 @@ class DevIoControlInprocUser : public DevIoControlUser
         }
 
         void SetRetryCount(
-            std::uint32_t MaxRetries
+            /* [in] */ std::uint32_t MaxRetries
         ) override
         {
             _MaxRetries = MaxRetries;
@@ -193,26 +193,26 @@ class DevIoControlInprocKernel : public DevIoControlKernel
     friend DevIoControlInprocUser;
     
     DevIoControlInprocKernel(
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t AllocationTag
         );
 
     public:
         static ktl::StatusCode Create(
-            DevIoControlKernel::SPtr& Result,
-            DevIoControlInprocUser* UserAsync,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ DevIoControlKernel::SPtr& Result,
+            /* [in] */ DevIoControlInprocUser* UserAsync,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         void Initialize(
-            std::uint8_t* Buffer,
-            std::uint32_t InBufferSize,
-            std::uint32_t OutBufferSize
+            /* [in] */ std::uint8_t* Buffer,
+            /* [in] */ std::uint32_t InBufferSize,
+            /* [in] */ std::uint32_t OutBufferSize
         );
 
         void CompleteRequest(
-            ktl::StatusCode Status,
-            std::uint32_t OutBufferSize
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ std::uint32_t OutBufferSize
             ) override ;
 
         std::uint32_t GetInBufferSize() override
@@ -254,7 +254,7 @@ DevIoControlInprocUser::DevIoControlInprocUser()
 }
 
 DevIoControlInprocUser::DevIoControlInprocUser(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     ) :
    _AllocationTag(AllocationTag),
    _MaxRetries(0)
@@ -267,9 +267,9 @@ DevIoControlInprocUser::~DevIoControlInprocUser()
 
 ktl::StatusCode
 DevIoControlUser::Create(
-    DevIoControlUser::SPtr& Context,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ DevIoControlUser::SPtr& Context,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -306,14 +306,14 @@ DevIoControlUser::Create(
 
 void
 DevIoControlInprocUser::StartDeviceIoControl(
-    OpenCloseDriver::SPtr& OpenCloseHandle,
-    std::uint32_t Ioctl,
-    KBuffer::SPtr InKBuffer,
-    std::uint32_t InBufferSize,
-    KBuffer::SPtr OutKBuffer,
-    std::uint32_t OutBufferSize,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ OpenCloseDriver::SPtr& OpenCloseHandle,
+    /* [in] */ std::uint32_t Ioctl,
+    /* [in] */ KBuffer::SPtr InKBuffer,
+    /* [in] */ std::uint32_t InBufferSize,
+    /* [in][optional] */ KBuffer::SPtr OutKBuffer,
+    /* [in] */ std::uint32_t OutBufferSize,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OpenCloseHandle = down_cast<OpenCloseUser, OpenCloseDriver>(OpenCloseHandle);
@@ -547,7 +547,7 @@ DevIoControlInprocKernel::DevIoControlInprocKernel()
 }
 
 DevIoControlInprocKernel::DevIoControlInprocKernel(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     ) :
    _AllocationTag(AllocationTag)
 {
@@ -559,10 +559,10 @@ DevIoControlInprocKernel::~DevIoControlInprocKernel()
 
 ktl::StatusCode
 DevIoControlInprocKernel::Create(
-    DevIoControlKernel::SPtr& Context,
-    DevIoControlInprocUser* UserAsync,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ DevIoControlKernel::SPtr& Context,
+    /* [in] */ DevIoControlInprocUser* UserAsync,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -592,9 +592,9 @@ DevIoControlInprocKernel::Create(
 
 void
 DevIoControlInprocKernel::Initialize(
-    std::uint8_t* Buffer,
-    std::uint32_t InBufferSize,
-    std::uint32_t OutBufferSize
+    /* [in] */ std::uint8_t* Buffer,
+    /* [in] */ std::uint32_t InBufferSize,
+    /* [in] */ std::uint32_t OutBufferSize
 )
 {
     _Buffer = Buffer;
@@ -604,8 +604,8 @@ DevIoControlInprocKernel::Initialize(
 
 void
 DevIoControlInprocKernel::CompleteRequest(
-    ktl::StatusCode Status,
-    std::uint32_t OutBufferSize
+    /* [in] */ ktl::StatusCode Status,
+    /* [in] */ std::uint32_t OutBufferSize
     )
 {
     ktl::StatusCode finalStatus;
@@ -692,9 +692,9 @@ OpenCloseUser::~OpenCloseUser()
 
 ktl::StatusCode
 OpenCloseDriver::Create(
-    OpenCloseDriver::SPtr& Context,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ OpenCloseDriver::SPtr& Context,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -730,9 +730,9 @@ OpenCloseDriver::Create(
 
 void
 OpenCloseUser::StartOpenDevice(
-    const KStringView& FileName,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ const KStringView& FileName,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     static_cast<void>(FileName);
@@ -745,8 +745,8 @@ OpenCloseUser::StartOpenDevice(
 
 void
 OpenCloseUser::StartWaitForCloseDevice(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     KAssert(_Mode == NotDefined);
@@ -874,7 +874,7 @@ OpenCloseUser::PostCloseCompletion(
 }
 
 void* OpenCloseUser::GetKernelPointerFromObjectId(
-    std::uint64_t ObjectId
+    /* [in] */ std::uint64_t ObjectId
     )
 {
     void* p;

@@ -25,7 +25,7 @@ QueryAddress::QueryAddress(wstring const & queryAddress)
 {
 }
 
-ErrorCode QueryAddress::GetNextSegmentTo(wstring const & segment, wstring & segmentAddress, wstring & segmentAddressMetadata)
+ErrorCode QueryAddress::GetNextSegmentTo(wstring const & segment, /* [out] */ wstring & segmentAddress, /* [out] */ wstring & segmentAddressMetadata)
 {
     vector<wstring> tokens;
     StringUtility::Split<wstring>(queryAddress_, tokens, L"/");    
@@ -82,7 +82,7 @@ ErrorCode QueryAddress::GetNextSegmentTo(wstring const & segment, wstring & segm
     return ErrorCodeValue::InvalidAddress;
 }
 
-ErrorCode QueryAddress::GetSegmentParts(std::wstring const & fullSegment, std::wstring & segmentAddress, std::wstring & segmentAddressMetadata)
+ErrorCode QueryAddress::GetSegmentParts(std::wstring const & fullSegment, /* [out] */ std::wstring & segmentAddress, /* [out] */ std::wstring & segmentAddressMetadata)
 {
     // We are validating that there are no more than one "[" and one "]" in a segment.        
     auto metadataStart = fullSegment.find_first_of('[');

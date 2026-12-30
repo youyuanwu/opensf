@@ -53,7 +53,7 @@ namespace Naming
     {
     }
 
-    void NamePropertyMetadataResult::ToPublicApi(ScopedHeap & heap, FABRIC_NAMED_PROPERTY_METADATA & metadataResult) const
+    void NamePropertyMetadataResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_NAMED_PROPERTY_METADATA & metadataResult) const
     {
         metadataResult.PropertyName = heap.AddString(this->PropertyName);
         metadataResult.TypeId = this->TypeId;

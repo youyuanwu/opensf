@@ -162,7 +162,7 @@ ErrorCode SecuritySettings::CreateSslClient(
 
 ErrorCode SecuritySettings::CreateSslClient(
     wstring const & serverThumbprint,
-    SecuritySettings & object)
+    /* [out] */ SecuritySettings & object)
 {
     object = SecuritySettings();
     object.securityProvider_ = SecurityProvider::Ssl;
@@ -1144,7 +1144,7 @@ ErrorCode SecuritySettings::StringToRoleClaims(std::wstring const & inputString,
     return ErrorCode::Success();
 }
 
-bool SecuritySettings::ClaimListToRoleClaim(vector<ServiceModel::Claim> const& claimList, RoleClaims &roleClaims)
+bool SecuritySettings::ClaimListToRoleClaim(vector<ServiceModel::Claim> const& claimList, /* [out] */ RoleClaims &roleClaims)
 {
     for (ServiceModel::Claim const& claim : claimList)
     {

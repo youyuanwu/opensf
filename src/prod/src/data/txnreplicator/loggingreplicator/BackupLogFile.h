@@ -18,9 +18,9 @@ namespace Data
 
         public: // Static functions.
             static SPtr Create(
-                Utilities::PartitionedReplicaId const& traceId,
-                KWString const & filePath,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const& traceId,
+                /* [in] */ KWString const & filePath,
+                /* [in] */ KAllocator & allocator);
 
         public: // Properties
             __declspec(property(get = get_FileName)) KWString const FileName;
@@ -53,13 +53,13 @@ namespace Data
         public: 
             // Create a new CheckpointFile and write it to the given file.    
             ktl::Awaitable<void> WriteAsync(
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & logRecords,
-                LogRecordLib::BackupLogRecord const & backupLogRecord,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & logRecords,
+                /* [in] */ LogRecordLib::BackupLogRecord const & backupLogRecord,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             // Open a existing CheckpointFile
             ktl::Awaitable<void> ReadAsync(
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
         public:
             BackupLogFileAsyncEnumerator::SPtr GetAsyncEnumerator() const;
@@ -68,43 +68,43 @@ namespace Data
 
         private: // Constructor
             BackupLogFile::BackupLogFile(
-                Utilities::PartitionedReplicaId const& traceId,
-                KWString const & filePath) noexcept;
+                /* [in] */ Utilities::PartitionedReplicaId const& traceId,
+                /* [in] */ KWString const & filePath) noexcept;
 
         private: // Private functions
             ktl::Awaitable<void> WriteLogRecordsAsync(
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & logRecords,
-                ktl::CancellationToken const& cancellationToken,
-                ktl::io::KStream & outputStream);
+                /* [in] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & logRecords,
+                /* [in] */ ktl::CancellationToken const& cancellationToken,
+                /* [in][out] */ ktl::io::KStream & outputStream);
 
             ktl::Awaitable<void> WriteLogRecordsAsync(
-                IncrementalBackupLogRecordsAsyncEnumerator & logRecords,
-                ktl::CancellationToken const& cancellationToken,
-                ktl::io::KStream & outputStream);
+                /* [in] */ IncrementalBackupLogRecordsAsyncEnumerator & logRecords,
+                /* [in] */ ktl::CancellationToken const& cancellationToken,
+                /* [in][out] */ ktl::io::KStream & outputStream);
 
             ktl::Awaitable<void> WriteLogRecordBlockAsync(
-                ktl::CancellationToken const& cancellationToken,
-                std::uint32_t blockSize,
-                Utilities::BinaryWriter & binaryWriter,
-                KArray<Utilities::OperationData::CSPtr> & operationDataArray,
-                ktl::io::KStream & outputStream);
+                /* [in] */ ktl::CancellationToken const& cancellationToken,
+                /* [in] */ std::uint32_t blockSize,
+                /* [in][out] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ KArray<Utilities::OperationData::CSPtr> & operationDataArray,
+                /* [in][out] */ ktl::io::KStream & outputStream);
 
             ktl::Awaitable<void> WriteFooterAsync(
-                ktl::io::KFileStream & fileStream,
-                Data::Utilities::BlockHandle & propertiesBlockHandle,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::io::KFileStream & fileStream,
+                /* [in] */ Data::Utilities::BlockHandle & propertiesBlockHandle,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<void> ReadFooterAsync(
-                ktl::io::KFileStream & fileStream,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::io::KFileStream & fileStream,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<Utilities::BlockHandle::SPtr> WritePropertiesAsync(
-                ktl::io::KFileStream & fileStream,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::io::KFileStream & fileStream,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<void> ReadPropertiesAsync(
-                ktl::io::KFileStream & fileStream,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::io::KFileStream & fileStream,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
         private: // Constants.
             static const std::uint32_t NumberOfBytesInKB = 1024;

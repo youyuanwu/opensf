@@ -37,7 +37,7 @@ class DeletionManager::CleanupAppTypeFoldersAsyncOperation
 
 public:
     CleanupAppTypeFoldersAsyncOperation(
-        DeletionManager & owner,
+        /* [in] */ DeletionManager & owner,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -577,7 +577,7 @@ private:
         }
     }
 
-    ErrorCode ParsePackageId(wstring const & packageId, wstring & serviceManifestName, wstring & packageName, wstring & packageVersion)
+    ErrorCode ParsePackageId(wstring const & packageId, /* [out] */ wstring & serviceManifestName, /* [out] */ wstring & packageName, /* [out] */ wstring & packageVersion)
     {
         vector<wstring> tokens;
         StringUtility::Split<wstring>(packageId, tokens, L":", true);
@@ -599,7 +599,7 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode ParseManifestId(wstring const & packageId, wstring & serviceManifestName, wstring & serviceManifestVersion)
+    ErrorCode ParseManifestId(wstring const & packageId, /* [out] */ wstring & serviceManifestName, /* [out] */ wstring & serviceManifestVersion)
     {
         vector<wstring> tokens;
         StringUtility::Split<wstring>(packageId, tokens, L":", true);
@@ -788,7 +788,7 @@ private:
     }
 
     // Important that we don't add checksums here. They're a special case and need to be put in their own ContentSet.
-    static void GetContent(wstring const & folder, ContentSet & contents)
+    static void GetContent(wstring const & folder, /* [out] */ ContentSet & contents)
     {
         vector<wstring> serviceManifestFiles = Directory::GetFiles(folder, L"*.xml", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & serviceManifestFile : serviceManifestFiles)
@@ -834,7 +834,7 @@ private:
         }        
     }
 
-    static void GetChecksumContent(wstring const & folder, ContentSet & contents)
+    static void GetChecksumContent(wstring const & folder, /* [out] */ ContentSet & contents)
     {
         vector<wstring> checksumFiles = Directory::GetFiles(folder, L"*.checksum", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & checksumFile : checksumFiles)
@@ -868,7 +868,7 @@ class DeletionManager::CleanupAppInstanceFoldersAsyncOperation
 
 public:
     CleanupAppInstanceFoldersAsyncOperation(
-        DeletionManager & owner,
+        /* [in] */ DeletionManager & owner,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -1145,7 +1145,7 @@ private:
 
     // Get all the app instance directories in the JBOD directory with symbolic links from the app instance work folder
     // ex: FooJBODDir:\directoryName\NodeId\%AppInstance%_App%App_Type%
-    void GetRootSymbolicLinkDirectories(wstring const& appInstanceId, wstring const& nodeId, Common::FabricNodeConfig const& config, vector<wstring> & appFolders)
+    void GetRootSymbolicLinkDirectories(wstring const& appInstanceId, wstring const& nodeId, Common::FabricNodeConfig const& config, /* [in][out] */ vector<wstring> & appFolders)
     {
         wstring rootDeployedfolder;
         for (auto iter = config.LogicalApplicationDirectories.begin(); iter != config.LogicalApplicationDirectories.end(); ++iter)
@@ -1168,7 +1168,7 @@ class DeletionManager::CleanupAsyncOperation
 
 public:
     CleanupAsyncOperation(
-        DeletionManager & owner,
+        /* [in] */ DeletionManager & owner,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -1374,7 +1374,7 @@ private:
 
 DeletionManager::DeletionManager(
     ComponentRoot const & root, 
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
     , cacheCleanupScanTimer_()

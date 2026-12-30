@@ -11,7 +11,7 @@ import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-PerformanceCounterWriter::PerformanceCounterWriter(Common::PerformanceCounterData * counterData)
+PerformanceCounterWriter::PerformanceCounterWriter(/* [in] */ Common::PerformanceCounterData * counterData)
     : counterData_(counterData)
 {
 

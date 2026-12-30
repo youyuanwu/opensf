@@ -14,8 +14,8 @@ using namespace TStoreTests;
 
 
 MockStateManager::MockStateManager(
-    TxnReplicator::ITransactionalReplicator& replicator,
-    Data::StateManager::IStateProvider2Factory& factory)
+    /* [in] */ TxnReplicator::ITransactionalReplicator& replicator,
+    /* [in] */ Data::StateManager::IStateProvider2Factory& factory)
     : stateProviderSPtr_(nullptr),
     spFactorySPtr_(&factory),
     initializationParameters(nullptr),
@@ -29,9 +29,9 @@ MockStateManager::~MockStateManager()
 
 
 MockStateManager::SPtr MockStateManager::Create(
-    KAllocator & allocator,
-    TxnReplicator::ITransactionalReplicator & replicator,
-    Data::StateManager::IStateProvider2Factory& factory)
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ TxnReplicator::ITransactionalReplicator & replicator,
+    /* [in] */ Data::StateManager::IStateProvider2Factory& factory)
 {
     SPtr result = _new(MOCK_SP_TAG, allocator) MockStateManager(replicator, factory);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -45,13 +45,13 @@ TxnReplicator::Transaction::SPtr MockStateManager::CreateTransaction()
     return TxnReplicator::Transaction::CreateTransaction(*replicatorSPtr_, GetThisAllocator());
 }
 
-ktl::Awaitable<void> MockStateManager::CommitRemoveAsync(TxnReplicator::Transaction& txn)
+ktl::Awaitable<void> MockStateManager::CommitRemoveAsync(/* [in] */ TxnReplicator::Transaction& txn)
 {
     co_await suspend_never();
     txn.Dispose();
 }
 
-ktl::Awaitable<void> MockStateManager::CommitAddAsync(TxnReplicator::Transaction& txn)
+ktl::Awaitable<void> MockStateManager::CommitAddAsync(/* [in] */ TxnReplicator::Transaction& txn)
 {
     KInvariant(stateProviderSPtr_ != nullptr);
     KInvariant(initializationParameters != nullptr);
@@ -86,12 +86,12 @@ ktl::Awaitable<void> MockStateManager::CommitAddAsync(TxnReplicator::Transaction
 }
 
 ktl::Awaitable<void> MockStateManager::AddAsync(
-    TxnReplicator::Transaction & transaction,
-    KUriView const & stateProviderName,
-    KStringView const & stateProviderType,
-    Data::Utilities::OperationData const * const initializationParam,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ TxnReplicator::Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ KStringView const & stateProviderType,
+    /* [in][optional] */ Data::Utilities::OperationData const * const initializationParam,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)transaction;
     (void)timeout;
@@ -121,10 +121,10 @@ ktl::Awaitable<void> MockStateManager::AddAsync(
 }
 
 ktl::Awaitable<void> MockStateManager::RemoveAsync(
-    Transaction & transaction,
-    KUriView const & stateProviderName,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)timeout;
     (void)stateProviderName;
@@ -140,7 +140,7 @@ ktl::Awaitable<void> TStoreTests::MockStateManager::CloseAsync()
     stateProviderSPtr_ = nullptr;
 }
 
-KString::CSPtr MockStateManager::CreateFileString(KStringView const & name)
+KString::CSPtr MockStateManager::CreateFileString(/* [in] */ KStringView const & name)
 {
     KString::SPtr fileName;
     KAllocator& allocator = GetThisAllocator();

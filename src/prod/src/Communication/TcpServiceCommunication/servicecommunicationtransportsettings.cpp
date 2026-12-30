@@ -18,8 +18,8 @@ using  namespace Communication::TcpServiceCommunication;
 static const StringLiteral TraceType("ServiceCommunicationTransportSettings");
 
 ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
-    FABRIC_SERVICE_TRANSPORT_SETTINGS const & settings,
-    ServiceCommunicationTransportSettingsUPtr & output)
+    /* [in] */ FABRIC_SERVICE_TRANSPORT_SETTINGS const & settings,
+    /* [out] */ ServiceCommunicationTransportSettingsUPtr & output)
 {
     auto transportSettings = make_unique<ServiceCommunicationTransportSettings>();
 
@@ -87,8 +87,8 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
 
 ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
-    FABRIC_TRANSPORT_SETTINGS const & settings,
-    ServiceCommunicationTransportSettingsUPtr & output)
+    /* [in] */ FABRIC_TRANSPORT_SETTINGS const & settings,
+    /* [out] */ ServiceCommunicationTransportSettingsUPtr & output)
 {
     auto transportSettings = make_unique<ServiceCommunicationTransportSettings>();
 
@@ -149,7 +149,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
 
 ErrorCode ServiceCommunicationTransportSettings::Validate(
-    ServiceCommunicationTransportSettingsUPtr & toBeValidated)
+    /* [in] */ ServiceCommunicationTransportSettingsUPtr & toBeValidated)
 {
     if (toBeValidated->MaxMessageSize <= 0)
     {

@@ -124,8 +124,8 @@ wstring GetApplicationServiceListQuerySpecification::GetInternalSpecificationId(
 }
 
 Common::ErrorCode GetApplicationServiceListQuerySpecification::AddEntityKeyFromHealthResult(
-    ServiceModel::QueryResult & queryResult,
-    std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    /* [in] */ ServiceModel::QueryResult & queryResult,
+    /* [in][out] */ std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ServiceAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
@@ -150,7 +150,7 @@ wstring GetApplicationServiceListQuerySpecification::GetEntityKeyFromEntityResul
 ErrorCode GetApplicationServiceListQuerySpecification::OnParallelQueryExecutionComplete(
     Common::ActivityId const & activityId,
     map<QuerySpecificationSPtr, QueryResult> & queryResults,
-    Transport::MessageUPtr & replyMessage)
+    /* [out] */ Transport::MessageUPtr & replyMessage)
 {
     if (isAdhocServicesSpecification_)
     {

@@ -25,7 +25,7 @@ import opensf.fabrictokenvalidationservice.internal;
 // 
 /* [entry] */ HRESULT CreateFabricTokenValidationServiceAgent( 
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricTokenValidationServiceAgent)
+    /* [out, retval][nullable_result] */ void ** fabricTokenValidationServiceAgent)
 {
     Api::ITokenValidationServiceAgentFactoryPtr factoryPtr = Management::TokenValidationService::TokenValidationServiceAgentFactory::Create();
 

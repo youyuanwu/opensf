@@ -65,8 +65,8 @@ PrimaryReplicatorStatusQueryResult & PrimaryReplicatorStatusQueryResult::operato
 }
 
 ErrorCode PrimaryReplicatorStatusQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
     ErrorCode ec;
 
@@ -100,7 +100,7 @@ ErrorCode PrimaryReplicatorStatusQueryResult::ToPublicApi(
 }
 
 ErrorCode PrimaryReplicatorStatusQueryResult::FromPublicApi(
-    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    /* [in] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr ||
         publicResult.Role != FABRIC_REPLICA_ROLE_PRIMARY)

@@ -23,13 +23,13 @@ namespace Naming
 
         ProcessRequestAsyncOperation(
             Transport::MessageUPtr &&,
-            NamingStore &,
+            /* [in] */ NamingStore &,
             StoreServiceProperties &,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, Transport::MessageUPtr &);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, /* [out] */ Transport::MessageUPtr &);
         static Common::ErrorCode End(Common::AsyncOperationSPtr const &);
 
     protected:
@@ -44,7 +44,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndRequestReplyToPeer(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &);
+            /* [out] */ Transport::MessageUPtr &);
 
         // resolve async operation for naming services
         Common::AsyncOperationSPtr BeginResolveNameLocation(
@@ -53,7 +53,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndResolveNameLocation(
             Common::AsyncOperationSPtr const &, 
-            SystemServices::SystemServiceLocation &);
+            /* [out] */ SystemServices::SystemServiceLocation &);
 
         bool TryGetNameFromRequest(Transport::MessageUPtr const & request);
         void SetName(Common::NamingUri const &);

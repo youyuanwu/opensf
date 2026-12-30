@@ -18,7 +18,7 @@ namespace Management
         public:
             NodeEntity(
                 AttributesStoreDataSPtr && attributes,
-                HealthManagerReplica & healthManagerReplica,
+                /* [in] */ HealthManagerReplica & healthManagerReplica,
                 HealthEntityState::Enum entityState);
 
             virtual ~NodeEntity();
@@ -31,17 +31,17 @@ namespace Management
             Common::ErrorCode EvaluateHealth(
                 Common::ActivityId const & activityId,
                 ServiceModel::ClusterHealthPolicy const & healthPolicy,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             HEALTH_ENTITY_TEMPLATED_METHODS_DECLARATIONS( NodeAttributesStoreData )
 
         protected:
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                QueryRequestContext & context,
+                /* [in] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations);

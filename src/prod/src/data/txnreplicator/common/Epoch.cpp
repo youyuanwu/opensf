@@ -22,15 +22,15 @@ Epoch::Epoch()
 }
 
 Epoch::Epoch(
-    std::int64_t dataLossVersion,
-    std::int64_t configurationVersion)
+    /* [in] */ std::int64_t dataLossVersion,
+    /* [in] */ std::int64_t configurationVersion)
     : dataLossVersion_(dataLossVersion)
     , configurationVersion_(configurationVersion)
 {
 }
 
 Epoch::Epoch(
-    FABRIC_EPOCH epoch)
+    /* [in] */ FABRIC_EPOCH epoch)
     : dataLossVersion_(epoch.DataLossNumber)
     , configurationVersion_(epoch.ConfigurationNumber)
 {
@@ -67,8 +67,8 @@ void Epoch::set_DataLossVersion(std::int64_t value)
 }
 
 void Epoch::WriteTo(
-    Common::TextWriter& w,
-    Common::FormatOptions const &) const
+    /* [in] */ Common::TextWriter& w,
+    /* [in] */ Common::FormatOptions const &) const
 {
     w.Write("{0}:{1:x}", dataLossVersion_, configurationVersion_);
 }

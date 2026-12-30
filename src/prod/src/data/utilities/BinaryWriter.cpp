@@ -12,7 +12,7 @@ import opensf.common.strings;
 using namespace ktl;
 using namespace Data::Utilities;
 
-BinaryWriter::BinaryWriter(KAllocator & allocator)
+BinaryWriter::BinaryWriter(/* [in] */ KAllocator & allocator)
     : KObject()
     , memChannel_(allocator)
     , allocator_(allocator)
@@ -20,7 +20,7 @@ BinaryWriter::BinaryWriter(KAllocator & allocator)
     memChannel_.SetReadFullRequired(true); // Ensures partial reads fails the call
 }
 
-void BinaryWriter::Write(KStringView const & value, Encoding encoding)
+void BinaryWriter::Write(/* [in] */ KStringView const & value, /* [in][optional] */ Encoding encoding)
 {
     ASSERT_IFNOT(value.IsNullTerminated(), "BinaryWriter: Write KStringView value is not null terminated");
     if (encoding == Encoding::UTF8)
@@ -34,7 +34,7 @@ void BinaryWriter::Write(KStringView const & value, Encoding encoding)
     THROW_ON_FAILURE(status);
 }
 
-KBuffer::SPtr BinaryWriter::GetBuffer(std::uint32_t startPosition)
+KBuffer::SPtr BinaryWriter::GetBuffer(/* [in] */ std::uint32_t startPosition)
 {
     return GetBuffer(
         startPosition,
@@ -42,8 +42,8 @@ KBuffer::SPtr BinaryWriter::GetBuffer(std::uint32_t startPosition)
 }
 
 KBuffer::SPtr BinaryWriter::GetBuffer(
-    std::uint32_t startPosition,
-    std::uint32_t numberOfBytesToRead)
+    /* [in] */ std::uint32_t startPosition,
+    /* [in] */ std::uint32_t numberOfBytesToRead)
 {
     ASSERT_IFNOT(
         startPosition < Position, 
@@ -89,7 +89,7 @@ void BinaryWriter::Reset()
     memChannel_.Reset();
 }
 
-void BinaryWriter::Write(KBuffer const * const value)
+void BinaryWriter::Write(/* [in][optional] */ KBuffer const * const value)
 {
     if (value == nullptr)
     {

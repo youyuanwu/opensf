@@ -67,7 +67,7 @@ namespace Store
             Api::ISecondaryEventHandlerPtr const &,
             Api::IClientFactoryPtr const &,
             std::wstring const & serviceName,
-            Api::IKeyValueStoreReplicaPtr &);
+            /* [out] */ Api::IKeyValueStoreReplicaPtr &);
 
         static Common::ErrorCode CreateForPublicStack_V2(
             Common::Guid const &, 
@@ -76,7 +76,7 @@ namespace Store
             TSReplicatedStoreSettingsUPtr &&,
             Api::IStoreEventHandlerPtr const &,
             Api::ISecondaryEventHandlerPtr const &,
-            Api::IKeyValueStoreReplicaPtr &);
+            /* [out] */ Api::IKeyValueStoreReplicaPtr &);
 
         // This is used by native system services and accepts both
         // V1 and V2 settings to minimize the amount of duplicated
@@ -125,7 +125,7 @@ namespace Store
         // Used by subclass (if applicable) to process IStatefulServiceReplica events
         //
         virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const &);
-        virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation);
+        virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation);
         virtual Common::ErrorCode OnClose();
         virtual void OnAbort();
 
@@ -138,12 +138,12 @@ namespace Store
         virtual void OnDataLoss() override;
 
         virtual Common::AsyncOperationSPtr BeginOnDataLoss(
-            Common::AsyncCallback const &,
-            Common::AsyncOperationSPtr const &) override;
+            /* [in] */ Common::AsyncCallback const &,
+            /* [in] */ Common::AsyncOperationSPtr const &) override;
 
         virtual Common::ErrorCode EndOnDataLoss(
-            Common::AsyncOperationSPtr const & asyncOperation,
-            bool & isStateChanged) override;
+            /* [in] */ Common::AsyncOperationSPtr const & asyncOperation,
+            /* [out] */ bool & isStateChanged) override;
 
     protected:
 
@@ -173,7 +173,7 @@ namespace Store
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndOpen(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            Common::ComPointer<::IFabricReplicator> & replicator);
+            /* [out] */ Common::ComPointer<::IFabricReplicator> & replicator);
 
         Common::AsyncOperationSPtr BeginChangeRole(
             ::FABRIC_REPLICA_ROLE newRole,
@@ -181,7 +181,7 @@ namespace Store
             Common::AsyncOperationSPtr const & parent);    
         Common::ErrorCode EndChangeRole(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            std::wstring & serviceLocation);
+            /* [out] */ std::wstring & serviceLocation);
 
         Common::AsyncOperationSPtr BeginClose(
             Common::AsyncCallback const & callback, 
@@ -199,19 +199,19 @@ namespace Store
         // IKeyValueStoreReplica Methods
         //
         Common::ErrorCode GetCurrentEpoch(
-            ::FABRIC_EPOCH & currentEpoch);
+            /* [out] */ ::FABRIC_EPOCH & currentEpoch);
 
         Common::ErrorCode UpdateReplicatorSettings(
             ::FABRIC_REPLICATOR_SETTINGS const & replicatorSettings);
 
         Common::ErrorCode CreateTransaction(
             ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
-            Api::ITransactionPtr & transaction);
+            /* [out] */ Api::ITransactionPtr & transaction);
 
         Common::ErrorCode CreateTransaction(
             ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
             ::FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const & settings,
-            Api::ITransactionPtr & transaction);
+            /* [out] */ Api::ITransactionPtr & transaction);
 
         Common::ErrorCode Add(
             Api::ITransactionBasePtr const & transaction,
@@ -234,20 +234,20 @@ namespace Store
         Common::ErrorCode Get(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Api::IKeyValueStoreItemResultPtr & itemResult);
+            /* [out] */ Api::IKeyValueStoreItemResultPtr & itemResult);
 
         Common::ErrorCode TryAdd(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
             const unsigned char * value,
-            bool & added);
+            /* [out] */ bool & added);
 
         Common::ErrorCode TryRemove(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-            bool & exists);
+            /* [out] */ bool & exists);
 
         Common::ErrorCode TryUpdate(
             Api::ITransactionBasePtr const & transaction,
@@ -255,47 +255,47 @@ namespace Store
             Common::Win32Long valueSizeInBytes,
             const unsigned char * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-            bool & exists);
+            /* [out] */ bool & exists);
 
         Common::ErrorCode TryGet(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Api::IKeyValueStoreItemResultPtr & itemResult);
+            /* [out] */ Api::IKeyValueStoreItemResultPtr & itemResult);
 
         Common::ErrorCode GetMetadata(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Api::IKeyValueStoreItemMetadataResultPtr & itemMetadataResult);
+            /* [out] */ Api::IKeyValueStoreItemMetadataResultPtr & itemMetadataResult);
 
         Common::ErrorCode TryGetMetadata(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Api::IKeyValueStoreItemMetadataResultPtr & itemMetadataResult);
+            /* [out] */ Api::IKeyValueStoreItemMetadataResultPtr & itemMetadataResult);
 
         Common::ErrorCode Contains(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            bool & result);
+            /* [out] */ bool & result);
 
         Common::ErrorCode Enumerate(
             Api::ITransactionBasePtr const & transaction,
-            Api::IKeyValueStoreItemEnumeratorPtr & itemEnumerator);
+            /* [out] */ Api::IKeyValueStoreItemEnumeratorPtr & itemEnumerator);
 
         Common::ErrorCode EnumerateByKey(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             bool strictPrefix,
-            Api::IKeyValueStoreItemEnumeratorPtr & itemEnumerator);
+            /* [out] */ Api::IKeyValueStoreItemEnumeratorPtr & itemEnumerator);
 
         Common::ErrorCode EnumerateMetadata(
             Api::ITransactionBasePtr const & transaction,
-            Api::IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator);
+            /* [out] */ Api::IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator);
 
         Common::ErrorCode EnumerateMetadataByKey(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             bool strictPrefix,
-            Api::IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator);
+            /* [out] */ Api::IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator);
 
         Common::ErrorCode Backup(
             std::wstring const & dir);
@@ -308,7 +308,7 @@ namespace Store
             Common::AsyncOperationSPtr const & parent);
 
         virtual Common::ErrorCode EndBackup(
-            Common::AsyncOperationSPtr const & operation);
+            /* [in] */ Common::AsyncOperationSPtr const & operation);
 
         Common::ErrorCode Restore(
             std::wstring const & dir);
@@ -323,7 +323,7 @@ namespace Store
             Common::AsyncOperationSPtr const & operation);
 
         virtual Common::ErrorCode GetQueryStatus(
-            Api::IStatefulServiceReplicaStatusResultPtr &);
+            /* [out] */ Api::IStatefulServiceReplicaStatusResultPtr &);
 
     private:
 

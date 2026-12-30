@@ -11,8 +11,8 @@ namespace TxnReplicator
 
     public:
         ktl::StatusCode StartOpen(
-            KAsyncContextBase * const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback);
+            /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callback);
     };
 
     class TransactionalReplicator::AsyncChangeRoleContext : public Ktl::Com::FabricAsyncContextBase
@@ -21,10 +21,10 @@ namespace TxnReplicator
 
     public:
         ktl::StatusCode StartChangeRole(
-            FABRIC_EPOCH const & epoch,
-            FABRIC_REPLICA_ROLE role,
-            KAsyncContextBase * const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback);
+            /* [in] */ FABRIC_EPOCH const & epoch,
+            /* [in] */ FABRIC_REPLICA_ROLE role,
+            /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callback);
     };
 
     class TransactionalReplicator::AsyncCloseContext : public Ktl::Com::FabricAsyncContextBase
@@ -33,7 +33,7 @@ namespace TxnReplicator
 
     public:
         ktl::StatusCode StartClose(
-            KAsyncContextBase * const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback);
+            /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callback);
     };
 }

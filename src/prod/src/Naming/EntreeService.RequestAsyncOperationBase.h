@@ -13,14 +13,14 @@ namespace Naming
     {
     public:
         RequestAsyncOperationBase(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
         RequestAsyncOperationBase(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Common::NamingUri const & name,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan const timeout,
@@ -31,7 +31,7 @@ namespace Naming
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
     protected:
         __declspec(property(get=get_Properties)) GatewayProperties & Properties;

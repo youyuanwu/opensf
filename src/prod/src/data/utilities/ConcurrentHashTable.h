@@ -36,7 +36,7 @@ namespace Data
 
         public:
             typedef KDelegate<std::uint32_t(const TKey& Key)> HashFunctionType;
-            typedef KDelegate<bool(const TKey& KeyOne, const TKey& KeyTwo)> EqualityComparisonFunctionType;
+            typedef KDelegate<bool(/* [in] */ const TKey& KeyOne, /* [in] */ const TKey& KeyTwo)> EqualityComparisonFunctionType;
 
         public:
             __declspec(property(get = get_Count)) std::uint32_t Count;
@@ -46,10 +46,10 @@ namespace Data
             }
 
             static ktl::StatusCode Create(
-                HashFunctionType hashFunction,
-                std::uint32_t concurrencyLevel,
-                KAllocator& allocator,
-                SPtr & result)
+                /* [in] */ HashFunctionType hashFunction,
+                /* [in] */ std::uint32_t concurrencyLevel,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ SPtr & result)
             {
                 if (!concurrencyLevel) { return STATUS_INVALID_PARAMETER; }
                 SPtr output = _new(CONCURRENTHASHTABLE_TAG, allocator) ConcurrentHashTable(hashFunction, concurrencyLevel);
@@ -65,8 +65,8 @@ namespace Data
             }
 
             bool TryGetValue(
-                const TKey& key,
-                TValue & data) const override
+                /* [in] */ const TKey& key,
+                /* [out] */ TValue & data) const override
             {
                 while (true)
                 {
@@ -96,14 +96,14 @@ namespace Data
                 }
             }
 
-            bool ContainsKey(const TKey& key) const override
+            bool ContainsKey(/* [in] */ const TKey& key) const override
             {
                 TValue value;
                 bool exists = TryGetValue(key, value);
                 return exists;
             }
 
-            void Add(const TKey& key, const TValue& value) override
+            void Add(/* [in] */ const TKey& key, /* [in] */ const TValue& value) override
             {
                 bool added = TryAdd(key, value);
                 if (!added)
@@ -112,7 +112,7 @@ namespace Data
                 }
             }
 
-            bool Remove(const TKey& key) override
+            bool Remove(/* [in] */ const TKey& key) override
             {
                 TValue value;
                 return TryRemove(key, value);
@@ -166,19 +166,19 @@ namespace Data
             }
 
         public:
-            bool TryAdd(const TKey& key, const TValue& value)
+            bool TryAdd(/* [in] */ const TKey& key, /* [in] */ const TValue& value)
             {
                 bool added;
                 AddOrUpdateInternal(key, value, /* forceUpdate: */ false, added);
                 return added;
             }
 
-            void AddOrUpdate(const TKey& key, const TValue& value, bool & added)
+            void AddOrUpdate(/* [in] */ const TKey& key, /* [in] */ const TValue& value, /* [out] */ bool & added)
             {
                 AddOrUpdateInternal(key, value, /* forceUpdate: */ true, added);
             }
 
-            bool TryRemove(const TKey& key, TValue& value)
+            bool TryRemove(/* [in] */ const TKey& key, /* [out] */ TValue& value)
             {
                 bool removed = false;
                 bool resizeNeeded = false;
@@ -239,10 +239,10 @@ namespace Data
 
         private:
             void AddOrUpdateInternal(
-                const TKey& key,
-                const TValue& value,
-                bool forceUpdate,
-                bool & keyAdded)
+                /* [in] */ const TKey& key,
+                /* [in] */ const TValue& value,
+                /* [in] */ bool forceUpdate,
+                /* [out] */ bool & keyAdded)
             {
                 bool resizeNeeded = false;
 
@@ -335,7 +335,7 @@ namespace Data
 
             // Resize should be called sparingly
             // Since Resize takes all the locks, there can potentially be a pause in the system while all threads wait for the resize to complete
-            void Resize(std::uint32_t bucketCount, bool grow)
+            void Resize(/* [in] */ std::uint32_t bucketCount, /* [in] */ bool grow)
             {
 
                 // First thread to get first lock gets to do the resizing
@@ -399,7 +399,7 @@ namespace Data
                 numBuckets_ = newSize;
             }
 
-            inline bool IsUnderSaturated(std::int64_t count)
+            inline bool IsUnderSaturated(/* [in] */ std::int64_t count)
             {
                 // The undersaturation percentage is really low because we only want to shrink the table when there is a great benefit
                 // Since Resize takes all the locks, there can potentially be a pause in the system while all threads wait for the resize to complete
@@ -408,13 +408,13 @@ namespace Data
                 return saturationPercentage < 10; 
             }
 
-            inline bool IsOverSaturated(std::int64_t count)
+            inline bool IsOverSaturated(/* [in] */ std::int64_t count)
             {
                 std::int64_t saturationPercentage = (count * 100) / static_cast<std::int64_t>(numBuckets_);
                 return saturationPercentage > 60;
             }
 
-            inline bool AreEqual(TKey const & keyOne, TKey const & keyTwo) const
+            inline bool AreEqual(/* [in] */ TKey const & keyOne, /* [in] */ TKey const & keyTwo) const
             {
                 if (!equalityFunctionSet_)
                 {
@@ -425,8 +425,8 @@ namespace Data
             }
 
             ConcurrentHashTable(
-                HashFunctionType hashFunction,
-                std::uint32_t concurrencyLevel)
+                /* [in] */ HashFunctionType hashFunction,
+                /* [in] */ std::uint32_t concurrencyLevel)
                 : hashFunction_(hashFunction)
                 , numLocks_(concurrencyLevel)
                 , currentPrimeIndex_(0)

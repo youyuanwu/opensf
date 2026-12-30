@@ -61,7 +61,7 @@ namespace Common
 
         void Merge(VersionRange const &);
 
-        void Split(int64 endVersion, VersionRangeCollection & remainder);
+        void Split(int64 endVersion, /* [out] */ VersionRangeCollection & remainder);
 
         // Remove a specific version
         void Remove(int64 version);
@@ -85,7 +85,7 @@ namespace Common
         void Swap(VersionRangeCollection &&);
 
         bool Contains(int64);
-        bool Contains(int64, int64 & endVersion);
+        bool Contains(int64, /* [out] */ int64 & endVersion);
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
@@ -99,15 +99,15 @@ namespace Common
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        void MergeBack(std::vector<VersionRange> &, VersionRange const &);
-        bool Contains(int64, std::vector<VersionRange>::iterator &);
+        void MergeBack(/* [in][out] */ std::vector<VersionRange> &, VersionRange const &);
+        bool Contains(int64, /* [out] */ std::vector<VersionRange>::iterator &);
         void Remove(
             VersionRange const & rangeToCheck,
             VersionRange const & rangeToRemove,
-            std::unique_ptr<VersionRange> & rangeToKeep,
-            std::unique_ptr<VersionRange> & rangeRemainder,
-            bool & advanceRangeToCheck,
-            bool & advanceRangeToRemove);
+            /* [out] */ std::unique_ptr<VersionRange> & rangeToKeep,
+            /* [out] */ std::unique_ptr<VersionRange> & rangeRemainder,
+            /* [out] */ bool & advanceRangeToCheck,
+            /* [out] */ bool & advanceRangeToRemove);
 
         std::vector<VersionRange> versionRanges_;
         int64 initialVersion_;

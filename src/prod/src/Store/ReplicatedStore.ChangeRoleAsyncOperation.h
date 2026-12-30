@@ -19,7 +19,7 @@ namespace Store
         {
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, ::FABRIC_REPLICA_ROLE &);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, /* [out] */ ::FABRIC_REPLICA_ROLE &);
 
     protected:
         void OnStart(Common::AsyncOperationSPtr const &)

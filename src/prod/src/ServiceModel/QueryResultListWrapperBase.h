@@ -22,11 +22,11 @@ namespace ServiceModel
 
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation typeInformation);
 
-        virtual Common::SfStatus GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const;
+        virtual Common::SfStatus GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
-        virtual void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT_LIST & queryResultList);
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT_LIST & queryResultList);
 
-        virtual void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT_ITEM & queryResultItem);
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT_ITEM & queryResultItem);
 
         __declspec(property(get=get_ResultKind)) QueryResultHelpers::Enum ResultKind;
         QueryResultHelpers::Enum get_ResultKind() const { return resultKind_; }

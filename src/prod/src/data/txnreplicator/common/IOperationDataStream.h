@@ -30,6 +30,6 @@ namespace TxnReplicator
         // Returning null indicates to the system that the transfer is complete.
         //
         class AsyncGetNextContext;
-        virtual Common::SfResult CreateAsyncGetNextContext(KSharedPtr<AsyncGetNextContext> & asyncContext) noexcept = 0;
+        virtual Common::SfResult CreateAsyncGetNextContext(/* [out] */ KSharedPtr<AsyncGetNextContext> & asyncContext) noexcept = 0;
     };
 }

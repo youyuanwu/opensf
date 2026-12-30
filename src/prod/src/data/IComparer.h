@@ -14,6 +14,6 @@ namespace Data
 
     public:
 
-        virtual int Compare(const TKey& x, const TKey& y) const = 0;
+        virtual int Compare(/* [in] */ const TKey& x, /* [in] */ const TKey& y) const = 0;
     };
 }

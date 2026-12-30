@@ -30,7 +30,7 @@ namespace Management
             bool operator != (RepairImpactDescriptionBase const & other) const;
 
             virtual Common::ErrorCode FromPublicApi(FABRIC_REPAIR_IMPACT_DESCRIPTION const &);
-            virtual void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_IMPACT_DESCRIPTION &) const;
+            virtual void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_REPAIR_IMPACT_DESCRIPTION &) const;
 
             virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
@@ -44,7 +44,7 @@ namespace Management
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                Serialization::FabricTypeInformation & typeInformation) const;
+                /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
             static RepairImpactDescriptionBase * CreateNew(FABRIC_REPAIR_IMPACT_KIND kind);
             static RepairImpactDescriptionBaseSPtr CreateSPtr(FABRIC_REPAIR_IMPACT_KIND kind);

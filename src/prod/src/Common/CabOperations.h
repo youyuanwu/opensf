@@ -22,9 +22,9 @@ namespace Common
 
     public:
         static bool IsCabFile(std::wstring const & cabPath);
-        static int ExtractAll(std::wstring const & cabPath, std::wstring const & extractPath);
-        static int ExtractFiltered(std::wstring const & cabPath, std::wstring const & extractPath, std::vector<std::wstring> const & filters, bool inclusive = true);
-        static int ContainsFile(std::wstring const & cabPath, std::wstring const & checkedFile, bool & found);
+        static int ExtractAll(/* [in] */ std::wstring const & cabPath, /* [in] */ std::wstring const & extractPath);
+        static int ExtractFiltered(/* [in] */ std::wstring const & cabPath, /* [in] */ std::wstring const & extractPath, /* [in] */ std::vector<std::wstring> const & filters, /* [in] */ bool inclusive = true);
+        static int ContainsFile(/* [in] */ std::wstring const & cabPath, /* [in] */ std::wstring const & checkedFile, /* [out] */ bool & found);
 
     private:
         class CabOperation;

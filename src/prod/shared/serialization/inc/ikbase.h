@@ -18,8 +18,8 @@ __interface IKBase
     //    STATUS_NOINTERFACE
     //
     ktl::StatusCode QueryInterface(
-         opensf::guid&  InterfaceId,
-        void **Interface
+         /* [in] */ opensf::guid&  InterfaceId,
+        /* [out] */ void **Interface
         );
 
 

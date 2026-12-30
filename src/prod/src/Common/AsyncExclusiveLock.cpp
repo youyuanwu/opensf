@@ -28,8 +28,8 @@ namespace Common
     {
     public:
         LockAsyncOperation(
-            list<shared_ptr<LockAsyncOperation> > & operationQueue,
-            RwLock & operationQueueLock,
+            /* [in] */ list<shared_ptr<LockAsyncOperation> > & operationQueue,
+            /* [in] */ RwLock & operationQueueLock,
             TimeSpan timeout, 
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)

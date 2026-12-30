@@ -28,7 +28,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-            Common::ErrorCode FromPublicApi(FABRIC_DATA_LOSS_MODE const & publicVal, Enum & val);
+            Common::ErrorCode FromPublicApi(FABRIC_DATA_LOSS_MODE const & publicVal, /* [out] */ Enum & val);
             FABRIC_DATA_LOSS_MODE ToPublicApi(Enum const & val);
         };
     }

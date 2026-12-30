@@ -13,6 +13,6 @@ namespace Api
         virtual ~IFaultAnalysisServiceAgentFactory() {};
 
         virtual Common::ErrorCode CreateFaultAnalysisServiceAgent(
-            IFaultAnalysisServiceAgentPtr &) = 0;
+            /* [out] */ IFaultAnalysisServiceAgentPtr &) = 0;
     };
 }

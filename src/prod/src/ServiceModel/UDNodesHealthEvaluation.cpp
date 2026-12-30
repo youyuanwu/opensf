@@ -46,8 +46,8 @@ UDNodesHealthEvaluation::UDNodesHealthEvaluation(
 }
 
 ErrorCode UDNodesHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicUDNodesHealthEvaluation = heap.AddItem<FABRIC_UPGRADE_DOMAIN_NODES_HEALTH_EVALUATION>();
 

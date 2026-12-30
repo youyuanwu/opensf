@@ -96,7 +96,7 @@ bool SequenceStreamId::operator < (SequenceStreamId const & other) const
     }
 }
 
-void SequenceStreamId::WriteTo(Common::TextWriter& writer, FormatOptions const &) const
+void SequenceStreamId::WriteTo(/* [in] */ Common::TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "{0}+{1}", 

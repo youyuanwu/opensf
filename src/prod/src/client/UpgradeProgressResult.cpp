@@ -42,9 +42,9 @@ FabricUpgradeState::Enum UpgradeProgressResult::GetUpgradeState()
 }
 
 ErrorCode UpgradeProgressResult::GetUpgradeDomains(
-    wstring &inProgressDomain,
-    vector<wstring> &pendingDomains,
-    vector<wstring> &completedDomains)
+    /* [out] */ wstring &inProgressDomain,
+    /* [out] */ vector<wstring> &pendingDomains,
+    /* [out] */ vector<wstring> &completedDomains)
 {
     inProgressDomain = upgradeDescription_.InProgressUpgradeDomain;
     pendingDomains = upgradeDescription_.PendingUpgradeDomains;
@@ -54,8 +54,8 @@ ErrorCode UpgradeProgressResult::GetUpgradeDomains(
 
 ErrorCode UpgradeProgressResult::GetChangedUpgradeDomains(
     IUpgradeProgressResultPtr const &previousProgress,
-    wstring &changedInProgressDomain,
-    vector<wstring> &changedCompletedDomains)
+    /* [out] */ wstring &changedInProgressDomain,
+    /* [out] */ vector<wstring> &changedCompletedDomains)
 {
     wstring prevInProgress;
     vector<wstring> prevPending;
@@ -139,16 +139,16 @@ FABRIC_UPGRADE_STATE UpgradeProgressResult::ToPublicUpgradeState() const
 }
 
 void UpgradeProgressResult::ToPublicUpgradeDomains(
-    Common::ScopedHeap & heap,
-    Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     upgradeDescription_.ToPublicUpgradeDomains(heap, result);
 }
 
 Common::ErrorCode UpgradeProgressResult::ToPublicChangedUpgradeDomains(
-    Common::ScopedHeap & heap,
+    /* [in] */ Common::ScopedHeap & heap,
     IUpgradeProgressResultPtr const & previousProgress,
-    Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     wstring prevInProgress;
     vector<wstring> prevPending;
@@ -171,8 +171,8 @@ wchar_t const * UpgradeProgressResult::ToPublicNextUpgradeDomain() const
 }
 
 void UpgradeProgressResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_UPGRADE_PROGRESS & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_PROGRESS & result) const
 {
     return upgradeDescription_.ToPublicApi(heap, result);
 }

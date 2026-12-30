@@ -10,7 +10,7 @@ namespace Hosting2
     class ContainerConfigHelper
     {
     public:
-        static Common::ErrorCode DecryptValue(std::wstring const& encryptedValue, std::wstring & decryptedValue);
-        static Common::ErrorCode ParseDriverOptions(std::vector<ServiceModel::DriverOptionDescription> const& driverOpts, std::map<std::wstring, std::wstring> & logDriverOpts);
+        static Common::ErrorCode DecryptValue(std::wstring const& encryptedValue, /* [out] */ std::wstring & decryptedValue);
+        static Common::ErrorCode ParseDriverOptions(std::vector<ServiceModel::DriverOptionDescription> const& driverOpts, /* [out] */ std::map<std::wstring, std::wstring> & logDriverOpts);
     };
 }

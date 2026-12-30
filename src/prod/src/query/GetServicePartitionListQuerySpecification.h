@@ -19,7 +19,7 @@ namespace Query
     protected:
 
         virtual bool IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification);
-        virtual Common::ErrorCode AddEntityKeyFromHealthResult(ServiceModel::QueryResult & queryResult, std::map<Common::Guid, FABRIC_HEALTH_STATE> & healthStateMap);
+        virtual Common::ErrorCode AddEntityKeyFromHealthResult(/* [in] */ ServiceModel::QueryResult & queryResult, /* [in][out] */ std::map<Common::Guid, FABRIC_HEALTH_STATE> & healthStateMap);
         virtual Common::Guid GetEntityKeyFromEntityResult(ServiceModel::ServicePartitionQueryResult const & healthInformation);
     private:
 

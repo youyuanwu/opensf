@@ -78,7 +78,7 @@ void BroadcastManager::OnTimer()
     this->reliableBroadcastContexts_.RemoveExpiredEntries();
 }
 
-BroadcastHeader BroadcastManager::AddBroadcastHeaders(Message & message, bool expectsReply, bool expectsAck)
+BroadcastHeader BroadcastManager::AddBroadcastHeaders(/* [in] */ Message & message, bool expectsReply, bool expectsAck)
 {
     MessageId id = message.MessageId;
     if (id.IsEmpty())
@@ -182,7 +182,7 @@ void BroadcastManager::InternalBroadcast(MessageUPtr && message, BroadcastHeader
     this->DispatchBroadcastMessage(message, header);
 }
 
-void BroadcastManager::ProcessBroadcastMessage(MessageUPtr & message, PartnerNodeSPtr const & hopFrom)
+void BroadcastManager::ProcessBroadcastMessage(/* [in] */ MessageUPtr & message, PartnerNodeSPtr const & hopFrom)
 {
     BroadcastRelatesToHeader relatesToHeader;
     if (message->Headers.TryReadFirst(relatesToHeader))
@@ -550,7 +550,7 @@ bool BroadcastManager::BroadcastWithAck(
     return true;
 }
 
-void BroadcastManager::DispatchReplyMessage(Message & reply, MessageId const & broadcastId, NodeIdRange const & range)
+void BroadcastManager::DispatchReplyMessage(/* [in] */ Message & reply, MessageId const & broadcastId, NodeIdRange const & range)
 {
     BroadcastReplyContextSPtr context;
     if (this->requestTable_.TryGet(broadcastId, context))
@@ -577,7 +577,7 @@ void BroadcastManager::DispatchReplyMessage(Message & reply, MessageId const & b
     }
 }
 
-void BroadcastManager::OnPToPOneWayMessage(MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext)
+void BroadcastManager::OnPToPOneWayMessage(/* [in] */ MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext)
 {
     WriteNoise(
         TraceReceive,
@@ -607,12 +607,12 @@ void BroadcastManager::OnPToPOneWayMessage(MessageUPtr & message, OneWayReceiver
     oneWayReceiverContext->Accept();
 }
 
-void BroadcastManager::OnPToPRequestMessage(MessageUPtr &, RequestReceiverContextUPtr &)
+void BroadcastManager::OnPToPRequestMessage(/* [in] */ MessageUPtr &, RequestReceiverContextUPtr &)
 {
     Assert::CodingError("We shouldn't be here");
 }
 
-void BroadcastManager::OnRoutedBroadcastMessage(MessageUPtr & message, BroadcastHeader && header, RequestReceiverContextUPtr & requestReceiverContext)
+void BroadcastManager::OnRoutedBroadcastMessage(/* [in] */ MessageUPtr & message, BroadcastHeader && header, RequestReceiverContextUPtr & requestReceiverContext)
 {
     auto from = requestReceiverContext->From;
 

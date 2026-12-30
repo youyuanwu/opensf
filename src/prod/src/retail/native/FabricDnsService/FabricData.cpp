@@ -15,9 +15,9 @@ using namespace DNS;
 
 /*static*/
 void FabricData::Create(
-    FabricData::SPtr& spData,
-    KAllocator& allocator,
-    IDnsTracer& tracer
+    /* [out] */ FabricData::SPtr& spData,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer
 )
 {
     spData = _new(TAG, allocator) FabricData(tracer);
@@ -25,7 +25,7 @@ void FabricData::Create(
 }
 
 FabricData::FabricData(
-    IDnsTracer& tracer
+    /* [in] */ IDnsTracer& tracer
 ) : _tracer(tracer)
 {
 }
@@ -35,8 +35,8 @@ FabricData::~FabricData()
 }
 
 bool FabricData::DeserializeServiceEndpoints(
-    IFabricResolvedServicePartitionResult& result,
-    KArray<KString::SPtr>& arrEndpoints
+    /* [in] */ IFabricResolvedServicePartitionResult& result,
+    /* [out] */ KArray<KString::SPtr>& arrEndpoints
 ) const
 {
     const FABRIC_RESOLVED_SERVICE_PARTITION* pPartition = result.get_Partition();
@@ -103,8 +103,8 @@ bool FabricData::DeserializeServiceEndpoints(
 }
 
 bool FabricData::DeserializePropertyValue(
-    IFabricPropertyValueResult& result,
-    KString::SPtr& spValue
+    /* [in] */ IFabricPropertyValueResult& result,
+    /* [out] */ KString::SPtr& spValue
 ) const
 {
     spValue = nullptr;
@@ -150,8 +150,8 @@ bool FabricData::DeserializePropertyValue(
 
 /*static*/
 bool FabricData::SerializeServiceEndpoints(
-    LPCWSTR wszEndpoint,
-    KString& result
+    /* [in] */ LPCWSTR wszEndpoint,
+    /* [out] */ KString& result
 )
 {
     EndpointsDescription endpoint;

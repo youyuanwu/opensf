@@ -83,8 +83,8 @@ Common::ErrorCode MoveSecondaryDescriptionUsingNodeName::FromPublicApi(
 }
 
 void MoveSecondaryDescriptionUsingNodeName::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_MOVE_SECONDARY_DESCRIPTION_USING_NODE_NAME & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_MOVE_SECONDARY_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.CurrentNodeName = heap.AddString(currentSecondaryNodeName_);
 

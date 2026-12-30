@@ -47,8 +47,8 @@ RemoteReplicatorAcknowledgementStatus & RemoteReplicatorAcknowledgementStatus::o
 }
 
 ErrorCode RemoteReplicatorAcknowledgementStatus::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) const
 {
     auto replicationAckDetails = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL>();
     auto copyAckDetails = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL>();
@@ -63,7 +63,7 @@ ErrorCode RemoteReplicatorAcknowledgementStatus::ToPublicApi(
 }
 
 ErrorCode RemoteReplicatorAcknowledgementStatus::FromPublicApi(
-    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult)
+    /* [in] */ FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult)
 {
     this->replicationStreamAcknowledgementDetail_.FromPublicApi(*publicResult.ReplicationStreamAcknowledgementDetails);
     this->copyStreamAcknowledgementDetail_.FromPublicApi(*publicResult.CopyStreamAcknowledgementDetails);

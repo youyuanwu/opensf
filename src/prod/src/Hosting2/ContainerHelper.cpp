@@ -37,7 +37,7 @@ ContainerHelper& ContainerHelper::GetContainerHelper()
     return *instance;
 }
 
-ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const& images, std::wstring & imageName)
+ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const& images, /* [in][out] */ std::wstring & imageName)
 {
 #ifdef SF_PROCESS_ONLY_HOSTING
     return ErrorCodeValue::NotImplemented;
@@ -83,7 +83,7 @@ ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const
 #endif
 }
 
-ErrorCode ContainerHelper::GetCurrentOsBuildNumber(wstring & os)
+ErrorCode ContainerHelper::GetCurrentOsBuildNumber(/* [out] */ wstring & os)
 {
 #ifdef PLATFORM_UNIX
     os = L"";

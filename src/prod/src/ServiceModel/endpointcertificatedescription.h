@@ -22,7 +22,7 @@ namespace ServiceModel
         bool operator == (EndpointCertificateDescription const & other) const;
         bool operator != (EndpointCertificateDescription const & other) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         
         void clear();
 

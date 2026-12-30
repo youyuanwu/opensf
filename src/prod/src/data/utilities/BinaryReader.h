@@ -30,8 +30,8 @@ namespace Data
             // The readbuffer is copied into the binary reader's underlying memory buffer
             //
             BinaryReader(
-                KBuffer const & readBuffer,
-                KAllocator & allocator);
+                /* [in] */ KBuffer const & readBuffer,
+                /* [in] */ KAllocator & allocator);
 
             //
             // Gets/Sets the underlying cursor
@@ -55,57 +55,57 @@ namespace Data
             }
 
 #pragma region POD BASED TYPES
-            void Read(bool & value)
+            void Read(/* [out] */ bool & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(std::uint8_t & value)
+            void Read(/* [out] */ std::uint8_t & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(std::uint32_t & value)
+            void Read(/* [out] */ std::uint32_t & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(std::int32_t & value)
+            void Read(/* [out] */ std::int32_t & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(std::uint64_t & value)
+            void Read(/* [out] */ std::uint64_t & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(std::int64_t & value)
+            void Read(/* [out] */ std::int64_t & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(KGuid & value)
+            void Read(/* [out] */ KGuid & value)
             {
                 ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
-            ktl::StatusCode ReadByBytes(std::int32_t& value) noexcept { return ReadLittleEndian(value); }
-            ktl::StatusCode ReadByBytes(std::int64_t& value) noexcept { return ReadLittleEndian(value); }
+            ktl::StatusCode ReadByBytes(/* [out] */ std::int32_t& value) noexcept { return ReadLittleEndian(value); }
+            ktl::StatusCode ReadByBytes(/* [out] */ std::int64_t& value) noexcept { return ReadLittleEndian(value); }
 #pragma endregion
 
 #pragma region STRING TYPES
-            void Read(std::wstring & value);
+            void Read(/* [out] */ std::wstring & value);
 
             void Read(
-                KString::SPtr & value,
-                Encoding encoding = Encoding::UTF8)
+                /* [out] */ KString::SPtr & value,
+                /* [in][optional] */ Encoding encoding = Encoding::UTF8)
             {
                 ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -124,7 +124,7 @@ namespace Data
                 ReadText<opensf::utf16::code_unit, KString>(value);
             }
 
-            void Read(KUri::SPtr & value)
+            void Read(/* [out] */ KUri::SPtr & value)
             {
                 ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -137,18 +137,18 @@ namespace Data
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(KStringA::SPtr & value)
+            void Read(/* [out] */ KStringA::SPtr & value)
             {
                 ReadText<char, KStringA>(value);
             }
 #pragma endregion
 
 #pragma region BUFFER TYPES
-            void Read(KBuffer::SPtr & value);
+            void Read(/* [out] */ KBuffer::SPtr & value);
 
             void Read(
-                std::uint32_t sizeToRead,
-                KBuffer::SPtr & value)
+                /* [in] */ std::uint32_t sizeToRead,
+                /* [out] */ KBuffer::SPtr & value)
             {
                 ASSERT_IFNOT(sizeToRead > 0, "Invalid read size: {0} in binary reader", sizeToRead);
 

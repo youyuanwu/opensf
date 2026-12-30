@@ -20,7 +20,7 @@ namespace Management
             bool operator == (RepairTargetDescriptionBase const & other) const override;
 
             Common::ErrorCode FromPublicApi(FABRIC_REPAIR_TARGET_DESCRIPTION const &) override;
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_TARGET_DESCRIPTION &) const override;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_REPAIR_TARGET_DESCRIPTION &) const override;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
 

@@ -22,7 +22,7 @@ void ProcessQueryAsyncOperation::OnStart(AsyncOperationSPtr const& thisSPtr)
     MakeRequest(thisSPtr);
 }
 
-ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, Transport::MessageUPtr &reply)
+ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ Transport::MessageUPtr &reply)
 {
     auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
     if (casted->Error.IsSuccess())

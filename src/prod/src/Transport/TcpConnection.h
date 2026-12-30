@@ -30,14 +30,14 @@ namespace Transport
         static Common::ErrorCode Create(
             TcpDatagramTransportSPtr const & transport,
             TcpSendTargetSPtr const & owner,
-            Common::Socket* acceptedSocket,
+            /* [in][out] */ Common::Socket* acceptedSocket,
             IDatagramTransport::MessageHandlerWPtr const & msgHandlerWPtr,
             TransportSecuritySPtr const & transportSecurity,
             std::wstring const & sspiTarget,
             TransportPriority::Enum,
             TransportFlags const &,
             Common::TimeSpan openTimeout,
-            TcpConnectionSPtr & tcpConnection);
+            /* [out] */ TcpConnectionSPtr & tcpConnection);
 
         TcpConnection(
             TcpSendTargetSPtr const & owner,
@@ -45,7 +45,7 @@ namespace Transport
             TransportPriority::Enum,
             TransportFlags const &,
             Common::TimeSpan openTimeout,
-            Common::Socket* acceptedSocket);
+            /* [in][out] */ Common::Socket* acceptedSocket);
 
         ~TcpConnection() override;
 

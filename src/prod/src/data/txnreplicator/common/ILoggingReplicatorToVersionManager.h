@@ -15,6 +15,6 @@ namespace TxnReplicator
 
         virtual ~ILoggingReplicatorToVersionManager() {}
 
-        virtual void UpdateDispatchingBarrierTask(CompletionTask & barrierTask) = 0;
+        virtual void UpdateDispatchingBarrierTask(/* [in] */ CompletionTask & barrierTask) = 0;
     };
 }

@@ -34,9 +34,9 @@ class DeleteSingleInstanceDeploymentContextAsyncOperation::InnerDeleteApplicatio
 
 public:
     InnerDeleteApplicationTypeContextAsyncOperation(
-        DeleteSingleInstanceDeploymentContextAsyncOperation &owner,
-        RolloutManager &rolloutManager,
-        ApplicationTypeContext &appTypeContext,
+        /* [in] */ DeleteSingleInstanceDeploymentContextAsyncOperation &owner,
+        /* [in] */ RolloutManager &rolloutManager,
+        /* [in] */ ApplicationTypeContext &appTypeContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -74,8 +74,8 @@ private:
 };
 
 DeleteSingleInstanceDeploymentContextAsyncOperation::DeleteSingleInstanceDeploymentContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    SingleInstanceDeploymentContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ SingleInstanceDeploymentContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

@@ -37,7 +37,7 @@ static HRESULT xmlResultConv(int xmlResult)
 }
 
 extern "C" HRESULT STDMETHODCALLTYPE CreateXmlReader(
-    REFIID riid, LPCWSTR ppwszFileName, void **ppvObject, IMalloc *pMalloc)
+    /* [in] */ REFIID riid, /* [in] */ LPCWSTR ppwszFileName, /* [out] */ void **ppvObject, /* [in][optional] */ IMalloc *pMalloc)
 {
     string filename = utf16to8(ppwszFileName);
     xmlTextReaderPtr xmlReader = xmlReaderForFile(filename.c_str(), NULL, 0);
@@ -50,7 +50,7 @@ extern "C" HRESULT STDMETHODCALLTYPE CreateXmlReader(
     return (xmlReader != NULL ? S_OK : E_FAIL);
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::QueryInterface(REFIID riid, void **ppvObject)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::QueryInterface(REFIID riid, /* [out] */ void **ppvObject)
 {
     *ppvObject = nullptr;
     return E_NOINTERFACE;
@@ -77,25 +77,25 @@ ULONG STDMETHODCALLTYPE XmlLiteReader::Release(void)
     return result;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::SetInput(IUnknown *pInput)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::SetInput(/* [in][optional] */ IUnknown *pInput)
 {
     // libxml2 does not use IStream - just return success.
     return 0;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::GetProperty(UINT nProperty, LONG_PTR *ppValue)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::GetProperty(/* [in] */ UINT nProperty, /* [out] */ LONG_PTR *ppValue)
 {
     // property of XmlReader - not implemented. 
     return E_NOTIMPL;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::SetProperty(UINT nProperty, LONG_PTR pValue)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::SetProperty(/* [in] */ UINT nProperty, /* [in][optional] */ LONG_PTR pValue)
 {
     // property of XmlReader - not implemented. 
     return E_NOTIMPL;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::Read(XmlNodeType *pNodeType)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::Read(/* [out][optional] */ XmlNodeType *pNodeType)
 {
     int result = xmlTextReaderRead(reader_);
     if (result == 1 && pNodeType)
@@ -106,7 +106,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::Read(XmlNodeType *pNodeType)
     return xmlResultConv(result);
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::GetNodeType(XmlNodeType *pNodeType)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::GetNodeType(/* [out] */ XmlNodeType *pNodeType)
 {
     *pNodeType = (XmlNodeType) xmlTextReaderNodeType(reader_);
     return (*pNodeType == -1 ? E_FAIL : S_OK);
@@ -124,7 +124,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToNextAttribute(void)
     return xmlResultConv(result);
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToAttributeByName(LPCWSTR pwszLocalName, LPCWSTR pwszNamespaceUri)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToAttributeByName(/* [in] */ LPCWSTR pwszLocalName, /* [in][optional] */ LPCWSTR pwszNamespaceUri)
 {
     int result = 0;
     string localname = utf16to8(pwszLocalName);
@@ -147,8 +147,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToElement(void)
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetQualifiedName( 
-    LPCWSTR *ppwszQualifiedName,
-    UINT *pcwchQualifiedName)
+    /* [out][nullable_result][size_is(*pcwchQualifiedName+1)] */ LPCWSTR *ppwszQualifiedName,
+    /* [out][optional] */ UINT *pcwchQualifiedName)
 {
     const char *name = (const char*) xmlTextReaderConstName(reader_);
 
@@ -160,8 +160,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::GetQualifiedName(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetNamespaceUri( 
-    LPCWSTR *ppwszNamespaceUri,
-    UINT *pcwchNamespaceUri)
+    /* [out][nullable_result][size_is(*pcwchNamespaceUri+1)] */ LPCWSTR *ppwszNamespaceUri,
+    /* [out][optional] */ UINT *pcwchNamespaceUri)
 {
     const char *ns = (const char*) xmlTextReaderConstNamespaceUri(reader_);
 
@@ -173,8 +173,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::GetNamespaceUri(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLocalName( 
-    LPCWSTR *ppwszLocalName,
-    UINT *pcwchLocalName)
+    /* [out][nullable_result][size_is(*pcwchLocalName+1)] */ LPCWSTR *ppwszLocalName,
+    /* [out][optional] */ UINT *pcwchLocalName)
 {
     const char *name = (const char*) xmlTextReaderConstLocalName(reader_);
 
@@ -186,8 +186,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLocalName(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetPrefix( 
-    LPCWSTR *ppwszPrefix,
-    UINT *pcwchPrefix)
+    /* [out][nullable_result][size_is(*pcwchPrefix+1)] */ LPCWSTR *ppwszPrefix,
+    /* [out][optional] */ UINT *pcwchPrefix)
 {
     const char *prefix = (const char*) xmlTextReaderConstPrefix(reader_);
 
@@ -199,8 +199,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::GetPrefix(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetValue( 
-    LPCWSTR *ppwszValue,
-    UINT *pcwchValue)
+    /* [out][nullable_result][size_is(*pcwchValue+1)] */ LPCWSTR *ppwszValue,
+    /* [out][optional] */ UINT *pcwchValue)
 {
     const char *value = (const char*) xmlTextReaderConstValue(reader_);
 
@@ -212,8 +212,8 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::GetValue(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetBaseUri(
-    LPCWSTR *ppwszBaseUri,
-    UINT *pcwchBaseUri)
+    /* [out][nullable_result][size_is(*pcwchBaseUri + 1)] */ LPCWSTR *ppwszBaseUri,
+    /* [out][optional] */ UINT *pcwchBaseUri)
 {
     const char *uri = (const char*)xmlTextReaderBaseUri(reader_);
 
@@ -225,9 +225,9 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::GetBaseUri(
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::ReadValueChunk(
-    WCHAR *pwchBuffer,
-    UINT cwchChunkSize,
-    UINT *pcwchRead)
+    /* [out][size_is(cwchChunkSize)][length_is(*pcwchRead)] */ WCHAR *pwchBuffer,
+    /* [in] */ UINT cwchChunkSize,
+    /* [in][out] */ UINT *pcwchRead)
 {
     memset(pwchBuffer, 0, cwchChunkSize);
     const char *value = (const char*) xmlTextReaderConstValue(reader_);
@@ -252,25 +252,25 @@ BOOL STDMETHODCALLTYPE XmlLiteReader::IsEmptyElement(void)
     return xmlTextReaderIsEmptyElement(reader_);
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLineNumber(UINT *pnLineNumber)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLineNumber(/* [out] */ UINT *pnLineNumber)
 {
     *pnLineNumber = xmlTextReaderGetParserLineNumber(reader_);
     return S_OK;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLinePosition(UINT *pnLinePosition)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLinePosition(/* [out] */ UINT *pnLinePosition)
 {
     *pnLinePosition = xmlTextReaderGetParserColumnNumber(reader_);
     return S_OK;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::GetAttributeCount(UINT *pnAttributeCount)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::GetAttributeCount(/* [out] */ UINT *pnAttributeCount)
 {
     *pnAttributeCount = xmlTextReaderAttributeCount(reader_);
     return S_OK;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::GetDepth(UINT *pnDepth)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::GetDepth(/* [out] */ UINT *pnDepth)
 {
     *pnDepth = xmlTextReaderDepth(reader_);
     return S_OK;
@@ -281,7 +281,7 @@ BOOL STDMETHODCALLTYPE XmlLiteReader::IsEOF(void)
     return xmlTextReaderReadState(reader_) == XML_TEXTREADER_MODE_EOF;
 }
 
-HRESULT XmlLiteReader::CreateXmlReader(const char *xmlString, void ** ppvObject)
+HRESULT XmlLiteReader::CreateXmlReader(const char *xmlString, /* [out] */ void ** ppvObject)
 {
     int len = strlen(xmlString);
     xmlTextReaderPtr xmlReader = xmlReaderForMemory(xmlString, len, NULL, NULL, 0);

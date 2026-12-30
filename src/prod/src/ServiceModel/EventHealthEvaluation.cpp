@@ -48,8 +48,8 @@ EventHealthEvaluation::~EventHealthEvaluation()
 }
 
 ErrorCode EventHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicEventHealthEvaluation = heap.AddItem<FABRIC_EVENT_HEALTH_EVALUATION>();
 
@@ -132,7 +132,7 @@ void EventHealthEvaluation::SetDescription()
     }
 }
 
-void EventHealthEvaluation::WriteTo(TextWriter& writer, FormatOptions const &) const
+void EventHealthEvaluation::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     if (unhealthyEvent_.get_State() == FABRIC_HEALTH_STATE_ERROR)
     {

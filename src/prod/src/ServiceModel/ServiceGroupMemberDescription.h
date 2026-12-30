@@ -22,7 +22,7 @@ namespace ServiceModel
         bool operator == (ServiceGroupMemberDescription const & other) const;
         bool operator != (ServiceGroupMemberDescription const & other) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void clear();
 

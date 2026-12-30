@@ -42,7 +42,7 @@ namespace Hosting2
     private:
         Common::ErrorCode ComputePropertiesBufferSize(
             std::wstring const & logFileName,
-            Common::Win32ULong & propertiesBufferSize);
+            /* [out] */ Common::Win32ULong & propertiesBufferSize);
 
         PEVENT_TRACE_PROPERTIES GetEventTraceProperties(Common::ByteBuffer const & buffer);
 

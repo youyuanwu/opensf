@@ -27,10 +27,10 @@ namespace ServiceModel
             High = 3,
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
         WeightType::Enum GetWeightType(std::wstring const & val);
-        FABRIC_SERVICE_LOAD_METRIC_WEIGHT ToPublicApi(WeightType::Enum const & weight);
+        FABRIC_SERVICE_LOAD_METRIC_WEIGHT ToPublicApi(/* [in] */ WeightType::Enum const & weight);
         WeightType::Enum FromPublicApi(FABRIC_SERVICE_LOAD_METRIC_WEIGHT const &);
 		std::wstring ToString(WeightType::Enum const & val);
 

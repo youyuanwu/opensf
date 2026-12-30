@@ -162,7 +162,7 @@ void ClientRegistrationTable::Clear()
 }
 
 bool ClientRegistrationTable::TryAddOrGetExistingRegistration(
-    ClientRegistrationSPtr & registration)
+    /* [in][out] */ ClientRegistrationSPtr & registration)
 {
     auto result = registrations_.insert(RegistrationPair(registration->Id, registration));
     if (!result.second)

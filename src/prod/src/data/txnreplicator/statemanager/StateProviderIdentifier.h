@@ -22,8 +22,8 @@ namespace Data
             }
 
             StateProviderIdentifier(
-                KUri const & name,
-                std::int64_t stateProviderId)
+                /* [in] */ KUri const & name,
+                /* [in] */ std::int64_t stateProviderId)
                 : nameSPtr_(&name)
                 , stateProviderId_(stateProviderId)
             {

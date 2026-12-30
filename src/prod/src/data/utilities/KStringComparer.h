@@ -21,10 +21,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                KStringComparer::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KStringComparer::SPtr & result);
 
-            int Compare(const KString::SPtr& x, const KString::SPtr& y) const override;
+            int Compare(/* [in] */ const KString::SPtr& x, /* [in] */ const KString::SPtr& y) const override;
         };
     }
 }

@@ -30,8 +30,8 @@ HealthReportSendOptions::~HealthReportSendOptions()
 }
 
 ErrorCode HealthReportSendOptions::ToPublicApi(
-    ScopedHeap &,
-    FABRIC_HEALTH_REPORT_SEND_OPTIONS & sendOptions) const
+    /* [in] */ ScopedHeap &,
+    /* [in][out] */ FABRIC_HEALTH_REPORT_SEND_OPTIONS & sendOptions) const
 {
     sendOptions.Immediate = immediate_;
     return ErrorCode::Success();
@@ -44,7 +44,7 @@ ErrorCode HealthReportSendOptions::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void HealthReportSendOptions::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthReportSendOptions::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("immediate={0}", immediate_);
 }

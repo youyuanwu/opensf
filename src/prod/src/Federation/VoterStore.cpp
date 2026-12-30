@@ -1694,7 +1694,7 @@ AsyncOperationSPtr VoterStore::BeginRead(
     return AsyncOperation::CreateAndStart<VoterStoreReadAsyncOperation>(site_, key, timeout, callback, parent);
 }
 
-ErrorCode VoterStore::EndRead(AsyncOperationSPtr const & operation, SerializedVoterStoreEntryUPtr & value, int64 & sequence)
+ErrorCode VoterStore::EndRead(AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ int64 & sequence)
 {
     VoterStoreReadAsyncOperation* readOperation = AsyncOperation::End<VoterStoreReadAsyncOperation>(operation);
     value = readOperation->MoveResult();
@@ -1715,7 +1715,7 @@ AsyncOperationSPtr VoterStore::BeginWrite(
     return AsyncOperation::CreateAndStart<VoterStoreWriteAsyncOperation>(site_, key, checkSequence, move(value), isIdempotent, timeout, callback, parent);
 }
 
-ErrorCode VoterStore::EndWrite(AsyncOperationSPtr const & operation, SerializedVoterStoreEntryUPtr & value, int64 & sequence)
+ErrorCode VoterStore::EndWrite(AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ int64 & sequence)
 {
     VoterStoreWriteAsyncOperation* writeOperation = AsyncOperation::End<VoterStoreWriteAsyncOperation>(operation);
     value = writeOperation->MoveResult();

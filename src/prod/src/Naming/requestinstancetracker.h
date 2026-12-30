@@ -29,7 +29,7 @@ namespace Naming
             Common::ActivityId const &,
             TKey const &, 
             int64 requestInstance,
-            Transport::MessageUPtr & failureReply);
+            /* [out] */ Transport::MessageUPtr & failureReply);
 
         void Stop();
 
@@ -57,7 +57,7 @@ namespace Naming
 
     namespace RequestInstanceTrackerHelper
     {
-        Common::ErrorCode UpdateInstanceOnStaleRequestFailureReply(Transport::MessageUPtr const &, RequestInstance &);
+        Common::ErrorCode UpdateInstanceOnStaleRequestFailureReply(Transport::MessageUPtr const &, /* [in] */ RequestInstance &);
     };
 
     typedef RequestInstanceTracker<std::wstring> StringRequestInstanceTracker;

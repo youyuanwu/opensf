@@ -26,7 +26,7 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                std::vector<Secret> & secrets);
+                /* [out] */ std::vector<Secret> & secrets);
 
         protected:
             virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;

@@ -44,8 +44,8 @@ namespace Reliability
             static HRESULT CreateReplicator( 
                 FABRIC_REPLICA_ID replicaId,
                 Common::Guid const & partitionId,
-                IFabricStatefulServicePartition * partition,
-                IFabricStateProvider * stateProvider,
+                /* [in] */ IFabricStatefulServicePartition * partition,
+                /* [in] */ IFabricStateProvider * stateProvider,
                 BOOLEAN hasPersistedState,
                 REInternalSettingsSPtr && config, 
                 ReplicationTransportSPtr && transport,
@@ -55,8 +55,8 @@ namespace Reliability
             static HRESULT CreateReplicatorV1Plus( 
                 FABRIC_REPLICA_ID replicaId,
                 Common::Guid const & partitionId,
-                IFabricStatefulServicePartition * partition,
-                IFabricStateProvider * stateProvider,
+                /* [in] */ IFabricStatefulServicePartition * partition,
+                /* [in] */ IFabricStateProvider * stateProvider,
                 BOOLEAN hasPersistedState,
                 REInternalSettingsSPtr && config, 
                 BOOLEAN batchEnabled,
@@ -213,9 +213,9 @@ namespace Reliability
             // IOperationDataFactory members
             // *****************************
             virtual HRESULT STDMETHODCALLTYPE CreateOperationData(
-                ULONG * segments,
-                ULONG segmentCount,
-                ::IFabricOperationData ** operationData);
+                /* [in] */ ULONG * segments,
+                /* [in] */ ULONG segmentCount,
+                /* [out] */ ::IFabricOperationData ** operationData);
 
             // *****************************
             // Inner types that implement async operations

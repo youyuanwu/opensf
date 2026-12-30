@@ -36,7 +36,7 @@ ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
-    IStatelessServiceInstancePtr & )
+    /* [out] */ IStatelessServiceInstancePtr & )
 {
     HRESULT hr;
     ComPointer<IFabricStatelessServiceInstance> comService;

@@ -19,24 +19,24 @@ namespace Data
         public:
 
             static SecondaryDrainManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                RoleContextDrainState & roleContextDrainState,
-                OperationProcessor & recordsProcessor,
-                IStateReplicator & fabricReplicator,
-                IBackupLog & backupManager,
-                CheckpointManager & checkpointManager,
-                TransactionManager & transactionManager,
-                ReplicatedLogManager & replicatedLogManager,
-                TxnReplicator::IStateProviderManager & stateManager,
-                RecoveryManager & recoveryManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                /* [in] */ RoleContextDrainState & roleContextDrainState,
+                /* [in] */ OperationProcessor & recordsProcessor,
+                /* [in] */ IStateReplicator & fabricReplicator,
+                /* [in] */ IBackupLog & backupManager,
+                /* [in] */ CheckpointManager & checkpointManager,
+                /* [in] */ TransactionManager & transactionManager,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ RecoveryManager & recoveryManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
             void Reuse();
 
-            void OnSuccessfulRecovery(std::int64_t recoveredLsn);
+            void OnSuccessfulRecovery(/* [in] */ std::int64_t recoveredLsn);
 
             ktl::Awaitable<void> WaitForCopyAndReplicationDrainToCompleteAsync();
 
@@ -64,33 +64,33 @@ namespace Data
 
             public:
                 static SharedAtomicLong::SPtr Create(
-                    long startingCount,
-                    KAllocator & allocator);
+                    /* [in] */ long startingCount,
+                    /* [in] */ KAllocator & allocator);
 
                 long DecrementAndGet();
 
             private:
-                SharedAtomicLong(long startingCount);
+                SharedAtomicLong(/* [in] */ long startingCount);
 
                 Common::atomic_long long_;
             };
 
             SecondaryDrainManager(
-                Utilities::PartitionedReplicaId const & traceId,
-                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                RoleContextDrainState & roleContextDrainState,
-                OperationProcessor & recordsProcessor,
-                IStateReplicator & fabricReplicator,
-                IBackupLog & backupManager,
-                CheckpointManager & checkpointManager,
-                TransactionManager & transactionManager,
-                ReplicatedLogManager & replicatedLogManager,
-                TxnReplicator::IStateProviderManager & stateManager,
-                RecoveryManager & recoveryManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                /* [in] */ RoleContextDrainState & roleContextDrainState,
+                /* [in] */ OperationProcessor & recordsProcessor,
+                /* [in] */ IStateReplicator & fabricReplicator,
+                /* [in] */ IBackupLog & backupManager,
+                /* [in] */ CheckpointManager & checkpointManager,
+                /* [in] */ TransactionManager & transactionManager,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ RecoveryManager & recoveryManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
-            static void ProcessDuplicateRecord(LogRecordLib::LogRecord & record);
+            static void ProcessDuplicateRecord(/* [in] */ LogRecordLib::LogRecord & record);
 
             void InitializeCopyAndReplicationDrainTcs();
 
@@ -98,50 +98,50 @@ namespace Data
 
             ktl::Awaitable<ktl::StatusCode> BuildSecondaryInternalAsync();
 
-            bool CopiedUpdateEpoch(LogRecordLib::UpdateEpochLogRecord & record);
+            bool CopiedUpdateEpoch(/* [in] */ LogRecordLib::UpdateEpochLogRecord & record);
 
-            ktl::Awaitable<ktl::StatusCode> CopyOrBuildReplicaAsync(IOperationStream & copyStream);
+            ktl::Awaitable<ktl::StatusCode> CopyOrBuildReplicaAsync(/* [in] */ IOperationStream & copyStream);
 
             ktl::Awaitable<ktl::StatusCode> DrainCopyStreamAsync(
-                IOperationStream & copyStream,
-                IOperation * operation,
-                LogRecordLib::BeginCheckpointLogRecord * copiedCheckpointRecord,
-                bool renamedCopyLogSuccessfully);
+                /* [in] */ IOperationStream & copyStream,
+                /* [in] */ IOperation * operation,
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord * copiedCheckpointRecord,
+                /* [in] */ bool renamedCopyLogSuccessfully);
 
-            ktl::Awaitable<ktl::StatusCode> DrainReplicationStreamAsync(IOperationStream & replicationStream);
+            ktl::Awaitable<ktl::StatusCode> DrainReplicationStreamAsync(/* [in] */ IOperationStream & replicationStream);
 
             ktl::Awaitable<ktl::StatusCode> DrainStateStreamAsync(
-                IOperationStream & copyStateStream,
-                IOperation::SPtr & result);
+                /* [in] */ IOperationStream & copyStateStream,
+                /* [out] */ IOperation::SPtr & result);
 
-            ktl::Awaitable<void> LogLogicalRecordOnSecondaryAsync(LogRecordLib::LogicalLogRecord & record);
+            ktl::Awaitable<void> LogLogicalRecordOnSecondaryAsync(/* [in] */ LogRecordLib::LogicalLogRecord & record);
 
-            void StartLoggingOnSecondary(LogRecordLib::LogicalLogRecord & record);
+            void StartLoggingOnSecondary(/* [in] */ LogRecordLib::LogicalLogRecord & record);
 
-            ktl::Awaitable<ktl::StatusCode> TruncateTailAsync(std::int64_t tailLsn);
+            ktl::Awaitable<ktl::StatusCode> TruncateTailAsync(/* [in] */ std::int64_t tailLsn);
 
             ktl::Awaitable<ktl::StatusCode> TruncateTailIfNecessary(
-                IOperationStream & copyStream,
-                IOperation::SPtr & result);
+                /* [in] */ IOperationStream & copyStream,
+                /* [out] */ IOperation::SPtr & result);
 
             ktl::Task AwaitFlushingCopiedRecordTask(
-                LogRecordLib::LogicalLogRecord & copiedRecord,
-                SharedAtomicLong & flushesOutstanding,
-                ktl::AwaitableCompletionSource<void> & allRecordsFlushedTcs);
+                /* [in] */ LogRecordLib::LogicalLogRecord & copiedRecord,
+                /* [in][out] */ SharedAtomicLong & flushesOutstanding,
+                /* [in] */ ktl::AwaitableCompletionSource<void> & allRecordsFlushedTcs);
 
             ktl::Task AcknowledgeCopyOperationTask(
-                ktl::AwaitableCompletionSource<void> & allRecordsFlushedTcs,
-                IOperation & operation,
-                Common::atomic_long & acksOutstanding,
-                ktl::AwaitableCompletionSource<void> & allOperationsAckedTcs);
+                /* [in] */ ktl::AwaitableCompletionSource<void> & allRecordsFlushedTcs,
+                /* [in] */ IOperation & operation,
+                /* [in][out] */ Common::atomic_long & acksOutstanding,
+                /* [in] */ ktl::AwaitableCompletionSource<void> & allOperationsAckedTcs);
 
             ktl::Task AwaitFlushingReplicatedRecordTask(
-                LogRecordLib::LogicalLogRecord & replicatedRecord,
-                IOperation & operation,
-                std::int64_t operationSize,
-                Common::atomic_long & acksOutstanding,
-                Common::atomic_long & bytesOutstanding,
-                ktl::AwaitableCompletionSource<void> & allOperationsAckedTcs);
+                /* [in] */ LogRecordLib::LogicalLogRecord & replicatedRecord,
+                /* [in] */ IOperation & operation,
+                /* [in] */ std::int64_t operationSize,
+                /* [in][out] */ Common::atomic_long & acksOutstanding,
+                /* [in][out] */ Common::atomic_long & bytesOutstanding,
+                /* [in] */ ktl::AwaitableCompletionSource<void> & allOperationsAckedTcs);
 
             ReplicatedLogManager::SPtr const replicatedLogManager_;
             CheckpointManager::SPtr const checkpointManager_;

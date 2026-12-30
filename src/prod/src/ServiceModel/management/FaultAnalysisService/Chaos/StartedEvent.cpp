@@ -75,8 +75,8 @@ ErrorCode StartedEvent::FromPublicApi(
 }
 
 ErrorCode StartedEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & result) const
 {
     auto startedEventResult = heap.AddItem<FABRIC_STARTED_EVENT>();
     startedEventResult->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);

@@ -6,7 +6,7 @@
 #include "KAsyncEventHelper.h"
 
 ktl::Awaitable<ktl::StatusCode>
-Data::Utilities::AcquireLock(std::uint32_t allocationTag, KAllocator& allocator, KAsyncEvent& lock)
+Data::Utilities::AcquireLock(/* [in] */ std::uint32_t allocationTag, /* [in] */ KAllocator& allocator, /* [in] */ KAsyncEvent& lock)
 {
     KAsyncEvent::WaitContext::SPtr lockWaitContext;
 

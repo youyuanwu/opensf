@@ -39,8 +39,8 @@ FABRIC_ENUMERATION_STATUS STDMETHODCALLTYPE ComNameEnumerationResult::get_Enumer
 }
 
 HRESULT STDMETHODCALLTYPE ComNameEnumerationResult::GetNames(
-    ULONG * itemCount,
-    LPCWSTR const ** bufferedItems)
+    /* [out] */ ULONG * itemCount,
+    /* [out] */ LPCWSTR const ** bufferedItems)
 {
     if ((itemCount == NULL) || (bufferedItems == NULL))
     {

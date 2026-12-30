@@ -21,8 +21,8 @@ IntComparer::~IntComparer()
 }
 
 ktl::StatusCode IntComparer::Create(
-    KAllocator & allocator,
-    IntComparer::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ IntComparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) IntComparer();
 
@@ -34,7 +34,7 @@ ktl::StatusCode IntComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int IntComparer::Compare(const int& x, const int& y) const
+int IntComparer::Compare(/* [in] */ const int& x, /* [in] */ const int& y) const
 {
     if (x < y)
     {

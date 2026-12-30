@@ -163,11 +163,11 @@ struct EnumToStringSerializer                           \
 /* Having these as inline functions helps us define these without explicitly \
  * getting the namespace name as input                              \
  */                                                                 \
-inline Common::ErrorCode EnumToString(Enum &enumVal, std::wstring &enumString)   \
+inline Common::ErrorCode EnumToString(Enum &enumVal, /* [out] */ std::wstring &enumString)   \
 {                                                                       \
     return Common::EnumToWStringHelper(enumVal, enumString, EnumToStringSerializer::Get());       \
 }                                                                       \
-inline Common::ErrorCode EnumFromString(std::wstring const &enumString, Enum &enumVal)\
+inline Common::ErrorCode EnumFromString(std::wstring const &enumString, /* [out] */ Enum &enumVal)\
 {                                                                                           \
     return Common::WStringToEnumHelper(enumString, enumVal, EnumToStringSerializer::Get());        \
 }
@@ -203,7 +203,7 @@ inline Common::ErrorCode EnumFromString(std::wstring const &enumString, Enum &en
         BASE_CLASS_NAME(KIND_ENUM_NAME::Enum kind) : kind_(kind) { } \
     public: \
         FABRIC_FIELDS_01(kind_) \
-        virtual Common::SfStatus GetTypeInformation(Serialization::FabricTypeInformation &) const; \
+        virtual Common::SfStatus GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation &) const; \
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation); \
     public: \
     BEGIN_JSON_SERIALIZABLE_PROPERTIES() \

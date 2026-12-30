@@ -55,7 +55,7 @@ ActivatorRequestor::~ActivatorRequestor()
 {
 }
 
-ErrorCode ActivatorRequestor::GetDefaultSecurityUser(SecurityUserSPtr & secUser, bool isWinFabAdminGroupMember)
+ErrorCode ActivatorRequestor::GetDefaultSecurityUser(/* [out] */ SecurityUserSPtr & secUser, bool isWinFabAdminGroupMember)
 {
     AccessTokenSPtr accessToken;
     if (isWinFabAdminGroupMember)
@@ -109,7 +109,7 @@ ErrorCode ActivatorRequestor::GetDefaultSecurityUser(SecurityUserSPtr & secUser,
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode ActivatorRequestor::GetDefaultAppSecurityUser(SecurityUserSPtr & secUser)
+ErrorCode ActivatorRequestor::GetDefaultAppSecurityUser(/* [out] */ SecurityUserSPtr & secUser)
 {
     vector<wstring> runasGroupMembership;
     secUser = SecurityUser::CreateSecurityUser(
@@ -201,8 +201,8 @@ void ActivatorRequestor::OnAbort()
 
 ErrorCode ActivatorRequestor::GetRequestorUserToken(
     HandleUPtr const & appHostProcessHandle,
-    AccessTokenSPtr & requestorTokenRestricted,
-    AccessTokenSPtr & requestorTokenUnrestricted)
+    /* [out] */ AccessTokenSPtr & requestorTokenRestricted,
+    /* [out] */ AccessTokenSPtr & requestorTokenUnrestricted)
 {
     if(this->obtainToken_)
     {

@@ -63,13 +63,13 @@ AsyncOperationSPtr OperationStream::BeginGetOperation(
 
 ErrorCode OperationStream::EndGetOperation(
     AsyncOperationSPtr const & asyncOperation, 
-    IFabricOperation * & operation)
+    /* [out] */ IFabricOperation * & operation)
 {
     return GetOperationAsyncOperation::End(asyncOperation, operation);
 }
 
 ErrorCode OperationStream::ReportFault(
-    FABRIC_FAULT_TYPE faultType)
+    /* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     if (!supportsFaults_)
     {
@@ -83,8 +83,8 @@ ErrorCode OperationStream::ReportFault(
 }
 
 ErrorCode OperationStream::ReportFaultInternal(
-    FABRIC_FAULT_TYPE faultType,
-    std::wstring const & errorMessage)
+    /* [in] */ FABRIC_FAULT_TYPE faultType,
+    /* [in] */ std::wstring const & errorMessage)
 {
     secondary_->OnStreamFault(faultType, errorMessage);
     return ErrorCode();

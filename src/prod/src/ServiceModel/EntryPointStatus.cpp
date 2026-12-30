@@ -72,7 +72,7 @@ FABRIC_ENTRY_POINT_STATUS EntryPointStatus::ToPublicApi(EntryPointStatus::Enum c
     }
 }
 
-ErrorCode EntryPointStatus::FromPublicApi(FABRIC_ENTRY_POINT_STATUS const & publicVal, Enum & val)
+ErrorCode EntryPointStatus::FromPublicApi(FABRIC_ENTRY_POINT_STATUS const & publicVal, /* [out] */ Enum & val)
 {
     switch(publicVal)
     {

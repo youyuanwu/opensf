@@ -165,7 +165,7 @@ bool ContainerServiceDescription::CanUpgrade(ContainerServiceDescription const &
     }
 }
 
-void ContainerServiceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ContainerServiceDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

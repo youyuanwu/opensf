@@ -104,8 +104,8 @@ Common::ErrorCode InstanceCountScalingMechanism::Validate(bool isStateful) const
 }
 
 void InstanceCountScalingMechanism::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SCALING_MECHANISM & scalingMechanism) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SCALING_MECHANISM & scalingMechanism) const
 {
     auto arMechanism = heap.AddItem<FABRIC_SCALING_MECHANISM_PARTITION_INSTANCE_COUNT>();
     arMechanism->Reserved = nullptr;

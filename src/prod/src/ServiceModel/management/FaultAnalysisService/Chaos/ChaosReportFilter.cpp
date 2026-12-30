@@ -56,8 +56,8 @@ Common::ErrorCode ChaosReportFilter::FromPublicApi(
 }
 
 void ChaosReportFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_REPORT_FILTER & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_REPORT_FILTER & result) const
 {
     (void)heap;
     result.StartTimeUtc = Common::DateTimeInterop::ToFileTime(startTimeUtc_);
@@ -74,8 +74,8 @@ Common::ErrorCode ChaosReportFilter::FromPublicApi(
 }
 
 void ChaosReportFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
 {
     (void)heap;
     result.StartTimeUtc = Common::DateTimeInterop::ToFileTime(startTimeUtc_);

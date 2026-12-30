@@ -14,7 +14,7 @@ namespace Naming
     public:
 
         void WriteToEtw(uint16 contextSequenceId) const;
-        virtual void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
+        virtual void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
 
     protected:
 

@@ -40,9 +40,9 @@ ServiceEntityHealthInformation::ServiceEntityHealthInformation(
 }
 
 ErrorCode ServiceEntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto serviceHealthReport = heap.AddItem<FABRIC_SERVICE_HEALTH_REPORT>();
 
@@ -56,8 +56,8 @@ ErrorCode ServiceEntityHealthInformation::ToPublicApi(
 
 ErrorCode ServiceEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    HealthInformation & commonHealthInformation,
-    AttributeList & attributes)
+    /* [in][out] */ HealthInformation & commonHealthInformation,
+    /* [out] */ AttributeList & attributes)
 {
     (void)attributes;
 

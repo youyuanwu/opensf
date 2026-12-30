@@ -17,7 +17,7 @@ std::uint32_t NULL_OPERATION_DATA_COUNT = UINT32_MAX;
 OperationData::OperationData() = default;
 OperationData::~OperationData() = default;
 
-OperationData::SPtr OperationData::Create(KAllocator & allocator)
+OperationData::SPtr OperationData::Create(/* [in] */ KAllocator & allocator)
 {
     OperationData* pointer = _new(OPERATIONDATA_TAG, allocator) OperationData();
 
@@ -30,8 +30,8 @@ OperationData::SPtr OperationData::Create(KAllocator & allocator)
 }
 
 OperationData::CSPtr OperationData::Create(
-    std::span<KBuffer::CSPtr const> buffers,
-    KAllocator & allocator)
+    /* [in] */ std::span<KBuffer::CSPtr const> buffers,
+    /* [in] */ KAllocator & allocator)
 {
     KInvariant(buffers.size() < NULL_OPERATION_DATA_COUNT);
     auto result = Create(allocator);
@@ -41,8 +41,8 @@ OperationData::CSPtr OperationData::Create(
 }
 
 OperationData::CSPtr OperationData::Create(
-    OperationData const& operationData,
-    KAllocator& allocator)
+    /* [in] */ OperationData const& operationData,
+    /* [in] */ KAllocator& allocator)
 {
     return Create(
         operationData, 
@@ -52,10 +52,10 @@ OperationData::CSPtr OperationData::Create(
 }
 
 OperationData::CSPtr OperationData::Create(
-    OperationData const& operationData,
-    std::uint32_t startingIndex,
-    std::uint32_t count,
-    KAllocator& allocator)
+    /* [in] */ OperationData const& operationData,
+    /* [in] */ std::uint32_t startingIndex,
+    /* [in] */ std::uint32_t count,
+    /* [in] */ KAllocator& allocator)
 {
     ASSERT_IFNOT(
         startingIndex <= operationData.BufferCount && count <= operationData.BufferCount - startingIndex,
@@ -66,17 +66,17 @@ OperationData::CSPtr OperationData::Create(
 }
 
 KBuffer::CSPtr OperationData::IncrementIndexAndGetBuffer(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in][out] */ int & index)
 {
     index += 1;
     return operationData[index];
 }
 
 void OperationData::Serialize(
-    BinaryWriter & binaryWriter,
-    OperationData const * const toSerialize,
-    OperationData & serializedOutput)
+    /* [in][out] */ BinaryWriter & binaryWriter,
+    /* [in][optional] */ OperationData const * const toSerialize,
+    /* [in][out] */ OperationData & serializedOutput)
 {
     std::uint32_t startPos = binaryWriter.Position;
 
@@ -114,9 +114,9 @@ void OperationData::Serialize(
 }
 
 OperationData::CSPtr OperationData::DeSerialize(
-    OperationData const & inputData,
-    int & index,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & inputData,
+    /* [in][out] */ int & index,
+    /* [in] */ KAllocator & allocator)
 {
     auto buffer = IncrementIndexAndGetBuffer(inputData, index);
     BinaryReader reader(*buffer, allocator);
@@ -138,8 +138,8 @@ OperationData::CSPtr OperationData::DeSerialize(
 }
 
 OperationData::CSPtr OperationData::DeSerialize(
-    BinaryReader & binaryReader,
-    KAllocator & allocator)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ KAllocator & allocator)
 {
     std::uint32_t bufferCount = 0;
 
@@ -159,9 +159,9 @@ OperationData::CSPtr OperationData::DeSerialize(
 }
 
 KBuffer::CSPtr OperationData::DeSerializeBytes(
-    OperationData const & inputData,
-    int & index,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & inputData,
+    /* [in][out] */ int & index,
+    /* [in] */ KAllocator & allocator)
 {
     auto buffer = IncrementIndexAndGetBuffer(inputData, index);
     BinaryReader reader(*buffer, allocator);
@@ -189,8 +189,8 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
 }
 
 KBuffer::CSPtr OperationData::DeSerializeBytes(
-    BinaryReader & binaryReader,
-    KAllocator & allocator)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ KAllocator & allocator)
 {
     std::uint32_t size;
     binaryReader.Read(size);
@@ -217,7 +217,7 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
 }
 
 std::int64_t OperationData::GetOperationSize(
-    OperationData const & operation)
+    /* [in] */ OperationData const & operation)
 {
     std::int64_t size = 0;
     for (std::uint32_t i = 0; i < operation.BufferCount; i++)
@@ -228,7 +228,7 @@ std::int64_t OperationData::GetOperationSize(
     return size;
 }
 
-void OperationData::Append(KBuffer const & buffer)
+void OperationData::Append(/* [in] */ KBuffer const & buffer)
 {
     ASSERT_IFNOT(BufferCount + 1 < UINT32_MAX, "Invalid buffer count: {0}", BufferCount);
 
@@ -236,7 +236,7 @@ void OperationData::Append(KBuffer const & buffer)
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
-void OperationData::Append(OperationData const & operationData)
+void OperationData::Append(/* [in] */ OperationData const & operationData)
 {
     ASSERT_IFNOT(
         operationData.BufferCount < UINT32_MAX - BufferCount,
@@ -252,7 +252,7 @@ void OperationData::Append(OperationData const & operationData)
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
-void OperationData::InsertAt0(KBuffer const & buffer)
+void OperationData::InsertAt0(/* [in] */ KBuffer const & buffer)
 {
     ASSERT_IFNOT(BufferCount + 1 < UINT32_MAX, "Invalid buffer count: {0}", BufferCount);
 
@@ -260,7 +260,7 @@ void OperationData::InsertAt0(KBuffer const & buffer)
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
-bool OperationData::Test_Equals(OperationData const & other) const
+bool OperationData::Test_Equals(/* [in] */ OperationData const & other) const
 {
     if (buffers_.size() != other.buffers_.size())
     {

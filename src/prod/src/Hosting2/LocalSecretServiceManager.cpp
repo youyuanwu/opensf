@@ -30,7 +30,7 @@ class LocalSecretServiceManager::GetSecretsAsyncOperation :
 
 public:
     GetSecretsAsyncOperation(
-        LocalSecretServiceManager & owner,
+        /* [in] */ LocalSecretServiceManager & owner,
         Management::CentralSecretService::GetSecretsDescription & getSecretsDescription,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -48,7 +48,7 @@ public:
         WriteNoise(TraceType, owner_.Root.TraceId, "LocalSecretServiceManager::GetSecretsAsyncOperation.destructor");
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, Management::CentralSecretService::SecretsDescription & secretValue)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ Management::CentralSecretService::SecretsDescription & secretValue)
     {
         auto thisPtr = AsyncOperation::End<GetSecretsAsyncOperation>(operation);
         secretValue = thisPtr->secretValues_;
@@ -109,7 +109,7 @@ private:
 //
 LocalSecretServiceManager::LocalSecretServiceManager(
     ComponentRoot const & root, 
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
 {
@@ -167,14 +167,14 @@ AsyncOperationSPtr LocalSecretServiceManager::BeginGetSecrets(
 
 ErrorCode LocalSecretServiceManager::EndGetSecrets(
     AsyncOperationSPtr const & operation, 
-    Management::CentralSecretService::SecretsDescription & secretValues)
+    /* [out] */ Management::CentralSecretService::SecretsDescription & secretValues)
 {
     return GetSecretsAsyncOperation::End(operation, secretValues);
 }
 
 ErrorCode LocalSecretServiceManager::ParseSecretStoreRef(
     std::vector<wstring> const & secretStoreRefs,
-    Management::CentralSecretService::GetSecretsDescription & getSecretsDescription)
+    /* [out] */ Management::CentralSecretService::GetSecretsDescription & getSecretsDescription)
 {
     ErrorCode error(ErrorCodeValue::Success);
     wstring delimiter = L":";

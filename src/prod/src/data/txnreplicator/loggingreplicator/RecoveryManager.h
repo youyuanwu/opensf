@@ -24,11 +24,11 @@ namespace Data
         public:
 
             static RecoveryManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                LogManager & logManager,
-                PhysicalLogWriterCallbackManager & callbackManager,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ LogManager & logManager,
+                /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_RecoveryError)) ktl::StatusCode RecoveryError;
             ktl::StatusCode get_RecoveryError()
@@ -67,22 +67,22 @@ namespace Data
             }
     
             ktl::Awaitable<TxnReplicator::RecoveryInformation> OpenAsync(
-                bool shouldLocalStateBeRemoved,
-                LogRecordLib::RecoveryPhysicalLogReader & recoveryReader,
-                bool isRestoring);
+                /* [in] */ bool shouldLocalStateBeRemoved,
+                /* [in] */ LogRecordLib::RecoveryPhysicalLogReader & recoveryReader,
+                /* [in] */ bool isRestoring);
 
             ktl::Awaitable<ktl::StatusCode> PerformRecoveryAsync(
-                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                OperationProcessor & operationProcessor,
-                CheckpointManager & checkpointManager,
-                TransactionManager & transactionManager,
-                LogRecordsDispatcher & logRecordsDispatcher,
-                ReplicatedLogManager & replicatedLogManager,
-                std::int64_t readAheadSize,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                TxnReplicator::TRInternalSettingsSPtr const & config);
+                /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                /* [in] */ OperationProcessor & operationProcessor,
+                /* [in] */ CheckpointManager & checkpointManager,
+                /* [in] */ TransactionManager & transactionManager,
+                /* [in] */ LogRecordsDispatcher & logRecordsDispatcher,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ std::int64_t readAheadSize,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & config);
 
-            void OnTailTruncation(std::int64_t newTailLsn);
+            void OnTailTruncation(/* [in] */ std::int64_t newTailLsn);
 
             void Reuse();
 
@@ -91,10 +91,10 @@ namespace Data
         private:
 
             RecoveryManager(
-                Utilities::PartitionedReplicaId const & traceId,
-                LogManager & logManager,
-                PhysicalLogWriterCallbackManager & callbackManager,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ LogManager & logManager,
+                /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
             LogManager::SPtr const logManager_;
             LogRecordLib::InvalidLogRecords::SPtr const invalidLogRecords_;

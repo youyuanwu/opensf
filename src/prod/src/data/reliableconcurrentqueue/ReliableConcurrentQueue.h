@@ -49,24 +49,24 @@ namespace Data
             using typename TStore::Store<std::int64_t, TValue>::HashFunctionType;
 
             static ktl::StatusCode Create(
-                KAllocator& allocator,
-                PartitionedReplicaId const & traceId,
-                KUriView & name,
-                std::int64_t stateProviderId,
-                Data::StateManager::IStateSerializer<TValue>& valueStateSerializer,
-                SPtr & result);
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ PartitionedReplicaId const & traceId,
+                /* [in] */ KUriView & name,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer,
+                /* [out] */ SPtr & result);
 
             ktl::Awaitable<void> EnqueueAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TValue value,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [in] */ TValue value,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<bool> TryDequeueAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TValue& value,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [out] */ TValue& value,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             std::int64_t GetQueueCount() const override
             {
@@ -92,9 +92,9 @@ namespace Data
 
             public:
                 static Common::SfResult Create(
-                    KAllocator& allocator,
-                    ReliableConcurrentQueue<TValue> *queue,
-                    typename DictionaryChangeForwarder::SPtr& result)
+                    /* [in] */ KAllocator& allocator,
+                    /* [in] */ ReliableConcurrentQueue<TValue> *queue,
+                    /* [out] */ typename DictionaryChangeForwarder::SPtr& result)
                 {
                     DictionaryChangeForwarder* pointer = _new(RCQ_TAG, allocator) DictionaryChangeForwarder(queue);
                     if (!pointer)
@@ -111,11 +111,11 @@ namespace Data
                 // IDictionaryChangeHandler methods
                 //
                 ktl::Awaitable<void> OnAddedAsync(
-                    TxnReplicator::TransactionBase const& replicatorTransaction,
-                    std::int64_t key,
-                    TValue value,
-                    std::int64_t sequenceNumber,
-                    bool isPrimary) noexcept
+                    /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                    /* [in] */ std::int64_t key,
+                    /* [in] */ TValue value,
+                    /* [in] */ std::int64_t sequenceNumber,
+                    /* [in] */ bool isPrimary) noexcept
                 {
                     static_cast<void>(replicatorTransaction);
                     static_cast<void>(sequenceNumber);
@@ -127,11 +127,11 @@ namespace Data
                 }
 
                 ktl::Awaitable<void> OnUpdatedAsync(
-                    TxnReplicator::TransactionBase const& replicatorTransaction,
-                    std::int64_t key,
-                    TValue value,
-                    std::int64_t sequenceNumber,
-                    bool isPrimary) noexcept
+                    /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                    /* [in] */ std::int64_t key,
+                    /* [in] */ TValue value,
+                    /* [in] */ std::int64_t sequenceNumber,
+                    /* [in] */ bool isPrimary) noexcept
                 {
                     static_cast<void>(replicatorTransaction);
                     static_cast<void>(sequenceNumber);
@@ -143,10 +143,10 @@ namespace Data
                 }
 
                 ktl::Awaitable<void> OnRemovedAsync(
-                    TxnReplicator::TransactionBase const& replicatorTransaction,
-                    std::int64_t key,
-                    std::int64_t sequenceNumber,
-                    bool isPrimary) noexcept
+                    /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                    /* [in] */ std::int64_t key,
+                    /* [in] */ std::int64_t sequenceNumber,
+                    /* [in] */ bool isPrimary) noexcept
                 {
                     static_cast<void>(replicatorTransaction);
                     static_cast<void>(sequenceNumber);
@@ -156,7 +156,7 @@ namespace Data
                     co_return;
                 }
 
-                ktl::Awaitable<void> OnRebuiltAsync(Utilities::IAsyncEnumerator<KeyValuePair<std::int64_t, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept
+                ktl::Awaitable<void> OnRebuiltAsync(/* [in] */ Utilities::IAsyncEnumerator<KeyValuePair<std::int64_t, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept
                 {
                     static_cast<void>(enumerableState);
 
@@ -164,7 +164,7 @@ namespace Data
                 }
 
             private:
-                DictionaryChangeForwarder(ReliableConcurrentQueue<TValue> *queue)
+                DictionaryChangeForwarder(/* [in] */ ReliableConcurrentQueue<TValue> *queue)
                 {
                     queue_ = queue;
                 }
@@ -186,15 +186,15 @@ namespace Data
             public:
                 static ktl::StatusCode
                     Create(
-                        TxnReplicator::IStateProvider2 *stateProvider,
-                        std::int64_t id,
-                        TxnReplicator::TransactionBase& replicatorTransaction,
-                        std::int64_t owner,
-                        ConcurrentDictionary2<std::int64_t,  KSharedPtr<StoreTransaction<std::int64_t, TValue>>>& container,
-                        IComparer<std::int64_t>& keyComparer,
-                        StoreTraceComponent & traceComponent,
-                        KAllocator& allocator,
-                        SPtr& result)
+                        /* [in] */ TxnReplicator::IStateProvider2 *stateProvider,
+                        /* [in] */ std::int64_t id,
+                        /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                        /* [in] */ std::int64_t owner,
+                        /* [in] */ ConcurrentDictionary2<std::int64_t,  KSharedPtr<StoreTransaction<std::int64_t, TValue>>>& container,
+                        /* [in] */ IComparer<std::int64_t>& keyComparer,
+                        /* [in] */ StoreTraceComponent & traceComponent,
+                        /* [in] */ KAllocator& allocator,
+                        /* [out] */ SPtr& result)
                 {
                     ktl::StatusCode status;
                     SPtr output = _new(STORETRANSACTION_TAG, allocator) QueueTransaction(stateProvider, id, replicatorTransaction, owner, container, keyComparer, traceComponent);
@@ -216,13 +216,13 @@ namespace Data
                 }
 
                 QueueTransaction(
-                    TxnReplicator::IStateProvider2 *stateProvider,
-                    std::int64_t id,
-                    TxnReplicator::TransactionBase& transaction,
-                    std::int64_t owner,
-                    ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<std::int64_t, TValue>>>& container,
-                    IComparer<std::int64_t> & keyComparer,
-                    StoreTraceComponent & traceComponent)
+                    /* [in] */ TxnReplicator::IStateProvider2 *stateProvider,
+                    /* [in] */ std::int64_t id,
+                    /* [in] */ TxnReplicator::TransactionBase& transaction,
+                    /* [in] */ std::int64_t owner,
+                    /* [in] */ ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<std::int64_t, TValue>>>& container,
+                    /* [in] */ IComparer<std::int64_t> & keyComparer,
+                    /* [in] */ StoreTraceComponent & traceComponent)
                     :StoreTransaction<std::int64_t, TValue>(id, transaction, owner, container, keyComparer, traceComponent),
                     stateProviderSPtr_(stateProvider)
                 {
@@ -281,7 +281,7 @@ namespace Data
                 }
             }
 
-            void OnRecoverKeyCallback(std::int64_t key, VersionedItem<TValue>& value) override
+            void OnRecoverKeyCallback(/* [in] */ std::int64_t key, /* [in] */ VersionedItem<TValue>& value) override
             {
                 // STORE_ASSERT(value->GetRecordKind() == RecordKind::InsertedVersion, "Should only see InsertedValue in recovery", value->GetRecordKind());
                 if (value.GetRecordKind() == RecordKind::InsertedVersion)
@@ -303,7 +303,7 @@ namespace Data
                 while (curId < newId && !id_.compare_exchange_strong(curId, newId)) {}
             }
 
-            void OnUnlockedCallback(StoreTransaction<std::int64_t, TValue> &storeTransaction)
+            void OnUnlockedCallback(/* [in] */ StoreTransaction<std::int64_t, TValue> &storeTransaction)
             {
                 KSharedPtr<WriteSetStoreComponent<std::int64_t, TValue>> component = storeTransaction.GetComponent(this->GetFunc());
 
@@ -325,12 +325,12 @@ namespace Data
 
         protected:
             ktl::StatusCode OnCreateStoreTransaction(
-                std::int64_t id,
-                TxnReplicator::TransactionBase& transaction,
-                std::int64_t owner,
-                ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<std::int64_t, TValue>>>& container,
-                IComparer<std::int64_t> & keyComparer,
-                typename StoreTransaction<std::int64_t, TValue>::SPtr& result) override
+                /* [in] */ std::int64_t id,
+                /* [in] */ TxnReplicator::TransactionBase& transaction,
+                /* [in] */ std::int64_t owner,
+                /* [in] */ ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<std::int64_t, TValue>>>& container,
+                /* [in] */ IComparer<std::int64_t> & keyComparer,
+                /* [out] */ typename StoreTransaction<std::int64_t, TValue>::SPtr& result) override
             {
                 typename QueueTransaction::SPtr ptr;
                 ktl::StatusCode status = QueueTransaction::Create(this, id, transaction, owner, container, keyComparer, *this->TraceComponent, this->GetThisAllocator(), ptr);
@@ -346,13 +346,13 @@ namespace Data
 
         private:
             FAILABLE ReliableConcurrentQueue(
-                PartitionedReplicaId const & traceId,
-                IComparer<std::int64_t>& keyComparer,
-                HashFunctionType func,
-                KUriView& name,
-                std::int64_t stateProviderId,
-                Data::StateManager::IStateSerializer<std::int64_t>& keyStateSerializer,
-                Data::StateManager::IStateSerializer<TValue>& valueStateSerializer);
+                /* [in] */ PartitionedReplicaId const & traceId,
+                /* [in] */ IComparer<std::int64_t>& keyComparer,
+                /* [in] */ HashFunctionType func,
+                /* [in] */ KUriView& name,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ Data::StateManager::IStateSerializer<std::int64_t>& keyStateSerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer);
 
         private:
 
@@ -382,12 +382,12 @@ namespace Data
 
         template <typename TValue>
         ktl::StatusCode ReliableConcurrentQueue<TValue>::Create(
-            KAllocator &allocator,
-            PartitionedReplicaId const & traceId,
-            KUriView & name,
-            std::int64_t stateProviderId,
-            Data::StateManager::IStateSerializer<TValue>& valueStateSerializer,
-            SPtr & result)
+            /* [in] */ KAllocator &allocator,
+            /* [in] */ PartitionedReplicaId const & traceId,
+            /* [in] */ KUriView & name,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer,
+            /* [out] */ SPtr & result)
         {
             ktl::StatusCode status;
 
@@ -423,10 +423,10 @@ namespace Data
 
         template <typename TValue>
         ktl::Awaitable<void> ReliableConcurrentQueue<TValue>::EnqueueAsync(
-            TxnReplicator::TransactionBase& replicatorTransaction,
-            TValue value,
-            Common::TimeSpan timeout,
-            ktl::CancellationToken const & cancellationToken)
+            /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+            /* [in] */ TValue value,
+            /* [in] */ Common::TimeSpan timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken)
         {
             ApiEntry();
 
@@ -442,10 +442,10 @@ namespace Data
 
         template <typename TValue>
         ktl::Awaitable<bool> ReliableConcurrentQueue<TValue>::TryDequeueAsync(
-            TxnReplicator::TransactionBase& replicatorTransaction,
-            TValue& value,
-            Common::TimeSpan timeout,
-            ktl::CancellationToken const & cancellationToken)
+            /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+            /* [out] */ TValue& value,
+            /* [in] */ Common::TimeSpan timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken)
         {
             ApiEntry();
 
@@ -500,13 +500,13 @@ namespace Data
 
         template <typename TValue>
         ReliableConcurrentQueue<TValue>::ReliableConcurrentQueue(
-            PartitionedReplicaId const & traceId,
-            IComparer<std::int64_t>& keyComparer,
-            HashFunctionType func,
-            KUriView& name,
-            std::int64_t stateProviderId,
-            Data::StateManager::IStateSerializer<std::int64_t>& keyStateSerializer,
-            Data::StateManager::IStateSerializer<TValue>& valueStateSerializer)
+            /* [in] */ PartitionedReplicaId const & traceId,
+            /* [in] */ IComparer<std::int64_t>& keyComparer,
+            /* [in] */ HashFunctionType func,
+            /* [in] */ KUriView& name,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ Data::StateManager::IStateSerializer<std::int64_t>& keyStateSerializer,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer)
             : TStore::Store<std::int64_t, TValue>(traceId, keyComparer, func, name, stateProviderId, keyStateSerializer, valueStateSerializer)
             , id_(0)
         {

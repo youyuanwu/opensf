@@ -15,7 +15,7 @@ using namespace Data::Log;
 using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
-MemoryLog::ReadStream::ReadStream(MemoryLog & parent)
+MemoryLog::ReadStream::ReadStream(/* [in] */ MemoryLog & parent)
     : log_(&parent)
     , readPosition_(0)
 {
@@ -27,9 +27,9 @@ MemoryLog::ReadStream::~ReadStream()
 }
 
 ktl::StatusCode MemoryLog::ReadStream::Create(
-    MemoryLog& parent,
-    KAllocator& allocator,
-    ReadStream::SPtr & result)
+    /* [in] */ MemoryLog& parent,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ ReadStream::SPtr & result)
 {
     result = _new(MEMORYLOGMANAGER_TAG, allocator) ReadStream(parent);
 
@@ -42,10 +42,10 @@ ktl::StatusCode MemoryLog::ReadStream::Create(
 }
 
 Awaitable<ktl::StatusCode> MemoryLog::ReadStream::ReadAsync(
-    KBuffer& Buffer,
-    std::uint32_t& BytesRead,
-    std::uint32_t OffsetIntoBuffer,
-    std::uint32_t Count)
+    /* [in] */ KBuffer& Buffer,
+    /* [out] */ std::uint32_t& BytesRead,
+    /* [in] */ std::uint32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count)
 {
     BytesRead = log_->InternalRead(Buffer, readPosition_, OffsetIntoBuffer, Count);
     readPosition_ += BytesRead;
@@ -53,9 +53,9 @@ Awaitable<ktl::StatusCode> MemoryLog::ReadStream::ReadAsync(
 }
 
 Awaitable<ktl::StatusCode> MemoryLog::ReadStream::WriteAsync(
-    KBuffer const & Buffer,
-    std::uint32_t OffsetIntoBuffer,
-    std::uint32_t Count)
+    /* [in] */ KBuffer const & Buffer,
+    /* [in] */ std::uint32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }

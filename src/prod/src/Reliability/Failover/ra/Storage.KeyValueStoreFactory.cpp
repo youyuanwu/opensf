@@ -24,7 +24,7 @@ using namespace Storage;
 ErrorCode KeyValueStoreFactory::TryCreate(
     Parameters const & parameters,
     ReconfigurationAgent * ra,
-    Storage::Api::IKeyValueStoreSPtr & kvs)
+    /* [out] */ Storage::Api::IKeyValueStoreSPtr & kvs)
 {
     Storage::Api::IKeyValueStoreSPtr inner;
     auto error = TryCreateInternal(parameters, ra, inner);
@@ -48,7 +48,7 @@ ErrorCode KeyValueStoreFactory::TryCreate(
 ErrorCode KeyValueStoreFactory::TryCreateInternal(
     Parameters const & parameters,
     ReconfigurationAgent * ra,
-    Storage::Api::IKeyValueStoreSPtr & kvs)
+    /* [out] */ Storage::Api::IKeyValueStoreSPtr & kvs)
 {
     if (parameters.IsInMemory)
     {

@@ -129,8 +129,8 @@ void NodeUpgradeProgress::WriteTo(TextWriter & w, FormatOptions const&) const
 }
 
 void NodeUpgradeProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_NODE_UPGRADE_PROGRESS & nodeUpgradeProgress) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_UPGRADE_PROGRESS & nodeUpgradeProgress) const
 {
     nodeUpgradeProgress.NodeName = heap.AddString(nodeName_);
 
@@ -304,14 +304,14 @@ void UpgradeDomainProgress::WriteTo(TextWriter & w, FormatOptions const&) const
 
 ErrorCode UpgradeDomainProgress::FromString(
     std::wstring const & json, 
-    UpgradeDomainProgress & result)
+    /* [out] */ UpgradeDomainProgress & result)
 {
     return opensf::deserialize_json(result, json);
 }
 
 void UpgradeDomainProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_UPGRADE_DOMAIN_PROGRESS & upgradeDomainProgress) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_UPGRADE_DOMAIN_PROGRESS & upgradeDomainProgress) const
 {
     upgradeDomainProgress.UpgradeDomainName = heap.AddString(upgradeDomainName_);
 

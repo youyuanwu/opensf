@@ -32,7 +32,7 @@ namespace ServiceModel
         std::wstring ToString() const override;
         static Common::ErrorCode FromString(
             std::wstring const & str,
-            ClusterHealthStatisticsFilter & filter);
+            /* [out] */ ClusterHealthStatisticsFilter & filter);
 
         Common::ErrorCode Validate() const;
 

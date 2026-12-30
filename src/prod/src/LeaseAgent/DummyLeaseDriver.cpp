@@ -127,18 +127,18 @@ static AppContextSPtr const & GetApp(HANDLE appHandle)
 }
 
 HANDLE __cdecl Dummy_RegisterLeasingApplication(
-    LPCWSTR SocketAddress,
-    LPCWSTR LeasingApplicationIdentifier,
-    PLEASE_CONFIG_DURATIONS,
-    LONG, // LeaseSuspendDurationMilliseconds
-    LONG, // ArbitrationDurationMilliseconds
-    LONG, // NumOfLeaseRetry
-    Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-    Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-    Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK ,
-    Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-    PVOID context,
-    PLONGLONG Instance
+    /* [in] */ LPCWSTR SocketAddress,
+    /* [in] */ LPCWSTR LeasingApplicationIdentifier,
+    /* [in] */ PLEASE_CONFIG_DURATIONS,
+    /* [in] */ LONG, // LeaseSuspendDurationMilliseconds
+    /* [in] */ LONG, // ArbitrationDurationMilliseconds
+    /* [in] */ LONG, // NumOfLeaseRetry
+    /* [in] */ Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+    /* [in] */ Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+    /* [in] */ Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK ,
+    /* [in][optional] */ Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+    /* [in][optional] */ PVOID context,
+    /* [out][optional] */ PLONGLONG Instance
     )
 {
     AcquireExclusiveLock lock(leaseLock);
@@ -169,7 +169,7 @@ HANDLE __cdecl Dummy_RegisterLeasingApplication(
     return result;
 }
 
-BOOL __cdecl Dummy_UnregisterLeasingApplication(HANDLE LeasingApplication)
+BOOL __cdecl Dummy_UnregisterLeasingApplication(/* [in] */ HANDLE LeasingApplication)
 {
     vector<LeaseContextSPtr> notificationList;
     AppContextSPtr app;
@@ -230,10 +230,10 @@ BOOL __cdecl Dummy_UnregisterLeasingApplication(HANDLE LeasingApplication)
 }
 
 HANDLE __cdecl Dummy_EstablishLease(
-    HANDLE LeasingApplication,
-    LPCWSTR RemoteApplicationIdentifier,
-    LPCWSTR,
-    LONGLONG)
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+    /* [in] */ LPCWSTR,
+    /* [in] */ LONGLONG)
 {
     AcquireExclusiveLock lock(leaseLock);
 
@@ -276,7 +276,7 @@ HANDLE __cdecl Dummy_EstablishLease(
     return lease.get();
 }
 
-BOOL __cdecl Dummy_TerminateLease(HANDLE lease)
+BOOL __cdecl Dummy_TerminateLease(/* [in] */ HANDLE lease)
 {
     AcquireExclusiveLock lock(leaseLock);
 
@@ -296,36 +296,36 @@ BOOL __cdecl Dummy_TerminateLease(HANDLE lease)
     return false;
 }
 
-BOOL __cdecl Dummy_GetLeasingApplicationExpirationTime(HANDLE ,PLONG RemainingTimeToLiveMilliseconds, PLONGLONG KernelCurrentTime)
+BOOL __cdecl Dummy_GetLeasingApplicationExpirationTime(/* [in] */ HANDLE ,/* [out] */ PLONG RemainingTimeToLiveMilliseconds, /* [out] */ PLONGLONG KernelCurrentTime)
 {
     *RemainingTimeToLiveMilliseconds = (LONG) TimeSpan::FromMinutes(1.0).TotalMilliseconds();
     *KernelCurrentTime = (LONGLONG) Stopwatch::GetTimestamp();
     return true;
 }
 
-BOOL __cdecl Dummy_SetGlobalLeaseExpirationTime(HANDLE ,LONGLONG)
+BOOL __cdecl Dummy_SetGlobalLeaseExpirationTime(/* [in] */ HANDLE ,/* [in] */ LONGLONG)
 {
     return true;
 }
 
 BOOL __cdecl Dummy_GetRemoteLeaseExpirationTime(
-HANDLE,
-LPCWSTR,
-PLONG MonitorExpireTTL,
-PLONG SubjectExpireTTL)
+/* [in] */ HANDLE,
+/* [in] */ LPCWSTR,
+/* [out] */ PLONG MonitorExpireTTL,
+/* [out] */ PLONG SubjectExpireTTL)
 {
     *MonitorExpireTTL = 1000;
     *SubjectExpireTTL = 1000;
     return true;
 }
 
-BOOL __cdecl Dummy_CompleteArbitrationSuccessProcessing(HANDLE, LONGLONG, LPCWSTR, LONGLONG, LONG, LONG)
+BOOL __cdecl Dummy_CompleteArbitrationSuccessProcessing(/* [in] */ HANDLE, LONGLONG, /* [in] */ LPCWSTR, LONGLONG, LONG, LONG)
 {
     //TODO: Delete the registed application. Might never be done.
     return true;
 }
 
-BOOL __cdecl Dummy_FaultLeaseAgent(LPCWSTR SocketAddress)
+BOOL __cdecl Dummy_FaultLeaseAgent(/* [in] */ LPCWSTR SocketAddress)
 {
     wstring socket(SocketAddress);
     map<LeaseContextSPtr, wstring> monitorNotificationList;

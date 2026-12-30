@@ -23,9 +23,9 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    KAllocator& allocator,
-                    MetadataTable::SPtr& result,
-                    std::int64_t checkpointLSN = -1);
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ MetadataTable::SPtr& result,
+                    /* [in] */ std::int64_t checkpointLSN = -1);
 
             __declspec(property(get = get_CheckpointLSN, put = set_CheckpointLSN)) std::int64_t CheckpointLSN;
             std::int64_t get_CheckpointLSN() const
@@ -49,7 +49,7 @@ namespace Data
                 return metadataFileSize_;
             }
 
-            void set_MetadataFileSize(std::uint64_t value)
+            void set_MetadataFileSize(/* [in] */ std::uint64_t value)
             {
                 metadataFileSize_ = value;
             }
@@ -74,9 +74,9 @@ namespace Data
         private:
 
            MetadataTable(
-              std::uint32_t size,
-              std::int64_t checkpointLSN,
-              HashFunctionType func);
+              /* [in] */ std::uint32_t size,
+              /* [in] */ std::int64_t checkpointLSN,
+              /* [in] */ HashFunctionType func);
 
             std::int64_t checkpointLSN_;
             bool isClosed_;

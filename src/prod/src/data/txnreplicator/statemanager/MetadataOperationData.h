@@ -27,20 +27,20 @@ namespace Data
             /// Used in the IN path.
             /// </summary>
             static ktl::StatusCode Create(
-                std::int64_t stateProviderId,
-                KUri const & stateProviderName,
-                ApplyType::Enum applyType,
-                KAllocator & allocator,
-                CSPtr & result);
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ KUri const & stateProviderName,
+                /* [in] */ ApplyType::Enum applyType,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ CSPtr & result);
 
             /// <summary>
             /// Creates an MetadataOperationData::SPtr by deserializing the OperationData from LoggingReplicator.
             /// Used in the OUT path.
             /// </summary>
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                OperationData const * const operationData,
-                CSPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ OperationData const * const operationData,
+                /* [out] */ CSPtr & result);
 
         public:
             __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
@@ -54,23 +54,23 @@ namespace Data
 
         private: // Static header reader
             static void Deserialize(
-                KAllocator & allocator,
-                OperationData const * const operationData,
-                std::uint32_t & bufferCount,
-                std::int64_t & stateProviderId,
-                KUri::SPtr & stateProviderName,
-                ApplyType::Enum & applyType);
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ OperationData const * const operationData,
+                /* [out] */ std::uint32_t & bufferCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ KUri::SPtr & stateProviderName,
+                /* [out] */ ApplyType::Enum & applyType);
 
         private:
             void Serialize();
 
         private:
             NOFAIL MetadataOperationData(
-                std::uint32_t headerBufferCount,
-                std::int64_t stateProviderId,
-                KUri const & stateProviderName,
-                ApplyType::Enum applyType,
-                bool primeOperationData);
+                /* [in] */ std::uint32_t headerBufferCount,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ KUri const & stateProviderName,
+                /* [in] */ ApplyType::Enum applyType,
+                /* [in] */ bool primeOperationData);
 
         private:
             static const std::uint32_t WriteBufferCount;

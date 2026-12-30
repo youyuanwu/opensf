@@ -25,26 +25,26 @@ namespace Data
             virtual InvalidLogRecords::SPtr get_InvalidLogRecords() const = 0;
 
             virtual KSharedPtr<IPhysicalLogReader> GetPhysicalLogReader(
-                std::uint64_t startingRecordPosition,
-                std::uint64_t endingRecordPosition,
-                std::int64_t startingLsn,
-                KStringView const & readerName,
-                LogReaderType::Enum readerType) = 0;
+                /* [in] */ std::uint64_t startingRecordPosition,
+                /* [in] */ std::uint64_t endingRecordPosition,
+                /* [in] */ std::int64_t startingLsn,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogReaderType::Enum readerType) = 0;
 
             virtual Data::Log::ILogicalLogReadStream::SPtr CreateReaderStream() = 0;
 
             virtual void SetSequentialAccessReadSize(
-                Data::Log::ILogicalLogReadStream & readStream,
-                std::int64_t sequentialReadSize) = 0;
+                /* [in] */ Data::Log::ILogicalLogReadStream & readStream,
+                /* [in] */ std::int64_t sequentialReadSize) = 0;
 
             virtual bool AddLogReader(
-                std::int64_t startingLsn,
-                std::uint64_t startingRecordPosition,
-                std::uint64_t endingRecordPosition,
-                KStringView const & readerName,
-                LogReaderType::Enum readerType) = 0;
+                /* [in] */ std::int64_t startingLsn,
+                /* [in] */ std::uint64_t startingRecordPosition,
+                /* [in] */ std::uint64_t endingRecordPosition,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogReaderType::Enum readerType) = 0;
 
-            virtual void RemoveLogReader(std::uint64_t startingRecordPosition) = 0;
+            virtual void RemoveLogReader(/* [in] */ std::uint64_t startingRecordPosition) = 0;
         };
     }
 }

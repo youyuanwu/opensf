@@ -88,7 +88,7 @@ bool ApplicationDefaultServiceDescription::operator != (ApplicationDefaultServic
 	return !(*this == other);
 }
 
-void ApplicationDefaultServiceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ApplicationDefaultServiceDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
 	w.Write("ApplicationDefaultServiceDescription { ");
 	w.Write("Name = {0}, ", Name);

@@ -44,7 +44,7 @@ void SecurityPrincipalAccountType::WriteToTextWriter(TextWriter & w, Enum const 
     }
 }
 
-ErrorCode SecurityPrincipalAccountType::FromString(wstring const & value, Enum & val)
+ErrorCode SecurityPrincipalAccountType::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"LocalUser")
     {

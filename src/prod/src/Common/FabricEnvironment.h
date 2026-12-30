@@ -51,78 +51,78 @@ namespace Common
         static Common::GlobalWString UpdaterServicePathEnvironmentVariable;
 
         static Common::ErrorCode GetStoreTypeAndLocation(ModuleHandle dllModule,
-            ConfigStoreType::Enum & storeType,
-            std::wstring & storeLocation);
+            /* [out] */ ConfigStoreType::Enum & storeType,
+            /* [out] */ std::wstring & storeLocation);
 
         static Common::ErrorCode GetInfrastructureManifest(
             std::wstring const &,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricRoot(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricRoot(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricBinRoot(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricBinRoot(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricCodePath(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricCodePath(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricCodePath(
-            ModuleHandle dllModule, std::wstring & fabricCodePath);
+            ModuleHandle dllModule, /* [out] */ std::wstring & fabricCodePath);
 
         static Common::ErrorCode GetFabricCodePath(
-            ModuleHandle dllModule, wchar_t const * machineName, std::wstring & fabricCodePath);
+            ModuleHandle dllModule, wchar_t const * machineName, /* [out] */ std::wstring & fabricCodePath);
 
         static Common::ErrorCode GetFabricDataRoot(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricDataRoot(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricLogRoot(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricLogRoot(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetEnableCircularTraceSession(
-            bool &);
+            /* [out] */ bool &);
 
         static Common::ErrorCode GetEnableCircularTraceSession(
-            wchar_t const * machineName, bool &);
+            wchar_t const * machineName, /* [out] */ bool &);
 
         static Common::ErrorCode GetFabricDnsServerIPAddress(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricDnsServerIPAddress(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricIsolatedNetworkInterfaceName(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricIsolatedNetworkInterfaceName(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricHostServicePath(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetFabricHostServicePath(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetUpdaterServicePath(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetUpdaterServicePath(
-            wchar_t const * machineName, std::wstring &);
+            wchar_t const * machineName, /* [out] */ std::wstring &);
 
         static Common::ErrorCode SetFabricRoot(
             const std::wstring &);
@@ -161,23 +161,23 @@ namespace Common
             bool, wchar_t const * machineName);
 
         static Common::ErrorCode GetEnableUnsupportedPreviewFeatures(
-            bool &);
+            /* [out] */ bool &);
 
         static Common::ErrorCode SetIsSFVolumeDiskServiceEnabled(
             bool, wchar_t const * machineName);
 
         static Common::ErrorCode GetIsSFVolumeDiskServiceEnabled(
-            bool &);
+            /* [out] */ bool &);
 
         static void GetFabricTracesTestKeyword(
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
-        static Common::ErrorCode GetRemoveNodeConfigurationValue(std::wstring &);
+        static Common::ErrorCode GetRemoveNodeConfigurationValue(/* [out] */ std::wstring &);
 
-        static Common::ErrorCode GetFabricVersion(std::wstring &);
+        static Common::ErrorCode GetFabricVersion(/* [out] */ std::wstring &);
 
 #if defined(PLATFORM_UNIX)
-        static Common::ErrorCode GetLinuxPackageManagerType(Common::LinuxPackageManagerType::Enum &);
+        static Common::ErrorCode GetLinuxPackageManagerType(/* [out] */ Common::LinuxPackageManagerType::Enum &);
 
         static Common::ErrorCode SetSfInstalledMoby(
             wchar_t const * fileContents);
@@ -185,16 +185,16 @@ namespace Common
 
     private:
         static Common::ErrorCode GetRegistryKeyHelper(
-            const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, std::wstring &);
+            const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetRegistryKeyHelper(
-            const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, Win32ULong &);
+            const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, /* [out] */ Win32ULong &);
 
         static Common::ErrorCode GetRegistryKeyHelper(
-            RegistryKey &, const std::wstring &, ErrorCode, std::wstring &);
+            RegistryKey &, const std::wstring &, ErrorCode, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetRegistryKeyHelper(
-            RegistryKey &, const std::wstring &, ErrorCode, Win32ULong &);
+            RegistryKey &, const std::wstring &, ErrorCode, /* [out] */ Win32ULong &);
 
         static Common::ErrorCode SetRegistryKeyHelper(
             const std::wstring &, const std::wstring &, wchar_t const *);
@@ -209,10 +209,10 @@ namespace Common
             RegistryKey &, const std::wstring &, Win32ULong);
 
         static Common::ErrorCode GetEtcConfigValue(
-            const std::wstring &, ErrorCode, std::wstring &);
+            const std::wstring &, ErrorCode, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetEtcConfigValue(
-            const std::wstring &, ErrorCode, Win32ULong &);
+            const std::wstring &, ErrorCode, /* [out] */ Win32ULong &);
 
         static Common::ErrorCode SetEtcConfigValue(
             const std::wstring &, const std::wstring &);

@@ -20,10 +20,10 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
-            IComparer<TKey>& keyComparer,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
+            /* [in] */ IComparer<TKey>& keyComparer,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialStateEnumerator(differentialStoreComponent, keyComparer);
@@ -50,7 +50,7 @@ namespace Data
             return componentSPtr_;
          }
 
-         int Compare(const DifferentialStateEnumerator<TKey, TValue>& other) const
+         int Compare(/* [in] */ const DifferentialStateEnumerator<TKey, TValue>& other) const
          {
             auto currentItem = (const_cast<DifferentialStateEnumerator<TKey, TValue> *>(this))->Current();
             auto otherItem = const_cast<DifferentialStateEnumerator<TKey, TValue>&>(other).Current();
@@ -98,7 +98,7 @@ namespace Data
 
       private:
 
-         DifferentialStateEnumerator(DifferentialStoreComponent<TKey, TValue>& component, IComparer<TKey>& keyComparer);
+         DifferentialStateEnumerator(/* [in] */ DifferentialStoreComponent<TKey, TValue>& component, /* [in] */ IComparer<TKey>& keyComparer);
 
          KSharedPtr<DifferentialStoreComponent<TKey, TValue>> componentSPtr_;
 
@@ -112,8 +112,8 @@ namespace Data
 
       template <typename TKey, typename TValue>
       DifferentialStateEnumerator<TKey, TValue>::DifferentialStateEnumerator(
-         DifferentialStoreComponent<TKey, TValue>& component,
-         IComparer<TKey>& keyComparer)
+         /* [in] */ DifferentialStoreComponent<TKey, TValue>& component,
+         /* [in] */ IComparer<TKey>& keyComparer)
          : componentSPtr_(&component),
          currentVersionedItemSPtr_(nullptr),
          keyComparerSPtr_(&keyComparer)

@@ -29,7 +29,7 @@ namespace ServiceModel
 
             FABRIC_DIAGNOSTICS_SINKS_KIND ToPublicApi(Enum const &);
 
-            Enum FromPublicApi(FABRIC_DIAGNOSTICS_SINKS_KIND const & publicKind);
+            Enum FromPublicApi(/* [in] */ FABRIC_DIAGNOSTICS_SINKS_KIND const & publicKind);
 
             std::wstring ToString(Enum const & val);
 

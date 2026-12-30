@@ -109,7 +109,7 @@ LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext()
     return failoverUnit;
 }
 
-LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(bool & result, FailoverUnitId & failoverUnitId)
+LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(/* [out] */ bool & result, FailoverUnitId & failoverUnitId)
 {
     size_t index;
     while ((index = static_cast<size_t>(++index_)) < shuffleTable_.size())
@@ -256,9 +256,9 @@ FABRIC_SEQUENCE_NUMBER FailoverUnitCache::GetHealthSequence()
 
 void FailoverUnitCache::PreUpdateFailoverUnit(
     LockedFailoverUnitPtr & failoverUnit,
-    PersistenceState::Enum & persistenceState,
-    bool & shouldUpdateLookupVersion,
-    bool & shouldReportHealth)
+    /* [out] */ PersistenceState::Enum & persistenceState,
+    /* [out] */ bool & shouldUpdateLookupVersion,
+    /* [out] */ bool & shouldReportHealth)
 {
     persistenceState = failoverUnit->PersistenceState;
 
@@ -364,7 +364,7 @@ ErrorCode FailoverUnitCache::PostUpdateFailoverUnit(
     bool shouldUpdateLookupVersion,
     bool shouldReportHealth,
     ErrorCode error,
-    int64 & plbDuration)
+    /* [out] */ int64 & plbDuration)
 {
     if (shouldReportHealth)
     {
@@ -630,14 +630,14 @@ bool FailoverUnitCache::TryProcessTaskAsync(FailoverUnitId failoverUnitId, Dynam
 
 bool FailoverUnitCache::TryGetLockedFailoverUnit(
     FailoverUnitId const& failoverUnitId,
-    LockedFailoverUnitPtr & failoverUnit) const
+    /* [out] */ LockedFailoverUnitPtr & failoverUnit) const
 {
     return TryGetLockedFailoverUnit(failoverUnitId, failoverUnit, FailoverConfig::GetConfig().LockAcquireTimeout, false);
 }
 
 bool FailoverUnitCache::TryGetLockedFailoverUnit(
     FailoverUnitId const& failoverUnitId,
-    LockedFailoverUnitPtr & failoverUnit,
+    /* [out] */ LockedFailoverUnitPtr & failoverUnit,
     TimeSpan timeout,
     bool executeStateMachine) const
 {

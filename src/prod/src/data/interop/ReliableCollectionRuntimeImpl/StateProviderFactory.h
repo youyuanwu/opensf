@@ -19,18 +19,18 @@ namespace Data
 
         public:
             ktl::StatusCode Create(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
             
             static ktl::StatusCode Create(
-                KAllocator& allocator,
-                StateProviderFactory::SPtr& factory);
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ StateProviderFactory::SPtr& factory);
 
         private:
 
             StateProviderFactory(
-                Data::StateManager::IStateProvider2Factory* storeFactory,
-                Data::StateManager::IStateProvider2Factory* rcqFactory);
+                /* [in] */ Data::StateManager::IStateProvider2Factory* storeFactory,
+                /* [in] */ Data::StateManager::IStateProvider2Factory* rcqFactory);
 
             Data::StateManager::IStateProvider2Factory::SPtr storeFactory_;
             Data::StateManager::IStateProvider2Factory::SPtr rcqFactory_;

@@ -444,7 +444,7 @@ void JoinManager::RestartJoining()
     }
 }
 
-void JoinManager::LockGrantHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockGrantHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -511,7 +511,7 @@ void JoinManager::LockGrantHandler(Message & message, OneWayReceiverContext & on
     }
 }
 
-void JoinManager::LockDenyHandler(Message & message,  OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockDenyHandler(/* [in] */ Message & message,  OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -582,7 +582,7 @@ void JoinManager::LockDenyHandler(Message & message,  OneWayReceiverContext & on
     }
 }
 
-void JoinManager::UnLockGrantHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::UnLockGrantHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -614,7 +614,7 @@ void JoinManager::UnLockGrantHandler(Message & message, OneWayReceiverContext & 
     }
 }
 
-void JoinManager::UnLockDenyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::UnLockDenyHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -647,7 +647,7 @@ void JoinManager::UnLockDenyHandler(Message & message, OneWayReceiverContext & o
     }
 }
 
-void JoinManager::LockTransferRequestHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockTransferRequestHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -674,7 +674,7 @@ void JoinManager::LockTransferRequestHandler(Message & message, OneWayReceiverCo
     site_.Send(FederationMessage::GetLockTransferReply().CreateMessage(body), oneWayReceiverContext.From);
 }
 
-void JoinManager::LockTransferReplyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockTransferReplyHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -738,7 +738,7 @@ void JoinManager::LockTransferReplyHandler(Message & message, OneWayReceiverCont
     }
 }
 
-void JoinManager::ResumeJoinHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::ResumeJoinHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 

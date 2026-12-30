@@ -18,15 +18,15 @@ Common::StringLiteral const TraceComponent("TransactionManager");
 Common::TimeSpan const TransactionManager::ConfigUpdateIntervalInSeconds = Common::TimeSpan::FromSeconds(30);
 
 TransactionManager::TransactionManager(
-    PartitionedReplicaId const & traceId,
-    RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
-    TransactionMap & transactionMap,
-    CheckpointManager & checkpointManager,
-    ReplicatedLogManager & replicatedLogManager,
-    OperationProcessor & operationProcessor,
-    InvalidLogRecords & invalidLogRecords,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    TRPerformanceCountersSPtr const & perfCounters)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
+    /* [in] */ TransactionMap & transactionMap,
+    /* [in] */ CheckpointManager & checkpointManager,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ OperationProcessor & operationProcessor,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -59,16 +59,16 @@ TransactionManager::~TransactionManager()
 }
 
 TransactionManager::SPtr TransactionManager::Create(
-    PartitionedReplicaId const & traceId,
-    RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
-    TransactionMap & transactionMap,
-    CheckpointManager & checkpointManager,
-    ReplicatedLogManager & replicatedLogManager,
-    OperationProcessor & operationProcessor,
-    InvalidLogRecords & invalidLogRecords,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    TRPerformanceCountersSPtr const & perfCounters,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
+    /* [in] */ TransactionMap & transactionMap,
+    /* [in] */ CheckpointManager & checkpointManager,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ OperationProcessor & operationProcessor,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ KAllocator & allocator)
 {
     TransactionManager * pointer = _new(TRANSACTIONMANAGER_TAG, allocator) TransactionManager(
         traceId,
@@ -87,8 +87,8 @@ TransactionManager::SPtr TransactionManager::Create(
 }
 
 void TransactionManager::CreateTransactionState(
-    Epoch const & tailEpoch,
-    TransactionLogRecord & record) noexcept
+    /* [in] */ Epoch const & tailEpoch,
+    /* [in] */ TransactionLogRecord & record) noexcept
 {
     TransactionLogRecord::SPtr recordSPtr = &record;
 
@@ -221,8 +221,8 @@ void TransactionManager::CreateTransactionState(
 }
 
 Awaitable<ktl::StatusCode> TransactionManager::AbortTransactionAsync(
-    Transaction & transaction,
-    std::int64_t & abortLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [out] */ std::int64_t & abortLsn) noexcept
 {
     abortLsn = Constants::InvalidLsn;
 
@@ -237,11 +237,11 @@ Awaitable<ktl::StatusCode> TransactionManager::AbortTransactionAsync(
 }
 
 ktl::StatusCode TransactionManager::AddOperation(
-    Transaction & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     OperationLogRecord::SPtr record = OperationLogRecord::Create(
         transaction,
@@ -263,12 +263,12 @@ ktl::StatusCode TransactionManager::AddOperation(
 }
 
 Awaitable<ktl::StatusCode> TransactionManager::AddOperationAsync(
-    AtomicOperation & atomicOperation,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ AtomicOperation & atomicOperation,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     commitLsn = Constants::InvalidLsn;
 
@@ -297,11 +297,11 @@ Awaitable<ktl::StatusCode> TransactionManager::AddOperationAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionManager::AddOperationAsync(
-    AtomicRedoOperation & atomicRedoOperation,
-    OperationData const * const metaData,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ AtomicRedoOperation & atomicRedoOperation,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     commitLsn = Constants::InvalidLsn;
 
@@ -329,11 +329,11 @@ Awaitable<ktl::StatusCode> TransactionManager::AddOperationAsync(
 }
 
 ktl::StatusCode TransactionManager::BeginTransaction(
-    Transaction & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     BeginTransactionOperationLogRecord::SPtr record = BeginTransactionOperationLogRecord::Create(
         transaction,
@@ -356,12 +356,12 @@ ktl::StatusCode TransactionManager::BeginTransaction(
 }
 
 Awaitable<ktl::StatusCode> TransactionManager::BeginTransactionAsync(
-    Transaction & transaction,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     commitLsn = Constants::InvalidLsn;
 
@@ -391,8 +391,8 @@ Awaitable<ktl::StatusCode> TransactionManager::BeginTransactionAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionManager::CommitTransactionAsync(
-    Transaction & transaction,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     commitLsn = Constants::InvalidLsn;
 
@@ -410,7 +410,7 @@ Awaitable<ktl::StatusCode> TransactionManager::CommitTransactionAsync(
     co_return status;
 }
 
-ktl::StatusCode TransactionManager::InitiateLogicalRecordProcessingOnPrimary(LogicalLogRecord & record) noexcept
+ktl::StatusCode TransactionManager::InitiateLogicalRecordProcessingOnPrimary(/* [in] */ LogicalLogRecord & record) noexcept
 {
     ktl::StatusCode status = checkpointManager_->ErrorIfThrottled(record);
 
@@ -458,10 +458,10 @@ ktl::StatusCode TransactionManager::InitiateLogicalRecordProcessingOnPrimary(Log
 }
 
 Awaitable<ktl::StatusCode> TransactionManager::EndTransactionAsync(
-    TransactionBase & transaction,
-    bool isCommitted,
-    bool isThisReplicaTransaction,
-    EndTransactionLogRecord::SPtr & result) noexcept
+    /* [in] */ TransactionBase & transaction,
+    /* [in] */ bool isCommitted,
+    /* [in] */ bool isThisReplicaTransaction,
+    /* [out] */ EndTransactionLogRecord::SPtr & result) noexcept
 {
     result = EndTransactionLogRecord::Create(
         transaction,
@@ -482,7 +482,7 @@ Awaitable<ktl::StatusCode> TransactionManager::EndTransactionAsync(
 
 // NOTE - In managed code, this method had the replicate call while in native we do not have it here
 // This is because we cannot throw out of this function if beginreplicate fails as Task's dont expect an exception to be thrown
-Task TransactionManager::ProcessLogicalRecordOnPrimary(TransactionLogRecord & record)
+Task TransactionManager::ProcessLogicalRecordOnPrimary(/* [in] */ TransactionLogRecord & record)
 {
     KCoShared$ApiEntry();
     TransactionLogRecord::SPtr recordSPtr = &record;
@@ -498,7 +498,7 @@ Task TransactionManager::ProcessLogicalRecordOnPrimary(TransactionLogRecord & re
     co_return;
 }
 
-Awaitable<ktl::StatusCode> TransactionManager::ProcessLogicalRecordOnPrimaryAsync(TransactionLogRecord & record) noexcept
+Awaitable<ktl::StatusCode> TransactionManager::ProcessLogicalRecordOnPrimaryAsync(/* [in] */ TransactionLogRecord & record) noexcept
 {
     TransactionLogRecord::SPtr recordSPtr = &record;
 
@@ -519,12 +519,12 @@ Awaitable<ktl::StatusCode> TransactionManager::ProcessLogicalRecordOnPrimaryAsyn
     co_return STATUS_SUCCESS;
 }
 
-ktl::StatusCode TransactionManager::ReplicateAndLogLogicalRecord(TransactionLogRecord & record) noexcept
+ktl::StatusCode TransactionManager::ReplicateAndLogLogicalRecord(/* [in] */ TransactionLogRecord & record) noexcept
 {
     return InitiateLogicalRecordProcessingOnPrimary(record);
 }
 
-void TransactionManager::InvokeUnlockCallback(TransactionLogRecord & record) noexcept
+void TransactionManager::InvokeUnlockCallback(/* [in] */ TransactionLogRecord & record) noexcept
 {
     operationProcessor_->Unlock(record);
 }

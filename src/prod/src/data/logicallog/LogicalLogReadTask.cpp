@@ -10,10 +10,10 @@ using namespace ktl;
 using namespace Data::Log;
 
 ktl::StatusCode LogicalLogReadTask::Create(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    KtlLogStream& underlyingStream,
-    LogicalLogReadTask::SPtr& readTask)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KtlLogStream& underlyingStream,
+    /* [out] */ LogicalLogReadTask::SPtr& readTask)
 {
     ktl::StatusCode status;
 
@@ -35,7 +35,7 @@ ktl::StatusCode LogicalLogReadTask::Create(
 }
 
 FAILABLE
-LogicalLogReadTask::LogicalLogReadTask(KtlLogStream& underlyingStream)
+LogicalLogReadTask::LogicalLogReadTask(/* [in] */ KtlLogStream& underlyingStream)
     : underlyingStream_(&underlyingStream),
       isValid_(false),
       endOffset_(-1),
@@ -57,7 +57,7 @@ LogicalLogReadTask::~LogicalLogReadTask()
 {
 }
 
-bool LogicalLogReadTask::IsInRange(std::int64_t offset) const
+bool LogicalLogReadTask::IsInRange(/* [in] */ std::int64_t offset) const
 {
     return ((offset >= offset_) && (offset <= endOffset_));
 }
@@ -82,7 +82,7 @@ void LogicalLogReadTask::InvalidateRead()
     isValid_ = false;
 }
 
-bool LogicalLogReadTask::HandleWriteThrough(std::int64_t writeOffset, std::int32_t writeLength)
+bool LogicalLogReadTask::HandleWriteThrough(/* [in] */ std::int64_t writeOffset, /* [in] */ std::int32_t writeLength)
 {
     std::int64_t endOffset = writeOffset + writeLength;
 
@@ -95,7 +95,7 @@ bool LogicalLogReadTask::HandleWriteThrough(std::int64_t writeOffset, std::int32
     return isValid_;
 }
 
-void LogicalLogReadTask::StartRead(std::int64_t offset, std::int32_t length)
+void LogicalLogReadTask::StartRead(/* [in] */ std::int64_t offset, /* [in] */ std::int32_t length)
 {
     offset_ = offset;
     length_ = length;
@@ -156,7 +156,7 @@ Task LogicalLogReadTask::StartReadInternal()
     co_return;
 }
 
-Awaitable<ktl::StatusCode> LogicalLogReadTask::GetReadResults(PhysicalLogStreamReadResults& results)
+Awaitable<ktl::StatusCode> LogicalLogReadTask::GetReadResults(/* [out] */ PhysicalLogStreamReadResults& results)
 {
     ktl::StatusCode status = co_await readTcs_->GetAwaitable();
     if (!ktl::status::succeeded(status))

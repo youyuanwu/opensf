@@ -45,23 +45,23 @@ namespace Naming
             std::vector<Reliability::ServiceNotificationFilterSPtr> const & filters,
             Reliability::GenerationNumber const & clientGeneration,
             Common::VersionRangeCollectionSPtr const & clientVersions,
-            Reliability::GenerationNumber & cacheGeneration,
-            Common::VersionRangeCollectionSPtr & cacheVersions,
-            int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ Common::VersionRangeCollectionSPtr & cacheVersions,
+            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
 
         virtual void GetUpdateMetadata(
-            Reliability::GenerationNumber & cacheGeneration,
-            int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
 
         virtual void GetDeletedVersions(
             Reliability::GenerationNumber const & clientGeneration,
             std::vector<Reliability::VersionedConsistencyUnitId> const & partitionsTocheck,
-            Reliability::GenerationNumber & cacheGeneration,
-            std::vector<int64> & deletedVersions);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ std::vector<int64> & deletedVersions);
 
         virtual void GetCurrentVersions(
-            Reliability::GenerationNumber & cacheGeneration,
-            Common::VersionRangeCollectionSPtr & cacheVersions);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ Common::VersionRangeCollectionSPtr & cacheVersions);
 
     public:
 

@@ -24,8 +24,8 @@ namespace ServiceModel
         Common::Uri const & get_ApplicationName() const { return applicationName_; }
         
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_APPLICATION_NAME_QUERY_RESULT & publicQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_APPLICATION_NAME_QUERY_RESULT & publicQueryResult) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_NAME_QUERY_RESULT const& publicQueryResult);
 

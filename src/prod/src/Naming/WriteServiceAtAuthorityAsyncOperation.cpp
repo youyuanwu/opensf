@@ -20,7 +20,7 @@ namespace Naming
 
     WriteServiceAtAuthorityAsyncOperation::WriteServiceAtAuthorityAsyncOperation(
         NamingUri const & name,
-        NamingStore & store,
+        /* [in] */ NamingStore & store,
         bool isCreationComplete,
         PartitionedServiceDescriptor const & psd,
         FabricActivityHeader const & activityHeader,

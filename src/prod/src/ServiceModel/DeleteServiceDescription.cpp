@@ -89,7 +89,7 @@ void DeleteServiceDescription::FillEventData(TraceEventContext & context) const
     context.Write<bool>(isForce_);
 }
 
-void DeleteServiceDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeleteServiceDescription::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeleteServiceDescription({0}: {1})", serviceName_, isForce_);
 }

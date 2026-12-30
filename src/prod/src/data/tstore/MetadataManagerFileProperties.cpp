@@ -26,8 +26,8 @@ MetadataManagerFileProperties::~MetadataManagerFileProperties()
 bool MetadataManagerFileProperties::Test_IgnoreCheckpointLSN = false;
 
 ktl::StatusCode MetadataManagerFileProperties::Create(
-   KAllocator& allocator,
-   MetadataManagerFileProperties::SPtr& result)
+   /* [in] */ KAllocator& allocator,
+   /* [out] */ MetadataManagerFileProperties::SPtr& result)
 {
    result = _new(METADATAMANAGERFP_TAG, allocator) MetadataManagerFileProperties();
 
@@ -45,7 +45,7 @@ ktl::StatusCode MetadataManagerFileProperties::Create(
    return STATUS_SUCCESS;
 }
 
-void MetadataManagerFileProperties::Write(BinaryWriter& writer)
+void MetadataManagerFileProperties::Write(/* [in] */ BinaryWriter& writer)
 {
    KInvariant(metadataHandleSPtr_ != nullptr);
    writer.Write(static_cast<std::uint32_t>(PropertyId::MetadataHandle));
@@ -69,9 +69,9 @@ void MetadataManagerFileProperties::Write(BinaryWriter& writer)
 }
 
 void MetadataManagerFileProperties::ReadProperty(
-   BinaryReader& reader,
-   std::uint32_t property,
-   std::uint32_t valueSize)
+   /* [in] */ BinaryReader& reader,
+   /* [in] */ std::uint32_t property,
+   /* [in] */ std::uint32_t valueSize)
 {
    switch (static_cast<PropertyId::Enum>(property))
    {

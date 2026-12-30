@@ -10,7 +10,7 @@ import opensf.servicemodel.upgrades;
 using namespace Common;
 using namespace Management::ClusterManager;
 
-void VolumeProvider::WriteToTextWriter(TextWriter & w, Enum const & val)
+void VolumeProvider::WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & val)
 {
     switch (val)
     {

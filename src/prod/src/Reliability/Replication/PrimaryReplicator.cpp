@@ -245,7 +245,7 @@ void PrimaryReplicator::CreateSecondary(
     REPerformanceCountersSPtr const & perfCounters,
     IReplicatorHealthClientSPtr const & healthClient,                
     ApiMonitoringWrapperSPtr const & apiMonitor,
-    SecondaryReplicatorSPtr & secondary)
+    /* [out] */ SecondaryReplicatorSPtr & secondary)
 {
     secondary = SecondaryReplicator::CreateSecondary(
         config_,
@@ -330,7 +330,7 @@ void PrimaryReplicator::Abort()
 
 // ******* GetStatus *******
 ErrorCode PrimaryReplicator::GetCurrentProgress(
-    FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const
 {
     if (CheckReportedFault())
     {
@@ -340,7 +340,7 @@ ErrorCode PrimaryReplicator::GetCurrentProgress(
 }
 
 ErrorCode PrimaryReplicator::GetCatchUpCapability(
-    FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const
 {
     if (CheckReportedFault())
     {
@@ -520,7 +520,7 @@ ErrorCode PrimaryReplicator::ResetReplicationQueue(FABRIC_SEQUENCE_NUMBER newPro
 // ******* Replicate *******
 AsyncOperationSPtr PrimaryReplicator::BeginReplicate(
      ComPointer<IFabricOperationData> && comOperationPointer,
-     FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+     /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber,
      AsyncCallback const & callback, 
      AsyncOperationSPtr const & state)
 {
@@ -543,7 +543,7 @@ ErrorCode PrimaryReplicator::EndReplicate(
 
 // ******* UpdateEpoch *******
 AsyncOperationSPtr PrimaryReplicator::BeginUpdateEpoch(
-     FABRIC_EPOCH epoch,
+     /* [in] */ FABRIC_EPOCH epoch,
      AsyncCallback const & callback, 
      AsyncOperationSPtr const & state)
 {
@@ -562,7 +562,7 @@ ErrorCode PrimaryReplicator::EndUpdateEpoch(
 
 // ******* Message handler *******
 void PrimaryReplicator::CopyContextMessageHandler(
-    Message & message,
+    /* [in] */ Message & message,
     ReplicationFromHeader const & fromHeader)
 {
     wstring const & toAddress = fromHeader.Address;
@@ -642,7 +642,7 @@ void PrimaryReplicator::CopyContextMessageHandler(
 }
 
 void PrimaryReplicator::ReplicationAckMessageHandler(
-    Message & message,
+    /* [in] */ Message & message,
     ReplicationFromHeader const & fromHeader,
     PrimaryReplicatorWPtr primaryReplicatorWPtr)
 {
@@ -846,7 +846,7 @@ void PrimaryReplicator::UpdateCatchupOperation()
 }
 
 ErrorCode PrimaryReplicator::GetReplicationQueueCounters(
-    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    /* [out] */ FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     if (CheckReportedFault())
     {
@@ -857,7 +857,7 @@ ErrorCode PrimaryReplicator::GetReplicationQueueCounters(
 }
 
 ErrorCode PrimaryReplicator::GetReplicatorStatus(
-    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     return replicaManagerSPtr_->GetReplicatorStatus(result);
 }

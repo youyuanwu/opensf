@@ -51,7 +51,7 @@ ErrorCode ApplicationEnvironmentContext::SetDefaultRunAsUser(std::wstring const 
     return error;
 }
 
-ErrorCode ApplicationEnvironmentContext::TryGetUserId(wstring const & name, wstring & userId) const
+ErrorCode ApplicationEnvironmentContext::TryGetUserId(wstring const & name, /* [out] */ wstring & userId) const
 {
     if (principalsContext_)
     {

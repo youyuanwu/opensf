@@ -52,7 +52,7 @@ ErrorCode RestartPartitionResult::FromPublicApi(FABRIC_PARTITION_RESTART_RESULT 
     return ErrorCodeValue::Success;
 }
 
-void RestartPartitionResult::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_RESTART_RESULT & publicResult) const
+void RestartPartitionResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_PARTITION_RESTART_RESULT & publicResult) const
 {
     publicResult.ErrorCode = errorCode_;
 

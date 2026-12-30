@@ -20,16 +20,16 @@ namespace Data
             static std::uint32_t CopyChunkSize; // Exposed for testing, normally 500KB
 
             static ktl::StatusCode Create(
-                IStoreCopyProvider & copyProvider,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                StorePerformanceCountersSPtr & perfCounters,
-                SPtr & result);
+                /* [in] */ IStoreCopyProvider & copyProvider,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ StorePerformanceCountersSPtr & perfCounters,
+                /* [out] */ SPtr & result);
 
 
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                OperationData::CSPtr & result) noexcept override;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ OperationData::CSPtr & result) noexcept override;
             ktl::Awaitable<void> CloseAsync();
             void Dispose() override;
         private:
@@ -66,24 +66,24 @@ namespace Data
             ktl::Awaitable<OperationData::CSPtr> OnCopyStageValueFileAsync();
             ktl::Awaitable<OperationData::CSPtr> OnCopyStageCompleteAsync();
             
-            KString::SPtr CombineWithWorkingDirectoryPath(KStringView & filename);
-            KString::SPtr GetKeyCheckpointFilePath(KStringView & filename);
-            KString::SPtr GetValueCheckpointFilePath(KStringView & filename);
+            KString::SPtr CombineWithWorkingDirectoryPath(/* [in] */ KStringView & filename);
+            KString::SPtr GetKeyCheckpointFilePath(/* [in] */ KStringView & filename);
+            KString::SPtr GetValueCheckpointFilePath(/* [in] */ KStringView & filename);
 
-            ktl::Awaitable<KBlockFile::SPtr> OpenFileAsync(KStringView & filename);
+            ktl::Awaitable<KBlockFile::SPtr> OpenFileAsync(/* [in] */ KStringView & filename);
             ktl::Awaitable<OperationData::CSPtr> CreateCheckpointFileChunkOperationData(
-                KStringView & filename,
-                unsigned char startMarker,
-                unsigned char writeMarker,
-                unsigned char endMarker,
-                bool & completed);
+                /* [in] */ KStringView & filename,
+                /* [in] */ unsigned char startMarker,
+                /* [in] */ unsigned char writeMarker,
+                /* [in] */ unsigned char endMarker,
+                /* [out] */ bool & completed);
 
-            void TraceException(KStringView const & methodName, ktl::Exception const & exception);
+            void TraceException(/* [in] */ KStringView const & methodName, /* [in] */ ktl::Exception const & exception);
 
             StoreCopyStream(
-                IStoreCopyProvider & copyProvider,
-                StoreTraceComponent & traceComponent,
-                StorePerformanceCountersSPtr & perfCounters);
+                /* [in] */ IStoreCopyProvider & copyProvider,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ StorePerformanceCountersSPtr & perfCounters);
 
             IStoreCopyProvider::SPtr copyProviderSPtr_;
             CopyStage::Enum copyStage_;

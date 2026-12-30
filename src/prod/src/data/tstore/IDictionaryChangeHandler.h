@@ -30,26 +30,26 @@ namespace Data
             K_SHARED_INTERFACE(IDictionaryChangeHandler)
         public:
             virtual ktl::Awaitable<void> OnAddedAsync(
-                TxnReplicator::TransactionBase const& replicatorTransaction,
-                TKey key,
-                TValue value,
-                std::int64_t sequenceNumber,
-                bool isPrimary) noexcept = 0;
+                /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ TValue value,
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ bool isPrimary) noexcept = 0;
             
             virtual ktl::Awaitable<void> OnUpdatedAsync(
-                TxnReplicator::TransactionBase const& replicatorTransaction,
-                TKey key,
-                TValue value,
-                std::int64_t sequenceNumber,
-                bool isPrimary) noexcept = 0;
+                /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ TValue value,
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ bool isPrimary) noexcept = 0;
 
             virtual ktl::Awaitable<void> OnRemovedAsync(
-                TxnReplicator::TransactionBase const& replicatorTransaction,
-                TKey key,
-                std::int64_t sequenceNumber,
-                bool isPrimary) noexcept = 0;
+                /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ bool isPrimary) noexcept = 0;
 
-            virtual ktl::Awaitable<void> OnRebuiltAsync(Utilities::IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept = 0;
+            virtual ktl::Awaitable<void> OnRebuiltAsync(/* [in] */ Utilities::IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept = 0;
         };
     }
 }

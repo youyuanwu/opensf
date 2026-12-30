@@ -24,9 +24,9 @@ FileObjectEntry::~FileObjectEntry()
 }
 
 ktl::StatusCode FileObjectEntry::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    FileObjectEntry::SPtr& FOE)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ FileObjectEntry::SPtr& FOE)
 {
     ktl::StatusCode status;
 
@@ -81,9 +81,9 @@ FileObjectTable::~FileObjectTable()
 
 ktl::StatusCode
 FileObjectTable::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    FileObjectTable::SPtr& FOT
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ FileObjectTable::SPtr& FOT
     )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -165,11 +165,11 @@ FileObjectTable::ClearObjects(
 
 void
 FileObjectTable::AddObject(
-    KSharedBase& ObjectPtr,
-    KSharedBase* const CloseContext,
-    FileObjectEntry& FileObjectEntry,
-    RequestMarshaller::OBJECT_TYPE ObjectType,
-    std::uint64_t ObjectId
+    /* [in] */ KSharedBase& ObjectPtr,
+    /* [in][optional] */ KSharedBase* const CloseContext,
+    /* [in] */ FileObjectEntry& FileObjectEntry,
+    /* [in] */ RequestMarshaller::OBJECT_TYPE ObjectType,
+    /* [in] */ std::uint64_t ObjectId
     )
 {
     KSharedBase::SPtr objectPtr = &ObjectPtr;
@@ -222,7 +222,7 @@ FileObjectTable::AddObject(
 
 ktl::StatusCode
 FileObjectTable::RemoveObject(
-    std::uint64_t ObjectId
+    /* [in] */ std::uint64_t ObjectId
     )
 {
     FileObjectEntry* fileObjectEntry;
@@ -267,8 +267,8 @@ FileObjectTable::RemoveObject(
 
 ktl::StatusCode
 FileObjectTable::LookupObject(
-    std::uint64_t ObjectId,
-    KtlLogObjectHolder& ObjectHolder
+    /* [in] */ std::uint64_t ObjectId,
+    /* [out] */ KtlLogObjectHolder& ObjectHolder
     )
 {
     FileObjectEntry* fileObjectEntry;
@@ -304,7 +304,7 @@ FileObjectTable::LookupObject(
 
 void*
 FileObjectTable::LookupObjectPointer(
-    std::uint64_t ObjectId
+    /* [in] */ std::uint64_t ObjectId
     )
 {
     FileObjectEntry* fileObjectEntry = NULL;
@@ -333,7 +333,7 @@ FileObjectTable::LookupObjectPointer(
 
 ktl::StatusCode
 FileObjectTable::AddRequest(
-    RequestMarshallerKernel* Request
+    /* [in] */ RequestMarshallerKernel* Request
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -348,7 +348,7 @@ FileObjectTable::AddRequest(
 
 void
 FileObjectTable::RemoveRequest(
-    RequestMarshallerKernel* Request
+    /* [in] */ RequestMarshallerKernel* Request
 )
 {
     K_LOCK_BLOCK(_RequestLock)
@@ -392,8 +392,8 @@ FileObjectTable::CancelAllRequests(
 
 void
 FileObjectTable::FindRequest(
-    std::uint64_t RequestId,
-    RequestMarshallerKernel::SPtr& Request
+    /* [in] */ std::uint64_t RequestId,
+    /* [out] */ RequestMarshallerKernel::SPtr& Request
     )
 {
     K_LOCK_BLOCK(_RequestLock)
@@ -404,7 +404,7 @@ FileObjectTable::FindRequest(
 
 ktl::StatusCode
 FileObjectTable::AddIoBufferElement(
-    KIoBufferElementKernel& Element
+    /* [in] */ KIoBufferElementKernel& Element
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -421,7 +421,7 @@ FileObjectTable::AddIoBufferElement(
 
 void
 FileObjectTable::RemoveIoBufferElement(
-    KIoBufferElementKernel& Element
+    /* [in] */ KIoBufferElementKernel& Element
 )
 {
     _IoBufferElementsSize -= Element.QuerySize();
@@ -454,8 +454,8 @@ FileObjectTable::WaitForAllIoBufferElements(
 std::mutex      FileObjectTable::gs_CreateStopOverlayManagerLock;
    
 ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManager(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -508,8 +508,8 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManager(
 
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -565,9 +565,9 @@ ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManager
 #define OVERLAY_MANAGER L"OVERLAY_MANAGER"
 
 ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    OverlayManager::SPtr &OM
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ OverlayManager::SPtr &OM
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -672,8 +672,8 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
 }
 
 ktl::StatusCode FileObjectTable::StopAndUnregisterOverlayManager(
-    KAllocator& Allocator,
-    OverlayManager* OM
+    /* [in] */ KAllocator& Allocator,
+    /* [in][optional] */ OverlayManager* OM
 )
 {
     //
@@ -746,8 +746,8 @@ ktl::StatusCode FileObjectTable::StopAndUnregisterOverlayManager(
 
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
-    KAllocator& Allocator,
-    OverlayManager* OM
+    /* [in] */ KAllocator& Allocator,
+    /* [in][optional] */ OverlayManager* OM
 )
 {
     //
@@ -828,8 +828,8 @@ ktl::Awaitable<ktl::StatusCode> FileObjectTable::StopAndUnregisterOverlayManager
 #endif
 
 void FileObjectTable::LookupOverlayManager(
-    KAllocator& Allocator,
-    OverlayManager::SPtr& GlobalOverlayManager
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ OverlayManager::SPtr& GlobalOverlayManager
     )
 {
     KSharedBase::SPtr overlayManager;   

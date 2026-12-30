@@ -97,7 +97,7 @@ namespace ServiceModel
 
     private:
         
-        Common::ErrorCode GetFileContents(std::wstring const &filePath, Common::ByteBuffer &fileContents);
+        Common::ErrorCode GetFileContents(std::wstring const &filePath, /* [out] */ Common::ByteBuffer &fileContents);
 
         mutable std::wstring deploymentName_;
         mutable std::wstring applicationName_;

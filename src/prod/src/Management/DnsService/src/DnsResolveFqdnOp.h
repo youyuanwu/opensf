@@ -34,40 +34,40 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
         virtual void OnBeforeStateChange(
-            LPCWSTR fromState,
-            LPCWSTR toState
+            /* [in] */ LPCWSTR fromState,
+            /* [in] */ LPCWSTR toState
         ) override;
 
     public:
-        typedef KDelegate<void(IDnsMessage*, PVOID)> DnsResolveFqdnOpCallback;
+        typedef KDelegate<void(/* [in][optional] */ IDnsMessage*, /* [in][optional] */ PVOID)> DnsResolveFqdnOpCallback;
 
     public:
         static void Create(
-            DnsResolveFqdnOp::SPtr& spResolveOp,
-            KAllocator& allocator,
-            IDnsTracer& tracer,
-            INetIoManager& netIoManager,
-            IDnsParser& dnsParser,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [out] */ DnsResolveFqdnOp::SPtr& spResolveOp,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     private:
         DnsResolveFqdnOp(
-            IDnsTracer& tracer,
-            INetIoManager& netIoManager,
-            IDnsParser& dnsParser,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     public:
         void StartResolve(
-            KAsyncContextBase* const parent,
-            KStringView& activityId,
-            KString& strQuestion,
-            DnsResolveFqdnOpCallback resolveCallback,
-            PVOID context
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KStringView& activityId,
+            /* [in] */ KString& strQuestion,
+            /* [in] */ DnsResolveFqdnOpCallback resolveCallback,
+            /* [in][optional] */ PVOID context
         );
 
     private:
@@ -81,9 +81,9 @@ namespace DNS
 
     private:
         void OnDnsRemoteQueryCompleted(
-            KBuffer& buffer,
-            ULONG numberOfBytesInBuffer,
-            PVOID context
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytesInBuffer,
+            /* [in][optional] */ PVOID context
         );
 
     private:

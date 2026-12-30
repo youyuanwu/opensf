@@ -48,8 +48,8 @@ template class Management::ResourceManager::ResourceManagerAsyncOperation<Federa
 
 template<typename TReceiverContext>
 CompletedResourceManagerAsyncOperation<TReceiverContext>::CompletedResourceManagerAsyncOperation(
-	Management::ResourceManager::Context & executionContext,
-	ErrorCode const & error,
+	/* [in] */ Management::ResourceManager::Context & executionContext,
+	/* [in] */ ErrorCode const & error,
 	AsyncCallback const & callback,
 	AsyncOperationSPtr const & parent)
 	: ResourceManagerAsyncOperation<TReceiverContext>(
@@ -65,8 +65,8 @@ CompletedResourceManagerAsyncOperation<TReceiverContext>::CompletedResourceManag
 
 template<typename TReceiverContext>
 AsyncOperationSPtr CompletedResourceManagerAsyncOperation<TReceiverContext>::CreateAndStart(
-	Management::ResourceManager::Context & context,
-	ErrorCode const & error,
+	/* [in] */ Management::ResourceManager::Context & context,
+	/* [in] */ ErrorCode const & error,
 	AsyncCallback const & callback,
 	AsyncOperationSPtr const & parent)
 {

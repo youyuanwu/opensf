@@ -117,8 +117,8 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const;
 
         FABRIC_FIELDS_21(exePath_, arguments_, startInDirectory_, appDirectory_, tempDirectory_, workDirectory_, logDirectory_,
             redirectConsole_, redirectedConsoleFileNamePrefix_,    consoleRedirectionFileRetentionCount_, consoleRedirectionFileMaxSizeInKb_,

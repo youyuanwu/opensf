@@ -74,9 +74,9 @@ namespace Hosting2
 
             uint32 GetMaxContinuousFailureCount_CallerHoldsLock();
             void GetHealth_CallerHoldsLock(
-                bool & shouldRaiseEvent,
-                Common::SystemHealthReportCode::Enum & reportCode,
-                FABRIC_SEQUENCE_NUMBER & sequenceNumber);
+                /* [out] */ bool & shouldRaiseEvent,
+                /* [out] */ Common::SystemHealthReportCode::Enum & reportCode,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber);
 
         private:
             CodePackage & codePackage_;
@@ -222,7 +222,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerInfo);
+            /* [out] */ std::wstring & containerInfo);
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,
@@ -248,10 +248,10 @@ namespace Hosting2
             int64 targetActivatorCodePackageInstanceId);
 
         void GetMainEntryPointAndCurrentState(
-            CodePackageInstanceSPtr & mainEntryPoint,
-            uint64 & currentState);
+            /* [out] */ CodePackageInstanceSPtr & mainEntryPoint,
+            /* [out] */ uint64 & currentState);
 
-        Common::ErrorCode TerminateCodePackageExternally(Common::TimeSpan & retryDueTime);
+        Common::ErrorCode TerminateCodePackageExternally(/* [out] */ Common::TimeSpan & retryDueTime);
 
         __declspec(property(get = get_VersionServicePackage)) VersionedServicePackage & VersionedServicePackageObj;
         VersionedServicePackage & get_VersionServicePackage() const { return this->versionedServicePackageHolder_.RootedObject; }
@@ -297,7 +297,7 @@ namespace Hosting2
 
         Common::ErrorCode GetEntryPoint(
             int64 const instanceIdOfCodePackageInstance, 
-            CodePackageInstanceSPtr & entryPoint);
+            /* [out] */ CodePackageInstanceSPtr & entryPoint);
 
     private:
         class DeactivateAsyncOperation;

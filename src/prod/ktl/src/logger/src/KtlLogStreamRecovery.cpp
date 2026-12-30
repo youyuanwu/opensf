@@ -35,16 +35,16 @@ RvdLogStreamRecovery::~RvdLogStreamRecovery()
 
 void
 RvdLogStreamRecovery::StartRecovery(
-    KBlockDevice::SPtr BlockDevice,
-    RvdLogConfig& Config,
-    RvdLogId& LogId,
-    std::uint64_t LogFileLsnSpace,
-    RvdLogLsn LogLowestLsn,
-    RvdLogLsn LogNextLsnToWrite,
-    /* NUMBER_SIGNATURE_ULONGS elements */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
-    RvdLogStreamInformation& ForStream,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ KBlockDevice::SPtr BlockDevice,
+    /* [in] */ RvdLogConfig& Config,
+    /* [in] */ RvdLogId& LogId,
+    /* [in] */ std::uint64_t LogFileLsnSpace,
+    /* [in] */ RvdLogLsn LogLowestLsn,
+    /* [in] */ RvdLogLsn LogNextLsnToWrite,
+    /* [in][size_is(NUMBER_SIGNATURE_ULONGS)] */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
+    /* [in] */ RvdLogStreamInformation& ForStream,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _BlockDevice = std::move(BlockDevice);
     _Config = &Config;
@@ -59,11 +59,11 @@ RvdLogStreamRecovery::StartRecovery(
 
 void
 RvdLogStreamRecovery::GetRecoveredStreamInformation(
-        RvdLogStreamInformation&    StreamInfo,
-        RvdAsnIndex*&    AsnIndex,
-        RvdLogLsnEntryTracker*& LsnIndex,
-        RvdLogAsn& TruncationPoint,
-        RvdLogLsn& HighestCheckPointLsn)
+        /* [out] */ RvdLogStreamInformation&    StreamInfo,
+        /* [out] */ RvdAsnIndex*&    AsnIndex,
+        /* [out] */ RvdLogLsnEntryTracker*& LsnIndex,
+        /* [out] */ RvdLogAsn& TruncationPoint,
+        /* [out] */ RvdLogLsn& HighestCheckPointLsn)
 {
     StreamInfo = _StreamInfo;
     AsnIndex = _AsnIndex;

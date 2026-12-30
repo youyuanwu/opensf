@@ -104,7 +104,7 @@ ReplicationEndpointId RemoteSession::GetEndpointUniqueId(std::wstring const & re
     Common::Assert::CodingError("Can't parse endpoint, it is in an incorrect format: {0}", replicatorAddress);
 }
 
-void RemoteSession::OnOpen(SendOperationCallback const & replicationOperationSendCallback)
+void RemoteSession::OnOpen(/* [in] */ SendOperationCallback const & replicationOperationSendCallback)
 {
     replicationOperations_.Open<ComponentRootSPtr>(
         CreateComponentRoot(),
@@ -259,9 +259,9 @@ bool RemoteSession::HasEndpoint(std::wstring const & address, ReplicationEndpoin
 }
 
 void RemoteSession::OnStartCopy(
-    ComOperationCPtr const & startCopyOp,
-    ReliableOperationSenderSPtr & startCopyOpsSender,
-    Transport::SendStatusCallback const & sendStatusCallback)
+    /* [in] */ ComOperationCPtr const & startCopyOp,
+    /* [in] */ ReliableOperationSenderSPtr & startCopyOpsSender,
+    /* [in] */ Transport::SendStatusCallback const & sendStatusCallback)
 {
     // To keep session alive when session is removed after timer fires and before the message is sent out
     auto sessionRoot = CreateComponentRoot();
@@ -711,7 +711,7 @@ bool RemoteSession::ProcessCopyContext(
 }
 
 void RemoteSession::CreateCopyContext(
-    Common::ComPointer<IFabricOperationDataStream> & context)
+    /* [out] */ Common::ComPointer<IFabricOperationDataStream> & context)
 {
     // Create copy context manager to buffer
     // the copy context messages from the replica.

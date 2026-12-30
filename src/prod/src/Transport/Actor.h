@@ -135,7 +135,7 @@ namespace Transport
             IpcTestActor2 = 0x10004,
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & enumValue);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & enumValue);
 
         DECLARE_ENUM_STRUCTURED_TRACE( Actor )
     }

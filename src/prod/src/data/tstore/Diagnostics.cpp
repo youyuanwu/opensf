@@ -17,8 +17,8 @@ void Diagnostics::Validate(ktl::StatusCode status)
 }
 
 void Diagnostics::GetExceptionStackTrace(
-    ktl::Exception const & exception,
-    KDynStringA& stackString)
+    /* [in] */ ktl::Exception const & exception,
+    /* [out] */ KDynStringA& stackString)
 {
     auto exc = const_cast<ktl::Exception *>(&exception);
 

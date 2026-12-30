@@ -93,8 +93,8 @@ InfrastructureTaskContext::~InfrastructureTaskContext()
 
 ErrorCode InfrastructureTaskContext::TryAcceptStartTask(
     InfrastructureTaskDescription const & incomingDescription, 
-    bool & taskComplete,
-    bool & shouldCommit)
+    /* [out] */ bool & taskComplete,
+    /* [out] */ bool & shouldCommit)
 {
     taskComplete = false;
 
@@ -213,8 +213,8 @@ ErrorCode InfrastructureTaskContext::TryAcceptStartTask(
 
 ErrorCode InfrastructureTaskContext::TryAcceptFinishTask(
     TaskInstance const & taskInstance, 
-    bool & taskComplete,
-    bool & shouldCommit)
+    /* [out] */ bool & taskComplete,
+    /* [out] */ bool & shouldCommit)
 {
     taskComplete = false;
 

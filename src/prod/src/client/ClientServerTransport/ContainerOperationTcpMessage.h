@@ -167,8 +167,8 @@ namespace ClientServerTransport
         static void GetFileSizes(
             std::vector<Common::ByteBuffer> const & composeFiles,
             std::vector<Common::ByteBuffer> const & sfSettingsFiles,
-            std::vector<size_t> &composeFileSizes,
-            std::vector<size_t> &sfSettingsFileSizes)
+            /* [out] */ std::vector<size_t> &composeFileSizes,
+            /* [out] */ std::vector<size_t> &sfSettingsFileSizes)
         {
             composeFileSizes.reserve(composeFiles.size());
             for (auto it = composeFiles.begin(); it != composeFiles.end(); ++it)

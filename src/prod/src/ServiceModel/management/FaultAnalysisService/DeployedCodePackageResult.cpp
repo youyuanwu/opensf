@@ -87,7 +87,7 @@ ErrorCode DeployedCodePackageResult::FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_
     return ErrorCodeValue::Success;
 }
 
-void DeployedCodePackageResult::ToPublicApi(ScopedHeap & heap, FABRIC_DEPLOYED_CODE_PACKAGE_RESULT & publicResult) const
+void DeployedCodePackageResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_DEPLOYED_CODE_PACKAGE_RESULT & publicResult) const
 {
     publicResult.NodeName = heap.AddString(nodeName_);
 

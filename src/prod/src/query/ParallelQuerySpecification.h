@@ -66,7 +66,7 @@ namespace Query
          virtual Common::ErrorCode OnParallelQueryExecutionComplete(
              Common::ActivityId const & activityId,
              std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-             Transport::MessageUPtr & replyMessage) = 0;
+             /* [out] */ Transport::MessageUPtr & replyMessage) = 0;
 
          // Can be overridden by the derived classes if they want to control the timeout specified for each of the parallel query.
          virtual Common::TimeSpan GetParallelQueryExecutionTimeout(Query::QuerySpecificationSPtr const&, Common::TimeSpan const& totalRemainingTime)

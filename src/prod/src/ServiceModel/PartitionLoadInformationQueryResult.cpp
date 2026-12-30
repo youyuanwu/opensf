@@ -70,8 +70,8 @@ PartitionLoadInformationQueryResult const & PartitionLoadInformationQueryResult:
 }
 
 void PartitionLoadInformationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_PARTITION_LOAD_INFORMATION & queryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_LOAD_INFORMATION & queryResult) const
 {
     queryResult.PartitionId = partitionId_.AsGUID();
 
@@ -103,7 +103,7 @@ void PartitionLoadInformationQueryResult::ToPublicApi(
     queryResult.SecondaryLoadMetricReports = secondaryLoadsList.GetRawPointer();
 }
 
-ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(FABRIC_PARTITION_LOAD_INFORMATION const& queryResult)
+ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_PARTITION_LOAD_INFORMATION const& queryResult)
 {
     ErrorCode error = ErrorCode::Success();
     partitionId_ = Guid(queryResult.PartitionId);

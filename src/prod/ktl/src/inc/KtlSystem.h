@@ -53,15 +53,15 @@ class KtlSystemBase : public KtlSystem
 public:
     // BUG, richhas, xxxxx, allow the various heaps to be limited in size; default to unlimited
     // BUG, richhas, xxxxx, allow the various thread pool threads to be limited; default to thread pool limits
-    FAILABLE KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
+    FAILABLE KtlSystemBase(/* [in] */ const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
 
     ~KtlSystemBase();
 
     void
-    Activate(std::uint32_t MaxActiveDurationInMsecs) override; // keeps thread until error or safe to start using the environment
+    Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs) override; // keeps thread until error or safe to start using the environment
 
     void
-    Deactivate(std::uint32_t MaxDeactiveDurationInMsecs) override;
+    Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs) override;
 
     opensf::guid
     GetInstanceId() override;
@@ -83,14 +83,14 @@ public:
 
     ktl::StatusCode
     RegisterGlobalObject(
-        /* null-terminated */ const wchar_t* ObjectName,
-        KSharedBase& Object) override;
+        /* [in][string] */ const wchar_t* ObjectName,
+        /* [in][out] */ KSharedBase& Object) override;
 
     void
-    UnregisterGlobalObject(/* null-terminated */ const wchar_t* ObjectName) override;
+    UnregisterGlobalObject(/* [in][string] */ const wchar_t* ObjectName) override;
 
     KSharedBase::SPtr
-    GetGlobalObjectSharedBase(/* null-terminated */ const wchar_t* ObjectName) override;
+    GetGlobalObjectSharedBase(/* [in][string] */ const wchar_t* ObjectName) override;
 
     void
     SetStrictAllocationChecks(bool AllocationChecksOn) override;
@@ -111,7 +111,7 @@ public:
     GetKtlSystemBases();
 
     // Returns nullptr if not found. NOTE: If non-nullptr returned, it is up to the application to keep that pointer valid
-    static KtlSystemBase* TryFindKtlSystem(opensf::guid& ForId);
+    static KtlSystemBase* TryFindKtlSystem(/* [in] */ opensf::guid& ForId);
 
     static void
     DebugOutputKtlSystemBases();
@@ -137,7 +137,7 @@ protected:
     //  Default behavior: Returns STATUS_SUCCESS
     //
     virtual ktl::StatusCode
-    StartSystemInstance(std::uint32_t MaxActiveDurationInMsecs);
+    StartSystemInstance(/* [in] */ std::uint32_t MaxActiveDurationInMsecs);
 
     //  Inform the derivation that it should trigger a complete shutdown of its resources.
     //
@@ -213,8 +213,8 @@ private:
         static
         std::int32_t
         Compare(
-            ObjectEntryKey& First,
-            ObjectEntryKey& Second
+            /* [in] */ ObjectEntryKey& First,
+            /* [in] */ ObjectEntryKey& Second
             );
 
         KTableEntry TableEntry;
@@ -274,13 +274,13 @@ class KtlSystemChildCleanup : public KThreadPool::WorkItem
 public:
 
     KtlSystemChildCleanup(
-        KtlSystem& ParentKtlSystem
+        /* [in] */ KtlSystem& ParentKtlSystem
         );
 
     void
     RunCleanup(
-        KtlSystemChild& ChildKtlSystem,
-        std::uint32_t MaxDeactiveDurationInMsecs
+        /* [in] */ KtlSystemChild& ChildKtlSystem,
+        /* [in] */ std::uint32_t MaxDeactiveDurationInMsecs
         );
 
 protected:
@@ -330,14 +330,14 @@ class KtlSystemChild : public KtlSystemBase
 public:
 
     typedef KDelegate<void(
-        KtlSystemChild& ChildKtlSystem,
-        std::uint32_t MaxDeactiveDurationInMsecs
+        /* [in] */ KtlSystemChild& ChildKtlSystem,
+        /* [in] */ std::uint32_t MaxDeactiveDurationInMsecs
         )> ShutdownCallback;
 
     FAILABLE
     KtlSystemChild(
-        opensf::guid& InstanceId,
-        ShutdownCallback Callback
+        /* [in] */ opensf::guid& InstanceId,
+        /* [in] */ ShutdownCallback Callback
         ) : KtlSystemBase(InstanceId), _ShutdownCallback(Callback)
     {
         SetTypeTag(ThisTypeTag);
@@ -347,7 +347,7 @@ public:
 
     void
     Shutdown(
-        std::uint32_t MaxDeactiveDurationInMsecs = 5000
+        /* [in] */ std::uint32_t MaxDeactiveDurationInMsecs = 5000
         )
     {
         //

@@ -195,7 +195,7 @@ public:
 
     VOID
     SetUserData(
-        PVOID Ptr
+        /* [in] */ PVOID Ptr
         )
     {
         _UserData = Ptr;

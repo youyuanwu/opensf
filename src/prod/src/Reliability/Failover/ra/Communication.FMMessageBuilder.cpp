@@ -50,7 +50,7 @@ void FMMessageBuilder::Send(
 }
 
 void FMMessageBuilder::TakeEntriesInReplicaUpMessage(
-    Infrastructure::EntityEntryBaseSet & entries)
+    /* [out] */ Infrastructure::EntityEntryBaseSet & entries)
 {
     entries = move(replicaUpMessageEntities_);
 }

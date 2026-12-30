@@ -15,12 +15,12 @@ using namespace Data::Utilities;
 
 const std::uint32_t KeyChunkMetadata::Size;
 
-KeyChunkMetadata::KeyChunkMetadata(std::uint32_t blockSize)
+KeyChunkMetadata::KeyChunkMetadata(/* [in] */ std::uint32_t blockSize)
     :blockSize_(blockSize)
 {
 }
 
-KeyChunkMetadata KeyChunkMetadata::Read(BinaryReader& reader)
+KeyChunkMetadata KeyChunkMetadata::Read(/* [in] */ BinaryReader& reader)
 {
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(reader.Position);
 
@@ -35,7 +35,7 @@ KeyChunkMetadata KeyChunkMetadata::Read(BinaryReader& reader)
 
 }
 
-void KeyChunkMetadata::Write(BinaryWriter& writer)
+void KeyChunkMetadata::Write(/* [in] */ BinaryWriter& writer)
 {
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
     writer.Write(blockSize_);

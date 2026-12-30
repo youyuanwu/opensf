@@ -25,47 +25,47 @@ namespace Client
 #if !defined(PLATFORM_UNIX)
             __deref_in_ecount(connectionStringSize)
 #endif
-            wchar_t const * const *connectionStrings,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [in][size_is(connectionStringSize)] */ wchar_t const * const *connectionStrings,
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static  Common::ErrorCode CreateClientFactory(
             uint16 connectionStringSize,
 #if !defined(PLATFORM_UNIX)
             __deref_in_ecount(connectionStringSize)
 #endif
-            wchar_t const * const *connectionStrings,
+            /* [in][size_is(connectionStringSize)] */ wchar_t const * const *connectionStrings,
             Api::IServiceNotificationEventHandlerPtr const &,
             Api::IClientConnectionEventHandlerPtr const &,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static Common::ErrorCode CreateClientFactory(
             std::vector<std::wstring> &&connectionStringList,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static Common::ErrorCode CreateClientFactory(
             FabricClientImplSPtr const & fabricClientImpl,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static Common::ErrorCode CreateLocalClientFactory(
             Common::FabricNodeConfigSPtr const&,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static Common::ErrorCode CreateLocalClientFactory(
             Common::FabricNodeConfigSPtr const&,
             Transport::RoleMask::Enum clientRole,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static Common::ErrorCode CreateLocalClientFactory(
             Common::FabricNodeConfigSPtr const&,
             Transport::RoleMask::Enum clientRole,
             Api::IServiceNotificationEventHandlerPtr const &,
             Api::IClientConnectionEventHandlerPtr const &,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static Common::ErrorCode CreateLocalClientFactory(
             Api::IServiceNotificationEventHandlerPtr const &,
             Naming::INamingMessageProcessorSPtr const &,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
 
         // This method is used by Http gateway to create fabric client where it has already authenticated
@@ -75,36 +75,36 @@ namespace Client
             Common::FabricNodeConfigSPtr const&,
             Transport::RoleMask::Enum clientRole,
             bool isClientRoleAuthorized,
-            Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static ServiceModel::FabricClientSettings GetFabricClientDefaultSettings();
 
-        Common::ErrorCode CreateQueryClient(Api::IQueryClientPtr &);
-        Common::ErrorCode CreateSettingsClient(Api::IClientSettingsPtr &);
-        Common::ErrorCode CreateServiceManagementClient(Api::IServiceManagementClientPtr &);
-        Common::ErrorCode CreateApplicationManagementClient(Api::IApplicationManagementClientPtr &);
-        Common::ErrorCode CreateClusterManagementClient(Api::IClusterManagementClientPtr& );
-        Common::ErrorCode CreateAccessControlClient(Api::IAccessControlClientPtr &) override;
-        Common::ErrorCode CreateHealthClient(Api::IHealthClientPtr &);
-        Common::ErrorCode CreatePropertyManagementClient(Api::IPropertyManagementClientPtr &);
-        Common::ErrorCode CreateServiceGroupManagementClient(Api::IServiceGroupManagementClientPtr &);
-        Common::ErrorCode CreateInfrastructureServiceClient(Api::IInfrastructureServiceClientPtr &);
-        Common::ErrorCode CreateInternalInfrastructureServiceClient(Api::IInternalInfrastructureServiceClientPtr &);
-        Common::ErrorCode CreateTestManagementClient(Api::ITestManagementClientPtr &);
-        Common::ErrorCode CreateTestManagementClientInternal(Api::ITestManagementClientInternalPtr &);
-        Common::ErrorCode CreateFaultManagementClient(Api::IFaultManagementClientPtr &);
-        Common::ErrorCode CreateImageStoreClient(Api::IImageStoreClientPtr &);
-        Common::ErrorCode CreateFileStoreServiceClient(Api::IFileStoreServiceClientPtr &);
-        Common::ErrorCode CreateInternalFileStoreServiceClient(Api::IInternalFileStoreServiceClientPtr &);
-        Common::ErrorCode CreateTestClient(Api::ITestClientPtr &);
-        Common::ErrorCode CreateInternalTokenValidationServiceClient(Api::IInternalTokenValidationServiceClientPtr &);
-        Common::ErrorCode CreateRepairManagementClient(Api::IRepairManagementClientPtr &);
-        Common::ErrorCode CreateComposeManagementClient(Api::IComposeManagementClientPtr &);
-        Common::ErrorCode CreateSecretStoreClient(Api::ISecretStoreClientPtr &);
-        Common::ErrorCode CreateResourceManagerClient(Api::IResourceManagerClientPtr &);
-        Common::ErrorCode CreateResourceManagementClient(Api::IResourceManagementClientPtr &);
-        Common::ErrorCode CreateNetworkManagementClient(Api::INetworkManagementClientPtr &);
-        Common::ErrorCode CreateGatewayResourceManagerClient(Api::IGatewayResourceManagerClientPtr &);
+        Common::ErrorCode CreateQueryClient(/* [out] */ Api::IQueryClientPtr &);
+        Common::ErrorCode CreateSettingsClient(/* [out] */ Api::IClientSettingsPtr &);
+        Common::ErrorCode CreateServiceManagementClient(/* [out] */ Api::IServiceManagementClientPtr &);
+        Common::ErrorCode CreateApplicationManagementClient(/* [out] */ Api::IApplicationManagementClientPtr &);
+        Common::ErrorCode CreateClusterManagementClient(/* [out] */ Api::IClusterManagementClientPtr& );
+        Common::ErrorCode CreateAccessControlClient(/* [out] */ Api::IAccessControlClientPtr &) override;
+        Common::ErrorCode CreateHealthClient(/* [out] */ Api::IHealthClientPtr &);
+        Common::ErrorCode CreatePropertyManagementClient(/* [out] */ Api::IPropertyManagementClientPtr &);
+        Common::ErrorCode CreateServiceGroupManagementClient(/* [out] */ Api::IServiceGroupManagementClientPtr &);
+        Common::ErrorCode CreateInfrastructureServiceClient(/* [out] */ Api::IInfrastructureServiceClientPtr &);
+        Common::ErrorCode CreateInternalInfrastructureServiceClient(/* [out] */ Api::IInternalInfrastructureServiceClientPtr &);
+        Common::ErrorCode CreateTestManagementClient(/* [out] */ Api::ITestManagementClientPtr &);
+        Common::ErrorCode CreateTestManagementClientInternal(/* [out] */ Api::ITestManagementClientInternalPtr &);
+        Common::ErrorCode CreateFaultManagementClient(/* [out] */ Api::IFaultManagementClientPtr &);
+        Common::ErrorCode CreateImageStoreClient(/* [out] */ Api::IImageStoreClientPtr &);
+        Common::ErrorCode CreateFileStoreServiceClient(/* [out] */ Api::IFileStoreServiceClientPtr &);
+        Common::ErrorCode CreateInternalFileStoreServiceClient(/* [out] */ Api::IInternalFileStoreServiceClientPtr &);
+        Common::ErrorCode CreateTestClient(/* [out] */ Api::ITestClientPtr &);
+        Common::ErrorCode CreateInternalTokenValidationServiceClient(/* [out] */ Api::IInternalTokenValidationServiceClientPtr &);
+        Common::ErrorCode CreateRepairManagementClient(/* [out] */ Api::IRepairManagementClientPtr &);
+        Common::ErrorCode CreateComposeManagementClient(/* [out] */ Api::IComposeManagementClientPtr &);
+        Common::ErrorCode CreateSecretStoreClient(/* [out] */ Api::ISecretStoreClientPtr &);
+        Common::ErrorCode CreateResourceManagerClient(/* [out] */ Api::IResourceManagerClientPtr &);
+        Common::ErrorCode CreateResourceManagementClient(/* [out] */ Api::IResourceManagementClientPtr &);
+        Common::ErrorCode CreateNetworkManagementClient(/* [out] */ Api::INetworkManagementClientPtr &);
+        Common::ErrorCode CreateGatewayResourceManagerClient(/* [out] */ Api::IGatewayResourceManagerClientPtr &);
 
     private:
 
@@ -113,7 +113,7 @@ namespace Client
         static Common::ErrorCode ParseConnectionStringsParameter(
             uint16 connectionStringsSize,
             wchar_t const * const *connectionStrings,
-            std::vector<std::wstring> & connectionStringList);
+            /* [in][out] */ std::vector<std::wstring> & connectionStringList);
 
         Common::ErrorCode ValidateFabricClient();
 

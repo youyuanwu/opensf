@@ -34,13 +34,13 @@ class RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation : public As
 {
 public:
     FinishAcceptRequestAsyncOperation(
-        RepairManagerServiceReplica &,
+        /* [in] */ RepairManagerServiceReplica &,
         ErrorCode &&,
         AsyncCallback const &,
         AsyncOperationSPtr const &);
 
     FinishAcceptRequestAsyncOperation(
-        RepairManagerServiceReplica &,
+        /* [in] */ RepairManagerServiceReplica &,
         StoreTransaction &&,
         shared_ptr<RepairTaskContext> &&,
         TimeSpan const,
@@ -64,7 +64,7 @@ private:
 };
 
 RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     ErrorCode && error,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -79,7 +79,7 @@ RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequ
 }
 
 RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     StoreTransaction && storeTx,
     shared_ptr<RepairTaskContext> && context,
     TimeSpan const timeout,
@@ -98,7 +98,7 @@ RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequ
 
 ErrorCode RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    int64 & commitVersion)
+    /* [out] */ int64 & commitVersion)
 {
     commitVersion = 0;
     auto casted = AsyncOperation::End<FinishAcceptRequestAsyncOperation>(operation);
@@ -200,7 +200,7 @@ RepairManagerServiceReplica::RepairManagerServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     wstring const & serviceName,
-    ServiceRoutingAgentProxy & routingAgentProxy,
+    /* [in] */ ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     Federation::NodeInstance const & nodeInstance,
     RepairManagerServiceFactoryHolder const & factoryHolder)
@@ -291,7 +291,7 @@ ErrorCode RepairManagerServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceP
     return ErrorCode::Success();
 }
 
-ErrorCode RepairManagerServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
+ErrorCode RepairManagerServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
 {
     RMEvents::Trace->ReplicaChangeRole(
         this->PartitionedReplicaId,
@@ -390,7 +390,7 @@ void RepairManagerServiceReplica::RegisterMessageHandler()
         {
             return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
         },
-        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
         {
             return this->EndProcessQuery(operation, reply);
         });
@@ -428,7 +428,7 @@ GlobalWString RepairManagerServiceReplica::RejectReasonMissingTimeoutHeader = ma
 GlobalWString RepairManagerServiceReplica::RejectReasonIncorrectActor = make_global<wstring>(L"Incorrect Actor");
 GlobalWString RepairManagerServiceReplica::RejectReasonInvalidAction = make_global<wstring>(L"Invalid Action");
 
-bool RepairManagerServiceReplica::ValidateClientMessage(Transport::MessageUPtr & message, wstring & rejectReason)
+bool RepairManagerServiceReplica::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ wstring & rejectReason)
 {
     bool success = true;
 
@@ -1308,7 +1308,7 @@ ErrorCode RepairManagerServiceReplica::ProcessQuery(
     QueryNames::Enum queryName, 
     QueryArgumentMap const & queryArgs,
     ActivityId const & activityId,
-    MessageUPtr & reply)
+    /* [out] */ MessageUPtr & reply)
 {
     ReplicaActivityId replicaActivityId(this->PartitionedReplicaId, activityId);
 
@@ -2141,8 +2141,8 @@ void RepairManagerServiceReplica::OnProcessHealthCheckCompleted(
 /// replica.
 /// </remarks>
 ErrorCode RepairManagerServiceReplica::GetHealthCheckStoreData(
-    ReplicaActivityId const & replicaActivityId,
-    HealthCheckStoreData & healthCheckStoreData)
+    /* [in] */ ReplicaActivityId const & replicaActivityId,
+    /* [out] */ HealthCheckStoreData & healthCheckStoreData)
 {
     auto storeTx = CreateTransaction(replicaActivityId.ActivityId);
 
@@ -2167,9 +2167,9 @@ ErrorCode RepairManagerServiceReplica::GetHealthCheckStoreData(
 /// health checks to first read the existing store data before modifying and dumping it back to the persisted store.
 /// </remarks>
 ErrorCode RepairManagerServiceReplica::GetHealthCheckStoreData(
-    StoreTransaction const & storeTx,
-    ReplicaActivityId const & replicaActivityId,
-    HealthCheckStoreData & healthCheckStoreData)
+    /* [in] */ StoreTransaction const & storeTx,
+    /* [in] */ ReplicaActivityId const & replicaActivityId,
+    /* [out] */ HealthCheckStoreData & healthCheckStoreData)
 {
     auto error = storeTx.ReadExact(healthCheckStoreData);
 
@@ -2191,8 +2191,8 @@ ErrorCode RepairManagerServiceReplica::GetHealthCheckStoreData(
 }
 
 ErrorCode RepairManagerServiceReplica::ValidateRepairTaskHealthCheckFlags(
-    bool performPreparingHealthCheck,
-    bool performRestoringHealthCheck)
+    /* [in] */ bool performPreparingHealthCheck,
+    /* [in] */ bool performRestoringHealthCheck)
 {
     // any repair task health check flag setting is okay if RM wide health checks are enabled
     if (RepairManagerConfig::GetConfig().EnableHealthChecks)

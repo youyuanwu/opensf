@@ -22,7 +22,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent,
                 Common::ActivityId const & activityId);
 
-            static Common::ErrorCode End(Common::AsyncOperationSPtr const & operationSPtr, Common::AsyncOperationSPtr & innerOperationSPtr);
+            static Common::ErrorCode End(Common::AsyncOperationSPtr const & operationSPtr, /* [out] */ Common::AsyncOperationSPtr & innerOperationSPtr);
 
         protected:
             __declspec(property(get = get_ActivityId)) Common::ActivityId const & ActivityId;

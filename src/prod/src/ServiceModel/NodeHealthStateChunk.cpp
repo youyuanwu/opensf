@@ -48,8 +48,8 @@ NodeHealthStateChunk::~NodeHealthStateChunk()
 }
 
 ErrorCode NodeHealthStateChunk::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_NODE_HEALTH_STATE_CHUNK & publicNodeHealthStateChunk) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_NODE_HEALTH_STATE_CHUNK & publicNodeHealthStateChunk) const
 {
     publicNodeHealthStateChunk.NodeName = heap.AddString(nodeName_);
 
@@ -72,7 +72,7 @@ ErrorCode NodeHealthStateChunk::FromPublicApi(FABRIC_NODE_HEALTH_STATE_CHUNK con
     return ErrorCode::Success();
 }
 
-void NodeHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void NodeHealthStateChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("NodeHealthStateChunk({0} : {1})", nodeName_, healthState_);
 }

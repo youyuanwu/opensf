@@ -29,7 +29,7 @@ namespace Management
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID replicaId,
                 std::wstring const & serviceName,
-                SystemServices::ServiceRoutingAgentProxy & routingAgentProxy,
+                /* [in] */ SystemServices::ServiceRoutingAgentProxy & routingAgentProxy,
                 Api::IClientFactoryPtr const & clientFactory,
                 Federation::NodeInstance const & nodeInstance,
                 RepairManagerServiceFactoryHolder const & factoryHolder);
@@ -61,7 +61,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptCreateRepairRequest(
                 Common::AsyncOperationSPtr const & op,
-                int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptCancelRepairRequest(
                 RepairScopeIdentifierBase const &,
@@ -74,7 +74,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptCancelRepairRequest(
                 Common::AsyncOperationSPtr const & op,
-                int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptForceApproveRepair(
                 RepairScopeIdentifierBase const &,
@@ -86,7 +86,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptForceApproveRepair(
                 Common::AsyncOperationSPtr const & op,
-                int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptDeleteRepairRequest(
                 RepairScopeIdentifierBase const &,
@@ -107,7 +107,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptUpdateRepairExecutionState(
                 Common::AsyncOperationSPtr const & op,
-                int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptUpdateRepairTaskHealthPolicy(
                 RepairScopeIdentifierBase const &,
@@ -121,13 +121,13 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptUpdateRepairTaskHealthPolicy(
                 Common::AsyncOperationSPtr const & op,
-                int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::ErrorCode ProcessQuery(
                 Query::QueryNames::Enum queryName,
                 ServiceModel::QueryArgumentMap const & queryArgs,
                 Common::ActivityId const & activityId,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
             Common::AsyncOperationSPtr RejectInvalidMessage(
                 ClientRequestSPtr &&,
@@ -144,12 +144,12 @@ namespace Management
 
             Store::StoreTransaction CreateTransaction(Common::ActivityId const &) const;            
             Common::ErrorCode GetHealthCheckStoreData(
-                Store::ReplicaActivityId const & replicaActivityId,
-                HealthCheckStoreData & healthCheckStoreData);
+                /* [in] */ Store::ReplicaActivityId const & replicaActivityId,
+                /* [out] */ HealthCheckStoreData & healthCheckStoreData);
             Common::ErrorCode GetHealthCheckStoreData(
-                Store::StoreTransaction const & storeTx,
-                Store::ReplicaActivityId const & replicaActivityId,
-                HealthCheckStoreData & healthCheckStoreData);
+                /* [in] */ Store::StoreTransaction const & storeTx,
+                /* [in] */ Store::ReplicaActivityId const & replicaActivityId,
+                /* [out] */ HealthCheckStoreData & healthCheckStoreData);
 
             Common::DateTime GetHealthLastQueriedTime() const;
             void UpdateHealthLastQueriedTime();
@@ -166,7 +166,7 @@ namespace Management
             // StatefulServiceBase
             // *******************
             virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition);
-            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation);
+            virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation);
             virtual Common::ErrorCode OnClose();
             virtual void OnAbort();
 
@@ -191,7 +191,7 @@ namespace Management
             static Common::GlobalWString RejectReasonIncorrectActor;
             static Common::GlobalWString RejectReasonInvalidAction;
 
-            bool ValidateClientMessage(Transport::MessageUPtr &, std::wstring & rejectReason);
+            bool ValidateClientMessage(/* [in] */ Transport::MessageUPtr &, /* [out] */ std::wstring & rejectReason);
 
             Common::AsyncOperationSPtr FinishAcceptRequest(
                 Store::StoreTransaction &&,
@@ -285,7 +285,7 @@ namespace Management
             void ProcessHealthCheck(Store::ReplicaActivityId const & activityId);
             void OnProcessHealthCheckCompleted(Store::ReplicaActivityId const & activityId, Common::AsyncOperationSPtr const & operation);            
             
-            Common::ErrorCode ValidateRepairTaskHealthCheckFlags(bool performPreparingHealthCheck, bool performRestoringHealthCheck);
+            Common::ErrorCode ValidateRepairTaskHealthCheckFlags(/* [in] */ bool performPreparingHealthCheck, /* [in] */ bool performRestoringHealthCheck);
 
             static std::wstring ToWString(FABRIC_REPLICA_ROLE);
 

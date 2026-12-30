@@ -26,8 +26,8 @@ namespace Common
         // The managed-service-account marker is a protocol value, not a user credential.
         static constexpr auto ServiceAccountPassword = L"_SA_{262E99C9-6160-4871-ACEC-4E61736B6F21}";
 
-        static Common::ErrorCode GetDomainUserAccountName(std::wstring accountName, std::wstring & username, std::wstring & domain, std::wstring & dlnFormatName);
-        static Common::ErrorCode GetServiceAccountName(std::wstring accountName, std::wstring & username, std::wstring & domain, std::wstring & dlnFormatName);
+        static Common::ErrorCode GetDomainUserAccountName(std::wstring accountName, /* [out] */ std::wstring & username, /* [out] */ std::wstring & domain, /* [out] */ std::wstring & dlnFormatName);
+        static Common::ErrorCode GetServiceAccountName(std::wstring accountName, /* [out] */ std::wstring & username, /* [out] */ std::wstring & domain, /* [out] */ std::wstring & dlnFormatName);
 
         static Common::GlobalWString UPNDelimiter;
         static Common::GlobalWString DLNDelimiter;
@@ -42,12 +42,12 @@ namespace Common
             X509StoreLocation::Enum storeLocation,
             std::wstring const & storeName,
             bool generateV1Account,
-            std::map<std::wstring, std::wstring> & accountNamesMap); // key: account name, value: thumbprint
+            /* [in][out] */ std::map<std::wstring, std::wstring> & accountNamesMap); // key: account name, value: thumbprint
 
         static ErrorCode GeneratePasswordForNTLMAuthenticatedUser(
             std::wstring const& accountName,
             Common::SecureString const & passwordSecret,
-            Common::SecureString & password);
+            /* [in][out] */ Common::SecureString & password);
 
         static ErrorCode GeneratePasswordForNTLMAuthenticatedUser(
             std::wstring const& accountName,
@@ -55,7 +55,7 @@ namespace Common
             X509StoreLocation::Enum storeLocation,
             std::wstring const & x509StoreName,
             std::wstring const & x509Thumbprint,
-            Common::SecureString & password);
+            /* [in][out] */ Common::SecureString & password);
 
         static std::wstring GenerateUserAcountNameV1(
             Thumbprint::SPtr const & thumbprint);
@@ -64,10 +64,10 @@ namespace Common
             Thumbprint::SPtr const & thumbprint,
             DateTime const & expirationTime);
 
-        static void ReplaceAccountInvalidChars(std::wstring & accountName);
+        static void ReplaceAccountInvalidChars(/* [in][out] */ std::wstring & accountName);
 
 #if !defined(PLATFORM_UNIX)
-        static bool GenerateRandomPassword(Common::SecureString & password);
+        static bool GenerateRandomPassword(/* [out] */ Common::SecureString & password);
 #endif
 
     private:

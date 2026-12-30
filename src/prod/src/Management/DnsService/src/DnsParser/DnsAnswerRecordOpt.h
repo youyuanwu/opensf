@@ -17,16 +17,16 @@ namespace DNS
 
     public:
         static void Create(
-            DnsAnswerRecordOpt::SPtr& spRecord,
-            KAllocator& allocator,
-            IDnsRecord& question,
-            USHORT size
+            /* [out] */ DnsAnswerRecordOpt::SPtr& spRecord,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ USHORT size
         );
 
     private:
         DnsAnswerRecordOpt(
-            IDnsRecord& question,
-            USHORT size
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ USHORT size
         );
 
     public:
@@ -36,8 +36,8 @@ namespace DNS
         USHORT Size() const { return _size; }
 
         bool Serialize(
-            BinaryWriter& writer,
-            ULONG ttl = 0
+            /* [in] */ BinaryWriter& writer,
+            /* [in] */ ULONG ttl = 0
         ) const;
 
     private:

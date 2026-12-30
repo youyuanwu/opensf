@@ -74,8 +74,8 @@ UnplacedReplicaInformationQueryResult const & UnplacedReplicaInformationQueryRes
 }
 
 void UnplacedReplicaInformationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_UNPLACED_REPLICA_INFORMATION & queryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_UNPLACED_REPLICA_INFORMATION & queryResult) const
 {
 
     queryResult.ServiceName = heap.AddString(serviceName_);
@@ -88,7 +88,7 @@ void UnplacedReplicaInformationQueryResult::ToPublicApi(
 
 }
 
-ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(FABRIC_UNPLACED_REPLICA_INFORMATION const& queryResult)
+ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_UNPLACED_REPLICA_INFORMATION const& queryResult)
 {
     ErrorCode error = ErrorCode::Success();
     serviceName_ = queryResult.ServiceName;

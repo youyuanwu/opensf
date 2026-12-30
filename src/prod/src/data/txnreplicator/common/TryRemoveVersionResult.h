@@ -35,9 +35,9 @@ namespace TxnReplicator
         using Versions = std::unordered_set<FABRIC_SEQUENCE_NUMBER, VersionHash>;
         using Notifications = std::unordered_set<EnumerationCompletionResult::SPtr, NotificationHash, NotificationEqual>;
 
-        static ktl::StatusCode Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept;
-        static ktl::StatusCode Create(bool canBeRemoved, Versions versions, Notifications notifications,
-                               KAllocator& allocator, SPtr& result) noexcept;
+        static ktl::StatusCode Create(/* [in] */ bool canBeRemoved, /* [in] */ KAllocator& allocator, /* [out] */ SPtr& result) noexcept;
+        static ktl::StatusCode Create(/* [in] */ bool canBeRemoved, /* [in][optional] */ Versions versions, /* [in][optional] */ Notifications notifications,
+                               /* [in] */ KAllocator& allocator, /* [out] */ SPtr& result) noexcept;
 
         bool const CanBeRemoved;
         Versions const EnumerationSet;
@@ -46,6 +46,6 @@ namespace TxnReplicator
         bool operator==(TryRemoveVersionResult const& other) const;
 
     private:
-        TryRemoveVersionResult(bool canBeRemoved, Versions versions, Notifications notifications) noexcept;
+        TryRemoveVersionResult(/* [in] */ bool canBeRemoved, /* [in] */ Versions versions, /* [in] */ Notifications notifications) noexcept;
     };
 }

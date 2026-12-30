@@ -30,7 +30,7 @@ ComFaultAnalysisServiceAgentFactory::~ComFaultAnalysisServiceAgentFactory()
 
 HRESULT ComFaultAnalysisServiceAgentFactory::CreateFabricFaultAnalysisServiceAgent(
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricFaultAnalysisServiceAgent)
+    /* [out, retval][nullable_result] */ void ** fabricFaultAnalysisServiceAgent)
 {
     if (riid != IID_IFabricFaultAnalysisServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricFaultAnalysisServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

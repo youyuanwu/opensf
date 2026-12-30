@@ -17,7 +17,7 @@ namespace Management
             DENY_COPY(ProcessReportRequestAsyncOperation)
         public:
             ProcessReportRequestAsyncOperation(
-                EntityCacheManager & entityManager,
+                /* [in] */ EntityCacheManager & entityManager,
                 Store::PartitionedReplicaId const & partitionedReplicaId,
                 Common::ActivityId const & activityId,
                 Transport::MessageUPtr && request,

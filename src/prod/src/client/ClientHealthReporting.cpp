@@ -18,7 +18,7 @@ namespace Client
     
     ClientHealthReporting::ClientHealthReporting(
         ComponentRoot const & root,
-        FabricClientImpl &client,
+        /* [in] */ FabricClientImpl &client,
         wstring const & traceContext)
         : RootedObject(root)
         , healthReportTransportUPtr_()
@@ -52,7 +52,7 @@ namespace Client
 
     ClientHealthReporting::FabricClientHealthReportTransport::FabricClientHealthReportTransport(
         ComponentRoot const & root,
-        FabricClientImpl &client)
+        /* [in] */ FabricClientImpl &client)
         : HealthReportingTransport(root)
         , client_(client)
     {
@@ -73,7 +73,7 @@ namespace Client
 
     ErrorCode ClientHealthReporting::FabricClientHealthReportTransport::EndReport(
         AsyncOperationSPtr const & operation,
-        Transport::MessageUPtr & reply)
+        /* [out] */ Transport::MessageUPtr & reply)
     {
         ClientServerReplyMessageUPtr replyMsg;
         ErrorCode error = client_.EndInternalForwardToService(operation, replyMsg);

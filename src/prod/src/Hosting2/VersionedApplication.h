@@ -81,7 +81,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndActivateServicePackages(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatusMapSPtr & statusMap);
+            /* [out] */ OperationStatusMapSPtr & statusMap);
 
         Common::AsyncOperationSPtr BeginDeactivateServicePackageInstances(
             std::vector<ServicePackageInstanceOperation> && packageDeactivations,
@@ -90,7 +90,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDeactivateServicePackages(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatusMapSPtr & statusMap);
+            /* [out] */ OperationStatusMapSPtr & statusMap);
 
         Common::AsyncOperationSPtr BeginUpgradeServicePackages(
             std::vector<ServicePackageOperation> && packageUpgrades,
@@ -99,7 +99,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndUpgradeServicePackages(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatusMapSPtr & statusMap);
+            /* [out] */ OperationStatusMapSPtr & statusMap);
 
         // Closes the opened application. 
         // if Close is attempted and it is successful, the application transitions to Closed state
@@ -119,7 +119,7 @@ namespace Hosting2
 
         Common::ErrorCode AnalyzeApplicationUpgrade(            
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
-            CaseInsensitiveStringSet & affectedRuntimeIds);
+            /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
         void OnServiceTypeRegistrationNotFound(
             uint64 const registrationTableVersion,
@@ -130,23 +130,23 @@ namespace Hosting2
 
         Common::ErrorCode GetServicePackageInstance(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            ServicePackage2SPtr & servicePackageInstances) const;
+            /* [out] */ ServicePackage2SPtr & servicePackageInstances) const;
 
         Common::ErrorCode GetServicePackageInstance(
             std::wstring const & servicePackageName, 
             std::wstring const & servicePackagePublicActivationId,
-            ServicePackage2SPtr & servicePackageInstance) const;
+            /* [out] */ ServicePackage2SPtr & servicePackageInstance) const;
 
         Common::ErrorCode GetServicePackageInstance(
             std::wstring const & servicePackageName,
             ServiceModel::ServicePackageVersion const & version,
-            ServicePackage2SPtr & servicePackageInstance) const;
+            /* [out] */ ServicePackage2SPtr & servicePackageInstance) const;
 
-        Common::ErrorCode GetAllServicePackageInstances(std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
-        Common::ErrorCode GetInstancesOfServicePackage(std::wstring const & servicePackageName, std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
+        Common::ErrorCode GetAllServicePackageInstances(/* [out] */ std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
+        Common::ErrorCode GetInstancesOfServicePackage(std::wstring const & servicePackageName, /* [out] */ std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
         void NotifyDcaAboutServicePackages();
 
-        Common::ErrorCode IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const;
+        Common::ErrorCode IsCodePackageLockFilePresent(/* [out] */ bool & isCodePackageLockFilePresent) const;
 
         void OnServiceTypesUnregistered(
             ServicePackageInstanceIdentifier const servicePackageInstanceId,

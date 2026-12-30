@@ -156,7 +156,7 @@ void SecretManager::AutoRetryAsyncOperation::Retry(AsyncOperationSPtr const & th
 
 ErrorCode SecretManager::AutoRetryAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    AsyncOperationSPtr & innerOperationSPtr)
+    /* [out] */ AsyncOperationSPtr & innerOperationSPtr)
 {
     auto retryOperationSPtr = AsyncOperation::End<SecretManager::AutoRetryAsyncOperation>(operationSPtr);
 

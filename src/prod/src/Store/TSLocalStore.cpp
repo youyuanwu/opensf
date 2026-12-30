@@ -60,7 +60,7 @@ class TSLocalStore::ComAsyncOperationCallbackHelper
     COM_INTERFACE_LIST1(ComAsyncOperationCallbackHelper, IID_IFabricAsyncOperationCallback, IFabricAsyncOperationCallback);
 
 public:
-    ComAsyncOperationCallbackHelper(AutoResetEvent & event)
+    ComAsyncOperationCallbackHelper(/* [in] */ AutoResetEvent & event)
         : event_(event)
     {
     }
@@ -97,8 +97,8 @@ class TSLocalStore::ComMockPartition
 public:
 
     ComMockPartition(
-        RootedObjectPointer<TSLocalStore> && localStore,
-        KtlSystem & ktlSystem,
+        /* [in] */ RootedObjectPointer<TSLocalStore> && localStore,
+        /* [in] */ KtlSystem & ktlSystem,
         Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId)
         : localStore_(move(localStore))
@@ -463,7 +463,7 @@ private:
         }
     }
 
-    ErrorCode CreateDefaultSharedLogSettings(shared_ptr<KtlLogger::SharedLogSettings> & result)
+    ErrorCode CreateDefaultSharedLogSettings(/* [out] */ shared_ptr<KtlLogger::SharedLogSettings> & result)
     {
         auto settings = make_unique<KtlLogManager::SharedLogContainerSettings>();
 
@@ -621,7 +621,7 @@ TSReplicatedStore * TSLocalStore::Test_GetReplicatedStore() const
     }
 }
 
-ErrorCode TSLocalStore::CreateTransaction(TransactionSPtr & tx)
+ErrorCode TSLocalStore::CreateTransaction(/* [out] */ TransactionSPtr & tx)
 {
     TRY_GET_STORE_ROOT()
 
@@ -646,7 +646,7 @@ ErrorCode TSLocalStore::CreateEnumerationByTypeAndKey(
     TransactionSPtr const & transaction,
     std::wstring const & type,
     std::wstring const & keyStart,
-    EnumerationSPtr & enumSPtr)
+    /* [out] */ EnumerationSPtr & enumSPtr)
 {
     TRY_GET_STORE_ROOT()
 
@@ -884,15 +884,15 @@ ErrorCode TSLocalStore::Insert(
 }
 
 ErrorCode TSLocalStore::Update(
-    TransactionSPtr const & transaction,
-    std::wstring const & type,
-    std::wstring const & key,
-    int64 checkOperationNumber,
-    std::wstring const & newKey,
-    void const * newValue,
-    size_t valueSizeInBytes,
-    int64 operationNumber,
-    FILETIME const * lastModifiedOnPrimaryUtc)
+    /* [in] */ TransactionSPtr const & transaction,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [in] */ int64 checkOperationNumber,
+    /* [in] */ std::wstring const & newKey,
+    /* [in][optional] */ void const * newValue,
+    /* [in] */ size_t valueSizeInBytes,
+    /* [in] */ int64 operationNumber,
+    /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc)
 {
     (void)operationNumber;
     (void)lastModifiedOnPrimaryUtc;
@@ -903,10 +903,10 @@ ErrorCode TSLocalStore::Update(
 }
 
 ErrorCode TSLocalStore::Delete(
-    TransactionSPtr const & transaction,
-    std::wstring const & type,
-    std::wstring const & key,
-    int64 checkOperationNumber)
+    /* [in] */ TransactionSPtr const & transaction,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [in] */ int64 checkOperationNumber)
 {
     TRY_GET_STORE_ROOT()
 
@@ -930,7 +930,7 @@ ErrorCode TSLocalStore::UpdateOperationLSN(
 ErrorCode TSLocalStore::CreateEnumerationByOperationLSN(
     TransactionSPtr const &,
     int64,
-    EnumerationSPtr &)
+    /* [out] */ EnumerationSPtr &)
 {
     WriteWarning(
         TraceComponent,
@@ -942,7 +942,7 @@ ErrorCode TSLocalStore::CreateEnumerationByOperationLSN(
 
 ErrorCode TSLocalStore::GetLastChangeOperationLSN(
     TransactionSPtr const &,
-    ::FABRIC_SEQUENCE_NUMBER &)
+    /* [out] */ ::FABRIC_SEQUENCE_NUMBER &)
 {
     WriteWarning(
         TraceComponent,

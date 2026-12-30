@@ -14,22 +14,22 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 ILoggingReplicator::SPtr Factory::Create(
-    PartitionedReplicaId const & traceId,
-    IRuntimeFolders const & runtimeFolders,
-    KString const & logDirectory,
-    IStateReplicator & stateReplicator,
-    IStateProviderManager & stateManager,
-    IStatefulPartition & partition,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    Data::Log::LogManager & logManager,
-    IDataLossHandler & dataLossHandler,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    ITransactionalReplicator & transactionalReplicator,
-    bool hasPersistedState,
-    KAllocator& allocator,
-    IStateProvider::SPtr & stateProvider)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IRuntimeFolders const & runtimeFolders,
+    /* [in] */ KString const & logDirectory,
+    /* [in] */ IStateReplicator & stateReplicator,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    /* [in] */ Data::Log::LogManager & logManager,
+    /* [in] */ IDataLossHandler & dataLossHandler,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ ITransactionalReplicator & transactionalReplicator,
+    /* [in] */ bool hasPersistedState,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ IStateProvider::SPtr & stateProvider)
 {
     LoggingReplicatorImpl::SPtr result = LoggingReplicatorImpl::Create(
         traceId,

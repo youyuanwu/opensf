@@ -82,8 +82,8 @@ KeyValueStoreQueryResult const & KeyValueStoreQueryResult::operator=(KeyValueSto
 }
 
 void KeyValueStoreQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const
 {
     auto kvsPublicResult = heap.AddItem<FABRIC_KEY_VALUE_STORE_STATUS_QUERY_RESULT>();
 
@@ -116,7 +116,7 @@ void KeyValueStoreQueryResult::ToPublicApi(
 }
 
 ErrorCode KeyValueStoreQueryResult::FromPublicApi(
-    FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult)
+    /* [in] */ FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr)
     {

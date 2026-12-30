@@ -33,7 +33,7 @@ namespace ServiceModel
 
         bool IsValid() const;
 
-        void TakeContinuationTokenComponents(std::wstring & typeName, std::wstring & typeVersion);
+        void TakeContinuationTokenComponents(/* [out] */ std::wstring & typeName, /* [out] */ std::wstring & typeVersion);
 
         FABRIC_FIELDS_02(
             applicationTypeName_,

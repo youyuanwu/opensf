@@ -58,7 +58,7 @@ namespace Naming
         }
     }
 
-    void NameRangeTuple::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void NameRangeTuple::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << name_<< L":" << info_;
     }

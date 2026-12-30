@@ -17,9 +17,9 @@ namespace Data
             K_FORCE_SHARED(KSharedArrayEnumerator)
         public:
             static ktl::StatusCode Create(
-                KSharedArray<T> & items,
-                KAllocator & allocator,
-                KSharedPtr<IEnumerator<T>> & result)
+                /* [in] */ KSharedArray<T> & items,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IEnumerator<T>> & result)
             {
                 result = _new(KSHAREDARRAY_ENUMERATOR_TAG, allocator) KSharedArrayEnumerator(items);
                 if (!result)
@@ -43,7 +43,7 @@ namespace Data
                 return static_cast<std::uint32_t>(index_) < arraySPtr_->Count();
             }
         private:
-            KSharedArrayEnumerator(KSharedArray<T> & items) :
+            KSharedArrayEnumerator(/* [in] */ KSharedArray<T> & items) :
                 arraySPtr_(&items),
                 index_(-1)
             {

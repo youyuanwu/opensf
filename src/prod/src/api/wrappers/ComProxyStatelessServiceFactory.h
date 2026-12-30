@@ -23,7 +23,7 @@ namespace Api
             std::vector<byte> const & initializationData, 
             Common::Guid const & partitionId,
             FABRIC_INSTANCE_ID instanceId, 
-            IStatelessServiceInstancePtr & serviceInstance);
+            /* [out] */ IStatelessServiceInstancePtr & serviceInstance);
             
     private:
         Common::ComPointer<::IFabricStatelessServiceFactory> const comImpl_;

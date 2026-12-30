@@ -44,7 +44,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.ForwardToServiceOperation");
 
     EntreeService::ForwardToServiceOperation::ForwardToServiceOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan const timeout,
         AsyncCallback const & callback, 

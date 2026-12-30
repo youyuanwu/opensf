@@ -25,8 +25,8 @@ namespace Transport
             EncryptAndSign = 2
         };
 
-        Common::ErrorCode Parse(std::wstring const & inputString, Enum & result);
-        Common::ErrorCode FromPublic(::FABRIC_PROTECTION_LEVEL publicEnum, ProtectionLevel::Enum & internalEnum);
+        Common::ErrorCode Parse(std::wstring const & inputString, /* [out] */ Enum & result);
+        Common::ErrorCode FromPublic(::FABRIC_PROTECTION_LEVEL publicEnum, /* [out] */ ProtectionLevel::Enum & internalEnum);
         ::FABRIC_PROTECTION_LEVEL ToPublic(ProtectionLevel::Enum internalEnum);
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);

@@ -54,8 +54,8 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
 
     private:
     Common::SfStatus StartKtlAsyncOperation(
-        KAsyncContextBase * const parentAsyncContext,
-        KAsyncContextBase::CompletionCallback callback) override
+        /* [in] */ KAsyncContextBase * const parentAsyncContext,
+        /* [in] */ KAsyncContextBase::CompletionCallback callback) override
     {
         //
         // Call into the KTL async
@@ -611,7 +611,7 @@ AsyncOperationSPtr KtlLoggerNode::OnBeginOpen(
         parent);    
 }
 
-ErrorCode KtlLoggerNode::OnEndOpen(AsyncOperationSPtr const & asyncOperation)
+ErrorCode KtlLoggerNode::OnEndOpen(/* [in] */ AsyncOperationSPtr const & asyncOperation)
 {
     std::unique_ptr<KtlLogManager::SharedLogContainerSettings> applicationSharedLogSettings;
     std::unique_ptr<KtlLogManager::SharedLogContainerSettings> systemServicesSharedLogSettings;

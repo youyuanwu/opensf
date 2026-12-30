@@ -87,11 +87,11 @@ KNodeTableBase::~KNodeTableBase(
 }
 
 KNodeTableBase::KNodeTableBase(
-    std::uint32_t LinksOffset,
-    BaseCompareFunction Compare,
-    void* BaseAddress,
-    std::uint64_t RootOffset,
-    std::uint32_t Count
+    /* [in] */ std::uint32_t LinksOffset,
+    /* [in] */ BaseCompareFunction Compare,
+    /* [in][optional] */ void* BaseAddress,
+    /* [in][optional] */ std::uint64_t RootOffset,
+    /* [in][optional] */ std::uint32_t Count
     )
 
 /*++
@@ -120,9 +120,9 @@ Return Value:
 
 void
 KNodeTableBase::SetRoot(
-    void* BaseAddress,
-    std::uint64_t RootOffset,
-    std::uint32_t Count
+    /* [in] */ void* BaseAddress,
+    /* [in] */ std::uint64_t RootOffset,
+    /* [in] */ std::uint32_t Count
     )
 
 /*++
@@ -159,7 +159,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::Lookup(
-    const void* SearchRecord
+    /* [in] */ const void* SearchRecord
     )
 
 /*++
@@ -204,7 +204,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::LookupEqualOrNext(
-    const void* SearchRecord
+    /* [in] */ const void* SearchRecord
     )
 
 /*++
@@ -263,7 +263,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::LookupEqualOrPrevious(
-    const void* SearchRecord
+    /* [in] */ const void* SearchRecord
     )
 
 /*++
@@ -322,7 +322,7 @@ Return Value:
 
 bool
 KNodeTableBase::Insert(
-    KTableEntry* TableEntry
+    /* [in][out] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -450,7 +450,7 @@ Return Value:
 
 void
 KNodeTableBase::Remove(
-    KTableEntry* TableEntry
+    /* [in][out] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -686,7 +686,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::Next(
-    KTableEntry* TableEntry
+    /* [in] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -748,7 +748,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::Previous(
-    KTableEntry* TableEntry
+    /* [in] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -859,7 +859,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::TableEntryFromOffset(
-    std::uint64_t Offset
+    /* [in] */ std::uint64_t Offset
     )
 {
     if (!Offset) {
@@ -872,7 +872,7 @@ KNodeTableBase::TableEntryFromOffset(
 
 std::uint64_t
 KNodeTableBase::OffsetFromTableEntry(
-    KTableEntry* TableEntry
+    /* [in] */ KTableEntry* TableEntry
     )
 {
     if (!TableEntry) {
@@ -884,8 +884,8 @@ KNodeTableBase::OffsetFromTableEntry(
 
 std::int32_t
 KNodeTableBase::Compare(
-    const void* SearchRecord,
-    KTableEntry* TableEntry
+    /* [in] */ const void* SearchRecord,
+    /* [in] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -914,8 +914,8 @@ Return Value:
 
 std::int32_t
 KNodeTableBase::Compare(
-    KTableEntry* First,
-    KTableEntry* Second
+    /* [in] */ KTableEntry* First,
+    /* [in] */ KTableEntry* Second
     )
 
 /*++
@@ -944,7 +944,7 @@ Return Value:
 
 void
 KNodeTableBase::BalanceUp(
-    KTableEntry* TableEntry
+    /* [in][out][optional] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -976,7 +976,7 @@ Return Value:
 
 void
 KNodeTableBase::SetHeight(
-    KTableEntry* TableEntry
+    /* [in][out] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -1010,7 +1010,7 @@ Return Value:
 
 void
 KNodeTableBase::Rebalance(
-    KTableEntry* TableEntry
+    /* [in][out] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -1059,7 +1059,7 @@ Return Value:
 
 std::int32_t
 KNodeTableBase::QueryBalance(
-    KTableEntry* TableEntry
+    /* [in][optional] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -1100,7 +1100,7 @@ Return Value:
 
 void
 KNodeTableBase::RotateRight(
-    KTableEntry* TableEntry
+    /* [in][out] */ KTableEntry* TableEntry
     )
 
 /*++
@@ -1146,7 +1146,7 @@ Return Value:
 
 void
 KNodeTableBase::RotateLeft(
-    KTableEntry* TableEntry
+    /* [in][out] */ KTableEntry* TableEntry
     )
 
 /*++

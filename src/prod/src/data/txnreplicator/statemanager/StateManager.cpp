@@ -21,14 +21,14 @@ const KStringView StateManager::InsertOperation = L"Insert";
 const KStringView StateManager::DeleteOperation = L"Delete";
 
 ktl::StatusCode StateManager::Create(
-    PartitionedReplicaId const & traceId,
-    IRuntimeFolders & runtimeFolders,
-    IStatefulPartition & partition,
-    IStateProvider2Factory & stateProviderFactory,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    bool hasPersistedState,
-    KAllocator& allocator,
-    SPtr & result) noexcept
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IRuntimeFolders & runtimeFolders,
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ IStateProvider2Factory & stateProviderFactory,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ bool hasPersistedState,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(STATE_MANAGER_TAG, allocator) StateManager(
         traceId, 
@@ -52,8 +52,8 @@ ktl::StatusCode StateManager::Create(
 }
 
 void StateManager::Initialize(
-    ITransactionalReplicator & transactionalReplicator,
-    ILoggingReplicator & loggingReplicator)
+    /* [in] */ ITransactionalReplicator & transactionalReplicator,
+    /* [in] */ ILoggingReplicator & loggingReplicator)
 {
     ktl::StatusCode status = transactionalReplicator.GetWeakIfRef(transactionalReplicatorWRef_);
     Helper::ThrowIfNecessary(
@@ -73,9 +73,9 @@ void StateManager::Initialize(
 }
 
 Awaitable<ktl::StatusCode> StateManager::OpenAsync(
-    bool completeCheckpoint,
-    bool cleanupRestore,
-    CancellationToken & cancellationToken) noexcept
+    /* [in] */ bool completeCheckpoint,
+    /* [in] */ bool cleanupRestore,
+    /* [in] */ CancellationToken & cancellationToken) noexcept
 {
     ASSERT_IFNOT(openParametersSPtr_ == nullptr, "{0}: Non-empty open parameters", TraceId);
 
@@ -105,8 +105,8 @@ Awaitable<ktl::StatusCode> StateManager::OpenAsync(
 }
 
 Awaitable<void> StateManager::ChangeRoleAsync(
-    FABRIC_REPLICA_ROLE newRole,
-    CancellationToken & cancellationToken)
+    /* [in] */ FABRIC_REPLICA_ROLE newRole,
+    /* [in] */ CancellationToken & cancellationToken)
 {
     ApiEntry();
 
@@ -181,7 +181,7 @@ Awaitable<void> StateManager::ChangeRoleAsync(
     co_return;
 }
 
-Awaitable<ktl::StatusCode> StateManager::CloseAsync(CancellationToken & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> StateManager::CloseAsync(/* [in] */ CancellationToken & cancellationToken) noexcept
 {
     StateManagerEventSource::Events->CloseAsync(
         TracePartitionId,
@@ -206,7 +206,7 @@ Awaitable<ktl::StatusCode> StateManager::CloseAsync(CancellationToken & cancella
 }
 
 ktl::StatusCode StateManager::RegisterStateManagerChangeHandler(
-    IStateManagerChangeHandler& stateManagerChangeHandler) noexcept
+    /* [in] */ IStateManagerChangeHandler& stateManagerChangeHandler) noexcept
 {
     changeHandlerCache_.Put(&stateManagerChangeHandler);
     return STATUS_SUCCESS;
@@ -219,8 +219,8 @@ ktl::StatusCode StateManager::UnRegisterStateManagerChangeHandler() noexcept
 }
 
 ktl::StatusCode StateManager::Get(
-    KUriView const & stateProviderName,
-    IStateProvider2::SPtr & stateProvider) noexcept
+    /* [in] */ KUriView const & stateProviderName,
+    /* [out] */ IStateProvider2::SPtr & stateProvider) noexcept
 {
     // Return NTSTATUS error code SF_STATUS_OBJECT_CLOSED if closed. If not, does not allow the state manager to close before this function is completed.
     ApiEntryReturn();
@@ -261,8 +261,8 @@ ktl::StatusCode StateManager::Get(
 }
 
 ktl::StatusCode StateManager::CreateEnumerator(
-    bool parentsOnly,
-    Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
+    /* [in] */ bool parentsOnly,
+    /* [out] */ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
 {
     // Return NTSTATUS error code SF_STATUS_OBJECT_CLOSED if closed. If not, does not allow the state manager to close before this function is completed.
     ApiEntryReturn();
@@ -285,14 +285,14 @@ ktl::StatusCode StateManager::CreateEnumerator(
 //   8.Lock, Transient Add and Replicate all children
 //   9.Transient Add and Replicate StateProvider, return StateProvider, STATUS_SUCCESS and set alreadyExist to false
 Awaitable<ktl::StatusCode> StateManager::GetOrAddAsync(
-    Transaction & transaction,
-    KUriView const & stateProviderName,
-    KStringView const & stateProviderTypeName,
-    IStateProvider2::SPtr & stateProvider,
-    bool & alreadyExist,
-    OperationData const * const initializationParameters,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ KStringView const & stateProviderTypeName,
+    /* [out] */ IStateProvider2::SPtr & stateProvider,
+    /* [out] */ bool & alreadyExist,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     // Return NTSTATUS error code SF_STATUS_OBJECT_CLOSED if closed. If not, does not allow the state manager to close before this function is completed.
     ApiEntryAsync();
@@ -642,12 +642,12 @@ Awaitable<ktl::StatusCode> StateManager::GetOrAddAsync(
 //   5.Transient Add and Replicate StateProvider
 //
 Awaitable<ktl::StatusCode> StateManager::AddAsync(
-    Transaction & transaction,
-    KUriView const& stateProviderName,
-    KStringView const & stateProviderTypeName,
-    OperationData const * const initializationParameters,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const& stateProviderName,
+    /* [in] */ KStringView const & stateProviderTypeName,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     // Return NTSTATUS error code SF_STATUS_OBJECT_CLOSED if closed. If not, does not allow the state manager to close before this function is completed.
     ApiEntryAsync();
@@ -827,10 +827,10 @@ Awaitable<ktl::StatusCode> StateManager::AddAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::RemoveAsync(
-    Transaction & transaction,
-    KUriView const & stateProviderName,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     // Return NTSTATUS error code SF_STATUS_OBJECT_CLOSED if closed. If not, does not allow the state manager to close before this function is completed.
     ApiEntryAsync();
@@ -914,13 +914,13 @@ Awaitable<ktl::StatusCode> StateManager::RemoveAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::BeginTransactionAsync(
-    Transaction & transaction,
-    std::int64_t stateProviderId,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    FABRIC_SEQUENCE_NUMBER & commitLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -981,12 +981,12 @@ Awaitable<ktl::StatusCode> StateManager::BeginTransactionAsync(
 }
 
 ktl::StatusCode StateManager::BeginTransaction(
-    Transaction& transaction,
-    std::int64_t stateProviderId,
-    OperationData const* const metaData,
-    OperationData const* const undo,
-    OperationData const* const redo,
-    OperationContext const* const operationContext) noexcept
+    /* [in] */ Transaction& transaction,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const* const metaData,
+    /* [in][optional] */ OperationData const* const undo,
+    /* [in][optional] */ OperationData const* const redo,
+    /* [in][optional] */ OperationContext const* const operationContext) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     NamedOperationContext::SPtr namedOperationContextSPtr = nullptr;
@@ -1041,12 +1041,12 @@ ktl::StatusCode StateManager::BeginTransaction(
 }
 
 ktl::StatusCode StateManager::AddOperation(
-    Transaction& transaction,
-    std::int64_t stateProviderId,
-    OperationData const* const metaData,
-    OperationData const* const undo,
-    OperationData const* const redo,
-    OperationContext const* const operationContext) noexcept
+    /* [in] */ Transaction& transaction,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const* const metaData,
+    /* [in][optional] */ OperationData const* const undo,
+    /* [in][optional] */ OperationData const* const redo,
+    /* [in][optional] */ OperationContext const* const operationContext) noexcept
 {
     try
     {
@@ -1101,13 +1101,13 @@ ktl::StatusCode StateManager::AddOperation(
 }
 
 Awaitable<ktl::StatusCode> StateManager::AddOperationAsync(
-    AtomicOperation & atomicOperation,
-    std::int64_t stateProviderId,
-    OperationData const * const metaData,
-    OperationData const * const undo,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    FABRIC_SEQUENCE_NUMBER & commitLsn) noexcept
+    /* [in] */ AtomicOperation & atomicOperation,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const undo,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -1168,12 +1168,12 @@ Awaitable<ktl::StatusCode> StateManager::AddOperationAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::AddOperationAsync(
-    AtomicRedoOperation & atomicRedoOperation,
-    std::int64_t stateProviderId,
-    OperationData const * const metaData,
-    OperationData const * const redo,
-    OperationContext const * const operationContext,
-    FABRIC_SEQUENCE_NUMBER & commitLsn) noexcept
+    /* [in] */ AtomicRedoOperation & atomicRedoOperation,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -1234,12 +1234,12 @@ Awaitable<ktl::StatusCode> StateManager::AddOperationAsync(
 
 #pragma region IStateProviderManager
 Awaitable<ktl::StatusCode> StateManager::ApplyAsync(
-    std::int64_t logicalSequenceNumber,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    OperationData const * const metadataPtr,
-    OperationData const * const dataPtr,
-    TxnReplicator::OperationContext::CSPtr & result) noexcept
+    /* [in] */ std::int64_t logicalSequenceNumber,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in][optional] */ OperationData const * const metadataPtr,
+    /* [in][optional] */ OperationData const * const dataPtr,
+    /* [out] */ TxnReplicator::OperationContext::CSPtr & result) noexcept
 {
     ApiEntryAsync();
 
@@ -1291,7 +1291,7 @@ Awaitable<ktl::StatusCode> StateManager::ApplyAsync(
 }
 
 ktl::StatusCode StateManager::Unlock(
-    OperationContext const& operationContext) noexcept
+    /* [in] */ OperationContext const& operationContext) noexcept
 {
     ApiEntryReturn();
 
@@ -1333,7 +1333,7 @@ ktl::StatusCode StateManager::Unlock(
 }
 
 ktl::StatusCode StateManager::PrepareCheckpoint(
-    FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
+    /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     ApiEntryReturn();
 
@@ -1376,7 +1376,7 @@ ktl::StatusCode StateManager::PrepareCheckpoint(
 }
 
 Awaitable<ktl::StatusCode> StateManager::PerformCheckpointAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -1413,7 +1413,7 @@ Awaitable<ktl::StatusCode> StateManager::PerformCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::CompleteCheckpointAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -1462,8 +1462,8 @@ Awaitable<ktl::StatusCode> StateManager::CompleteCheckpointAsync(
 //   1.Backup the state manager's checkpoint
 //   2.Backup all active state providers checkpoints
 ktl::Awaitable<ktl::StatusCode> StateManager::BackupCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -1502,8 +1502,8 @@ ktl::Awaitable<ktl::StatusCode> StateManager::BackupCheckpointAsync(
 //   3.Restore on state manager
 //   4.Restore on state providers
 ktl::Awaitable<ktl::StatusCode> StateManager::RestoreCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -1603,8 +1603,8 @@ ktl::Awaitable<ktl::StatusCode> StateManager::RestoreCheckpointAsync(
 
 // Restore all state providers
 ktl::Awaitable<ktl::StatusCode> StateManager::RestoreStateProvidersAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntry();
 
@@ -1644,11 +1644,11 @@ ktl::Awaitable<ktl::StatusCode> StateManager::RestoreStateProvidersAsync(
 #pragma endregion 
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnLocalStateAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    OperationData const * const metadataPtr,
-    OperationData const * const dataPtr)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in][optional] */ OperationData const * const metadataPtr,
+    /* [in][optional] */ OperationData const * const dataPtr)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -1766,11 +1766,11 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnLocalStateAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnPrimaryAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metdataOperationData,
-    OperationData const * const dataPtr)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metdataOperationData,
+    /* [in] */ OperationData const * const dataPtr)
 {
     ASSERT_IFNOT(
         metdataOperationData.ApplyType == ApplyType::Insert || metdataOperationData.ApplyType == ApplyType::Delete,
@@ -1819,12 +1819,12 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnPrimaryAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnPrimaryInsertAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metdataOperationData,
-    RedoOperationData const & redoOperationData,
-    Metadata & metadata)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metdataOperationData,
+    /* [in] */ RedoOperationData const & redoOperationData,
+    /* [in] */ Metadata & metadata)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -1856,11 +1856,11 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnPrimaryInsertAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnPrimaryDeleteAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const& transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const& metdataOperationData,
-    Metadata & metadata)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const& transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const& metdataOperationData,
+    /* [in] */ Metadata & metadata)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -1896,10 +1896,10 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnPrimaryDeleteAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnFalseProgressAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metdataOperationData)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metdataOperationData)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -1989,11 +1989,11 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnFalseProgressAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnSecondaryAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metadataOperationData,
-    OperationData const * const dataPtr)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metadataOperationData,
+    /* [in] */ OperationData const * const dataPtr)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -2031,11 +2031,11 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnSecondaryAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnSecondaryInsertAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metadataOperationData,
-    RedoOperationData const & redoOperationData)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metadataOperationData,
+    /* [in] */ RedoOperationData const & redoOperationData)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -2235,10 +2235,10 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnSecondaryInsertAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnSecondaryDeleteAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metadataOperationData)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metadataOperationData)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -2360,11 +2360,11 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnSecondaryDeleteAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metadataOperationData,
-    OperationData const * const dataPtr)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metadataOperationData,
+    /* [in] */ OperationData const * const dataPtr)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -2418,11 +2418,11 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryInsertAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const& transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const& metadataOperationData,
-    RedoOperationData const& redoOperationData)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const& transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const& metadataOperationData,
+    /* [in] */ RedoOperationData const& redoOperationData)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -2608,10 +2608,10 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryInsertAsync(
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryRemoveAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    MetadataOperationData const & metdataOperationData)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ MetadataOperationData const & metdataOperationData)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -2699,7 +2699,7 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryRemoveAsync(
     co_return transactionContext.RawPtr();
 }
 
-ktl::StatusCode StateManager::UnlockOnLocalState(NamedOperationContext const & namedOperationContext) noexcept
+ktl::StatusCode StateManager::UnlockOnLocalState(/* [in] */ NamedOperationContext const & namedOperationContext) noexcept
 {
     const StateManagerTransactionContext& transactionContext = dynamic_cast<StateManagerTransactionContext const &>(*namedOperationContext.OperationContextCSPtr);
 
@@ -2733,12 +2733,12 @@ FABRIC_REPLICA_ROLE StateManager::GetCurrentRole() const noexcept
 }
 
 Awaitable<OperationContext::CSPtr> StateManager::ApplyAsync(
-    FABRIC_SEQUENCE_NUMBER applyLSN,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    std::int64_t stateProviderId,
-    OperationData const * const metadataPtr,
-    OperationData const * const dataPtr)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER applyLSN,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const * const metadataPtr,
+    /* [in][optional] */ OperationData const * const dataPtr)
 {
     ApiEntry();
 
@@ -2809,8 +2809,8 @@ void StateManager::OnServiceClose()
 }
 
 ktl::StatusCode StateManager::CreateInternalEnumerator(
-    bool parentsOnly,
-    Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
+    /* [in] */ bool parentsOnly,
+    /* [out] */ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     ConcurrentDictionary<KUri::CSPtr, IStateProvider2::SPtr>::SPtr result;
@@ -2878,10 +2878,10 @@ ktl::StatusCode StateManager::CreateInternalEnumerator(
 }
 
 KString::CSPtr StateManager::CreateReplicaFolderPath(
-    wchar_t const * workFolder,
-    KGuid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    KAllocator & allocator)
+    /* [in] */ wchar_t const * workFolder,
+    /* [in] */ KGuid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ KAllocator & allocator)
 {
     ASSERT_IF(workFolder == nullptr, "{0}:{1} workFolder cannot be nullptr", Common::Guid(partitionId), replicaId);
     ASSERT_IF(wcslen(workFolder) == 0, "{0}:{1} workFolder cannot be empty", Common::Guid(partitionId), replicaId);
@@ -3040,7 +3040,7 @@ Task StateManager::OnServiceCloseAsync() noexcept
     co_return;
 }
 
-Awaitable<void> StateManager::CleanUpIncompleteRestoreAsync(CancellationToken const & cancellationToken)
+Awaitable<void> StateManager::CleanUpIncompleteRestoreAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -3097,7 +3097,7 @@ Awaitable<void> StateManager::CleanUpIncompleteRestoreAsync(CancellationToken co
 }
 
 Awaitable<ktl::StatusCode> StateManager::OpenStateProvidersAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -3138,8 +3138,8 @@ Awaitable<ktl::StatusCode> StateManager::OpenStateProvidersAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::ChangeRoleOnStateProvidersAsync(
-    FABRIC_REPLICA_ROLE newRole,
-    CancellationToken const& cancellationToken) noexcept
+    /* [in] */ FABRIC_REPLICA_ROLE newRole,
+    /* [in] */ CancellationToken const& cancellationToken) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -3233,7 +3233,7 @@ static std::uint64_t ElapsedMilliseconds(std::chrono::steady_clock::time_point s
 // 2. Start closing all above state providers. (ApiDispatcher ensures close is failure free).
 // 3. Await the in-flight closes.
 Awaitable<ktl::StatusCode> StateManager::CloseStateProvidersAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -3336,7 +3336,7 @@ void StateManager::AbortStateProviders() noexcept
 }
 
 Awaitable<ktl::StatusCode> StateManager::RecoverStateProvidersAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -3357,7 +3357,7 @@ Awaitable<ktl::StatusCode> StateManager::RecoverStateProvidersAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::RemoveStateOnStateProvidersAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -3386,7 +3386,7 @@ Awaitable<ktl::StatusCode> StateManager::RemoveStateOnStateProvidersAsync(
     co_return co_await Data::Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitables);
 }
 
-Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     Common::Stopwatch stopwatch;
     stopwatch.Start();
@@ -3510,9 +3510,9 @@ void StateManager::BeginSetCurrentLocalState()
 }
 
 Awaitable<void> StateManager::SetCurrentLocalStateAsync(
-    std::int64_t stateRecordNumber,
-    OperationData const & data,
-    CancellationToken const & cancellationToken)
+    /* [in] */ std::int64_t stateRecordNumber,
+    /* [in] */ OperationData const & data,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     ApiEntry();
 
@@ -3531,8 +3531,8 @@ Awaitable<void> StateManager::SetCurrentLocalStateAsync(
 }
 
 Awaitable<void> StateManager::CopyToLocalStateAsync(
-    SerializableMetadata const & serializableMetadata,
-    CancellationToken const& cancellationToken)
+    /* [in] */ SerializableMetadata const & serializableMetadata,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     // MCoskun: This is redundant because this is always called from State Manager. 
     // However, I am adding it because below logic takes a dependency on this (see the comment on closing state providers.)
@@ -3766,7 +3766,7 @@ Awaitable<void> StateManager::CopyToLocalStateAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::EndSettingCurrentLocalStateAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -3780,8 +3780,8 @@ Awaitable<ktl::StatusCode> StateManager::EndSettingCurrentLocalStateAsync(
 }
 
 ktl::StatusCode StateManager::GetChildren(
-    IStateProvider2 & root,
-    Children & children) noexcept
+    /* [in] */ IStateProvider2 & root,
+    /* [in][out] */ Children & children) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -3863,8 +3863,8 @@ ktl::StatusCode StateManager::GetChildren(
 }
 
 ktl::StatusCode StateManager::SingleOperationTransactionAbortUnlock(
-    std::int64_t stateProviderId,
-    OperationContext const & operationContext) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ OperationContext const & operationContext) noexcept
 {
     ApiEntryReturn();
 
@@ -3896,8 +3896,8 @@ ktl::StatusCode StateManager::SingleOperationTransactionAbortUnlock(
 }
 
 ktl::StatusCode StateManager::ErrorIfStateProviderIsNotRegistered(
-    std::int64_t stateProviderId,
-    std::int64_t transactionId) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t transactionId) noexcept
 {
     ApiEntryReturn();
 
@@ -3905,16 +3905,16 @@ ktl::StatusCode StateManager::ErrorIfStateProviderIsNotRegistered(
 }
 
 [[nodiscard]] Awaitable<ktl::StatusCode> StateManager::AddSingleAsync(
-    Transaction & transaction,
-    KUri const& stateProviderName,
-    KString const & stateProviderTypeName,
-    OperationData const * const initializationParameters,
-    IStateProvider2 & stateProvider,
-    std::int64_t stateProviderId,
-    bool shouldAcquireLock,
-    std::int64_t parentId,
-    Common::TimeSpan const& timeout,
-    CancellationToken const& cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUri const& stateProviderName,
+    /* [in] */ KString const & stateProviderTypeName,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [in] */ IStateProvider2 & stateProvider,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ bool shouldAcquireLock,
+    /* [in] */ std::int64_t parentId,
+    /* [in] */ Common::TimeSpan const& timeout,
+    /* [in] */ CancellationToken const& cancellationToken) noexcept
 {   
     ApiEntryAsync();
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
@@ -4086,10 +4086,10 @@ ktl::StatusCode StateManager::ErrorIfStateProviderIsNotRegistered(
 
 // Note: CheckReturn: Return value v must not be ignored by callers of this function.
 [[nodiscard]] Awaitable<ktl::StatusCode> StateManager::RemoveSingleAsync(
-    Transaction & transaction,
-    KUri const & stateProviderName,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUri const & stateProviderName,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
@@ -4287,11 +4287,11 @@ ktl::StatusCode StateManager::ErrorIfStateProviderIsNotRegistered(
 }
 
 Awaitable<ktl::StatusCode> StateManager::ReplicateAsync(
-    Transaction & transaction,
-    OperationData const & metadataOperationData,
-    OperationData const * const redoOperationData,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ OperationData const & metadataOperationData,
+    /* [in] */ OperationData const * const redoOperationData,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -4363,9 +4363,9 @@ Awaitable<ktl::StatusCode> StateManager::ReplicateAsync(
 }
 
 void StateManager::ReleaseLockAndThrowIfOnFailure(
-    std::int64_t transactionId,
-    StateManagerLockContext& stateManagerLockContext,
-    ktl::StatusCode status) const
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ StateManagerLockContext& stateManagerLockContext,
+    /* [in] */ ktl::StatusCode status) const
 {
     if (ktl::status::succeeded(status) == false)
     {
@@ -4397,9 +4397,9 @@ void StateManager::ReleaseLockAndThrowIfOnFailure(
 // 4. Throw if it is TransientDeleted and the transaction can see this uncommitted change when checkForDeleting marked true
 //
 ktl::StatusCode StateManager::IsRegistered(
-    std::int64_t stateProviderId,
-    bool checkForDeleting,
-    std::int64_t transactionId) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ bool checkForDeleting,
+    /* [in] */ std::int64_t transactionId) noexcept
 {
     // If it is the state manager operation, then it should not throw exception because the
     // state manager is conceptually registered by default.
@@ -4453,8 +4453,8 @@ ktl::StatusCode StateManager::IsRegistered(
 }
 
 [[nodiscard]] ktl::StatusCode StateManager::CheckIfNameIsValid(
-    KUriView const & stateProviderName,
-    bool stateManagerNameAllowed) const noexcept
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ bool stateManagerNameAllowed) const noexcept
 {
     if (stateProviderName.IsEmpty() == true)
     {
@@ -4500,7 +4500,7 @@ ktl::StatusCode StateManager::IsRegistered(
     return STATUS_SUCCESS;
 }
 
-[[nodiscard]] ktl::StatusCode StateManager::CheckIfReadable(KUriView const & stateProviderName) const noexcept
+[[nodiscard]] ktl::StatusCode StateManager::CheckIfReadable(/* [in] */ KUriView const & stateProviderName) const noexcept
 {
     FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus;
     ktl::StatusCode status = partitionSPtr_->GetReadStatus(&readStatus);
@@ -4546,9 +4546,9 @@ ktl::StatusCode StateManager::IsRegistered(
 // If write status is granted, or revoked due to potentially transient cases, let the write start.
 // If not primary, return NTSTATUS error code.
 ktl::StatusCode StateManager::CheckIfWritable(
-    Common::StringLiteral const & apiName,
-    Transaction const & transaction,
-    KUriView const & stateProviderName) const noexcept
+    /* [in] */ Common::StringLiteral const & apiName,
+    /* [in] */ Transaction const & transaction,
+    /* [in] */ KUriView const & stateProviderName) const noexcept
 {
     FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus;
     ktl::StatusCode status = partitionSPtr_->GetWriteStatus(&writeStatus);
@@ -4593,8 +4593,8 @@ ILoggingReplicator::SPtr StateManager::GetReplicator() const
 }
 
 void StateManager::TraceException(
-    wstring const & message,
-    Exception const & exception) const noexcept
+    /* [in] */ wstring const & message,
+    /* [in] */ Exception const & exception) const noexcept
 {
     StateManagerEventSource::Events->Error(
         TracePartitionId,
@@ -4604,9 +4604,9 @@ void StateManager::TraceException(
 }
 
 void StateManager::TraceException(
-    std::int64_t stateProviderID,
-    Common::WStringLiteral const & message,
-    Exception const & exception) const noexcept
+    /* [in] */ std::int64_t stateProviderID,
+    /* [in] */ Common::WStringLiteral const & message,
+    /* [in] */ Exception const & exception) const noexcept
 { 
     StateManagerEventSource::Events->ISP2_ApiError(
         TracePartitionId,
@@ -4617,8 +4617,8 @@ void StateManager::TraceException(
 }
 
 void StateManager::TraceError(
-    wstring const & message,
-    ktl::StatusCode status) const noexcept
+    /* [in] */ wstring const & message,
+    /* [in] */ ktl::StatusCode status) const noexcept
 {
     StateManagerEventSource::Events->Error(
         TracePartitionId,
@@ -4628,8 +4628,8 @@ void StateManager::TraceError(
 }
 
 Awaitable<void> StateManager::InitializeStateProvidersAsync(
-    Metadata & metadata,
-    bool shouldMetadataBeAdded)
+    /* [in] */ Metadata & metadata,
+    /* [in] */ bool shouldMetadataBeAdded)
 {
     ApiEntry();
 
@@ -4757,7 +4757,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
 }
 
 std::vector<Metadata::SPtr> StateManager::InitializeStateProvidersInOrder(
-    Metadata & metadata)
+    /* [in] */ Metadata & metadata)
 {
     KSharedArray<IStateProvider2::SPtr>::SPtr children;
     metadataManagerSPtr_->GetChildren(metadata.StateProviderId, children);
@@ -4780,7 +4780,7 @@ std::vector<Metadata::SPtr> StateManager::InitializeStateProvidersInOrder(
 }
 
 ktl::StatusCode StateManager::PrepareCheckpointOnStateProviders(
-    FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
+    /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     try
     {
@@ -4791,7 +4791,7 @@ ktl::StatusCode StateManager::PrepareCheckpointOnStateProviders(
 }
 
 Awaitable<ktl::StatusCode> StateManager::PerformCheckpointOnStateProvidersAsync(
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -4814,7 +4814,7 @@ Awaitable<ktl::StatusCode> StateManager::PerformCheckpointOnStateProvidersAsync(
 }
 
 Awaitable<ktl::StatusCode> StateManager::CompleteCheckpointOnStateProvidersAsync(
-    CancellationToken const& cancellationToken) noexcept
+    /* [in] */ CancellationToken const& cancellationToken) noexcept
 {
     std::vector<Metadata::CSPtr> stateProviders;
     try { stateProviders = checkpointManagerSPtr_->GetCopyOrCheckpointActiveList(); }
@@ -4823,8 +4823,8 @@ Awaitable<ktl::StatusCode> StateManager::CompleteCheckpointOnStateProvidersAsync
 }
 
 void StateManager::AddChildrenToList(
-    Metadata & metadata,
-    std::vector<Metadata::SPtr>& children)
+    /* [in] */ Metadata & metadata,
+    /* [in][out] */ std::vector<Metadata::SPtr>& children)
 {
     children.emplace_back(&metadata);
 
@@ -4840,7 +4840,7 @@ void StateManager::AddChildrenToList(
     }
 }
 
-KString::CSPtr StateManager::CreateStateProviderWorkDirectory(std::int64_t stateProviderId)
+KString::CSPtr StateManager::CreateStateProviderWorkDirectory(/* [in] */ std::int64_t stateProviderId)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     KString::CSPtr stateProviderWorkDirectory = GetStateProviderWorkDirectory(stateProviderId);
@@ -4888,9 +4888,9 @@ KString::CSPtr StateManager::CreateStateProviderWorkDirectory(std::int64_t state
 }
 
 ktl::StatusCode StateManager::UpgradeStateProviderFolderFrom0to1IfNecessary(
-    std::int64_t stateProviderId,
-    KString const & destination,
-    bool & isMoved) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ KString const & destination,
+    /* [out] */ bool & isMoved) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -4930,8 +4930,8 @@ ktl::StatusCode StateManager::UpgradeStateProviderFolderFrom0to1IfNecessary(
 
 // Version 0 format: ~work/<pid>_<rid>_<spid>
 ktl::StatusCode StateManager::GetVersion0StateProviderFolderPath(
-    std::int64_t stateProviderId,
-    wstring & path) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [out] */ wstring & path) noexcept
 {
     ASSERT_IFNOT(path.empty(), "{0}: Input path must be empty. {1}", TraceId, path);
 
@@ -4951,7 +4951,7 @@ ktl::StatusCode StateManager::GetVersion0StateProviderFolderPath(
     return STATUS_SUCCESS;
 }
 
-KString::CSPtr StateManager::GetStateProviderWorkDirectory(std::int64_t stateProviderId) const
+KString::CSPtr StateManager::GetStateProviderWorkDirectory(/* [in] */ std::int64_t stateProviderId) const
 {
     KLocalString<20> stateProviderIdString;
     bool boolStatus = stateProviderIdString.FromLONGLONG(stateProviderId);
@@ -4965,7 +4965,7 @@ KString::CSPtr StateManager::GetStateProviderWorkDirectory(std::int64_t statePro
     return folderName.RawPtr();
 }
 
-bool StateManager::TryDeleteStateProviderWorkDirectory(std::int64_t stateProviderId)
+bool StateManager::TryDeleteStateProviderWorkDirectory(/* [in] */ std::int64_t stateProviderId)
 {
     KString::CSPtr directory(GetStateProviderWorkDirectory(stateProviderId));
 
@@ -5035,7 +5035,7 @@ std::int64_t StateManager::CreateStateProviderId() noexcept
     return stateProviderId;
 }
 
-void StateManager::UpdateLastStateProviderId(std::int64_t id) noexcept
+void StateManager::UpdateLastStateProviderId(/* [in] */ std::int64_t id) noexcept
 {
     K_LOCK_BLOCK(stateProviderIdLock_)
     {
@@ -5054,7 +5054,7 @@ void StateManager::UpdateLastStateProviderId(std::int64_t id) noexcept
 // 3. Mark and delete the persisted state of state providers whose LSN < SafeLSN and close them.
 // 4. Remove marked stale state providers from the stale list and copy snap.
 Awaitable<void> StateManager::CleanUpMetadataAsync(
-    CancellationToken const & cancellationToken)
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     ApiEntry();
 
@@ -5296,7 +5296,7 @@ void StateManager::ReleaseChangeRoleLock() noexcept
 }
 
 ktl::Awaitable<void> StateManager::CloseOpenedStateProviderOnFailureAsync(
-    Metadata & metadata) noexcept
+    /* [in] */ Metadata & metadata) noexcept
 {
     ktl::StatusCode closeStatus = co_await apiDispatcher_->CloseAsync(
         metadata,
@@ -5311,8 +5311,8 @@ ktl::Awaitable<void> StateManager::CloseOpenedStateProviderOnFailureAsync(
 }
 
  ktl::StatusCode StateManager::Copy(
-     KUriView const & uriView,
-     KUri::CSPtr & outStateProviderName) const noexcept
+     /* [in] */ KUriView const & uriView,
+     /* [out] */ KUri::CSPtr & outStateProviderName) const noexcept
 {
     // #9022212 KUri.Create to support const KUriView
     KUriView & tmpUriView = const_cast<KUriView &>(uriView);
@@ -5333,8 +5333,8 @@ ktl::Awaitable<void> StateManager::CloseOpenedStateProviderOnFailureAsync(
 }
 
 ktl::StatusCode StateManager::Copy(
-    KStringView const & stringView,
-    KString::CSPtr & outString) const noexcept
+    /* [in] */ KStringView const & stringView,
+    /* [out] */ KString::CSPtr & outString) const noexcept
 {
     KString::SPtr copyString;
     ktl::StatusCode status = KString::Create(copyString, GetThisAllocator(), stringView);
@@ -5353,8 +5353,8 @@ ktl::StatusCode StateManager::Copy(
 }
 
 ktl::StatusCode StateManager::GetCurrentState(
-    FABRIC_REPLICA_ID targetReplicaId,
-    OperationDataStream::SPtr & result) noexcept
+    /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
+    /* [out] */ OperationDataStream::SPtr & result) noexcept
 {
     ApiEntryReturn();
 
@@ -5392,8 +5392,8 @@ ktl::Awaitable<ktl::StatusCode> StateManager::BeginSettingCurrentStateAsync() no
 }
 
 Awaitable<ktl::StatusCode> StateManager::SetCurrentStateAsync(
-    std::int64_t stateRecordNumber,
-    OperationData const & data) noexcept
+    /* [in] */ std::int64_t stateRecordNumber,
+    /* [in] */ OperationData const & data) noexcept
 {
     ApiEntryAsync();
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
@@ -5506,7 +5506,7 @@ Awaitable<ktl::StatusCode> StateManager::EndSettingCurrentState() noexcept
 // 3. Call OnRebuilt
 // Assumption: Input state providers enumerator is parents only.
 ktl::StatusCode StateManager::NotifyStateManagerStateChanged(
-    Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>> & stateProviders) noexcept
+    /* [in] */ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>> & stateProviders) noexcept
 {
     // If there is no registered handler, return.
     IStateManagerChangeHandler::SPtr eventHandler = changeHandlerCache_.Get();
@@ -5543,11 +5543,11 @@ ktl::StatusCode StateManager::NotifyStateManagerStateChanged(
 // 3. Get TransactionalReplicator to be passed in as "source"
 // 4. Call OnAdded | OnRemoved.
 ktl::StatusCode StateManager::NotifyStateManagerStateChanged(
-    TransactionBase const & transactionBase,
-    KUri const & name,
-    IStateProvider2 & stateProvider,
-    std::int64_t parentStateProviderId,
-    NotifyStateManagerChangedAction::Enum action) noexcept
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ KUri const & name,
+    /* [in] */ IStateProvider2 & stateProvider,
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in] */ NotifyStateManagerChangedAction::Enum action) noexcept
 {
     // Avoid the lock if not necessary
     if (parentStateProviderId != Constants::EmptyStateProviderId)
@@ -5596,12 +5596,12 @@ ktl::StatusCode StateManager::NotifyStateManagerStateChanged(
 #pragma endregion Notifications
 
 FAILABLE StateManager::StateManager(
-    PartitionedReplicaId const & traceId,
-    IRuntimeFolders & runtimeFolders,
-    IStatefulPartition & partition,
-    IStateProvider2Factory & stateProviderFactory,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    bool hasPersistedState) noexcept
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IRuntimeFolders & runtimeFolders,
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ IStateProvider2Factory & stateProviderFactory,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ bool hasPersistedState) noexcept
     : KAsyncServiceBase()
     , KWeakRefType<StateManager>()
     , PartitionedReplicaTraceComponent(traceId)

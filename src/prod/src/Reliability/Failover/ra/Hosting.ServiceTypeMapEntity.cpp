@@ -32,7 +32,7 @@ ServiceTypeMapEntity::ServiceTypeMapEntity(
 void ServiceTypeMapEntity::OnRegistrationAdded(
     std::wstring const &,
     Hosting2::ServiceTypeRegistrationSPtr const & registration,
-    bool & isSendRequired)
+    /* [out] */ bool & isSendRequired)
 {
     ASSERT_IF(id_ != registration->ServiceTypeId, "ServiceTypeId must match {0}", id_);
 
@@ -55,7 +55,7 @@ void ServiceTypeMapEntity::OnRegistrationAdded(
 
 void ServiceTypeMapEntity::OnRegistrationRemoved(
     std::wstring const &,
-    bool & isDeleteRequired)
+    /* [out] */ bool & isDeleteRequired)
 {
     isDeleteRequired = false;
 

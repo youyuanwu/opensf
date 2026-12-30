@@ -21,31 +21,31 @@ namespace Data
         public:
             static ktl::StatusCode
                 Create(
-                    KAllocator& allocator,
-                    LockManager::SPtr& result);
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ LockManager::SPtr& result);
 
             ktl::Awaitable<void> OpenAsync() noexcept;
             ktl::Awaitable<void> CloseAsync() noexcept;
 
             ktl::Awaitable<void> AcquirePrimeLockAsync(
-                LockMode::Enum lockMode,
-                Common::TimeSpan timeout
+                /* [in] */ LockMode::Enum lockMode,
+                /* [in] */ Common::TimeSpan timeout
             /*, ktl::CancellationToken*/);
 
             void ReleasePrimeLock(
-                LockMode::Enum lockMode);
+                /* [in] */ LockMode::Enum lockMode);
 
             ktl::Awaitable<KSharedPtr<LockControlBlock>> AcquireLockAsync(
-                std::int64_t owner,
-                std::uint64_t resourceNameHash,
-                LockMode::Enum mode,
-                Common::TimeSpan timeout);
+                /* [in] */ std::int64_t owner,
+                /* [in] */ std::uint64_t resourceNameHash,
+                /* [in] */ LockMode::Enum mode,
+                /* [in] */ Common::TimeSpan timeout);
 
-            UnlockStatus::Enum ReleaseLock(LockControlBlock& acquiredLock);
+            UnlockStatus::Enum ReleaseLock(/* [in] */ LockControlBlock& acquiredLock);
 
-            bool ExpireLock(LockControlBlock& lockControlBlockSPtr);
+            bool ExpireLock(/* [in] */ LockControlBlock& lockControlBlockSPtr);
 
-            bool IsShared(LockMode::Enum mode);
+            bool IsShared(/* [in] */ LockMode::Enum mode);
 
         protected:
             void OnServiceOpen() override;
@@ -66,24 +66,24 @@ namespace Data
             void Close();
 
             bool IsCompatible(
-                LockMode::Enum modeRequested,
-                LockMode::Enum modeGranted);
+                /* [in] */ LockMode::Enum modeRequested,
+                /* [in] */ LockMode::Enum modeGranted);
 
             LockMode::Enum ConvertToMaxLockMode(
-                LockMode::Enum modeRequested,
-                LockMode::Enum modeGranted);
+                /* [in] */ LockMode::Enum modeRequested,
+                /* [in] */ LockMode::Enum modeGranted);
 
             void RecomputeLockGrantees(
-                LockHashValue& lockHashValue,
-                LockControlBlock & releasedLockControlBlock,
-                bool isExpired);
+                /* [in] */ LockHashValue& lockHashValue,
+                /* [in] */ LockControlBlock & releasedLockControlBlock,
+                /* [in] */ bool isExpired);
 
-            void ClearLocks(std::uint32_t lockHashTableIndex);
-            ktl::Task ClearLocksInBackground(std::uint32_t lockHashTableIndex);
+            void ClearLocks(/* [in] */ std::uint32_t lockHashTableIndex);
+            ktl::Task ClearLocksInBackground(/* [in] */ std::uint32_t lockHashTableIndex);
 
             void ValidateLockResourceControlBlock(
-                LockResourceControlBlock & lockResourceControlBlock,
-                LockControlBlock & releasedLock);
+                /* [in] */ LockResourceControlBlock & lockResourceControlBlock,
+                /* [in] */ LockControlBlock & releasedLock);
 
             static constexpr std::uint32_t lockHashTableCount_ = 12;
             ReaderWriterAsyncLock::SPtr tableLockSPtr_;

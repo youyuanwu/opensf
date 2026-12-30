@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ProcessInfrastructureTaskContextAsyncOperation(
-                RolloutManager &,
-                InfrastructureTaskContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ InfrastructureTaskContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

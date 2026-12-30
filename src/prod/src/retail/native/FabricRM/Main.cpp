@@ -22,7 +22,7 @@ using namespace Management::RepairManager;
 StringLiteral const TraceComponent("RepairManagerServiceMain");
 
 #if !defined(PLATFORM_UNIX)
-void WaitForDebugger(int argc, wchar_t* argv[])
+void WaitForDebugger(int argc, /* [in][size_is(argc)] */ wchar_t* argv[])
 {
     bool waitForDebugger = false;
 
@@ -47,7 +47,7 @@ void WaitForDebugger(int argc, wchar_t* argv[])
     }
 }
 
-int __cdecl wmain(int argc, wchar_t* argv[])
+int __cdecl wmain(int argc, /* [in][size_is(argc)] */ wchar_t* argv[])
 #else
 int main(int argc, char* argv[])
 #endif

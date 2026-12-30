@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessServiceExistsRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
@@ -30,12 +30,12 @@ namespace Naming
         void HandleRequestFromDisk(Common::AsyncOperationSPtr const &);  
 
         Common::ErrorCode GetUserServiceMetadata(
-            UserServiceState::Enum &,
-            PartitionedServiceDescriptor & metadata);
+            /* [out] */ UserServiceState::Enum &,
+            /* [out] */ PartitionedServiceDescriptor & metadata);
 
         Common::ErrorCode InternalGetUserServiceStateAtNameOwner(
             TransactionSPtr const &, 
-            UserServiceState::Enum & serviceState);
+            /* [out] */ UserServiceState::Enum & serviceState);
 
         void SetServiceDoesNotExistReply();
     };

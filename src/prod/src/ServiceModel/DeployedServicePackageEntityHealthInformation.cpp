@@ -84,9 +84,9 @@ std::wstring const & DeployedServicePackageEntityHealthInformation::get_EntityId
 }
 
 ErrorCode DeployedServicePackageEntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto deployedServicePackageHealthReport = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_REPORT>();
     deployedServicePackageHealthReport->ApplicationName = heap.AddString(applicationName_);
@@ -108,8 +108,8 @@ ErrorCode DeployedServicePackageEntityHealthInformation::ToPublicApi(
 
 ErrorCode DeployedServicePackageEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    HealthInformation & commonHealthInformation,
-    AttributeList & attributes)
+    /* [in][out] */ HealthInformation & commonHealthInformation,
+    /* [out] */ AttributeList & attributes)
 {
     kind_ = healthReport.Kind;
 

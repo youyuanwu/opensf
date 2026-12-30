@@ -157,8 +157,8 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_CONTAINER_DESCRIPTION & fabricContainerDescription) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_CONTAINER_DESCRIPTION & fabricContainerDescription) const;
 
 #if !defined(PLATFORM_UNIX)
         FABRIC_FIELDS_30(applicationName_, containerName_, deploymentFolder_, isolationMode_,

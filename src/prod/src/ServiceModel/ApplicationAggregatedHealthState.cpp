@@ -42,8 +42,8 @@ ApplicationAggregatedHealthState::~ApplicationAggregatedHealthState()
 }
 
 Common::ErrorCode ApplicationAggregatedHealthState::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_HEALTH_STATE & publicApplicationAggregatedHealthState) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_HEALTH_STATE & publicApplicationAggregatedHealthState) const
 {
     // Entity information
     publicApplicationAggregatedHealthState.ApplicationName = heap.AddString(applicationName_);
@@ -71,7 +71,7 @@ Common::ErrorCode ApplicationAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ApplicationAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ApplicationAggregatedHealthState::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ApplicationAggregatedHealthState({0}: {1})", applicationName_, aggregatedHealthState_);
 }

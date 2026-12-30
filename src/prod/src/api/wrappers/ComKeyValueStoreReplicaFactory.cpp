@@ -45,10 +45,10 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
     /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsPublicSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
     /* [in] */ void *localStoreSettings,
-    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [in][optional] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in][optional] */ IFabricSecondaryEventHandler *secondaryEventHandler,
     /* [in] */ IClientFactoryPtr const & clientFactory,
-    /* [retval][out] */ void **keyValueStore)
+    /* [retval][out][nullable_result] */ void **keyValueStore)
 {
     (void)riid;
 
@@ -114,9 +114,9 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *storeSettings,
     /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
-    /* [retval][out] */ void **keyValueStore)
+    /* [in][optional] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in][optional] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [retval][out][nullable_result] */ void **keyValueStore)
 {
     (void)riid;
 
@@ -169,7 +169,7 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
 
 HRESULT ComKeyValueStoreReplicaFactory::GetValidatedSettings(
     const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    FABRIC_REPLICATOR_SETTINGS & result)
+    /* [out] */ FABRIC_REPLICATOR_SETTINGS & result)
 {
     if (replicatorSettings != NULL)
     {

@@ -14,7 +14,7 @@ using namespace Common;
 
 namespace Store
 {
-    ErrorCode ReplicatedStore::ChangeRoleAsyncOperation::End(AsyncOperationSPtr const & operation, ::FABRIC_REPLICA_ROLE & newRole)
+    ErrorCode ReplicatedStore::ChangeRoleAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ ::FABRIC_REPLICA_ROLE & newRole)
     {
         auto casted = AsyncOperation::End<ChangeRoleAsyncOperation>(operation);
 

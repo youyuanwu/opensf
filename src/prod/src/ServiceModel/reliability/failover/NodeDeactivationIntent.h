@@ -27,7 +27,7 @@ namespace Reliability
             RemoveNode = 4,
         };
 
-        Common::ErrorCode FromPublic(FABRIC_NODE_DEACTIVATION_INTENT pulbicDeactivationIntent, Enum & deactivationIntent);
+        Common::ErrorCode FromPublic(FABRIC_NODE_DEACTIVATION_INTENT pulbicDeactivationIntent, /* [out] */ Enum & deactivationIntent);
 
         FABRIC_NODE_DEACTIVATION_INTENT ToPublic(Enum deactivationIntent);
 

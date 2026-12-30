@@ -30,7 +30,7 @@ namespace Data
                 return isEnlistedTransaction_;
             }
 
-            void set_IsEnlistedTransaction(bool value)
+            void set_IsEnlistedTransaction(/* [in] */ bool value)
             {
                 isEnlistedTransaction_ = value;
             }
@@ -42,7 +42,7 @@ namespace Data
                 return strongRef;
             }
 
-            void set_childTransactionRecord(TransactionLogRecord & value)
+            void set_childTransactionRecord(/* [in] */ TransactionLogRecord & value)
             {
                 childTransactionRecord_ = value.GetWeakRef();
             }
@@ -53,7 +53,7 @@ namespace Data
                 return parentTransactionRecord_;
             }
 
-            void set_parentTransactionRecord(TransactionLogRecord * const value)
+            void set_parentTransactionRecord(/* [in][optional] */ TransactionLogRecord * const value)
             {
                 parentTransactionRecord_ = value;
             }
@@ -75,40 +75,40 @@ namespace Data
                 return transactionBase_->get_TransactionId();
             }
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
-            static std::uint32_t CalculateDiskWriteSize(Utilities::OperationData const * const data);
-            static std::uint32_t CalculateWireSize(Utilities::OperationData const * const data);
+            static std::uint32_t CalculateDiskWriteSize(/* [in][optional] */ Utilities::OperationData const * const data);
+            static std::uint32_t CalculateWireSize(/* [in][optional] */ Utilities::OperationData const * const data);
 
             TransactionLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                TransactionLogRecord & invalidTransactionLog);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ TransactionLogRecord & invalidTransactionLog);
 
             TransactionLogRecord(
-                LogRecordType::Enum recordType,
-                TxnReplicator::TransactionBase & transactionBase,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                TransactionLogRecord & invalidTransactionLog,
-                TransactionLogRecord * parentTransactionRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ TxnReplicator::TransactionBase & transactionBase,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ TransactionLogRecord & invalidTransactionLog,
+                /* [in][optional] */ TransactionLogRecord * parentTransactionRecord);
 
             virtual void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             virtual void ReadLogical(
-                Utilities::OperationData const & operationData,
-                int & index) override;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in][out] */ int & index) override;
 
             virtual void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
             virtual std::uint32_t GetSizeOnWire() const override;
 
@@ -118,8 +118,8 @@ namespace Data
         private:
 
             void ReadPrivate(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead);
 
             void FreeParentChainProactively();
 

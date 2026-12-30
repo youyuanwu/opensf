@@ -135,7 +135,7 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
     return ErrorCodeValue::Success;
 }
 
-void FabricUpgradeDescriptionWrapper::ToPublicApi(ScopedHeap & heap, FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
+void FabricUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
 {
     publicDescription.CodeVersion = heap.AddString(codeVersion_);
     publicDescription.ConfigVersion = heap.AddString(configVersion_);

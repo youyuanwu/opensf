@@ -25,16 +25,16 @@ namespace Management
             Common::ErrorCode CreateTransaction(Common::ActivityId const & activityId, StoreTransactionUPtr & tx);
             Common::ErrorCode CreateSimpleTransaction(Common::ActivityId const & activityId, StoreTransactionUPtr & tx);            
 
-            Common::ErrorCode ReadExact(Common::ActivityId const & activityId, Store::StoreData & storeData);
-            Common::ErrorCode ReadExact(Store::StoreTransaction const &, Store::StoreData & storeData);
+            Common::ErrorCode ReadExact(Common::ActivityId const & activityId, /* [in][out] */ Store::StoreData & storeData);
+            Common::ErrorCode ReadExact(Store::StoreTransaction const &, /* [in][out] */ Store::StoreData & storeData);
 
-            Common::ErrorCode TryReadOrInsertIfNotFound(Common::ActivityId const & activityId, Store::StoreTransaction const &, Store::StoreData & result, bool & readExisting);
+            Common::ErrorCode TryReadOrInsertIfNotFound(Common::ActivityId const & activityId, Store::StoreTransaction const &, /* [in][out] */ Store::StoreData & result, /* [out] */ bool & readExisting);
 
             template <class T>
             Common::ErrorCode ReadPrefix(
                 Common::ActivityId const & activityId,
                 std::wstring const & prefix,
-                std::vector<T> & entries)
+                /* [in][out] */ std::vector<T> & entries)
             {
                 StoreTransactionUPtr tx;
                 auto error = CreateTransaction(activityId, tx);
@@ -53,7 +53,7 @@ namespace Management
             Common::ErrorCode ReadPrefix(
                 Store::StoreTransaction const & storeTx,
                 std::wstring const & prefix,
-                std::vector<T> & entries)
+                /* [in][out] */ std::vector<T> & entries)
             {
                 if (FileStoreServiceConfig::GetConfig().EnableTStore)
                 {
@@ -71,13 +71,13 @@ namespace Management
             }
 
         private:
-            Common::ErrorCode ReadExactImpl(Store::StoreTransaction const &, Store::StoreData & storeData);
+            Common::ErrorCode ReadExactImpl(Store::StoreTransaction const &, /* [in][out] */ Store::StoreData & storeData);
 
             template <class T>
             Common::ErrorCode ReadPrefixImpl(
                 Store::StoreTransaction const & storeTx,
                 std::wstring const & prefix,
-                std::vector<T> & entries)
+                /* [in][out] */ std::vector<T> & entries)
             {
                 T dummy;
                 return storeTx.ReadPrefix<T>(dummy.Type, prefix, entries);

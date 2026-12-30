@@ -28,25 +28,25 @@ namespace Data
             //
             // Returns TRUE if record is either nullptr or the type is Invalid
             //
-            static bool IsInvalid(LogRecord const * const record);
+            static bool IsInvalid(/* [in][optional] */ LogRecord const * const record);
 
             //
             // Returns TRUE if record type is one of the physical log record types
             //
-            static bool IsPhysical(LogRecord const & record);
+            static bool IsPhysical(/* [in] */ LogRecord const & record);
 
             static bool IsBarrierRecord(
-                LogRecord const & record,
-                bool considerCommitAsBarrier);
+                /* [in] */ LogRecord const & record,
+                /* [in] */ bool considerCommitAsBarrier);
 
-            static bool IsTransactionLogRecord(LogRecord const & logRecord);
+            static bool IsTransactionLogRecord(/* [in] */ LogRecord const & logRecord);
 
-            static bool IsOperationLogRecord(LogRecord const & logRecord);
+            static bool IsOperationLogRecord(/* [in] */ LogRecord const & logRecord);
 
             //
             // Returns TRUE if the record is a commit record.
             //
-            static bool IsCommitLogRecord(LogRecord const & logRecord);
+            static bool IsCommitLogRecord(/* [in] */ LogRecord const & logRecord);
 
             //
             // Creates a wstring in json format with the information of the log record 
@@ -59,57 +59,57 @@ namespace Data
             //      binaryWriter - A temporary binary writer that can be used for serializing data
             //
             static Utilities::OperationData::CSPtr WriteRecord(
-                LogRecord & record,
-                Utilities::BinaryWriter & binaryWriter,
-                KAllocator & allocator,
-                bool isPhysicalWrite = true,
-                bool setRecordLength = true,
-                bool forceRecomputeOffsets = false);
+                /* [in] */ LogRecord & record,
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ bool isPhysicalWrite = true,
+                /* [in] */ bool setRecordLength = true,
+                /* [in] */ bool forceRecomputeOffsets = false);
             
             //
             // Invoked by the idle/secondary to deserialize the log record data from the operation data object
             //      operationData - input data to be deserialized into the log record
             //      
             static LogRecord::SPtr ReadFromOperationData(
-                Utilities::OperationData const & operationData,
-                InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
             static KArray<LogRecord::SPtr> ReadFromOperationDataBatch(
-                Utilities::OperationData const & operationData,
-                InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
             //
             // Primarily used by the recovery and backup log readers to read the next record in the input file stream
             //
             static ktl::Awaitable<LogRecord::SPtr> ReadNextRecordAsync(
-                ktl::io::KStream & stream,
-                InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator,
-                bool isPhysicalRead = true,
-                bool useInvalidRecordPosition = false,
-                bool setRecordLength = true);
+                /* [in] */ ktl::io::KStream & stream,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ bool isPhysicalRead = true,
+                /* [in] */ bool useInvalidRecordPosition = false,
+                /* [in] */ bool setRecordLength = true);
 
             //
             // Primarily used by the recovery and backup log readers to read the next record in the input file stream
             //
             static ktl::Awaitable<LogRecord::SPtr> ReadNextRecordAsync(
-                ktl::io::KStream & stream,
-                InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator,
-                std::uint64_t & nextRecordPosition,
-                bool isPhysicalRead = true,
-                bool useInvalidRecordPosition = false,
-                bool setRecordLength = true);
+                /* [in] */ ktl::io::KStream & stream,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint64_t & nextRecordPosition,
+                /* [in] */ bool isPhysicalRead = true,
+                /* [in] */ bool useInvalidRecordPosition = false,
+                /* [in] */ bool setRecordLength = true);
 
             //
             // Primarily used by the recovery and backup log readers to read the previous record in the input file stream
             //
             static ktl::Awaitable<LogRecord::SPtr> ReadPreviousRecordAsync(
-                Data::Log::ILogicalLogReadStream & stream,
-                InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Data::Log::ILogicalLogReadStream & stream,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_RecordType)) LogRecordType::Enum RecordType;
             LogRecordType::Enum get_RecordType() const
@@ -246,7 +246,7 @@ namespace Data
 
             __declspec(property(get = get_previousPhysicalRecord, put = set_previousPhysicalRecord)) KSharedPtr<PhysicalLogRecord> PreviousPhysicalRecord;
             KSharedPtr<PhysicalLogRecord> get_previousPhysicalRecord() const;
-            void set_previousPhysicalRecord(PhysicalLogRecord * const value);
+            void set_previousPhysicalRecord(/* [in][optional] */ PhysicalLogRecord * const value);
 
             // 
             // Used to avoid dynamic cast and fast casting
@@ -269,8 +269,8 @@ namespace Data
             // Returns true if there were such links that got free'd, else returns false - for trace diag
             //
             virtual bool FreePreviousLinksLowerThanPsn(
-                std::int64_t newHeadPsn,
-                InvalidLogRecords & invalidLogRecords);
+                /* [in] */ std::int64_t newHeadPsn,
+                /* [in] */ InvalidLogRecords & invalidLogRecords);
 
             TxnReplicator::CompletionTask::SPtr const & GetAppliedTask() const
             {
@@ -295,12 +295,12 @@ namespace Data
                 co_return status;
             }
 
-            void CompletedApply(ktl::StatusCode errorCode)
+            void CompletedApply(/* [in] */ ktl::StatusCode errorCode)
             {
                 appliedTask_->CompleteAwaiters(errorCode);
             }
 
-            void CompletedFlush(ktl::StatusCode errorCode)
+            void CompletedFlush(/* [in] */ ktl::StatusCode errorCode)
             {
                 flushedTask_->CompleteAwaiters(errorCode);
             }
@@ -315,27 +315,27 @@ namespace Data
         protected:
 
             LogRecord(
-                LogRecordType::Enum recordType,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             //
             // Used during recovery
             //
             LogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
             
             //
             // Makes it accessible to the test code
             //
             static LogRecord::SPtr ReadRecord(
-                Utilities::BinaryReader & binaryReader,
-                std::uint64_t recordPosition,
-                InvalidLogRecords & invalidLogRecords,
-                bool isPhysicalRead,
-                KAllocator & allocator);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ bool isPhysicalRead,
+                /* [in] */ KAllocator & allocator);
 
             //
             // Populates the contents of the log record from the memory stream backed by the binary reader
@@ -343,26 +343,26 @@ namespace Data
             // A scenario where a read may not be physical is during backup/copy
             //
             virtual void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead);
 
             //
             // Populates the logical (replicated) contents of the log record from the operation data received
             // This is primarily invoked in the deserialization of the replicated data
             //
             virtual void ReadLogical(
-                Utilities::OperationData const & operationData,
-                int & index);
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in][out] */ int & index);
 
             //
             // Writes the content of the log record into a buffer and appends the buffer to the operationData parameter
             // The binaryWriter is a temporary object that can be used for serialization of the data
             //
             virtual void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets);
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets);
 
             void set_ApproximateSizeOnDisk(std::uint32_t value)
             {
@@ -374,18 +374,18 @@ namespace Data
         private:
 
             static LogRecord::SPtr ReadRecordWithHeaders(
-                Utilities::BinaryReader & binaryReader,
-                std::uint64_t recordPosition,
-                InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator,
-                bool isPhysicalRead = true,
-                bool setRecordLength = true);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ bool isPhysicalRead = true,
+                /* [in] */ bool setRecordLength = true);
 
             static LogRecord::SPtr InternalReadFromOperationData(
-                Utilities::OperationData const & operationData,
-                InvalidLogRecords & invalidLogRecords,
-                int & index,
-                KAllocator & allocator);
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ InvalidLogRecords & invalidLogRecords,
+                /* [in][out] */ int & index,
+                /* [in] */ KAllocator & allocator);
 
             void UpdateApproximateDiskSize();
 

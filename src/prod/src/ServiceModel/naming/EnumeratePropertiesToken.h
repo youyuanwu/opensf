@@ -20,7 +20,7 @@ namespace Naming
             std::wstring const & lastEnumeratedPropertyName,
             int64 propertiesVersion);
 
-        static Common::ErrorCode Create(std::wstring const & escapedToken, EnumeratePropertiesToken & token);
+        static Common::ErrorCode Create(std::wstring const & escapedToken, /* [out] */ EnumeratePropertiesToken & token);
 
         __declspec(property(get=get_PropertyName)) std::wstring const & LastEnumeratedPropertyName;
         std::wstring const & get_PropertyName() const { return lastEnumeratedPropertyName_; }
@@ -31,11 +31,11 @@ namespace Naming
         __declspec(property(get=get_IsValid)) bool IsValid;
         bool get_IsValid() const { return isValid_; }
 
-        Common::ErrorCode ToEscapedString(std::wstring & escapedToken) const;
+        Common::ErrorCode ToEscapedString(/* [out] */ std::wstring & escapedToken) const;
 
         FABRIC_FIELDS_03(lastEnumeratedPropertyName_, propertiesVersion_, isValid_);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(lastEnumeratedPropertyName_)

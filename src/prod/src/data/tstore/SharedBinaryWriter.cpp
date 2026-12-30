@@ -23,8 +23,8 @@ SharedBinaryWriter::~SharedBinaryWriter()
 }
 
 ktl::StatusCode SharedBinaryWriter::Create(
-   KAllocator& allocator,
-   SharedBinaryWriter::SPtr& result)
+   /* [in] */ KAllocator& allocator,
+   /* [out] */ SharedBinaryWriter::SPtr& result)
 {
    result = _new(SHAREDBINARYWRITER_TAG, allocator) SharedBinaryWriter();
 

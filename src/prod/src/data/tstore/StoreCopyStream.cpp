@@ -16,11 +16,11 @@ using namespace Common;
 std::uint32_t StoreCopyStream::CopyChunkSize = 500 * 1024;
 
 ktl::StatusCode StoreCopyStream::Create(
-    IStoreCopyProvider & copyProvider,
-    StoreTraceComponent & traceComponent,
-    KAllocator & allocator,
-    StorePerformanceCountersSPtr & perfCounters,
-    SPtr & result)
+    /* [in] */ IStoreCopyProvider & copyProvider,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ StorePerformanceCountersSPtr & perfCounters,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -45,9 +45,9 @@ ktl::StatusCode StoreCopyStream::Create(
 }
 
 StoreCopyStream::StoreCopyStream(
-    IStoreCopyProvider & copyProvider,
-    StoreTraceComponent & traceComponent,
-    StorePerformanceCountersSPtr & perfCounters) :
+    /* [in] */ IStoreCopyProvider & copyProvider,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ StorePerformanceCountersSPtr & perfCounters) :
     copyProviderSPtr_(&copyProvider),
     copyStage_(CopyStage::Enum::Version),
     snapshotOfMetadataTableSPtr_(nullptr),
@@ -68,8 +68,8 @@ StoreCopyStream::~StoreCopyStream()
 }
 
 ktl::Awaitable<ktl::StatusCode> StoreCopyStream::GetNextAsync(
-    CancellationToken const & token,
-    OperationData::CSPtr & result) noexcept
+    /* [in] */ CancellationToken const & token,
+    /* [out] */ OperationData::CSPtr & result) noexcept
 {
     result = nullptr;
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -423,7 +423,7 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageCompleteAsync()
     }
 }
 
-KString::SPtr StoreCopyStream::CombineWithWorkingDirectoryPath(KStringView & filename)
+KString::SPtr StoreCopyStream::CombineWithWorkingDirectoryPath(/* [in] */ KStringView & filename)
 {
     KString::SPtr filepath;
     auto status = KString::Create(filepath, this->GetThisAllocator(), L"");
@@ -438,7 +438,7 @@ KString::SPtr StoreCopyStream::CombineWithWorkingDirectoryPath(KStringView & fil
     return filepath;
 }
 
-KString::SPtr StoreCopyStream::GetKeyCheckpointFilePath(KStringView & filename)
+KString::SPtr StoreCopyStream::GetKeyCheckpointFilePath(/* [in] */ KStringView & filename)
 {
     KString::SPtr filepath = CombineWithWorkingDirectoryPath(filename);
     KStringView extension = KeyCheckpointFile::GetFileExtension();
@@ -447,7 +447,7 @@ KString::SPtr StoreCopyStream::GetKeyCheckpointFilePath(KStringView & filename)
     return filepath;
 }
 
-KString::SPtr StoreCopyStream::GetValueCheckpointFilePath(KStringView & filename)
+KString::SPtr StoreCopyStream::GetValueCheckpointFilePath(/* [in] */ KStringView & filename)
 {
     KString::SPtr filepath = CombineWithWorkingDirectoryPath(filename);
     KStringView extension = ValueCheckpointFile::GetFileExtension();
@@ -456,7 +456,7 @@ KString::SPtr StoreCopyStream::GetValueCheckpointFilePath(KStringView & filename
     return filepath;
 }
 
-ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(KStringView & filename)
+ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(/* [in] */ KStringView & filename)
 {
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
     KWString pathWString(GetThisAllocator(), filename);
@@ -492,11 +492,11 @@ ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(KStringView & fi
 }
 
 ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkOperationData(
-    KStringView & filename,
-    unsigned char startMarker,
-    unsigned char writeMarker,
-    unsigned char endMarker,
-    bool & completed)
+    /* [in] */ KStringView & filename,
+    /* [in] */ unsigned char startMarker,
+    /* [in] */ unsigned char writeMarker,
+    /* [in] */ unsigned char endMarker,
+    /* [out] */ bool & completed)
 {
     KString::SPtr filenameSPtr = nullptr;
     KString::Create(filenameSPtr, GetThisAllocator(), filename);
@@ -613,7 +613,7 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     co_return resultCSPtr;
 }
 
-void StoreCopyStream::TraceException(KStringView const & methodName, ktl::Exception const & exception)
+void StoreCopyStream::TraceException(/* [in] */ KStringView const & methodName, /* [in] */ ktl::Exception const & exception)
 {
     KDynStringA stackString(this->GetThisAllocator());
     Diagnostics::GetExceptionStackTrace(exception, stackString);

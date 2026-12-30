@@ -40,14 +40,14 @@ DeployedNetworkQueryResult const & DeployedNetworkQueryResult::operator = (Deplo
     return *this;
 }
 
-Common::ErrorCode DeployedNetworkQueryResult::FromPublicApi(FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM const & deployedNetworkQueryResult)
+Common::ErrorCode DeployedNetworkQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM const & deployedNetworkQueryResult)
 {    
     return ErrorCode::FromHResult(StringUtility::LpcwstrToWstring(deployedNetworkQueryResult.NetworkName, false, networkName_));
 }
 
 void DeployedNetworkQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM & publicDeployedNetworkQueryResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_NETWORK_QUERY_RESULT_ITEM & publicDeployedNetworkQueryResult) const
 {
     publicDeployedNetworkQueryResult.NetworkName = heap.AddString(networkName_);
     publicDeployedNetworkQueryResult.Reserved = nullptr;

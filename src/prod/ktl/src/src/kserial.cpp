@@ -27,7 +27,7 @@
 
 
 void KOutChannel::Log(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     ) const
 {
     // TBD
@@ -35,7 +35,7 @@ void KOutChannel::Log(
 }
 
 void KOutChannel::Enqueue(
-    KMemRef& Ref
+    /* [in] */ KMemRef& Ref
     )
 {
     Ref._Param = Ref._Size;
@@ -45,7 +45,7 @@ void KOutChannel::Enqueue(
 
 
 void KInChannel::Log(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )const
 {
     // TBD
@@ -54,7 +54,7 @@ void KInChannel::Log(
 
 
 void KInChannel::Enqueue(
-    KMemRef const & Ref
+    /* [in] */ KMemRef const & Ref
     )
 {
     try { _DeferredBlocks.push_back(Ref); }
@@ -69,8 +69,8 @@ void KInChannel::Enqueue(
 //  KIoBuffer serializer
 //
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KIoBuffer::SPtr& Buf
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KIoBuffer::SPtr& Buf
     )
 {
     std::uint8_t IsNull = true;
@@ -123,8 +123,8 @@ KOutChannel& operator<<(
 //  KIoBuffer deserializer
 //
 KInChannel& operator>>(
-    KInChannel& In,
-    KIoBuffer::SPtr& Buf
+    /* [in] */ KInChannel& In,
+    /* [in] */ KIoBuffer::SPtr& Buf
     )
 {
     ktl::StatusCode Res;
@@ -190,8 +190,8 @@ KInChannel& operator>>(
 //  KBuffer serializer
 //
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KBuffer::SPtr& Buf
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KBuffer::SPtr& Buf
     )
 {
     std::uint8_t IsNull = true;
@@ -235,8 +235,8 @@ KOutChannel& operator<<(
 
 KOutChannel& 
 _KSerializeBuffer(
-    KOutChannel& Out,
-    KBuffer::SPtr& Buf
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KBuffer::SPtr& Buf
     )
 {
     std::uint8_t IsNull = true;
@@ -279,8 +279,8 @@ _KSerializeBuffer(
 //  KBuffer deserializer
 //
 KInChannel& operator>>(
-    KInChannel& In,
-    KBuffer::SPtr& Buf
+    /* [in] */ KInChannel& In,
+    /* [in] */ KBuffer::SPtr& Buf
     )
 {
     std::uint8_t IsNull;
@@ -328,8 +328,8 @@ KInChannel& operator>>(
 
 KInChannel& 
 _KDeserializeBuffer(
-    KInChannel& In,
-    KBuffer::SPtr& Buf
+    /* [in] */ KInChannel& In,
+    /* [in] */ KBuffer::SPtr& Buf
     )
 {
     std::uint8_t IsNull;
@@ -375,8 +375,8 @@ _KDeserializeBuffer(
 //  Serializer for KVariant
 //
 KMemChannel& operator <<(
-    KMemChannel& Ch,
-    KVariant const & Var
+    /* [in] */ KMemChannel& Ch,
+    /* [in] */ KVariant const & Var
     )
 {
     // Write out the type field.
@@ -425,8 +425,8 @@ KMemChannel& operator <<(
 //   Deserializer for KVariant
 //
 KMemChannel& operator >>(
-    KMemChannel& In,
-    KVariant& Var
+    /* [in] */ KMemChannel& In,
+    /* [in] */ KVariant& Var
     )
 {
     // Read the type field.
@@ -500,8 +500,8 @@ KMemChannel& operator >>(
 //
 
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KSharedPtr<KIDomNode>& Dom
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KSharedPtr<KIDomNode>& Dom
     )
 {
     std::uint8_t ObjectPresent = false;
@@ -542,8 +542,8 @@ KOutChannel& operator<<(
 }
 
 KOutChannel& operator<<(
-    KOutChannel& Out,
-    KSharedPtr<KIMutableDomNode>& Dom
+    /* [in] */ KOutChannel& Out,
+    /* [in] */ KSharedPtr<KIMutableDomNode>& Dom
     )
 {
     std::uint8_t ObjectPresent = false;
@@ -588,8 +588,8 @@ KOutChannel& operator<<(
 //
 
 KInChannel& operator>>(
-       KInChannel& In,
-    KSharedPtr<KIDomNode>& Dom
+       /* [in] */ KInChannel& In,
+    /* [in][out] */ KSharedPtr<KIDomNode>& Dom
     )
 {    
     Dom.Reset();
@@ -618,8 +618,8 @@ KInChannel& operator>>(
 }
 
 KInChannel& operator>>(
-       KInChannel& In,
-    KSharedPtr<KIMutableDomNode>& Dom
+       /* [in] */ KInChannel& In,
+    /* [in][out] */ KSharedPtr<KIMutableDomNode>& Dom
     )
 {    
     Dom.Reset();
@@ -652,9 +652,9 @@ KInChannel& operator>>(
 //
 ktl::StatusCode
 _KIoChannelTransfer(
-    KInChannel&  Dest,
-    KOutChannel& Src,
-    KAllocator&
+    /* [in] */ KInChannel&  Dest,
+    /* [in] */ KOutChannel& Src,
+    /* [in] */ KAllocator&
     )
 {
     RETURN_ON_ERROR(Src.Status());
@@ -674,9 +674,9 @@ _KIoChannelTransfer(
 //
 ktl::StatusCode
 KSerializer::GetSizes(
-    std::uint32_t& MetaBytes,
-    std::uint32_t& DataBytes,
-    std::uint32_t& DeferredBytes
+    /* [out] */ std::uint32_t& MetaBytes,
+    /* [out] */ std::uint32_t& DataBytes,
+    /* [out] */ std::uint32_t& DeferredBytes
    )
 {
     if (_OutChannel.Meta.GetBlockCount() == 0 &&
@@ -702,7 +702,7 @@ KSerializer::GetSizes(
 //
 ktl::StatusCode
 KSerializer::Reset(
-    SerialBlockType Filter
+    /* [in] */ SerialBlockType Filter
    )
 {
     _Iterator = 0;
@@ -736,7 +736,7 @@ KSerializer::HasDeferredBlocks()
 //
 ktl::StatusCode
 KSerializer::NextBlock(
-    KMemRef& BlockRef
+    /* [out] */ KMemRef& BlockRef
     )
 {
     ktl::StatusCode Result;
@@ -814,10 +814,10 @@ KDeserializer::~KDeserializer()
 
 ktl::StatusCode
 KDeserializer::UntypedDeserialize(
-    void* UserContext,
-    PfnKConstruct   ConstructorPtr,
-    PfnKDeserialize DeserializerPtr,
-    void*& TheObject
+    /* [in] */ void* UserContext,
+    /* [in] */ PfnKConstruct   ConstructorPtr,
+    /* [in] */ PfnKDeserialize DeserializerPtr,
+    /* [out] */ void*& TheObject
     )
 {
 
@@ -836,8 +836,8 @@ KDeserializer::UntypedDeserialize(
 
 ktl::StatusCode
 KDeserializer::LoadBlock(
-    SerialBlockType Type,
-    KMemRef const& BlockRef
+    /* [in] */ SerialBlockType Type,
+    /* [in] */ KMemRef const& BlockRef
     )
 {
     ktl::StatusCode Result;
@@ -898,7 +898,7 @@ KDeserializer::NextDeferredBlock(
 //
 ktl::StatusCode
 _KTransferAgent::Read(
-    KSerializer& Ser
+    /* [in] */ KSerializer& Ser
     )
 {
     ktl::StatusCode Result;
@@ -955,7 +955,7 @@ _KTransferAgent::Read(
 
 ktl::StatusCode
 _KTransferAgent::GetMessageId(
-    KGuid& MsgId
+    /* [out] */ KGuid& MsgId
     )
 {
     ktl::StatusCode Result;
@@ -1008,7 +1008,7 @@ _KTransferAgent::Cleanup()
 //
 ktl::StatusCode
 _KTransferAgent::WritePass1(
-    KDeserializer& Deser
+    /* [in] */ KDeserializer& Deser
     )
 {
     ktl::StatusCode Res;
@@ -1062,7 +1062,7 @@ _KTransferAgent::WritePass1(
 //
 ktl::StatusCode
 _KTransferAgent::WritePass2(
-    KDeserializer& Deser
+    /* [in] */ KDeserializer& Deser
     )
 {
     // If there is no second pass required, we're done already.
@@ -1107,9 +1107,9 @@ _KTransferAgent::WritePass2(
 
 ktl::StatusCode
 KMessageTypeInfo::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KMessageTypeInfo::SPtr& Result
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KMessageTypeInfo::SPtr& Result
     )
 {
     Result = _new(AllocationTag, Allocator) KMessageTypeInfo();
@@ -1139,10 +1139,10 @@ KMessageTypeInfo::~KMessageTypeInfo()
 
 ktl::StatusCode
 KMessageTypeInfoTable::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KMessageTypeInfoTable::SPtr& Result,
-    std::uint32_t HashTableSize
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KMessageTypeInfoTable::SPtr& Result,
+    /* [in] */ std::uint32_t HashTableSize
     )
 {
     Result = _new(AllocationTag, Allocator) KMessageTypeInfoTable(AllocationTag, HashTableSize);
@@ -1161,8 +1161,8 @@ KMessageTypeInfoTable::Create(
 }
 
 KMessageTypeInfoTable::KMessageTypeInfoTable(
-    std::uint32_t AllocationTag,
-    std::uint32_t HashTableSize
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t HashTableSize
     ) :
     _AllocationTag(AllocationTag)
 {

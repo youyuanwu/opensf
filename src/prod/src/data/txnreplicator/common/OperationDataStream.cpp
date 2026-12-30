@@ -24,8 +24,8 @@ class TxnReplicator::OperationDataStream::AsyncGetNextContextImpl
 
 public:
     HRESULT StartGetNext(
-        KAsyncContextBase * const parentAsyncContext,
-        KAsyncContextBase::CompletionCallback callback) noexcept override;
+        /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback callback) noexcept override;
     HRESULT GetResult(Data::Utilities::OperationData::CSPtr & result) noexcept override;
 
 protected:
@@ -52,7 +52,7 @@ void OperationDataStream::Dispose()
 {
 }
 
-HRESULT OperationDataStream::CreateAsyncGetNextContext(AsyncGetNextContext::SPtr & asyncContext) noexcept
+HRESULT OperationDataStream::CreateAsyncGetNextContext(/* [out] */ AsyncGetNextContext::SPtr & asyncContext) noexcept
 {
     AsyncGetNextContextImpl::SPtr context = _new(OPERATIONDATASTREAM_TAG, GetThisAllocator()) AsyncGetNextContextImpl();
     if (!context)
@@ -88,8 +88,8 @@ OperationDataStream::AsyncGetNextContextImpl::~AsyncGetNextContextImpl()
 }
 
 HRESULT OperationDataStream::AsyncGetNextContextImpl::StartGetNext(
-    KAsyncContextBase * const parentAsyncContext,
-    KAsyncContextBase::CompletionCallback callback) noexcept
+    /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback callback) noexcept
 {
     Start(parentAsyncContext, callback);
 

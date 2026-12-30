@@ -26,7 +26,7 @@ namespace Reliability
             bool get_AnyReplicaFound() const { return anyReplicaFound_; }
             void set_AnyReplicaFound(bool value) { anyReplicaFound_ = value; }
 
-            void InitializeHealthSequence(FABRIC_SEQUENCE_NUMBER & healthSequence) const;
+            void InitializeHealthSequence(/* [in][out] */ FABRIC_SEQUENCE_NUMBER & healthSequence) const;
 
             void OnStartRebuild();
             Common::ErrorCode OnRebuildComplete();

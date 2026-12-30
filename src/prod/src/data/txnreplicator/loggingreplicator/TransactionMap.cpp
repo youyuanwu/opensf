@@ -14,7 +14,7 @@ using namespace Data::LoggingReplicator;
 using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
-TransactionMap::TransactionMap(Data::Utilities::PartitionedReplicaId const & traceId)
+TransactionMap::TransactionMap(/* [in] */ Data::Utilities::PartitionedReplicaId const & traceId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -37,8 +37,8 @@ TransactionMap::~TransactionMap()
 }
 
 TransactionMap::SPtr TransactionMap::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    KAllocator & allocator)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KAllocator & allocator)
 {
     TransactionMap * pointer = _new(TXMAP_TAG, allocator)TransactionMap(traceId);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -54,7 +54,7 @@ void TransactionMap::Reuse()
     lsnPendingTransactions_.clear();
 }
 
-void TransactionMap::AddOperation(OperationLogRecord & record)
+void TransactionMap::AddOperation(/* [in] */ OperationLogRecord & record)
 {
     ASSERT_IFNOT(record.BaseTransaction.IsValidTransaction, "Transaction is not valid while adding op");
 
@@ -95,7 +95,7 @@ void TransactionMap::AddOperation(OperationLogRecord & record)
     record.ParentTransactionRecord = nullptr;
 }
             
-void TransactionMap::CompleteTransaction(EndTransactionLogRecord & record)
+void TransactionMap::CompleteTransaction(/* [in] */ EndTransactionLogRecord & record)
 {
     ASSERT_IFNOT(!record.BaseTransaction.IsAtomicOperation, "Unexpected atomic op xact during complete xact");
 
@@ -145,7 +145,7 @@ void TransactionMap::CompleteTransaction(EndTransactionLogRecord & record)
     }
 }
 
-void TransactionMap::CreateTransaction(BeginTransactionOperationLogRecord & record)
+void TransactionMap::CreateTransaction(/* [in] */ BeginTransactionOperationLogRecord & record)
 {
     ASSERT_IFNOT(!record.BaseTransaction.IsAtomicOperation, "Unexpected atomic op xact during create xact");
     ASSERT_IFNOT(record.ParentTransactionRecord == nullptr, "Parent xact log record not empty during create xact");
@@ -172,7 +172,7 @@ void TransactionMap::CreateTransaction(BeginTransactionOperationLogRecord & reco
     }
 }
 
-void TransactionMap::RemoveStableTransactions(std::int64_t lastStableLsn)
+void TransactionMap::RemoveStableTransactions(/* [in] */ std::int64_t lastStableLsn)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -204,8 +204,8 @@ void TransactionMap::RemoveStableTransactions(std::int64_t lastStableLsn)
 }
 
 void TransactionMap::AddUnstableTransactionCallerHoldsLock(
-    BeginTransactionOperationLogRecord & beginTransactionRecord,
-    EndTransactionLogRecord & endTransactionRecord)
+    /* [in] */ BeginTransactionOperationLogRecord & beginTransactionRecord,
+    /* [in] */ EndTransactionLogRecord & endTransactionRecord)
 {
     ASSERT_IFNOT(!beginTransactionRecord.IsSingleOperationTransaction, "Unexpected single op xact");
 
@@ -257,7 +257,7 @@ void TransactionMap::AddUnstableTransactionCallerHoldsLock(
 // we have found bugs during unit testing where we were making state updates to the incoming 'record' instead of the one found in memory
 // 
 //
-BeginTransactionOperationLogRecord::SPtr TransactionMap::DeleteTransaction(BeginTransactionOperationLogRecord & record)
+BeginTransactionOperationLogRecord::SPtr TransactionMap::DeleteTransaction(/* [in] */ BeginTransactionOperationLogRecord & record)
 {
     BeginTransactionOperationLogRecord::SPtr recordSPtr = &record;
 
@@ -297,7 +297,7 @@ BeginTransactionOperationLogRecord::SPtr TransactionMap::DeleteTransaction(Begin
     return recordSPtr;
 }
 
-OperationLogRecord::SPtr TransactionMap::FindOperation(OperationLogRecord & record)
+OperationLogRecord::SPtr TransactionMap::FindOperation(/* [in] */ OperationLogRecord & record)
 {
     OperationLogRecord::SPtr recordSPtr = &record;
 
@@ -326,7 +326,7 @@ OperationLogRecord::SPtr TransactionMap::FindOperation(OperationLogRecord & reco
     return recordSPtr;
 }
 
-BeginTransactionOperationLogRecord::SPtr TransactionMap::FindTransaction(BeginTransactionOperationLogRecord & record)
+BeginTransactionOperationLogRecord::SPtr TransactionMap::FindTransaction(/* [in] */ BeginTransactionOperationLogRecord & record)
 {
     BeginTransactionOperationLogRecord::SPtr recordSPtr = &record;
 
@@ -353,7 +353,7 @@ BeginTransactionOperationLogRecord::SPtr TransactionMap::FindTransaction(BeginTr
     return recordSPtr;
 }
 
-EndTransactionLogRecord::SPtr TransactionMap::FindUnstableTransaction(EndTransactionLogRecord & record)
+EndTransactionLogRecord::SPtr TransactionMap::FindUnstableTransaction(/* [in] */ EndTransactionLogRecord & record)
 {
     EndTransactionLogRecord::SPtr recordSPtr = &record;
 
@@ -386,8 +386,8 @@ BeginTransactionOperationLogRecord::SPtr TransactionMap::GetEarliestPendingTrans
 }
 
 BeginTransactionOperationLogRecord::SPtr TransactionMap::GetEarliestPendingTransaction(
-    std::int64_t barrierLsn,
-    bool & failedBarrierCheck)
+    /* [in] */ std::int64_t barrierLsn,
+    /* [out] */ bool & failedBarrierCheck)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -416,7 +416,7 @@ BeginTransactionOperationLogRecord::SPtr TransactionMap::GetEarliestPendingTrans
     return nullptr;
 }
 
-void TransactionMap::GetPendingRecords(KArray<TransactionLogRecord::SPtr> & pendingRecords)
+void TransactionMap::GetPendingRecords(/* [out] */ KArray<TransactionLogRecord::SPtr> & pendingRecords)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -430,7 +430,7 @@ void TransactionMap::GetPendingRecords(KArray<TransactionLogRecord::SPtr> & pend
     }
 }
 
-void TransactionMap::GetPendingTransactions(KArray<BeginTransactionOperationLogRecord::SPtr> & pendingTransactions)
+void TransactionMap::GetPendingTransactions(/* [out] */ KArray<BeginTransactionOperationLogRecord::SPtr> & pendingTransactions)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -445,8 +445,8 @@ void TransactionMap::GetPendingTransactions(KArray<BeginTransactionOperationLogR
 }
 
 void TransactionMap::GetPendingTransactionsOlderThanPosition(
-    std::uint64_t recordPosition,
-    KArray<BeginTransactionOperationLogRecord::SPtr> & pendingTransactions)
+    /* [in] */ std::uint64_t recordPosition,
+    /* [out] */ KArray<BeginTransactionOperationLogRecord::SPtr> & pendingTransactions)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -464,8 +464,8 @@ void TransactionMap::GetPendingTransactionsOlderThanPosition(
 }
 
 OperationLogRecord::SPtr TransactionMap::RedactOperation(
-    OperationLogRecord & record,
-    TransactionLogRecord & invalidTransactionLogRecord)
+    /* [in] */ OperationLogRecord & record,
+    /* [in] */ TransactionLogRecord & invalidTransactionLogRecord)
 {
     OperationLogRecord::SPtr recordSPtr = &record;
 
@@ -499,8 +499,8 @@ OperationLogRecord::SPtr TransactionMap::RedactOperation(
 }
 
 EndTransactionLogRecord::SPtr TransactionMap::ReifyTransaction(
-    EndTransactionLogRecord & record,
-    TransactionLogRecord & invalidTransactionLogRecord)
+    /* [in] */ EndTransactionLogRecord & record,
+    /* [in] */ TransactionLogRecord & invalidTransactionLogRecord)
 {
     ASSERT_IFNOT(!record.BaseTransaction.IsAtomicOperation, "Unexpected atomin op xact");
     ASSERT_IFNOT(LogRecord::IsInvalid(record.ParentTransactionRecord.RawPtr()), "Invalid log record");

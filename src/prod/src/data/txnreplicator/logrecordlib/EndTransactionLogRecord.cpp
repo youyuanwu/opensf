@@ -20,11 +20,11 @@ const std::uint32_t EndTransactionLogRecord::DiskSpaceUsed = sizeof(bool) + size
 const std::uint32_t EndTransactionLogRecord::SizeOnWireIncrement = sizeof(std::int32_t) + sizeof(bool);
 
 EndTransactionLogRecord::EndTransactionLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidTransactionLog)
     , isCommitted_(false)
     , isThisReplicaTransaction_(false)
@@ -33,11 +33,11 @@ EndTransactionLogRecord::EndTransactionLogRecord(
 }
 
 EndTransactionLogRecord::EndTransactionLogRecord(
-    TransactionBase & transaction,
-    bool isCommitted,
-    bool isThisReplicaTransaction,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog)
+    /* [in] */ TransactionBase & transaction,
+    /* [in] */ bool isCommitted,
+    /* [in] */ bool isThisReplicaTransaction,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(LogRecordType::EndTransaction, transaction, invalidPhysicalLogRecord, invalidTransactionLog, &invalidTransactionLog)
     , isCommitted_(isCommitted)
     , isThisReplicaTransaction_(isThisReplicaTransaction)
@@ -50,12 +50,12 @@ EndTransactionLogRecord::~EndTransactionLogRecord()
 }
 
 EndTransactionLogRecord::SPtr EndTransactionLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog,
+    /* [in] */ KAllocator & allocator)
 {
     EndTransactionLogRecord* pointer = _new(ENDTXLOGRECORD_TAG, allocator) EndTransactionLogRecord(
         recordType, 
@@ -69,12 +69,12 @@ EndTransactionLogRecord::SPtr EndTransactionLogRecord::Create(
 }
 
 EndTransactionLogRecord::SPtr EndTransactionLogRecord::Create(
-    TransactionBase & transaction,
-    bool isCommitted,
-    bool isThisReplicaTransaction,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    TransactionLogRecord & invalidTransactionLog,
-    KAllocator & allocator)
+    /* [in] */ TransactionBase & transaction,
+    /* [in] */ bool isCommitted,
+    /* [in] */ bool isThisReplicaTransaction,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ TransactionLogRecord & invalidTransactionLog,
+    /* [in] */ KAllocator & allocator)
 {
     EndTransactionLogRecord* pointer = _new(ENDTXLOGRECORD_TAG, allocator) EndTransactionLogRecord(
         transaction,
@@ -107,16 +107,16 @@ void EndTransactionLogRecord::UpdateApproximateDiskSize()
 }
 
 void EndTransactionLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void EndTransactionLogRecord::ReadLogical(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in][out] */ int & index)
 {
     __super::ReadLogical(operationData, index);
     KBuffer::CSPtr buffer = OperationData::IncrementIndexAndGetBuffer(operationData, index);
@@ -125,8 +125,8 @@ void EndTransactionLogRecord::ReadLogical(
 }
 
 void EndTransactionLogRecord::ReadPrivate(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     static_cast<void>(isPhysicalRead);
 
@@ -149,10 +149,10 @@ void EndTransactionLogRecord::ReadPrivate(
 }
 
 void EndTransactionLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -182,7 +182,7 @@ std::uint32_t EndTransactionLogRecord::GetSizeOnWire() const
     return __super::GetSizeOnWire() + SizeOnWireIncrement;
 }
 
-bool EndTransactionLogRecord::Test_Equals(LogRecord const & other) const
+bool EndTransactionLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     EndTransactionLogRecord const & otherEndTxLogRecord = dynamic_cast<EndTransactionLogRecord const &>(other);
 

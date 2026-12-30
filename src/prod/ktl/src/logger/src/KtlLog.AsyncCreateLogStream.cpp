@@ -23,11 +23,11 @@ class AsyncCreateLogStreamContextImp : public RvdLog::AsyncCreateLogStreamContex
 public:
     void
     StartCreateLogStream(
-        const RvdLogStreamId& LogStreamId,
-        const RvdLogStreamType& LogStreamType,
-        RvdLogStream::SPtr& LogStream,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ const RvdLogStreamId& LogStreamId,
+        /* [in] */ const RvdLogStreamType& LogStreamType,
+        /* [out] */ RvdLogStream::SPtr& LogStream,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     AsyncCreateLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
@@ -69,7 +69,7 @@ private:
 };
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Result)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogStreamContextImp(this);
     if (Result == nullptr)
@@ -106,11 +106,11 @@ AsyncCreateLogStreamContextImp::~AsyncCreateLogStreamContextImp()
 
 void
 AsyncCreateLogStreamContextImp::StartCreateLogStream(
-    const RvdLogStreamId& LogStreamId,
-    const RvdLogStreamType& LogStreamType,
-    RvdLogStream::SPtr& LogStream,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ const RvdLogStreamId& LogStreamId,
+    /* [in] */ const RvdLogStreamType& LogStreamType,
+    /* [out] */ RvdLogStream::SPtr& LogStream,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogStreamId = LogStreamId;
     _LogStreamType = LogStreamType;

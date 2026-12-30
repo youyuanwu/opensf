@@ -18,14 +18,14 @@
 class RvdLogManagerImp::AsyncQueryLogIdImp : public RvdLogManager::AsyncQueryLogId
 {
 public:
-    AsyncQueryLogIdImp(RvdLogManagerImp& Owner);
+    AsyncQueryLogIdImp(/* [in] */ RvdLogManagerImp& Owner);
 
 	void
 	StartQueryLogId(
-		std::wstring_view FullyQualifiedLogFilePath,
-		RvdLogId& LogId,
-		KAsyncContextBase* const ParentAsyncContext,
-		KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+		/* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+		/* [out] */ RvdLogId& LogId,
+		/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+		/* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 	
 private:
     ~AsyncQueryLogIdImp();
@@ -56,7 +56,7 @@ private:
 };        
 
 ktl::StatusCode
-RvdLogManagerImp::CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context)
+RvdLogManagerImp::CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncQueryLogIdImp(*this);
     if (!Context)
@@ -80,7 +80,7 @@ RvdLogManagerImp::AsyncQueryLogId::~AsyncQueryLogId()
 {
 }
 
-RvdLogManagerImp::AsyncQueryLogIdImp::AsyncQueryLogIdImp(RvdLogManagerImp& Owner)
+RvdLogManagerImp::AsyncQueryLogIdImp::AsyncQueryLogIdImp(/* [in] */ RvdLogManagerImp& Owner)
     :   _LogManager(&Owner)
 {
 }
@@ -92,10 +92,10 @@ RvdLogManagerImp::AsyncQueryLogIdImp::~AsyncQueryLogIdImp()
 //* Open a log file via a FQ path and name
 void
 RvdLogManagerImp::AsyncQueryLogIdImp::StartQueryLogId(
-    std::wstring_view FullyQualifiedLogFilePath,
-    RvdLogId& LogId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+    /* [out] */ RvdLogId& LogId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _LogId = &LogId;

@@ -18,7 +18,7 @@ using namespace Management::InfrastructureService;
 
 GlobalWString InfrastructureServiceMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
 
-void InfrastructureServiceMessage::WrapForInfrastructureService(Message & message)
+void InfrastructureServiceMessage::WrapForInfrastructureService(/* [in][out] */ Message & message)
 {
     ServiceRoutingAgentMessage::WrapForRoutingAgent(
         message,

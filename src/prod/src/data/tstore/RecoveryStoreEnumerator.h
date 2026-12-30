@@ -18,9 +18,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(RECOVERYSTOREENUM_TAG, allocator) RecoveryStoreEnumerator(recoveryStoreComponent);
@@ -59,11 +59,11 @@ namespace Data
         private:
             std::int32_t currentIndex_;
             KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> componentSPtr_;
-            NOFAIL RecoveryStoreEnumerator(KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent);
+            NOFAIL RecoveryStoreEnumerator(/* [in] */ KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent);
         };
 
         template <typename TKey, typename TValue>
-        RecoveryStoreEnumerator<TKey, TValue>::RecoveryStoreEnumerator(KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent)
+        RecoveryStoreEnumerator<TKey, TValue>::RecoveryStoreEnumerator(/* [in] */ KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent)
             : componentSPtr_(recoveryStoreComponent)
         {
             currentIndex_ = -1;

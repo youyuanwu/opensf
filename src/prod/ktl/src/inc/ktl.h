@@ -107,7 +107,7 @@ class KObjectTypeTag : public KStrongType<KObjectTypeTag, std::uint64_t>
     K_STRONG_TYPE(KObjectTypeTag, std::uint64_t);
 
 public:
-    KObjectTypeTag(const KTagType& Name)
+    KObjectTypeTag(/* [in] */ const KTagType& Name)
     {
         memcpy(&_Value, Name, sizeof(_Value));
     }
@@ -128,7 +128,7 @@ public:
     }
 
     KObject<T>&
-    operator=(KObject<T> const& Right)
+    operator=(/* [in] */ KObject<T> const& Right)
     {
         if (this != &Right)
         {
@@ -148,12 +148,12 @@ protected:
 
     NOFAIL KObject() : _TypeTag(KDefaultTypeTag), _Status(ktl::status::success) {}
 
-    void SetStatus(ktl::StatusCode Status)
+    void SetStatus(/* [in] */ ktl::StatusCode Status)
     {
         _Status = Status;
     }
 
-    void SetConstructorStatus(ktl::StatusCode Status)
+    void SetConstructorStatus(/* [in] */ ktl::StatusCode Status)
     {
         if (!ktl::status::succeeded(Status) && ktl::status::succeeded(_Status))
         {
@@ -161,7 +161,7 @@ protected:
         }
     }
 
-    void SetTypeTag(KObjectTypeTag TypeTag)
+    void SetTypeTag(/* [in] */ KObjectTypeTag TypeTag)
     {
         _TypeTag = TypeTag;
     }
@@ -298,14 +298,14 @@ class KtlSystem : public KtlSystemCore
 
 public:
     static ktl::StatusCode
-    Initialize(KtlSystem* *const OptResultSystem = nullptr);
+    Initialize(/* [out][optional] */ KtlSystem* *const OptResultSystem = nullptr);
 
     static ktl::StatusCode
-    Initialize(bool EnableVNetworking,
-               KtlSystem* *const OptResultSystem = nullptr);
+    Initialize(/* [in] */ bool EnableVNetworking,
+               /* [out][optional] */ KtlSystem* *const OptResultSystem = nullptr);
 
     static void
-    Shutdown(std::uint32_t TimeoutInMs = 5000);
+    Shutdown(/* [in] */ std::uint32_t TimeoutInMs = 5000);
 
     static KtlSystem&
     GetDefaultKtlSystem();          // Only valid in test environments after Initialize() is called.
@@ -330,7 +330,7 @@ public:
     //                                     is useful until deactivated via Deactivate().
     //
     virtual void
-    Activate(std::uint32_t MaxActiveDurationInMsecs) = 0;
+    Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs) = 0;
 
     //  Deactivate an instance of KtlSystem
     //
@@ -344,7 +344,7 @@ public:
     //                                     specific failure during the deactivation process.
     //
     virtual void
-    Deactivate(std::uint32_t MaxDeactiveDurationInMsecs) = 0;
+    Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs) = 0;
 
     // Return the unique ID of a KtlSystem instance
     virtual opensf::guid
@@ -358,26 +358,26 @@ public:
 
     virtual ktl::StatusCode
     RegisterGlobalObject(
-        /* null-terminated */ const wchar_t* ObjectName,
-        KSharedBase& Object) = 0;
+        /* [in][string] */ const wchar_t* ObjectName,
+        /* [in][out] */ KSharedBase& Object) = 0;
 
     virtual void
-    UnregisterGlobalObject(/* null-terminated */ const wchar_t* ObjectName) = 0;
+    UnregisterGlobalObject(/* [in][string] */ const wchar_t* ObjectName) = 0;
 
     virtual
     KSharedBase::SPtr
-    GetGlobalObjectSharedBase(/* null-terminated */ const wchar_t* ObjectName) = 0;
+    GetGlobalObjectSharedBase(/* [in][string] */ const wchar_t* ObjectName) = 0;
 
     template <class T>
     KSharedPtr<T>
-    GetGlobalObject(/* null-terminated */ const wchar_t* ObjectName)
+    GetGlobalObject(/* [in][string] */ const wchar_t* ObjectName)
     {
         KSharedPtr<KSharedBase> object = GetGlobalObjectSharedBase(ObjectName);
         return (T*) (object.RawPtr());
     }
 
     virtual void
-    SetStrictAllocationChecks(bool AllocationChecksOn) = 0;
+    SetStrictAllocationChecks(/* [in] */ bool AllocationChecksOn) = 0;
 
     virtual bool
     GetStrictAllocationChecks() = 0;
@@ -431,7 +431,7 @@ struct KMemRef : public _KMemRef
     }
 
     KMemRef(
-        _KMemRef& Src
+        /* [in] */ _KMemRef& Src
         )
     {
         _Size = Src._Size;
@@ -440,8 +440,8 @@ struct KMemRef : public _KMemRef
     }
 
     KMemRef(
-        std::uint32_t Sz,
-        void* Addr
+        /* [in] */ std::uint32_t Sz,
+        /* [in] */ void* Addr
         )
     {
         _Param = 0;
@@ -450,9 +450,9 @@ struct KMemRef : public _KMemRef
     }
 
     KMemRef(
-        std::uint32_t Sz,
-        void* Addr,
-        std::uint32_t ParamVal
+        /* [in] */ std::uint32_t Sz,
+        /* [in] */ void* Addr,
+        /* [in] */ std::uint32_t ParamVal
         )
     {
         _Param = ParamVal;

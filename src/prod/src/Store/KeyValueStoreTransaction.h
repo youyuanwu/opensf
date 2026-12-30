@@ -44,7 +44,7 @@ namespace Store
 
         Common::ErrorCode EndCommit(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
 
         void Rollback();
 

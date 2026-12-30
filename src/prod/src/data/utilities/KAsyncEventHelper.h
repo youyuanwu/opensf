@@ -12,7 +12,7 @@ namespace Data
     namespace Utilities
     {
         ktl::Awaitable<ktl::StatusCode>
-        AcquireLock(std::uint32_t allocationTag, KAllocator& allocator, KAsyncEvent& lock);
+        AcquireLock(/* [in] */ std::uint32_t allocationTag, /* [in] */ KAllocator& allocator, /* [in] */ KAsyncEvent& lock);
     }
 }
 

@@ -23,7 +23,7 @@ namespace Reliability
                     Reliability::FailoverManagerId const & target);
 
                 void TakeEntriesInReplicaUpMessage(
-                    Infrastructure::EntityEntryBaseSet & entries) ;
+                    /* [out] */ Infrastructure::EntityEntryBaseSet & entries) ;
 
                 void Send(
                     std::wstring const & activityId,

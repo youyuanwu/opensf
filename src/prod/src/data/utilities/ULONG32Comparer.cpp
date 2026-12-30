@@ -22,8 +22,8 @@ ULONG32Comparer::~ULONG32Comparer()
 }
 
 ktl::StatusCode ULONG32Comparer::Create(
-    KAllocator & allocator,
-    ULONG32Comparer::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ULONG32Comparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) ULONG32Comparer();
 
@@ -35,7 +35,7 @@ ktl::StatusCode ULONG32Comparer::Create(
     return STATUS_SUCCESS;
 }
 
-int ULONG32Comparer::Compare(const std::uint32_t& x, const std::uint32_t& y) const
+int ULONG32Comparer::Compare(/* [in] */ const std::uint32_t& x, /* [in] */ const std::uint32_t& y) const
 {
     if (x < y)
     {

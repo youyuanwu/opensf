@@ -21,14 +21,14 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
-            static bool Equals(KBuffer::SPtr & one, KBuffer::SPtr & two);
-            static std::uint32_t Hash(KBuffer::SPtr const & key);
-            static int CompareBuffers(const KBuffer::SPtr& x, const KBuffer::SPtr& y);
+            static bool Equals(/* [in] */ KBuffer::SPtr & one, /* [in] */ KBuffer::SPtr & two);
+            static std::uint32_t Hash(/* [in] */ KBuffer::SPtr const & key);
+            static int CompareBuffers(/* [in] */ const KBuffer::SPtr& x, /* [in] */ const KBuffer::SPtr& y);
 
-            int Compare(const KBuffer::SPtr& x, const KBuffer::SPtr& y) const override;
+            int Compare(/* [in] */ const KBuffer::SPtr& x, /* [in] */ const KBuffer::SPtr& y) const override;
         };
     }
 }

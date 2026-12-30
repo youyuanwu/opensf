@@ -264,7 +264,7 @@ void ClusterAttributesStoreData::SetAttributes(
 Common::ErrorCode ClusterAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & isMatch) const
+    /* [out] */ bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ClusterHealthPolicy)
@@ -304,7 +304,7 @@ Common::ErrorCode ClusterAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ClusterAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    std::wstring & attributeValue) const
+    /* [in][out] */ std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ClusterHealthPolicy)
     {
@@ -372,7 +372,7 @@ std::wstring const & ClusterAttributesStoreData::get_Type() const
     return Constants::StoreType_ClusterHealthAttributes; 
 }
 
-void ClusterAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ClusterAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("{0} {1} {2} {3} {4}", this->Key, healthPolicyString_, stateFlags_, upgradeHealthPolicyString_, applicationHealthPoliciesString_);
 }

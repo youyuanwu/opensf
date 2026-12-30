@@ -67,10 +67,10 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
  
 ktl::StatusCode
 KThreadPool::RegisterIoCompletionCallback(
-    void* Handle,
-    IoCompletionCallback CompletionCallback,
-    void* Context,
-    void** RegistrationContext
+    /* [in] */ void* Handle,
+    /* [in] */ IoCompletionCallback CompletionCallback,
+    /* [in][optional] */ void* Context,
+    /* [out] */ void** RegistrationContext
     )
 {
     static_cast<void>(Handle);
@@ -83,7 +83,7 @@ KThreadPool::RegisterIoCompletionCallback(
 
 void
 KThreadPool::UnregisterIoCompletionCallback(
-    void* RegistrationContext
+    /* [in][out] */ void* RegistrationContext
     )
 {
     static_cast<void>(RegistrationContext);
@@ -91,15 +91,15 @@ KThreadPool::UnregisterIoCompletionCallback(
 
 KThreadPool::WorkItem*
 KThreadPool::GetLink(
-    WorkItem& WI)
+    /* [in] */ WorkItem& WI)
 {
     return WI._Link;
 }
  
 void
 KThreadPool::SetLink(
-    WorkItem& WI,
-    WorkItem* Link)
+    /* [in][out] */ WorkItem& WI,
+    /* [in][optional] */ WorkItem* Link)
 {
     WI._Link = Link;
 }
@@ -127,7 +127,7 @@ _declspec(noinline) void* KThreadPool::WorkItem::Dispatch(WorkItem& WI)
 
  
 void
-KThreadPool::WorkQueue::Insert(KThreadPool::WorkItem& WorkItem)
+KThreadPool::WorkQueue::Insert(/* [in][out] */ KThreadPool::WorkItem& WorkItem)
 
 /*++
 
@@ -271,21 +271,21 @@ class KThreadPoolStandard : public KThreadPool
 
 public:
     void
-    QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue) override;
+    QueueWorkItem(/* [in][out] */ WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue) override;
 
     void
     Wait() override;
 
         ktl::StatusCode
         RegisterIoCompletionCallback(
-            void* Handle,
-            IoCompletionCallback CompletionCallback,
-            void* Context,
-            void** RegistrationContext
+            /* [in] */ void* Handle,
+            /* [in] */ IoCompletionCallback CompletionCallback,
+            /* [in][optional] */ void* Context,
+            /* [out] */ void** RegistrationContext
             ) override;
 
         void
-        UnregisterIoCompletionCallback(void* RegistrationContext) override;
+        UnregisterIoCompletionCallback(/* [in][out] */ void* RegistrationContext) override;
 
     bool
     IsCurrentThreadOwnedSupported() override    { return true; }
@@ -294,7 +294,7 @@ public:
     IsCurrentThreadOwned() override;
 
     bool
-    SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) override;
+    SetWorkItemExecutionTimeBound(/* [in] */ std::uint32_t BoundInMilliSeconds) override;
 
     std::int64_t
     GetWorkItemExecutionTooLongCount() override;
@@ -325,7 +325,7 @@ private:
     inline static thread_local KPerWorkerThreadState* currentWorker = nullptr;
 
     void
-    ExecuteWorkItem(WorkItem& Work);
+    ExecuteWorkItem(/* [in] */ WorkItem& Work);
 
     struct WorkerThreadStartupInfo
     {
@@ -336,7 +336,7 @@ private:
         bool                    Ready = false;
     };
 
-    static void Worker(WorkerThreadStartupInfo& startup);
+    static void Worker(/* [in][out] */ WorkerThreadStartupInfo& startup);
 
     friend KThreadPool;
 
@@ -360,10 +360,10 @@ private:
 
 ktl::StatusCode
 KThreadPool::Create(
-    KThreadPool::SPtr& ThreadPool,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    std::uint32_t MaximumNumberOfThreads
+    /* [out] */ KThreadPool::SPtr& ThreadPool,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t MaximumNumberOfThreads
     )
 
 /*++
@@ -518,7 +518,7 @@ Return Value:
 }
 
 void
-KThreadPoolStandard::QueueWorkItem(KThreadPool::WorkItem& WorkItem, bool UseCurrentThreadQueue)
+KThreadPoolStandard::QueueWorkItem(/* [in][out] */ KThreadPool::WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue)
 
 {
     WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
@@ -569,10 +569,10 @@ Return Value:
  
 ktl::StatusCode
 KThreadPoolStandard::RegisterIoCompletionCallback(
-    void* Handle,
-    IoCompletionCallback CompletionCallback,
-    void* Context,
-    void** RegistrationContext
+    /* [in] */ void* Handle,
+    /* [in] */ IoCompletionCallback CompletionCallback,
+    /* [in][optional] */ void* Context,
+    /* [out] */ void** RegistrationContext
     )
 
 /*++
@@ -623,7 +623,7 @@ Return Value:
 
 void
 KThreadPoolStandard::UnregisterIoCompletionCallback(
-    void* RegistrationContext
+    /* [in][out] */ void* RegistrationContext
     )
 {
     HandleRegistrationContext* registrationContext = (HandleRegistrationContext*) RegistrationContext;
@@ -637,7 +637,7 @@ KThreadPoolStandard::UnregisterIoCompletionCallback(
 }
 
 void
-KThreadPoolStandard::ExecuteWorkItem(WorkItem& Work)
+KThreadPoolStandard::ExecuteWorkItem(/* [in] */ WorkItem& Work)
 {
     std::uint64_t bound = _WorkItemExecutionTimeBoundInMilliseconds;
 
@@ -659,7 +659,7 @@ KThreadPoolStandard::ExecuteWorkItem(WorkItem& Work)
     }
 }
 
-void KThreadPoolStandard::Worker(WorkerThreadStartupInfo& startup)
+void KThreadPoolStandard::Worker(/* [in][out] */ WorkerThreadStartupInfo& startup)
 {
     auto threadPool = startup.ThreadPool;
     auto& queue = threadPool->_Completions;
@@ -704,7 +704,7 @@ KThreadPoolStandard::IsCurrentThreadOwned()
 }
 
 bool
-KThreadPoolStandard::SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds)
+KThreadPoolStandard::SetWorkItemExecutionTimeBound(/* [in] */ std::uint32_t BoundInMilliSeconds)
 {
     // The bound can only be set once at the beginning, synchronization is not a concern
     KInvariant(_WorkItemExecutionTimeBoundInMilliseconds== 0);
@@ -728,13 +728,13 @@ class KSystemThreadPoolStandard : public KThreadPool
     public:
 
         void
-        QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue) override;
+        QueueWorkItem(/* [in][out] */ WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue) override;
 
         void
         Wait() override;
 
         bool
-        SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) override
+        SetWorkItemExecutionTimeBound(/* [in] */ std::uint32_t BoundInMilliSeconds) override
         {
             static_cast<void>(BoundInMilliSeconds);
             return false;
@@ -760,7 +760,7 @@ class KSystemThreadPoolStandard : public KThreadPool
 
     private:
         FAILABLE
-        KSystemThreadPoolStandard(std::uint32_t AllocationTag, std::uint32_t MaxActive);
+        KSystemThreadPoolStandard(/* [in] */ std::uint32_t AllocationTag, /* [in] */ std::uint32_t MaxActive);
 
         void
         Zero();
@@ -769,7 +769,7 @@ class KSystemThreadPoolStandard : public KThreadPool
         Cleanup();
 
         ktl::StatusCode
-        Initialize(std::uint32_t AllocationTag, std::uint32_t MaxActive);
+        Initialize(/* [in] */ std::uint32_t AllocationTag, /* [in] */ std::uint32_t MaxActive);
 
         struct PerThreadState
         {
@@ -797,7 +797,7 @@ class KSystemThreadPoolStandard : public KThreadPool
         };
 
         inline static thread_local PerThreadState* currentThread = nullptr;
-        static void Worker(void* context);
+        static void Worker(/* [in][out] */ void* context);
 
         struct PreAllocatedWorkItem
         {
@@ -831,10 +831,10 @@ KSystemThreadPoolStandard::PerThreadState::Detach()
  
 ktl::StatusCode
 KThreadPool::CreateSystem(
-    KThreadPool::SPtr& ThreadPool,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    std::uint32_t MaxActive)
+    /* [out] */ KThreadPool::SPtr& ThreadPool,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t MaxActive)
 
 /*++
 
@@ -875,8 +875,8 @@ Return Value:
 }
  
 KSystemThreadPoolStandard::KSystemThreadPoolStandard(
-    std::uint32_t AllocationTag,
-    std::uint32_t MaxActive)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t MaxActive)
     :   _PreAllocatedWorkItems(FIELD_OFFSET(PreAllocatedWorkItem, ListEntry))
 {
     Zero();
@@ -898,7 +898,7 @@ KSystemThreadPoolStandard::Zero()
 #pragma warning(push)
 #pragma warning( disable : 4996 )
 ktl::StatusCode
-KSystemThreadPoolStandard::Initialize(std::uint32_t AllocationTag, std::uint32_t MaxActive)
+KSystemThreadPoolStandard::Initialize(/* [in] */ std::uint32_t AllocationTag, /* [in] */ std::uint32_t MaxActive)
 
 /*++
 
@@ -1000,7 +1000,7 @@ KSystemThreadPoolStandard::IsCurrentThreadOwned()
 #pragma warning(push)
 #pragma warning( disable : 4996 )
 void
-KSystemThreadPoolStandard::QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue)
+KSystemThreadPoolStandard::QueueWorkItem(/* [in][out] */ WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue)
 
 /*++
 
@@ -1091,7 +1091,7 @@ Return Value:
 }
  
  
-void KSystemThreadPoolStandard::Worker(void* Context)
+void KSystemThreadPoolStandard::Worker(/* [in][out] */ void* Context)
 {
     PreAllocatedWorkItem*       preAllocatedWorkItem = (PreAllocatedWorkItem*) Context;
     KSystemThreadPoolStandard*  threadPool = preAllocatedWorkItem->ThreadPool;

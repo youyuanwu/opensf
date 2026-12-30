@@ -67,8 +67,8 @@ ApplicationTypeQueryResult::ApplicationTypeQueryResult(
 }
 
 void ApplicationTypeQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM & publicResult) const
 {
     // ApplicationTypeName
     publicResult.ApplicationTypeName = heap.AddString(applicationTypeName_);

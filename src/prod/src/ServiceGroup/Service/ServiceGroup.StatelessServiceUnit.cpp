@@ -28,7 +28,7 @@ using namespace ServiceModel;
 //
 // Constructor/Destructor.
 //
-CStatelessServiceUnit::CStatelessServiceUnit(FABRIC_PARTITION_ID partitionId, FABRIC_INSTANCE_ID instanceId) :
+CStatelessServiceUnit::CStatelessServiceUnit(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_INSTANCE_ID instanceId) :
     CBaseServiceUnit(partitionId)
 {
     WriteNoise(TraceSubComponentStatelessServiceGroupMember, "this={0} partitionId={1} instanceId={2} - ctor", this, partitionId_, instanceId);
@@ -48,8 +48,8 @@ CStatelessServiceUnit::~CStatelessServiceUnit(void)
 // Initialize/Cleanup the service unit.
 //
 STDMETHODIMP CStatelessServiceUnit::FinalConstruct(
-    CServiceGroupMemberDescription* serviceActivationInfo,
-    IFabricStatelessServiceFactory* factory
+    /* [in] */ CServiceGroupMemberDescription* serviceActivationInfo,
+    /* [in] */ IFabricStatelessServiceFactory* factory
     )
 {
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroupMember(
@@ -149,7 +149,7 @@ STDMETHODIMP CStatelessServiceUnit::FinalDestruct(void)
     return S_OK;
 }
 
-HRESULT CStatelessServiceUnit::InnerQueryInterface(REFIID riid, void ** ppvObject)
+HRESULT CStatelessServiceUnit::InnerQueryInterface(/* [in] */ REFIID riid, /* [out] */ void ** ppvObject)
 {
     IFabricInternalBrokeredService * broker = NULL;
     
@@ -193,9 +193,9 @@ HRESULT CStatelessServiceUnit::InnerQueryInterface(REFIID riid, void ** ppvObjec
 // IFabricStatelessServiceInstance methods.
 //
 STDMETHODIMP CStatelessServiceUnit::BeginOpen(
-    IFabricStatelessServicePartition* partition,
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricStatelessServicePartition* partition,
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
     )
 {
     ASSERT_IF(NULL == partition, "Unexpected partition");
@@ -261,8 +261,8 @@ void CStatelessServiceUnit::FixUpFailedOpen(void)
 }
 
 STDMETHODIMP CStatelessServiceUnit::EndOpen(
-    IFabricAsyncOperationContext* context,
-    IFabricStringResult** serviceEndpoint
+    /* [in] */ IFabricAsyncOperationContext* context,
+    /* [out] */ IFabricStringResult** serviceEndpoint
     )
 {
     ASSERT_IF(NULL == context, "Unexpected context");
@@ -304,8 +304,8 @@ STDMETHODIMP CStatelessServiceUnit::EndOpen(
 }
 
 STDMETHODIMP CStatelessServiceUnit::BeginClose(
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
     )
 {
     ASSERT_IF(NULL == callback, "Unexpected callback");
@@ -363,7 +363,7 @@ STDMETHODIMP CStatelessServiceUnit::BeginClose(
     return hr;
 }
 
-STDMETHODIMP CStatelessServiceUnit::EndClose(IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatelessServiceUnit::EndClose(/* [in] */ IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
 
@@ -431,7 +431,7 @@ STDMETHODIMP_(void) CStatelessServiceUnit::Abort()
 //
 // IFabricStatelessServicePartition methods.
 //
-STDMETHODIMP CStatelessServiceUnit::GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue)
+STDMETHODIMP CStatelessServiceUnit::GetPartitionInfo(/* [out] */ const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue)
 {
     if (NULL == bufferedValue)
     {
@@ -475,7 +475,7 @@ STDMETHODIMP CStatelessServiceUnit::GetPartitionInfo(const FABRIC_SERVICE_PARTIT
     return Common::ComUtility::OnPublicApiReturn(hr);
 }
 
-STDMETHODIMP CStatelessServiceUnit::ReportLoad(ULONG metricCount, const FABRIC_LOAD_METRIC* metrics)
+STDMETHODIMP CStatelessServiceUnit::ReportLoad(/* [in] */ ULONG metricCount, /* [in] */ const FABRIC_LOAD_METRIC* metrics)
 {
     if (NULL == metrics)
     {
@@ -524,7 +524,7 @@ STDMETHODIMP CStatelessServiceUnit::ReportLoad(ULONG metricCount, const FABRIC_L
     return Common::ComUtility::OnPublicApiReturn(hr);
 }
 
-STDMETHODIMP CStatelessServiceUnit::ReportFault(FABRIC_FAULT_TYPE faultType)
+STDMETHODIMP CStatelessServiceUnit::ReportFault(/* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     IServiceGroupReport* report = NULL;
     {
@@ -566,7 +566,7 @@ STDMETHODIMP CStatelessServiceUnit::ReportFault(FABRIC_FAULT_TYPE faultType)
 //
 // IFabricStatelessServicePartition1 methods
 //
-STDMETHODIMP CStatelessServiceUnit::ReportMoveCost(FABRIC_MOVE_COST moveCost)
+STDMETHODIMP CStatelessServiceUnit::ReportMoveCost(/* [in] */ FABRIC_MOVE_COST moveCost)
 {
     IServiceGroupReport* report = NULL;
     {
@@ -608,12 +608,12 @@ STDMETHODIMP CStatelessServiceUnit::ReportMoveCost(FABRIC_MOVE_COST moveCost)
 //
 // IFabricStatelessServicePartition2 methods
 //
-STDMETHODIMP CStatelessServiceUnit::ReportInstanceHealth(const FABRIC_HEALTH_INFORMATION* healthInformation)
+STDMETHODIMP CStatelessServiceUnit::ReportInstanceHealth(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation)
 {
     return ReportInstanceHealth2(healthInformation, nullptr);
 }
 
-STDMETHODIMP CStatelessServiceUnit::ReportPartitionHealth(const FABRIC_HEALTH_INFORMATION* healthInformation)
+STDMETHODIMP CStatelessServiceUnit::ReportPartitionHealth(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation)
 {
     return ReportPartitionHealth2(healthInformation, nullptr);
 }
@@ -622,8 +622,8 @@ STDMETHODIMP CStatelessServiceUnit::ReportPartitionHealth(const FABRIC_HEALTH_IN
 // IFabricStatelessServicePartition3 methods
 //
 STDMETHODIMP CStatelessServiceUnit::ReportInstanceHealth2(
-    const FABRIC_HEALTH_INFORMATION* healthInformation,
-    const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
+    /* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation,
+    /* [in] */ const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
 {
     if (NULL == healthInformation)
     {
@@ -668,8 +668,8 @@ STDMETHODIMP CStatelessServiceUnit::ReportInstanceHealth2(
 }
 
 STDMETHODIMP CStatelessServiceUnit::ReportPartitionHealth2(
-    const FABRIC_HEALTH_INFORMATION* healthInformation,
-    const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
+    /* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation,
+    /* [in] */ const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
 {
     if (NULL == healthInformation)
     {
@@ -717,9 +717,9 @@ STDMETHODIMP CStatelessServiceUnit::ReportPartitionHealth2(
 // IFabricServiceGroupPartition methods.
 //
 STDMETHODIMP CStatelessServiceUnit::ResolveMember(
-    FABRIC_URI name,
-    REFIID riid,
-    void ** member)
+    /* [in] */ FABRIC_URI name,
+    /* [in] */ REFIID riid,
+    /* [out] */ void ** member)
 {
     if (NULL == name || NULL == member)
     {

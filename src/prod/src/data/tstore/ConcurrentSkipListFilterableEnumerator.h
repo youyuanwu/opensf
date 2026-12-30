@@ -18,8 +18,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                ConcurrentSkipList<TKey, TValue> & skipList,
-                KSharedPtr<IFilterableEnumerator<TKey>> & result)
+                /* [in] */ ConcurrentSkipList<TKey, TValue> & skipList,
+                /* [out] */ KSharedPtr<IFilterableEnumerator<TKey>> & result)
             {
                 result = _new(CONCURRENTSKIPLIST_FILTERABLEENUMERATOR_TAG, skipList.GetThisAllocator()) ConcurrentSkipListFilterableEnumerator(skipList);
                 if (!result)
@@ -31,7 +31,7 @@ namespace Data
             }
 
         private:
-            ConcurrentSkipListFilterableEnumerator(ConcurrentSkipList<TKey, TValue> & skipList) :
+            ConcurrentSkipListFilterableEnumerator(/* [in] */ ConcurrentSkipList<TKey, TValue> & skipList) :
                 skipList_(&skipList),
                 current_(skipList.Head()),
                 isFirstMove_(false) // defaulting to false. should be true only when MoveTo is used
@@ -51,7 +51,7 @@ namespace Data
                 }
             }
 
-            bool MoveTo(TKey const & key)
+            bool MoveTo(/* [in] */ TKey const & key)
             {
                 bool hasNext = true;
 

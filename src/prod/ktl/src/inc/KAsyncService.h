@@ -132,9 +132,9 @@ protected:  // Derivation Support API:
     //
     ktl::StatusCode
     StartOpen(      
-        KAsyncContextBase* const ParentAsync,
-        OpenCompletionCallback OpenCallbackPtr,
-        KAsyncGlobalContext* const GlobalContextOverride = nullptr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+        /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr);
 
     //* Close a Service Instance.
     //
@@ -156,8 +156,8 @@ protected:  // Derivation Support API:
     //
     ktl::StatusCode
     StartClose(
-        KAsyncContextBase* const ParentAsync,
-        CloseCompletionCallback CloseCallbackPtr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+        /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr);
 
     //* Complete the open process started by an OnServiceOpen() call.
     //
@@ -408,7 +408,7 @@ class KServiceSynchronizer : public KObject<KServiceSynchronizer>
 public:
 
     FAILABLE
-    KServiceSynchronizer(bool IsManualReset = false);
+    KServiceSynchronizer(/* [in] */ bool IsManualReset = false);
 
     virtual ~KServiceSynchronizer();
 
@@ -417,8 +417,8 @@ public:
 
     ktl::StatusCode
     WaitForCompletion(
-        std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
-        bool* IsCompleted = nullptr);
+        /* [in][optional] */ std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
+        /* [out][optional] */ bool* IsCompleted = nullptr);
 
     void
     Reset();
@@ -430,15 +430,15 @@ public:
 
     virtual void
     OnCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncServiceBase& CompletingOperationService);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncServiceBase& CompletingOperationService);
 
 protected:
     void
     AsyncCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncServiceBase& Service,
-        ktl::StatusCode Status);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncServiceBase& Service,
+        /* [in] */ ktl::StatusCode Status);
 
     KEvent                                      _Event;
     ktl::StatusCode                                    _CompletionStatus;
@@ -464,12 +464,12 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            ktl::StatusCode Create(KAllocator& Allocator,
-                            std::uint32_t Tag,
-                            KAsyncServiceBase& Service,
-                            OpenAwaiter::SPtr& Result,
-                            KAsyncContextBase* const Parent = nullptr,
-                            KAsyncGlobalContext* const GlobalContext = nullptr)
+            ktl::StatusCode Create(/* [in] */ KAllocator& Allocator,
+                            /* [in] */ std::uint32_t Tag,
+                            /* [in] */ KAsyncServiceBase& Service,
+                            /* [out] */ OpenAwaiter::SPtr& Result,
+                            /* [in][optional] */ KAsyncContextBase* const Parent = nullptr,
+                            /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr)
             {
                 Result = _new(Tag, Allocator) OpenAwaiter(Service, Parent, GlobalContext);
                 if (!Result)
@@ -486,9 +486,9 @@ namespace ktl
             }
 
             void Reuse(
-                KAsyncServiceBase& Service,
-                KAsyncContextBase* const Parent,
-                KAsyncGlobalContext* const GlobalContext)
+                /* [in] */ KAsyncServiceBase& Service,
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
             {
                 KInvariant(!_awaiterHandle);
                 _service = &Service;
@@ -504,7 +504,7 @@ namespace ktl
                 return _status;
             }
 
-            __declspec(noinline) bool await_suspend(coroutine_handle<> CrHandle)
+            __declspec(noinline) bool await_suspend(/* [in] */ coroutine_handle<> CrHandle)
             {
                 K_LOCK_BLOCK(_awaiterHandleLock)
                 {
@@ -535,17 +535,17 @@ namespace ktl
 
         private:
             OpenAwaiter(
-                KAsyncServiceBase& Service,
-                KAsyncContextBase* const Parent,
-                KAsyncGlobalContext* const GlobalContext)
+                /* [in] */ KAsyncServiceBase& Service,
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
             {
                 Reuse(Service, Parent, GlobalContext);
             }
 
             void OnCompletionCallback(
-                KAsyncContextBase* const,          // Parent; can be nullptr
-                KAsyncServiceBase&,                    // BeginOpen()'s Service instance
-                ktl::StatusCode Status)                       // Completion status of the Open
+                /* [in][optional] */ KAsyncContextBase* const,          // Parent; can be nullptr
+                /* [in] */ KAsyncServiceBase&,                    // BeginOpen()'s Service instance
+                /* [in] */ ktl::StatusCode Status)                       // Completion status of the Open
             {
                 _status = Status;
                 KInvariant(!_awaiterHandle.done());
@@ -578,12 +578,12 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            ktl::StatusCode Create(KAllocator& Allocator,
-                            std::uint32_t Tag,
-                            KAsyncServiceBase& Service,
-                            CloseAwaiter::SPtr& Result,
-                            KAsyncContextBase* const Parent = nullptr,
-                            KAsyncGlobalContext* const GlobalContext = nullptr)
+            ktl::StatusCode Create(/* [in] */ KAllocator& Allocator,
+                            /* [in] */ std::uint32_t Tag,
+                            /* [in] */ KAsyncServiceBase& Service,
+                            /* [out] */ CloseAwaiter::SPtr& Result,
+                            /* [in][optional] */ KAsyncContextBase* const Parent = nullptr,
+                            /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr)
             {
                 Result = _new(Tag, Allocator) CloseAwaiter(Service, Parent, GlobalContext);
                 if (!Result)
@@ -600,9 +600,9 @@ namespace ktl
             }
 
             void Reuse(
-                KAsyncServiceBase& Service,
-                KAsyncContextBase* const Parent,
-                KAsyncGlobalContext* const GlobalContext)
+                /* [in] */ KAsyncServiceBase& Service,
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
             {
                 KInvariant(!_awaiterHandle);
                 _service = &Service;
@@ -618,7 +618,7 @@ namespace ktl
                 return _status;
             }
 
-            __declspec(noinline) bool await_suspend(coroutine_handle<> CrHandle)
+            __declspec(noinline) bool await_suspend(/* [in] */ coroutine_handle<> CrHandle)
             {
                 K_LOCK_BLOCK(_awaiterHandleLock)
                 {
@@ -654,9 +654,9 @@ namespace ktl
             }
 
             void OnCompletionCallback(
-                KAsyncContextBase* const,          // Parent; can be nullptr
-                KAsyncServiceBase&,                    // BeginOpen()'s Service instance
-                ktl::StatusCode Status)                       // Completion status of the Open
+                /* [in][optional] */ KAsyncContextBase* const,          // Parent; can be nullptr
+                /* [in] */ KAsyncServiceBase&,                    // BeginOpen()'s Service instance
+                /* [in] */ ktl::StatusCode Status)                       // Completion status of the Open
             {
                 _status = Status;
                 KInvariant(!_awaiterHandle.done());

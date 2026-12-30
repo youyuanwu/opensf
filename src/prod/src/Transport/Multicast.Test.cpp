@@ -77,11 +77,11 @@ namespace TransportUnitTest
 
         static void CreateReceivers(
             size_t numReceivers, 
-            shared_ptr<vector<wstring>> & addresses,
-            shared_ptr<vector<ReceiverSPtr>> & receivers,
+            /* [out] */ shared_ptr<vector<wstring>> & addresses,
+            /* [out] */ shared_ptr<vector<ReceiverSPtr>> & receivers,
             bool verifyContent);
 
-        static MulticastSenderSPtr CreateMulticastSender(shared_ptr<vector<wstring>> const & receiverAddresses);
+        static MulticastSenderSPtr CreateMulticastSender(/* [in] */ shared_ptr<vector<wstring>> const & receiverAddresses);
 
         static void VerifySent(int numExpected, MulticastSenderSPtr const & sender);
 
@@ -302,8 +302,8 @@ namespace TransportUnitTest
 
     void Utility::CreateReceivers(
             size_t numReceivers, 
-            shared_ptr<vector<wstring>> & addresses,
-            shared_ptr<vector<ReceiverSPtr>> & receivers,
+            /* [out] */ shared_ptr<vector<wstring>> & addresses,
+            /* [out] */ shared_ptr<vector<ReceiverSPtr>> & receivers,
             bool verifyContent)
     {
         Trace.WriteInfo(TraceType, "Creating {0} Receivers", numReceivers);
@@ -318,7 +318,7 @@ namespace TransportUnitTest
         }
     }
 
-    MulticastSenderSPtr Utility::CreateMulticastSender(shared_ptr<vector<wstring>> const & receiverAddresses)
+    MulticastSenderSPtr Utility::CreateMulticastSender(/* [in] */ shared_ptr<vector<wstring>> const & receiverAddresses)
     {
         Trace.WriteInfo(TraceType, "Creating a MulticastSender.");
         return make_shared<MulticastSender>(L"MemoryTransport/MulticastSender", receiverAddresses);

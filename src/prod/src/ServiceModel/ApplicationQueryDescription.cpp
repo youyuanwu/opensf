@@ -98,7 +98,7 @@ ErrorCode ApplicationQueryDescription::FromPublicApi(FABRIC_APPLICATION_QUERY_DE
     return ErrorCodeValue::Success;
 }
 
-void ApplicationQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void ApplicationQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     if (!applicationNameFilter_.IsRootNamingUri)
     {

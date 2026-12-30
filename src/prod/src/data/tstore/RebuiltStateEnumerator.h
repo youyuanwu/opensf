@@ -22,15 +22,15 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IAsyncEnumerator)
         public:
             static ktl::StatusCode Create(
-                bool isValueAReferenceType,
-                IEnumerator<TKey> & keyEnumerator,
-                DifferentialStoreComponent<TKey, TValue> & differentialState,
-                ConsolidationManager<TKey, TValue> & consolidatedState,
-                MetadataTable & currentMetadataTable,
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ bool isValueAReferenceType,
+                /* [in] */ IEnumerator<TKey> & keyEnumerator,
+                /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialState,
+                /* [in] */ ConsolidationManager<TKey, TValue> & consolidatedState,
+                /* [in] */ MetadataTable & currentMetadataTable,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                  
                 result = _new(REBUILTSTATEENUMERATOR_TAG, allocator) RebuiltStateAsyncEnumerator(
@@ -60,7 +60,7 @@ namespace Data
                 return currentItem_;
             }
 
-            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<bool> MoveNextAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 if (isInvalidated_)
                 {
@@ -112,13 +112,13 @@ namespace Data
 
         private:
             RebuiltStateAsyncEnumerator(
-                bool isValueAReferenceType,
-                IEnumerator<TKey> & keyEnumerator,
-                DifferentialStoreComponent<TKey, TValue> & differentialState,
-                ConsolidationManager<TKey, TValue> & consolidatedState,
-                MetadataTable & currentMetadataTable,
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ bool isValueAReferenceType,
+                /* [in] */ IEnumerator<TKey> & keyEnumerator,
+                /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialState,
+                /* [in] */ ConsolidationManager<TKey, TValue> & consolidatedState,
+                /* [in] */ MetadataTable & currentMetadataTable,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             bool isValueAReferenceType_;
             KSharedPtr<IEnumerator<TKey>> keyEnumeratorSPtr_;
@@ -135,13 +135,13 @@ namespace Data
 
         template<typename TKey, typename TValue>
         RebuiltStateAsyncEnumerator<TKey, TValue>::RebuiltStateAsyncEnumerator(
-            bool isValueAReferenceType,
-            IEnumerator<TKey> & keyEnumerator,
-            DifferentialStoreComponent<TKey, TValue> & differentialState,
-            ConsolidationManager<TKey, TValue> & consolidatedState,
-            MetadataTable & currentMetadataTable,
-            Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-            StoreTraceComponent & traceComponent) :
+            /* [in] */ bool isValueAReferenceType,
+            /* [in] */ IEnumerator<TKey> & keyEnumerator,
+            /* [in] */ DifferentialStoreComponent<TKey, TValue> & differentialState,
+            /* [in] */ ConsolidationManager<TKey, TValue> & consolidatedState,
+            /* [in] */ MetadataTable & currentMetadataTable,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+            /* [in] */ StoreTraceComponent & traceComponent) :
             isValueAReferenceType_(isValueAReferenceType),
             keyEnumeratorSPtr_(&keyEnumerator),
             differentialStateSPtr_(&differentialState),

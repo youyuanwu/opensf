@@ -23,10 +23,10 @@ namespace Data
         public:
 
             static SharedException::CSPtr Create(
-                ktl::Exception const & exception,
-                KAllocator & allocator);
+                /* [in] */ ktl::Exception const & exception,
+                /* [in] */ KAllocator & allocator);
 
-            static SharedException::CSPtr Create(KAllocator & allocator);
+            static SharedException::CSPtr Create(/* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_Info)) ktl::Exception Info;
             ktl::Exception get_Info() const
@@ -43,7 +43,7 @@ namespace Data
         
         private:
 
-            SharedException(ktl::Exception const & exception);
+            SharedException(/* [in] */ ktl::Exception const & exception);
 
             ktl::Exception exception_;
             KDynStringA stackTrace_;

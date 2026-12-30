@@ -21,15 +21,15 @@ namespace Data
             typedef KDelegate<bool(const T & key)> FilterFunctionType;
 
             static ktl::StatusCode Create(
-                std::span<KSharedPtr<IEnumerator<T>> const> inputList,
-                IComparer<T> & keyComparer,
+                /* [in] */ std::span<KSharedPtr<IEnumerator<T>> const> inputList,
+                /* [in] */ IComparer<T> & keyComparer,
                 //__in FilterFunctionType keyFilter,
-                bool useFirstKey,
-                T & firstKey,
-                bool useLastKey,
-                T & lastKey,
-                KAllocator & allocator,
-                KSharedPtr<IEnumerator<T>> & result)
+                /* [in] */ bool useFirstKey,
+                /* [in] */ T & firstKey,
+                /* [in] */ bool useLastKey,
+                /* [in] */ T & lastKey,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IEnumerator<T>> & result)
             {
                  
                 result = _new(SORTED_SEQUENCE_MERGE_TAG, allocator) SortedSequenceMergeEnumerator(inputList, keyComparer, useFirstKey, firstKey, useLastKey, lastKey);
@@ -103,7 +103,7 @@ namespace Data
             }
 
         private:
-            void InitializePriorityQueue(std::span<KSharedPtr<IEnumerator<T>> const> inputList)
+            void InitializePriorityQueue(/* [in] */ std::span<KSharedPtr<IEnumerator<T>> const> inputList)
             {
                 for (auto const& list : inputList)
                 {
@@ -120,7 +120,7 @@ namespace Data
                 }
             }
 
-            bool PrepareEnumerator(ComparableSortedSequenceEnumerator<T> & enumerator)
+            bool PrepareEnumerator(/* [in] */ ComparableSortedSequenceEnumerator<T> & enumerator)
             {
                 while (true)
                 {
@@ -159,8 +159,8 @@ namespace Data
             }
 
             static int CompareEnumerators(
-                KSharedPtr<ComparableSortedSequenceEnumerator<T>> const & one,
-                KSharedPtr<ComparableSortedSequenceEnumerator<T>> const & two)
+                /* [in] */ KSharedPtr<ComparableSortedSequenceEnumerator<T>> const & one,
+                /* [in] */ KSharedPtr<ComparableSortedSequenceEnumerator<T>> const & two)
             {
                 return one->CompareTo(*two);
             }
@@ -177,24 +177,24 @@ namespace Data
             KPriorityQueue<KSharedPtr<ComparableSortedSequenceEnumerator<T>>> priorityQueue_;
             
             SortedSequenceMergeEnumerator(
-                std::span<KSharedPtr<IEnumerator<T>> const> inputList,
-                IComparer<T> & keyComparer,
+                /* [in] */ std::span<KSharedPtr<IEnumerator<T>> const> inputList,
+                /* [in] */ IComparer<T> & keyComparer,
                 //__in FilterFunctionType keyFilter,
-                bool useFirstKey,
-                T & firstKey,
-                bool useLastKey,
-                T & lastKey);
+                /* [in] */ bool useFirstKey,
+                /* [in] */ T & firstKey,
+                /* [in] */ bool useLastKey,
+                /* [in] */ T & lastKey);
         };
 
         template<typename T>
         SortedSequenceMergeEnumerator<T>::SortedSequenceMergeEnumerator(
-            std::span<KSharedPtr<IEnumerator<T>> const> inputList,
-            IComparer<T> & keyComparer,
+            /* [in] */ std::span<KSharedPtr<IEnumerator<T>> const> inputList,
+            /* [in] */ IComparer<T> & keyComparer,
             //__in FilterFunctionType keyFilter,
-            bool useFirstKey,
-            T & firstKey,
-            bool useLastKey,
-            T & lastKey) :
+            /* [in] */ bool useFirstKey,
+            /* [in] */ T & firstKey,
+            /* [in] */ bool useLastKey,
+            /* [in] */ T & lastKey) :
             isCurrentSet_(false),
             current_(T()),
             keyComparerSPtr_(&keyComparer),

@@ -18,8 +18,8 @@ namespace Data
 
          static ktl::StatusCode
             Create(
-               KAllocator& Allocator,
-               MetadataManagerFileProperties::SPtr& Result);
+               /* [in] */ KAllocator& Allocator,
+               /* [out] */ MetadataManagerFileProperties::SPtr& Result);
 
          __declspec(property(get = get_FileCount, put = set_FileCount)) std::uint32_t FileCount;
          std::uint32_t get_FileCount() const
@@ -38,7 +38,7 @@ namespace Data
             return metadataHandleSPtr_;
          }
 
-         void set_MetadataHandleSPtr(BlockHandle& value)
+         void set_MetadataHandleSPtr(/* [in] */ BlockHandle& value)
          {
             metadataHandleSPtr_ = &value;
          }
@@ -49,21 +49,21 @@ namespace Data
             return checkpointLSN_;
          }
 
-         void set_CheckpointLSN(std::int64_t value)
+         void set_CheckpointLSN(/* [in] */ std::int64_t value)
          {
             checkpointLSN_ = value;
          }
 
-         void Write(BinaryWriter& writer) override;
+         void Write(/* [in] */ BinaryWriter& writer) override;
          void ReadProperty(
-            BinaryReader& reader,
-            std::uint32_t property,
-            std::uint32_t valueSize) override;
+            /* [in] */ BinaryReader& reader,
+            /* [in] */ std::uint32_t property,
+            /* [in] */ std::uint32_t valueSize) override;
 
       private:
-         std::uint32_t fileCount_;
-         std::int64_t checkpointLSN_;
-         BlockHandle::SPtr metadataHandleSPtr_;
+         /* [in] */ std::uint32_t fileCount_;
+         /* [in] */ std::int64_t checkpointLSN_;
+         /* [in] */ BlockHandle::SPtr metadataHandleSPtr_;
 
       };
    }

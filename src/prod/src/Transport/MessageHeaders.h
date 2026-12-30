@@ -122,8 +122,8 @@ namespace Transport
 
         // Serialize into buffers that can be shared across messages, no copy
         static void MakeSharedBuffers(
-            Serialization::IFabricSerializableStream& serializedHeaders,
-            ByteBique& sharedBuffers);
+            /* [in] */ Serialization::IFabricSerializableStream& serializedHeaders,
+            /* [out] */ ByteBique& sharedBuffers);
 
         // Replace sharedHeaders_, no copy, only increase ref count on "buffers".
         void SetShared(ByteBique & buffers, bool setCommonHeaders);
@@ -151,7 +151,7 @@ namespace Transport
         void RemoveAll();
 
         template<typename THeader>
-        bool TryGetAndRemoveHeader(THeader & header)
+        bool TryGetAndRemoveHeader(/* [out] */ THeader & header)
         {
             bool success = false;
 
@@ -294,8 +294,8 @@ namespace Transport
             MessageHeaderId::Enum id);
 
         static Common::SfStatus Add(
-            BiqueWriteStream& bws,
-            Serialization::IFabricSerializableStream const& serializedHeaders);
+            /* [out] */ BiqueWriteStream& bws,
+            /* [in] */ Serialization::IFabricSerializableStream const& serializedHeaders);
 
         Common::SfStatus Add(
             Serialization::IFabricSerializableStream & stream,

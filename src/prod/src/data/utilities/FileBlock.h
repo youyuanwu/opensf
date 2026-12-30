@@ -18,17 +18,17 @@ namespace Data
         {
         public:
             typedef KDelegate<TBlockSPtr(
-                BinaryReader & binaryReader,
-                BlockHandle const & handle,
-                KAllocator & allocator)> DeserializerFunc;
-            typedef KDelegate<void(BinaryWriter & binaryWriter)> SerializerFunc;
+                /* [in] */ BinaryReader & binaryReader,
+                /* [in] */ BlockHandle const & handle,
+                /* [in] */ KAllocator & allocator)> DeserializerFunc;
+            typedef KDelegate<void(/* [in] */ BinaryWriter & binaryWriter)> SerializerFunc;
 
             static ktl::Awaitable<TBlockSPtr> ReadBlockAsync(
-                ktl::io::KStream & stream,
-                BlockHandle & blockHandle,
-                DeserializerFunc deserializerFunc,
-                KAllocator & allocator,
-                ktl::CancellationToken const & cancellationToken)
+                /* [in] */ ktl::io::KStream & stream,
+                /* [in] */ BlockHandle & blockHandle,
+                /* [in] */ DeserializerFunc deserializerFunc,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -79,11 +79,11 @@ namespace Data
             }
 
             static ktl::Awaitable<ktl::StatusCode> WriteBlockAsync(
-                ktl::io::KStream & stream,
-                SerializerFunc serializerFunc,
-                KAllocator & allocator,
-                ktl::CancellationToken const & cancellationToken,
-                BlockHandle::SPtr & result) noexcept
+                /* [in] */ ktl::io::KStream & stream,
+                /* [in] */ SerializerFunc serializerFunc,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ BlockHandle::SPtr & result) noexcept
             {
                 ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -110,7 +110,7 @@ namespace Data
                 co_return status;
             }
 
-            static std::uint64_t ToUInt64(std::uint8_t const value[], std::uint32_t startIndex)
+            static std::uint64_t ToUInt64(/* [in] */ std::uint8_t const value[], /* [in] */ std::uint32_t startIndex)
             {
                 std::uint64_t result;
                 std::memcpy(&result, value + startIndex, sizeof(result));

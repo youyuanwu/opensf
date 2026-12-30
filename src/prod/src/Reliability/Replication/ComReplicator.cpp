@@ -138,8 +138,8 @@ namespace Reliability
     HRESULT ComReplicator::CreateReplicator(
         FABRIC_REPLICA_ID replicaId,
         Common::Guid const & partitionId,
-        IFabricStatefulServicePartition * partition,
-        IFabricStateProvider * stateProvider,
+        /* [in] */ IFabricStatefulServicePartition * partition,
+        /* [in] */ IFabricStateProvider * stateProvider,
         BOOLEAN hasPersistedState,
         REInternalSettingsSPtr && config, 
         ReplicationTransportSPtr && transport,
@@ -181,8 +181,8 @@ namespace Reliability
     HRESULT ComReplicator::CreateReplicatorV1Plus(
         FABRIC_REPLICA_ID replicaId,
         Common::Guid const & partitionId,
-        IFabricStatefulServicePartition * partition,
-        IFabricStateProvider * stateProvider,
+        /* [in] */ IFabricStatefulServicePartition * partition,
+        /* [in] */ IFabricStateProvider * stateProvider,
         BOOLEAN hasPersistedState,
         REInternalSettingsSPtr && config, 
         BOOLEAN batchEnabled,
@@ -1085,9 +1085,9 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::CreateOperationData(
-        ULONG * segmentSizes,
-        ULONG segmentSizesCount,
-        ::IFabricOperationData ** operationData)
+        /* [in] */ ULONG * segmentSizes,
+        /* [in] */ ULONG segmentSizesCount,
+        /* [out] */ ::IFabricOperationData ** operationData)
     {
         if (!operationData)
         {

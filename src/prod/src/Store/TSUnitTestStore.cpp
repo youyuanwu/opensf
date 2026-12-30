@@ -22,7 +22,7 @@ class TSUnitTestStore::CloseAsyncOperation : public AsyncOperation
 {
 public:
     CloseAsyncOperation(
-        TSUnitTestStore & owner,
+        /* [in] */ TSUnitTestStore & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -127,7 +127,7 @@ ErrorCode TSUnitTestStore::InitializeLocalStoreForUnittests(bool databaseShouldE
     return localStore_->Test_GetReplicatedStore()->GetDefaultIsolationLevel();
 }
 
-ErrorCode TSUnitTestStore::CreateTransaction(TransactionSPtr & txSPtr)
+ErrorCode TSUnitTestStore::CreateTransaction(/* [out] */ TransactionSPtr & txSPtr)
 {
     return localStore_->Test_GetReplicatedStore()->CreateTransaction(txSPtr);
 }
@@ -138,10 +138,10 @@ FILETIME TSUnitTestStore::GetStoreUtcFILETIME()
 }
 
 ErrorCode TSUnitTestStore::CreateEnumerationByTypeAndKey(
-    TransactionSPtr const & txSPtr,
-    std::wstring const & type,
-    std::wstring const & keyStart,
-    EnumerationSPtr & enumerationSPtr)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & keyStart,
+    /* [out] */ EnumerationSPtr & enumerationSPtr)
 {
     return localStore_->Test_GetReplicatedStore()->CreateEnumerationByTypeAndKey(
         txSPtr,
@@ -151,11 +151,11 @@ ErrorCode TSUnitTestStore::CreateEnumerationByTypeAndKey(
 }
 
 ErrorCode TSUnitTestStore::ReadExact(
-    TransactionSPtr const & txSPtr,
-    std::wstring const & type,
-    std::wstring const & keyStart,
-    std::vector<::byte> & value,
-    int64 & operationLsn)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & keyStart,
+    /* [out] */ std::vector<::byte> & value,
+    /* [out] */ int64 & operationLsn)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
         txSPtr,
@@ -166,12 +166,12 @@ ErrorCode TSUnitTestStore::ReadExact(
 }
 
 ErrorCode TSUnitTestStore::ReadExact(
-    TransactionSPtr const & txSPtr,
-    std::wstring const & type,
-    std::wstring const & keyStart,
-    std::vector<::byte> & value,
-    int64 & operationLsn,
-    FILETIME & lastModified)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & keyStart,
+    /* [out] */ std::vector<::byte> & value,
+    /* [out] */ int64 & operationLsn,
+    /* [out] */ FILETIME & lastModified)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
         txSPtr,
@@ -187,23 +187,23 @@ bool TSUnitTestStore::GetIsActivePrimary() const
     return localStore_->Test_GetReplicatedStore()->GetIsActivePrimary();
 }
 
-ErrorCode TSUnitTestStore::GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER & lsn)
+ErrorCode TSUnitTestStore::GetLastCommittedSequenceNumber(/* [out] */ FABRIC_SEQUENCE_NUMBER & lsn)
 {
     return localStore_->Test_GetReplicatedStore()->GetLastCommittedSequenceNumber(lsn);
 }
 
 ErrorCode TSUnitTestStore::CreateSimpleTransaction(
-    TransactionSPtr & txSPtr)
+    /* [out] */ TransactionSPtr & txSPtr)
 {
     return localStore_->Test_GetReplicatedStore()->CreateSimpleTransaction(txSPtr);
 }
 
 ErrorCode TSUnitTestStore::Insert(
-    TransactionSPtr const & txSPtr,
-    std::wstring const & type,
-    std::wstring const & key,
-    void const * value,
-    size_t valueSizeInBytes)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [in] */ void const * value,
+    /* [in] */ size_t valueSizeInBytes)
 {
     return localStore_->Test_GetReplicatedStore()->Insert(
         txSPtr,
@@ -214,13 +214,13 @@ ErrorCode TSUnitTestStore::Insert(
 }
 
 ErrorCode TSUnitTestStore::Update(
-    TransactionSPtr const & txSPtr,
-    std::wstring const & type,
-    std::wstring const & key,
-    int64 checkOperationNumber,
-    std::wstring const & newKey,
-    void const * newValue,
-    size_t valueSizeInBytes)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [in] */ int64 checkOperationNumber,
+    /* [in] */ std::wstring const & newKey,
+    /* [in][optional] */ void const * newValue,
+    /* [in] */ size_t valueSizeInBytes)
 {
     return localStore_->Test_GetReplicatedStore()->Update(
         txSPtr,
@@ -233,10 +233,10 @@ ErrorCode TSUnitTestStore::Update(
 }
 
 ErrorCode TSUnitTestStore::Delete(
-    TransactionSPtr const & txSPtr,
-    std::wstring const & type,
-    std::wstring const & key,
-    int64 checkOperationNumber)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [in] */ int64 checkOperationNumber)
 {
     return localStore_->Test_GetReplicatedStore()->Delete(
         txSPtr,
@@ -250,7 +250,7 @@ ErrorCode TSUnitTestStore::SetThrottleCallback(ThrottleCallback const & callback
     return localStore_->Test_GetReplicatedStore()->SetThrottleCallback(callback);
 }
 
-ErrorCode TSUnitTestStore::GetCurrentEpoch(FABRIC_EPOCH & epoch) const
+ErrorCode TSUnitTestStore::GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & epoch) const
 {
     return localStore_->Test_GetReplicatedStore()->GetCurrentEpoch(epoch);
 }
@@ -279,7 +279,7 @@ AsyncOperationSPtr TSUnitTestStore::BeginOpen(
 
 ErrorCode TSUnitTestStore::EndOpen(
     AsyncOperationSPtr const & asyncOperation, 
-    ComPointer<::IFabricReplicator> &)
+    /* [out] */ ComPointer<::IFabricReplicator> &)
 {
     return CompletedAsyncOperation::End(asyncOperation);
 }
@@ -297,7 +297,7 @@ AsyncOperationSPtr TSUnitTestStore::BeginChangeRole(
 
 ErrorCode TSUnitTestStore::EndChangeRole(
     AsyncOperationSPtr const & asyncOperation, 
-    std::wstring &)
+    /* [out] */ std::wstring &)
 {
     return CompletedAsyncOperation::End(asyncOperation);
 }

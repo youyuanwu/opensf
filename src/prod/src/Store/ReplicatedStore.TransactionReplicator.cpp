@@ -72,8 +72,8 @@ namespace Store
         static ErrorCode End(AsyncOperationSPtr const & operation);
 
     protected:
-        HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback *, IFabricAsyncOperationContext **);
-        HRESULT EndComAsyncOperation(IFabricAsyncOperationContext *);
+        HRESULT BeginComAsyncOperation(/* [in] */ IFabricAsyncOperationCallback *, /* [out] */ IFabricAsyncOperationContext **);
+        HRESULT EndComAsyncOperation(/* [in] */ IFabricAsyncOperationContext *);
 
     private:
         HRESULT ConvertReplicatorErrorCode(HRESULT replicatorResult);
@@ -95,9 +95,9 @@ namespace Store
 
     public:
         ReplicationAsyncOperation(
-            TransactionReplicator & owner,
-            TimeSpan const timeout,
-            Store::ReplicatedStore::Transaction & tx,
+            /* [in] */ TransactionReplicator & owner,
+            /* [in] */ TimeSpan const timeout,
+            /* [in] */ Store::ReplicatedStore::Transaction & tx,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
             : TimedAsyncOperation(timeout, callback, parent)
@@ -120,8 +120,8 @@ namespace Store
         }
 
         ReplicationAsyncOperation(
-            TransactionReplicator & owner,
-            Store::ReplicatedStore::SimpleTransactionGroup & tx,
+            /* [in] */ TransactionReplicator & owner,
+            /* [in] */ Store::ReplicatedStore::SimpleTransactionGroup & tx,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
             : TimedAsyncOperation(TimeSpan::MaxValue, callback, parent)
@@ -147,9 +147,9 @@ namespace Store
         }
 
         ReplicationAsyncOperation(
-            TransactionReplicator & owner,
-            TimeSpan const timeout,
-            Store::ReplicatedStore::SimpleTransaction & simpleTx,
+            /* [in] */ TransactionReplicator & owner,
+            /* [in] */ TimeSpan const timeout,
+            /* [in] */ Store::ReplicatedStore::SimpleTransaction & simpleTx,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
             : TimedAsyncOperation(timeout, callback, parent)
@@ -175,9 +175,9 @@ namespace Store
         }
 
         ReplicationAsyncOperation(
-            TransactionReplicator & owner,
-            ErrorCode const & createError,
-            Store::ReplicaActivityId const & activityId,
+            /* [in] */ TransactionReplicator & owner,
+            /* [in] */ ErrorCode const & createError,
+            /* [in] */ Store::ReplicaActivityId const & activityId,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
             : TimedAsyncOperation(TimeSpan::MaxValue, callback, parent)
@@ -229,7 +229,7 @@ namespace Store
         void OnStart(AsyncOperationSPtr const &);
         void OnTimeout(AsyncOperationSPtr const &);
         void OnCompleted();
-        static ErrorCode End(AsyncOperationSPtr const &, ::FABRIC_SEQUENCE_NUMBER &);
+        static ErrorCode End(AsyncOperationSPtr const &, /* [out] */ ::FABRIC_SEQUENCE_NUMBER &);
         void ResetInnerTransaction() { transactionSPtr_.reset(); }
 
         void InitializePendingCommitWaiterCount()
@@ -303,7 +303,7 @@ namespace Store
     {
     public:
         PendingCommitsQueue(
-            ReplicatedStore & owner,
+            /* [in] */ ReplicatedStore & owner,
             FABRIC_SEQUENCE_NUMBER lastCommittedLSN)
             : owner_(owner)
             , isFlushing_(false)
@@ -330,7 +330,7 @@ namespace Store
 
         queue<ReplicationAsyncOperationSPtr> GetCommitsToComplete(
             AsyncOperationSPtr const & operation,
-            ReplicationAsyncOperationSPtr & casted)
+            /* [out] */ ReplicationAsyncOperationSPtr & casted)
         {
             casted = this->GetCasted(operation);
 
@@ -506,9 +506,9 @@ namespace Store
     // *******************************
 
     ReplicatedStore::TransactionReplicator::TransactionReplicator(
-        ReplicatedStore & replicatedStore,
-        ComPointer<IFabricStateReplicator> const& innerReplicator,
-        ComPointer<IFabricInternalStateReplicator> const& innerInternalReplicator)
+        /* [in] */ ReplicatedStore & replicatedStore,
+        /* [in] */ ComPointer<IFabricStateReplicator> const& innerReplicator,
+        /* [in] */ ComPointer<IFabricInternalStateReplicator> const& innerInternalReplicator)
         : PartitionedReplicaTraceComponent(replicatedStore.PartitionedReplicaId)
         , replicatedStore_(replicatedStore)
         , innerReplicator_(innerReplicator)
@@ -584,8 +584,8 @@ namespace Store
     }
 
     AsyncOperationSPtr ReplicatedStore::TransactionReplicator::BeginReplicate(
-        ReplicatedStore::Transaction & transaction,
-        TimeSpan const timeout,
+        /* [in] */ ReplicatedStore::Transaction & transaction,
+        /* [in] */ TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
@@ -595,7 +595,7 @@ namespace Store
     }
 
     AsyncOperationSPtr ReplicatedStore::TransactionReplicator::BeginReplicate(
-        ReplicatedStore::SimpleTransactionGroup & transaction,
+        /* [in] */ ReplicatedStore::SimpleTransactionGroup & transaction,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
@@ -603,8 +603,8 @@ namespace Store
     }
 
     AsyncOperationSPtr ReplicatedStore::TransactionReplicator::BeginReplicate(
-        ReplicatedStore::SimpleTransaction & transaction,
-        TimeSpan const timeout,
+        /* [in] */ ReplicatedStore::SimpleTransaction & transaction,
+        /* [in] */ TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
@@ -612,8 +612,8 @@ namespace Store
     }
 
     AsyncOperationSPtr ReplicatedStore::TransactionReplicator::BeginReplicate(
-        ErrorCode const & createError,
-        Store::ReplicaActivityId const & activityId,
+        /* [in] */ ErrorCode const & createError,
+        /* [in] */ Store::ReplicaActivityId const & activityId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
@@ -622,7 +622,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::TransactionReplicator::EndReplicate(
         AsyncOperationSPtr const & asyncOperation,
-        ::FABRIC_SEQUENCE_NUMBER & operationLSN)
+        /* [out] */ ::FABRIC_SEQUENCE_NUMBER & operationLSN)
     {
         return ReplicationAsyncOperation::End(asyncOperation, operationLSN);
     }
@@ -711,9 +711,9 @@ namespace Store
     }
 
     void ReplicatedStore::TransactionReplicator::ApplyReadyCommits(
-        queue<ReplicationAsyncOperationSPtr> & readyCommits,
+        /* [in] */ queue<ReplicationAsyncOperationSPtr> & readyCommits,
         FABRIC_SEQUENCE_NUMBER currentLsn,
-        ErrorCode & error)
+        /* [in] */ ErrorCode & error)
     {
         if (replicatedStore_.Test_GetLocalApplyDelay() > TimeSpan::Zero)
         {
@@ -1001,14 +1001,14 @@ namespace Store
         return isThrottleNeeded;
     }
 
-    bool ReplicatedStore::TransactionReplicator::ShouldScheduleThrottleNotification(bool & enableThrottle)
+    bool ReplicatedStore::TransactionReplicator::ShouldScheduleThrottleNotification(/* [out] */ bool & enableThrottle)
     {
         // Schedule a notification only if there is a change in the state of what the user already knows and throttle was not stopped due to an uninitialize call
         AcquireReadLock grab(thLock_);
         return ShouldScheduleThrottleNotificationCallerHoldsLock(enableThrottle);
     }
 
-    bool ReplicatedStore::TransactionReplicator::ShouldScheduleThrottleNotificationCallerHoldsLock(bool & enableThrottle)
+    bool ReplicatedStore::TransactionReplicator::ShouldScheduleThrottleNotificationCallerHoldsLock(/* [out] */ bool & enableThrottle)
     {
         // Schedule a notification only if there is a change in the state of what the user already knows and throttle was not stopped due to an uninitialize call
         enableThrottle = IsThrottleNeededInternalCallerHoldsLock();
@@ -1062,7 +1062,7 @@ namespace Store
         }
     }
 
-    void ReplicatedStore::TransactionReplicator::ScheduleThrottleNotificationCallerHoldsLock(bool enableThrottle)
+    void ReplicatedStore::TransactionReplicator::ScheduleThrottleNotificationCallerHoldsLock(/* [in] */ bool enableThrottle)
     {
         if (!thStateMachineUPtr_->IsStarted)
         {
@@ -1350,8 +1350,8 @@ namespace Store
     // ****************************
 
     HRESULT ReplicatedStore::TransactionReplicator::ComReplicationAsyncOperation::BeginComAsyncOperation(
-        IFabricAsyncOperationCallback * callback,
-        IFabricAsyncOperationContext ** operationContext)
+        /* [in] */ IFabricAsyncOperationCallback * callback,
+        /* [out] */ IFabricAsyncOperationContext ** operationContext)
     {
         if (callback == NULL || operationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
@@ -1365,7 +1365,7 @@ namespace Store
     }
 
     HRESULT ReplicatedStore::TransactionReplicator::ComReplicationAsyncOperation::EndComAsyncOperation(
-        IFabricAsyncOperationContext * operationContext)
+        /* [in] */ IFabricAsyncOperationContext * operationContext)
     {
         if (operationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 

@@ -16,7 +16,7 @@ using namespace Common;
 namespace Store
 {
     ReplicatedStore::OnDataLossAsyncOperation::OnDataLossAsyncOperation(
-        Api::IStoreEventHandlerPtr const & storeEventHandler,
+        /* [in] */ Api::IStoreEventHandlerPtr const & storeEventHandler,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -42,7 +42,7 @@ namespace Store
         thisSPtr);
     }
 
-    ErrorCode ReplicatedStore::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & operation, bool & isStateChanged)
+    ErrorCode ReplicatedStore::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ bool & isStateChanged)
     {
         OnDataLossAsyncOperation* onDataLossAsyncOperationPtr = AsyncOperation::End<OnDataLossAsyncOperation>(operation);
 

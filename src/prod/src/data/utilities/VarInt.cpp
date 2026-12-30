@@ -10,12 +10,12 @@ import std;
 
 using namespace Data::Utilities;
 
-std::int32_t VarInt::GetSerializedSize(std::int32_t value)
+std::int32_t VarInt::GetSerializedSize(/* [in] */ std::int32_t value)
 {
     return GetSerializedSize(static_cast<std::uint32_t>(value));
 }
 
-std::int32_t VarInt::GetSerializedSize(std::uint32_t value)
+std::int32_t VarInt::GetSerializedSize(/* [in] */ std::uint32_t value)
 {
     if (value < MinTwoByteValue_)
     {
@@ -37,13 +37,13 @@ std::int32_t VarInt::GetSerializedSize(std::uint32_t value)
     return 5;
 }
 
-std::int32_t VarInt::ReadInt32(BinaryReader & reader)
+std::int32_t VarInt::ReadInt32(/* [in] */ BinaryReader & reader)
 {
     std::uint32_t result = ReadUInt32(reader);
     return static_cast<std::int32_t>(result);
 }
 
-std::uint32_t VarInt::ReadUInt32(BinaryReader & reader)
+std::uint32_t VarInt::ReadUInt32(/* [in] */ BinaryReader & reader)
 {
     std::uint32_t value = 0;
 
@@ -77,12 +77,12 @@ std::uint32_t VarInt::ReadUInt32(BinaryReader & reader)
     return value;
 }
 
-void VarInt::Write(BinaryWriter & writer, std::int32_t value)
+void VarInt::Write(/* [in] */ BinaryWriter & writer, /* [in] */ std::int32_t value)
 {
     Write(writer, static_cast<std::uint32_t>(value));
 }
 
-void VarInt::Write(BinaryWriter & writer, std::uint32_t value)
+void VarInt::Write(/* [in] */ BinaryWriter & writer, /* [in] */ std::uint32_t value)
 {
     std::uint32_t bytes = value;
 

@@ -51,7 +51,7 @@ namespace Hosting2
 
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            ApplicationHostContext & hostContext);
+            /* [out] */ ApplicationHostContext & hostContext);
         
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 

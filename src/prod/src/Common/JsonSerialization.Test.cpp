@@ -66,7 +66,7 @@ namespace Common
             ADD_ENUM_VALUE(OBJECT_KIND_INVALID)
         END_DECLARE_ENUM_SERIALIZER()
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val)
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val)
         {
             switch (val)
             {

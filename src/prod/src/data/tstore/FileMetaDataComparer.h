@@ -21,10 +21,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                FileMetaDataComparer::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ FileMetaDataComparer::SPtr & result);
 
-            int Compare(const FileMetadata::SPtr & keyOne, const FileMetadata::SPtr & keyTwo) const override;
+            int Compare(/* [in] */ const FileMetadata::SPtr & keyOne, /* [in] */ const FileMetadata::SPtr & keyTwo) const override;
         };
     }
 }

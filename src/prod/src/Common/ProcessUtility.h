@@ -37,22 +37,22 @@ namespace Common
             Win32ULong dwDesiredAccess,
             int bInheritHandle,
             Win32ULong dwProcessId,
-            Common::HandleUPtr & processHandle,
-            Win32ULong & osErrorCode);
+            /* [out] */ Common::HandleUPtr & processHandle,
+            /* [out] */ Win32ULong & osErrorCode);
 
         static Common::ErrorCode OpenProcess(
             Win32ULong dwDesiredAccess,
             int bInheritHandle,
             Win32ULong dwProcessId,
-            Common::HandleUPtr & processHandle);
+            /* [out] */ Common::HandleUPtr & processHandle);
 
         static Common::ErrorCode CreateProcessW(
             std::wstring const & commandLine,
             std::wstring const & workingDirectory,
             std::vector<wchar_t> & environmentBlock,
             Win32ULong dwCreationFlags,
-            Common::HandleUPtr & processHandle,
-            Common::HandleUPtr & threadHandle,
+            /* [out] */ Common::HandleUPtr & processHandle,
+            /* [out] */ Common::HandleUPtr & threadHandle,
             pid_t & processId);
 
         static Common::ErrorCode CreateProcessW(
@@ -60,8 +60,8 @@ namespace Common
             std::wstring const & workingDirectory,
             std::vector<wchar_t> & environmentBlock,
             Win32ULong dwCreationFlags,
-            Common::HandleUPtr & processHandle,
-            Common::HandleUPtr & threadHandle);
+            /* [out] */ Common::HandleUPtr & processHandle,
+            /* [out] */ Common::HandleUPtr & threadHandle);
 
         static pid_t GetProcessId();
         static Win32ULong GetThreadId();
@@ -141,7 +141,7 @@ namespace Common
 
         // creates default environment block that can be used by FabricNode to fork child processes
         // the environment block contains information about the default configuration store loaded by FabricNode
-        static Common::ErrorCode CreateDefaultEnvironmentBlock(std::vector<wchar_t> & envBlock);
+        static Common::ErrorCode CreateDefaultEnvironmentBlock(/* [out] */ std::vector<wchar_t> & envBlock);
 
 #if !defined(PLATFORM_UNIX)
     private:

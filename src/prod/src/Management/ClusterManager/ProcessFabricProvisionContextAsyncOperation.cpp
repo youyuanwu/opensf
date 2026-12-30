@@ -18,8 +18,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("FabricProvisionContextAsyncOperation");
 
 ProcessFabricProvisionContextAsyncOperation::ProcessFabricProvisionContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    FabricProvisionContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ FabricProvisionContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

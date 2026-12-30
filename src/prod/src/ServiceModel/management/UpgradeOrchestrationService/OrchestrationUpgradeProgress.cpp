@@ -63,7 +63,7 @@ OrchestrationUpgradeProgress::OrchestrationUpgradeProgress(
 { 
 }
 
-Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(FABRIC_ORCHESTRATION_UPGRADE_PROGRESS const & publicProgress)
+Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(/* [in] */ FABRIC_ORCHESTRATION_UPGRADE_PROGRESS const & publicProgress)
 {
 	progressStatus_ = publicProgress.ProgressStatus;
 
@@ -98,7 +98,7 @@ Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(FABRIC_ORCHESTRATI
 	return ErrorCodeValue::Success;
 }
 
-void OrchestrationUpgradeProgress::ToPublicApi(Common::ScopedHeap & heap, FABRIC_ORCHESTRATION_UPGRADE_PROGRESS & progress) const
+void OrchestrationUpgradeProgress::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_ORCHESTRATION_UPGRADE_PROGRESS & progress) const
 {
 	progress.UpgradeState = OrchestrationUpgradeState::ToPublicApi(state_);
 	progress.ProgressStatus = progressStatus_;

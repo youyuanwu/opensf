@@ -11,9 +11,9 @@ namespace Data::LoggingReplicator
 
     public:
         virtual HRESULT StartOnDataLoss(
-            KAsyncContextBase * const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback) = 0;
-        virtual HRESULT GetResult(BOOLEAN & isStateChanged) = 0;
+            /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callback) = 0;
+        virtual HRESULT GetResult(/* [out] */ BOOLEAN & isStateChanged) = 0;
     };
 
     class IStateProvider::AsyncUpdateEpochContext : public Ktl::Com::FabricAsyncContextBase
@@ -22,9 +22,9 @@ namespace Data::LoggingReplicator
 
     public:
         virtual HRESULT StartUpdateEpoch(
-            FABRIC_EPOCH const & epoch,
-            FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-            KAsyncContextBase * const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback) = 0;
+            /* [in] */ FABRIC_EPOCH const & epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+            /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callback) = 0;
     };
 }

@@ -49,7 +49,7 @@ ErrorCode PendingWriteOperations::TryAdd(wstring const & key, bool const isFolde
     return ErrorCodeValue::Success;
 }
 
-ErrorCode PendingWriteOperations::Contains(wstring const & key, bool & contains)
+ErrorCode PendingWriteOperations::Contains(wstring const & key, /* [out] */ bool & contains)
 {
     Common::AcquireReadLock lock(this->setLock_);
     if (closed_) return ErrorCodeValue::ObjectClosed;

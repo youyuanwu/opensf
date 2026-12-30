@@ -25,7 +25,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CServiceGroupFactoryBuilder(IFabricCodePackageActivationContext * activationContext);
+        CServiceGroupFactoryBuilder(/* [in] */ IFabricCodePackageActivationContext * activationContext);
         virtual ~CServiceGroupFactoryBuilder(void);
 
         BEGIN_COM_INTERFACE_LIST(CServiceGroupFactoryBuilder)
@@ -37,16 +37,16 @@ namespace ServiceGroup
         // IFabricServiceGroupFactoryBuilder methods.
         //
         STDMETHOD(AddStatelessServiceFactory)(
-            LPCWSTR memberServiceType,
-            IFabricStatelessServiceFactory * factory);
+            /* [in] */ LPCWSTR memberServiceType,
+            /* [in] */ IFabricStatelessServiceFactory * factory);
         
         STDMETHOD(AddStatefulServiceFactory)(
-            LPCWSTR memberServiceType,
-            IFabricStatefulServiceFactory * factory);
+            /* [in] */ LPCWSTR memberServiceType,
+            /* [in] */ IFabricStatefulServiceFactory * factory);
 
-        STDMETHOD(RemoveServiceFactory)(LPCWSTR memberServiceType);
+        STDMETHOD(RemoveServiceFactory)(/* [in] */ LPCWSTR memberServiceType);
         
-        STDMETHOD(ToServiceGroupFactory)(IFabricServiceGroupFactory ** factory);
+        STDMETHOD(ToServiceGroupFactory)(/* [out] */ IFabricServiceGroupFactory ** factory);
 
     protected:
         //

@@ -47,8 +47,8 @@ DeployedApplicationsHealthEvaluation::~DeployedApplicationsHealthEvaluation()
 }
 
 ErrorCode DeployedApplicationsHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicDeployedApplicationsHealthEvaluation = heap.AddItem<FABRIC_DEPLOYED_APPLICATIONS_HEALTH_EVALUATION>();
 

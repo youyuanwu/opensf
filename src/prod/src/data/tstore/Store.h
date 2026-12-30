@@ -56,15 +56,15 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    PartitionedReplicaId const & traceId,
-                    IComparer<TKey>& keyComparer,
-                    HashFunctionType func,
-                    KAllocator& allocator,
-                    KUriView & name,
-                    std::int64_t stateProviderId,
-                    Data::StateManager::IStateSerializer<TKey>& keyStateSerializer,
-                    Data::StateManager::IStateSerializer<TValue>& valueStateSerializer,
-                    SPtr& result)
+                    /* [in] */ PartitionedReplicaId const & traceId,
+                    /* [in] */ IComparer<TKey>& keyComparer,
+                    /* [in] */ HashFunctionType func,
+                    /* [in] */ KAllocator& allocator,
+                    /* [in] */ KUriView & name,
+                    /* [in] */ std::int64_t stateProviderId,
+                    /* [in] */ Data::StateManager::IStateSerializer<TKey>& keyStateSerializer,
+                    /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -234,7 +234,7 @@ namespace Data
                 return sweepManagerSPtr_->MemoryBufferSize;
             }
 
-            void set_CacheThresholdInMB(std::int64_t sizeInMegabytes) override
+            void set_CacheThresholdInMB(/* [in] */ std::int64_t sizeInMegabytes) override
             {
                 sweepManagerSPtr_->MemoryBufferSize = sizeInMegabytes * 1024 * 1024;
             }
@@ -309,7 +309,7 @@ namespace Data
             {
                 return enableBackgroundConsolidation_;
             }
-            void set_EnableBackgroundConsolidation(bool enable)
+            void set_EnableBackgroundConsolidation(/* [in] */ bool enable)
             {
                 enableBackgroundConsolidation_ = enable;
             }
@@ -319,7 +319,7 @@ namespace Data
             {
                 return enableSweep_;
             }
-            void set_EnableSweep(bool enable)
+            void set_EnableSweep(/* [in] */ bool enable)
             {
                 enableSweep_ = enable;
             }
@@ -340,7 +340,7 @@ namespace Data
             {
                 return shouldLoadValuesInRecovery_;
             }
-            void set_ShouldLoadValuesOnRecovery(bool shouldLoadValues)
+            void set_ShouldLoadValuesOnRecovery(/* [in] */ bool shouldLoadValues)
             {
                 shouldLoadValuesInRecovery_ = shouldLoadValues;
             }
@@ -350,7 +350,7 @@ namespace Data
             {
                 return numberOfInflightRecoveryTasks_;
             }
-            void set_MaxNumberOfInflightValueRecoveryTasks(std::uint32_t numRecoveryTasks)
+            void set_MaxNumberOfInflightValueRecoveryTasks(/* [in] */ std::uint32_t numRecoveryTasks)
             {
                 numberOfInflightRecoveryTasks_ = numRecoveryTasks;
             }
@@ -373,17 +373,17 @@ namespace Data
             }
 
             virtual ktl::StatusCode OnCreateStoreTransaction(
-                std::int64_t id,
-                TxnReplicator::TransactionBase& transaction,
-                std::int64_t owner,
-                ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
-                IComparer<TKey> & keyComparer,
-                typename StoreTransaction<TKey, TValue>::SPtr& result)
+                /* [in] */ std::int64_t id,
+                /* [in] */ TxnReplicator::TransactionBase& transaction,
+                /* [in] */ std::int64_t owner,
+                /* [in] */ ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [out] */ typename StoreTransaction<TKey, TValue>::SPtr& result)
             {
                 return StoreTransaction<TKey, TValue>::Create(id, transaction, owner, container, keyComparer, *traceComponent_, this->GetThisAllocator(), result);
             }
 
-            KSharedPtr<StoreTransaction<TKey, TValue>> CreateStoreTransaction(TxnReplicator::TransactionBase& replicatorTransaction)
+            KSharedPtr<StoreTransaction<TKey, TValue>> CreateStoreTransaction(/* [in] */ TxnReplicator::TransactionBase& replicatorTransaction)
             {
                 ApiEntry();
 
@@ -423,8 +423,8 @@ namespace Data
             // Creates or retrieves a reader/writer transaction.
             //
             bool CreateOrFindTransaction(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                KSharedPtr<IStoreTransaction<TKey, TValue>>& result) override
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [out] */ KSharedPtr<IStoreTransaction<TKey, TValue>>& result) override
             {
                 ApiEntry();
 
@@ -453,11 +453,11 @@ namespace Data
 
 
             ktl::Awaitable<void> AddAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey key,
-                TValue value,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ TValue value,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
 
@@ -565,12 +565,12 @@ namespace Data
             }
 
             ktl::Awaitable<bool> ConditionalUpdateAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey key,
-                TValue value,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken,
-                std::int64_t conditionalVersion = -1) override
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ TValue value,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [in][optional] */ std::int64_t conditionalVersion = -1) override
             {
                 ApiEntry();
 
@@ -687,11 +687,11 @@ namespace Data
             }
 
             ktl::Awaitable<bool> ConditionalRemoveAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey key,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken,
-                std::int64_t conditionalVersion = -1) override
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [in][optional] */ std::int64_t conditionalVersion = -1) override
             {
                 ApiEntry();
 
@@ -804,11 +804,11 @@ namespace Data
             }
 
             ktl::Awaitable<bool> ConditionalGetAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey key,
-                Common::TimeSpan timeout,
-                KeyValuePair<std::int64_t, TValue>& value,
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [out] */ KeyValuePair<std::int64_t, TValue>& value,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
                 bool exists = co_await TryGetValueAsync(storeTransaction, key, timeout, value, ReadMode::CacheResult, cancellationToken);
@@ -816,10 +816,10 @@ namespace Data
             }
 
             ktl::Awaitable<bool> ContainsKeyAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey key,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken) noexcept override
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept override
             {
                 ApiEntry();
                 KeyValuePair<std::int64_t, TValue> dummyValue;
@@ -828,12 +828,12 @@ namespace Data
             }
 
             ktl::Awaitable<bool> TryGetValueAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey key,
-                Common::TimeSpan timeout,
-                KeyValuePair<std::int64_t, TValue>& value,
-                ReadMode readMode,
-                ktl::CancellationToken const & cancellationToken)
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [out] */ KeyValuePair<std::int64_t, TValue>& value,
+                /* [in] */ ReadMode readMode,
+                /* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 KSharedPtr<StoreTransaction<TKey, TValue>> storeTransactionSPtr = static_cast<StoreTransaction<TKey, TValue>*>(&storeTransaction);
                 std::uint64_t keyLockResourceNameHash = 0;
@@ -977,8 +977,8 @@ namespace Data
             }
 
             ktl::Awaitable<void> BackupCheckpointAsync(
-                KString const & backupDirectory,
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ KString const & backupDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
 
@@ -1098,8 +1098,8 @@ namespace Data
             }
 
             ktl::Awaitable<void> RestoreCheckpointAsync(
-                KString const & backupDirectory,
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ KString const & backupDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
                 KString & backupDirectoryCast = const_cast<KString&>(backupDirectory);
@@ -1257,7 +1257,7 @@ namespace Data
                     L"completed");
             }
 
-            ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(IStoreTransaction<TKey, TValue> & storeTransaction) override
+            ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(/* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction) override
             {
                 ApiEntry();
 
@@ -1270,7 +1270,7 @@ namespace Data
                 return CreateKeyEnumeratorAsync(storeTransaction, defaultKey, false, defaultKey, false);
             }
 
-            ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(IStoreTransaction<TKey, TValue> & storeTransaction, TKey firstKey) override
+            ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(/* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction, TKey firstKey) override
             {
                 ApiEntry();
 
@@ -1283,7 +1283,7 @@ namespace Data
                 return CreateKeyEnumeratorAsync(storeTransaction, firstKey, true, defaultKey, false);
             }
 
-            ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(IStoreTransaction<TKey, TValue> & storeTransaction, TKey firstKey, TKey lastKey) override
+            ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(/* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction, TKey firstKey, TKey lastKey) override
             {
                 ApiEntry();
 
@@ -1309,8 +1309,8 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>>> CreateEnumeratorAsync(
-                IStoreTransaction<TKey, TValue> & storeTransaction,
-                ReadMode readMode=ReadMode::ReadValue) override
+                /* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ ReadMode readMode=ReadMode::ReadValue) override
             {
                 ApiEntry();
 
@@ -1319,10 +1319,10 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>>> CreateEnumeratorAsync(
-                IStoreTransaction<TKey, TValue> & storeTransaction,
-                TKey firstKey,
-                TKey lastKey,
-                ReadMode readMode=ReadMode::ReadValue)
+                /* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ TKey firstKey,
+                /* [in] */ TKey lastKey,
+                /* [in] */ ReadMode readMode=ReadMode::ReadValue)
             {
                 ApiEntry();
 
@@ -1330,12 +1330,12 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>>> CreateEnumeratorAsync(
-                IStoreTransaction<TKey, TValue> & storeTransaction,
-                TKey firstKey,
-                bool useFirstKey,
-                TKey lastKey,
-                bool useLastKey,
-                ReadMode readMode=ReadMode::ReadValue)
+                /* [in] */ IStoreTransaction<TKey, TValue> & storeTransaction,
+                /* [in] */ TKey firstKey,
+                /* [in] */ bool useFirstKey,
+                /* [in] */ TKey lastKey,
+                /* [in] */ bool useLastKey,
+                /* [in] */ ReadMode readMode=ReadMode::ReadValue)
             {
                 ApiEntry();
 
@@ -1366,7 +1366,7 @@ namespace Data
 
 #pragma region ISweepProvider
 
-            void SetKeySize(std::int64_t keySize)
+            void SetKeySize(/* [in] */ std::int64_t keySize)
             {
                 keySize_ = keySize;
             }
@@ -1517,9 +1517,9 @@ namespace Data
             }
 
             void Initialize(
-                KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-                KStringView const & workFolder,
-                KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) override
+                /* [in] */ KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+                /* [in] */ KStringView const & workFolder,
+                /* [in][optional] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) override
             {
                 transactionalReplicatorSPtr_ = &transactionalReplicatorWRef;
                 STORE_ASSERT(transactionalReplicatorSPtr_->IsAlive(), "transactional replicator expired");
@@ -1677,7 +1677,7 @@ namespace Data
             }
 
             ktl::Awaitable<void> OpenAsync(
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 StoreEventSource::Events->StoreOpenAsyncApi(traceComponent_->PartitionId, traceComponent_->TraceTag, L"starting");
 
@@ -1691,8 +1691,8 @@ namespace Data
             }
 
             ktl::Awaitable<void> ChangeRoleAsync(
-                FABRIC_REPLICA_ROLE newRole,
-                ktl::CancellationToken const &token
+                /* [in] */ FABRIC_REPLICA_ROLE newRole,
+                /* [in] */ ktl::CancellationToken const &token
             ) override
             {
                 ApiEntry();
@@ -1702,7 +1702,7 @@ namespace Data
                 co_return;
             }
 
-            ktl::Awaitable<void> CloseAsync(ktl::CancellationToken const & token) override
+            ktl::Awaitable<void> CloseAsync(/* [in] */ ktl::CancellationToken const & token) override
             {
                 StoreEventSource::Events->StoreCloseAsyncApi(
                     traceComponent_->PartitionId, traceComponent_->TraceTag,
@@ -1767,7 +1767,7 @@ namespace Data
             }
 
             void PrepareCheckpoint(
-                std::int64_t checkpointLSN) override
+                /* [in] */ std::int64_t checkpointLSN) override
             {
                 ApiEntry();
 
@@ -1843,7 +1843,7 @@ namespace Data
             }
 
             ktl::Awaitable<void> PerformCheckpointAsync(
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
 
@@ -1876,7 +1876,7 @@ namespace Data
             }
 
             ktl::Awaitable<void> CompleteCheckpointAsync(
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
 
@@ -1982,7 +1982,7 @@ namespace Data
             }
 
             ktl::Awaitable<void> RecoverCheckpointAsync(
-                ktl::CancellationToken const & cancellationToken) override
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override
             {
                 ApiEntry();
 
@@ -2048,8 +2048,8 @@ namespace Data
             }
 
             ktl::Awaitable<void> PrepareForRemoveAsync(
-                TxnReplicator::TransactionBase const & replicatorTransaction,
-                ktl::CancellationToken const & cancellationToken
+                /* [in] */ TxnReplicator::TransactionBase const & replicatorTransaction,
+                /* [in] */ ktl::CancellationToken const & cancellationToken
             ) override
             {
                 ApiEntry();
@@ -2089,7 +2089,7 @@ namespace Data
             }
 
             ktl::Awaitable<void> RemoveStateAsync(
-                ktl::CancellationToken const & cancellationToken
+                /* [in] */ ktl::CancellationToken const & cancellationToken
             ) override
             {
                 ApiEntry();
@@ -2219,11 +2219,11 @@ namespace Data
             }
 
             ktl::Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyAsync(
-                std::int64_t logicalSequenceNumber,
-                TxnReplicator::TransactionBase const & replicatorTransaction,
-                TxnReplicator::ApplyContext::Enum applyContext,
-                Utilities::OperationData const * const metadataPtr,
-                Utilities::OperationData const * const dataPtr) override
+                /* [in] */ std::int64_t logicalSequenceNumber,
+                /* [in] */ TxnReplicator::TransactionBase const & replicatorTransaction,
+                /* [in] */ TxnReplicator::ApplyContext::Enum applyContext,
+                /* [in][optional] */ Utilities::OperationData const * const metadataPtr,
+                /* [in][optional] */ Utilities::OperationData const * const dataPtr) override
             {
                 ApiEntry();
 
@@ -2339,7 +2339,7 @@ namespace Data
                 }
             }
 
-            void Unlock(TxnReplicator::OperationContext const & operationContext) override
+            void Unlock(/* [in] */ TxnReplicator::OperationContext const & operationContext) override
             {
                 ApiEntry();
 
@@ -2532,9 +2532,9 @@ namespace Data
             }
 
             ktl::Awaitable<void> SetCurrentStateAsync(
-                std::int64_t stateRecordNumber,
-                OperationData const & operationData,
-                ktl::CancellationToken const & cancellationToken
+                /* [in] */ std::int64_t stateRecordNumber,
+                /* [in] */ OperationData const & operationData,
+                /* [in] */ ktl::CancellationToken const & cancellationToken
             )  override
             {
                 ApiEntry();
@@ -2554,7 +2554,7 @@ namespace Data
             }
 
             ktl::Awaitable<void> EndSettingCurrentStateAsync(
-                ktl::CancellationToken const & cancellationToken
+                /* [in] */ ktl::CancellationToken const & cancellationToken
             ) override
             {
                 ApiEntry();
@@ -2609,7 +2609,7 @@ namespace Data
 
 #pragma region IStateProviderInfo implementation
             KString* GetLangTypeInfo(
-                KStringView const & lang) const  override
+                /* [in] */ KStringView const & lang) const  override
             {
                 if (lang_ != nullptr && lang.CompareNoCase(*lang_) == 0)
                 {
@@ -2622,8 +2622,8 @@ namespace Data
             }
 
             ktl::StatusCode SetLangTypeInfo(
-                KStringView const & lang,
-                KStringView const & typeInfo)  override
+                /* [in] */ KStringView const & lang,
+                /* [in] */ KStringView const & typeInfo)  override
             {
                 ktl::StatusCode status = KString::Create(lang_, GetThisAllocator(), lang);
                 if (!ktl::status::succeeded(status))
@@ -2654,7 +2654,7 @@ namespace Data
                 co_return snapshotMetadataTable;
             }
 
-            OperationData::SPtr GetKeyBytes(TKey& key)
+            OperationData::SPtr GetKeyBytes(/* [in] */ TKey& key)
             {
                 Utilities::BinaryWriter binaryWriter(this->GetThisAllocator());
                 keyConverterSPtr_->Write(key, binaryWriter);
@@ -2665,7 +2665,7 @@ namespace Data
                 return operationDataSPtr;
             }
 
-            OperationData::SPtr GetValueBytes(TValue& value)
+            OperationData::SPtr GetValueBytes(/* [in] */ TValue& value)
             {
                 Utilities::BinaryWriter binaryWriter(this->GetThisAllocator());
                 valueConverterSPtr_->Write(value, binaryWriter);
@@ -2740,11 +2740,11 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<StoreComponentReadResult<TValue>>> TryGetValueForReadOnlyTransactionsAsync(
-                TKey& key,
-                std::int64_t visibilitySequenceNumber,
-                bool includeSnapshotContainer,
-                ReadMode readMode,
-                ktl::CancellationToken const & cancellationToken)
+                /* [in] */ TKey& key,
+                /* [in] */ std::int64_t visibilitySequenceNumber,
+                /* [in] */ bool includeSnapshotContainer,
+                /* [in] */ ReadMode readMode,
+                /* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 bool itemPresentInSnapshotComponent = false;
                 KSharedPtr<StoreComponentReadResult<TValue>> readResultSPtr = nullptr;
@@ -2811,10 +2811,10 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<StoreComponentReadResult<TValue>>> ReadFromConsolidatedStateAsync(
-                TKey & key,
-                std::int64_t visibilitySequenceNumber,
-                ReadMode readMode,
-                ktl::CancellationToken const & cancellationToken)
+                /* [in] */ TKey & key,
+                /* [in] */ std::int64_t visibilitySequenceNumber,
+                /* [in] */ ReadMode readMode,
+                /* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 KSharedPtr<VersionedItem<TValue>> versionedItem = nullptr;
                 TValue value = TValue();
@@ -2875,7 +2875,7 @@ namespace Data
                 co_return resultSPtr;
             }
 
-            ktl::Awaitable<bool> TryLoadValueAsync(VersionedItem<TValue> & versionedItem, ReadMode readMode, TValue & value)
+            ktl::Awaitable<bool> TryLoadValueAsync(/* [in] */ VersionedItem<TValue> & versionedItem, /* [in] */ ReadMode readMode, /* [out] */ TValue & value)
             {
                 SharedException::CSPtr exceptionCSPtr = nullptr;
                 bool currentAddRefSucceeded = false;
@@ -2995,7 +2995,7 @@ namespace Data
                 co_return successful;
             }
 
-            ktl::Awaitable<void> CheckpointAsync(ktl::CancellationToken const & cancellationToken)
+            ktl::Awaitable<void> CheckpointAsync(/* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 // Acquire prime lock for checkpointing.
                 typename StoreTransaction<TKey, TValue>::SPtr storeTransactionSPtr = nullptr;
@@ -3180,8 +3180,8 @@ namespace Data
             }
 
             ktl::Awaitable<void> ConsolidateAndSetNextMetadataTableAsync(
-                MetadataTable& tempMetadataTable,
-                bool consolidate = true)
+                /* [in] */ MetadataTable& tempMetadataTable,
+                /* [in] */ bool consolidate = true)
             {
                 MetadataTable::SPtr tempMetadataTableSPtr = &tempMetadataTable;
 
@@ -3260,7 +3260,7 @@ namespace Data
                 co_return;
             }
 
-            void ProcessConsolidationTask(MetadataTable & tmpMetadataTable)
+            void ProcessConsolidationTask(/* [in] */ MetadataTable & tmpMetadataTable)
             {
                 PostMergeMetadataTableInformation::SPtr mergeMetadataTableInformationSPtr = nullptr;
                 auto cachedConsolidationTaskSPtr = consolidationTcsSPtr_.Get();
@@ -3377,7 +3377,7 @@ namespace Data
                 return transactionId;
             }
 
-            void CopyMetadataTable(MetadataTable& src, MetadataTable& dest)
+            void CopyMetadataTable(/* [in] */ MetadataTable& src, /* [in] */ MetadataTable& dest)
             {
                 IEnumerator<KeyValuePair<std::uint32_t, FileMetadata::SPtr>>::SPtr enumerator = src.Table->GetEnumerator();
 
@@ -3392,9 +3392,9 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<StoreTransaction<TKey, TValue>>> ApplyOnPrimaryAsync(
-                std::int64_t sequenceNumber,
-                TxnReplicator::TransactionBase const & replicatorTransaction,
-                const MetadataOperationData& metadataOperationData)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ TxnReplicator::TransactionBase const & replicatorTransaction,
+                /* [in] */ const MetadataOperationData& metadataOperationData)
             {
                 KSharedPtr<DifferentialStoreComponent<TKey, TValue>> componentSPtr = differentialStoreComponentSPtr_.Get();
                 STORE_ASSERT(componentSPtr != nullptr, "componentSPtr != nullptr");
@@ -3449,10 +3449,10 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<StoreTransaction<TKey, TValue>>> ApplyOnRecoveryAsync(
-                std::int64_t sequenceNumber,
-                TxnReplicator::TransactionBase const & replicatorTransaction,
-                MetadataOperationData const & metadataOperationData,
-                OperationData const & data)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ TxnReplicator::TransactionBase const & replicatorTransaction,
+                /* [in] */ MetadataOperationData const & metadataOperationData,
+                /* [in] */ OperationData const & data)
             {
                 // Retrieve redo/undo operation.
                 auto operationRedoUndo = RedoUndoOperationData::Deserialize(data, this->GetThisAllocator());
@@ -3517,11 +3517,11 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<StoreTransaction<TKey, TValue>>> ApplyOnSecondaryAsync(
-                std::int64_t sequenceNumber,
-                TxnReplicator::TransactionBase const & replicatorTransaction,
-                MetadataOperationData const & metadataOperationData,
-                RedoUndoOperationData const & operationRedoUndo,
-                bool isIdempotent)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ TxnReplicator::TransactionBase const & replicatorTransaction,
+                /* [in] */ MetadataOperationData const & metadataOperationData,
+                /* [in] */ RedoUndoOperationData const & operationRedoUndo,
+                /* [in] */ bool isIdempotent)
             {
                 // Retrieve redo/undo operation
                 auto modificationType = metadataOperationData.ModificationType;
@@ -3588,10 +3588,10 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<StoreTransaction<TKey, TValue>>> UndoFalseProgressOnSecondaryAsync(
-                std::int64_t sequenceNumber,
-                TxnReplicator::TransactionBase const & replicatorTransaction,
-                OperationData const & metadataOperationData,
-                OperationData const * const operationData)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ TxnReplicator::TransactionBase const & replicatorTransaction,
+                /* [in] */ OperationData const & metadataOperationData,
+                /* [in] */ OperationData const * const operationData)
             {
                 STORE_ASSERT(operationData == nullptr, "operation data must be null");
 
@@ -3640,10 +3640,10 @@ namespace Data
             }
 
             ktl::Awaitable<void> UndoFalseProgressAsync(
-                std::int64_t sequenceNumber,
-                StoreTransaction<TKey, TValue> & rwtx,
-                MetadataOperationData const & metadataOperationData,
-                StoreModificationType::Enum storeModificationType)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ StoreTransaction<TKey, TValue> & rwtx,
+                /* [in] */ MetadataOperationData const & metadataOperationData,
+                /* [in] */ StoreModificationType::Enum storeModificationType)
             {
                 // Retrieve key and value
                 TKey key;
@@ -3719,7 +3719,7 @@ namespace Data
                 }
             }
 
-            void UpdateCountForUndoOperation(std::int64_t txnId, std::int64_t commitSequenceNumber, const MetadataOperationData & metadataOperationData, KSharedPtr<VersionedItem<TValue>> previousVersionedItem)
+            void UpdateCountForUndoOperation(/* [in] */ std::int64_t txnId, /* [in] */ std::int64_t commitSequenceNumber, /* [in] */ const MetadataOperationData & metadataOperationData, /* [in] */ KSharedPtr<VersionedItem<TValue>> previousVersionedItem)
             {
                 // Last operation on the key in txn is Add or Update
                 if (metadataOperationData.ModificationType == StoreModificationType::Add || metadataOperationData.ModificationType == StoreModificationType::Update)
@@ -3748,11 +3748,11 @@ namespace Data
             }
 
             ktl::Awaitable<void> OnApplyAddAsync(
-                std::int64_t sequenceNumber,
-                StoreTransaction<TKey, TValue> const & storeTransaction,
-                MetadataOperationData const & metadataOperationData,
-                RedoUndoOperationData const & data,
-                bool isIdempotent)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ StoreTransaction<TKey, TValue> const & storeTransaction,
+                /* [in] */ MetadataOperationData const & metadataOperationData,
+                /* [in] */ RedoUndoOperationData const & data,
+                /* [in] */ bool isIdempotent)
             {
                 TKey key;
                 TValue value;
@@ -3833,11 +3833,11 @@ namespace Data
             }
 
             ktl::Awaitable<void> OnApplyUpdateAsync(
-                std::int64_t sequenceNumber,
-                StoreTransaction<TKey, TValue> const & storeTransaction,
-                MetadataOperationData const & metadataOperationData,
-                RedoUndoOperationData const & data,
-                bool isIdempotent)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ StoreTransaction<TKey, TValue> const & storeTransaction,
+                /* [in] */ MetadataOperationData const & metadataOperationData,
+                /* [in] */ RedoUndoOperationData const & data,
+                /* [in] */ bool isIdempotent)
             {
                 TKey key;
                 TValue value;
@@ -3914,11 +3914,11 @@ namespace Data
             }
 
             ktl::Awaitable<void> OnApplyRemoveAsync(
-                std::int64_t sequenceNumber,
-                StoreTransaction<TKey, TValue> const & storeTransaction,
-                MetadataOperationData const & metadataOperationData,
-                RedoUndoOperationData const & data,
-                bool isIdempotent)
+                /* [in] */ std::int64_t sequenceNumber,
+                /* [in] */ StoreTransaction<TKey, TValue> const & storeTransaction,
+                /* [in] */ MetadataOperationData const & metadataOperationData,
+                /* [in] */ RedoUndoOperationData const & data,
+                /* [in] */ bool isIdempotent)
             {
                 static_cast<void>(data);
 
@@ -3995,10 +3995,10 @@ namespace Data
             }
 
             bool IsDuplicateApply(
-                std::int64_t commitSequenceNumber,
-                MetadataTable& currentMetadataTable,
-                TxnReplicator::ApplyContext::Enum roleType,
-                TxnReplicator::ApplyContext::Enum operationType)
+                /* [in] */ std::int64_t commitSequenceNumber,
+                /* [in] */ MetadataTable& currentMetadataTable,
+                /* [in] */ TxnReplicator::ApplyContext::Enum roleType,
+                /* [in] */ TxnReplicator::ApplyContext::Enum operationType)
             {
                 STORE_ASSERT(commitSequenceNumber != currentMetadataTable.CheckpointLSN, "commitSequenceNumber != currentMetadataTable.CheckpointLSN");
 
@@ -4014,9 +4014,9 @@ namespace Data
             }
 
             bool CanKeyBeAdded(
-                StoreTransaction<TKey, TValue>& storeTransaction,
-                HashFunctionType hashFunc_,
-                TKey& key) const
+                /* [in] */ StoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ HashFunctionType hashFunc_,
+                /* [in] */ TKey& key) const
             {
                 // Check to see if this key was already added as part of this store transaction.
                 auto component = storeTransaction.GetComponent(hashFunc_);
@@ -4045,10 +4045,10 @@ namespace Data
             }
 
             bool CanKeyBeUpdatedOrDeleted(
-                StoreTransaction<TKey, TValue>& storeTransaction,
-                std::int64_t conditionalVersion,
-                TKey& key,
-                std::int64_t & currentVersion) const // currentVersion is only set if conditionalVersion > -1
+                /* [in] */ StoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ std::int64_t conditionalVersion,
+                /* [in] */ TKey& key,
+                /* [out] */ std::int64_t & currentVersion) const // currentVersion is only set if conditionalVersion > -1
             {
                 KSharedPtr<DifferentialStoreComponent<TKey, TValue>> componentSPtr = differentialStoreComponentSPtr_.Get();
 
@@ -4089,11 +4089,11 @@ namespace Data
             }
 
             ktl::Awaitable<void> AcquireKeyModificationLockAsync(
-                LockManager& lockManager,
-                StoreModificationType::Enum storeModificationType,
-                std::uint64_t keyLockResourceNameHash,
-                StoreTransaction<TKey, TValue>& storeTransaction,
-                Common::TimeSpan timeout)
+                /* [in] */ LockManager& lockManager,
+                /* [in] */ StoreModificationType::Enum storeModificationType,
+                /* [in] */ std::uint64_t keyLockResourceNameHash,
+                /* [in] */ StoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ Common::TimeSpan timeout)
             {
                 KSharedPtr<StoreTransaction<TKey, TValue>> storeTransactionSPtr(&storeTransaction);
                 LockManager::SPtr lockManagerSPtr(&lockManager);
@@ -4123,10 +4123,10 @@ namespace Data
             }
 
             ktl::Awaitable<void> AcquireKeyReadLockAsync(
-                LockManager& lockManager,
-                std::uint64_t keyLockResourceNameHash,
-                StoreTransaction<TKey, TValue>& storeTransaction,
-                Common::TimeSpan timeout)
+                /* [in] */ LockManager& lockManager,
+                /* [in] */ std::uint64_t keyLockResourceNameHash,
+                /* [in] */ StoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ Common::TimeSpan timeout)
             {
                 // tood: this implementation is incomplete.
                 KSharedPtr<StoreTransaction<TKey, TValue>> storeTransactionSPtr(&storeTransaction);
@@ -4186,7 +4186,7 @@ namespace Data
                 return valueConverterSPtr_->Read(reader);
             }
 
-            std::uint32_t GetValueSize(OperationData::SPtr valueBytes)
+            std::uint32_t GetValueSize(/* [in] */ OperationData::SPtr valueBytes)
             {
                 if (valueBytes == nullptr)
                 {
@@ -4197,7 +4197,7 @@ namespace Data
                 return (*valueBytes)[0]->QuerySize();
             }
 
-            std::uint64_t GetResourceNameHash(TKey& key)
+            std::uint64_t GetResourceNameHash(/* [in] */ TKey& key)
             {
                 BinaryWriter writer(this->GetThisAllocator());
                 keyConverterSPtr_->Write(key, writer);
@@ -4205,20 +4205,20 @@ namespace Data
                 return resourceNameHash;
             }
 
-            std::uint64_t GetHash(OperationData& bytes)
+            std::uint64_t GetHash(/* [in] */ OperationData& bytes)
             {
                 auto hash = CRC64::ToCRC64(*bytes[0], 0, bytes[0]->QuerySize());
                 return hash;
             }
 
-            std::int64_t IncrementCount(std::int64_t txnId, std::int64_t commitLSN)
+            std::int64_t IncrementCount(/* [in] */ std::int64_t txnId, /* [in] */ std::int64_t commitLSN)
             {
                 std::int64_t newCount = ++count_;
                 STORE_ASSERT(newCount >= 0, "New count {1} cannot be negative. TxnID: {2}, CommitLSN: {3}", newCount, txnId, commitLSN);
                 return newCount;
             }
 
-            std::int64_t DecrementCount(std::int64_t txnId, std::int64_t commitLSN)
+            std::int64_t DecrementCount(/* [in] */ std::int64_t txnId, /* [in] */ std::int64_t commitLSN)
             {
                 std::int64_t newCount = --count_;
                 STORE_ASSERT(newCount >= 0, "New count {1} cannot be negative. TxnID: {2}, CommitLSN: {3}", newCount, txnId, commitLSN);
@@ -4251,7 +4251,7 @@ namespace Data
                 }
             }
 
-            bool ShouldValueBeAddedToDifferentialState(TKey key, std::int64_t versionSequenceNumber)
+            bool ShouldValueBeAddedToDifferentialState(/* [in] */ TKey key, /* [in] */ std::int64_t versionSequenceNumber)
             {
                 // Check if a higher version sequence number is present in the consolidated state.
                 auto versionedItemSPtr = consolidationManagerSPtr_->Read(key);
@@ -4391,12 +4391,12 @@ namespace Data
             }
 
             ktl::Awaitable<void> ReplicateOperationAsync(
-                StoreTransaction<TKey, TValue>& storeTransaction,
-                MetadataOperationData const & metadata,
-                OperationData::SPtr redoData,
-                OperationData::SPtr undoData,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken)
+                /* [in] */ StoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ MetadataOperationData const & metadata,
+                /* [in][optional] */ OperationData::SPtr redoData,
+                /* [in][optional] */ OperationData::SPtr undoData,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 TxnReplicator::TransactionBase::SPtr transactionBaseSPtr = storeTransaction.ReplicatorTransaction;
                 TxnReplicator::Transaction::SPtr transactionSPtr(static_cast<TxnReplicator::Transaction*>(transactionBaseSPtr.RawPtr()));
@@ -4471,7 +4471,7 @@ namespace Data
                 co_return;
             }
 
-            ktl::Awaitable<void> RecoverConsolidatedStateAsync(ktl::CancellationToken const & cancellationToken)
+            ktl::Awaitable<void> RecoverConsolidatedStateAsync(/* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 auto cachedCurrentMetadataTableSPtr = currentMetadataTableSPtr_.Get();
                 STORE_ASSERT(cachedCurrentMetadataTableSPtr != nullptr, "cachedCurrentMetadataTableSPtr != nullptr");
@@ -4623,7 +4623,7 @@ namespace Data
                 co_return;
             }
 
-            ktl::Awaitable<void> RecoverCopyStateAsync(ktl::CancellationToken const & cancellationToken)
+            ktl::Awaitable<void> RecoverCopyStateAsync(/* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                 ApiEntry();
 
@@ -4678,11 +4678,11 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<IEnumerator<TKey>>> CreateKeyEnumeratorAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey & firstKey,
-                bool useFirstKey,
-                TKey & lastKey,
-                bool useLastKey)
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey & firstKey,
+                /* [in] */ bool useFirstKey,
+                /* [in] */ TKey & lastKey,
+                /* [in] */ bool useLastKey)
             {
                 // Key Enumerables
                 KSharedPtr<IFilterableEnumerator<TKey>> differentialStateFilterableEnumeratorSPtr = nullptr;
@@ -4796,12 +4796,12 @@ namespace Data
             }
 
             ktl::Awaitable<KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>>> CreateKeyValueEnumeratorAsync(
-                IStoreTransaction<TKey, TValue>& storeTransaction,
-                TKey & firstKey,
-                bool useFirstKey,
-                TKey & lastKey,
-                bool useLastKey,
-                ReadMode readMode)
+                /* [in] */ IStoreTransaction<TKey, TValue>& storeTransaction,
+                /* [in] */ TKey & firstKey,
+                /* [in] */ bool useFirstKey,
+                /* [in] */ TKey & lastKey,
+                /* [in] */ bool useLastKey,
+                /* [in] */ ReadMode readMode)
             {
                 KSharedPtr<IStoreTransaction<TKey, TValue>> storeTransactionSPtr = &storeTransaction;
                 TKey snapFirstKey = firstKey;
@@ -4823,7 +4823,7 @@ namespace Data
                 co_return enumeratorSPtr;
             }
 
-            ktl::Awaitable<std::uint64_t> GetDiskSizeAsync(ThreadSafeSPtrCache<MetadataTable> const& metadataTableSPtr) const
+            ktl::Awaitable<std::uint64_t> GetDiskSizeAsync(/* [in] */ ThreadSafeSPtrCache<MetadataTable> const& metadataTableSPtr) const
             {
                 std::uint64_t result = 0;
                 auto cachedMetadataTableSPtr = metadataTableSPtr.Get();
@@ -4844,10 +4844,10 @@ namespace Data
 
 #pragma region Notifications
             ktl::Awaitable<void> FireSingleItemNotificationOnPrimaryAsync(
-                TxnReplicator::TransactionBase const& replicatorTransaction,
-                TKey key,
-                const MetadataOperationData & metadataOperationData,
-                std::int64_t sequenceNumber)
+                /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ const MetadataOperationData & metadataOperationData,
+                /* [in] */ std::int64_t sequenceNumber)
             {
                 KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> cachedEventHandler = dictionaryChangeHandlerSPtr_.Get();
                 if (cachedEventHandler == nullptr)
@@ -4896,10 +4896,10 @@ namespace Data
             }
 
             ktl::Awaitable<void> FireItemAddedNotificationOnSecondaryAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TKey key,
-                TValue value,
-                std::int64_t sequenceNumber)
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ TValue value,
+                /* [in] */ std::int64_t sequenceNumber)
             {
                 KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> cachedEventHandler = dictionaryChangeHandlerSPtr_.Get();
                 if (cachedEventHandler == nullptr || !(dictionaryChangeHandlerMask_ & DictionaryChangeEventMask::Add))
@@ -4919,10 +4919,10 @@ namespace Data
             }
 
             ktl::Awaitable<void> FireItemUpdatedNotificationOnSecondaryAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TKey key,
-                TValue value,
-                std::int64_t sequenceNumber)
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ TValue value,
+                /* [in] */ std::int64_t sequenceNumber)
             {
                 KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> cachedEventHandler = dictionaryChangeHandlerSPtr_.Get();
                 if (cachedEventHandler == nullptr || !(dictionaryChangeHandlerMask_ & DictionaryChangeEventMask::Update))
@@ -4942,9 +4942,9 @@ namespace Data
             }
 
             ktl::Awaitable<void> FireItemRemovedNotificationOnSecondaryAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TKey key,
-                std::int64_t sequenceNumber)
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ std::int64_t sequenceNumber)
             {
                 KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> cachedEventHandler = dictionaryChangeHandlerSPtr_.Get();
                 if (cachedEventHandler == nullptr || !(dictionaryChangeHandlerMask_ & DictionaryChangeEventMask::Remove))
@@ -5038,11 +5038,11 @@ namespace Data
             // A|U                 Update                      Update
             // A|U                 Remove                      Add
             ktl::Awaitable<void> FireUndoNotificationsAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TKey key,
-                const MetadataOperationData & metadataOperationData,
-                KSharedPtr<StoreComponentReadResult<TValue>> & readResult,
-                std::int64_t sequenceNumber)
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [in] */ TKey key,
+                /* [in] */ const MetadataOperationData & metadataOperationData,
+                /* [in] */ KSharedPtr<StoreComponentReadResult<TValue>> & readResult,
+                /* [in] */ std::int64_t sequenceNumber)
             {
 
                 KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> cachedEventHandler = dictionaryChangeHandlerSPtr_.Get();
@@ -5113,7 +5113,7 @@ namespace Data
 
 #pragma endregion
 
-            KString::CSPtr GetCheckpointFilePath(KStringView const & fileName)
+            KString::CSPtr GetCheckpointFilePath(/* [in] */ KStringView const & fileName)
             {
                 bool concatenatedPath;
 
@@ -5131,10 +5131,10 @@ namespace Data
             }
 
             void TraceException(
-                KStringView const & methodName,
-                ktl::Exception const & exception,
-                std::int64_t txnId=Constants::InvalidTxnId,
-                std::uint64_t keyHash=Constants::InvalidKeyHash)
+                /* [in] */ KStringView const & methodName,
+                /* [in] */ ktl::Exception const & exception,
+                /* [in] */ std::int64_t txnId=Constants::InvalidTxnId,
+                /* [in] */ std::uint64_t keyHash=Constants::InvalidKeyHash)
             {
                 KDynStringA stackString(this->GetThisAllocator());
                 Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -5147,7 +5147,7 @@ namespace Data
                     Data::Utilities::ToStringLiteral(stackString));
             }
 
-            void AssertException(KStringView const & methodName, ktl::Exception const & exception)
+            void AssertException(/* [in] */ KStringView const & methodName, /* [in] */ ktl::Exception const & exception)
             {
                 KDynStringA stackString(this->GetThisAllocator());
                 Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -5173,7 +5173,7 @@ namespace Data
                 return lastPrepareCheckpointLSN_;
             }
 
-            void ThrowIfFaulted(StoreTransaction<TKey, TValue> const & rwtx)
+            void ThrowIfFaulted(/* [in] */ StoreTransaction<TKey, TValue> const & rwtx)
             {
                 static_cast<void>(rwtx);
                 ThrowIfFaulted();
@@ -5211,7 +5211,7 @@ namespace Data
                 }
             }
 
-            void ThrowIfNotReadable(StoreTransaction<TKey, TValue> const & rtx)
+            void ThrowIfNotReadable(/* [in] */ StoreTransaction<TKey, TValue> const & rtx)
             {
                 STORE_ASSERT(transactionalReplicatorSPtr_->IsAlive(), "transactional replicator has expired");
                 KSharedPtr<TxnReplicator::ITransactionalReplicator> replicatorSPtr = transactionalReplicatorSPtr_->TryGetTarget();
@@ -5280,20 +5280,20 @@ namespace Data
 
         protected:
             FAILABLE Store(
-                PartitionedReplicaId const & traceId,
-                IComparer<TKey>& keyComparer,
-                HashFunctionType func,
-                KUriView& name,
-                std::int64_t stateProviderId,
-                Data::StateManager::IStateSerializer<TKey>& keyStateSerializer,
-                Data::StateManager::IStateSerializer<TValue>& valueStateSerializer);
+                /* [in] */ PartitionedReplicaId const & traceId,
+                /* [in] */ IComparer<TKey>& keyComparer,
+                /* [in] */ HashFunctionType func,
+                /* [in] */ KUriView& name,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey>& keyStateSerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer);
 
             HashFunctionType GetFunc()
             {
                 return func_;
             }
 
-            virtual void OnRecoverKeyCallback(TKey key, VersionedItem<TValue> &value)
+            virtual void OnRecoverKeyCallback(/* [in] */ TKey key, /* [in] */ VersionedItem<TValue> &value)
             {
                 // Used by ReliableConcurrentQueue (derived class of Store)
                 static_cast<void>(key);
@@ -5367,13 +5367,13 @@ namespace Data
 
         template <typename TKey, typename TValue>
         Store<TKey, TValue>::Store(
-            PartitionedReplicaId const & traceId,
-            IComparer<TKey>& keyComparer,
-            HashFunctionType func,
-            KUriView& name,
-            std::int64_t stateProviderId,
-            Data::StateManager::IStateSerializer<TKey>& keyStateSerializer,
-            Data::StateManager::IStateSerializer<TValue>& valueStateSerializer)
+            /* [in] */ PartitionedReplicaId const & traceId,
+            /* [in] */ IComparer<TKey>& keyComparer,
+            /* [in] */ HashFunctionType func,
+            /* [in] */ KUriView& name,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey>& keyStateSerializer,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueStateSerializer)
             :keyComparerSPtr_(&keyComparer),
             func_(func),
             name_(),

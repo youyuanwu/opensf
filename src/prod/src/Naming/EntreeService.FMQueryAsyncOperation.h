@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         FMQueryAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             bool isTargetFMM, 
             Common::TimeSpan timeout,

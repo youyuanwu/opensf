@@ -17,26 +17,26 @@ namespace Data
 
         public:
 
-            static ProgressVector::SPtr Create(KAllocator & allocator);
+            static ProgressVector::SPtr Create(/* [in] */ KAllocator & allocator);
 
-            static ProgressVector::SPtr CreateZeroProgressVector(KAllocator & allocator);
+            static ProgressVector::SPtr CreateZeroProgressVector(/* [in] */ KAllocator & allocator);
             
             // Copies the contents of the progress vector parameter into a new object and returns that
             static ProgressVector::SPtr Clone(
-                ProgressVector & progressVector,
-                std::uint32_t progressVectorMaxEntries,
-                TxnReplicator::Epoch const & highestBackedUpEpoch,
-                TxnReplicator::Epoch const & headEpoch,
-                KAllocator & allocator);
+                /* [in] */ ProgressVector & progressVector,
+                /* [in] */ std::uint32_t progressVectorMaxEntries,
+                /* [in] */ TxnReplicator::Epoch const & highestBackedUpEpoch,
+                /* [in] */ TxnReplicator::Epoch const & headEpoch,
+                /* [in] */ KAllocator & allocator);
 
             static CopyModeResult FindCopyMode(
-                CopyContextParameters const & sourceParameters,
-                CopyContextParameters const & targetParameters,
-                std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget);
+                /* [in] */ CopyContextParameters const & sourceParameters,
+                /* [in] */ CopyContextParameters const & targetParameters,
+                /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget);
 
             static SharedProgressVectorEntry FindSharedVector(
-                ProgressVector & sourceProgressVector,
-                ProgressVector & targetProgressVector);
+                /* [in] */ ProgressVector & sourceProgressVector,
+                /* [in] */ ProgressVector & targetProgressVector);
 
             __declspec(property(get = get_Length)) std::uint32_t Length;
             std::uint32_t get_Length() const
@@ -64,62 +64,62 @@ namespace Data
                 return progressVectorMaxEntries_;
             }
 
-            void Test_SetProgressVectorMaxEntries(std::uint32_t progressVectorMaxEntries);
+            void Test_SetProgressVectorMaxEntries(/* [in] */ std::uint32_t progressVectorMaxEntries);
 
-            bool Equals(ProgressVector & other) const;
+            bool Equals(/* [in] */ ProgressVector & other) const;
 
             // TODO: Remove STL later
             std::wstring ToString() const;
 
             std::wstring ToString(
-                std::int64_t maxVectorStringLengthInKb) const;
+                /* [in] */ std::int64_t maxVectorStringLengthInKb) const;
 
             std::wstring ToString(
-                std::uint32_t startingIndex,
-                std::int64_t maxVectorStringLengthInKb) const;
+                /* [in] */ std::uint32_t startingIndex,
+                /* [in] */ std::int64_t maxVectorStringLengthInKb) const;
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead);
 
-            void Write(Utilities::BinaryWriter & binaryWriter);
+            void Write(/* [in] */ Utilities::BinaryWriter & binaryWriter);
 
-            void Append(ProgressVectorEntry const & progressVectorEntry);
+            void Append(/* [in] */ ProgressVectorEntry const & progressVectorEntry);
 
-            bool Insert(ProgressVectorEntry const & progressVectorEntry);
+            bool Insert(/* [in] */ ProgressVectorEntry const & progressVectorEntry);
 
-            ProgressVectorEntry Find(TxnReplicator::Epoch const & epoch) const;
+            ProgressVectorEntry Find(/* [in] */ TxnReplicator::Epoch const & epoch) const;
 
-            TxnReplicator::Epoch FindEpoch(std::int64_t lsn) const;
+            TxnReplicator::Epoch FindEpoch(/* [in] */ std::int64_t lsn) const;
 
-            void TruncateTail(ProgressVectorEntry const & lastProgressVectorEntry);
+            void TruncateTail(/* [in] */ ProgressVectorEntry const & lastProgressVectorEntry);
 
             void TrimProgressVectorIfNeeded(
-                TxnReplicator::Epoch const & highestBackedUpEpoch,
-                TxnReplicator::Epoch const & headEpoch);
+                /* [in] */ TxnReplicator::Epoch const & highestBackedUpEpoch,
+                /* [in] */ TxnReplicator::Epoch const & headEpoch);
 
         private:
 
             static CopyModeResult FindCopyModePrivate(
-                CopyContextParameters const & sourceParameters,
-                CopyContextParameters const & targetParameters,
-                std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget);
+                /* [in] */ CopyContextParameters const & sourceParameters,
+                /* [in] */ CopyContextParameters const & targetParameters,
+                /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget);
 
             static bool DecrementIndexUntilLeq(
-                std::uint32_t & index,
-                ProgressVector const & vector,
-                ProgressVectorEntry const & comparand);
+                /* [in][out] */ std::uint32_t & index,
+                /* [in] */ ProgressVector const & vector,
+                /* [in] */ ProgressVectorEntry const & comparand);
 
             static ProgressVectorEntry DecrementIndexUntilLsnIsEqual(
-                std::uint32_t & index,
-                ProgressVector const & vector,
-                std::int64_t lsn);
+                /* [in][out] */ std::uint32_t & index,
+                /* [in] */ ProgressVector const & vector,
+                /* [in] */ std::int64_t lsn);
 
             static bool IsBrandNewReplica(CopyContextParameters const & copyContextParameters);
 
             static bool ValidateIfDebugEnabled(
-                bool condition,
-                std::string const & msg);
+                /* [in] */ bool condition,
+                /* [in] */ std::string const & msg);
 
             KArray<ProgressVectorEntry> vectors_;
             std::uint32_t progressVectorMaxEntries_;

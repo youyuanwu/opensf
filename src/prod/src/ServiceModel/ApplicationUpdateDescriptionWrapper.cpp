@@ -52,7 +52,7 @@ ApplicationUpdateDescriptionWrapper::ApplicationUpdateDescriptionWrapper(
 {
 }
 
-Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(FABRIC_APPLICATION_UPDATE_DESCRIPTION const &appDesc)
+Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(/* [in] */ FABRIC_APPLICATION_UPDATE_DESCRIPTION const &appDesc)
 {
     auto hr = StringUtility::LpcwstrToWstring(appDesc.ApplicationName, false, applicationName_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
@@ -81,7 +81,7 @@ Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(FABRIC_APPL
     return ErrorCode::Success();
 }
 
-bool ApplicationUpdateDescriptionWrapper::TryValidate(wstring & validationErrorMessage) const
+bool ApplicationUpdateDescriptionWrapper::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     if (RemoveApplicationCapacity && (UpdateMinimumNodes || UpdateMaximumNodes || UpdateMetrics))
     {

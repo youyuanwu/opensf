@@ -71,13 +71,13 @@ namespace Common
             bool Match(
                 std::wstring const & name,
                 X509Identity::SPtr const & issuerId,
-                X509NameMap::const_iterator & matched) const;
+                /* [out] */ X509NameMap::const_iterator & matched) const;
 
             bool Match(
                 std::wstring const & name,
                 X509Identity::SPtr const & issuerId1,
                 X509Identity::SPtr const & issuerId2,
-                X509NameMapBase::const_iterator & matched) const;
+                /* [out] */ X509NameMapBase::const_iterator & matched) const;
 
             static bool MatchIssuer(
                 X509Identity::SPtr const & issuerId1,
@@ -139,7 +139,7 @@ namespace Common
             static IssuerStoreKeyValueMap Parse(Common::StringMap const & entries);
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
-            Common::ErrorCode GetPublicKeys(X509IdentitySet & publicKeys) const;
+            Common::ErrorCode GetPublicKeys(/* [out] */ X509IdentitySet & publicKeys) const;
             void Add(std::wstring const & name, std::set<std::wstring, X509IssuerStoreNameIsLess> const & issuerStores);
             void Add(std::wstring const & name, std::wstring const & issuerStore);
             void AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, Win32ULong count);

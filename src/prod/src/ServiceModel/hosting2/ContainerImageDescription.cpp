@@ -36,7 +36,7 @@ ContainerImageDescription::ContainerImageDescription(
 {
 }
 
-void ContainerImageDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ContainerImageDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ContainerImageDescription { ");
     w.Write("imageName = {0}, ", imageName_);
@@ -46,8 +46,8 @@ void ContainerImageDescription::WriteTo(TextWriter & w, FormatOptions const &) c
 }
 
 ErrorCode ContainerImageDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_IMAGE_DESCRIPTION & fabricContainerImageDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_IMAGE_DESCRIPTION & fabricContainerImageDesc) const
 {
     fabricContainerImageDesc.ImageName = heap.AddString(this->ImageName);
 

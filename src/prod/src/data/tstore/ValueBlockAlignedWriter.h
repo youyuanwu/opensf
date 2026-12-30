@@ -18,13 +18,13 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            ktl::io::KFileStream& fileStream,
-            ValueCheckpointFile& valueCheckpointFile,
-            SharedBinaryWriter& binaryWriter,
-            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            StoreTraceComponent & traceComponent,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ ktl::io::KFileStream& fileStream,
+            /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+            /* [in] */ SharedBinaryWriter& binaryWriter,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            /* [in] */ StoreTraceComponent & traceComponent,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(VERSIONEDITEM_TAG, allocator) ValueBlockAlignedWriter(fileStream, valueCheckpointFile, binaryWriter, valueSerializer, traceComponent);
@@ -49,9 +49,9 @@ namespace Data
          // Parameter Value can be null, so it should not be passed by reference.
          //
          ktl::Awaitable<void> BlockAlignedWriteValueAsync(
-            KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
-            KSharedPtr<KBuffer> value,
-            bool shouldSerialize)
+            /* [in] */ KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
+            /* [in] */ KSharedPtr<KBuffer> value,
+            /* [in] */ bool shouldSerialize)
          {
             if (item.Value->GetRecordKind() == RecordKind::DeletedVersion)
             {
@@ -133,7 +133,7 @@ namespace Data
 
       private:
 
-         void SetBlockSize(KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>& item, std::uint32_t valueSize)
+         void SetBlockSize(/* [in] */ KeyValuePair<TKey, /* [in] */ KSharedPtr<VersionedItem<TValue>>>& item, /* [in] */ std::uint32_t valueSize)
          {
              static_cast<void>(item);
             // set block size to be a multiple of 4k bigger than the given value size.
@@ -152,9 +152,9 @@ namespace Data
          // Parameter Value can be null, so it should not be passed by reference.
          //
          ktl::Awaitable<void> WriteItemAsync(
-            KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
-            KSharedPtr<KBuffer>& value,
-            bool shouldSerialize)
+            /* [in] */ KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
+            /* [in] */ KSharedPtr<KBuffer>& value,
+            /* [in] */ bool shouldSerialize)
          {
             STORE_ASSERT(currentBlockPosition_ < blockAlignmentSize_, "currentBlockPosition_={1} <= blockAlignmentSize_={2}", currentBlockPosition_, blockAlignmentSize_);
 
@@ -227,11 +227,11 @@ namespace Data
          }
 
          ValueBlockAlignedWriter<TKey, TValue>(
-            ktl::io::KFileStream& fileStream,
-            ValueCheckpointFile& valueCheckpointFile,
-            SharedBinaryWriter& binaryWriter,
-            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            StoreTraceComponent & traceComponent);
+            /* [in] */ ktl::io::KFileStream& fileStream,
+            /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+            /* [in] */ SharedBinaryWriter& binaryWriter,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            /* [in] */ StoreTraceComponent & traceComponent);
 
          std::uint32_t blockAlignmentSize_ = 0;
          std::uint32_t currentBlockPosition_ = 0;
@@ -244,11 +244,11 @@ namespace Data
 
       template <typename TKey, typename TValue>
       ValueBlockAlignedWriter<TKey, TValue>::ValueBlockAlignedWriter(
-          ktl::io::KFileStream& fileStream,
-          ValueCheckpointFile& valueCheckpointFile,
-          SharedBinaryWriter& binaryWriter,
-          Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-          StoreTraceComponent & traceComponent)
+          /* [in] */ ktl::io::KFileStream& fileStream,
+          /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+          /* [in] */ SharedBinaryWriter& binaryWriter,
+          /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+          /* [in] */ StoreTraceComponent & traceComponent)
           : valueCheckpointFileSPtr_(&valueCheckpointFile),
           valueBufferSPtr_(&binaryWriter),
           valueFileStreamSPtr_(&fileStream),

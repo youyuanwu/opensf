@@ -39,8 +39,8 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
 
 ErrorCode ClientRequestAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    MessageUPtr & replyMsgUPtr,
-    IpcReceiverContextUPtr & receiverContextUPtr)
+    /* [out] */ MessageUPtr & replyMsgUPtr,
+    /* [out] */ IpcReceiverContextUPtr & receiverContextUPtr)
 {
     auto clientRequestOperationSPtr = AsyncOperation::End<ClientRequestAsyncOperation>(asyncOperation);
 

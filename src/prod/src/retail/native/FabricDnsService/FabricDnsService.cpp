@@ -16,15 +16,15 @@ using namespace DNS;
 
 /*static*/
 void FabricDnsService::Create(
-    FabricDnsService::SPtr& spService,
-    KAllocator& allocator,
-    IDnsTracer& tracer,
-    LPCWSTR serviceTypeName,
-    FABRIC_URI serviceName,
-    ULONG initializationDataLength,
-    const byte *initializationData,
-    FABRIC_PARTITION_ID partitionId,
-    FABRIC_REPLICA_ID replicaId
+    /* [out] */ FabricDnsService::SPtr& spService,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ LPCWSTR serviceTypeName,
+    /* [in] */ FABRIC_URI serviceName,
+    /* [in] */ ULONG initializationDataLength,
+    /* [in][size_is(initializationDataLength)] */ const byte *initializationData,
+    /* [in] */ FABRIC_PARTITION_ID partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId
 )
 {
     spService = _new(TAG, allocator) FabricDnsService(tracer, serviceTypeName, serviceName,
@@ -33,13 +33,13 @@ void FabricDnsService::Create(
 }
 
 FabricDnsService::FabricDnsService(
-    IDnsTracer& tracer,
-    LPCWSTR serviceTypeName,
-    FABRIC_URI serviceName,
-    ULONG initializationDataLength,
-    const byte* initializationData,
-    FABRIC_PARTITION_ID partitionId,
-    FABRIC_REPLICA_ID replicaId
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ LPCWSTR serviceTypeName,
+    /* [in] */ FABRIC_URI serviceName,
+    /* [in] */ ULONG initializationDataLength,
+    /* [in][size_is(initializationDataLength)] */ const byte* initializationData,
+    /* [in] */ FABRIC_PARTITION_ID partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId
 ) : _tracer(tracer)
 {
     (void)serviceTypeName;
@@ -61,9 +61,9 @@ FabricDnsService::~FabricDnsService()
 }
 
 HRESULT FabricDnsService::BeginOpen(
-    IFabricStatelessServicePartition* partition,
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricStatelessServicePartition* partition,
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
 )
 {
     (void)partition;
@@ -146,8 +146,8 @@ HRESULT FabricDnsService::BeginOpen(
 }
 
 HRESULT FabricDnsService::EndOpen(
-    IFabricAsyncOperationContext* context,
-    IFabricStringResult** serviceAddress
+    /* [in] */ IFabricAsyncOperationContext* context,
+    /* [out] */ IFabricStringResult** serviceAddress
 )
 {
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService EndOpen called");
@@ -179,8 +179,8 @@ HRESULT FabricDnsService::EndOpen(
 }
 
 HRESULT FabricDnsService::BeginClose(
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
 )
 {
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService BeginClose called");
@@ -210,7 +210,7 @@ HRESULT FabricDnsService::BeginClose(
 }
 
 HRESULT FabricDnsService::EndClose(
-    IFabricAsyncOperationContext* context
+    /* [in] */ IFabricAsyncOperationContext* context
 )
 {
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService EndClose called");
@@ -238,7 +238,7 @@ void FabricDnsService::Abort(void)
 }
 
 HRESULT FabricDnsService::OnNotification(
-    IFabricServiceNotification* pNotification
+    /* [in] */ IFabricServiceNotification* pNotification
 )
 {
     const FABRIC_SERVICE_NOTIFICATION* pData = pNotification->get_Notification();
@@ -256,7 +256,7 @@ HRESULT FabricDnsService::OnNotification(
 }
 
 void FabricDnsService::OnCloseCompleted(
-    NTSTATUS status
+    /* [in] */ NTSTATUS status
 )
 {
     (void)status;
@@ -281,7 +281,7 @@ void FabricDnsService::OnCloseCompleted(
 }
 
 void FabricDnsService::LoadConfig(
-    DnsServiceParams& params
+    /* [out] */ DnsServiceParams& params
 )
 {
     params.Port = static_cast<USHORT>(DnsServiceConfig::GetConfig().DnsPort);

@@ -59,7 +59,7 @@ ErrorCode ApplicationMap::Add(Application2SPtr const & application)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationMap::Contains(ApplicationIdentifier const & applicationId, bool & contains)
+ErrorCode ApplicationMap::Contains(ApplicationIdentifier const & applicationId, /* [out] */ bool & contains)
 {
     Application2SPtr application;
     auto error = this->Get(applicationId, application);
@@ -82,7 +82,7 @@ ErrorCode ApplicationMap::Contains(ApplicationIdentifier const & applicationId, 
 
 ErrorCode ApplicationMap::Get(
     ApplicationIdentifier const & applicationId,
-    Application2SPtr & application)
+    /* [out] */ Application2SPtr & application)
 {
     {
         AcquireReadLock lock(lock_);
@@ -103,7 +103,7 @@ ErrorCode ApplicationMap::Get(
 ErrorCode ApplicationMap::Remove(
     ApplicationIdentifier const & applicationId,
     int64 const instanceId,
-    Application2SPtr & application)
+    /* [out] */ Application2SPtr & application)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -165,7 +165,7 @@ ErrorCode ApplicationMap::VisitUnderLock(ApplicationMap::Visitor const & visitor
      return ErrorCode(ErrorCodeValue::Success);
 }
 
-Common::ErrorCode ApplicationMap::GetApplications(std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
+Common::ErrorCode ApplicationMap::GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
 {
     {
         AcquireReadLock lock(lock_);

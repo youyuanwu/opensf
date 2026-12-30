@@ -73,7 +73,7 @@ NTSTATUS TransportCreate(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, TRANSPORT_MESSAGE_RECEIVED_CALLBACK callback, PVOID state)
+NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, /* [in] */ TRANSPORT_MESSAGE_RECEIVED_CALLBACK callback, /* [in] */ PVOID state)
 {
     transport->SetMessageHandler([callback, state] (MessageUPtr & message, ISendTarget::SPtr const & sender) {
         vector<const_buffer> buffers;
@@ -111,12 +111,12 @@ void TransportRelease(PLEASE_TRANSPORT & transport)
     transport.reset();
 }
 
-VOID TransportAbortConnections(PTRANSPORT_SENDTARGET const & Target)
+VOID TransportAbortConnections(/* [in] */ PTRANSPORT_SENDTARGET const & Target)
 {
     Target->Reset();
 }
 
-void TransportClearConnections(PLEASE_TRANSPORT const & Transport)
+void TransportClearConnections(/* [in] */ PLEASE_TRANSPORT const & Transport)
 {
     Transport->Test_Reset();
 }
@@ -139,19 +139,19 @@ bool IsTransportClosed(_LEASE_AGENT_CONTEXT const* leaseAgent)
     return leaseAgent->TransportClosed;
 }
 
-NTSTATUS TransportResolveTarget(PLEASE_TRANSPORT const & Transport, PTRANSPORT_LISTEN_ENDPOINT Address, PTRANSPORT_SENDTARGET & target)
+NTSTATUS TransportResolveTarget(/* [in] */ PLEASE_TRANSPORT const & Transport, /* [in] */ PTRANSPORT_LISTEN_ENDPOINT Address, /* [out] */ PTRANSPORT_SENDTARGET & target)
 {
     target = Transport->ResolveTarget(TcpTransportUtility::ConstructAddressString(Address->Address, Address->Port));
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportReleaseTarget(PTRANSPORT_SENDTARGET & Target)
+NTSTATUS TransportReleaseTarget(/* [in] */ PTRANSPORT_SENDTARGET & Target)
 {
     Target.reset();
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportBlockConnection(PTRANSPORT_SENDTARGET const & Target, BOOLEAN isBlocking)
+NTSTATUS TransportBlockConnection(/* [in] */ PTRANSPORT_SENDTARGET const & Target, /* [in] */ BOOLEAN isBlocking)
 {
     //LINUXTODO consider use UnreliabableTransport
     if (isBlocking)
@@ -168,39 +168,39 @@ NTSTATUS TransportBlockConnection(PTRANSPORT_SENDTARGET const & Target, BOOLEAN 
 
 
 
-std::wstring const & TransportListenEndpoint(PTRANSPORT_SENDTARGET Target)
+std::wstring const & TransportListenEndpoint(/* [in] */ PTRANSPORT_SENDTARGET Target)
 {
     return Target->LocalAddress();//jc return &(Transport->InputListenEndpoint());
 }
 
-std::wstring const & TransportTargetEndpoint(PTRANSPORT_SENDTARGET Target)
+std::wstring const & TransportTargetEndpoint(/* [in] */ PTRANSPORT_SENDTARGET Target)
 {
     return Target->Address();//jc return &(Target->GetAddress());
 }
 
-unsigned short TransportTargetSenderListenPort(PTRANSPORT_SENDTARGET Target)
+unsigned short TransportTargetSenderListenPort(/* [in] */ PTRANSPORT_SENDTARGET Target)
 {
     return 0;//jc return Target->GetSenderListenPort();
 }
 
-PWCHAR TransportIdentifier(PLEASE_TRANSPORT const & Transport)
+PWCHAR TransportIdentifier(/* [in] */ PLEASE_TRANSPORT const & Transport)
 {
     return (PWCHAR)Transport->IdString.c_str();
 }
 
-PWCHAR TransportIdentifier(PTRANSPORT_LISTEN_ENDPOINT endpoint)
+PWCHAR TransportIdentifier(/* [in] */ PTRANSPORT_LISTEN_ENDPOINT endpoint)
 {
     return (PWCHAR) TcpTransportUtility::ConstructAddressString(endpoint->Address, endpoint->Port).c_str();
 }
 
-PWCHAR TransportTargetIdentifier(PTRANSPORT_SENDTARGET const & Target)
+PWCHAR TransportTargetIdentifier(/* [in] */ PTRANSPORT_SENDTARGET const & Target)
 {
     return (PWCHAR)Target->Id().c_str();
 }
 
 NTSTATUS ListenEndpointToWString(
     TRANSPORT_LISTEN_ENDPOINT const * endpoint,
-    PWCHAR string,
+    /* [out][byte_count(sizeInBytes)] */ PWCHAR string,
     USHORT sizeInBytes)
 {
     auto listenAddress = TcpTransportUtility::ConstructAddressString(endpoint->Address, endpoint->Port);
@@ -211,12 +211,12 @@ NTSTATUS ListenEndpointToWString(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportSendBuffer(PTRANSPORT_SENDTARGET const & pTarget, PVOID Buffer, ULONG Size)
+NTSTATUS TransportSendBuffer(/* [in] */ PTRANSPORT_SENDTARGET const & pTarget, /* [in] */ PVOID Buffer, ULONG Size)
 {
     return TransportSendBufferNotification(pTarget, Buffer, Size, NULL, NULL);
 }
 
-NTSTATUS TransportSendBufferNotification(PTRANSPORT_SENDTARGET const & Target, PVOID Buffer, ULONG Size, TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback, PVOID sendingCallbackState)
+NTSTATUS TransportSendBufferNotification(/* [in] */ PTRANSPORT_SENDTARGET const & Target, /* [in] */ PVOID Buffer, ULONG Size, /* [in][optional] */ TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback, /* [in][optional] */ PVOID sendingCallbackState)
 {
     if (Target == nullptr)
     {

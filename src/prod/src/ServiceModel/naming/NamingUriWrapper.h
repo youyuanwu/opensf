@@ -18,11 +18,11 @@ namespace ServiceModel
         std::wstring const& get_UriString() const { return uriString_; }
 
         Common::ErrorCode FromPublicApi(
-            FABRIC_URI const & uriString);
+            /* [in] */ FABRIC_URI const & uriString);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_URI & serviceDescription) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_URI & serviceDescription) const;
 
     private:
         std::wstring uriString_;

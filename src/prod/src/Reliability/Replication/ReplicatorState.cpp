@@ -45,7 +45,7 @@ ErrorCode ReplicatorState::TransitionToOpened()
 
 ErrorCode ReplicatorState::TransitionToChangingRole(
     ::FABRIC_REPLICA_ROLE newRole,
-    Action & nextAction)
+    /* [out] */ Action & nextAction)
 {
     nextAction = None;
         
@@ -341,7 +341,7 @@ void ReplicatorState::FillEventData(Common::TraceEventContext & context) const
     context.WriteCopy<wstring>(role);
 }
 
-void ReplicatorState::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicatorState::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     switch (state_)
     {

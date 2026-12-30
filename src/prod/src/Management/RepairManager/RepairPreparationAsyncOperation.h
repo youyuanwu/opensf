@@ -45,25 +45,25 @@ namespace Management
                 bool expectedCompletedSynchronously);
 
             Common::ErrorCode CreateDeactivateNodesRequest(
-                std::map<Federation::NodeId, Reliability::NodeDeactivationIntent::Enum> & request) const;
+                /* [out] */ std::map<Federation::NodeId, Reliability::NodeDeactivationIntent::Enum> & request) const;
 
-            Common::ErrorCode GetNodeId(std::wstring & nodeName, Federation::NodeId & nodeId) const;
+            Common::ErrorCode GetNodeId(std::wstring & nodeName, /* [out] */ Federation::NodeId & nodeId) const;
 
             Common::ErrorCode GetDeactivationIntent(
                 NodeImpactLevel::Enum const impactLevel,
-                Reliability::NodeDeactivationIntent::Enum & intent) const;
+                /* [out] */ Reliability::NodeDeactivationIntent::Enum & intent) const;
 
-            void UpdateHealthCheckStartInfo(Common::AsyncOperationSPtr const & thisSPtr);
-            void UpdateHealthCheckEndInfo(Common::AsyncOperationSPtr const & thisSPtr);
+            void UpdateHealthCheckStartInfo(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr);
+            void UpdateHealthCheckEndInfo(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr);
             
             void OnUpdateHealthCheckStartInfoComplete(
-                Common::AsyncOperationSPtr const & operation,
-                bool expectedCompletedSynchronously);
+                /* [in] */ Common::AsyncOperationSPtr const & operation,
+                /* [in] */ bool expectedCompletedSynchronously);
             void OnHealthCheckEndComplete(
-                Common::AsyncOperationSPtr const & operation,
-                bool expectedCompletedSynchronously);
+                /* [in] */ Common::AsyncOperationSPtr const & operation,
+                /* [in] */ bool expectedCompletedSynchronously);
 
-            void UpdateHealthCheckResultInStore(Common::AsyncOperationSPtr const & thisSPtr);
+            void UpdateHealthCheckResultInStore(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr);
 
         private:
 

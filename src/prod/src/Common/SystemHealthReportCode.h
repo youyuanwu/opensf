@@ -182,7 +182,7 @@ namespace Common
             LAST_STATE = FM_SeedNodeDown
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e);
 
         DECLARE_ENUM_STRUCTURED_TRACE( SystemHealthReportCode )
     }

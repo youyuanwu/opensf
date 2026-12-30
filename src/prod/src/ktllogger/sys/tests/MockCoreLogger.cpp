@@ -204,7 +204,7 @@ class RvdLogShim : public RvdLog
 
 public:
     NTSTATUS
-    QueryLogType(std::wstring& LogType) override ;
+    QueryLogType(/* [out] */ std::wstring& LogType) override ;
 
     VOID
     QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) override ;
@@ -874,7 +874,7 @@ QueryVerificationCallback(__in const RvdLogStreamType& LogStreamType) override ;
 // RvdLog
 //
 NTSTATUS
-QueryLogType(std::wstring& LogType) override ;
+QueryLogType(/* [out] */ std::wstring& LogType) override ;
 
 VOID
 QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) override ;

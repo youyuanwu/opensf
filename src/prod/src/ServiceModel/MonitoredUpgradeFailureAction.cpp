@@ -17,7 +17,7 @@ namespace ServiceModel
 {
     namespace MonitoredUpgradeFailureAction
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & val)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & val)
         {
             switch (val)
             {

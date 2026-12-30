@@ -13,7 +13,7 @@ using namespace Data::Utilities;
 
 const std::uint32_t PropertyChunkMetadata::Size;
 
-PropertyChunkMetadata::PropertyChunkMetadata(std::uint32_t blockSize)
+PropertyChunkMetadata::PropertyChunkMetadata(/* [in] */ std::uint32_t blockSize)
    :blockSize_(blockSize)
 {
 }
@@ -22,7 +22,7 @@ PropertyChunkMetadata::~PropertyChunkMetadata()
 {
 }
 
-PropertyChunkMetadata PropertyChunkMetadata::Read(BinaryReader& reader)
+PropertyChunkMetadata PropertyChunkMetadata::Read(/* [in] */ BinaryReader& reader)
 {
    ByteAlignedReaderWriterHelper::ThrowIfNotAligned(reader.Position);
 
@@ -35,7 +35,7 @@ PropertyChunkMetadata PropertyChunkMetadata::Read(BinaryReader& reader)
    return propertyChunkMetadata;
 }
 
-void PropertyChunkMetadata::Write(BinaryWriter& writer)
+void PropertyChunkMetadata::Write(/* [in] */ BinaryWriter& writer)
 {
    ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
 

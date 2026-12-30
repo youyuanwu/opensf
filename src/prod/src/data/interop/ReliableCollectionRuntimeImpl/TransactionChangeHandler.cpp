@@ -14,12 +14,12 @@ using namespace TStore;
 using namespace TxnReplicator;
 
 HRESULT TransactionChangeHandler::Create(
-    KAllocator& allocator,
-    ITransactionalReplicator *txnReplicator,
-    fnNotifyTransactionChangeCallback callback,
-    fnCleanupContextCallback cleanupCallback,
-    void* ctx,
-    TransactionChangeHandler::SPtr& result)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ ITransactionalReplicator *txnReplicator,
+    /* [in] */ fnNotifyTransactionChangeCallback callback,
+    /* [in] */ fnCleanupContextCallback cleanupCallback,
+    /* [in] */ void* ctx,
+    /* [out] */ TransactionChangeHandler::SPtr& result)
 {
     TransactionChangeHandler* pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) TransactionChangeHandler(txnReplicator, callback, cleanupCallback, ctx);
     if (!pointer)
@@ -30,8 +30,8 @@ HRESULT TransactionChangeHandler::Create(
 }
 
 void TransactionChangeHandler::OnTransactionCommitted(
-    ITransactionalReplicator & source,
-    ITransaction const & transaction)
+    /* [in] */ ITransactionalReplicator & source,
+    /* [in] */ ITransaction const & transaction)
 {
     CODING_ERROR_ASSERT(txnReplicator_ == &source);
 
@@ -44,10 +44,10 @@ void TransactionChangeHandler::OnTransactionCommitted(
 }
 
 TransactionChangeHandler::TransactionChangeHandler(
-    ITransactionalReplicator *txnReplicator,
-    fnNotifyTransactionChangeCallback callback,
-    fnCleanupContextCallback cleanupCallback,
-    void *ctx)
+    /* [in] */ ITransactionalReplicator *txnReplicator,
+    /* [in] */ fnNotifyTransactionChangeCallback callback,
+    /* [in] */ fnCleanupContextCallback cleanupCallback,
+    /* [in] */ void *ctx)
 {
     txnReplicator_ = txnReplicator;
     notifyTransactionChangeCallback_ = callback;

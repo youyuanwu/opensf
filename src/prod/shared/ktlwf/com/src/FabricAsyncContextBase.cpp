@@ -21,7 +21,7 @@ FabricAsyncContextBase::~FabricAsyncContextBase()
 
 BOOLEAN 
 FabricAsyncContextBase::Complete(
-    HRESULT Hr)
+    /* [in] */ HRESULT Hr)
 {
     NTSTATUS status = SUCCEEDED(Hr) ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
 
@@ -42,14 +42,14 @@ FabricAsyncContextBase::OnUnsafeCompleteCalled(void* HResultPtr)
 
 BOOLEAN
 FabricAsyncContextBase::Complete(
-    ErrorCode ErrorCode)
+    /* [in] */ ErrorCode ErrorCode)
 {
     return Complete(ErrorCode.ToHResult());
 }
 
 BOOLEAN
 FabricAsyncContextBase::Complete(
-    Common::ErrorCodeValue::Enum errorCode)
+    /* [in] */ Common::ErrorCodeValue::Enum errorCode)
 {
     return Complete(ErrorCode(errorCode));
 }

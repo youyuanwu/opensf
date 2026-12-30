@@ -84,10 +84,10 @@ namespace Common
         }
 
 #endif
-        LOCKAPI AcquireExclusive();
-        LOCKAPI ReleaseExclusive();
-        LOCKAPI AcquireShared();
-        LOCKAPI ReleaseShared();
+        /* [acquires_exclusive_lock(lock_)] */ LOCKAPI AcquireExclusive();
+        /* [releases_exclusive_lock(lock_)] */ LOCKAPI ReleaseExclusive();
+        /* [acquires_shared_lock(lock_)] */ LOCKAPI AcquireShared();
+        /* [releases_shared_lock(lock_)] */ LOCKAPI ReleaseShared();
 
         // Standard guards must go through the ownership checks and LOCKTRACE overrides.
         void lock() { AcquireExclusive(); }

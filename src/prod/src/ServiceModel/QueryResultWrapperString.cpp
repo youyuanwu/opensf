@@ -19,26 +19,26 @@ QueryResultListWrapper<std::wstring>::QueryResultListWrapper()
 { 
 }
                                                                                                       
-QueryResultListWrapper<std::wstring>::QueryResultListWrapper(std::vector<std::wstring> && itemList)
+QueryResultListWrapper<std::wstring>::QueryResultListWrapper(/* [in] */ std::vector<std::wstring> && itemList)
     : QueryResultListWrapperBase(QueryResultHelpers::String)
     , serviceModelTypeList_(move(itemList))
     , serviceModelTypeItem_() 
 { 
 }
                                                                                                       
-QueryResultListWrapper<std::wstring>::QueryResultListWrapper(std::unique_ptr<std::wstring> && item)
+QueryResultListWrapper<std::wstring>::QueryResultListWrapper(/* [in] */ std::unique_ptr<std::wstring> && item)
     : QueryResultListWrapperBase(QueryResultHelpers::String)
     , serviceModelTypeList_()
     , serviceModelTypeItem_(move(*item)) 
 { 
 }
                                                                                                       
-std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateListWrapper(std::vector<std::wstring> && itemList)
+std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateListWrapper(/* [in] */ std::vector<std::wstring> && itemList)
 {                                                                                             
     return std::make_unique<QueryResultListWrapper>(move(itemList));
 }                                                                                             
                                                                                                       
-std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateItemWrapper(std::unique_ptr<std::wstring> && item)
+std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateItemWrapper(/* [in] */ std::unique_ptr<std::wstring> && item)
 {                                                                                             
     return std::make_unique<QueryResultListWrapper>(move(item));
 }                                                                                             

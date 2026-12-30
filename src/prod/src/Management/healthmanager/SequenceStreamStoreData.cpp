@@ -104,7 +104,7 @@ SequenceStreamStoreData::~SequenceStreamStoreData()
 {
 }
 
-void SequenceStreamStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void SequenceStreamStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:{2}=[0,{3})) invalidate: {4}@{5}, highest: {6}",

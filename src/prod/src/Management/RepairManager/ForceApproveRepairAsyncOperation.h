@@ -13,7 +13,7 @@ namespace Management
         {
         public:
             ForceApproveRepairAsyncOperation(
-                RepairManagerServiceReplica &,
+                /* [in] */ RepairManagerServiceReplica &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,

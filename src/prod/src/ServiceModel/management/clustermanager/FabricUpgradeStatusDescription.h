@@ -70,20 +70,20 @@ namespace Management
             FABRIC_UPGRADE_STATE ToPublicUpgradeState() const;
 
             void ToPublicUpgradeDomains(
-                Common::ScopedHeap &,
-                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+                /* [in] */ Common::ScopedHeap &,
+                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
             Common::ErrorCode ToPublicChangedUpgradeDomains(
-                Common::ScopedHeap &,
+                /* [in] */ Common::ScopedHeap &,
                 Common::FabricCodeVersion const & prevTargetCodeVersion,
                 Common::FabricConfigVersion const & prevTargetConfigVersion,
                 std::wstring const & prevInProgress,
                 std::vector<std::wstring> const & prevCompleted,
-                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
             wchar_t const * ToPublicNextUpgradeDomain() const;
 
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_UPGRADE_PROGRESS &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_UPGRADE_PROGRESS &) const;
 
         public: // To be called by Api::IUpgradeProgressResult
 
@@ -92,15 +92,15 @@ namespace Management
             FabricUpgradeState::Enum GetUpgradeState() const;
            
             void GetUpgradeDomains(
-               std::wstring & inProgressDomain,
-               std::vector<std::wstring> & pendingDomains,
-               std::vector<std::wstring> & completedDomains) const;
+               /* [out] */ std::wstring & inProgressDomain,
+               /* [out] */ std::vector<std::wstring> & pendingDomains,
+               /* [out] */ std::vector<std::wstring> & completedDomains) const;
 
             void GetChangedUpgradeDomains(
                std::wstring const & prevInProgress,
                std::vector<std::wstring> const & prevCompleted,
-               std::wstring & changedInProgressDomain,
-               std::vector<std::wstring> & changedCompletedDomains) const;
+               /* [out] */ std::wstring & changedInProgressDomain,
+               /* [out] */ std::vector<std::wstring> & changedCompletedDomains) const;
 
             ServiceModel::RollingUpgradeMode::Enum GetRollingUpgradeMode() const;
             std::wstring const& GetNextUpgradeDomain() const;

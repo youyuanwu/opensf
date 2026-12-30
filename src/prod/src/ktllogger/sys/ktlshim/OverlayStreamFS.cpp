@@ -10,12 +10,12 @@
 #include "KtlLogShimKernel.h"
 
 OverlayStreamFreeService::OverlayStreamFreeService(
-    KtlLogStreamId& StreamId,
-    KGuid DiskId,
-    KString const * const Path,
-    std::uint32_t MaxRecordSize,
-    std::int64_t StreamSize,
-    std::uint32_t StreamMetadataSize
+    /* [in] */ KtlLogStreamId& StreamId,
+    /* [in] */ KGuid DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ std::uint32_t MaxRecordSize,
+    /* [in] */ std::int64_t StreamSize,
+    /* [in] */ std::uint32_t StreamMetadataSize
     ) : ServiceWrapper(&OverlayStream::CreateUnderlyingService),
         _StreamId(StreamId),
         _DiskId(DiskId),
@@ -57,8 +57,8 @@ OverlayStreamFreeService::DecrementOnListCount(
 //
 void
 OverlayStreamFreeService::OpenToCloseTransitionCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {    
     ktl::StatusCode status = Async.Status();
@@ -79,9 +79,9 @@ OverlayStreamFreeService::OpenToCloseTransitionCompletion(
 }
 
 ktl::StatusCode OverlayStreamFreeService::OpenToCloseTransitionWorker(
-    ktl::StatusCode,
-    ServiceWrapper::Operation& Op,
-    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
+    /* [in] */ ktl::StatusCode,
+    /* [in] */ ServiceWrapper::Operation& Op,
+    /* [in] */ KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
     ktl::StatusCode status;
@@ -134,7 +134,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::OnCompleted(
 
 ktl::StatusCode
 OverlayStreamFreeService::CreateSyncWaitContext(
-    KAsyncEvent::WaitContext::SPtr& WaitContext
+    /* [out] */ KAsyncEvent::WaitContext::SPtr& WaitContext
     )
 {
     ktl::StatusCode status;
@@ -153,7 +153,7 @@ OverlayStreamFreeService::ResetSyncEvent(
 
 void
 OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStreamFreeService::AsyncInitializeStreamContext::OperationCompletion);
@@ -392,8 +392,8 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
 
 void
 OverlayStreamFreeService::AsyncInitializeStreamContext::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {   
     ktl::StatusCode status = Async.Status();
@@ -419,20 +419,20 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::OnStart(
 
 void
 OverlayStreamFreeService::AsyncInitializeStreamContext::StartInitializeStream(
-    RvdLogManager& LogManager,
-    RvdLog& SharedLog,
-    SharedLCMBInfoAccess& LCMBInfo,
-    KGuid& DiskId,
-    KString const * const Path,
-    const RvdLogStreamType LogStreamType,
-    KtlLogStreamId& StreamId,
-    std::uint32_t MaxRecordSize,
-    std::int64_t StreamSize,
-    std::uint32_t StreamMetadataSize,
-    KString const * const Alias,
-    std::uint32_t Flags,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ RvdLogManager& LogManager,
+    /* [in] */ RvdLog& SharedLog,
+    /* [in] */ SharedLCMBInfoAccess& LCMBInfo,
+    /* [in] */ KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ const RvdLogStreamType LogStreamType,
+    /* [in] */ KtlLogStreamId& StreamId,
+    /* [in] */ std::uint32_t MaxRecordSize,
+    /* [in] */ std::int64_t StreamSize,
+    /* [in] */ std::uint32_t StreamMetadataSize,
+    /* [in][optional] */ KString const * const Alias,
+    /* [in] */ std::uint32_t Flags,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -467,7 +467,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::OnReuse(
 }
 
 OverlayStreamFreeService::AsyncInitializeStreamContext::AsyncInitializeStreamContext(
-    OverlayStreamFreeService& OS
+    /* [in] */ OverlayStreamFreeService& OS
     )
 {
     ktl::StatusCode status;
@@ -489,7 +489,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::AsyncInitializeStreamCon
 
 ktl::StatusCode
 OverlayStreamFreeService::CreateAsyncInitializeStreamContext(
-    AsyncInitializeStreamContext::SPtr& Context
+    /* [out] */ AsyncInitializeStreamContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -519,8 +519,8 @@ OverlayStreamFreeService::CreateAsyncInitializeStreamContext(
 //
 void
 OverlayStreamFreeService::OperationCreateCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -543,7 +543,7 @@ OverlayStreamFreeService::OperationCreateCompletion(
 
 void
 OverlayStreamFreeService::OnOperationCreate(
-    ServiceWrapper::Operation& Op
+    /* [in] */ ServiceWrapper::Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -584,15 +584,15 @@ OverlayStreamFreeService::OperationCreate::~OperationCreate()
 }
 
 OverlayStreamFreeService::OperationCreate::OperationCreate(
-    OverlayStreamFreeService& OS,
-    RvdLogManager& BaseLogManager,
-    RvdLog& BaseSharedLog,
-    KGuid& DiskId,
-    KString const * const Path,
-    KString const * const Alias,
-    std::uint32_t Flags,
-    const RvdLogStreamType LogStreamType,
-    SharedLCMBInfoAccess& LCMBInfo
+    /* [in] */ OverlayStreamFreeService& OS,
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ RvdLog& BaseSharedLog,
+    /* [in] */ KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in][optional] */ KString const * const Alias,
+    /* [in] */ std::uint32_t Flags,
+    /* [in] */ const RvdLogStreamType LogStreamType,
+    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
    ) :  ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OS)),
         _BaseLogManager(&BaseLogManager),
         _BaseSharedLog(&BaseSharedLog),
@@ -614,11 +614,11 @@ OverlayStreamFreeService::OperationOpen::~OperationOpen()
 }
 
 OverlayStreamFreeService::OperationOpen::OperationOpen(
-    OverlayStreamFreeService& OS,
-    OverlayLog& OverlayLog,
-    RvdLogManager& BaseLogManager,
-    RvdLog& BaseSharedLog,
-    SharedLCMBInfoAccess& LCMBInfo
+    /* [in] */ OverlayStreamFreeService& OS,
+    /* [in] */ OverlayLog& OverlayLog,
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ RvdLog& BaseSharedLog,
+    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
    ) :  ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OS)),
         _OverlayLog(&OverlayLog),
         _BaseLogManager(&BaseLogManager),
@@ -647,7 +647,7 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::OnCompleted(
 
 void
 OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStreamFreeService::AsyncDeleteStreamContext::OperationCompletion);
@@ -839,8 +839,8 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
 
 void
 OverlayStreamFreeService::AsyncDeleteStreamContext::OperationCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& Async
     )
 {    
     ktl::StatusCode status = Async.Status();
@@ -866,16 +866,16 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::OnStart(
 
 void
 OverlayStreamFreeService::AsyncDeleteStreamContext::StartDeleteStream(
-    RvdLogManager& LogManager,
-    RvdLog* const SharedLog,
-    SharedLCMBInfoAccess* const LCMBInfo,
-    KGuid& DiskId,
-    KString const * const Path,
-    KtlLogStreamId& StreamId,
-    std::uint32_t LCMBEntryIndex,
-    std::uint32_t StreamMetadataSize,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ RvdLogManager& LogManager,
+    /* [in][optional] */ RvdLog* const SharedLog,
+    /* [in][optional] */ SharedLCMBInfoAccess* const LCMBInfo,
+    /* [in] */ KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ KtlLogStreamId& StreamId,
+    /* [in] */ std::uint32_t LCMBEntryIndex,
+    /* [in] */ std::uint32_t StreamMetadataSize,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -910,9 +910,9 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::AsyncDeleteStreamContext(
 
 ktl::StatusCode
 OverlayStreamFreeService::CreateAsyncDeleteStreamContext(
-    AsyncDeleteStreamContext::SPtr& Context,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ AsyncDeleteStreamContext::SPtr& Context,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -942,8 +942,8 @@ OverlayStreamFreeService::CreateAsyncDeleteStreamContext(
 //
 void
 OverlayStreamFreeService::OperationDeleteCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -963,7 +963,7 @@ OverlayStreamFreeService::OperationDeleteCompletion(
 
 void
 OverlayStreamFreeService::OnOperationDelete(
-    ServiceWrapper::Operation& Op
+    /* [in] */ ServiceWrapper::Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -1014,10 +1014,10 @@ OverlayStreamFreeService::OperationDelete::~OperationDelete()
 }
 
 OverlayStreamFreeService::OperationDelete::OperationDelete(
-    OverlayStreamFreeService& OS,
-    RvdLogManager& BaseLogManager,
-    RvdLog& BaseSharedLog,
-    SharedLCMBInfoAccess& LCMBInfo
+    /* [in] */ OverlayStreamFreeService& OS,
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ RvdLog& BaseSharedLog,
+    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
    ) :  ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OS)),
         _BaseLogManager(&BaseLogManager),
         _BaseSharedLog(&BaseSharedLog),

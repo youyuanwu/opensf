@@ -12,13 +12,13 @@ import std;
 using namespace Data::Utilities;
 
 LockControlBlock::LockControlBlock(
-   LockManager& lockManager,
-   std::int64_t owner,
-   std::uint64_t resourceNameHash,
-   LockMode::Enum mode,
-   Common::TimeSpan timeout,
-   LockStatus::Enum status,
-   bool isUpgraded)
+   /* [in] */ LockManager& lockManager,
+   /* [in] */ std::int64_t owner,
+   /* [in] */ std::uint64_t resourceNameHash,
+   /* [in] */ LockMode::Enum mode,
+   /* [in] */ Common::TimeSpan timeout,
+   /* [in] */ LockStatus::Enum status,
+   /* [in] */ bool isUpgraded)
 : lockManagerSPtr_(&lockManager),
 lockOwner_(owner),
 lockResourceNameHash_(resourceNameHash),
@@ -37,15 +37,15 @@ LockControlBlock::~LockControlBlock()
 }
 
 ktl::StatusCode LockControlBlock::Create(
-   LockManager& lockManager,
-   std::int64_t owner,
-   std::uint64_t resourceNameHash,
-   LockMode::Enum mode,
-   Common::TimeSpan timeout,
-   LockStatus::Enum status,
-   bool isUpgraded,
-   KAllocator& allocator,
-   LockControlBlock::SPtr& result)
+   /* [in] */ LockManager& lockManager,
+   /* [in] */ std::int64_t owner,
+   /* [in] */ std::uint64_t resourceNameHash,
+   /* [in] */ LockMode::Enum mode,
+   /* [in] */ Common::TimeSpan timeout,
+   /* [in] */ LockStatus::Enum status,
+   /* [in] */ bool isUpgraded,
+   /* [in] */ KAllocator& allocator,
+   /* [out] */ LockControlBlock::SPtr& result)
 {
    result = _new(LOCKCONTROLBLOCK_TAG, allocator) LockControlBlock(
       //traceType,
@@ -91,7 +91,7 @@ LockStatus::Enum LockControlBlock::GetStatus() const
    return lockStatus_;
 }
 
-void LockControlBlock::SetStatus(LockStatus::Enum lockStatus)
+void LockControlBlock::SetStatus(/* [in] */ LockStatus::Enum lockStatus)
 {
    lockStatus_ = lockStatus;
 }
@@ -116,7 +116,7 @@ KSharedPtr<LockManager> LockControlBlock::GetLockManager() const
    return lockManagerSPtr_;
 }
 
-void LockControlBlock::SetGrantedTime(std::int64_t value)
+void LockControlBlock::SetGrantedTime(/* [in] */ std::int64_t value)
 {
    grantTime_ = value;
 }
@@ -157,8 +157,8 @@ void LockControlBlock::Close()
 }
 
 void LockControlBlock::Expire(
-   KAsyncContextBase* const,
-   KAsyncContextBase& context)
+   /* [in] */ KAsyncContextBase* const,
+   /* [in] */ KAsyncContextBase& context)
 {
     // Check only on debug builds.
     KAssert(&context == timerSPtr_.RawPtr());

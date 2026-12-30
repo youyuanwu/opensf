@@ -15,17 +15,17 @@ namespace Data
          ByteAlignedReaderWriterHelper();
          ~ByteAlignedReaderWriterHelper();
 
-         static bool IsAligned(std::uint32_t position);
-         static void AssertIfNotAligned(std::uint32_t position);
-         static void ThrowIfNotAligned(std::uint32_t position);
-         static void WritePaddingUntilAligned(BinaryWriter& writer);
-         static void ReadPaddingUntilAligned(BinaryReader& reader);
-         static void AppendBadFood(BinaryWriter& writer, std::uint32_t size);
+         static bool IsAligned(/* [in] */ std::uint32_t position);
+         static void AssertIfNotAligned(/* [in] */ std::uint32_t position);
+         static void ThrowIfNotAligned(/* [in] */ std::uint32_t position);
+         static void WritePaddingUntilAligned(/* [in] */ BinaryWriter& writer);
+         static void ReadPaddingUntilAligned(/* [in] */ BinaryReader& reader);
+         static void AppendBadFood(/* [in] */ BinaryWriter& writer, /* [in] */ std::uint32_t size);
 
       private:
-         static void WriteBadFood(BinaryWriter& writer, std::uint32_t size);
-         static void ReadBadFood(BinaryReader& reader, std::uint32_t size);
-         static std::uint32_t GetNumberOfPaddingBytes(std::uint32_t position);
+         static void WriteBadFood(/* [in] */ BinaryWriter& writer, /* [in] */ std::uint32_t size);
+         static void ReadBadFood(/* [in] */ BinaryReader& reader, /* [in] */ std::uint32_t size);
+         static std::uint32_t GetNumberOfPaddingBytes(/* [in] */ std::uint32_t position);
       };
    }
 }

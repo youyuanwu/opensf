@@ -32,15 +32,15 @@ namespace Reliability
             bool get_AllOperationsReceived() const { return allOperationsReceived_; }
             
             void GetStateAndSetLastAck(
-                FABRIC_SEQUENCE_NUMBER & lastCompletedSequenceNumber,
-                int & errorCodeValue);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lastCompletedSequenceNumber,
+                /* [out] */ int & errorCodeValue);
 
             void Open(SendCallback const & copySendCallback);
 
             void Close(Common::ErrorCode const error);
 
             void CreateEnumerator(
-                Common::ComPointer<IFabricOperationDataStream> & context);
+                /* [out] */ Common::ComPointer<IFabricOperationDataStream> & context);
 
             bool ProcessCopyContext(
                 ComOperationCPtr && op,

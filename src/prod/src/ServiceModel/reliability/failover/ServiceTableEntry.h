@@ -48,7 +48,7 @@ namespace Reliability
         bool operator == (ServiceTableEntry const &) const;
         bool operator != (ServiceTableEntry const &) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void WriteToEtw(uint16 contextSequenceId) const;
 

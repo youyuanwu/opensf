@@ -15,7 +15,7 @@ namespace Api
 
         /* [entry] */ HRESULT CreateFabricInfrastructureServiceAgent(
             /* [in] */ REFIID riid,
-            /* [out, retval] */ void ** fabricInfrastructureServiceAgent);
+            /* [out, retval][nullable_result] */ void ** fabricInfrastructureServiceAgent);
 
     private:
         IInfrastructureServiceAgentFactoryPtr impl_;

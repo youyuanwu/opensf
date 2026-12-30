@@ -15,9 +15,9 @@ namespace Data
             K_WEAKREF_INTERFACE(ICompletedRecordsProcessor)
 
             public:
-                virtual void ProcessedLogicalRecord(LogRecordLib::LogicalLogRecord & logicalRecord) noexcept = 0;
+                virtual void ProcessedLogicalRecord(/* [in] */ LogRecordLib::LogicalLogRecord & logicalRecord) noexcept = 0;
 
-                virtual void ProcessedPhysicalRecord(LogRecordLib::PhysicalLogRecord & physicalRecord) noexcept = 0;
+                virtual void ProcessedPhysicalRecord(/* [in] */ LogRecordLib::PhysicalLogRecord & physicalRecord) noexcept = 0;
         };
     }
 }

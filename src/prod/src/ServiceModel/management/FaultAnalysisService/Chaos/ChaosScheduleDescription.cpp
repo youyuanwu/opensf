@@ -45,8 +45,8 @@ ErrorCode ChaosScheduleDescription::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_SCHEDULE_DESCRIPTION & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_SCHEDULE_DESCRIPTION & result) const
 {
     auto publicChaosSchedulePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE>();
     scheduleUPtr_->ToPublicApi(heap, *publicChaosSchedulePtr);

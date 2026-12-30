@@ -75,9 +75,9 @@ namespace Data
         public:
 
             static PartitionedReplicaId::SPtr Create(
-                KGuid const & partitionId,
-                std::int64_t replicaId,
-                KAllocator & allocator);
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_TraceId)) Common::StringLiteral TraceId;
             Common::StringLiteral get_TraceId() const 
@@ -110,8 +110,8 @@ namespace Data
         private:
 
             PartitionedReplicaId(
-                KGuid const & partitionId,
-                std::int64_t replicaId);
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ std::int64_t replicaId);
 
             KStringA::SPtr traceId_;
             KGuid partitionId_;

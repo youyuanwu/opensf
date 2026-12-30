@@ -13,7 +13,7 @@ namespace Client
     {
     public:
         ClientAsyncOperationBase(
-            FabricClientImpl &,
+            /* [in] */ FabricClientImpl &,
             Transport::FabricActivityHeader &&,
             Common::ErrorCode && passThroughError,
             Common::TimeSpan const,

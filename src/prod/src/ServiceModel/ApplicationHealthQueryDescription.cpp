@@ -135,7 +135,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
     return ErrorCode::Success();
 }
 
-void ApplicationHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void ApplicationHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Application::ApplicationName, applicationName_.Name);
 

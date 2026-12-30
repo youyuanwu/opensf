@@ -13,10 +13,10 @@ import std;
 using namespace DNS;
 
 void DNS::ExecuteCommandLine(
-    std::string const & cmdline,
-    std::string & output,
-    ULONG timeoutInSec,
-    IDnsTracer & tracer)
+    /* [in] */ std::string const & cmdline,
+    /* [out] */ std::string & output,
+    /* [in] */ ULONG timeoutInSec,
+    /* [in] */ IDnsTracer & tracer)
 {
 #if !defined(PLATFORM_UNIX)
     SECURITY_ATTRIBUTES saAttr;

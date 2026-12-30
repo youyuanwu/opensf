@@ -31,7 +31,7 @@ void SecurityAccessPolicyTypeResourceType::WriteToTextWriter(TextWriter & w, Enu
     }
 }
 
-ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value, Enum & val)
+ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"Certificate")
     {

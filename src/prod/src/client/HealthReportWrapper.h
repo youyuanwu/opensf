@@ -27,7 +27,7 @@ namespace Client
         // If the report was never sent or was sent more than retryTime ago, add it to the list of reports
         // and update the metadata.
         bool AddReportForSend(
-            std::vector<ServiceModel::HealthReport> & reports,
+            /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports,
             Common::StopwatchTime const & now,
             Common::TimeSpan const & retryTime);
 
@@ -35,12 +35,12 @@ namespace Client
         // Needed for sequence streaming reports, where is important to 
         // include all reports in order.
         void AddReportForSend(
-            std::vector<ServiceModel::HealthReport> & reports);
+            /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports);
 
         int Compare(HealthReportWrapper const & other) const; 
         bool operator<(HealthReportWrapper const & other) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;
 

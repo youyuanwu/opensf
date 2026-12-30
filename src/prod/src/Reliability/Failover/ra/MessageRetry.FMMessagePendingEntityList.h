@@ -43,11 +43,11 @@ namespace Reliability
                 }
 
                 EnumerationResult Enumerate(
-                    Diagnostics::FMMessageRetryPerformanceData & perfData);
+                    /* [in][out] */ Diagnostics::FMMessageRetryPerformanceData & perfData);
 
                 Common::AsyncOperationSPtr BeginUpdateEntitiesAfterSend(
                     std::wstring const & activityId,
-                    Diagnostics::FMMessageRetryPerformanceData & perfData, // guaranteed to be kept alive by parent
+                    /* [in][out] */ Diagnostics::FMMessageRetryPerformanceData & perfData, // guaranteed to be kept alive by parent
                     EnumerationResult const & enumerationResult, // guaranteed to be kept alive by parent
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent);
@@ -90,7 +90,7 @@ namespace Reliability
                 bool TryComposeFMMessage(
                     Common::StopwatchTime now,
                     Infrastructure::EntityEntryBaseSPtr const & entity,
-                    Communication::FMMessageData & message);
+                    /* [out] */ Communication::FMMessageData & message);
 
                 Infrastructure::EntitySet entitySet_;
                 Infrastructure::IThrottle * throttle_;

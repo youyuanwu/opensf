@@ -14,10 +14,10 @@ using namespace Data::Utilities;
 using namespace Data::LoggingReplicator;
 
 ktl::StatusCode VersionManagerFactory::Create(
-    PartitionedReplicaId const & traceId,
-    TxnReplicator::IVersionProvider & versionProvider,
-    KAllocator & allocator,
-    TxnReplicator::IVersionManager::SPtr & versionManager)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ TxnReplicator::IVersionProvider & versionProvider,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ TxnReplicator::IVersionManager::SPtr & versionManager)
 {
     (void)traceId;
 

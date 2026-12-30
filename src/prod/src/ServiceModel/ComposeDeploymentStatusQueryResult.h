@@ -39,15 +39,15 @@ namespace ServiceModel
         std::wstring const & get_StatusDescription() const { return statusDetails_; }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM & publicQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM & publicQueryResult) const;
 
         void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         std::wstring CreateContinuationToken() const override;
 
-        Common::ErrorCode FromPublicApi(FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM const & publicComposeQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM const & publicComposeQueryResult);
 
         FABRIC_FIELDS_04(
             applicationName_,

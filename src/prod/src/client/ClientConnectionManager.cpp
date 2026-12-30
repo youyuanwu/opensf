@@ -37,7 +37,7 @@ class ClientConnectionManager::RequestReplyAsyncOperationBase
 {
 public:
     RequestReplyAsyncOperationBase(
-        ClientConnectionManager & owner,
+        /* [in] */ ClientConnectionManager & owner,
         ClientServerRequestMessageUPtr request,
         TransportPriority::Enum priority,
         TimeSpan const timeout,
@@ -65,7 +65,7 @@ protected:
 
     virtual void OnSendRequestComplete(
         AsyncOperationSPtr const & thisSPtr, 
-        ErrorCode &,
+        /* [in] */ ErrorCode &,
         ClientServerReplyMessageUPtr && reply) = 0;
 
 protected:
@@ -147,7 +147,7 @@ private:
 
 protected:
 
-    ErrorCode ProcessReply(ClientServerReplyMessageUPtr & reply)
+    ErrorCode ProcessReply(/* [in] */ ClientServerReplyMessageUPtr & reply)
     {
         if (!reply)
         {
@@ -216,7 +216,7 @@ class ClientConnectionManager::SendToGatewayAsyncOperation : public RequestReply
 {
 public:
     SendToGatewayAsyncOperation(
-        ClientConnectionManager & owner,
+        /* [in] */ ClientConnectionManager & owner,
         ClientServerRequestMessageUPtr && request,
         TransportPriority::Enum priority,
         TimeSpan const timeout,
@@ -235,7 +235,7 @@ public:
         return reinterpret_cast<uint64>(static_cast<void const*>(this));
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<SendToGatewayAsyncOperation>(operation);
 
@@ -319,7 +319,7 @@ private:
 protected:
     void OnSendRequestComplete(
         AsyncOperationSPtr const & thisSPtr, 
-        ErrorCode & error,
+        /* [in] */ ErrorCode & error,
         ClientServerReplyMessageUPtr && reply)
     {
         if (error.IsSuccess())
@@ -436,7 +436,7 @@ class ClientConnectionManager::PingGatewayAsyncOperation : public RequestReplyAs
 {
 public:
     PingGatewayAsyncOperation(
-        ClientConnectionManager & owner,
+        /* [in] */ ClientConnectionManager & owner,
         ISendTarget::SPtr const & target,
         ClientServerRequestMessageUPtr && request,
         AsyncCallback const & callback,
@@ -454,7 +454,7 @@ public:
     }
 
     static AsyncOperationSPtr Begin(
-        ClientConnectionManager & owner,
+        /* [in] */ ClientConnectionManager & owner,
         ISendTarget::SPtr const & target,
         ActivityId const & pingActivity,
         AsyncCallback const & callback,
@@ -473,9 +473,9 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        ISendTarget::SPtr & targetResult,
-        GatewayDescription & gatewayResult,
-        ActivityId & pingActivity)
+        /* [out] */ ISendTarget::SPtr & targetResult,
+        /* [out] */ GatewayDescription & gatewayResult,
+        /* [out] */ ActivityId & pingActivity)
     {
         auto casted = AsyncOperation::End<PingGatewayAsyncOperation>(operation);
 
@@ -498,7 +498,7 @@ public:
 private:
     void OnSendRequestComplete(
         AsyncOperationSPtr const & thisSPtr, 
-        ErrorCode & error,
+        /* [in] */ ErrorCode & error,
         ClientServerReplyMessageUPtr && reply)
     {
         if (error.IsSuccess())
@@ -636,7 +636,7 @@ public:
         this->PostRaiseEventHandlers();
     }
 
-    ErrorCode RaiseClaimsRetrievalEventHandler(ClaimsRetrievalMetadataSPtr const & metadata, std::wstring & token)
+    ErrorCode RaiseClaimsRetrievalEventHandler(ClaimsRetrievalMetadataSPtr const & metadata, /* [out] */ std::wstring & token)
     {
         return claimsRetrievalHandler_(handlerId_, metadata, token);
     }
@@ -1407,7 +1407,7 @@ void ClientConnectionManager::OnPingRequestComplete(
 }
 
 bool ClientConnectionManager::TryGetCurrentTarget(
-    ISendTarget::SPtr & target)
+    /* [out] */ ISendTarget::SPtr & target)
 {
     // Improve parallelism in connected path at the expense of the unconnected path
     //
@@ -1425,7 +1425,7 @@ bool ClientConnectionManager::TryGetCurrentTarget(
 
 bool ClientConnectionManager::TryGetCurrentTargetOrAddWaiter(
     AsyncOperationSPtr const & uncastedWaiter, 
-    ISendTarget::SPtr & target)
+    /* [out] */ ISendTarget::SPtr & target)
 {
     AcquireWriteLock lock(targetLock_);
 
@@ -1515,7 +1515,7 @@ void ClientConnectionManager::FlushWaitingRequests(
 
 bool ClientConnectionManager::TryGetCasted(
     AsyncOperationSPtr const & uncasted,
-    SendToGatewayAsyncOperationSPtr & casted)
+    /* [out] */ SendToGatewayAsyncOperationSPtr & casted)
 {
     auto waiter = dynamic_pointer_cast<SendToGatewayAsyncOperation>(uncasted);
     if (waiter)
@@ -1540,7 +1540,7 @@ bool ClientConnectionManager::TryGetCasted(
     return false;
 }
 
-ISendTarget::SPtr ClientConnectionManager::TryGetCurrentTargetAndGateway(unique_ptr<GatewayDescription> & gateway)
+ISendTarget::SPtr ClientConnectionManager::TryGetCurrentTargetAndGateway(/* [out] */ unique_ptr<GatewayDescription> & gateway)
 {
     AcquireReadLock lock(targetLock_);
 
@@ -1608,7 +1608,7 @@ GatewayDescription const & ClientConnectionManager::get_CurrentGateway() const
 
 bool ClientConnectionManager::IsCurrentGateway(
     GatewayDescription const & toCheck,
-    GatewayDescription & current)
+    /* [out] */ GatewayDescription & current)
 {
     AcquireReadLock lock(targetLock_);
 
@@ -1622,7 +1622,7 @@ bool ClientConnectionManager::IsCurrentGateway(
     return isCurrent;
 }
 
-bool ClientConnectionManager::TryGetCurrentGateway(GatewayDescription & current)
+bool ClientConnectionManager::TryGetCurrentGateway(/* [out] */ GatewayDescription & current)
 {
     auto temp = make_unique<GatewayDescription>();
     if (this->TryGetCurrentTargetAndGateway(temp))
@@ -1683,14 +1683,14 @@ AsyncOperationSPtr ClientConnectionManager::BeginSendHighPriorityToGateway(
 
 ErrorCode ClientConnectionManager::EndSendToGateway(
     AsyncOperationSPtr const & operation,
-    ClientServerReplyMessageUPtr & reply)
+    /* [out] */ ClientServerReplyMessageUPtr & reply)
 {
     return SendToGatewayAsyncOperation::End(operation, reply);
 }
 
 ErrorCode ClientConnectionManager::SendOneWayToGateway(
     ClientServerRequestMessageUPtr && request, 
-    unique_ptr<GatewayDescription> & gateway,
+    /* [in][out] */ unique_ptr<GatewayDescription> & gateway,
     TimeSpan timeout)
 {
     unique_ptr<GatewayDescription> currentGateway;
@@ -1740,7 +1740,7 @@ AsyncOperationSPtr ClientConnectionManager::Test_BeginSend(
 
 ErrorCode ClientConnectionManager::Test_EndSend(
     AsyncOperationSPtr const & operation,
-    ClientServerReplyMessageUPtr & reply)
+    /* [out] */ ClientServerReplyMessageUPtr & reply)
 {
     return transport_->EndRequestReply(operation, reply);
 }

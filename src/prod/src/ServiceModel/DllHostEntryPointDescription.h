@@ -25,7 +25,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION const & publicDescription);
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION & publicDescription) const;
 
         void clear();
 
@@ -60,7 +60,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION const & publicDescription);
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION & publicDescription) const;
 
         void clear();
 
@@ -94,7 +94,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION const & publicDescription);
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION & publicDescription) const;
 
         void clear();
 
@@ -130,7 +130,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION const & publicDescription);
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const;
 
         void clear();
 

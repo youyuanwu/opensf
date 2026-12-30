@@ -43,8 +43,8 @@ PartitionHealthEvaluation::~PartitionHealthEvaluation()
 }
 
 ErrorCode PartitionHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicPartitionHealthEvaluation = heap.AddItem<FABRIC_PARTITION_HEALTH_EVALUATION>();
 

@@ -131,7 +131,7 @@ namespace Common
         {
         public:
             MyLinkableAsyncOperation(
-                AsyncOpContainer & owner,
+                /* [in] */ AsyncOpContainer & owner,
                 wstring const & id,
                 TimeSpan const timeToWait,
                 TimeSpan const timeout,
@@ -152,7 +152,7 @@ namespace Common
             }
 
             MyLinkableAsyncOperation(
-                AsyncOpContainer & owner,
+                /* [in] */ AsyncOpContainer & owner,
                 wstring const & id,
                 TimeSpan const timeToWait,
                 TimeSpan const timeout,

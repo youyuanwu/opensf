@@ -34,14 +34,14 @@ namespace Ktl
 
         protected:
             // Alternate forms of CompleteOpen() service methods
-            BOOLEAN CompleteOpen(HRESULT Hr);
-            BOOLEAN CompleteOpen(Common::ErrorCode ErrorCode);
-            BOOLEAN CompleteOpen(Common::ErrorCodeValue::Enum ErrorCode);
+            BOOLEAN CompleteOpen(/* [in] */ HRESULT Hr);
+            BOOLEAN CompleteOpen(/* [in] */ Common::ErrorCode ErrorCode);
+            BOOLEAN CompleteOpen(/* [in] */ Common::ErrorCodeValue::Enum ErrorCode);
 
             // Alternate forms of CompleteClose() service methods
-            BOOLEAN CompleteClose(HRESULT Hr);
-            BOOLEAN CompleteClose(Common::ErrorCode ErrorCode);
-            BOOLEAN CompleteClose(Common::ErrorCodeValue::Enum ErrorCode);
+            BOOLEAN CompleteClose(/* [in] */ HRESULT Hr);
+            BOOLEAN CompleteClose(/* [in] */ Common::ErrorCode ErrorCode);
+            BOOLEAN CompleteClose(/* [in] */ Common::ErrorCodeValue::Enum ErrorCode);
 
             // NOTE: FabricAsyncServiceBase implements OnServiceReuse() and if it's
             //       derivation wishes to do the same the following pattern must be
@@ -134,16 +134,16 @@ namespace Ktl
             template <typename ServiceType, typename StartOperationType>
             static HRESULT 
             StartOpen(
-                KAllocator& Allocator,
-                KSharedPtr<ServiceType> ForService,
-                IFabricAsyncOperationCallback* Callback,
-                IFabricAsyncOperationContext** Context,
-                StartOperationType const& StartOp);
+                /* [in] */ KAllocator& Allocator,
+                /* [in] */ KSharedPtr<ServiceType> ForService,
+                /* [in] */ IFabricAsyncOperationCallback* Callback,
+                /* [out] */ IFabricAsyncOperationContext** Context,
+                /* [in] */ StartOperationType const& StartOp);
 
             // Completes the async service open operation started via StartOpen()
             template <typename ServiceType>
             static HRESULT 
-            EndOpen(IFabricAsyncOperationContext* Context, KSharedPtr<ServiceType>& Service);
+            EndOpen(/* [in] */ IFabricAsyncOperationContext* Context, /* [out] */ KSharedPtr<ServiceType>& Service);
 
             //* Creates the adapter and starts the async service close operation
             //
@@ -197,45 +197,45 @@ namespace Ktl
             template <typename ServiceType, typename StartOperationType>
             static HRESULT 
             StartClose(
-                KAllocator& Allocator,
-                KSharedPtr<ServiceType> ForService,
-                IFabricAsyncOperationCallback* Callback,
-                IFabricAsyncOperationContext** Context,
-                StartOperationType const& StartOp);
+                /* [in] */ KAllocator& Allocator,
+                /* [in] */ KSharedPtr<ServiceType> ForService,
+                /* [in] */ IFabricAsyncOperationCallback* Callback,
+                /* [out] */ IFabricAsyncOperationContext** Context,
+                /* [in] */ StartOperationType const& StartOp);
 
             // Completes the async service close operation started via StartClose()
             template <typename ServiceType>
             static HRESULT 
-            EndClose(IFabricAsyncOperationContext* Context, KSharedPtr<ServiceType>& Service);
+            EndClose(/* [in] */ IFabricAsyncOperationContext* Context, /* [out] */ KSharedPtr<ServiceType>& Service);
 
         private:
-            ServiceOpenCloseAdapter(KAsyncServiceBase& Service);
+            ServiceOpenCloseAdapter(/* [in] */ KAsyncServiceBase& Service);
 
             static NTSTATUS Create(
-                KAllocator& Allocator,
-                KAsyncServiceBase& Service,
-                ServiceOpenCloseAdapter::SPtr& Adapter);
+                /* [in] */ KAllocator& Allocator,
+                /* [in] */ KAsyncServiceBase& Service,
+                /* [out] */ ServiceOpenCloseAdapter::SPtr& Adapter);
 
             template <typename CallbackType, typename ServiceType, typename StartOperationType>
             static HRESULT 
             CreateAndStart(
-                KAllocator& Allocator,
-                KSharedPtr<ServiceType>& ForService,
-                IFabricAsyncOperationCallback* Callback,
-                IFabricAsyncOperationContext** Context,
-                StartOperationType const& StartOp);
+                /* [in] */ KAllocator& Allocator,
+                /* [in] */ KSharedPtr<ServiceType>& ForService,
+                /* [in] */ IFabricAsyncOperationCallback* Callback,
+                /* [out] */ IFabricAsyncOperationContext** Context,
+                /* [in] */ StartOperationType const& StartOp);
 
             template < typename GetOp, typename ServiceType>
             static HRESULT 
             End(
-                GetOp Op,
-                IFabricAsyncOperationContext* Context,
-                KSharedPtr<ServiceType>& Service);
+                /* [in] */ GetOp Op,
+                /* [in] */ IFabricAsyncOperationContext* Context,
+                /* [out] */ KSharedPtr<ServiceType>& Service);
 
             VOID OnOperationCompleted(
-                KAsyncContextBase *const Parent,
-                KAsyncServiceBase& Service,
-                NTSTATUS OpStatus);
+                /* [in] */ KAsyncContextBase *const Parent,
+                /* [in] */ KAsyncServiceBase& Service,
+                /* [in] */ NTSTATUS OpStatus);
 
         private:
             KAsyncServiceBase::SPtr     _Service;
@@ -252,11 +252,11 @@ namespace Ktl
         template <typename CallbackType, typename ServiceType, typename StartOperationType>
         HRESULT
         ServiceOpenCloseAdapter::CreateAndStart(
-            KAllocator& Allocator,
-            KSharedPtr<ServiceType>& ForService,
-            IFabricAsyncOperationCallback* Callback,
-            IFabricAsyncOperationContext** Context,
-            StartOperationType const& StartOp)
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ KSharedPtr<ServiceType>& ForService,
+            /* [in] */ IFabricAsyncOperationCallback* Callback,
+            /* [out] */ IFabricAsyncOperationContext** Context,
+            /* [in] */ StartOperationType const& StartOp)
         {
             ASSERT_IF(!ForService, "ForService is null");
 
@@ -306,9 +306,9 @@ namespace Ktl
         template <typename GetOp, typename ServiceType>
         HRESULT 
         ServiceOpenCloseAdapter::End(
-            GetOp Op,
-            IFabricAsyncOperationContext* Context,
-            KSharedPtr<ServiceType>& Service)
+            /* [in] */ GetOp Op,
+            /* [in] */ IFabricAsyncOperationContext* Context,
+            /* [out] */ KSharedPtr<ServiceType>& Service)
         {
             if (!Context)
             {
@@ -333,11 +333,11 @@ namespace Ktl
         template <typename ServiceType, typename StartOperationType>
         HRESULT 
         ServiceOpenCloseAdapter::StartOpen(
-            KAllocator& Allocator,
-            KSharedPtr<ServiceType> ForService,
-            IFabricAsyncOperationCallback* Callback,
-            IFabricAsyncOperationContext** Context,
-            StartOperationType const& StartOp)
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ KSharedPtr<ServiceType> ForService,
+            /* [in] */ IFabricAsyncOperationCallback* Callback,
+            /* [out] */ IFabricAsyncOperationContext** Context,
+            /* [in] */ StartOperationType const& StartOp)
         {
             return ServiceOpenCloseAdapter::CreateAndStart<KAsyncServiceBase::OpenCompletionCallback>(
                 Allocator,
@@ -351,8 +351,8 @@ namespace Ktl
         template <typename ServiceType>
         HRESULT 
         ServiceOpenCloseAdapter::EndOpen(
-            IFabricAsyncOperationContext* Context,
-            KSharedPtr<ServiceType>& Service)
+            /* [in] */ IFabricAsyncOperationContext* Context,
+            /* [out] */ KSharedPtr<ServiceType>& Service)
         {
             auto op = [&](ServiceType& Service) -> HRESULT
             {
@@ -374,11 +374,11 @@ namespace Ktl
         template <typename ServiceType, typename StartOperationType>
         HRESULT 
         ServiceOpenCloseAdapter::StartClose(
-            KAllocator& Allocator,
-            KSharedPtr<ServiceType> ForService,
-            IFabricAsyncOperationCallback* Callback,
-            IFabricAsyncOperationContext** Context,
-            StartOperationType const& StartOp)
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ KSharedPtr<ServiceType> ForService,
+            /* [in] */ IFabricAsyncOperationCallback* Callback,
+            /* [out] */ IFabricAsyncOperationContext** Context,
+            /* [in] */ StartOperationType const& StartOp)
         {
             return ServiceOpenCloseAdapter::CreateAndStart<KAsyncServiceBase::CloseCompletionCallback>(
                 Allocator,
@@ -392,8 +392,8 @@ namespace Ktl
         template <typename ServiceType>
         HRESULT 
         ServiceOpenCloseAdapter::EndClose(
-            IFabricAsyncOperationContext* Context,
-            KSharedPtr<ServiceType>& Service)
+            /* [in] */ IFabricAsyncOperationContext* Context,
+            /* [out] */ KSharedPtr<ServiceType>& Service)
         {
             auto op = [&](ServiceType& Service) -> HRESULT
             {

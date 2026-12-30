@@ -23,7 +23,7 @@ using namespace Management::HealthManager;
 ReportRequestContext::ReportRequestContext(
     Store::ReplicaActivityId const & replicaActivityId,
     Common::AsyncOperationSPtr const & owner,
-    IReportRequestContextProcessor & requestProcessor,
+    /* [in] */ IReportRequestContextProcessor & requestProcessor,
     uint64 requestId,
     HealthReport && report,
     FABRIC_SEQUENCE_NUMBER sequenceStreamFromLsn,
@@ -90,7 +90,7 @@ void ReportRequestContext::OnRequestCompleted()
     requestProcessor_.OnReportProcessed(this->Owner, *this, this->Error);
 }
 
-void ReportRequestContext::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReportRequestContext::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}:{1}",

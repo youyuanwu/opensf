@@ -24,7 +24,7 @@ namespace ServiceModel
             LAST_STATE = Critical,
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum val);
                 
         DECLARE_ENUM_STRUCTURED_TRACE(Priority)
     };

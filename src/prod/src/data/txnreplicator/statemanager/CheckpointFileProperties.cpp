@@ -12,8 +12,8 @@ using namespace Data::StateManager;
 using namespace Data::Utilities;
 
 ktl::StatusCode CheckpointFileProperties::Create(
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(CHECKPOINTFILEPROPERTIES_TAG, allocator) CheckpointFileProperties(
         nullptr,                            // BlocksHandle
@@ -38,16 +38,16 @@ ktl::StatusCode CheckpointFileProperties::Create(
 }
 
 ktl::StatusCode CheckpointFileProperties::Create(
-    BlockHandle * const blocksHandle,
-    BlockHandle * const metadataHandle,
-    KGuid const & partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    std::uint32_t rootStateProviderCount,
-    std::uint32_t stateProviderCount,
-    bool doNotWritePrepareCheckpointLSN,
-    FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ BlockHandle * const blocksHandle,
+    /* [in] */ BlockHandle * const metadataHandle,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ std::uint32_t rootStateProviderCount,
+    /* [in] */ std::uint32_t stateProviderCount,
+    /* [in] */ bool doNotWritePrepareCheckpointLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(CHECKPOINTFILEPROPERTIES_TAG, allocator) CheckpointFileProperties(
         blocksHandle,
@@ -71,7 +71,7 @@ ktl::StatusCode CheckpointFileProperties::Create(
     return STATUS_SUCCESS;
 }
 
-void CheckpointFileProperties::Write(BinaryWriter & writer)
+void CheckpointFileProperties::Write(/* [in] */ BinaryWriter & writer)
 {
     // Allow the base class to write first.    
     FileProperties::Write(writer);
@@ -118,9 +118,9 @@ void CheckpointFileProperties::Write(BinaryWriter & writer)
 }
 
 void CheckpointFileProperties::ReadProperty(
-    BinaryReader & reader,
-    KStringView const & property,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader & reader,
+    /* [in] */ KStringView const & property,
+    /* [in] */ std::uint32_t valueSize)
 {
     // Properties are key-value pairs, so read in corresponding properties
     if (property.Compare(MetadataHandlePropertyName_) == 0)
@@ -183,17 +183,17 @@ std::uint32_t CheckpointFileProperties::get_StateProviderCount() const { return 
 
 FABRIC_SEQUENCE_NUMBER CheckpointFileProperties::get_PrepareCheckpointLSN() const { return prepareCheckpointLSN_; }
 
-void CheckpointFileProperties::put_Test_Ignore(bool test_Ignore) { test_Ignore_ = test_Ignore; };
+void CheckpointFileProperties::put_Test_Ignore(/* [in] */ bool test_Ignore) { test_Ignore_ = test_Ignore; };
 
 CheckpointFileProperties::CheckpointFileProperties(
-    BlockHandle * const blocksHandle,
-    BlockHandle * const metadataHandle,
-    KGuid const & partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    std::uint32_t rootStateProviderCount,
-    std::uint32_t stateProviderCount,
-    bool doNotWritePrepareCheckpointLSN,
-    FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN)
+    /* [in] */ BlockHandle * const blocksHandle,
+    /* [in] */ BlockHandle * const metadataHandle,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ std::uint32_t rootStateProviderCount,
+    /* [in] */ std::uint32_t stateProviderCount,
+    /* [in] */ bool doNotWritePrepareCheckpointLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN)
     : FileProperties()
     , blocksHandle_(blocksHandle)
     , metadataHandle_(metadataHandle)

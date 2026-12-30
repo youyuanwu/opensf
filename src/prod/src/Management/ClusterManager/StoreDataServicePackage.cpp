@@ -57,7 +57,7 @@ StoreDataServicePackage::StoreDataServicePackage(
 Common::ErrorCode StoreDataServicePackage::ReadServicePackages(
     StoreTransaction const & storeTx, 
     ServiceModelApplicationId const & appId, 
-    std::vector<StoreDataServicePackage> & packages)
+    /* [out] */ std::vector<StoreDataServicePackage> & packages)
 {
     return storeTx.ReadPrefix(Constants::StoreType_ServicePackage, ApplicationContext::GetKeyPrefix(appId), packages);
 }

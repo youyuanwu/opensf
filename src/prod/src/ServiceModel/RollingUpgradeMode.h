@@ -25,7 +25,7 @@ namespace ServiceModel
             LastValidEnum = Monitored
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
         DECLARE_ENUM_STRUCTURED_TRACE( RollingUpgradeMode )
 

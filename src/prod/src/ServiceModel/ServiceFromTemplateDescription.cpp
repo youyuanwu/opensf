@@ -164,7 +164,7 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
     return error;
 }
 
-void ServiceFromTemplateDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceFromTemplateDescription::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write(
         "ServiceFromTemplateDescription(ApplicationName={0}, ServiceName={1}, ServiceDnsName={2}, ServiceTypeName={3}, ServicePackageActivationMode={4})",

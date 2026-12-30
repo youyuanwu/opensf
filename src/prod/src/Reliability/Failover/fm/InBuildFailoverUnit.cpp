@@ -363,7 +363,7 @@ ReplicaRole::Enum InBuildFailoverUnit::GetRole(unique_ptr<ReportedConfiguration>
     return ReplicaRole::None;
 }
 
-void InBuildFailoverUnit::CheckReplica(ReplicaInfo const & replicaInfo, FailoverUnitInfo const& report, NodeInstance const& from, bool fromReadyPrimary, bool fromReadySecondary, FailoverManager& fm, bool & discardPC)
+void InBuildFailoverUnit::CheckReplica(ReplicaInfo const & replicaInfo, FailoverUnitInfo const& report, NodeInstance const& from, bool fromReadyPrimary, bool fromReadySecondary, FailoverManager& fm, /* [out] */ bool & discardPC)
 {
     ReplicaDescription replica = replicaInfo.Description;
 

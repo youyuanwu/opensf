@@ -22,7 +22,7 @@ MemoryBuffer::MemoryBuffer() :
     Diagnostics::Validate(status);
 }
 
-MemoryBuffer::MemoryBuffer(std::uint32_t capacity) :
+MemoryBuffer::MemoryBuffer(/* [in] */ std::uint32_t capacity) :
     isResizable_(false), 
     bufferSPtr_(nullptr), 
     binaryWriterSPtr_(nullptr), 
@@ -32,7 +32,7 @@ MemoryBuffer::MemoryBuffer(std::uint32_t capacity) :
     Diagnostics::Validate(status);
 }
 
-MemoryBuffer::MemoryBuffer(KBuffer & buffer) :
+MemoryBuffer::MemoryBuffer(/* [in] */ KBuffer & buffer) :
     isResizable_(false), 
     bufferSPtr_(&buffer), 
     binaryWriterSPtr_(nullptr), 
@@ -44,7 +44,7 @@ MemoryBuffer::~MemoryBuffer()
 {
 }
 
-ktl::StatusCode MemoryBuffer::Create(KAllocator & allocator, SPtr & result)
+ktl::StatusCode MemoryBuffer::Create(/* [in] */ KAllocator & allocator, /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -65,7 +65,7 @@ ktl::StatusCode MemoryBuffer::Create(KAllocator & allocator, SPtr & result)
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode MemoryBuffer::Create(std::uint32_t capacity, KAllocator & allocator, SPtr & result)
+ktl::StatusCode MemoryBuffer::Create(/* [in] */ std::uint32_t capacity, /* [in] */ KAllocator & allocator, /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -86,7 +86,7 @@ ktl::StatusCode MemoryBuffer::Create(std::uint32_t capacity, KAllocator & alloca
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode MemoryBuffer::Create(KBuffer & buffer, KAllocator & allocator, SPtr & result)
+ktl::StatusCode MemoryBuffer::Create(/* [in] */ KBuffer & buffer, /* [in] */ KAllocator & allocator, /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -108,10 +108,10 @@ ktl::StatusCode MemoryBuffer::Create(KBuffer & buffer, KAllocator & allocator, S
 }
 
 ktl::Awaitable<ktl::StatusCode> MemoryBuffer::ReadAsync(
-    KBuffer& buffer,
-    std::uint32_t & bytesRead,
-    std::uint32_t offsetIntoBuffer,
-    std::uint32_t count)
+    /* [in] */ KBuffer& buffer,
+    /* [out] */ std::uint32_t & bytesRead,
+    /* [in] */ std::uint32_t offsetIntoBuffer,
+    /* [in] */ std::uint32_t count)
 {
     if (isResizable_)
     {
@@ -147,9 +147,9 @@ ktl::Awaitable<ktl::StatusCode> MemoryBuffer::ReadAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(
-    KBuffer const & buffer,
-    std::uint32_t offsetIntoBuffer,
-    std::uint32_t count)
+    /* [in] */ KBuffer const & buffer,
+    /* [in] */ std::uint32_t offsetIntoBuffer,
+    /* [in] */ std::uint32_t count)
 {
     KBuffer::CSPtr sourceBufferCSPtr = &buffer;
     if (count == 0)
@@ -193,7 +193,7 @@ ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(unsigned char value)
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(/* [in] */ unsigned char value)
 {
     KBuffer::SPtr sourceBufferSPtr;
     ktl::StatusCode status = KBuffer::Create(sizeof(unsigned char), sourceBufferSPtr, GetThisAllocator());
@@ -208,7 +208,7 @@ ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(unsigned char value)
     co_return status;
 }
 
-ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(std::uint32_t value)
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(/* [in] */ std::uint32_t value)
 {
     KBuffer::SPtr sourceBufferSPtr;
     ktl::StatusCode status = KBuffer::Create(sizeof(std::uint32_t), sourceBufferSPtr, GetThisAllocator());
@@ -238,7 +238,7 @@ std::int64_t MemoryBuffer::GetPosition() const
     return position_;
 }
 
-void MemoryBuffer::SetPosition(std::int64_t Position)
+void MemoryBuffer::SetPosition(/* [in] */ std::int64_t Position)
 {
     position_ = static_cast<std::uint32_t>(Position);
     if (isResizable_)

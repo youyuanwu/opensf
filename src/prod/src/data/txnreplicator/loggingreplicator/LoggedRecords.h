@@ -22,18 +22,18 @@ namespace Data
         public:
 
             static LoggedRecords::SPtr Create(
-                LogRecordLib::LogRecord & record,
-                ktl::StatusCode logError,
-                KAllocator & allocator);
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ ktl::StatusCode logError,
+                /* [in] */ KAllocator & allocator);
 
             static LoggedRecords::SPtr Create(
-                KArray<LogRecordLib::LogRecord::SPtr> const & records,
-                KAllocator & allocator);
+                /* [in] */ KArray<LogRecordLib::LogRecord::SPtr> const & records,
+                /* [in] */ KAllocator & allocator);
 
             static LoggedRecords::CSPtr Create(
-                KArray<LogRecordLib::LogRecord::SPtr> const & records,
-                ktl::StatusCode logError,
-                KAllocator & allocator);
+                /* [in] */ KArray<LogRecordLib::LogRecord::SPtr> const & records,
+                /* [in] */ ktl::StatusCode logError,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_Count)) std::uint32_t Count;
             std::uint32_t get_Count() const
@@ -59,14 +59,14 @@ namespace Data
         private:
 
             LoggedRecords(
-                LogRecordLib::LogRecord & record,
-                ktl::StatusCode logError);
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ ktl::StatusCode logError);
 
-            LoggedRecords(KArray<LogRecordLib::LogRecord::SPtr> const & records);
+            LoggedRecords(/* [in] */ KArray<LogRecordLib::LogRecord::SPtr> const & records);
 
             LoggedRecords(
-                KArray<LogRecordLib::LogRecord::SPtr> const & records,
-                ktl::StatusCode logError);
+                /* [in] */ KArray<LogRecordLib::LogRecord::SPtr> const & records,
+                /* [in] */ ktl::StatusCode logError);
 
             ktl::StatusCode const logError_;
             KArray<LogRecordLib::LogRecord::SPtr> records_;

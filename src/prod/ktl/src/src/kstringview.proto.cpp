@@ -53,7 +53,7 @@ const std::uint32_t K$KStringView::MaxLength;
 //
 bool
 K$KStringView::ToGUID(
-    opensf::guid& Dest
+    /* [out] */ opensf::guid& Dest
     ) const
 {
     if (IsNull() || _LenInChars != GuidLengthInChars) { return false; }
@@ -126,8 +126,8 @@ K$KStringView::UnencodeEscapeChars()
 //
 bool
 K$KStringView::FromGUID(
-    const opensf::guid& Src,
-    bool DoAppend
+    /* [in] */ const opensf::guid& Src,
+    /* [in] */ bool DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
@@ -144,7 +144,7 @@ K$KStringView::FromGUID(
 //
 bool
 K$KStringView::ToULONGLONG(
-    std::uint64_t& Destination
+    /* [out] */ std::uint64_t& Destination
     ) const
 {
     return ktl::detail::parse_integer(AsView(), Destination);
@@ -156,8 +156,8 @@ K$KStringView::ToULONGLONG(
 //
 bool
 K$KStringView::FromLONGLONG(
-    std::int64_t Src,
-    bool DoAppend
+    /* [in] */ std::int64_t Src,
+    /* [in] */ bool DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
@@ -173,7 +173,7 @@ K$KStringView::FromLONGLONG(
 //
 bool
 K$KStringView::ToLONGLONG(
-    std::int64_t& Destination
+    /* [out] */ std::int64_t& Destination
     ) const
 {
     return ktl::detail::parse_integer(AsView(), Destination);
@@ -185,9 +185,9 @@ K$KStringView::ToLONGLONG(
 //
 bool
 K$KStringView::FromULONGLONG(
-    std::uint64_t Src,
-    bool EncodeAsHex,
-    bool DoAppend
+    /* [in] */ std::uint64_t Src,
+    /* [in] */ bool EncodeAsHex,
+    /* [in] */ bool DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
@@ -203,7 +203,7 @@ K$KStringView::FromULONGLONG(
 //
 std::int32_t
 K$KStringView::CompareNoCase(
-    K$KStringView const & Comparand
+    /* [in] */ K$KStringView const & Comparand
     ) const
 {
     std::uint32_t Temp;
@@ -216,8 +216,8 @@ K$KStringView::CompareNoCase(
 //
 std::int32_t
 K$KStringView::CompareNoCase(
-    K$KStringView const & Comparand,
-    std::uint32_t& Index
+    /* [in] */ K$KStringView const & Comparand,
+    /* [out] */ std::uint32_t& Index
     ) const
 {
     if (Comparand.IsNull())
@@ -272,8 +272,8 @@ K$KStringView::CompareNoCase(
 //
 std::int32_t
 KStringView::CompareNoCaseAnsi(
-    /* optional, CharsToCompare elements */ char const * TestBuffer,
-    std::uint32_t CharsToCompare
+    /* [in][optional][size_is(CharsToCompare)] */ char const * TestBuffer,
+    /* [in] */ std::uint32_t CharsToCompare
     ) const
 {
     if (IsNull())
@@ -316,7 +316,7 @@ KStringView::CompareNoCaseAnsi(
 
 
 
-bool K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& result) const
+bool K$KStringView::MatchUntil(/* [in] */ const K$KStringView& delimiters, /* [out] */ K$KStringView& result) const
 {
     if (delimiters.IsNull() || IsEmpty()) { result.Zero(); return false; }
     auto text = AsView();
@@ -326,7 +326,7 @@ bool K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& r
     return true;
 }
 
-bool K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringView& result) const
+bool K$KStringView::MatchWhile(/* [in] */ const K$KStringView& accepted, /* [out] */ K$KStringView& result) const
 {
     if (accepted.IsNull() || IsEmpty()) { result.Zero(); return false; }
     auto text = AsView();
@@ -360,16 +360,16 @@ try
 }
 catch (const std::bad_alloc&) { return false; }
 
-bool K$KStringView::ToTimeFromDuration(std::int64_t& time) const
+bool K$KStringView::ToTimeFromDuration(/* [out] */ std::int64_t& time) const
 {
     return parse_duration(AsView(), time);
 }
 
 bool
 K$KStringView::Search(
-    K$KStringView const & Target,
-    std::uint32_t& Pos,
-    std::uint32_t  StartPos
+    /* [in] */ K$KStringView const & Target,
+    /* [out] */ std::uint32_t& Pos,
+    /* [in] */ std::uint32_t  StartPos
     ) const
 {
     if (Target.IsEmpty()) { return false; }
@@ -381,9 +381,9 @@ K$KStringView::Search(
 
 bool
 K$KStringView::RSearch(
-    K$KStringView const& Target,
-    std::uint32_t& Pos,
-    std::uint32_t  LimitPos
+    /* [in] */ K$KStringView const& Target,
+    /* [in] */ std::uint32_t& Pos,
+    /* [in] */ std::uint32_t  LimitPos
     ) const
 {
     if (Target.IsEmpty()) { return false; }
@@ -398,10 +398,10 @@ K$KStringView::RSearch(
 
 bool
 K$KStringView::Replace(
-     K$KStringView const & Target,
-     K$KStringView const & Replacement,
-    std::uint32_t& ReplacementCount,
-     bool ReplaceAll
+     /* [in] */ K$KStringView const & Target,
+     /* [in] */ K$KStringView const & Replacement,
+    /* [out] */ std::uint32_t& ReplacementCount,
+     /* [in] */ bool ReplaceAll
     )
 {
     ReplacementCount = 0;
@@ -470,8 +470,8 @@ ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator
     return result ? ktl::status::success : ktl::status::insufficient_resources;
 }
 
-ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
-                          const K$KStringView& source, bool terminate)
+ktl::StatusCode K$KString::Create(/* [out] */ K$KString::SPtr& result, /* [in] */ KAllocator& allocator,
+                          /* [in] */ const K$KStringView& source, /* [in] */ bool terminate)
 {
     auto copy = Create(allocator);
     if (!copy || (!source.IsNull() && !copy->CopyFrom(source, terminate)))
@@ -484,24 +484,24 @@ ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator
     return ktl::status::success;
 }
 
-ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, const K$CHAR* text, bool terminate)
+ktl::StatusCode K$KString::Create(/* [out] */ K$KString::SPtr& result, /* [in] */ KAllocator& allocator, /* [in] */ const K$CHAR* text, /* [in] */ bool terminate)
 {
     return Create(result, allocator, K$KStringView(text), terminate);
 }
 
-K$KString::SPtr K$KString::Create(KAllocator& allocator)
+K$KString::SPtr K$KString::Create(/* [in] */ KAllocator& allocator)
 {
     return _new(KTL_TAG_BUFFERED_STRINGVIEW, allocator) K$KString;
 }
 
-K$KString::SPtr K$KString::Create(KAllocator& allocator, std::uint32_t capacity)
+K$KString::SPtr K$KString::Create(/* [in] */ KAllocator& allocator, /* [in] */ std::uint32_t capacity)
 {
     auto result = Create(allocator);
     if (!result || !result->Resize(capacity)) { return nullptr; }
     return result;
 }
 
-K$KString::SPtr K$KString::Clone(bool terminate) const
+K$KString::SPtr K$KString::Clone(/* [in] */ bool terminate) const
 {
     return Create(*this, GetThisAllocator(), terminate);
 }
@@ -521,7 +521,7 @@ K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& alloc
 }
 
 #if !defined(K$AnsiStringTarget)
-ktl::StatusCode KString::Create(KString::SPtr& result, KAllocator& allocator, const opensf::utf16::counted_string& source, bool terminate)
+ktl::StatusCode KString::Create(/* [out] */ KString::SPtr& result, /* [in] */ KAllocator& allocator, /* [in] */ const opensf::utf16::counted_string& source, /* [in] */ bool terminate)
 {
     return Create(result, allocator, KStringView(source), terminate);
 }
@@ -535,10 +535,10 @@ KString::SPtr KString::Create(opensf::utf16::counted_string& source, KAllocator&
 
 ktl::StatusCode
 K$KBufferString::MapBackingBuffer(
-    KBuffer& Buffer,
-    std::uint32_t StringLengthInChars,
-    std::uint32_t ByteOffset,
-    std::uint32_t MaxStringLengthInChars
+    /* [in] */ KBuffer& Buffer,
+    /* [in] */ std::uint32_t StringLengthInChars,
+    /* [in] */ std::uint32_t ByteOffset,
+    /* [in] */ std::uint32_t MaxStringLengthInChars
     )
 {
     std::uint32_t kBufferSize = Buffer.QuerySize();
@@ -589,8 +589,8 @@ K$KBufferString::~K$KBufferString()
 
 FAILABLE
 K$KBufferString::K$KBufferString(
-    KAllocator& Allocator,
-    K$KStringView const & ToCopy
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ K$KStringView const & ToCopy
     )
 {
     ktl::StatusCode status = ktl::status::success;
@@ -625,9 +625,9 @@ K$KSharedBufferString::~K$KSharedBufferString()
 
 ktl::StatusCode
 K$KSharedBufferString::Create(
-    K$KSharedBufferString::SPtr& SharedString,
-    KAllocator& Alloc,
-    std::uint32_t AllocationTag
+    /* [out] */ K$KSharedBufferString::SPtr& SharedString,
+    /* [in] */ KAllocator& Alloc,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     K$KSharedBufferString::SPtr sharedString;
@@ -648,8 +648,8 @@ K$KSharedBufferString::Create(
 
 FAILABLE
 K$KSharedBufferString::K$KSharedBufferString(
-    KAllocator& Allocator,
-    K$KStringView const & ToCopy
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ K$KStringView const & ToCopy
     )
     :
         K$KBufferString(Allocator, ToCopy)
@@ -658,10 +658,10 @@ K$KSharedBufferString::K$KSharedBufferString(
 
 ktl::StatusCode
 K$KSharedBufferString::Create(
-    K$KSharedBufferString::SPtr& SharedString,
-    K$KStringView const & ToCopy,
-    KAllocator& Alloc,
-    std::uint32_t AllocationTag
+    /* [out] */ K$KSharedBufferString::SPtr& SharedString,
+    /* [in] */ K$KStringView const & ToCopy,
+    /* [in] */ KAllocator& Alloc,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     K$KSharedBufferString::SPtr sharedString;

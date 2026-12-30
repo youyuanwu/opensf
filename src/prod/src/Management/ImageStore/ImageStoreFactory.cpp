@@ -26,7 +26,7 @@ GlobalWString ImageStoreFactory::AccountNameKey = make_global<wstring>(L"Account
 GlobalWString ImageStoreFactory::AccountPasswordKey = make_global<wstring>(L"AccountPassword=");
 
 ErrorCode ImageStoreFactory::CreateImageStore(
-    ImageStoreUPtr & imageStoreUPtr,
+    /* [out] */ ImageStoreUPtr & imageStoreUPtr,
     SecureString const & storeUri,
     int minTransferBPS,
     wstring const & localCachePath,
@@ -36,7 +36,7 @@ ErrorCode ImageStoreFactory::CreateImageStore(
 }
 
 ErrorCode ImageStoreFactory::CreateImageStore(
-    ImageStoreUPtr & imageStoreUPtr,
+    /* [out] */ ImageStoreUPtr & imageStoreUPtr,
     SecureString const & storeUri,
     int minTransferBPS,
     Api::IClientFactoryPtr const & clientFactory,
@@ -112,7 +112,7 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
     std::wstring const & accountName,
     SecureString const & accountPassword,
     SecurityPrincipalAccountType::Enum const & accountType,
-    AccessTokenSPtr & imageStoreAccessToken)
+    /* [out] */ AccessTokenSPtr & imageStoreAccessToken)
 {
     // Local file stores use the caller's identity. An unnecessary token forces
     // uploads through a temporary ACL directory in the caller's working directory.
@@ -164,10 +164,10 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
 
 bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
     SecureString const & imageStoreConnectionString,
-    wstring & rootUri,
-    wstring & accountName,
-    SecureString & accountPassword,
-    SecurityPrincipalAccountType::Enum & accountType)
+    /* [out] */ wstring & rootUri,
+    /* [out] */ wstring & accountName,
+    /* [out] */ SecureString & accountPassword,
+    /* [out] */ SecurityPrincipalAccountType::Enum & accountType)
 {    
     vector<wstring> tokens;
     auto cleanup = __MakeKFinally([&] {

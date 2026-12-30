@@ -40,7 +40,7 @@ wstring CodePackageIsolationPolicyType::ToString(Enum const & val)
     }
 }
 
-ErrorCode CodePackageIsolationPolicyType::FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, Enum & val)
+ErrorCode CodePackageIsolationPolicyType::FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, /* [out] */ Enum & val)
 {
     switch(publicVal)
     {
@@ -80,7 +80,7 @@ FABRIC_DLLHOST_ISOLATION_POLICY CodePackageIsolationPolicyType::ToPublicApi(Enum
     }
 }
 
-bool CodePackageIsolationPolicyType::TryParseFromString(std::wstring const& string, Enum & val)
+bool CodePackageIsolationPolicyType::TryParseFromString(std::wstring const& string, /* [out] */ Enum & val)
 {
     val = CodePackageIsolationPolicyType::Invalid;
 

@@ -14,10 +14,10 @@ OverlayLogFreeService::~OverlayLogFreeService()
 }
 
 OverlayLogFreeService::OverlayLogFreeService(
-    OverlayManager& OM,
-    RvdLogManager& BaseLogManager,
-    KGuid DiskId,
-    KtlLogContainerId ContainerId
+    /* [in] */ OverlayManager& OM,
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ KGuid DiskId,
+    /* [in] */ KtlLogContainerId ContainerId
 ) : ServiceWrapper(&OverlayLog::CreateUnderlyingService),
     _OverlayManager(OM),
     _BaseLogManager(&BaseLogManager),
@@ -70,7 +70,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::OnCompleted(
 
 void
 OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLogFreeService::AsyncInitializeContainerContext::OperationCompletion);
@@ -359,8 +359,8 @@ MarkContainerReady:
 
 void
 OverlayLogFreeService::AsyncInitializeContainerContext::OperationCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -388,17 +388,17 @@ OverlayLogFreeService::AsyncInitializeContainerContext::OnStart(
 
 void
 OverlayLogFreeService::AsyncInitializeContainerContext::StartInitializeContainer(
-    RvdLogManager& BaseLogManager,
-    KGuid DiskId,
-    KString const * const Path,
-    KtlLogContainerId ContainerId,
-    std::uint32_t MaxRecordSize,
-    std::uint32_t MaxNumberStreams,
-    std::wstring_view LogType,
-    std::int64_t LogSize,
-    std::uint32_t Flags,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ KGuid DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ KtlLogContainerId ContainerId,
+    /* [in] */ std::uint32_t MaxRecordSize,
+    /* [in] */ std::uint32_t MaxNumberStreams,
+    /* [in] */ std::wstring_view LogType,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t Flags,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -429,7 +429,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::OnReuse(
 }
 
 OverlayLogFreeService::AsyncInitializeContainerContext::AsyncInitializeContainerContext(
-    OverlayLogFreeService& OC
+    /* [in] */ OverlayLogFreeService& OC
     )
 {
     ktl::StatusCode status;
@@ -451,7 +451,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::AsyncInitializeContainer
 
 ktl::StatusCode
 OverlayLogFreeService::CreateAsyncInitializeContainerContext(
-    AsyncInitializeContainerContext::SPtr& Context
+    /* [out] */ AsyncInitializeContainerContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -481,8 +481,8 @@ OverlayLogFreeService::CreateAsyncInitializeContainerContext(
 //
 void
 OverlayLogFreeService::OperationCreateCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -503,7 +503,7 @@ OverlayLogFreeService::OperationCreateCompletion(
 
 void
 OverlayLogFreeService::OnOperationCreate(
-    ServiceWrapper::Operation& Op
+    /* [in] */ ServiceWrapper::Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -543,14 +543,14 @@ OverlayLogFreeService::OperationCreate::~OperationCreate()
 }
 
 OverlayLogFreeService::OperationCreate::OperationCreate(
-    OverlayLogFreeService& OC,
-    KGuid& DiskId,
-    KString const * const Path,
-    std::uint32_t MaxRecordSize,
-    std::uint32_t MaxNumberStreams,
-    std::wstring_view LogType,
-    std::int64_t LogSize,
-    std::uint32_t Flags
+    /* [in] */ OverlayLogFreeService& OC,
+    /* [in] */ KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ std::uint32_t MaxRecordSize,
+    /* [in] */ std::uint32_t MaxNumberStreams,
+    /* [in] */ std::wstring_view LogType,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t Flags
    ) : ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OC)),
        _DiskId(DiskId),
        _Path(Path),
@@ -567,7 +567,7 @@ OverlayLogFreeService::OperationCreate::OperationCreate(
 //
 void
 OverlayLogFreeService::AsyncDeleteContainerContext::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _State = ktl::status::succeeded(Status) ? Completed : CompletedWithError;
@@ -585,8 +585,8 @@ OverlayLogFreeService::AsyncDeleteContainerContext::DoComplete(
 
 void
 OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -607,7 +607,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion(
 
 ktl::StatusCode
 OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
-    SharedLCMBInfoAccess::LCEntryEnumAsync& Async
+    /* [in] */ SharedLCMBInfoAccess::LCEntryEnumAsync& Async
     )
 {
     ktl::StatusCode status;
@@ -671,7 +671,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
 
 void
 OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {   
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLogFreeService::AsyncDeleteContainerContext::OperationCompletion);
@@ -920,8 +920,8 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
 
 void
 OverlayLogFreeService::AsyncDeleteContainerContext::OperationCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -949,12 +949,12 @@ OverlayLogFreeService::AsyncDeleteContainerContext::OnStart(
 
 void
 OverlayLogFreeService::AsyncDeleteContainerContext::StartDeleteContainer(
-    RvdLogManager& BaseLogManager,
-    KGuid DiskId,
-    KString const * const Path,
-    KtlLogContainerId ContainerId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ KGuid DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ KtlLogContainerId ContainerId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -978,7 +978,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::OnReuse(
 }
 
 OverlayLogFreeService::AsyncDeleteContainerContext::AsyncDeleteContainerContext(
-    OverlayLogFreeService& OC
+    /* [in] */ OverlayLogFreeService& OC
     )
 {
     _OC = &OC;
@@ -986,7 +986,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::AsyncDeleteContainerContext(
 
 ktl::StatusCode
 OverlayLogFreeService::CreateAsyncDeleteContainerContext(
-    AsyncDeleteContainerContext::SPtr& Context
+    /* [out] */ AsyncDeleteContainerContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1016,8 +1016,8 @@ OverlayLogFreeService::CreateAsyncDeleteContainerContext(
 //
 void
 OverlayLogFreeService::OperationDeleteCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     ktl::StatusCode status = Async.Status();
@@ -1037,7 +1037,7 @@ OverlayLogFreeService::OperationDeleteCompletion(
 
 void
 OverlayLogFreeService::OnOperationDelete(
-    ServiceWrapper::Operation& Op
+    /* [in] */ ServiceWrapper::Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -1072,9 +1072,9 @@ OverlayLogFreeService::OperationDelete::~OperationDelete()
 }
 
 OverlayLogFreeService::OperationDelete::OperationDelete(
-    OverlayLogFreeService& OC,
-    KGuid DiskId,
-    KString const * const Path
+    /* [in] */ OverlayLogFreeService& OC,
+    /* [in] */ KGuid DiskId,
+    /* [in][optional] */ KString const * const Path
    ) : ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OC)),
        _DiskId(DiskId),
        _Path(Path)
@@ -1086,9 +1086,9 @@ OverlayLogFreeService::OperationOpen::~OperationOpen()
 }
 
 OverlayLogFreeService::OperationOpen::OperationOpen(
-    OverlayLogFreeService& OC,
-    KGuid& DiskId,
-    KString const * const Path
+    /* [in] */ OverlayLogFreeService& OC,
+    /* [in] */ KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path
 ) :
      ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OC)),
     _DiskId(DiskId),

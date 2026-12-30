@@ -41,10 +41,10 @@ SeedNodeProxy::~SeedNodeProxy()
     Abort();
 }
 
-ErrorCode SeedNodeProxy::OnAcquire(NodeConfig & ownerConfig,
+ErrorCode SeedNodeProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
     Common::TimeSpan,
     bool,
-    VoteOwnerState & state)
+    /* [out] */ VoteOwnerState & state)
 {
     if (ProxyId != VoteId)
     {
@@ -73,7 +73,7 @@ ErrorCode SeedNodeProxy::OnAcquire(NodeConfig & ownerConfig,
     return error;
 }
 
-ErrorCode SeedNodeProxy::LoadTickets(VoteOwnerState & state)
+ErrorCode SeedNodeProxy::LoadTickets(/* [out] */ VoteOwnerState & state)
 {
     FederationConfig & config = FederationConfig::GetConfig();
     DateTime now = DateTime::Now();
@@ -252,7 +252,7 @@ AsyncOperationSPtr SeedNodeProxy::BeginArbitrate(
 
 ErrorCode SeedNodeProxy::EndArbitrate(AsyncOperationSPtr const & operation,
     SiteNode & siteNode,
-    ArbitrationReplyBody & result)
+    /* [out] */ ArbitrationReplyBody & result)
 {
     if (operation->PopOperationContext<bool>())
     {

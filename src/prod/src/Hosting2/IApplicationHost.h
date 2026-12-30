@@ -30,7 +30,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetFactoryAndCreateInstance(
             Common::AsyncOperationSPtr const & operation,
-            Common::ComPointer<IFabricStatelessServiceInstance> & statelessService) = 0;
+            /* [out] */ Common::ComPointer<IFabricStatelessServiceInstance> & statelessService) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetFactoryAndCreateReplica(
             std::wstring const & runtimeId,
@@ -45,7 +45,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetFactoryAndCreateReplica(
             Common::AsyncOperationSPtr const & operation,
-            Common::ComPointer<IFabricStatefulServiceReplica> & statefulService) = 0;
+            /* [out] */ Common::ComPointer<IFabricStatefulServiceReplica> & statefulService) = 0;
 
         virtual Common::ErrorCode GetHostInformation(
             std::wstring & nodeIdOut,
@@ -54,14 +54,14 @@ namespace Hosting2
             std::wstring & nodeNameOut) = 0;
 
         virtual Common::ErrorCode GetCodePackageActivationContext(
-            std::wstring const & runtimeId,
-            Common::ComPointer<IFabricCodePackageActivationContext> & codePackageActivationContext) = 0;
+            /* [in] */ std::wstring const & runtimeId,
+            /* [out] */ Common::ComPointer<IFabricCodePackageActivationContext> & codePackageActivationContext) = 0;
 
         virtual Common::ErrorCode GetCodePackageActivator(
-            Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) = 0;
+            /* [out] */ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) = 0;
 
         virtual Common::ErrorCode GetKtlSystem(
-            KtlSystem ** ktlSystem) = 0;
+            /* [out] */ KtlSystem ** ktlSystem) = 0;
 
         virtual ~IApplicationHost() {}
     };

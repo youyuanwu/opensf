@@ -656,7 +656,7 @@ typedef struct _REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER {
     //
     // Remote leasing application name.
     //
-    WCHAR RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
+    /* [in][out][string][size_is(opensf::win32::MaxPath + 1)] */ WCHAR RemoteLeasingApplicationIdentifier[opensf::win32::MaxPath + 1];
 } REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER, *PREMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER;
 
 //
@@ -716,26 +716,26 @@ struct WdfRequest
 typedef std::shared_ptr<WdfRequest> WDFREQUEST;
 
 NTSTATUS DeviceIoControl(
-  DWORD        dwIoControlCode,
-  LPVOID       lpInBuffer,
-  DWORD        nInBufferSize,
-  LPVOID       lpOutBuffer,
-  DWORD        nOutBufferSize,
-  LPDWORD      lpBytesReturned);
+  /* [in] */ DWORD        dwIoControlCode,
+  /* [in][optional] */ LPVOID       lpInBuffer,
+  /* [in] */ DWORD        nInBufferSize,
+  /* [out][optional] */ LPVOID       lpOutBuffer,
+  /* [in] */ DWORD        nOutBufferSize,
+  /* [out][optional] */ LPDWORD      lpBytesReturned);
 
 NTSTATUS
 WdfRequestRetrieveInputBuffer(
-    WDFREQUEST & Request,
-    size_t MinimumRequiredLength,
-    PVOID* Buffer,
-    size_t* Length);
+    /* [in] */ WDFREQUEST & Request,
+    /* [in] */ size_t MinimumRequiredLength,
+    /* [out][byte_count(*Length)] */ PVOID* Buffer,
+    /* [out][optional] */ size_t* Length);
 
 NTSTATUS
 WdfRequestRetrieveOutputBuffer(
-    WDFREQUEST & Request,
-    size_t MinimumRequiredSize,
-    PVOID* Buffer,
-    size_t* Length);
+    /* [in] */ WDFREQUEST & Request,
+    /* [in] */ size_t MinimumRequiredSize,
+    /* [out][byte_count(*Length)] */ PVOID* Buffer,
+    /* [out][optional] */ size_t* Length);
 
 BOOL IsLeaseLayerInitialized(VOID);
 VOID InitializeLeaseLayer(VOID);

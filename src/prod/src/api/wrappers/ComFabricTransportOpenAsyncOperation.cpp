@@ -29,7 +29,7 @@ namespace Api
             ComAsyncOperationContext)
 
     public:
-        ComFabricTransportOpenAsyncOperation(IServiceCommunicationClientPtr & impl)
+        ComFabricTransportOpenAsyncOperation(/* [in] */ IServiceCommunicationClientPtr & impl)
             : ComAsyncOperationContext()
             , impl_(impl)
             , timeout_()
@@ -37,8 +37,8 @@ namespace Api
         }
 
         HRESULT Initialize(
-            DWORD timeoutInMilliSeconds,
-            IFabricAsyncOperationCallback * callback,
+            /* [in] */ DWORD timeoutInMilliSeconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
             Common::ComponentRootSPtr const & rootSPtr);
 
         static HRESULT End(IFabricAsyncOperationContext * context);
@@ -62,8 +62,8 @@ using namespace Common;
 using namespace Api;
 
 HRESULT ComFabricTransportOpenAsyncOperation::Initialize(
-    DWORD timeoutInMilliSeconds,
-    IFabricAsyncOperationCallback * callback,
+    /* [in] */ DWORD timeoutInMilliSeconds,
+    /* [in] */ IFabricAsyncOperationCallback * callback,
     Common::ComponentRootSPtr const & rootSPtr)
 {
     HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -81,7 +81,7 @@ HRESULT ComFabricTransportOpenAsyncOperation::Initialize(
     return hr;
 }
 
-HRESULT ComFabricTransportOpenAsyncOperation::End(IFabricAsyncOperationContext * context)
+HRESULT ComFabricTransportOpenAsyncOperation::End(/* [in] */ IFabricAsyncOperationContext * context)
 {
     if (context == NULL) { return E_POINTER; }
 

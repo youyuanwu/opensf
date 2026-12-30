@@ -1775,7 +1775,7 @@ bool FailoverUnit::IsBelowMinReplicaSetSize() const
     return (IsStateful && CurrentConfiguration.AvailableCount < static_cast<size_t>(MinReplicaSetSize));
 }
 
-void FailoverUnit::AddDetailedHealthReportDescription(std::wstring & extraDescription) const
+void FailoverUnit::AddDetailedHealthReportDescription(/* [out] */ std::wstring & extraDescription) const
 {
     FailoverConfig & config = FailoverConfig::GetConfig();
 
@@ -1859,7 +1859,7 @@ void FailoverUnit::AddDetailedHealthReportDescription(std::wstring & extraDescri
     writer.Write("For more information see: http://aka.ms/sfhealth");
 }
 
-FailoverUnitHealthState::Enum FailoverUnit::GetCurrentHealth(std::wstring & extraDescription) const
+FailoverUnitHealthState::Enum FailoverUnit::GetCurrentHealth(/* [out] */ std::wstring & extraDescription) const
 {
     FailoverConfig & config = FailoverConfig::GetConfig();
     DateTime now = DateTime::Now();
@@ -1979,7 +1979,7 @@ int FailoverUnit::GetRandomInteger(int max) const
     return (Stopwatch::Now().Ticks + abs(Id.Guid.GetHashCode())) % max;
 }
 
-bool FailoverUnit::IsSafeToCloseReplica(Replica const& replica, bool & isQuorumCheckNeeded, UpgradeSafetyCheckKind::Enum & kind) const
+bool FailoverUnit::IsSafeToCloseReplica(Replica const& replica, /* [out] */ bool & isQuorumCheckNeeded, /* [out] */ UpgradeSafetyCheckKind::Enum & kind) const
 {
     ASSERT_IFNOT(
         replica.IsUp,

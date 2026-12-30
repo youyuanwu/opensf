@@ -23,12 +23,12 @@ namespace
     }
 }
 
-void FileWriter::WriteAsciiBuffer(std::span<char const> buffer)
+void FileWriter::WriteAsciiBuffer(/* [in] */ std::span<char const> buffer)
 {
     WriteBytes(file_, std::as_bytes(buffer));
 }
 
-void FileWriter::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
+void FileWriter::WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer)
 {
     static_assert(sizeof(wchar_t) == 2);
     WriteBytes(file_, std::as_bytes(buffer));

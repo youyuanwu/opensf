@@ -93,7 +93,7 @@ namespace Federation
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) const;
 
-        Common::ErrorCode EndSendRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
+        Common::ErrorCode EndSendRequest(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply) const;
 
         void Route(
             Transport::MessageUPtr && message,
@@ -105,7 +105,7 @@ namespace Federation
 
         Common::ErrorCode EndRoute(Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
+        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply) const;
 
         void Broadcast(Transport::MessageUPtr && message);
 
@@ -125,8 +125,8 @@ namespace Federation
 
         Common::ErrorCode EndMulticast(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<NodeInstance> & failedTargets,
-            std::vector<NodeInstance> & pendingTargets);
+            /* [out] */ std::vector<NodeInstance> & failedTargets,
+            /* [out] */ std::vector<NodeInstance> & pendingTargets);
 
         IMultipleReplyContextSPtr MulticastRequest(Transport::MessageUPtr && message, std::vector<NodeInstance> && destinations);
 
@@ -283,17 +283,17 @@ namespace Federation
 
         void OpenRoutingTable(PartnerNodeSPtr const siteNode, size_t routingCapacity, int desiredHoodPerSide);
         
-        void FederationOneWayMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void FederationOneWayMessageHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
         
-        void FederationRequestMessageHandler(Transport::Message & message, RequestReceiverContextUPtr & requestReceiverContext);
+        void FederationRequestMessageHandler(/* [in] */ Transport::Message & message, RequestReceiverContextUPtr & requestReceiverContext);
 
-        void ProcessFederationFaultHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void ProcessFederationFaultHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
-        void DepartOneWayMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void DepartOneWayMessageHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
-        void SimpleRequestMessageHandler(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void SimpleRequestMessageHandler(/* [in] */ Transport::Message & message, RequestReceiverContext & requestReceiverContext);
 
-        void NeighborhoodQueryRequestHandler(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void NeighborhoodQueryRequestHandler(/* [in] */ Transport::Message & message, RequestReceiverContext & requestReceiverContext);
 
         bool CompleteOpen(Common::ErrorCode error);
         void CompleteOpenAsync(Common::ErrorCode error);

@@ -15,8 +15,8 @@ namespace TxnReplicator
 
     public:
         virtual HRESULT StartGetNext(
-            KAsyncContextBase * const parentAsyncContext,
-            KAsyncContextBase::CompletionCallback callback) noexcept = 0;
+            /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callback) noexcept = 0;
 
         virtual HRESULT GetResult(Data::Utilities::OperationData::CSPtr & result) noexcept = 0;
     };

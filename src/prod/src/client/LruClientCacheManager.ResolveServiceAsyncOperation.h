@@ -14,7 +14,7 @@ namespace Client
 
     public:
         ResolveServiceAsyncOperation(
-            LruClientCacheManager &,
+            /* [in] */ LruClientCacheManager &,
             Common::NamingUri const &,
             Naming::ServiceResolutionRequestData const &,
             Naming::ResolvedServicePartitionMetadataSPtr const & previousResult,
@@ -25,8 +25,8 @@ namespace Client
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const &,
-            Naming::ResolvedServicePartitionSPtr &,
-            Common::ActivityId &);
+            /* [out] */ Naming::ResolvedServicePartitionSPtr &,
+            /* [out] */ Common::ActivityId &);
 
         virtual void OnStart(Common::AsyncOperationSPtr const &) override;
         
@@ -45,7 +45,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
 
         virtual void ProcessReply(
-            Common::ErrorCode &,
+            /* [in] */ Common::ErrorCode &,
             Client::ClientServerReplyMessageUPtr &&,
             LruClientCacheEntrySPtr const &,
             Common::AsyncOperationSPtr const &);

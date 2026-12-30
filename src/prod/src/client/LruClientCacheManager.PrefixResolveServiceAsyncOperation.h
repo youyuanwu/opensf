@@ -14,7 +14,7 @@ namespace Client
 
     public:
         PrefixResolveServiceAsyncOperation(
-            LruClientCacheManager &,
+            /* [in] */ LruClientCacheManager &,
             Common::NamingUri const &,
             Naming::ServiceResolutionRequestData const &,
             Naming::ResolvedServicePartitionMetadataSPtr const & previousResult,
@@ -26,8 +26,8 @@ namespace Client
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const &,
-            Naming::ResolvedServicePartitionSPtr &,
-            Common::ActivityId &);
+            /* [out] */ Naming::ResolvedServicePartitionSPtr &,
+            /* [out] */ Common::ActivityId &);
 
         void OnStart(Common::AsyncOperationSPtr const &) override;
 
@@ -37,8 +37,8 @@ namespace Client
 
         Common::ErrorCode EndGetCachedPsd(
             Common::AsyncOperationSPtr const &,
-            bool & isFirstWaiter,
-            LruClientCacheEntrySPtr &) override;
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ LruClientCacheEntrySPtr &) override;
 
         // The workflow on PSD cache miss is different from exact resolution,
         // but the workflow on PSD cache hit is the same since prefix resolution
@@ -47,7 +47,7 @@ namespace Client
         void OnPsdCacheMiss(Common::AsyncOperationSPtr const &) override;
 
         void ProcessReply(
-            Common::ErrorCode &,
+            /* [in] */ Common::ErrorCode &,
             Client::ClientServerReplyMessageUPtr &&,
             LruClientCacheEntrySPtr const &,
             Common::AsyncOperationSPtr const &) override;

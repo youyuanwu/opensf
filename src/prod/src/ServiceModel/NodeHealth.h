@@ -29,8 +29,8 @@ namespace ServiceModel
         std::wstring const & get_NodeName() const { return nodeName_; }
     
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_NODE_HEALTH & publicNodeHealth) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_NODE_HEALTH & publicNodeHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_NODE_HEALTH const & publicNodeHealth);

@@ -28,30 +28,30 @@ namespace Reliability
             // All replicator settings, except for security settings are loaded.
             // For loading security settings, use similar factory method defined in transport
             static Common::SfResult FromConfig(
-                Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-                std::wstring const & configurationPackageName,
-                std::wstring const & sectionName,
-                std::wstring const & hostName,
-                std::wstring const & publishHostName,
-                IFabricReplicatorSettingsResult ** replicatorSettings);
+                /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+                /* [in] */ std::wstring const & configurationPackageName,
+                /* [in] */ std::wstring const & sectionName,
+                /* [in] */ std::wstring const & hostName,
+                /* [in] */ std::wstring const & publishHostName,
+                /* [out] */ IFabricReplicatorSettingsResult ** replicatorSettings);
 
              // Used by internal services that load replicator settings from the config
             static Common::ErrorCode FromConfig(
-                REConfigBase const& reConfig,
-                std::wstring const& replicatorAddress,
-                std::wstring const& replicatorListenAddress,
-                std::wstring const& replicatorPublishAddress,
-                Transport::SecuritySettings const& securitySettings,
-                ReplicatorSettingsUPtr & output);
+                /* [in] */ REConfigBase const& reConfig,
+                /* [in] */ std::wstring const& replicatorAddress,
+                /* [in] */ std::wstring const& replicatorListenAddress,
+                /* [in] */ std::wstring const& replicatorPublishAddress,
+                /* [in] */ Transport::SecuritySettings const& securitySettings,
+                /* [out] */ ReplicatorSettingsUPtr & output);
 
             static Common::ErrorCode FromPublicApi(
-                FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
-                ReplicatorSettingsUPtr & output);
+                /* [in] */ FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
+                /* [out] */ ReplicatorSettingsUPtr & output);
 
             // Primarily Used during UpdateReplicatorSettings call of internal components which allows for only changes in the security settings
             static Common::ErrorCode FromSecuritySettings(
-                Transport::SecuritySettings const& securitySettings,
-                ReplicatorSettingsUPtr & output);
+                /* [in] */ Transport::SecuritySettings const& securitySettings,
+                /* [out] */ ReplicatorSettingsUPtr & output);
 
             static bool IsReplicatorEx1FlagsUsed(Common::Win32ULong const & flags);
 
@@ -76,8 +76,8 @@ namespace Reliability
             }
 
             void ToPublicApi(
-                Common::ScopedHeap & heap,
-                FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const;
+                /* [in] */ Common::ScopedHeap & heap,
+                /* [out] */ FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const;
 
             ReplicatorSettingsUPtr Clone() const;
 
@@ -95,29 +95,29 @@ namespace Reliability
             static Common::ErrorCode Validate(ReplicatorSettingsUPtr const & object);
 
             static Common::ErrorCode ReadSettingsFromEndpoint(
-                Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-                std::wstring & endpointName,
-                std::wstring const & hostName,
-                std::wstring & endpointAddress,
-                std::wstring & certificateName);
+                /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+                /* [in] */ std::wstring & endpointName,
+                /* [in] */ std::wstring const & hostName,
+                /* [out] */ std::wstring & endpointAddress,
+                /* [out] */ std::wstring & certificateName);
 
             static Common::ErrorCode GetEndpointResourceFromManifest(
-                Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-                std::wstring & endpointName,
-                Common::Win32ULong & port,
-                std::wstring & certificateName);
+                /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+                /* [in] */ std::wstring & endpointName,
+                /* [out] */ Common::Win32ULong & port,
+                /* [out] */ std::wstring & certificateName);
 
             static Common::ErrorCode ReadFromConfigurationPackage(
-                Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-                Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-                std::wstring const & sectionName,
-                std::wstring const & hostName,
-                std::wstring const & publishHostName,
-                ReplicatorSettingsUPtr & output);
+                /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+                /* [in] */ Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+                /* [in] */ std::wstring const & sectionName,
+                /* [in] */ std::wstring const & hostName,
+                /* [in] */ std::wstring const & publishHostName,
+                /* [out] */ ReplicatorSettingsUPtr & output);
 
             static Common::ErrorCode MoveIfValid(
-                ReplicatorSettingsUPtr && toBeValidated,
-                ReplicatorSettingsUPtr & output);
+                /* [in] */ ReplicatorSettingsUPtr && toBeValidated,
+                /* [out] */ ReplicatorSettingsUPtr & output);
 
             static bool IsPowerOf2(int value) { return 0 == (value & (value-1)); }
 

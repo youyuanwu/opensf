@@ -15,7 +15,7 @@ namespace Naming
         static bool ExtractMemberServiceLocation(
             ResolvedServicePartitionSPtr const & serviceGroupLocation,
             std::wstring const & serviceName,
-            ResolvedServicePartitionSPtr & serviceMemberLocation);
+            /* [out] */ ResolvedServicePartitionSPtr & serviceMemberLocation);
 
         static void SetCommonTransportProperties(Transport::IDatagramTransport & transport);
 
@@ -36,8 +36,8 @@ namespace Naming
         static bool ParseServiceGroupAddress(
             std::wstring const & serviceGroupAddress,
             std::wstring const & pattern,
-            std::wstring & memberServiceAddress);
+            /* [out] */ std::wstring & memberServiceAddress);
 
-        static bool ExtractServiceRoutingAgentHeader(Transport::MessageUPtr const & receivedMessage, Common::StringLiteral const &traceComponent, SystemServices::ServiceRoutingAgentHeader & routingAgentHeader);
+        static bool ExtractServiceRoutingAgentHeader(Transport::MessageUPtr const & receivedMessage, Common::StringLiteral const &traceComponent, /* [out] */ SystemServices::ServiceRoutingAgentHeader & routingAgentHeader);
     };
 }

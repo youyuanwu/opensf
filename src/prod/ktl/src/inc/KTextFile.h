@@ -28,23 +28,23 @@ public:
     static
     ktl::StatusCode
     OpenSynchronous(
-        std::wstring_view FileName,
-        std::uint32_t MaxLineLength,
-        KTextFile::SPtr& File,
-        std::uint32_t AllocationTag,
-        KAllocator* Allocator
+        /* [in] */ std::wstring_view FileName,
+        /* [in] */ std::uint32_t MaxLineLength,
+        /* [out] */ KTextFile::SPtr& File,
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator* Allocator
         );
 
     static
     ktl::StatusCode
     OpenAsynchronous(
-        std::wstring_view FileName,
-        std::uint32_t MaxLineLength,
-        KTextFile::SPtr& File,
-        std::uint32_t AllocationTag,
-        KAllocator* Allocator,
-        KAsyncContextBase::CompletionCallback Completion,
-        KAsyncContextBase* const ParentAsync
+        /* [in] */ std::wstring_view FileName,
+        /* [in] */ std::uint32_t MaxLineLength,
+        /* [out] */ KTextFile::SPtr& File,
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator* Allocator,
+        /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsync
         );
 
     bool
@@ -59,9 +59,9 @@ public:
         return(_LineNumber);
     }
 
-    ktl::StatusCode ReadLine(std::wstring& line);
-    ktl::StatusCode ReadBinary(std::vector<std::byte>& result);
-    ktl::StatusCode ReadRawBinary(std::vector<std::byte>& result) const;
+    ktl::StatusCode ReadLine(/* [out] */ std::wstring& line);
+    ktl::StatusCode ReadBinary(/* [out] */ std::vector<std::byte>& result);
+    ktl::StatusCode ReadRawBinary(/* [out] */ std::vector<std::byte>& result) const;
 
     static const wchar_t UnicodeBom = 0xFEFF;
 

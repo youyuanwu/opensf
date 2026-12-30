@@ -42,7 +42,7 @@ namespace Management
 
             FABRIC_HEALTH_STATE GetHealthState(unsigned char maxPercentUnhealthy) const;
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
             

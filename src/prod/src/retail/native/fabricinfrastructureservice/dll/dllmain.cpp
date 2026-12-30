@@ -22,7 +22,7 @@ import opensf.fabricinfrastructureservice.internal;
 // 
 /* [entry] */ HRESULT CreateFabricInfrastructureServiceAgent( 
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricInfrastructureServiceAgent)
+    /* [out, retval][nullable_result] */ void ** fabricInfrastructureServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

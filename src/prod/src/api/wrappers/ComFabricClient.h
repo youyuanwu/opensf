@@ -134,7 +134,7 @@ namespace Api
         virtual ~ComFabricClient();
         ULONG STDMETHODCALLTYPE TryAddRef();
 
-        static HRESULT CreateComFabricClient(IClientFactoryPtr const&, Common::ComPointer<ComFabricClient>&);
+        static HRESULT CreateComFabricClient(IClientFactoryPtr const&, /* [out] */ Common::ComPointer<ComFabricClient>&);
 
         //
         // IFabricClientSettings methods.
@@ -1757,11 +1757,11 @@ namespace Api
 
         HRESULT STDMETHODCALLTYPE NodeIdFromNameOwnerAddress(
             /* [in] */ LPCWSTR address,
-            void * federationNodeId);
+            /* [out][byte_count(sizeof(Federation::NodeId))] */ void * federationNodeId);
 
         HRESULT STDMETHODCALLTYPE NodeIdFromFMAddress(
             /* [in] */ LPCWSTR address,
-            void * federationNodeId);
+            /* [out][byte_count(sizeof(Federation::NodeId))] */ void * federationNodeId);
 
         HRESULT STDMETHODCALLTYPE GetCurrentGatewayAddress(
             /* [retval][out] */ IFabricStringResult ** gatewayAddress);

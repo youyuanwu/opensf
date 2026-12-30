@@ -718,7 +718,7 @@ CrashLeasingApplication()
 
 BOOL __cdecl
 InternalRegisterLeasingApplication(
-    POVERLAPPED_LEASE_LAYER_EXTENSION OverlappedDeviceIoctlRegister
+    /* [in] */ POVERLAPPED_LEASE_LAYER_EXTENSION OverlappedDeviceIoctlRegister
     )
 /*
 Routine Description:
@@ -767,14 +767,14 @@ Return Value:
 
 HANDLE __cdecl
 CreateLeaseAgent(
-    PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-    PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
-    LONG LeaseSuspendDurationMilliseconds,
-    LONG ArbitrationDurationMilliseconds,
-    LONG NumberOfLeaseRetry,
-    LONG StartOfLeaseRetry,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+    /* [in] */ PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
+    /* [in] */ LONG LeaseSuspendDurationMilliseconds,
+    /* [in] */ LONG ArbitrationDurationMilliseconds,
+    /* [in] */ LONG NumberOfLeaseRetry,
+    /* [in] */ LONG StartOfLeaseRetry,
     Transport::SecuritySettings const* securitySettings,
-    PLONGLONG Instance
+    /* [in][out][optional] */ PLONGLONG Instance
     )
 
 /*++
@@ -882,8 +882,8 @@ Return Value:
 
 BOOL __cdecl
 CloseLeaseAgentInternal(
-    PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-    BOOL CleanUpImmideately
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+    /* [in] */ BOOL CleanUpImmideately
     )
 
 /*++
@@ -964,7 +964,7 @@ Return Value:
 
 BOOL __cdecl
 CloseLeaseAgent(
-    PTRANSPORT_LISTEN_ENDPOINT SocketAddress
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
 
 /*++
@@ -991,7 +991,7 @@ Return Value:
 
 BOOL __cdecl
 FaultLeaseAgent(
-    PTRANSPORT_LISTEN_ENDPOINT SocketAddress
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
     
 
@@ -1018,7 +1018,7 @@ Return Value:
 
 BOOL __cdecl
 BlockLeaseAgent(
-    PTRANSPORT_LISTEN_ENDPOINT SocketAddress
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
 
 /*++
@@ -1045,9 +1045,9 @@ Return Value:
 
 VOID __cdecl
 DefaultLeasingApplicationLeaseEstablished(
-    HANDLE Lease,
-    LPCWSTR RemoteLeasingApplicationIdentifier,
-    PVOID Context
+    /* [in] */ HANDLE Lease,
+    /* [in] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+    /* [in] */ PVOID Context
     )
 
 /*++
@@ -1082,22 +1082,22 @@ Return Value:
 
 HANDLE __cdecl
 RegisterLeasingApplication(
-    PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-    LPCWSTR LeasingApplicationIdentifier,
-    PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
-    LONG LeaseSuspendDurationMilliseconds,
-    LONG ArbitrationDurationMilliseconds,
-    LONG NumOfLeaseRetry,
-    LONG StartOfLeaseRetry,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+    /* [in] */ LPCWSTR LeasingApplicationIdentifier,
+    /* [in] */ PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
+    /* [in] */ LONG LeaseSuspendDurationMilliseconds,
+    /* [in] */ LONG ArbitrationDurationMilliseconds,
+    /* [in] */ LONG NumOfLeaseRetry,
+    /* [in] */ LONG StartOfLeaseRetry,
     void const* securitySettings,
-    LONG LeasingAppExpiryTimeoutMilliseconds,
-    LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-    REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-    LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-    LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-    PVOID CallbackContext,
-    PLONGLONG Instance,
-    PHANDLE leaseAgentHandle
+    /* [in] */ LONG LeasingAppExpiryTimeoutMilliseconds,
+    /* [in] */ LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+    /* [in] */ REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+    /* [in][optional] */ LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+    /* [in][optional] */ LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+    /* [in][optional] */ PVOID CallbackContext,
+    /* [out][optional] */ PLONGLONG Instance,
+    /* [out][optional] */ PHANDLE leaseAgentHandle
     )
 
 /*++
@@ -1306,8 +1306,8 @@ Error:
 
 BOOL __cdecl
 UnregisterLeasingApplication(
-    HANDLE LeasingApplicationHandle,
-    BOOL IsDelayed
+    /* [in] */ HANDLE LeasingApplicationHandle,
+    /* [in] */ BOOL IsDelayed
     )
 
 /*++
@@ -1391,12 +1391,12 @@ Return Value:
 
 HANDLE __cdecl
 EstablishLease(
-    HANDLE LeasingApplication,
-    LPCWSTR RemoteApplicationIdentifier,
-    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    LONGLONG RemoteLeaseAgentInstance,
-    LEASE_DURATION_TYPE LeaseDurationType,
-    PBOOL IsEstablished
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ LEASE_DURATION_TYPE LeaseDurationType,
+    /* [out] */ PBOOL IsEstablished
     )
 
 /*++
@@ -1497,9 +1497,9 @@ Return Value:
  
 BOOL __cdecl
 TerminateLease(
-    HANDLE LeasingApplication,
-    HANDLE Lease,
-    LPCWSTR RemoteApplicationIdentifier
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ HANDLE Lease,
+    /* [in] */ LPCWSTR RemoteApplicationIdentifier
     )
 
 /*++
@@ -1566,10 +1566,10 @@ Return Value:
 
 BOOL __cdecl
 GetLeasingApplicationExpirationTime(
-    HANDLE LeasingApplication,
-    LONG RequestTimeToLiveMilliseconds,
-    PLONG RemainingTimeToLiveMilliseconds,
-    PLONGLONG KernelCurrentTime
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LONG RequestTimeToLiveMilliseconds,
+    /* [out] */ PLONG RemainingTimeToLiveMilliseconds,
+    /* [out] */ PLONGLONG KernelCurrentTime
     )
 
 /*++
@@ -1679,8 +1679,8 @@ Return Value:
 
 BOOL __cdecl
 SetGlobalLeaseExpirationTime(
-    HANDLE LeasingApplication,
-    LONGLONG ExpireTime
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LONGLONG ExpireTime
     )
 
 /*++
@@ -1749,10 +1749,10 @@ Return Value:
 
 BOOL __cdecl
 GetRemoteLeaseExpirationTime(
-    HANDLE LeasingApplication,
-    LPCWSTR RemoteApplicationIdentifier,
-    PLONG MonitorExpireTTL,
-    PLONG SubjectExpireTTL
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+    /* [out] */ PLONG MonitorExpireTTL,
+    /* [out] */ PLONG SubjectExpireTTL
     )
 {
     DWORD BytesReturned = 0;
@@ -1790,13 +1790,13 @@ GetRemoteLeaseExpirationTime(
 
 BOOL __cdecl
 CompleteArbitrationSuccessProcessing(
-    HANDLE localApplicationHandle,
-    LONGLONG localInstance,
-    PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-    LONGLONG remoteInstance,
-    LONG localTTL,
-    LONG remoteTTL,
-    BOOL isDelayed
+    /* [in] */ HANDLE localApplicationHandle,
+    /* [in] */ LONGLONG localInstance,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+    /* [in] */ LONGLONG remoteInstance,
+    /* [in] */ LONG localTTL,
+    /* [in] */ LONG remoteTTL,
+    /* [in] */ BOOL isDelayed
     )
 
 /*++
@@ -1877,9 +1877,9 @@ Return Value:
 
 BOOL __cdecl
 CompleteRemoteCertificateVerification(
-    HANDLE LeasingApplication,
-    PVOID RemoteCertVerifyCallbackOperation,
-    NTSTATUS verifyResult
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ PVOID RemoteCertVerifyCallbackOperation,
+    /* [in] */ NTSTATUS verifyResult
     )
 
 /*++
@@ -2068,9 +2068,9 @@ Return Value:
 
 BOOL __cdecl
 BlockLeaseConnection(
-    PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
-    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    BOOL IsBlocking
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    /* [in] */ BOOL IsBlocking
     )
 /*++
  
@@ -2144,8 +2144,8 @@ Return Value:
 
 BOOL __cdecl
 UpdateLeaseDuration(
-    HANDLE LeaseAgentHandle,
-    PLEASE_CONFIG_DURATIONS LeaseDurations
+    /* [in] */ HANDLE LeaseAgentHandle,
+    /* [in] */ PLEASE_CONFIG_DURATIONS LeaseDurations
     )
 /*++
 Routine Description:
@@ -2198,8 +2198,8 @@ Return Value:
 
 LONG __cdecl
 QueryLeaseDuration(
-    PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
-    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
     )
 /*++
 Routine Description: Retrieve the existing lease relationship duration from driver
@@ -2251,12 +2251,12 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 
 BOOL __cdecl
 addLeaseBehavior(
-PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
-BOOL FromAny,
-PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-BOOL ToAny,
-LEASE_BLOCKING_ACTION_TYPE BlockingType,
-std::wstring alias
+/* [in] */ PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
+/* [in] */ BOOL FromAny,
+/* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+/* [in] */ BOOL ToAny,
+/* [in] */ LEASE_BLOCKING_ACTION_TYPE BlockingType,
+/* [in] */ std::wstring alias
 )
 /*++
 
@@ -2328,7 +2328,7 @@ Call GetLastError to retrieve the actual error that occured.
 
 BOOL __cdecl
 removeLeaseBehavior(
-std::wstring alias
+/* [in] */ std::wstring alias
 )
 /*++
 

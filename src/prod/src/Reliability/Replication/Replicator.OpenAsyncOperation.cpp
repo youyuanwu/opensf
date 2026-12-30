@@ -25,7 +25,7 @@ namespace ReplicationComponent {
     using std::wstring;
 
     Replicator::OpenAsyncOperation::OpenAsyncOperation(
-        Replicator & parent,
+        /* [in] */ Replicator & parent,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)
         :   AsyncOperation(callback, state, true),
@@ -76,7 +76,7 @@ namespace ReplicationComponent {
         TryComplete(thisSPtr, error);
     }
 
-    ErrorCode Replicator::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, wstring & endpoint)
+    ErrorCode Replicator::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, /* [out] */ wstring & endpoint)
     {
         auto casted = AsyncOperation::End<OpenAsyncOperation>(asyncOperation);
         if(casted->Error.IsSuccess())

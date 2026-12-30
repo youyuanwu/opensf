@@ -39,7 +39,7 @@ namespace Management
             static Common::ErrorCode ReadServiceTemplates(
                 Store::StoreTransaction const &, 
                 ServiceModelApplicationId const &, 
-                std::vector<StoreDataServiceTemplate> &);
+                /* [out] */ std::vector<StoreDataServiceTemplate> &);
 
             virtual ~StoreDataServiceTemplate() { }
             virtual std::wstring const & get_Type() const;

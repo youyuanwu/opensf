@@ -16,7 +16,7 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("FileDeleteAsyncOperation");
 
 FileDeleteAsyncOperation::FileDeleteAsyncOperation(
-    RequestManager & requestManager,
+    /* [in] */ RequestManager & requestManager,
     std::wstring const & storeRelativePath,
     Common::ActivityId const & activityId,
     Common::TimeSpan const & timeout,
