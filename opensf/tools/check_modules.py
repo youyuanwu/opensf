@@ -164,6 +164,8 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
+    "opensf.api.store": (),
+    "opensf.api.transactions": (),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
@@ -515,6 +517,13 @@ def main():
         if obj in sdk_imports["opensf.api.clientresults"]:
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricClient.h", "/FabricClient_.h")
+        if obj in sdk_imports["opensf.api.store"] or obj in sdk_imports["opensf.api.transactions"]:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
+                          "/FabricCommon.h", "/FabricRuntime.h", "/FabricRuntime_.h")
+        if source.as_posix().endswith(("/api/store.cppm", "/api/transactions.cppm")):
+            forbidden += ("/ktl.h", "/FabricClient.h", "/FabricClient_.h")
+            if source.name == "transactions.cppm":
+                forbidden += ("/FabricRuntime_.h",)
         if source.as_posix().endswith("/api/clientresults.cppm"):
             forbidden += ("/FabricClient_.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if target in ("objects_FailoverRA", "RA.Test"):

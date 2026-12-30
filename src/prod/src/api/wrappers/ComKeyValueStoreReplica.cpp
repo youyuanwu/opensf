@@ -5,19 +5,15 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
 #include "Common/StringUtility.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceModel/store/RestoreSettings.h"
-#include "api/definitions/IStatefulServiceReplica.h"
-#include "api/definitions/IKeyValueStoreReplica.h"
-#include "api/wrappers/ComStatefulServiceReplica.h"
 
 module opensf.api.store;
 
@@ -278,7 +274,7 @@ class ComKeyValueStoreReplica::RestoreOperationContext : public ComAsyncOperatio
         ComAsyncOperationContext)
 
 public:
-    RestoreOperationContext(__in ComKeyValueStoreReplica & owner)
+    RestoreOperationContext(ComKeyValueStoreReplica & owner)
         : ComAsyncOperationContext()
         , owner_(owner)
         , settings_()
@@ -290,10 +286,10 @@ public:
     }
 
     HRESULT Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in std::wstring const & backupDir,
-        __in FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS * settings,
-        __in IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        std::wstring const & backupDir,
+        FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS * settings,
+        IFabricAsyncOperationCallback * callback)
     {
         backupDir_ = backupDir;
 
@@ -307,12 +303,12 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (!context) { return E_POINTER; }
 
         ComPointer<RestoreOperationContext> thisOperation(context, CLSID_ComKeyValueStoreReplica_RestoreOperationContext);
-        auto hr = thisOperation->Result;
+        auto hr = thisOperation->get_Result();
 
         return hr;
     }
@@ -331,7 +327,7 @@ private:
     void FinishRestore(AsyncOperationSPtr const & operation)
     {
         auto error = owner_.impl_->EndRestore(operation);
-        TryComplete(operation->Parent, error.ToHResult());
+        TryComplete(operation->get_State(), error.ToHResult());
     }
 
 private:
@@ -360,7 +356,7 @@ public ComAsyncOperationContext
         ComAsyncOperationContext)
 
 public:
-    BackupOperationContext(__in ComKeyValueStoreReplica & owner)
+    BackupOperationContext(ComKeyValueStoreReplica & owner)
         : ComAsyncOperationContext()
         , owner_(owner)
     {
@@ -371,11 +367,11 @@ public:
     }
 
     HRESULT Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in std::wstring const & backupDir,
-        __in FABRIC_STORE_BACKUP_OPTION backupOption,
-        __in IFabricStorePostBackupHandler * postBackupHandler,
-        __in IFabricAsyncOperationCallback * callback)
+        ComponentRootSPtr const & rootSPtr,
+        std::wstring const & backupDir,
+        FABRIC_STORE_BACKUP_OPTION backupOption,
+        IFabricStorePostBackupHandler * postBackupHandler,
+        IFabricAsyncOperationCallback * callback)
     {
         backupDir_ = backupDir;
         backupOption_ = backupOption;
@@ -386,12 +382,12 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (!context) { return E_POINTER; }
 
         ComPointer<BackupOperationContext> thisOperation(context, CLSID_ComKeyValueStoreReplica_BackupOperationContext);
-        auto hr = thisOperation->Result;
+        auto hr = thisOperation->get_Result();
 
         return hr;
     }
@@ -411,7 +407,7 @@ private:
     void FinishBackup(AsyncOperationSPtr const & operation)
     {
         auto error = owner_.impl_->EndBackup(operation);
-        TryComplete(operation->Parent, error.ToHResult());
+        TryComplete(operation->get_State(), error.ToHResult());
     }
 
 private:
@@ -770,7 +766,7 @@ HRESULT ComKeyValueStoreReplica::Contains(
 
     if (error.IsSuccess())
     {
-        *result = contains ? TRUE : FALSE;
+        *result = contains;
     }
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
@@ -1094,7 +1090,7 @@ HRESULT ComKeyValueStoreReplica::TryAdd(
         value,
         internalAdded);
 
-    *added = (internalAdded ? TRUE : FALSE);
+    *added = internalAdded;
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -1129,7 +1125,7 @@ HRESULT ComKeyValueStoreReplica::TryRemove(
         checkSequenceNumber,
         internalExists);
 
-    *exists = (internalExists ? TRUE : FALSE);
+    *exists = internalExists;
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -1168,7 +1164,7 @@ HRESULT ComKeyValueStoreReplica::TryUpdate(
         checkSequenceNumber,
         internalExists);
 
-    *exists = (internalExists ? TRUE : FALSE);
+    *exists = internalExists;
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -1290,7 +1286,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey2(
     auto error = impl_->EnumerateByKey(
         GetTransactionBase(transaction),
         keyPrefixStr,
-        (strictPrefix != FALSE),
+        (strictPrefix != 0),
         resultImpl);
     if (!error.IsSuccess())
     {
@@ -1330,7 +1326,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey2(
     auto error = impl_->EnumerateMetadataByKey(
         GetTransactionBase(transaction),
         keyPrefixStr,
-        (strictPrefix != FALSE),
+        (strictPrefix != 0),
         resultImpl);
     if (!error.IsSuccess())
     {

@@ -256,9 +256,23 @@ namespace ClientTest
         handler->copy.Release();
         expect(items->MoveNext() == FABRIC_E_ENUMERATION_COMPLETED);
         expect(metadata->MoveNext() == FABRIC_E_ENUMERATION_COMPLETED);
+
+        ComPointer<IFabricKeyValueStoreItemEnumerator2> items2(items, IID_IFabricKeyValueStoreItemEnumerator2);
+        ComPointer<IFabricKeyValueStoreItemMetadataEnumerator2> metadata2(
+            metadata, IID_IFabricKeyValueStoreItemMetadataEnumerator2);
+        expect(items2.GetRawPointer() != nullptr) << fatal;
+        expect(metadata2.GetRawPointer() != nullptr) << fatal;
         items.Release();
-        expect(!borrowed.expired());
         metadata.Release();
+        more = TRUE;
+        expect(items2->TryMoveNext(&more) == S_OK) << fatal;
+        expect(!more);
+        items2.Release();
+        expect(!borrowed.expired());
+        more = TRUE;
+        expect(metadata2->TryMoveNext(&more) == S_OK) << fatal;
+        expect(!more);
+        metadata2.Release();
         expect(borrowed.expired());
     }
 

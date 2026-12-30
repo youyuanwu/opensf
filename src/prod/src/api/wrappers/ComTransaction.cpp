@@ -5,11 +5,10 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
 #include "Common/Guid.h"
 #include "Common/TimeSpan.h"
@@ -99,7 +98,7 @@ class ComTransaction::CommitOperationContext :
         ComAsyncOperationContext)
 
     public:
-        CommitOperationContext(__in ComTransaction & owner) 
+        CommitOperationContext(ComTransaction & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             commitSequenceNumber_(),
@@ -112,9 +111,9 @@ class ComTransaction::CommitOperationContext :
         }
 
         HRESULT Initialize(
-            __in ComponentRootSPtr const & rootSPtr,
-            __in DWORD timeoutMilliseconds,
-            __in IFabricAsyncOperationCallback * callback)
+            ComponentRootSPtr const & rootSPtr,
+            DWORD timeoutMilliseconds,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -125,13 +124,13 @@ class ComTransaction::CommitOperationContext :
         }
 
         static HRESULT End(
-            __in IFabricAsyncOperationContext * context, 
-            __out FABRIC_SEQUENCE_NUMBER *commitSequenceNumber)
+            IFabricAsyncOperationContext * context,
+            FABRIC_SEQUENCE_NUMBER *commitSequenceNumber)
         {
             if (context == NULL || commitSequenceNumber == NULL) { return E_POINTER; }
 
             ComPointer<CommitOperationContext> thisOperation(context, CLSID_ComTransaction_CommitOperationContext);
-            auto hr = thisOperation->Result;
+            auto hr = thisOperation->get_Result();
             if (SUCCEEDED(hr))
             {
                 *commitSequenceNumber = thisOperation->commitSequenceNumber_;
@@ -163,13 +162,13 @@ class ComTransaction::CommitOperationContext :
     private:
         void FinishCommit(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
         {
-            if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+            if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
             {
                 return;
             }
 
             auto error = owner_.impl_->EndCommit(operation, commitSequenceNumber_);
-            TryComplete(operation->Parent, error.ToHResult());
+            TryComplete(operation->get_State(), error.ToHResult());
         }
 
     private:

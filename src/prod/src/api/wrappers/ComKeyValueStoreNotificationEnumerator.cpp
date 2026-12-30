@@ -5,7 +5,7 @@
 
 module;
 
-#include <FabricRuntime.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IStoreItemMetadataEnumerator.h"
@@ -97,7 +97,7 @@ HRESULT ComKeyValueStoreNotificationEnumerator::TryMoveNext(BOOLEAN * success)
 
     if (error.IsSuccess())
     {
-        *success = (hasNext ? TRUE : FALSE);
+        *success = hasNext;
     }
 
     return error.ToHResult();

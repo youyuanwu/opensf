@@ -3,14 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ScopedHeap.h"
-
+import opensf.fabrictypes;
 import opensf.api.store;
-
-#include "api/wrappers/ComStatefulServiceReplicaStatusResult.h"
 
 using namespace Common;
 using namespace Api;

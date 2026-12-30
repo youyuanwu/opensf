@@ -2705,14 +2705,18 @@ public items and nested strings in its own scoped heap. Empty lists have
 zero items and a null buffer.
 
 The private [store module](../../opensf/modules/api/store.cppm) owns the
-replica, copy, item, metadata and notification enumerators, notification
-wrapper and backup and data-loss proxies. Only the existing COM interfaces
-cross the callback boundary. The [proxy helpers](../../opensf/modules/api/proxies.cppm)
+Store result wrappers, stateful replica and factory declarations, copy,
+item, metadata and notification enumerators, and backup and data-loss proxies.
+Keep the versioned enumerator and replica IIDs private to its implementation
+units. Only the existing COM interfaces cross the callback boundary.
+The [proxy helpers](../../opensf/modules/api/proxies.cppm)
 retain the COM reference and return a rooted native interface. Where a
 native wrapper can round-trip, check its class ID before creating a proxy.
 
-The [transaction module](../../opensf/modules/api/transactions.cppm) keeps
-the concrete wrappers private. The replica and
+The [transaction module](../../opensf/modules/api/transactions.cppm) uses
+only the public runtime header and keeps the concrete wrappers private.
+`check_modules.py` rejects generated runtime, RPC, Windows and SAL headers
+in consumers and implementation units of both modules. The replica and
 [transaction regression](../../opensf/tests/common/ComTransaction.Test.cpp)
 use the same factory and unwrapping operations. `Cancel` on a pending commit
 does not cancel replication or roll back the transaction; callers must still

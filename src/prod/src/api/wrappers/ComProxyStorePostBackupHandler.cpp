@@ -5,8 +5,7 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/ComProxyAsyncOperation.h"
@@ -30,13 +29,13 @@ namespace Api
         virtual ~ComProxyStorePostBackupHandler();
 
         virtual Common::AsyncOperationSPtr BeginPostBackup(
-            __in FABRIC_STORE_BACKUP_INFO const & info,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent);
+            FABRIC_STORE_BACKUP_INFO const & info,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
 
         virtual Common::ErrorCode EndPostBackup(
-            __in Common::AsyncOperationSPtr const & operation,
-            __out bool & status);
+            Common::AsyncOperationSPtr const & operation,
+            bool & status);
 
     private:
         class PostBackupAsyncOperation;
@@ -54,10 +53,10 @@ namespace Api
 
     public:
         PostBackupAsyncOperation(
-            __in IFabricStorePostBackupHandler & comImpl,
-            __in FABRIC_STORE_BACKUP_INFO const & info,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent)
+            IFabricStorePostBackupHandler & comImpl,
+            FABRIC_STORE_BACKUP_INFO const & info,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent)
             : Common::ComProxyAsyncOperation(callback, parent)
             , comImpl_(comImpl)
             , info_(info)
@@ -69,12 +68,12 @@ namespace Api
         {
             PostBackupAsyncOperation * casted = AsyncOperation::End<PostBackupAsyncOperation>(operation);
 
-            if (casted->Error.IsSuccess())
+            if (casted->get_Error().IsSuccess())
             {
                 status = std::move(casted->status_);
             }
 
-            return casted->Error;
+            return casted->get_Error();
         }
 
         virtual ~PostBackupAsyncOperation()
@@ -91,7 +90,7 @@ namespace Api
 
         HRESULT EndComAsyncOperation(IFabricAsyncOperationContext * context)
         {						
-            BOOLEAN userStatus = FALSE;
+            BOOLEAN userStatus = false;
             HRESULT hr = comImpl_.EndPostBackup(context, &userStatus);
 
             status_ = SUCCEEDED(hr)
@@ -120,9 +119,9 @@ namespace Api
     }
 
     Common::AsyncOperationSPtr ComProxyStorePostBackupHandler::BeginPostBackup(
-        __in FABRIC_STORE_BACKUP_INFO const & info,
-        __in Common::AsyncCallback const & callback,
-        __in Common::AsyncOperationSPtr const & parent)
+        FABRIC_STORE_BACKUP_INFO const & info,
+        Common::AsyncCallback const & callback,
+        Common::AsyncOperationSPtr const & parent)
     {
         // this should invoke the customer's COM method BeginPostBackup
         // But how do we wrap the AsyncCallback and AsyncOperationSPtr into IFabricAsyncOperationCallback * and
@@ -140,8 +139,8 @@ namespace Api
     }
 
     Common::ErrorCode ComProxyStorePostBackupHandler::EndPostBackup(
-        __in Common::AsyncOperationSPtr const & operation,
-        __out bool & status)
+        Common::AsyncOperationSPtr const & operation,
+        bool & status)
     {
         auto error = PostBackupAsyncOperation::End(operation, status);
         return error;

@@ -5,8 +5,7 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/Guid.h"
@@ -49,7 +48,7 @@ namespace Api
 
         Common::ErrorCode EndCommit(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
+            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
 
         void Rollback();
 
@@ -93,12 +92,12 @@ public:
         return sequenceNumber_;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    static ErrorCode End(AsyncOperationSPtr const & operation, ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
     {
         auto thisPtr = AsyncOperation::End<CommitAsyncOperation>(operation);
         commitSequenceNumber = thisPtr->sequenceNumber_;
 
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -163,7 +162,7 @@ AsyncOperationSPtr ComProxyTransaction::BeginCommit(
 
 ErrorCode ComProxyTransaction::EndCommit(
     AsyncOperationSPtr const & asyncOperation, 
-    __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
 {
     return CommitAsyncOperation::End(asyncOperation, commitSequenceNumber);
 }

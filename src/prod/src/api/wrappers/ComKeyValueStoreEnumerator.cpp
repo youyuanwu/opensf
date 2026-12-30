@@ -5,7 +5,7 @@
 
 module;
 
-#include <FabricRuntime.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/StringUtility.h"
 #include "api/definitions/InterfacePointers.h"
@@ -184,7 +184,7 @@ HRESULT ComKeyValueStoreEnumerator::EnumerateByKey2(
     IStoreItemEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateKeyValueStore(
         keyPrefixStr,
-        (strictPrefix != FALSE),
+        (strictPrefix != 0),
         resultImpl);
     if (!error.IsSuccess())
     {
@@ -217,7 +217,7 @@ HRESULT ComKeyValueStoreEnumerator::EnumerateMetadataByKey2(
     IStoreItemMetadataEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateKeyValueStoreMetadata(
         keyPrefixStr,
-        (strictPrefix != FALSE),
+        (strictPrefix != 0),
         resultImpl);
     if (!error.IsSuccess())
     {
