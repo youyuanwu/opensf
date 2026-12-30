@@ -23,7 +23,7 @@ ITokenValidationServiceAgentFactoryPtr TokenValidationServiceAgentFactory::Creat
     return RootedObjectPointer<ITokenValidationServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
-ErrorCode TokenValidationServiceAgentFactory::CreateTokenValidationServiceAgent(__out ITokenValidationServiceAgentPtr & result)
+ErrorCode TokenValidationServiceAgentFactory::CreateTokenValidationServiceAgent(ITokenValidationServiceAgentPtr & result)
 {
     shared_ptr<TokenValidationServiceAgent> agentSPtr;
     ErrorCode error = TokenValidationServiceAgent::Create(agentSPtr);

@@ -24,8 +24,8 @@ import opensf.fabricupgradeorchestrationservice.internal;
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricUpgradeOrchestrationServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricUpgradeOrchestrationServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricUpgradeOrchestrationServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

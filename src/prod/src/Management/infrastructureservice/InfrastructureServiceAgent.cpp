@@ -37,7 +37,7 @@ class InfrastructureServiceAgent::DispatchMessageAsyncOperationBase
 public:
     DispatchMessageAsyncOperationBase(
         Federation::NodeInstance const & nodeInstance,
-        __in IInfrastructureService & service,
+        IInfrastructureService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -59,7 +59,7 @@ public:
     __declspec(property(get=get_Request)) Message & Request;
     Message & get_Request() { return *request_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out MessageUPtr & reply, __out IpcReceiverContextUPtr & receiverContext)
+    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply, IpcReceiverContextUPtr & receiverContext)
     {
         auto casted = AsyncOperation::End<DispatchMessageAsyncOperationBase>(operation);
 
@@ -76,7 +76,7 @@ public:
 
 protected:
 
-    virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply) = 0;
+    virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply) = 0;
 
     void OnDispatchComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
     {
@@ -101,7 +101,7 @@ public:
     RunCommandAsyncOperation(
         bool isAdminOperation,
         Federation::NodeInstance const & nodeInstance,
-        __in IInfrastructureService & service,
+        IInfrastructureService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -135,7 +135,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         wstring replyText;
         ErrorCode error = this->Service.EndRunCommand(operation, replyText);
@@ -157,7 +157,7 @@ class InfrastructureServiceAgent::ReportTaskAsyncOperationBase : public Dispatch
 public:
     ReportTaskAsyncOperationBase(
         Federation::NodeInstance const & nodeInstance,
-        __in IInfrastructureService & service,
+        IInfrastructureService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -199,7 +199,7 @@ protected:
         }
     }
 
-    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+    ErrorCode EndDispatch(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         ErrorCode error = this->EndDispatch(operation);
 
@@ -217,7 +217,7 @@ class InfrastructureServiceAgent::ReportStartTaskSuccessAsyncOperation : public 
 public:
     ReportStartTaskSuccessAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IInfrastructureService & service,
+        IInfrastructureService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -256,7 +256,7 @@ class InfrastructureServiceAgent::ReportFinishTaskSuccessAsyncOperation : public
 public:
     ReportFinishTaskSuccessAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IInfrastructureService & service,
+        IInfrastructureService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -295,7 +295,7 @@ class InfrastructureServiceAgent::ReportTaskFailureAsyncOperation : public Repor
 public:
     ReportTaskFailureAsyncOperation(
         Federation::NodeInstance const & nodeInstance,
-        __in IInfrastructureService & service,
+        IInfrastructureService & service,
         MessageUPtr && message,
         IpcReceiverContextUPtr && receiverContext,
         TimeSpan const timeout,
@@ -337,7 +337,7 @@ class InfrastructureServiceAgent::InfrastructureTaskAsyncOperationBase : public 
 {
 public:
     InfrastructureTaskAsyncOperationBase(
-        __in ServiceRoutingAgentProxy & proxy,
+        ServiceRoutingAgentProxy & proxy,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -354,7 +354,7 @@ public:
     }
     
 protected:
-    virtual ErrorCode GetRequest(__out MessageUPtr &) = 0;
+    virtual ErrorCode GetRequest(MessageUPtr &) = 0;
     
     virtual ErrorCode OnReply(MessageUPtr const &)
     {
@@ -405,7 +405,7 @@ class InfrastructureServiceAgent::StartInfrastructureTaskAsyncOperation : public
 {
 public:
     StartInfrastructureTaskAsyncOperation(
-        __in ServiceRoutingAgentProxy & proxy,
+        ServiceRoutingAgentProxy & proxy,
         FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION * publicDescription,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -418,7 +418,7 @@ public:
     virtual ~StartInfrastructureTaskAsyncOperation() { }
 
 protected:
-    ErrorCode GetRequest(__out MessageUPtr & request)
+    ErrorCode GetRequest(MessageUPtr & request)
     {
         auto taskDescription = std::make_unique<InfrastructureTaskDescription>();
         ErrorCode error = taskDescription->FromPublicApi(*publicDescription_);
@@ -443,7 +443,7 @@ class InfrastructureServiceAgent::FinishInfrastructureTaskAsyncOperation : publi
 {
 public:
     FinishInfrastructureTaskAsyncOperation(
-        __in ServiceRoutingAgentProxy & proxy,
+        ServiceRoutingAgentProxy & proxy,
         wstring const & taskId,
         uint64 instanceId,
         TimeSpan const timeout,
@@ -457,7 +457,7 @@ public:
     virtual ~FinishInfrastructureTaskAsyncOperation() { }
 
 protected:
-    ErrorCode GetRequest(__out MessageUPtr & request)
+    ErrorCode GetRequest(MessageUPtr & request)
     {
         MessageUPtr messageUPtr = ClusterManagerTcpMessage::GetFinishInfrastructureTask(std::move(taskInstance_))->GetTcpMessage();
         ServiceRoutingAgentMessage::WrapForForwarding(*messageUPtr);
@@ -475,7 +475,7 @@ class InfrastructureServiceAgent::QueryInfrastructureTaskAsyncOperation : public
 {
 public:
     QueryInfrastructureTaskAsyncOperation(
-        __in ServiceRoutingAgentProxy & proxy,
+        ServiceRoutingAgentProxy & proxy,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -485,7 +485,7 @@ public:
 
     virtual ~QueryInfrastructureTaskAsyncOperation() { }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out QueryResult & queryResult)
+    static ErrorCode End(AsyncOperationSPtr const & operation, QueryResult & queryResult)
     {
         auto casted = AsyncOperation::End<QueryInfrastructureTaskAsyncOperation>(operation);
 
@@ -498,7 +498,7 @@ public:
     }
 
 protected:
-    ErrorCode GetRequest(__out MessageUPtr & request)
+    ErrorCode GetRequest(MessageUPtr & request)
     {
         request = QueryTcpMessage::GetQueryRequest(
                 std::make_unique<Query::QueryRequestMessageBody>(
@@ -530,7 +530,7 @@ private:
 
 InfrastructureServiceAgent::InfrastructureServiceAgent(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComPointer<IFabricRuntime> const & runtimeCPtr)
     : IInfrastructureServiceAgent()
     , ComponentRoot()
@@ -551,7 +551,7 @@ InfrastructureServiceAgent::~InfrastructureServiceAgent()
     WriteInfo(TraceComponent, "{0} ~dtor", this->TraceId);
 }
 
-ErrorCode InfrastructureServiceAgent::Create(__out shared_ptr<InfrastructureServiceAgent> & result)
+ErrorCode InfrastructureServiceAgent::Create(shared_ptr<InfrastructureServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -621,7 +621,7 @@ void InfrastructureServiceAgent::RegisterInfrastructureService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     IInfrastructureServicePtr const & rootedService,
-    __out wstring & serviceAddress)
+    wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -704,8 +704,8 @@ void InfrastructureServiceAgent::ReplaceServiceLocation(SystemServiceLocation co
 
 void InfrastructureServiceAgent::DispatchMessage(
     IInfrastructureServicePtr const & servicePtr,
-    __in Transport::MessageUPtr & message, 
-    __in Transport::IpcReceiverContextUPtr & receiverContext)
+    Transport::MessageUPtr & message,
+    Transport::IpcReceiverContextUPtr & receiverContext)
 {
     if (message->Actor == Actor::IS)
     {
@@ -873,7 +873,7 @@ AsyncOperationSPtr InfrastructureServiceAgent::BeginQueryInfrastructureTask(
 
 ErrorCode InfrastructureServiceAgent::EndQueryInfrastructureTask(
     AsyncOperationSPtr const & operation,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     return QueryInfrastructureTaskAsyncOperation::End(operation, queryResult);
 }

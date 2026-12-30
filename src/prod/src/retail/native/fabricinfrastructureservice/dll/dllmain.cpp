@@ -24,8 +24,8 @@ import opensf.fabricinfrastructureservice.internal;
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricInfrastructureServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricInfrastructureServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricInfrastructureServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

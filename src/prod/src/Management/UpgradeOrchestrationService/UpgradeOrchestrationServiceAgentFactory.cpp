@@ -23,7 +23,7 @@ IUpgradeOrchestrationServiceAgentFactoryPtr UpgradeOrchestrationServiceAgentFact
     return RootedObjectPointer<IUpgradeOrchestrationServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
-ErrorCode UpgradeOrchestrationServiceAgentFactory::CreateUpgradeOrchestrationServiceAgent(__out IUpgradeOrchestrationServiceAgentPtr & result)
+ErrorCode UpgradeOrchestrationServiceAgentFactory::CreateUpgradeOrchestrationServiceAgent(IUpgradeOrchestrationServiceAgentPtr & result)
 {
     shared_ptr<UpgradeOrchestrationServiceAgent> agentSPtr;
     ErrorCode error = UpgradeOrchestrationServiceAgent::Create(agentSPtr);

@@ -18,7 +18,7 @@ namespace Management
 
             static Api::IFaultAnalysisServiceAgentFactoryPtr Create();
 
-            virtual Common::ErrorCode CreateFaultAnalysisServiceAgent(__out Api::IFaultAnalysisServiceAgentPtr &);
+            virtual Common::ErrorCode CreateFaultAnalysisServiceAgent(Api::IFaultAnalysisServiceAgentPtr &);
 
         private:
             FaultAnalysisServiceAgentFactory();

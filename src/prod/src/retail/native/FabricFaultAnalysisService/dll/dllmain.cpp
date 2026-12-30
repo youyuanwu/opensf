@@ -24,8 +24,8 @@ import opensf.fabricfaultanalysisservice.internal;
 // this function as C++ name mangled function instead of C style function.
 // 
 /* [entry] */ HRESULT CreateFabricFaultAnalysisServiceAgent( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [out, retval] */ __RPC__deref_out_opt void ** fabricFaultAnalysisServiceAgent)
+    /* [in] */ REFIID riid,
+    /* [out, retval] */ void ** fabricFaultAnalysisServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

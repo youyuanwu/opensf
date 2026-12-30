@@ -255,7 +255,7 @@ ErrorCode CentralSecretServiceFactory::CreateReplica(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    __out IStatefulServiceReplicaPtr & serviceReplica)
+    IStatefulServiceReplicaPtr & serviceReplica)
 {
     (void)initializationData;
 

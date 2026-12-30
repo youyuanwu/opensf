@@ -55,9 +55,9 @@ BOOL APIENTRY DllMain(
 	/* [in] */ BOOLEAN isInternal,
     /* [in] */ LPCWSTR workingDirectory,    
     /* [in] */ USHORT connectionStringsSize,
-    /* [size_is][in] */ __RPC__in_ecount_full(connectionStringsSize) const LPCWSTR *connectionStrings,
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **nativeImageStoreClient)
+    /* [size_is][in] */ const LPCWSTR *connectionStrings,
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **nativeImageStoreClient)
 {
     Common::DllConfig::GetConfig();
 
@@ -92,8 +92,8 @@ BOOL APIENTRY DllMain(
 /* [entry] */ HRESULT FabricCreateLocalNativeImageStoreClient( 
 	/* [in] */ BOOLEAN isInternal,
     /* [in] */ LPCWSTR workingDirectory,    
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **nativeImageStoreClient)
+    /* [in] */ REFIID riid,
+    /* [retval][out] */ void **nativeImageStoreClient)
 {
     Common::DllConfig::GetConfig();
 

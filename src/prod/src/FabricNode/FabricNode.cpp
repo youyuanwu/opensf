@@ -1049,7 +1049,6 @@ protected:
 
 public:
 
-    _Requires_no_locks_held_
     void StartOutsideLock(AsyncOperationSPtr const & thisSPtr)
     {
         WriteInfo(TraceLifeCycle, this->Owner.TraceId, "Initializing {0} service ...", serviceName_);
@@ -1066,7 +1065,6 @@ protected:
         this->TryCancelTimer();
     }
 
-    _Requires_lock_held_(timerLock_)
     void TryCancelTimer()
     {
         if (retryTimerSPtr_)

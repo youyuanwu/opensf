@@ -22,7 +22,7 @@ namespace Management
         public:
             virtual ~UpgradeOrchestrationServiceAgent();
 
-            static Common::ErrorCode Create(__out std::shared_ptr<UpgradeOrchestrationServiceAgent> & result);
+            static Common::ErrorCode Create(std::shared_ptr<UpgradeOrchestrationServiceAgent> & result);
 
             __declspec(property(get=get_TraceId)) std::wstring const & TraceId;
             std::wstring const & get_TraceId() const { return NodeTraceComponent::TraceId; }
@@ -33,7 +33,7 @@ namespace Management
                 ::FABRIC_PARTITION_ID,
                 ::FABRIC_REPLICA_ID,
                 Api::IUpgradeOrchestrationServicePtr const &,
-                __out std::wstring & serviceAddress);
+                std::wstring & serviceAddress);
 
             virtual void UnregisterUpgradeOrchestrationService(
                 ::FABRIC_PARTITION_ID,
@@ -50,12 +50,12 @@ namespace Management
             class StartApprovedUpgradesOperation;
             class GetUpgradeOrchestrationServiceStateOperation;
 
-            UpgradeOrchestrationServiceAgent(Federation::NodeInstance const &, __in Transport::IpcClient &, Common::ComPointer<IFabricRuntime> const &);
+            UpgradeOrchestrationServiceAgent(Federation::NodeInstance const &, Transport::IpcClient &, Common::ComPointer<IFabricRuntime> const &);
 
             Common::ErrorCode Initialize();
 
             void ReplaceServiceLocation(SystemServices::SystemServiceLocation const & location);
-            void DispatchMessage(Api::IUpgradeOrchestrationServicePtr const &, __in Transport::MessageUPtr &, __in Transport::IpcReceiverContextUPtr &);
+            void DispatchMessage(Api::IUpgradeOrchestrationServicePtr const &, Transport::MessageUPtr &, Transport::IpcReceiverContextUPtr &);
             void OnDispatchMessageComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
             void OnDispatchMessageComplete2(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);

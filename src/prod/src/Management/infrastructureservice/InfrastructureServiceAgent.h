@@ -22,7 +22,7 @@ namespace Management
         public:
             virtual ~InfrastructureServiceAgent();
 
-            static Common::ErrorCode Create(__out std::shared_ptr<InfrastructureServiceAgent> & result);
+            static Common::ErrorCode Create(std::shared_ptr<InfrastructureServiceAgent> & result);
 
             __declspec(property(get=get_TraceId)) std::wstring const & TraceId;
             std::wstring const & get_TraceId() const { return NodeTraceComponent::TraceId; }
@@ -36,7 +36,7 @@ namespace Management
                 ::FABRIC_PARTITION_ID,
                 ::FABRIC_REPLICA_ID,
                 Api::IInfrastructureServicePtr const &,  
-                __out std::wstring & serviceAddress);
+                std::wstring & serviceAddress);
 
             virtual void UnregisterInfrastructureService(
                 ::FABRIC_PARTITION_ID,
@@ -65,7 +65,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
             virtual Common::ErrorCode EndQueryInfrastructureTask(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out ServiceModel::QueryResult &);
+                ServiceModel::QueryResult &);
 
         private:
             class DispatchMessageAsyncOperationBase;
@@ -80,12 +80,12 @@ namespace Management
             class FinishInfrastructureTaskAsyncOperation;
             class QueryInfrastructureTaskAsyncOperation;
 
-            InfrastructureServiceAgent(Federation::NodeInstance const &, __in Transport::IpcClient &, Common::ComPointer<IFabricRuntime> const &);
+            InfrastructureServiceAgent(Federation::NodeInstance const &, Transport::IpcClient &, Common::ComPointer<IFabricRuntime> const &);
 
             Common::ErrorCode Initialize();
 
             void ReplaceServiceLocation(SystemServices::SystemServiceLocation const & location);
-            void DispatchMessage(Api::IInfrastructureServicePtr const &, __in Transport::MessageUPtr &, __in Transport::IpcReceiverContextUPtr &);
+            void DispatchMessage(Api::IInfrastructureServicePtr const &, Transport::MessageUPtr &, Transport::IpcReceiverContextUPtr &);
             void OnDispatchMessageComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
             SystemServices::ServiceRoutingAgentProxyUPtr routingAgentProxyUPtr_;
