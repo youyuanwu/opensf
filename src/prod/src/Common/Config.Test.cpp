@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
-#include <FabricCommon_.h>
-#include <windows.h>
 #include "Common/ComConfigStore.h"
 #include "Common/ComPointer.h"
 #include "Common/ComponentConfig.h"

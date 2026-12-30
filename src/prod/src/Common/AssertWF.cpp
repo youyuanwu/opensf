@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include <FabricCommon_.h>
+#include "Common/InternalComContracts.h"
 #include <stddef.h>
 #include <winerror.h>
 #include "Common/Config.h"

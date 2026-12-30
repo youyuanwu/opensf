@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessUtility.h"
-#include <windows.h>
 #include "Common/ComProxyConfigStore.h"
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"

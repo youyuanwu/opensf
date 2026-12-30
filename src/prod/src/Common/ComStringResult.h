@@ -6,9 +6,8 @@
 #pragma once
 
 #include <string>
-#include <FabricCommon.h>
+#include "Common/ComContracts.h"
 #include <Unknwn.h>
-#include <windows.h>
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
 #include "Common/macro.h"

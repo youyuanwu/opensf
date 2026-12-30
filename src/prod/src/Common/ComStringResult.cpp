@@ -5,9 +5,7 @@
 
 #include "Common/ComStringResult.h"
 #include <string>
-#include <FabricCommon.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"

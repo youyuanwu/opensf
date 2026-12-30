@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #if !defined(PLATFORM_UNIX)
 #include <Shlwapi.h>

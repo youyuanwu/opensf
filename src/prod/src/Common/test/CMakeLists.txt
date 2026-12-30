@@ -79,7 +79,9 @@ set(COMMON_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     find_package(OpenSSL 3 REQUIRED)
     add_sf_test(Common.Test LOAD_CONFIG ${COMMON_TEST_SOURCES} ../KtlProxyAsyncOperation.Test.cpp)
-    target_link_libraries(Common.Test PRIVATE opensf::os_module)
+    target_link_libraries(Common.Test PRIVATE opensf::os_module SfCommonContracts)
+    set_source_files_properties(../AsyncOperation.Test.cpp ../Config.Test.cpp ../CryptoUtility.Test.cpp
+        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
     # backtrace_symbols needs the test frame, not the private UTF-16 runtime.
     target_link_options(Common.Test PRIVATE "LINKER:--export-dynamic-symbol=*StackTraceTests*")
     configure_sf_test_file(SupportedUris.txt SupportedUris.txt COPYONLY)

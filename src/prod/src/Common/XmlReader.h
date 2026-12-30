@@ -8,7 +8,7 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #include "Common/ComProxyXmlLiteReader.h"
 #include "Common/ErrorCode.h"

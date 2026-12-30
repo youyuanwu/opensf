@@ -6,15 +6,14 @@
 #pragma once
 
 #include <Unknwn.h>
-#include <windows.h>
 
 #ifndef __ISequentialStream_INTERFACE_DEFINED__
 #define __ISequentialStream_INTERFACE_DEFINED__
 
 // 0c733a30-2a1c-11ce-ade5-00aa0044773d
-EXTERN_C const IID IID_ISequentialStream;
+extern "C" const IID IID_ISequentialStream;
 
-interface ISequentialStream : public IUnknown
+struct ISequentialStream : public IUnknown
 {
   public:
     virtual /* [local] */ HRESULT STDMETHODCALLTYPE Read(
@@ -71,9 +70,9 @@ typedef enum tagSTATFLAG
 } STATFLAG;
 
 // 0000000c-0000-0000-C000-000000000046
-EXTERN_C const IID IID_IStream;
+extern "C" const IID IID_IStream;
 
-interface IStream : public ISequentialStream
+struct IStream : public ISequentialStream
 {
   public:
     virtual /* [local] */ HRESULT STDMETHODCALLTYPE Seek(
@@ -119,9 +118,9 @@ interface IStream : public ISequentialStream
 /* [uuid][object][local] */
 
 // 0000001d-0000-0000-C000-000000000046
-EXTERN_C const IID IID_IMalloc;
+extern "C" const IID IID_IMalloc;
 
-interface IMalloc : public IUnknown
+struct IMalloc : public IUnknown
 {
   public:
     virtual void *STDMETHODCALLTYPE Alloc(

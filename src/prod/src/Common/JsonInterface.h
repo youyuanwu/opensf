@@ -5,15 +5,13 @@
 
 #pragma once
 
-#include <rpcndr.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <sal.h>
 
 namespace Common
 {
     //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-    MIDL_INTERFACE("DBDE8EC5-11BC-46CB-A5D3-46C065CF884F")
-IJsonWriter : public IUnknown
+    struct __declspec(uuid("DBDE8EC5-11BC-46CB-A5D3-46C065CF884F")) IJsonWriter : public IUnknown
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE ObjectStart() = 0;
@@ -23,8 +21,8 @@ IJsonWriter : public IUnknown
         virtual HRESULT STDMETHODCALLTYPE PropertyName(LPCWSTR pszName) = 0;
         virtual HRESULT STDMETHODCALLTYPE StringValue(LPCWSTR pszValue) = 0;
         virtual HRESULT STDMETHODCALLTYPE FragmentValue(LPCSTR pszFragment) = 0;
-        virtual HRESULT STDMETHODCALLTYPE IntValue(__int64 nValue) = 0;
-        virtual HRESULT STDMETHODCALLTYPE UIntValue(unsigned __int64 nValue) = 0;
+        virtual HRESULT STDMETHODCALLTYPE IntValue(LONGLONG nValue) = 0;
+        virtual HRESULT STDMETHODCALLTYPE UIntValue(ULONGLONG nValue) = 0;
         virtual HRESULT STDMETHODCALLTYPE NumberValue(double dblValue) = 0;
         virtual HRESULT STDMETHODCALLTYPE BoolValue(bool bValue) = 0;
         virtual HRESULT STDMETHODCALLTYPE NullValue() = 0;
@@ -47,8 +45,7 @@ IJsonWriter : public IUnknown
         JsonTokenType_ValueSeparator = 12
     };
     //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-    MIDL_INTERFACE("C826A977-7B03-4B52-BB5C-A922DBB227EB")
-IJsonReader : public IUnknown
+    struct __declspec(uuid("C826A977-7B03-4B52-BB5C-A922DBB227EB")) IJsonReader : public IUnknown
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE Read() = 0;

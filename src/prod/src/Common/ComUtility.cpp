@@ -5,11 +5,11 @@
 
 #include "Common/ComUtility.h"
 #include <string>
-#include <FabricCommon_.h>
+#include "Common/InternalComContracts.h"
+#if !defined(PLATFORM_UNIX)
 #include <objidl.h>
-#include <stddef.h>
-#include <Unknwn.h>
 #include <windows.h>
+#endif
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
@@ -18,35 +18,11 @@ import opensf.common.tracing;
 
 using std::wstring;
 
-#ifdef PLATFORM_UNIX
-
-interface
-IErrorInfo : public IUnknown
-{
-public:
-    virtual HRESULT STDMETHODCALLTYPE GetGUID( 
-        /* [out] */ GUID *pGUID) = 0;
-    
-    virtual HRESULT STDMETHODCALLTYPE GetSource( 
-        /* [out] */ BSTR *pBstrSource) = 0;
-    
-    virtual HRESULT STDMETHODCALLTYPE GetDescription( 
-        /* [out] */ BSTR *pBstrDescription) = 0;
-    
-    virtual HRESULT STDMETHODCALLTYPE GetHelpFile( 
-        /* [out] */ BSTR *pBstrHelpFile) = 0;
-    
-    virtual HRESULT STDMETHODCALLTYPE GetHelpContext( 
-        /* [out] */ DWORD *pdwHelpContext) = 0;
-    
-};
-
-#endif
-
 namespace Common
 {
     Common::StringLiteral const ComUtility::ComUtilitySource("Common.ComUtility");
 
+#if !defined(PLATFORM_UNIX)
     namespace
     {
         typedef HRESULT (WINAPI *CoGetApartmentTypeFPtr)(
@@ -64,7 +40,6 @@ namespace Common
 
     bool ComUtility::Initialize()
     {
-#if !defined(PLATFORM_UNIX)
         if (ole32Module == NULL)
         {
             BOOL getModuleResult = ::GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN, L"ole32.dll", &ole32Module);
@@ -86,9 +61,6 @@ namespace Common
         }
 
         return true;
-#else
-        return false;
-#endif
     }
 
     ErrorCode ComUtility::CheckMTA()
@@ -123,7 +95,29 @@ namespace Common
         }
     }
 
-    
+    void ComUtility::ClearErrorInfo()
+    {
+        if (ComUtility::Initialize())
+        {
+            (*setErrorInfoFPtr)(0U, NULL);
+        }
+    }
+#else
+    bool ComUtility::Initialize()
+    {
+        return false;
+    }
+
+    ErrorCode ComUtility::CheckMTA()
+    {
+        return ErrorCode::Success();
+    }
+
+    void ComUtility::ClearErrorInfo()
+    {
+    }
+#endif
+
     // CLR sets ErrorInfo to an Exception object to propagate Exceptions through COM.
     //
     // Unfortunately, the thread may be returning from COM with an Exception from an AppDomain that
@@ -160,13 +154,5 @@ namespace Common
     HRESULT ComUtility::OnPublicApiReturn(Common::ErrorCode && error)
     {
         return OnPublicApiReturn(error.ToHResult(), error.TakeMessage());
-    }
-
-    void ComUtility::ClearErrorInfo()
-    {
-        if (ComUtility::Initialize())
-        {
-            (*setErrorInfoFPtr)(0U, NULL);
-        }
     }
 }

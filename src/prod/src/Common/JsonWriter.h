@@ -9,7 +9,6 @@
 #include <vector>
 #include <stddef.h>
 #include <wchar.h>
-#include <windows.h>
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
 #include "Common/JsonInterface.h"
@@ -302,7 +301,7 @@ namespace Common
             return S_OK;
         }
 
-        STDMETHODIMP IntValue(__int64 iVal)
+        STDMETHODIMP IntValue(LONGLONG iVal)
         {
             HRESULT hr = ValueAddCheck();
             if(FAILED(hr)) return hr;
@@ -313,7 +312,7 @@ namespace Common
             return hr;
         }
 
-        STDMETHODIMP UIntValue(unsigned __int64 iVal)
+        STDMETHODIMP UIntValue(ULONGLONG iVal)
         {
             HRESULT hr = ValueAddCheck();
             if (FAILED(hr)) return hr;

@@ -6,7 +6,7 @@
 #include "Common/ComProxyXmlLiteWriter.h"
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
@@ -93,13 +93,13 @@ ErrorCode ComProxyXmlLiteWriter::Create(
 
     if (writeByteOrderMark == false)
     {
-        hr = writer->SetProperty(XmlWriterProperty_ByteOrderMark, FALSE);
+        hr = writer->SetProperty(XmlWriterProperty_ByteOrderMark, false);
         error = ToErrorCode(hr, L"SetProperty", L"", true, false);
         if (!error.IsSuccess()) { return error; }
     }
     if (indent)
     {
-        hr = writer->SetProperty(XmlWriterProperty_Indent, TRUE);
+        hr = writer->SetProperty(XmlWriterProperty_Indent, true);
         error = ToErrorCode(hr, L"SetProperty", L"", true, false);
         if (!error.IsSuccess()) { return error; }
     }

@@ -252,6 +252,19 @@ endif()
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
     find_package(magic_enum CONFIG REQUIRED)
+    add_library(SfCommonContracts STATIC)
+    set_property(TARGET SfCommonContracts PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfCommonContracts PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/common/contracts.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/common/internal.cppm")
+    set_source_files_properties(
+        ../AssertWF.cpp ../ComAsyncOperationContext.cpp ../ComAsyncOperationWaiter.cpp
+        ../ComCompletedAsyncOperationContext.cpp ../ComConfigStore.cpp ../ComProxyAsyncOperation.cpp
+        ../ComProxyConfigStore.cpp ../ComStringResult.cpp ../ComUtility.cpp ../ErrorCode.cpp ../ProcessUtility.cpp
+        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
+    target_link_libraries(objects_Common PRIVATE SfCommonContracts)
+    target_link_libraries(${lib_Common} PRIVATE SfCommonContracts)
     add_library(SfFormatting OBJECT)
     target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.

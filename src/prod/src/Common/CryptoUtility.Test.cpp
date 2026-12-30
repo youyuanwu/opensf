@@ -6,14 +6,13 @@
 #include "Common/DateTimeInterop.h"
 #include "Common/CryptoUtility.h"
 #include <cstdio>
-#include <FabricCommon.h>
+#include "Common/ComContracts.h"
 #include <ktl.h>
 #include <pwd.h>
 #include <stddef.h>
 #include <winerror.h>
 #include <unistd.h>
 #include <wincrypt.h>
-#include <windows.h>
 #include "Common/Atomics.h"
 #include "Common/ByteBuffer.h"
 #include "Common/ComPointer.h"

@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 #include <objidl.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"

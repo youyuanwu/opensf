@@ -6,24 +6,24 @@
 #pragma once
 
 #include <objidl.h>
-#include <rpcndr.h>
+#include <sal.h>
 #include <xmlnodetype.h>
 
 typedef IUnknown IXmlReaderInput;
 typedef IUnknown IXmlWriterOutput;
 
-STDAPI CreateXmlReader(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject,
+extern "C" HRESULT STDMETHODCALLTYPE CreateXmlReader(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject,
                        _In_opt_ IMalloc *pMalloc);
 
-STDAPI CreateXmlWriter(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Out_ void **ppvObject,
+extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriter(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Out_ void **ppvObject,
                        _In_opt_ IMalloc *pMalloc);
 
 // LINUX specific API
-STDAPI CreateMemoryXmlWriter(_In_ REFIID riid, IUnknown *output, _Outptr_ void **ppvObject,
+extern "C" HRESULT STDMETHODCALLTYPE CreateMemoryXmlWriter(_In_ REFIID riid, IUnknown *output, _Outptr_ void **ppvObject,
                              _In_opt_ IMalloc *pMalloc);
 
 // 122
-STDAPI CreateXmlWriterOutputWithEncodingName(__in IUnknown *pOutputStream, __in_opt IMalloc *pMalloc,
+extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriterOutputWithEncodingName(__in IUnknown *pOutputStream, __in_opt IMalloc *pMalloc,
                                              __in LPCWSTR pwszEncodingName,
                                              __out IXmlWriterOutput **ppOutput);
 
@@ -45,9 +45,9 @@ typedef enum XmlWriterProperty
     _XmlWriterProperty_Last = XmlWriterProperty_OmitXmlDeclaration
 } XmlWriterProperty;
 
-EXTERN_C const IID IID_IXmlReader;
+extern "C" const IID IID_IXmlReader;
 
-MIDL_INTERFACE("7279FC81-709D-4095-B63D-69FE4B0D9030")
+struct __declspec(uuid("7279FC81-709D-4095-B63D-69FE4B0D9030"))
 IXmlReader : public IUnknown
 {
   public:
@@ -154,9 +154,9 @@ IXmlReader : public IUnknown
     virtual BOOL STDMETHODCALLTYPE IsEOF(void) = 0;
 };
 
-EXTERN_C const IID IID_IXmlWriter;
+extern "C" const IID IID_IXmlWriter;
 
-MIDL_INTERFACE("7279FC88-709D-4095-B63D-69FE4B0D9030")
+struct __declspec(uuid("7279FC88-709D-4095-B63D-69FE4B0D9030"))
 IXmlWriter : public IUnknown
 {
   public:

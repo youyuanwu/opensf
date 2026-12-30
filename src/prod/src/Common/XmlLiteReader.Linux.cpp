@@ -12,10 +12,9 @@
 #include <libxml/xmlreader.h>
 #include <libxml/xmlstring.h>
 #include <objidl.h>
-#include <rpc.h>
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #include <codecvt>
 
@@ -41,7 +40,8 @@ static HRESULT xmlResultConv(int xmlResult)
     return (xmlResult == 1 ? S_OK : (xmlResult == 0 ? S_FALSE : E_FAIL));
 }
 
-STDAPI CreateXmlReader(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
+extern "C" HRESULT STDMETHODCALLTYPE CreateXmlReader(
+    _In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
 {
     string filename = utf16to8(ppwszFileName);
     xmlTextReaderPtr xmlReader = xmlReaderForFile(filename.c_str(), NULL, 0);
@@ -54,7 +54,7 @@ STDAPI CreateXmlReader(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ vo
     return (xmlReader != NULL ? S_OK : E_FAIL);
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteReader::QueryInterface(REFIID riid, _COM_Outptr_ void __RPC_FAR *__RPC_FAR *ppvObject)
+HRESULT STDMETHODCALLTYPE XmlLiteReader::QueryInterface(REFIID riid, _COM_Outptr_ void **ppvObject)
 {
     *ppvObject = nullptr;
     return E_NOINTERFACE;

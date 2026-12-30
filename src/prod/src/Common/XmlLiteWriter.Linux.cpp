@@ -13,10 +13,9 @@
 #include <libxml/xmlstring.h>
 #include <libxml/xmlwriter.h>
 #include <objidl.h>
-#include <rpc.h>
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #include <codecvt>
 #include <algorithm>
@@ -48,7 +47,8 @@ static HRESULT xmlBytesResultConv(int xmlResult)
     return xmlResult == -1 ? E_FAIL : S_OK;
 }
 
-STDAPI CreateXmlWriter(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
+extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriter(
+    _In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
 {
     string filename = utf16to8(ppwszFileName);
     xmlTextWriterPtr xmlWriter = xmlNewTextWriterFilename(filename.c_str(), 0);
@@ -61,7 +61,8 @@ STDAPI CreateXmlWriter(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ vo
     return (xmlWriter != NULL ? S_OK : E_FAIL);
 }
 
-STDAPI CreateMemoryXmlWriter(_In_ REFIID riid, _In_ IUnknown* output, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
+extern "C" HRESULT STDMETHODCALLTYPE CreateMemoryXmlWriter(
+    _In_ REFIID riid, _In_ IUnknown* output, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
 {
     void* outputStream = output; 
     xmlTextWriterPtr xmlWriter = xmlNewTextWriterMemory(((XmlLiteWriterOutputStream*)outputStream)->GetXmlBuffer(), 0);
@@ -80,7 +81,7 @@ IStream * ComProxyXmlLiteWriter::CreateMemoryStream()
     return buffer ? new XmlLiteWriterOutputStream(buffer) : nullptr;
 }
 
-STDAPI CreateXmlWriterOutputWithEncodingName (
+extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriterOutputWithEncodingName (
     _In_ IUnknown *pOutputStream,
     _In_opt_ IMalloc *pMalloc,
     _In_ LPCWSTR pwszEncodingName,
@@ -90,7 +91,7 @@ STDAPI CreateXmlWriterOutputWithEncodingName (
     return S_OK;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::QueryInterface(REFIID riid, _COM_Outptr_ void __RPC_FAR *__RPC_FAR *ppvObject)
+HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::QueryInterface(REFIID riid, _COM_Outptr_ void **ppvObject)
 {
 	*ppvObject = this;
 	return S_OK;
@@ -221,7 +222,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Clone(
     return E_NOTIMPL;
 }
 
-HRESULT STDMETHODCALLTYPE XmlLiteWriter::QueryInterface(REFIID riid, _COM_Outptr_ void __RPC_FAR *__RPC_FAR *ppvObject)
+HRESULT STDMETHODCALLTYPE XmlLiteWriter::QueryInterface(REFIID riid, _COM_Outptr_ void **ppvObject)
 {
     *ppvObject = nullptr;
     return E_NOINTERFACE;

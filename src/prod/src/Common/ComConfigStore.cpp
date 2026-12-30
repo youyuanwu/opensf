@@ -4,10 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComConfigStore.h"
-#include <FabricCommon.h>
-#include <FabricCommon_.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComPointer.h"
 #include "Common/ComStringResult.h"
@@ -156,32 +153,25 @@ HRESULT STDMETHODCALLTYPE ComConfigStore::ReadString(
 
     bool isEncryptedValue = false;
     wstring strValue = store_->ReadString(wstring(section), wstring(key), isEncryptedValue);
-    *isEncrypted = isEncryptedValue ? TRUE : FALSE;
+    *isEncrypted = isEncryptedValue;
     return ComStringResult::ReturnStringResult(strValue, result);
 }
 
 BOOLEAN STDMETHODCALLTYPE ComConfigStore::get_IgnoreUpdateFailures(void)
 {
-    if (store_->GetIgnoreUpdateFailures())
-    {
-        return TRUE;
-    }
-    else
-    {
-        return FALSE;
-    }
+    return store_->GetIgnoreUpdateFailures();
 }
         
 void STDMETHODCALLTYPE ComConfigStore::set_IgnoreUpdateFailures(BOOLEAN value)
 {
-    store_->SetIgnoreUpdateFailures(value ? true : false);
+    store_->SetIgnoreUpdateFailures(value);
 }
 
 
 bool ComConfigStore::OnUpdate(std::wstring const & section, std::wstring const & key)
 {
     // Using isProcessed default as true. If the updateHandler_ is null, we should consider is processed.
-    BOOLEAN isProcessed = TRUE;
+    BOOLEAN isProcessed = true;
 
     // dispatch across COM boundry to ComProxyConfigStore instead of dispatching to base ConfigStore
     if (updateHandler_)
@@ -214,7 +204,7 @@ bool ComConfigStore::OnUpdate(std::wstring const & section, std::wstring const &
 bool ComConfigStore::CheckUpdate(wstring const & section, wstring const & key, wstring const & value, bool isEncrypted)
 {
     // Using isProcessed default as true. If the updateHandler_ is null, we should consider is processed.
-    BOOLEAN result = TRUE;
+    BOOLEAN result = true;
 
     // dispatch across COM boundry to ComProxyConfigStore instead of dispatching to base ConfigStore
     if (updateHandler_)

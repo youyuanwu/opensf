@@ -7,7 +7,7 @@
 #include <objidl.h>
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include <xmllite.h>
 #include "Common/ComPointer.h"
 #include "Common/ComProxyXmlLiteReader.h"

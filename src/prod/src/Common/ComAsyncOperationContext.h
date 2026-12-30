@@ -6,10 +6,9 @@
 #pragma once
 
 #include <memory>
-#include <FabricCommon.h>
+#include "Common/ComContracts.h"
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
