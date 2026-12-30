@@ -93,6 +93,7 @@ export namespace Common::X509FindType
     using ::Common::X509FindType::FindByThumbprint;
     using ::Common::X509FindType::Parse;
     using ::Common::X509FindType::EnumToString;
+    using ::Common::X509FindType::WriteToTextWriter;
 }
 
 export namespace Common::X509StoreLocation

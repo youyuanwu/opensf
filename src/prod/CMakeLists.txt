@@ -510,7 +510,8 @@ if(BUILD_SF_NATIVE)
         objects_FabricGateway objects_UpgradeOrchestrationService objects_Communication
         objects_ManagementSubsystem objects_InfrastructureService objects_TokenValidationService
         objects_FabricNode Fabric FabricClient FabricImageStore FabricGatewayExe
-        FabricDnsService FileStoreServiceExe FabricCSS FabricRM sfctl)
+        FabricDnsService FabricTypeHost FileStoreServiceExe FabricCSS FabricRM sfctl
+        objects_store_repairpolicy)
     if(BUILD_TESTING)
         list(APPEND value_targets FM.Test RA.Test LoadBalancing.Test Naming.Test ServiceModel.Test
             Replication.Test Client.Test ServiceGroup.Test ImageStore.Test ClusterManager.SingleNode.Test

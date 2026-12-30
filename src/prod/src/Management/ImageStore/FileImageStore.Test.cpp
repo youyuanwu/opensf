@@ -8,6 +8,7 @@
 #include "ImageStoreTypes.h"
 #include "Common/Config.h"
 #include "Common/WaitHandle.h"
+#include <kfinally.h>
 #include <winerror.h>
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
@@ -370,7 +371,7 @@ void Cases::RemoveFromReadOnlyStore()
     GenerateFile(path);
     auto const directory = StringUtility::Utf16ToUtf8(*StoreDir);
     expect(::chmod(directory.c_str(), 0500) == 0) << fatal;
-    KFinally([&] { ::chmod(directory.c_str(), 0700); });
+    auto restorePermissions = __MakeKFinally([&] { ::chmod(directory.c_str(), 0700); });
     if (::access(directory.c_str(), W_OK) == 0) return; // Privileged users can still unlink.
 
     expect(store->RemoveRemoteContent(*File1).IsError(ErrorCodeValue::AccessDenied));
@@ -390,7 +391,7 @@ void Cases::UploadFromReadOnlyWorkingDirectory()
     auto const readOnly = StringUtility::Utf16ToUtf8(*ImageCacheRoot);
     expect(::mkdir(readOnly.c_str(), 0500) == 0) << fatal;
     Directory::SetCurrentDirectory(*ImageCacheRoot);
-    KFinally([&] { Directory::SetCurrentDirectory(original); });
+    auto restoreDirectory = __MakeKFinally([&] { Directory::SetCurrentDirectory(original); });
 
     expect(imageStore->UploadContent(*File1, source, TimeSpan::FromSeconds(5), CopyFlag::Overwrite).IsSuccess()) << fatal;
     expect(File::Exists(Path::Combine(store, *File1)));

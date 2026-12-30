@@ -272,13 +272,17 @@ module-based records, including maps and records with missing trailing fields.
 
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
-strings. These call the existing JSON serializer with the supplied flags.
-KTL still requires delayed template parsing, so these modules instantiate
-the serializer operations in their interfaces rather than making importers
-parse template bodies with missing declarations. See the
+strings. These call the existing JSON serializer with the supplied flags. See the
 [endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
 
-JSON model headers use `Common/JsonReaderHelper.h` for the visitors.
+JSON model headers include `Common/Serializable.h` for the property macros
+and `import opensf.common.json;` before expanding them. The module supplies
+`JsonHelper`, `JsonReaderVisitor`, `JsonWriterVisitor` and the SDK enum
+serializers. Import `opensf.fabrictypes.internal` explicitly if the model
+uses internal SDK declarations. Include `Common/SizeEstimatorHelper.h` for
+dynamic size macros. `check_modules.py` keeps the visitor and enum headers
+private to the JSON provider and rejects KTL headers there.
+
 `opensf.common.json.interfaces` supplies the reader and writer interfaces
 and token enum without exposing COM implementation headers. The JSON and
 XML interfaces use `IUnknown` and explicit UUIDs, not RPC stubs. Keep the

@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/ServiceInfoUtility.h"
 #include "Common/ComUnknownBase.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceGroup.Runtime.h"

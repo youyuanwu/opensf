@@ -1,6 +1,8 @@
 module;
 
 #include <memory>
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 using std::make_unique;
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
@@ -12,11 +14,13 @@ import opensf.fabricruntime.internal;
 #include "Common/ComUnknownBase.h"
 #include "Common/CommonEventSource.h"
 #include "Common/CryptoUtility.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
+import opensf.fabrictypes.internal;
+#include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Sid.h"
 #include "Common/SecurityConfig.h"
@@ -83,6 +87,7 @@ export namespace Common
         using ::Common::X509FindType::Enum;
         using ::Common::X509FindType::FindByThumbprint;
         using ::Common::X509FindType::ToPublic;
+        using ::Common::X509FindType::WriteToTextWriter;
     }
 
     namespace X509StoreLocation

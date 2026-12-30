@@ -2,10 +2,10 @@
 
 #include <unordered_set>
 #include "Common/DateTime.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/Global.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/Constants.h"
 

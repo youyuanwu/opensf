@@ -5,6 +5,8 @@
 
 #pragma once 
 
+import opensf.fabrictypes.internal;
+
 namespace ServiceModel
 {
     class AttributeList

@@ -5,10 +5,10 @@
 
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/EnumTrace.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextTraceComponent.h"

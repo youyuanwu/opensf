@@ -267,7 +267,6 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/tracing.cppm")
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm"
         PROPERTIES COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"

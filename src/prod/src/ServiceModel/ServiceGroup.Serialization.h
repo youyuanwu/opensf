@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <opensf/guid.h>
+
 namespace ServiceModel
 {
     class CServiceGroupMemberLoadMetricDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable

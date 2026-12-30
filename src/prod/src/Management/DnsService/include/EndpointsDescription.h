@@ -6,7 +6,8 @@
 #pragma once
 
 #include <map>
-#include "Common/JsonReaderHelper.h"
+#include "Common/Serializable.h"
+import opensf.common.json;
 
 namespace DNS
 {

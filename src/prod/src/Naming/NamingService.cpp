@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <sal.h>
+#include <Unknwn.h>
 import opensf.fabricruntime;
 #include "MessageTypes.h"
 #include "ServiceAdminTypes.h"

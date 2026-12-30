@@ -14,10 +14,9 @@
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/JsonReader.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonReaderWriter.h"
-#include "Common/JsonWriter.h"
 #include "Common/Serializable.h"
+import opensf.common.json;
+#include "Common/JsonWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/Types.h"
 #include "Common/Uri.h"

@@ -6,7 +6,8 @@
 #include "Common/ConfigSettings.h"
 #include "Common/CryptoUtility.h"
 #include "Common/ComUnknownBase.h"
-#include "Common/JsonReaderHelper.h"
+#include "Common/Serializable.h"
+import opensf.common.json;
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceGroup.ReplicatorSettings.h"

@@ -313,6 +313,7 @@ export namespace ServiceModel::GrantAccessType
 {
     using ::ServiceModel::GrantAccessType::Enum;
     using enum ::ServiceModel::GrantAccessType::Enum;
+    using ::ServiceModel::GrantAccessType::WriteToTextWriter;
 }
 
 export namespace ServiceModel::HostIsolationMode

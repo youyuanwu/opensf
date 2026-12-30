@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <winerror.h>
+#include <Unknwn.h>
 import opensf.fabricruntime;
 #include "SubsystemTypes.h"
 #include "Common/ActivityDescription.h"

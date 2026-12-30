@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include "Common/NamingUri.h"
+
 #define DECLARE_NAMES( ServiceName ) \
     static Common::GlobalWString Internal##ServiceName##Name; \
     static Common::GlobalWString Public##ServiceName##Name; \

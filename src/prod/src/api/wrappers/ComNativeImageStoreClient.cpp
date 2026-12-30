@@ -10,7 +10,8 @@ import opensf.fabricimagestore.internal;
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricSerialization.h"
-#include "Common/JsonReaderHelper.h"
+#include "Common/Serializable.h"
+import opensf.common.json;
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ProgressUnitType.h"
 #include "ServiceModel/StringList.h"

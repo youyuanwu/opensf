@@ -67,7 +67,8 @@ module;
 #include "Common/ComStringResult.h"
 #include "Common/ComCompletedAsyncOperationContext.h"
 using std::make_unique;
-#include "Common/JsonReaderHelper.h"
+#include "Common/Serializable.h"
+import opensf.common.json;
 #include "Common/DesktopHandle.h"
 #include "Common/JobHandle.h"
 #include "Common/WorkstationHandle.h"
@@ -490,6 +491,7 @@ export namespace Common::X509FindType
     using ::Common::X509FindType::Enum;
     using enum ::Common::X509FindType::Enum;
     using ::Common::X509FindType::Parse;
+    using ::Common::X509FindType::WriteToTextWriter;
 }
 
 export namespace Common::X509StoreLocation

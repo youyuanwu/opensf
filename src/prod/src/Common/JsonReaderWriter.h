@@ -10,7 +10,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include <ktl.h>
 #include <stddef.h>
 #include "Common/BoundedString.h"
 #include "Common/ByteBuffer.h"

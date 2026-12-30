@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ByteBufferTypes.h"
+
 namespace Naming
 {
     class ServiceUpdateDescription : public Common::IFabricJsonSerializable, public Serialization::FabricSerializable

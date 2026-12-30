@@ -8,9 +8,9 @@ module;
 #include "api/wrappers/ComAgentTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/TimeSpan.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/FabricSerialization.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/ScopedHeap.h"
 #include "Common/XmlFwd.h"
 #include "ServiceModel/Constants.h"

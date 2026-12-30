@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ByteBufferTypes.h"
+
 namespace Reliability
 {
     class ServiceDescription : public Serialization::FabricSerializable

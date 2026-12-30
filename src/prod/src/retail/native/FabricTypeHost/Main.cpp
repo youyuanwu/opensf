@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Global.h"
 #include "Common/RealConsole.Linux.h"
 #include "Common/ProcessTerminationService.h"
 #include "StatelessHostTypes.h"
@@ -12,6 +13,7 @@
 #endif
 
 import std;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace std;

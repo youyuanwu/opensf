@@ -565,7 +565,7 @@ def main():
     scanned = 0
     errors = []
     seen = set()
-    tracked_imports = {name: set() for name in (*SDK_IMPORTS, "opensf.common.serialization")}
+    tracked_imports = {name: set() for name in (*SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json")}
     module_files = {}
     native_values = set()
     for entry in commands:
@@ -713,6 +713,12 @@ def main():
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)
+        if source.as_posix().endswith("/common/json.cppm"):
+            forbidden += ("/ktl.h", "/linuxinc/kstatus.h")
+        else:
+            forbidden += ("/Common/JsonReaderHelper.h", "/Common/JsonReaderWriter.h", "/Common/EnumJsonSerializer.h")
+            if source.name != "JsonBackend.cpp":
+                forbidden += ("/Common/JsonBackend.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
             if target != "opensf_common_json_interfaces_module":

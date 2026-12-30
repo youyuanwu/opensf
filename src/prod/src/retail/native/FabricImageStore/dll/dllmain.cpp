@@ -6,6 +6,7 @@
 #include <sal.h>
 #include <ComMethods.h>
 #include <winerror.h>
+#include <Unknwn.h>
 import opensf.fabricimagestore.internal;
 #include "Management/ImageStore/NativeStoreTypes.h"
 #include "Naming/GatewayClientTypes.h"

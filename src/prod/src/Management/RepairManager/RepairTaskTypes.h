@@ -1,9 +1,10 @@
 #pragma once
 
 import opensf.fabrictypes.internal;
-#include "Common/EnumJsonSerializer.h"
+#include "Common/DateTime.h"
+#include "Common/Serializable.h"
 #include "Common/FabricSerialization.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
 #include "ServiceModel/Constants.h"

@@ -1,11 +1,12 @@
 #pragma once
 
 #include "Common/ActivityDescription.h"
-#include "Common/EnumJsonSerializer.h"
+#include "Common/Serializable.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
+import opensf.fabrictypes.internal;
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
 #include "Common/TextTraceComponent.h"

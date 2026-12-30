@@ -5,6 +5,7 @@
 
 #include <sal.h>
 #include <winerror.h>
+#include <Unknwn.h>
 import opensf.fabricruntime;
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"

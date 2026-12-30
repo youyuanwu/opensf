@@ -343,10 +343,8 @@
 
 // Json serialization
 #include "Common/Serializable.h"
-#include "Common/EnumJsonSerializer.h"
 #include "Common/JsonInterface.h"
-#include "Common/JsonReaderWriter.h"
-#include "Common/JsonReaderHelper.h"
+import opensf.common.json;
 #include "Common/JsonWriter.h"
 #include "Common/JsonReader.h"
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FabricClientTypes.h"
+#include "Common/ParameterValidator.h"
 #include "api/definitions/IClientFactory.h"
 #include "ClientFactory.h"
 

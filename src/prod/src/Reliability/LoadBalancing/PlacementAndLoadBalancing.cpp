@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <algorithm>
 #include "EngineTypes.h"
 #include "Common/AsyncOperation.h"
 #include "DiagnosticTypes.h"
