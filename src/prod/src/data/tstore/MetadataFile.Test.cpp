@@ -26,10 +26,10 @@ namespace TStoreTests
     {
         MetadataFileTest()
         {
-            NTSTATUS status;
-            status = KtlSystem::Initialize(FALSE, &ktlSystem_);
+            ktl::StatusCode status;
+            status = KtlSystem::Initialize(false, &ktlSystem_);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-            ktlSystem_->SetStrictAllocationChecks(TRUE);
+            ktlSystem_->SetStrictAllocationChecks(true);
         }
 
         ~MetadataFileTest()
@@ -50,7 +50,7 @@ namespace TStoreTests
             int stateProviderId = 1;
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
-            NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
+            ktl::StatusCode status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
@@ -66,7 +66,7 @@ namespace TStoreTests
            KAllocator& allocator = MetadataFileTest::GetAllocator();
 
            BlockHandle::SPtr blockHandle = nullptr;
-           NTSTATUS status = BlockHandle::Create(0, 0, allocator, blockHandle);
+           ktl::StatusCode status = BlockHandle::Create(0, 0, allocator, blockHandle);
            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataManagerFileProperties::SPtr metadataManagerFilePropertiesSPtr = nullptr;
@@ -125,7 +125,7 @@ namespace TStoreTests
 
             FileMetadata::SPtr fileMeta = nullptr;
             KString::SPtr fileNameSPtr = nullptr;
-            NTSTATUS status = KString::Create(fileNameSPtr, allocator, L"test1");
+            ktl::StatusCode status = KString::Create(fileNameSPtr, allocator, L"test1");
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = FileMetadata::Create(1, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMeta);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));

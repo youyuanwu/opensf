@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricServiceCommunication_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ScopedHeap.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "Transport/Message.h"
 #include "api/wrappers/TcpServiceMessageHeaders.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"
@@ -83,11 +82,11 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     return S_OK;
 }
 
-void ComFabricServiceCommunicationMessage::SetHeaderBuffer(__in vector<::byte> const & vector)
+void ComFabricServiceCommunicationMessage::SetHeaderBuffer(vector<::byte> const & vector)
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
     ULONG const initDataSize = static_cast<const ULONG>(vector.size());
-    auto initData = heap_.AddArray<BYTE>(initDataSize);
+    auto initData = heap_.AddArray<std::uint8_t>(initDataSize);
     for (size_t i = 0; i < initDataSize; i++)
     {
         initData[i] = vector[i];
@@ -97,7 +96,7 @@ void ComFabricServiceCommunicationMessage::SetHeaderBuffer(__in vector<::byte> c
     headers_->BufferSize = initDataSize;
 }
 
-void ComFabricServiceCommunicationMessage::SetBodyBuffer(__in vector<Common::const_buffer> const & body)
+void ComFabricServiceCommunicationMessage::SetBodyBuffer(vector<Common::const_buffer> const & body)
 {
     size_t size = 0;
     for (auto const & buffer : body)

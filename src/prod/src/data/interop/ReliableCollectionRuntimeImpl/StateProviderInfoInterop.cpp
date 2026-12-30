@@ -1,4 +1,7 @@
 #include "RuntimeApiTypes.h"
+#include "AllocationTags.h"
+#include "data/txnreplicator/statemanager/MetadataTypes.h"
+#include "data/common/DataCommon.h"
 #include "StateProviderInfo.h"
 
 using namespace Data::Interop;

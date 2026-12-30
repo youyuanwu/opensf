@@ -6,7 +6,6 @@
 #include "RuntimeApiTypes.h"
 
 import std;
-import opensf.common.tracing;
 #pragma warning(disable : 4100)  
 
 /*

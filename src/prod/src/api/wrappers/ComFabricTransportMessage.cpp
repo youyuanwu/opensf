@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/ScopedHeap.h"
 #include "Common/Throw.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "Transport/Message.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"
@@ -135,7 +134,7 @@ void ComFabricTransportMessage::SetBuffers(ULONG headerSize)
         //Case where complete header is in single buffer.
         if(headerSize <= bufferSize)
         {
-            header_->Buffer = const_cast<BYTE*>(bodybuffers[0].data());
+            header_->Buffer = const_cast<std::uint8_t*>(bodybuffers[0].data());
             header_->BufferSize = headerSize;
             if (headerSize < bufferSize)
             {
@@ -177,7 +176,7 @@ void ComFabricTransportMessage::SetBuffers(ULONG headerSize)
     
 }
 
-void ComFabricTransportMessage::SetBodyBuffer(__in vector<Common::const_buffer> const & body,size_t bufferIndex,ULONG bytesReadFromFirstBuffer)
+void ComFabricTransportMessage::SetBodyBuffer(vector<Common::const_buffer> const & body,size_t bufferIndex,ULONG bytesReadFromFirstBuffer)
 {
     auto bodyBufferSize = body.size() - bufferIndex;
     this->bodybuffer_ = heap_.AddArray<FABRIC_TRANSPORT_MESSAGE_BUFFER>(bodyBufferSize);
@@ -187,7 +186,7 @@ void ComFabricTransportMessage::SetBodyBuffer(__in vector<Common::const_buffer> 
         auto currentbuffer = body[i];
         if (i == bufferIndex) currentbuffer += bytesReadFromFirstBuffer;
         coding_error_assert(std::in_range<ULONG>(currentbuffer.size()));
-        this->bodybuffer_[index].Buffer = const_cast<BYTE*>(currentbuffer.data());
+        this->bodybuffer_[index].Buffer = const_cast<std::uint8_t*>(currentbuffer.data());
         this->bodybuffer_[index].BufferSize = static_cast<ULONG>(currentbuffer.size());
         index++;
     }

@@ -17,8 +17,10 @@
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueThreads.h"
 #include "Common/RwLock.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
+#endif
 
 namespace Common
 {

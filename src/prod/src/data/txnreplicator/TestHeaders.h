@@ -6,9 +6,9 @@
 #pragma once
 
 #define TR_TEST_TRACE_BEGIN(testName) \
-        NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem_); \
+        ktl::StatusCode status = KtlSystem::Initialize(false, &underlyingSystem_); \
         ASSERT_IFNOT(ktl::status::succeeded(status), "Status not success: {0}", status); \
-        underlyingSystem_->SetStrictAllocationChecks(TRUE); \
+        underlyingSystem_->SetStrictAllocationChecks(true); \
         KAllocator & allocator = underlyingSystem_->NonPagedAllocator(); \
         Trace.WriteWarning(TraceComponent, "Begin Test Case: {0}", testName); \
         KFinally([&]() { Trace.WriteWarning(TraceComponent, "Finishing Test Case {0}", testName); KtlSystem::Shutdown(); }); \

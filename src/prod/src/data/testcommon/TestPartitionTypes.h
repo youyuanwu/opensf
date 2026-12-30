@@ -1,7 +1,5 @@
 #pragma once
 
-#include <KComAdapter.h>
-
 #include "data/txnreplicator/common/TransactionTypes.h"
 #include "Common/Random.h"
 #include "Common/Directory.h"
@@ -16,9 +14,6 @@ namespace Data
     using ::_delete;
 }
 
-#include "ComAsyncOperationCallbackTestHelper.h"
-#include "TestComStatefulServicePartition.h"
-#include "TestComCodePackageActivationContext.h"
 #include "TestStatefulServicePartition.h"
 #include "TestRuntimeFolders.h"
 #include "FileFormatTestHelper.h"

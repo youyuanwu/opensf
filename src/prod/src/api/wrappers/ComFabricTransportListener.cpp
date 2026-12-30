@@ -3,12 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComStringResult.h"
 #include "api/definitions/IServiceCommunicationListener.h"
 #include "api/wrappers/ComFabricTransportListener.h"
 
@@ -33,7 +29,7 @@ class ComFabricTransportListener::OpenOperationContext
         ComAsyncOperationContext)
 
 public:
-    OpenOperationContext(__in ComFabricTransportListener & owner)
+    OpenOperationContext(ComFabricTransportListener & owner)
         : ComAsyncOperationContext(),
         owner_(owner)
     {
@@ -44,7 +40,7 @@ public:
     }
 
     HRESULT Initialize(
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
@@ -63,7 +59,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
+    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
     {
         if (context == NULL || serviceAddress == NULL)
         {
@@ -126,7 +122,7 @@ public ComAsyncOperationContext
         ComAsyncOperationContext)
 
 public:
-    CloseOperationContext(__in ComFabricTransportListener & owner)
+    CloseOperationContext(ComFabricTransportListener & owner)
         : ComAsyncOperationContext(),
         owner_(owner)
     {
@@ -137,7 +133,7 @@ public:
     }
 
     HRESULT Initialize(
-        __in IFabricAsyncOperationCallback * callback)
+        IFabricAsyncOperationCallback * callback)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
@@ -156,7 +152,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static HRESULT End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) 
         {

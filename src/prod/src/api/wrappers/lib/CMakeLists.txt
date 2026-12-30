@@ -175,6 +175,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_ApiWrappers PRIVATE SfApiModules)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/agents.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/clientresults.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES

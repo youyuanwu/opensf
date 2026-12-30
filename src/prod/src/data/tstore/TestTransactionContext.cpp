@@ -20,12 +20,12 @@ TestTransactionContext::~TestTransactionContext()
 }
 
 TestTransactionContext::TestTransactionContext(
-    __in LONG64 seqeunceNumber,
-    __in_opt Data::Utilities::OperationData const * const metadata,
-    __in_opt Data::Utilities::OperationData const * const undo,
-    __in_opt Data::Utilities::OperationData const * const redo,
-    __in_opt TxnReplicator::OperationContext const * const operationContext,
-    __in_opt LONG64 stateProviderId)
+    std::int64_t seqeunceNumber,
+    Data::Utilities::OperationData const * const metadata,
+    Data::Utilities::OperationData const * const undo,
+    Data::Utilities::OperationData const * const redo,
+    TxnReplicator::OperationContext const * const operationContext,
+    std::int64_t stateProviderId)
     :metaData_(metadata),
     sequenceNumber_(seqeunceNumber),
     undo_(undo),

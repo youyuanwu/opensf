@@ -25,8 +25,8 @@ ComServiceEndpointsVersion::ComServiceEndpointsVersion(IServiceEndpointsVersionP
 }
 
 HRESULT STDMETHODCALLTYPE ComServiceEndpointsVersion::Compare(
-    __in /* [in] */ IFabricServiceEndpointsVersion * other,
-    __out /* [out, retval] */ LONG * result)
+    /* [in] */ IFabricServiceEndpointsVersion * other,
+    /* [out, retval] */ LONG * result)
 {
     if (other == NULL || result == NULL) { return E_POINTER; }
 

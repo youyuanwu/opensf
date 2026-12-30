@@ -32,8 +32,8 @@ namespace Api
         FABRIC_ENUMERATION_STATUS STDMETHODCALLTYPE get_EnumerationStatus(void);
 
         HRESULT STDMETHODCALLTYPE GetNames(
-            __out ULONG * itemCount,
-            __out FABRIC_URI const ** bufferedItems);
+            ULONG * itemCount,
+            FABRIC_URI const ** bufferedItems);
 
     private:
         Naming::EnumerateSubNamesResult enumerationResult_;

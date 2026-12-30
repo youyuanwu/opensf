@@ -3,15 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/StringUtility.h"
 #include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
-#include "Common/Socket.h"
-#include "Common/ParameterValidator.h"
 #include "api/definitions/IServiceCommunicationListenerFactory.h"
-#include "Common/BatchJobQueue.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
 #include "api/wrappers/ComFabricTransportListener.h"
@@ -40,13 +36,13 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
 
 
 /* [entry] */ HRESULT ComFabricTransportListenerFactory::CreateFabricTransportListener(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in const FABRIC_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in const FABRIC_TRANSPORT_LISTEN_ADDRESS * address,
-    /* [in] */ __RPC__in  IFabricTransportMessageHandler *clientRequestHandler,
-    /* [in] */ __RPC__in  IFabricTransportConnectionHandler *clientConnectionHandler,
-    /* [in] */ __RPC__in  IFabricTransportMessageDisposer *disposeProcessor,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricTransportListener ** listener)
+    /* [in] */ REFIID riid,
+    /* [in] */ const FABRIC_TRANSPORT_SETTINGS *settings,
+    /* [in] */ const FABRIC_TRANSPORT_LISTEN_ADDRESS * address,
+    /* [in] */ IFabricTransportMessageHandler *clientRequestHandler,
+    /* [in] */ IFabricTransportConnectionHandler *clientConnectionHandler,
+    /* [in] */ IFabricTransportMessageDisposer *disposeProcessor,
+    /* [out, retval] */ IFabricTransportListener ** listener)
 {
     if (riid != IID_IFabricTransportListener) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (listener == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

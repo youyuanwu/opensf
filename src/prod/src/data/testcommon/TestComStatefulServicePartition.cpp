@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "TestPartitionTypes.h"
+#include "ComTestPartitionTypes.h"
 
 import std;
 import opensf.common.tracing;

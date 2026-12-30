@@ -1,5 +1,5 @@
 #include "data/tstore/StoreTestTypes.h"
-#include <SfStatus.h>
+#include "data/utilities/StatusConverter.h"
 #include "data/reliableconcurrentqueue/QueueInterfaces.h"
 #include "data/reliableconcurrentqueue/ConcurrentQueue.h"
 
@@ -17,12 +17,12 @@ namespace
         expect(ktl::status::succeeded(List::Create(allocator, list))) << fatal;
         expect(list->TryAdd(1, 10)) << fatal;
         // TryUpdate holds the node lock while checking the caller's predicate.
-        auto compare = [&](ULONG current, ULONG expected) {
-            ULONG observed = 0;
+        auto compare = [&](std::uint32_t current, std::uint32_t expected) {
+            std::uint32_t observed = 0;
             return list->TryGetValue(1, observed) && observed == current && current == expected;
         };
         expect(list->TryUpdate(1, 20, 10, compare));
-        ULONG value = 0;
+        std::uint32_t value = 0;
         expect(list->TryGetValue(1, value) && value == 20);
         expect(list->TryAdd(3, 30) && list->TryAdd(2, 25));
         expect(list->TryRemove(2, value) && value == 25);
@@ -36,7 +36,7 @@ namespace
         {
             using namespace Data::TStore;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto& allocator = system->NonPagedAllocator();
             KGuid id;
@@ -64,7 +64,7 @@ namespace
         {
             using namespace Data::TStore;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto& allocator = system->NonPagedAllocator();
             KGuid id;
@@ -76,7 +76,7 @@ namespace
             item->AcquireLock();
             item->SetInUse(true);
             item->SetIsInMemory(true);
-            constexpr LONG64 offset = (1LL << 61) - 1;
+            constexpr std::int64_t offset = (1LL << 61) - 1;
             item->SetOffset(offset, *trace);
             expect(item->GetLockBit() && item->GetInUse() && item->IsInMemory());
             item->SetIsInMemory(false);
@@ -88,13 +88,13 @@ namespace
         "StoreConcurrency/ConcurrentQueuePublishesValuesAcrossSlotReuse"_test = []
         {
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
-            using Segment = Data::Collections::ConcurrentQueueSegment<LONG64>;
+            using Segment = Data::Collections::ConcurrentQueueSegment<std::int64_t>;
             Segment::SPtr queue;
             expect(ktl::status::succeeded(Segment::Create(system->NonPagedAllocator(), 8, queue))) << fatal;
-            constexpr LONG64 count = 2048;
-            auto produce = [&](LONG64 first) {
+            constexpr std::int64_t count = 2048;
+            auto produce = [&](std::int64_t first) {
                 for (auto i = first; i <= count; i += 2)
                 {
                     while (!queue->TryEnqueue(i)) { std::this_thread::yield(); }
@@ -103,9 +103,9 @@ namespace
             std::jthread odd(produce, 1);
             std::jthread even(produce, 2);
             std::array<bool, count + 1> seen{};
-            for (LONG64 i = 0; i < count; ++i)
+            for (std::int64_t i = 0; i < count; ++i)
             {
-                LONG64 value = 0;
+                std::int64_t value = 0;
                 while (!queue->TryDequeue(value)) { std::this_thread::yield(); }
                 expect(value > 0 && value <= count && !seen[value]) << fatal;
                 seen[value] = true;
@@ -134,22 +134,22 @@ namespace
                 }
             };
             ktl::SyncAwait(manager->AcquirePrimeLockAsync(LockMode::Shared, Common::TimeSpan::Zero));
-            expectFailure(SF_STATUS_TIMEOUT);
+            expectFailure(StatusConverter::Timeout);
             manager->ReleasePrimeLock(LockMode::Shared);
             ktl::SyncAwait(manager->CloseAsync());
-            expectFailure(SF_STATUS_OBJECT_CLOSED);
+            expectFailure(StatusConverter::ObjectClosed);
         };
 
         "StoreConcurrency/UpdateLocksAreDirectionalAndRecomputeOnRelease"_test = []
         {
             using namespace Data::Utilities;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             LockManager::SPtr manager;
             expect(ktl::status::succeeded(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
             ktl::SyncAwait(manager->OpenAsync());
-            auto acquire = [&](LONG64 owner, LockMode::Enum mode) {
+            auto acquire = [&](std::int64_t owner, LockMode::Enum mode) {
                 return ktl::SyncAwait(manager->AcquireLockAsync(owner, 7, mode, Common::TimeSpan::Zero));
             };
             auto shared = acquire(1, LockMode::Shared);
@@ -185,7 +185,7 @@ namespace
         {
             using namespace Data::Utilities;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto& allocator = system->NonPagedAllocator();
             LockManager::SPtr manager;
@@ -195,7 +195,7 @@ namespace
             auto& resource = entry->ResourceControlBlock;
             auto const waitingCapacity = resource.WaitingQueue.capacity();
             auto const grantedCapacity = resource.GrantedList.capacity();
-            for (LONG64 owner = 1; owner <= 16; ++owner)
+            for (std::int64_t owner = 1; owner <= 16; ++owner)
             {
                 LockControlBlock::SPtr reader;
                 expect(ktl::status::succeeded(LockControlBlock::Create(*manager, owner, 7, LockMode::Shared,
@@ -214,12 +214,12 @@ namespace
         {
             using namespace Data::Utilities;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             LockManager::SPtr manager;
             expect(ktl::status::succeeded(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
             ktl::SyncAwait(manager->OpenAsync());
-            auto acquire = [&](LONG64 owner, LockMode::Enum mode) {
+            auto acquire = [&](std::int64_t owner, LockMode::Enum mode) {
                 return manager->AcquireLockAsync(owner, 7, mode, Common::TimeSpan::FromSeconds(5));
             };
             auto first = ktl::SyncAwait(acquire(1, LockMode::Shared));
@@ -246,7 +246,7 @@ namespace
         {
             using namespace Data::Utilities;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             LockManager::SPtr manager;
             expect(ktl::status::succeeded(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
@@ -269,7 +269,7 @@ namespace
         {
             using namespace Data::Utilities;
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto& allocator = system->NonPagedAllocator();
             LockManager::SPtr manager;
@@ -306,10 +306,10 @@ namespace
 
             // A grant arriving after close must be returned to the manager.
             expect(manager->ReleaseLock(*blocker) == UnlockStatus::Success);
-            NTSTATUS status = STATUS_SUCCESS;
+            ktl::StatusCode status = STATUS_SUCCESS;
             try { ktl::SyncAwait(pending); }
             catch (ktl::Exception const& e) { status = e.GetStatus(); }
-            expect(status == SF_STATUS_TRANSACTION_ABORTED);
+            expect(status == StatusConverter::TransactionAborted);
             auto afterClose = ktl::SyncAwait(manager->AcquireLockAsync(2, 8, LockMode::Exclusive, Common::TimeSpan::Zero));
             expect(afterClose->GetStatus() == LockStatus::Granted);
             expect(manager->ReleaseLock(*afterClose) == UnlockStatus::Success);
@@ -319,21 +319,21 @@ namespace
         "StoreConcurrency/WriteSetUsesValueEqualityAndSnapshotsSortedKeys"_test = []
         {
             KtlSystem* system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto& allocator = system->NonPagedAllocator();
             Data::Utilities::KStringComparer::SPtr comparer;
             expect(ktl::status::succeeded(Data::Utilities::KStringComparer::Create(allocator, comparer))) << fatal;
             using WriteSet = Data::TStore::WriteSetStoreComponent<KString::SPtr, int>;
             WriteSet::SPtr writes;
-            auto hash = +[](KString::SPtr const&) -> ULONG { return 1; };
+            auto hash = +[](KString::SPtr const&) -> std::uint32_t { return 1; };
             expect(ktl::status::succeeded(WriteSet::Create(hash, *comparer, allocator, writes))) << fatal;
-            auto key = [&](LPCWSTR text) {
+            auto key = [&](wchar_t const * text) {
                 KString::SPtr result;
                 expect(ktl::status::succeeded(KString::Create(result, allocator, text))) << fatal;
                 return result;
             };
-            auto add = [&](LPCWSTR text, LONG64 version, int value, bool idempotent = true) {
+            auto add = [&](wchar_t const * text, std::int64_t version, int value, bool idempotent = true) {
                 using Item = Data::TStore::InsertedVersionedItem<int>;
                 Item::SPtr item;
                 expect(ktl::status::succeeded(Item::Create(allocator, item))) << fatal;
@@ -361,7 +361,7 @@ namespace
         "StoreConcurrency/CheckpointWaitsForLastReaderOfEachVersion"_test = []
         {
             KtlSystem * system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             auto& allocator = system->NonPagedAllocator();
             KGuid id;
@@ -370,10 +370,10 @@ namespace
             TStoreTests::MockTransactionalReplicator::SPtr replicator;
             expect(ktl::status::succeeded(TStoreTests::MockTransactionalReplicator::Create(allocator, false, replicator))) << fatal;
             replicator->Initialize(*trace);
-            for (LONG64 version : {10, 10, 20, 40})
+            for (std::int64_t version : {10, 10, 20, 40})
             {
                 replicator->CommitSequenceNumber = version;
-                LONG64 observed = 0;
+                std::int64_t observed = 0;
                 expect(ktl::status::succeeded(ktl::SyncAwait(replicator->RegisterAsync(observed)))) << fatal;
                 expect(observed == version);
             }
@@ -406,16 +406,16 @@ namespace
         "StoreConcurrency/SkipListUpdateCanReadTheSameNode"_test = []
         {
             KtlSystem * system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
-            CheckRecursiveUpdate<Data::Utilities::ConcurrentSkipList<ULONG, ULONG>>(system->NonPagedAllocator());
-            CheckRecursiveUpdate<Data::TStore::FastSkipList<ULONG, ULONG>>(system->NonPagedAllocator());
+            CheckRecursiveUpdate<Data::Utilities::ConcurrentSkipList<std::uint32_t, std::uint32_t>>(system->NonPagedAllocator());
+            CheckRecursiveUpdate<Data::TStore::FastSkipList<std::uint32_t, std::uint32_t>>(system->NonPagedAllocator());
         };
 
         "StoreConcurrency/ConcurrentKeyBatchesReplaceInitialEstimate"_test = []
         {
             KtlSystem * system = nullptr;
-            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
             KFinally([&] { system->Shutdown(); });
             Data::TStore::KeySizeEstimator::SPtr estimator;
             expect(ktl::status::succeeded(Data::TStore::KeySizeEstimator::Create(system->NonPagedAllocator(), estimator))) << fatal;

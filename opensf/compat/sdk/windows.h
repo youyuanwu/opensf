@@ -2,7 +2,7 @@
 
 // Source and binary contracts for the Linux build of the Fabric SDK.
 // No Windows system calls are provided here.
-#include <FabricAbi.h>
+#include <ComMethods.h>
 #include <HandleValues.h>
 #include <sal.h>
 #include <winerror.h>
@@ -15,12 +15,10 @@ extern "C++" inline int IsEqualGUID(REFGUID left, REFGUID right)
 {
     return left == right;
 }
-#define REFIID const IID &
 #define REFCLSID const CLSID &
 #else
 #define EXTERN_C extern
 #define REFGUID const GUID *
-#define REFIID const IID *
 #define REFCLSID const CLSID *
 #endif
 
@@ -47,11 +45,6 @@ extern "C++" inline int IsEqualGUID(REFGUID left, REFGUID right)
 #define C_ASSERT(expr) static_assert(expr, #expr)
 
 #define interface struct
-#define STDMETHODCALLTYPE __cdecl
-#define STDMETHODIMP HRESULT STDMETHODCALLTYPE
-#define STDMETHODIMP_(type) type STDMETHODCALLTYPE
-#define STDMETHOD(method) virtual HRESULT STDMETHODCALLTYPE method
-#define STDMETHOD_(type, method) virtual type STDMETHODCALLTYPE method
 #define STDAPI EXTERN_C HRESULT STDMETHODCALLTYPE
 #define COM_NO_WINDOWS_H
 #define DEFINE_GUID(name, ...) EXTERN_C const GUID name

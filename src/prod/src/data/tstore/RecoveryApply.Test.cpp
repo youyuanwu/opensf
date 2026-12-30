@@ -20,7 +20,7 @@ namespace TStoreTests
       RecoveryApplyTest()
       {
          Setup();
-         NTSTATUS status = TestStateSerializer<int>::Create(GetAllocator(), serializerSPtr_);
+         ktl::StatusCode status = TestStateSerializer<int>::Create(GetAllocator(), serializerSPtr_);
          Diagnostics::Validate(status);
       }
 
@@ -30,7 +30,7 @@ namespace TStoreTests
          Cleanup();
       }
 
-      OperationData::SPtr GetBytes(__in int& value)
+      OperationData::SPtr GetBytes(int& value)
       {
          Utilities::BinaryWriter binaryWriter(GetAllocator());
          serializerSPtr_->Write(value, binaryWriter);
@@ -72,7 +72,7 @@ namespace TStoreTests
           co_return;
       }
 
-      ktl::Awaitable<void> RecoverAddAsync(int key, int value, LONG64 commitLSN = -1)
+      ktl::Awaitable<void> RecoverAddAsync(int key, int value, std::int64_t commitLSN = -1)
       {
           KAllocator& allocator = GetAllocator();
 
@@ -84,7 +84,7 @@ namespace TStoreTests
           tx->CommitSequenceNumber = commitLSN;
 
           KSharedPtr<MetadataOperationDataKV<int, int> const> metadataCSPtr = nullptr;
-          NTSTATUS status = MetadataOperationDataKV<int, int>::Create(
+          ktl::StatusCode status = MetadataOperationDataKV<int, int>::Create(
              key,
              value,
              Constants::SerializedVersion,
@@ -116,7 +116,7 @@ namespace TStoreTests
           co_return;
       }
 
-      ktl::Awaitable<void> RecoverUpdateAsync(int key, int value, LONG64 commitLSN = -1)
+      ktl::Awaitable<void> RecoverUpdateAsync(int key, int value, std::int64_t commitLSN = -1)
       {
           KAllocator& allocator = GetAllocator();
           
@@ -127,7 +127,7 @@ namespace TStoreTests
           tx->CommitSequenceNumber = commitLSN;
 
           KSharedPtr<MetadataOperationDataKV<int, int> const> metadataCSPtr = nullptr;
-          NTSTATUS status = MetadataOperationDataKV<int, int>::Create(
+          ktl::StatusCode status = MetadataOperationDataKV<int, int>::Create(
              key,
              value,
              Constants::SerializedVersion,
@@ -159,7 +159,7 @@ namespace TStoreTests
           co_return;
       }
 
-      ktl::Awaitable<void> RecoverRemoveAsync(int key, LONG64 commitLSN = -1)
+      ktl::Awaitable<void> RecoverRemoveAsync(int key, std::int64_t commitLSN = -1)
       {
           KAllocator& allocator = GetAllocator();
           
@@ -170,7 +170,7 @@ namespace TStoreTests
           tx->CommitSequenceNumber = commitLSN;
 
           KSharedPtr<MetadataOperationDataK<int> const> metadataCSPtr = nullptr;
-          NTSTATUS status = MetadataOperationDataK<int>::Create(
+          ktl::StatusCode status = MetadataOperationDataK<int>::Create(
              key,
              Constants::SerializedVersion,
              StoreModificationType::Enum::Remove,
@@ -341,7 +341,7 @@ namespace TStoreTests
 
             co_await CheckpointAndRecoverAsync();
 
-            for (ULONG32 i = 0; i < 81; i++)
+            for (std::uint32_t i = 0; i < 81; i++)
             {
                 switch (i % 3)
                 {
@@ -359,7 +359,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed_Test()
         {
-            LONG32 numItems = 100;
+            std::int32_t numItems = 100;
         
             for (int i = numItems - 1; i >= 0; i--)
             {
@@ -469,7 +469,7 @@ namespace TStoreTests
             co_await AddKeyAsync(1, 1);
             co_await CheckpointAndRecoverAsync();
 
-            LONG64 checkpointLSN;
+            std::int64_t checkpointLSN;
             Diagnostics::Validate(Replicator->GetLastCommittedSequenceNumber(checkpointLSN));
 
             auto lastCommitLSN = checkpointLSN - 1; // Checkpoint LSN is +1 of last commit
@@ -483,7 +483,7 @@ namespace TStoreTests
             co_await UpdateKeyAsync(1, 2);
             co_await CheckpointAndRecoverAsync();
 
-            LONG64 checkpointLSN;
+            std::int64_t checkpointLSN;
             Diagnostics::Validate(Replicator->GetLastCommittedSequenceNumber(checkpointLSN));
 
             auto lastCommitLSN = checkpointLSN - 1; // Checkpoint LSN is +1 of last commit
@@ -497,7 +497,7 @@ namespace TStoreTests
             co_await RemoveKeyAsync(1);
             co_await CheckpointAndRecoverAsync();
 
-            LONG64 checkpointLSN;
+            std::int64_t checkpointLSN;
             Diagnostics::Validate(Replicator->GetLastCommittedSequenceNumber(checkpointLSN));
 
             auto lastCommitLSN = checkpointLSN - 1; // Checkpoint LSN is +1 of last commit

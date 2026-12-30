@@ -5,12 +5,10 @@
 
 module;
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/CompletedAsyncOperation.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
-#include "Common/ScopedHeap.h"
 #include "Transport/Message.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"

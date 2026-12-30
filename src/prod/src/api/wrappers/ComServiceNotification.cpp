@@ -60,7 +60,7 @@ const FABRIC_SERVICE_NOTIFICATION * STDMETHODCALLTYPE ComServiceNotification::ge
 }
 
 HRESULT STDMETHODCALLTYPE ComServiceNotification::GetVersion(
-    __out /* [out, retval] */ IFabricServiceEndpointsVersion ** result)
+    /* [out, retval] */ IFabricServiceEndpointsVersion ** result)
 {
     if (result == NULL) { return E_POINTER; }
 

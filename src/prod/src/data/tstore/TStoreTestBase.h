@@ -48,21 +48,21 @@ namespace TStoreTests
 
         void SetupKtl()
         {
-            NTSTATUS status;
-            status = KtlSystem::Initialize(FALSE, &ktlSystem_);
+            ktl::StatusCode status;
+            status = KtlSystem::Initialize(false, &ktlSystem_);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-            ktlSystem_->SetStrictAllocationChecks(TRUE);
+            ktlSystem_->SetStrictAllocationChecks(true);
             ktlInitialized_ = true;
         }
 
         virtual void Setup(
-            ULONG replicaCount = 1, 
-            KDelegate<ULONG(const TKey & Key)> hashFunc = DefaultHash,
+            std::uint32_t replicaCount = 1,
+            KDelegate<std::uint32_t(const TKey & Key)> hashFunc = DefaultHash,
             KString::CSPtr startDirectory = nullptr,
             bool hasPersistedState = true)
         {
             CODING_ERROR_ASSERT(replicaCount >= 1);
-            NTSTATUS status;
+            ktl::StatusCode status;
 
             if (!ktlInitialized_)
             {
@@ -112,7 +112,7 @@ namespace TStoreTests
             SyncAwait(mockReplicatorSPtr_->OpenAsync());
 
             //create secondary replicator and stores.
-            for (ULONG32 i = 0; i < replicaCount - 1; i++)
+            for (std::uint32_t i = 0; i < replicaCount - 1; i++)
             {
                 KString::CSPtr secondaryFolderPath = hasPersistedState ? CreateTempDirectory() : currentFolderPath;
                 CreateSecondary(name, 5, *secondaryFolderPath, nullptr, nullptr, mockReplicatorSPtr_->HasPeristedState ,FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY);
@@ -122,7 +122,7 @@ namespace TStoreTests
         void Cleanup(bool removeStateForStores = true)
         {
            //close all secondaries.
-           for (ULONG i = 0; i < secondariesReplicatorSPtr_->Count(); i++)
+           for (std::uint32_t i = 0; i < secondariesReplicatorSPtr_->Count(); i++)
            {
               SyncAwait((*secondariesReplicatorSPtr_)[i]->RemoveStateAndCloseAsync(!removeStateForStores));
            }
@@ -151,18 +151,18 @@ namespace TStoreTests
         }
 
       ktl::Awaitable<void> ChangeRole(
-          __in Data::TStore::Store<TKey, TValue>& store,
-          __in FABRIC_REPLICA_ROLE newRole)
+          Data::TStore::Store<TKey, TValue>& store,
+          FABRIC_REPLICA_ROLE newRole)
       {
           co_await store.ChangeRoleAsync(newRole, ktl::CancellationToken::None);
       }
 
       Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyAddOperationAsync(
-          __in Data::TStore::Store<TKey, TValue>& store,
-          __in TKey key,
-          __in TValue value,
-          __in LONG64 commitSequenceNumber,
-          __in TxnReplicator::ApplyContext::Enum applyContext)
+          Data::TStore::Store<TKey, TValue>& store,
+          TKey key,
+          TValue value,
+          std::int64_t commitSequenceNumber,
+          TxnReplicator::ApplyContext::Enum applyContext)
       {
           auto transactionSPtr = Transaction::CreateTransaction(*mockReplicatorSPtr_, GetAllocator());
 
@@ -170,7 +170,7 @@ namespace TStoreTests
           auto valueBytes = store.GetValueBytes(value);
 
           KSharedPtr<MetadataOperationDataKV<TKey, TValue> const> metadataKCSPtr = nullptr;
-          NTSTATUS status = MetadataOperationDataKV<TKey, TValue>::Create(
+          ktl::StatusCode status = MetadataOperationDataKV<TKey, TValue>::Create(
               key,
               value,
               Constants::SerializedVersion,
@@ -193,11 +193,11 @@ namespace TStoreTests
       }
 
       Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyRemoveOperationAsync(
-          __in Data::TStore::Store<TKey, TValue>& store,
-          __in TKey key,
-          __in TValue value,
-          __in LONG64 commitSequenceNumber,
-          __in TxnReplicator::ApplyContext::Enum applyContext)
+          Data::TStore::Store<TKey, TValue>& store,
+          TKey key,
+          TValue value,
+          std::int64_t commitSequenceNumber,
+          TxnReplicator::ApplyContext::Enum applyContext)
       {
           auto transactionSPtr = Transaction::CreateTransaction(*mockReplicatorSPtr_, GetAllocator());
 
@@ -205,7 +205,7 @@ namespace TStoreTests
           auto valueBytes = store.GetValueBytes(value);
 
           KSharedPtr<MetadataOperationDataK<TKey> const> metadataKCSPtr = nullptr;
-          NTSTATUS status = MetadataOperationDataK<TKey>::Create(
+          ktl::StatusCode status = MetadataOperationDataK<TKey>::Create(
               key,
               Constants::SerializedVersion,
               StoreModificationType::Enum::Remove,
@@ -226,7 +226,7 @@ namespace TStoreTests
           return store.ApplyAsync(commitSequenceNumber, *transactionSPtr, applyContext, metadataCSPtr.RawPtr(), redoSPtr.RawPtr());
       }
 
-      void CopyCheckpointToSecondary(__in Data::TStore::Store<TKey, TValue> & secondaryStore)
+      void CopyCheckpointToSecondary(Data::TStore::Store<TKey, TValue> & secondaryStore)
       {
           // Get the current state from the Primary
           auto copyState = Store->GetCurrentState();
@@ -235,7 +235,7 @@ namespace TStoreTests
           SyncAwait(secondaryStore.BeginSettingCurrentStateAsync());
 
           // Copy all state to the Secondary
-          LONG64 stateRecordNumber = 0;
+          std::int64_t stateRecordNumber = 0;
           while (true)
           {
               OperationData::CSPtr operationData;
@@ -253,7 +253,7 @@ namespace TStoreTests
           SyncAwait(secondaryStore.EndSettingCurrentStateAsync(ktl::CancellationToken::None));
       }
 
-      ktl::Awaitable<void> FullCopyToSecondaryAsync(__in Data::TStore::Store<TKey, TValue> & secondaryStore)
+      ktl::Awaitable<void> FullCopyToSecondaryAsync(Data::TStore::Store<TKey, TValue> & secondaryStore)
       {
           // Checkpoint the Primary, to get all current state
           co_await CheckpointAsync(*Store);
@@ -261,7 +261,7 @@ namespace TStoreTests
           co_return;
       }
         
-      ktl::Awaitable<void> CopyCheckpointToSecondaryAsync(__in Data::TStore::Store<TKey, TValue> & secondaryStore)
+      ktl::Awaitable<void> CopyCheckpointToSecondaryAsync(Data::TStore::Store<TKey, TValue> & secondaryStore)
       {
           // Get the current state from the Primary
           auto copyState = Store->GetCurrentState();
@@ -270,7 +270,7 @@ namespace TStoreTests
           co_await secondaryStore.BeginSettingCurrentStateAsync();
 
           // Copy all state to the Secondary
-          LONG64 stateRecordNumber = 0;
+          std::int64_t stateRecordNumber = 0;
           while (true)
           {
               OperationData::CSPtr operationData;
@@ -289,27 +289,27 @@ namespace TStoreTests
           co_return;
       }
 
-      void Checkpoint(__in bool waitForConsolidation = true)
+      void Checkpoint(bool waitForConsolidation = true)
       {
           SyncAwait(CheckpointAsync(waitForConsolidation));
       }
 
-      LONG64 Checkpoint(__in Data::TStore::Store<TKey, TValue> & store, __in bool waitForConsolidation = true)
+      std::int64_t Checkpoint(Data::TStore::Store<TKey, TValue> & store, bool waitForConsolidation = true)
       {
           return SyncAwait(CheckpointAsync(store, waitForConsolidation));
       }
 
-      ktl::Awaitable<void> CheckpointAsync(__in bool waitForConsolidation = true)
+      ktl::Awaitable<void> CheckpointAsync(bool waitForConsolidation = true)
       {
-          for (ULONG32 i = 0; i < storesSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
           {
               co_await CheckpointAsync(*(*storesSPtr_)[i], waitForConsolidation);
           }
       }
 
-      ktl::Awaitable<LONG64> CheckpointAsync(__in Data::TStore::Store<TKey, TValue> & store, __in bool waitForConsolidation = true)
+      ktl::Awaitable<std::int64_t> CheckpointAsync(Data::TStore::Store<TKey, TValue> & store, bool waitForConsolidation = true)
       {
-          LONG64 checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
+          std::int64_t checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
           co_await PerformCheckpointAsync(store, checkpointLSN);
 
           if (waitForConsolidation && store.EnableBackgroundConsolidation)
@@ -334,15 +334,15 @@ namespace TStoreTests
       }
 
       void PerformCheckpoint(
-          __in Data::TStore::Store<TKey, TValue>& store,
-          __in LONG64 checkpointLSN)
+          Data::TStore::Store<TKey, TValue>& store,
+          std::int64_t checkpointLSN)
       {
           SyncAwait(PerformCheckpointAsync(store, checkpointLSN));
       }
 
       ktl::Awaitable<void> PerformCheckpointAsync(
-          __in Data::TStore::Store<TKey, TValue>& store,
-          __in LONG64 checkpointLSN)
+          Data::TStore::Store<TKey, TValue>& store,
+          std::int64_t checkpointLSN)
       {
           bool acquired = false;
           if (Replicator->ShouldSynchronizePrepareAndApply)
@@ -363,9 +363,9 @@ namespace TStoreTests
 
         void StoresPrepareCheckpoint()
         {
-            LONG64 checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
+            std::int64_t checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
 
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 (*storesSPtr_)[i]->PrepareCheckpoint(checkpointLSN);
             }
@@ -373,7 +373,7 @@ namespace TStoreTests
 
         void PerformCheckpointOnStores()
         {
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 SyncAwait((*storesSPtr_)[i]->PerformCheckpointAsync(ktl::CancellationToken::None));
             }
@@ -381,7 +381,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> PerformCheckpointOnStoresAsync()
         {
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 co_await (*storesSPtr_)[i]->PerformCheckpointAsync(ktl::CancellationToken::None);
             }
@@ -390,7 +390,7 @@ namespace TStoreTests
 
       void CompleteCheckpointOnStores()
       {
-          for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
           {
               SyncAwait((*storesSPtr_)[i]->CompleteCheckpointAsync(ktl::CancellationToken::None));
           }
@@ -398,18 +398,18 @@ namespace TStoreTests
 
       ktl::Awaitable<void> CompleteCheckpointOnStoresAsync()
       {
-          for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
           {
               co_await (*storesSPtr_)[i]->CompleteCheckpointAsync(ktl::CancellationToken::None);
           }
           co_return;
       }
 
-      KSharedPtr<Data::TStore::Store<TKey, TValue>> CloseAndReOpenSecondary(__in Data::TStore::Store<TKey, TValue>& store)
+      KSharedPtr<Data::TStore::Store<TKey, TValue>> CloseAndReOpenSecondary(Data::TStore::Store<TKey, TValue>& store)
       {
           KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
-          for (ULONG i = 0; i < secondaryStoresSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < secondaryStoresSPtr_->Count(); i++)
           {
               if (storeSPtr == (*secondaryStoresSPtr_)[i])
               {                
@@ -418,7 +418,7 @@ namespace TStoreTests
               }
           }
 
-          for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
           {
               if (storeSPtr == (*storesSPtr_)[i])
               {
@@ -427,7 +427,7 @@ namespace TStoreTests
               }
           }
 
-          for (ULONG i = 0; i < secondariesReplicatorSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < secondariesReplicatorSPtr_->Count(); i++)
           {
               if (storeSPtr->TransactionalReplicatorSPtr == (*secondariesReplicatorSPtr_)[i])
               {
@@ -440,11 +440,11 @@ namespace TStoreTests
           return CreateSecondary(storeSPtr->Name, storeSPtr->StateProviderId, *storeSPtr->WorkingDirectoryCSPtr, nullptr, nullptr);
       }
 
-      ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CloseAndReOpenSecondaryAsync(__in Data::TStore::Store<TKey, TValue>& store)
+      ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CloseAndReOpenSecondaryAsync(Data::TStore::Store<TKey, TValue>& store)
       {
           KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
-          for (ULONG i = 0; i < secondaryStoresSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < secondaryStoresSPtr_->Count(); i++)
           {
               if (storeSPtr == (*secondaryStoresSPtr_)[i])
               {
@@ -453,7 +453,7 @@ namespace TStoreTests
               }
           }
 
-          for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
           {
               if (storeSPtr == (*storesSPtr_)[i])
               {
@@ -462,7 +462,7 @@ namespace TStoreTests
               }
           }
 
-          for (ULONG i = 0; i < secondariesReplicatorSPtr_->Count(); i++)
+          for (std::uint32_t i = 0; i < secondariesReplicatorSPtr_->Count(); i++)
           {
               if (storeSPtr->TransactionalReplicatorSPtr == (*secondariesReplicatorSPtr_)[i])
               {
@@ -479,9 +479,9 @@ namespace TStoreTests
         {
             auto currentFolderPath = storeSPtr_->WorkingDirectoryCSPtr;
             SyncAwait(mockReplicatorSPtr_->RemoveStateAndCloseAsync());
-            if (!Common::Directory::Exists(currentFolderPath->operator LPCWSTR()))
+            if (!Common::Directory::Exists(currentFolderPath->operator wchar_t const *()))
             {
-                Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath->operator LPCWSTR());
+                Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath->operator wchar_t const *());
                 if (errorCode.IsSuccess() == false)
                 {
                     throw ktl::Exception(errorCode.ToHResult());
@@ -491,7 +491,7 @@ namespace TStoreTests
             KUriView name(L"fabric:/Store");
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
-            NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
+            ktl::StatusCode status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *currentFolderPath, nullptr, nullptr);
             IStateProvider2::SPtr stateProviderSPtr(storeSPtr_.RawPtr());
@@ -506,9 +506,9 @@ namespace TStoreTests
         {
             auto currentFolderPath = storeSPtr_->WorkingDirectoryCSPtr;
             co_await mockReplicatorSPtr_->RemoveStateAndCloseAsync();
-            if (!Common::Directory::Exists(currentFolderPath->operator LPCWSTR()))
+            if (!Common::Directory::Exists(currentFolderPath->operator wchar_t const *()))
             {
-                Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath->operator LPCWSTR());
+                Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath->operator wchar_t const *());
                 if (errorCode.IsSuccess() == false)
                 {
                     throw ktl::Exception(errorCode.ToHResult());
@@ -518,7 +518,7 @@ namespace TStoreTests
             KUriView name(L"fabric:/Store");
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
-            NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
+            ktl::StatusCode status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *currentFolderPath, nullptr, nullptr);
             IStateProvider2::SPtr stateProviderSPtr(storeSPtr_.RawPtr());
@@ -531,7 +531,7 @@ namespace TStoreTests
             co_return;
         }
 
-        LONG64 CloseAndReOpenStore(KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr, DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
+        std::int64_t CloseAndReOpenStore(KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr, DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
         {
             KArray<KString::CSPtr> workingFolders(this->GetAllocator());
 
@@ -539,7 +539,7 @@ namespace TStoreTests
 
             auto snappedReplicaCount = storesSPtr_->Count();
             // Close
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 auto store = (*storesSPtr_)[i];
                 workingFolders.Append(store->WorkingDirectoryCSPtr);
@@ -555,7 +555,7 @@ namespace TStoreTests
             KUriView name(L"fabric:/Store");
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
-            NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
+            ktl::StatusCode status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Instantiate primary      
@@ -574,10 +574,10 @@ namespace TStoreTests
             SyncAwait(mockReplicatorSPtr_->OpenAsync());
             stopwatch.Stop();
 
-            LONG64 recoveryTime = stopwatch.ElapsedMilliseconds;
+            std::int64_t recoveryTime = stopwatch.ElapsedMilliseconds;
 
             //create secondary replicator and stores.
-            for (ULONG32 i = 1; i < snappedReplicaCount; i++)
+            for (std::uint32_t i = 1; i < snappedReplicaCount; i++)
             {
                 auto secondary = CreateSecondary(name, 5, *workingFolders[i], nullptr, nullptr, mockReplicatorSPtr_->HasPeristedState, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, changeHandlerSPtr, mask);
             }
@@ -587,7 +587,7 @@ namespace TStoreTests
             return recoveryTime;
         }
 
-        ktl::Awaitable<LONG64> CloseAndReOpenStoreAsync(KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr, DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
+        ktl::Awaitable<std::int64_t> CloseAndReOpenStoreAsync(KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr, DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
         {
             KArray<KString::CSPtr> workingFolders(this->GetAllocator());
 
@@ -595,7 +595,7 @@ namespace TStoreTests
 
             auto snappedReplicaCount = storesSPtr_->Count();
             // Close
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 auto store = (*storesSPtr_)[i];
                 workingFolders.Append(store->WorkingDirectoryCSPtr);
@@ -611,7 +611,7 @@ namespace TStoreTests
             KUriView name(L"fabric:/Store");
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
-            NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
+            ktl::StatusCode status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Instantiate primary      
@@ -630,10 +630,10 @@ namespace TStoreTests
             co_await mockReplicatorSPtr_->OpenAsync();
             stopwatch.Stop();
 
-            LONG64 recoveryTime = stopwatch.ElapsedMilliseconds;
+            std::int64_t recoveryTime = stopwatch.ElapsedMilliseconds;
 
             //create secondary replicator and stores.
-            for (ULONG32 i = 1; i < snappedReplicaCount; i++)
+            for (std::uint32_t i = 1; i < snappedReplicaCount; i++)
             {
                 auto secondary = co_await CreateSecondaryAsync(name, 5, *workingFolders[i], nullptr, nullptr, mockReplicatorSPtr_->HasPeristedState, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, changeHandlerSPtr, mask);
             }
@@ -643,30 +643,30 @@ namespace TStoreTests
             co_return recoveryTime;
         }
 
-        LONG64 CloseAndReOpenStore()
+        std::int64_t CloseAndReOpenStore()
         {
            return CloseAndReOpenStore(nullptr);
         }
 
-        ktl::Awaitable<LONG64> CloseAndReOpenStoreAsync()
+        ktl::Awaitable<std::int64_t> CloseAndReOpenStoreAsync()
         {
             return CloseAndReOpenStoreAsync(nullptr);
         }
 
         KSharedPtr<Data::TStore::Store<TKey, TValue>> CreateStore(
-            __in KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-            __in KUriView const & name,
-            __in LONG64 stateProviderId,
-            __in KStringView const & workFolder,
-            __in_opt OperationData const * const initializationContext,
-            __in_opt KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children)
+            KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+            KUriView const & name,
+            std::int64_t stateProviderId,
+            KStringView const & workFolder,
+            OperationData const * const initializationContext,
+            KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children)
         {
-            UNREFERENCED_PARAMETER(initializationContext);
+            (void)initializationContext;
 
             KAllocator& allocator = GetAllocator();
 
             KSharedPtr<TKeyComparer> comparerSPtr = nullptr;
-            NTSTATUS status = TKeyComparer::Create(GetAllocator(), comparerSPtr);
+            ktl::StatusCode status = TKeyComparer::Create(GetAllocator(), comparerSPtr);
             Diagnostics::Validate(status);
 
             typename TKeySerializer::SPtr keyStateSerializer = nullptr;
@@ -698,15 +698,15 @@ namespace TStoreTests
         }
 
         KSharedPtr<Data::TStore::Store<TKey, TValue>> CreateSecondary(
-            __in KUriView const & name,
-            __in LONG64 stateProviderId,
-            __in KStringView const & workFolder,
-            __in_opt OperationData const * const initializationContext,
-            __in_opt KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
-            __in bool hasPersistedState = true,
-            __in FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
-            __in_opt KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
-            __in_opt DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
+            KUriView const & name,
+            std::int64_t stateProviderId,
+            KStringView const & workFolder,
+            OperationData const * const initializationContext,
+            KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
+            bool hasPersistedState = true,
+            FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
+            KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
+            DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
         {
             //create secondary replicator.
             auto secondaryReplicator = CreateMockReplicator(role, hasPersistedState);
@@ -714,7 +714,7 @@ namespace TStoreTests
             secondariesReplicatorSPtr_->Append(secondaryReplicator);
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
-            NTSTATUS status = secondaryReplicator->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
+            ktl::StatusCode status = secondaryReplicator->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             //create secondary store.
@@ -738,15 +738,15 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CreateSecondaryAsync(
-            __in KUriView const & name,
-            __in LONG64 stateProviderId,
-            __in KStringView const & workFolder,
-            __in_opt OperationData const * const initializationContext,
-            __in_opt KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
-            __in bool hasPersistedState = true,
-            __in FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
-            __in_opt KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
-            __in_opt DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
+            KUriView const & name,
+            std::int64_t stateProviderId,
+            KStringView const & workFolder,
+            OperationData const * const initializationContext,
+            KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children,
+            bool hasPersistedState = true,
+            FABRIC_REPLICA_ROLE role = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY,
+            KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> changeHandlerSPtr = nullptr,
+            DictionaryChangeEventMask::Enum mask = DictionaryChangeEventMask::Enum::All)
         {
             //create secondary replicator.
             auto secondaryReplicator = CreateMockReplicator(role, hasPersistedState);
@@ -754,7 +754,7 @@ namespace TStoreTests
             secondariesReplicatorSPtr_->Append(secondaryReplicator);
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
-            NTSTATUS status = secondaryReplicator->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
+            ktl::StatusCode status = secondaryReplicator->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             //create secondary store.
@@ -792,8 +792,8 @@ namespace TStoreTests
         }
 
         KSharedPtr<Data::TStore::Store<TKey, TValue>> CloseAndRecoverSecondary(
-            __in Data::TStore::Store<TKey, TValue> & secondaryStore,
-            __in MockTransactionalReplicator & secondaryReplicator)
+            Data::TStore::Store<TKey, TValue> & secondaryStore,
+            MockTransactionalReplicator & secondaryReplicator)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &secondaryStore;
             MockTransactionalReplicator::SPtr replicatorSPtr = &secondaryReplicator;
@@ -820,8 +820,8 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<KSharedPtr<Data::TStore::Store<TKey, TValue>>> CloseAndRecoverSecondaryAsync(
-            __in Data::TStore::Store<TKey, TValue> & secondaryStore,
-            __in MockTransactionalReplicator & secondaryReplicator)
+            Data::TStore::Store<TKey, TValue> & secondaryStore,
+            MockTransactionalReplicator & secondaryReplicator)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &secondaryStore;
             MockTransactionalReplicator::SPtr replicatorSPtr = &secondaryReplicator;
@@ -854,8 +854,8 @@ namespace TStoreTests
             typename StoreTransaction<TKey, TValue>::SPtr storeTxn = nullptr;
 
             // todo: once store id is generated, remove this workaround.
-            LONG64 storeId = 1;
-            NTSTATUS status = StoreTransaction<TKey, TValue>::Create(
+            std::int64_t storeId = 1;
+            ktl::StatusCode status = StoreTransaction<TKey, TValue>::Create(
                 transactionId, 
                 storeId, 
                 *storeSPtr_->KeyComparerSPtr, 
@@ -866,7 +866,7 @@ namespace TStoreTests
             return storeTxn;
         }
 
-        KSharedPtr<TxnReplicator::Transaction> CreateReplicatorTransaction(__in Data::TStore::Store<TKey, TValue>& store)
+        KSharedPtr<TxnReplicator::Transaction> CreateReplicatorTransaction(Data::TStore::Store<TKey, TValue>& store)
         {
             CODING_ERROR_ASSERT(store.TransactionalReplicatorSPtr);
             return Transaction::CreateTransaction(*store.TransactionalReplicatorSPtr, GetAllocator());
@@ -885,13 +885,13 @@ namespace TStoreTests
         }
 
         __declspec(noinline) // Necessary to work around issue in compiler retail builds
-        KSharedPtr<WriteTransaction<TKey, TValue>> CreateWriteTransaction(__in Data::TStore::Store<TKey, TValue>& store)
+        KSharedPtr<WriteTransaction<TKey, TValue>> CreateWriteTransaction(Data::TStore::Store<TKey, TValue>& store)
         {
             Transaction::SPtr tx = CreateReplicatorTransaction(store);
             KSharedPtr<StoreTransaction<TKey, TValue>> storeTransaction = store.CreateStoreTransaction(*tx);
 
             KSharedPtr<WriteTransaction<TKey, TValue>> writeTransactionSPtr = nullptr;
-            NTSTATUS status = WriteTransaction<TKey, TValue>::Create(store, *tx, *storeTransaction, GetAllocator(), writeTransactionSPtr);
+            ktl::StatusCode status = WriteTransaction<TKey, TValue>::Create(store, *tx, *storeTransaction, GetAllocator(), writeTransactionSPtr);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             return writeTransactionSPtr;
         }
@@ -905,12 +905,12 @@ namespace TStoreTests
             return PartitionedReplicaId::Create(guid, replicaId, allocator);
         }
 
-        void VerifyCount(__in LONG64 expectedCount = -1)
+        void VerifyCount(std::int64_t expectedCount = -1)
         {
             VerifyCount(*Store, expectedCount);
         }
 
-        void VerifyCount(__in Data::TStore::Store<TKey, TValue> & store, __in LONG64 expectedCount = -1)
+        void VerifyCount(Data::TStore::Store<TKey, TValue> & store, std::int64_t expectedCount = -1)
         {
             auto actualCount = store.Count;
             CODING_ERROR_ASSERT(expectedCount >= -1);
@@ -922,21 +922,21 @@ namespace TStoreTests
             }
         }
 
-        void VerifyCountInAllStores(__in LONG64 expectedCount = -1)
+        void VerifyCountInAllStores(std::int64_t expectedCount = -1)
         {
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 VerifyCount(*(*storesSPtr_)[i], expectedCount);
             }
         }
 
         Awaitable<void> VerifyKeyExistsAsync(
-            __in Data::TStore::Store<TKey, TValue>& store,
-            __in StoreTransaction<TKey, TValue>& tx,
-            __in TKey key,
-            __in TValue defaultValue,
-            __in TValue expectedValue,
-            __in ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
+            Data::TStore::Store<TKey, TValue>& store,
+            StoreTransaction<TKey, TValue>& tx,
+            TKey key,
+            TValue defaultValue,
+            TValue expectedValue,
+            ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
             KSharedPtr<StoreTransaction<TKey, TValue>> txSPtr = &tx;
@@ -944,7 +944,7 @@ namespace TStoreTests
             bool exists = co_await storeSPtr->ContainsKeyAsync(*txSPtr, key, DefaultTimeout, ktl::CancellationToken::None);
             CODING_ERROR_ASSERT(exists);
                 
-            KeyValuePair<LONG64, TValue> kvpair(-1, defaultValue);
+            KeyValuePair<std::int64_t, TValue> kvpair(-1, defaultValue);
             bool result = co_await storeSPtr->ConditionalGetAsync(*txSPtr, key, DefaultTimeout, kvpair, ktl::CancellationToken::None);
             CODING_ERROR_ASSERT(result);
             TValue value = kvpair.Value;
@@ -953,15 +953,15 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyExistsAsync(
-            __in Data::TStore::Store<TKey, TValue>& store,
-            __in TKey key,
-            __in TValue defaultValue,
-            __in TValue expectedValue,
-            __in ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
+            Data::TStore::Store<TKey, TValue>& store,
+            TKey key,
+            TValue defaultValue,
+            TValue expectedValue,
+            ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
-            KeyValuePair<LONG64, TValue> kvpair(-1, defaultValue);
+            KeyValuePair<std::int64_t, TValue> kvpair(-1, defaultValue);
 
             // Repeatable read
             KSharedPtr<StoreTransaction<TKey, TValue>> storeTxn1SPtr = CreateTransaction();
@@ -987,21 +987,21 @@ namespace TStoreTests
         }
 
         Awaitable<void> VerifyKeyExistsInStoresAsync(
-            __in TKey key,
-            __in TValue defaultValue,
-            __in TValue expectedValue,
-            __in ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
+            TKey key,
+            TValue defaultValue,
+            TValue expectedValue,
+            ValueEqualityFunctionType equalityFunction = DefaultEqualityFunction)
         {
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 co_await VerifyKeyExistsAsync(*(*storesSPtr_)[i], key, defaultValue, expectedValue, equalityFunction);
             }
         }
 
         Awaitable<void> VerifyKeyDoesNotExistAsync(
-            __in Data::TStore::Store<TKey, TValue>& store,
-            __in StoreTransaction<TKey, TValue>& tx,
-            __in TKey key)
+            Data::TStore::Store<TKey, TValue>& store,
+            StoreTransaction<TKey, TValue>& tx,
+            TKey key)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
             KSharedPtr<StoreTransaction<TKey, TValue>> txSPtr = &tx;
@@ -1009,19 +1009,19 @@ namespace TStoreTests
             bool exists = co_await storeSPtr->ContainsKeyAsync(*txSPtr, key, DefaultTimeout, ktl::CancellationToken::None);
             CODING_ERROR_ASSERT(exists == false);
             
-            KeyValuePair<LONG64, TValue> kvpair;
+            KeyValuePair<std::int64_t, TValue> kvpair;
             bool result = co_await storeSPtr->ConditionalGetAsync(*txSPtr, key, DefaultTimeout, kvpair, ktl::CancellationToken::None);
             CODING_ERROR_ASSERT(result == false);
             co_return;
         }
 
         Awaitable<void> VerifyKeyDoesNotExistAsync(
-            __in Data::TStore::Store<TKey, TValue>& store,
-            __in TKey key)
+            Data::TStore::Store<TKey, TValue>& store,
+            TKey key)
         {
             KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr = &store;
 
-            KeyValuePair<LONG64, TValue> kvpair;
+            KeyValuePair<std::int64_t, TValue> kvpair;
 
             // Repeatable read
             KSharedPtr<StoreTransaction<TKey, TValue>> storeTxn1SPtr = CreateTransaction();
@@ -1041,24 +1041,24 @@ namespace TStoreTests
             co_return;
         }
 
-        Awaitable<void> VerifyKeyDoesNotExistInStoresAsync(__in TKey key)
+        Awaitable<void> VerifyKeyDoesNotExistInStoresAsync(TKey key)
         {
-            for (ULONG i = 0; i < storesSPtr_->Count(); i++)
+            for (std::uint32_t i = 0; i < storesSPtr_->Count(); i++)
             {
                 co_await VerifyKeyDoesNotExistAsync(*(*storesSPtr_)[i], key);
             }
         }
 
         Awaitable<void> TraceMemoryUsagePeriodically(
-            __in Common::TimeSpan period,  
-            __in bool useMegabytes,
-            __in CancellationToken cancellationToken)
+            Common::TimeSpan period,
+            bool useMegabytes,
+            CancellationToken cancellationToken)
         {
             co_await CorHelper::ThreadPoolThread(GetAllocator().GetKtlSystem().DefaultThreadPool());
             while (!cancellationToken.IsCancellationRequested)
             {
-                LONG64 processMemory = Diagnostics::GetProcessMemoryUsageBytes();
-                LONG64 bufferSize = -1;
+                std::int64_t processMemory = Diagnostics::GetProcessMemoryUsageBytes();
+                std::int64_t bufferSize = -1;
 
                 KSharedPtr<ConsolidationManager<TKey, TValue>> consolidationManagerSPtr = this->Store->ConsolidationManagerSPtr;
                 if (consolidationManagerSPtr != nullptr)
@@ -1075,15 +1075,15 @@ namespace TStoreTests
                     Trace.WriteInfo("Memory", "Count={0} keys; Process Memory={1} KB; Buffer Size={2} KB", Store->Count, processMemory >> 10, bufferSize >> 10);
                 }
 
-                co_await KTimer::StartTimerAsync(GetAllocator(), STORETESTBASE_TAG, static_cast<ULONG>(period.TotalMilliseconds()), nullptr);
+                co_await KTimer::StartTimerAsync(GetAllocator(), STORETESTBASE_TAG, static_cast<std::uint32_t>(period.TotalMilliseconds()), nullptr);
             }
         }
 
-        KSharedPtr<MockTransactionalReplicator> CreateMockReplicator(__in FABRIC_REPLICA_ROLE role, __in bool hasPersistedState) //TODO: IStatefulServicePartition& partition
+        KSharedPtr<MockTransactionalReplicator> CreateMockReplicator(FABRIC_REPLICA_ROLE role, bool hasPersistedState) //TODO: IStatefulServicePartition& partition
         {
             KAllocator& allocator = GetAllocator();
             MockTransactionalReplicator::SPtr replicator = nullptr;
-            NTSTATUS status = MockTransactionalReplicator::Create(allocator, hasPersistedState, replicator);
+            ktl::StatusCode status = MockTransactionalReplicator::Create(allocator, hasPersistedState, replicator);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             replicator->Initialize(*GetPartitionedReplicaId());
             replicator->Role = role;
@@ -1095,15 +1095,15 @@ namespace TStoreTests
             KGuid guid;
             guid.CreateNew();
             KString::SPtr stringSPtr = nullptr;
-            NTSTATUS status = KString::Create(stringSPtr, GetAllocator(), KStringView::MaxGuidString);
+            ktl::StatusCode status = KString::Create(stringSPtr, GetAllocator(), KStringView::MaxGuidString);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-            BOOLEAN result = stringSPtr->FromGUID(guid);
-            CODING_ERROR_ASSERT(result == TRUE);
+            bool result = stringSPtr->FromGUID(guid);
+            CODING_ERROR_ASSERT(result);
 
             return stringSPtr;
         }
 
-        KString::CSPtr CreateFileString(__in KStringView const & name)
+        KString::CSPtr CreateFileString(KStringView const & name)
         {
             KString::SPtr fileName;
             KAllocator& allocator = GetAllocator();
@@ -1111,20 +1111,20 @@ namespace TStoreTests
             auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
 #if !defined(PLATFORM_UNIX)
-            NTSTATUS status = KString::Create(fileName, allocator, L"\\??\\");
+            ktl::StatusCode status = KString::Create(fileName, allocator, L"\\??\\");
 #else
-            NTSTATUS status = KString::Create(fileName, allocator, L"");
+            ktl::StatusCode status = KString::Create(fileName, allocator, L"");
 #endif
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            bool concatSuccess = fileName->Concat(currentDirectory.c_str());
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = fileName->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = fileName->Concat(name);
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             return fileName.RawPtr();
         }
@@ -1134,7 +1134,7 @@ namespace TStoreTests
             // TODO: Create directories based on partition and replica ID
             KString::SPtr fileName = CreateGuidString();
             KString::CSPtr currentFolderPath = CreateFileString(*fileName);
-            Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath->operator LPCWSTR());
+            Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath->operator wchar_t const *());
             if (errorCode.IsSuccess() == false)
             {
                 throw ktl::Exception(errorCode.ToHResult());
@@ -1153,19 +1153,19 @@ namespace TStoreTests
         }
 
         template <typename KeyType>
-        static ULONG DefaultHash(__in KeyType const & key)
+        static std::uint32_t DefaultHash(KeyType const & key)
         {
             return K_DefaultHashFunction(key);
         }
 
         template <>
-        static ULONG DefaultHash(__in int const & key)
+        static std::uint32_t DefaultHash(int const & key)
         {
-            return K_DefaultHashFunction(LONGLONG(key));
+            return K_DefaultHashFunction(std::int64_t(key));
         }
 
         template <>
-        static ULONG DefaultHash(__in KBuffer::SPtr const & key)
+        static std::uint32_t DefaultHash(KBuffer::SPtr const & key)
         {
             return KBufferComparer::Hash(key);
         }
@@ -1180,8 +1180,8 @@ namespace TStoreTests
         KSharedPtr<KSharedArray<KSharedPtr<Data::TStore::Store<TKey, TValue>>>> storesSPtr_ = nullptr;
         KtlSystem* ktlSystem_;
         bool ktlInitialized_ = false;
-        std::atomic<LONG64> transactionId_ = 0;
-        KDelegate<ULONG(const TKey & Key)> hashFunction_;
+        std::atomic<std::int64_t> transactionId_ = 0;
+        KDelegate<std::uint32_t(const TKey & Key)> hashFunction_;
     };
 }
 

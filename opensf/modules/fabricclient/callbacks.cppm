@@ -1,7 +1,10 @@
 module;
 
-#include "api/wrappers/ComClientResultTypes.h"
+#include <FabricClient.h>
+#include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
 #include "api/definitions/InterfacePointers.h"
 
 namespace Naming { class GatewayDescription; }

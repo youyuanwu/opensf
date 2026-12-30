@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace ktl;
 using namespace TxnReplicator;
 
 ITransactionalReplicatorFactory::ITransactionalReplicatorFactory()

@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricServiceCommunication_.h>
-#include "Common/ComUnknownBase.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComComponentRoot.h"
 #include "api/definitions/IClientConnection.h"
-#include "Common/ScopedHeap.h"
 #include "Transport/Message.h"
 #include "api/wrappers/TcpServiceMessageHeaders.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"

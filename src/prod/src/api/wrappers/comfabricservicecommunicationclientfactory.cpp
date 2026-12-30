@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricServiceCommunication_.h>
-#include "Common/ComUnknownBase.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/StringUtility.h"
 #include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
 #include "api/definitions/IServiceCommunicationClientFactory.h"
 #include "api/wrappers/ComFabricServiceCommunicationClient.h"
@@ -31,12 +30,12 @@ ComFabricServiceCommunicationClientFactory::~ComFabricServiceCommunicationClient
 }
 
 /* [entry] */ HRESULT ComFabricServiceCommunicationClientFactory::CreateFabricServiceCommunicationClient(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR connectionAddress,
-    /* [in] */ __RPC__in const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in IFabricCommunicationMessageHandler *notificationHandler,
-    /* [in] */ __RPC__in IFabricServiceConnectionEventHandler *connectionEventHandler,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricServiceCommunicationClient ** client)
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR connectionAddress,
+    /* [in] */ const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
+    /* [in] */ IFabricCommunicationMessageHandler *notificationHandler,
+    /* [in] */ IFabricServiceConnectionEventHandler *connectionEventHandler,
+    /* [out, retval] */ IFabricServiceCommunicationClient ** client)
 {
 
     if (riid != IID_IFabricServiceCommunicationClient && riid != IID_IFabricServiceCommunicationClient2)

@@ -25,9 +25,9 @@ namespace TStoreTests
    public:
       DiskMetadatTest()
       {
-         NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
+         ktl::StatusCode status = KtlSystem::Initialize(false, &ktlSystem_);
          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-         ktlSystem_->SetStrictAllocationChecks(TRUE);
+         ktlSystem_->SetStrictAllocationChecks(true);
       }
 
       ~DiskMetadatTest()
@@ -48,7 +48,7 @@ namespace TStoreTests
           int stateProviderId = 1;
 
           StoreTraceComponent::SPtr traceComponent = nullptr;
-          NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
+          ktl::StatusCode status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           return traceComponent;
@@ -60,24 +60,24 @@ namespace TStoreTests
          return fakeStreamSPtr_;
       }
 
-      KString::SPtr CreateFileName(__in KString& name)
+      KString::SPtr CreateFileName(KString& name)
       {
           KString::SPtr temp = nullptr;
           return CreateFileName(KWString(GetAllocator(), name), temp);
       }
 
-      KString::SPtr CreateFileName(__in KWString const & name, __out KString::SPtr& currentFilePathSPtr)
+      KString::SPtr CreateFileName(KWString const & name, KString::SPtr& currentFilePathSPtr)
       {
          using Data::Utilities::KPath;
          auto directory = Common::Directory::GetCurrentDirectory();
-         currentFilePathSPtr = KPath::Combine(directory.c_str(), static_cast<LPCWSTR>(name), GetAllocator());
+         currentFilePathSPtr = KPath::Combine(directory.c_str(), static_cast<wchar_t const *>(name), GetAllocator());
          return KPath::CreatePath(*currentFilePathSPtr, GetAllocator());
       }
 
-      ktl::Awaitable<void> CreateFileStreamAsync(__in KWString& name)
+      ktl::Awaitable<void> CreateFileStreamAsync(KWString& name)
       {
          KWString fileName(GetAllocator(), *CreateFileName(name, currentFilePath_));
-         NTSTATUS status = co_await FileFormatTestHelper::CreateBlockFile(
+         ktl::StatusCode status = co_await FileFormatTestHelper::CreateBlockFile(
              fileName,
              GetAllocator(),
              CancellationToken::None,
@@ -107,7 +107,7 @@ namespace TStoreTests
 
           if (currentFilePath_ != nullptr && removeFile)
           {
-              std::wstring pathToRemove = currentFilePath_->operator LPCWSTR();
+              std::wstring pathToRemove = currentFilePath_->operator wchar_t const *();
               Common::File::Delete(pathToRemove);
               currentFilePath_ = nullptr;
           }
@@ -120,28 +120,28 @@ namespace TStoreTests
          Validate(*expectedMetadataTable.Table, *actualMetadataTable.Table);
       }
 
-      ktl::Awaitable<void> FlipBitAndVerifyCorruptionAsync(__in ULONG64 byteIndex, ktl::io::KFileStream& filestream)
+      ktl::Awaitable<void> FlipBitAndVerifyCorruptionAsync(std::uint64_t byteIndex, ktl::io::KFileStream& filestream)
       {
           bool hasEx = false;
           // Flip a random bit.
           filestream.Position = byteIndex;
           Common::Random random = Common::Random();
 
-          byte bitToFlip = (byte)(0x1 << random.Next(8));
-          byte orginalByte = 0;
+          std::uint8_t bitToFlip = (std::uint8_t)(0x1 << random.Next(8));
+          std::uint8_t orginalByte = 0;
 
           KBuffer::SPtr originalDataSPtr;
-          NTSTATUS status = KBuffer::Create(1, originalDataSPtr, GetAllocator());
+          ktl::StatusCode status = KBuffer::Create(1, originalDataSPtr, GetAllocator());
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-          ULONG byteLen = 1;
-          ULONG byteRead = 0;
+          std::uint32_t byteLen = 1;
+          std::uint32_t byteRead = 0;
           status = co_await filestream.ReadAsync(*originalDataSPtr, byteRead, 0, byteLen);
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           CODING_ERROR_ASSERT(byteRead == byteLen);
           BinaryReader br(*originalDataSPtr, GetAllocator());
           br.Read(orginalByte);
 
-          byte newByte = orginalByte ^ bitToFlip;
+          std::uint8_t newByte = orginalByte ^ bitToFlip;
 
           BinaryWriter bw(GetAllocator());
           bw.Write(newByte);
@@ -177,22 +177,22 @@ namespace TStoreTests
       KString::SPtr currentFilePath_;
 
       void Validate(
-         __in IDictionary<ULONG32, FileMetadata::SPtr>& expectedTable,
-         __in IDictionary<ULONG32, FileMetadata::SPtr>& actualTable)
+         IDictionary<std::uint32_t, FileMetadata::SPtr>& expectedTable,
+         IDictionary<std::uint32_t, FileMetadata::SPtr>& actualTable)
       {
          CODING_ERROR_ASSERT(expectedTable.Count == actualTable.Count);
 
-         KSharedPtr<IEnumerator<KeyValuePair<ULONG32, FileMetadata::SPtr>>> enumerator = actualTable.GetEnumerator();
+         KSharedPtr<IEnumerator<KeyValuePair<std::uint32_t, FileMetadata::SPtr>>> enumerator = actualTable.GetEnumerator();
 
          while (enumerator->MoveNext())
          {
-            KeyValuePair<ULONG32, FileMetadata::SPtr> entry = enumerator->Current();
-            ULONG32 key = entry.Key;
+            KeyValuePair<std::uint32_t, FileMetadata::SPtr> entry = enumerator->Current();
+            std::uint32_t key = entry.Key;
             FileMetadata::SPtr fileMetadata1SPtr = entry.Value;
 
             FileMetadata::SPtr fileMetadata2SPtr = nullptr;
             bool result = expectedTable.TryGetValue(key, fileMetadata2SPtr);
-            CODING_ERROR_ASSERT(result == true);
+            CODING_ERROR_ASSERT(result);
 
             CODING_ERROR_ASSERT(fileMetadata1SPtr->FileId == fileMetadata2SPtr->FileId);
             CODING_ERROR_ASSERT(fileMetadata1SPtr->FileName->Compare(*fileMetadata2SPtr->FileName) == 0);
@@ -212,7 +212,7 @@ namespace TStoreTests
 
           FileMetadata::SPtr fileMetadata1 = nullptr;
           KString::SPtr fileName1SPtr = nullptr;
-          NTSTATUS status = KString::Create(fileName1SPtr, allocator, L"test1");
+          ktl::StatusCode status = KString::Create(fileName1SPtr, allocator, L"test1");
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(2, *fileName1SPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
@@ -255,7 +255,7 @@ namespace TStoreTests
           MetadataTable::Create(allocator, metadataTable2SPtr);
 
           // Reset position.
-          ULONG64 length = fileStreamSPtr->GetPosition();
+          std::uint64_t length = fileStreamSPtr->GetPosition();
           fileStreamSPtr->SetPosition(0);
           co_await MetadataManager::OpenAsync(*metadataTable2SPtr, *fileStreamSPtr, length, allocator, *CreateTraceComponent());
 
@@ -273,7 +273,7 @@ namespace TStoreTests
 
           FileMetadata::SPtr fileMetadata1 = nullptr;
           KString::SPtr fileName1SPtr = nullptr;
-          NTSTATUS status = KString::Create(fileName1SPtr, allocator, L"test1");
+          ktl::StatusCode status = KString::Create(fileName1SPtr, allocator, L"test1");
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(2, *fileName1SPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
@@ -321,7 +321,7 @@ namespace TStoreTests
           MetadataTable::Create(allocator, metadataTable2SPtr);
 
           // Reset position.
-          ULONG64 length = writeMemoryStream->GetPosition();
+          std::uint64_t length = writeMemoryStream->GetPosition();
           co_await MetadataManager::OpenAsync(*metadataTable2SPtr, *readMemoryStream, length, allocator, *CreateTraceComponent());
 
           Validate(*metadataTable1SPtr, *metadataTable2SPtr);
@@ -338,7 +338,7 @@ namespace TStoreTests
 
           FileMetadata::SPtr fileMetadata1 = nullptr;
           KString::SPtr fileNameSPtr = nullptr;
-          NTSTATUS status = KString::Create(fileNameSPtr, allocator, L"test");
+          ktl::StatusCode status = KString::Create(fileNameSPtr, allocator, L"test");
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
@@ -357,7 +357,7 @@ namespace TStoreTests
           MetadataTable::Create(allocator, metadataTable2SPtr);
 
           // Reset position.
-          ULONG64 length = fileStreamSPtr->GetPosition();
+          std::uint64_t length = fileStreamSPtr->GetPosition();
           fileStreamSPtr->SetPosition(0);
           co_await MetadataManager::OpenAsync(*metadataTable2SPtr, *fileStreamSPtr, length, allocator, *CreateTraceComponent());
 
@@ -375,7 +375,7 @@ namespace TStoreTests
           KWString fileStreamName(allocator, L"WriteRead_EmptyMetadataTable_ShouldSucceed.txt");
           co_await CreateFileStreamAsync(fileStreamName);
           MetadataTable::SPtr metadataTable1SPtr = nullptr;
-          NTSTATUS status = MetadataTable::Create(allocator, metadataTable1SPtr);
+          ktl::StatusCode status = MetadataTable::Create(allocator, metadataTable1SPtr);
           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           ktl::io::KFileStream::SPtr fileStreamSPtr = GetFileStream();
@@ -386,7 +386,7 @@ namespace TStoreTests
           MetadataTable::Create(allocator, metadataTable2SPtr);
 
           // Reset position.
-          ULONG64 length = fileStreamSPtr->GetPosition();
+          std::uint64_t length = fileStreamSPtr->GetPosition();
           fileStreamSPtr->SetPosition(0);
           co_await MetadataManager::OpenAsync(*metadataTable2SPtr, *fileStreamSPtr, length, allocator, *CreateTraceComponent());
 
@@ -434,7 +434,7 @@ namespace TStoreTests
            co_await metadataTable1SPtr->CloseAsync();
            co_await metadataTable2SPtr->CloseAsync();
 
-           Common::File::Delete(filepathSPtr->operator LPCWSTR());
+           Common::File::Delete(filepathSPtr->operator wchar_t const *());
            co_return;
        }
 
@@ -466,7 +466,7 @@ namespace TStoreTests
 
            co_await metadataTable1SPtr->CloseAsync();
 
-           Common::File::Delete(filepathSPtr->operator LPCWSTR());
+           Common::File::Delete(filepathSPtr->operator wchar_t const *());
            co_return;
        }
 
@@ -478,7 +478,7 @@ namespace TStoreTests
 
            FileMetadata::SPtr fileMetadata1 = nullptr;
            KString::SPtr fileNameSPtr = nullptr;
-           NTSTATUS status = KString::Create(fileNameSPtr, allocator, L"test");
+           ktl::StatusCode status = KString::Create(fileNameSPtr, allocator, L"test");
            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
            status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
@@ -497,7 +497,7 @@ namespace TStoreTests
            MetadataTable::Create(allocator, metadataTable2SPtr);
 
            // Reset position.
-           ULONG64 length = fileStreamSPtr->GetPosition();
+           std::uint64_t length = fileStreamSPtr->GetPosition();
            fileStreamSPtr->SetPosition(0);
            co_await MetadataManager::OpenAsync(*metadataTable2SPtr, *fileStreamSPtr, length, allocator, *CreateTraceComponent());
 
@@ -518,7 +518,7 @@ namespace TStoreTests
            Common::Random random = Common::Random();
            for (int i = 0; i < 100; i++)
            {
-               ULONG64 byteIndex = static_cast<ULONG64>(random.Next(static_cast<int>(length)));
+               std::uint64_t byteIndex = static_cast<std::uint64_t>(random.Next(static_cast<int>(length)));
                co_await FlipBitAndVerifyCorruptionAsync(byteIndex, *GetFileStream());
                //restore the filestream.
                co_await CloseFileStreamAsync(false);

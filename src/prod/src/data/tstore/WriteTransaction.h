@@ -37,15 +37,15 @@ namespace TStoreTests
          return stateProviderSPtr_;
       }
 
-      static NTSTATUS
+      static ktl::StatusCode
          Create(
-            __in Data::TStore::Store<TKey, TValue>& stateProvider,
-            __in TxnReplicator::Transaction& transaction,
-            __in Data::TStore::StoreTransaction<TKey, TValue> const & storeTransaction,
-            __in KAllocator& allocator,
-            __out SPtr& result)
+            Data::TStore::Store<TKey, TValue>& stateProvider,
+            TxnReplicator::Transaction& transaction,
+            Data::TStore::StoreTransaction<TKey, TValue> const & storeTransaction,
+            KAllocator& allocator,
+            SPtr& result)
       {
-         NTSTATUS status;
+         ktl::StatusCode status;
 
          SPtr output = _new(STORE_TAG, allocator) WriteTransaction(stateProvider, transaction, storeTransaction);
 
@@ -64,18 +64,18 @@ namespace TStoreTests
          return STATUS_SUCCESS;
       }
 
-      ktl::Awaitable<LONG64> CommitAsync()
+      ktl::Awaitable<std::int64_t> CommitAsync()
       {
-         NTSTATUS status = co_await transactionSPtr_->CommitAsync();
+         ktl::StatusCode status = co_await transactionSPtr_->CommitAsync();
          Diagnostics::Validate(status);
 
          co_return transactionSPtr_->CommitSequenceNumber;
       }
 
-      ktl::Awaitable<LONG64> AbortAsync()
+      ktl::Awaitable<std::int64_t> AbortAsync()
       {
          co_await suspend_never();
-         NTSTATUS status = transactionSPtr_->Abort();
+         ktl::StatusCode status = transactionSPtr_->Abort();
          Diagnostics::Validate(status);
          co_return 0;
       }
@@ -87,9 +87,9 @@ namespace TStoreTests
 
    private:
       WriteTransaction(
-         __in Data::TStore::Store<TKey, TValue>& stateProvider,
-         __in TxnReplicator::Transaction& transaction,
-         __in Data::TStore::StoreTransaction<TKey, TValue> const & storeTransaction);
+         Data::TStore::Store<TKey, TValue>& stateProvider,
+         TxnReplicator::Transaction& transaction,
+         Data::TStore::StoreTransaction<TKey, TValue> const & storeTransaction);
 
       // Hardcoded for tstore now
       KSharedPtr<Data::TStore::Store<TKey, TValue>> stateProviderSPtr_;
@@ -99,9 +99,9 @@ namespace TStoreTests
 
    template <typename TKey, typename TValue>
    WriteTransaction<TKey, TValue>::WriteTransaction(
-      __in Data::TStore::Store<TKey, TValue>& stateProvider,
-      __in TxnReplicator::Transaction& transaction,
-      __in Data::TStore::StoreTransaction<TKey, TValue> const & storeTransaction)
+      Data::TStore::Store<TKey, TValue>& stateProvider,
+      TxnReplicator::Transaction& transaction,
+      Data::TStore::StoreTransaction<TKey, TValue> const & storeTransaction)
       :stateProviderSPtr_(&stateProvider),
       transactionSPtr_(&transaction)
    {

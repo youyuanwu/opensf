@@ -15,12 +15,12 @@ namespace Api
         virtual ~ComFabricServiceCommunicationListenerFactory();
 
         /* [entry] */ HRESULT CreateFabricServiceCommunicationListener(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [in] */ __RPC__in const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
-            /* [in] */ __RPC__in const FABRIC_SERVICE_LISTENER_ADDRESS * address,
-            /* [in] */ __RPC__in  IFabricCommunicationMessageHandler *clientRequestHandler,
-            /* [in] */ __RPC__in  IFabricServiceConnectionHandler *clientConnectionHandler,
-            /* [out, retval] */ __RPC__deref_out_opt IFabricServiceCommunicationListener ** listener);
+            /* [in] */ REFIID riid,
+            /* [in] */ const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
+            /* [in] */ const FABRIC_SERVICE_LISTENER_ADDRESS * address,
+            /* [in] */ IFabricCommunicationMessageHandler *clientRequestHandler,
+            /* [in] */ IFabricServiceConnectionHandler *clientConnectionHandler,
+            /* [out, retval] */ IFabricServiceCommunicationListener ** listener);
 
     private:
         IServiceCommunicationListenerFactory & impl_;

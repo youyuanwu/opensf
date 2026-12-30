@@ -13,19 +13,19 @@ namespace Data
         class FileFormatTestHelper
         {
         public:
-            static ktl::Awaitable<NTSTATUS> CreateBlockFile(
-                __in KWString& fileName,
-                __in KAllocator& allocator,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out KBlockFile::SPtr & fakeFileSPtr,
-                __out ktl::io::KFileStream::SPtr & fakeStream
+            static ktl::Awaitable<ktl::StatusCode> CreateBlockFile(
+                KWString& fileName,
+                KAllocator& allocator,
+                ktl::CancellationToken const & cancellationToken,
+                KBlockFile::SPtr & fakeFileSPtr,
+                ktl::io::KFileStream::SPtr & fakeStream
             )
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 status = co_await KBlockFile::CreateSparseFileAsync(
                     fileName,
-                    TRUE,
+                    true,
                     KBlockFile::eOpenAlways,
                     fakeFileSPtr,
                     nullptr,
@@ -46,19 +46,19 @@ namespace Data
                 co_return STATUS_SUCCESS;
             }
 
-            static ktl::Awaitable<NTSTATUS> ForceCreateNewBlockFile(
-                __in KWString&  fileName,
-                __in KAllocator& allocator,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out KBlockFile::SPtr & fakeFileSPtr,
-                __out ktl::io::KFileStream::SPtr & fakeStream
+            static ktl::Awaitable<ktl::StatusCode> ForceCreateNewBlockFile(
+                KWString&  fileName,
+                KAllocator& allocator,
+                ktl::CancellationToken const & cancellationToken,
+                KBlockFile::SPtr & fakeFileSPtr,
+                ktl::io::KFileStream::SPtr & fakeStream
             )
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 status = co_await KBlockFile::CreateSparseFileAsync(
                     fileName,
-                    TRUE,
+                    true,
                     KBlockFile::eCreateAlways,
                     fakeFileSPtr,
                     nullptr,

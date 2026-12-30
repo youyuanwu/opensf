@@ -3,10 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
-
-import std;
-import opensf.common.tracing;
+#include "RuntimeApiTypes.h"
 
 void GetReliableCollectionImplApiTable(ReliableCollectionApis* reliableCollectionApis)
 {

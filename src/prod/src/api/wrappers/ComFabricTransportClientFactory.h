@@ -12,18 +12,18 @@ namespace Api
     class ComFabricTransportClientFactory 
     {
     public:
-        ComFabricTransportClientFactory( /* [in] */ __RPC__in  IFabricTransportMessageDisposer *diposeProcessor);
+        ComFabricTransportClientFactory( /* [in] */ IFabricTransportMessageDisposer *diposeProcessor);
         virtual ~ComFabricTransportClientFactory();
 
-        static ComFabricTransportClientFactory& GetComFabricTransportClientFactory( /* [in] */ __RPC__in  IFabricTransportMessageDisposer *diposeProcessor);
+        static ComFabricTransportClientFactory& GetComFabricTransportClientFactory( /* [in] */ IFabricTransportMessageDisposer *diposeProcessor);
 
         /* [entry] */ HRESULT CreateFabricTransportClient(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [in] */ __RPC__in  LPCWSTR connectionAddress,
-            /* [in] */ __RPC__in const FABRIC_TRANSPORT_SETTINGS *settings,
-            /* [in] */ __RPC__in IFabricTransportCallbackMessageHandler *notificationHandler,
-            /* [in] */ __RPC__in IFabricTransportClientEventHandler *connectionEventHandler,
-            /* [out, retval] */ __RPC__deref_out_opt IFabricTransportClient ** client);
+            /* [in] */ REFIID riid,
+            /* [in] */ LPCWSTR connectionAddress,
+            /* [in] */ const FABRIC_TRANSPORT_SETTINGS *settings,
+            /* [in] */ IFabricTransportCallbackMessageHandler *notificationHandler,
+            /* [in] */ IFabricTransportClientEventHandler *connectionEventHandler,
+            /* [out, retval] */ IFabricTransportClient ** client);
 
     private:
         IServiceCommunicationClientFactoryPtr impl_;

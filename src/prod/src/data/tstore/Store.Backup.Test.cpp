@@ -25,58 +25,58 @@ namespace TStoreTests
             backupDirectorySPtr = CreateBackupFolderNameString(GetAllocator());
 
             // Clear out the Backup directory.
-            if (Common::Directory::Exists(backupDirectorySPtr->operator LPCWSTR()))
+            if (Common::Directory::Exists(backupDirectorySPtr->operator wchar_t const *()))
             {
-                Common::Directory::Delete(backupDirectorySPtr->operator LPCWSTR(), true);
+                Common::Directory::Delete(backupDirectorySPtr->operator wchar_t const *(), true);
             }
 
             // Create an empty Backup directory.
-            Common::Directory::Create(backupDirectorySPtr->operator LPCWSTR());
+            Common::Directory::Create(backupDirectorySPtr->operator wchar_t const *());
         }
 
         ~StoreBackupTest()
         {
             // Clear out the Backup directory.
-            if (Common::Directory::Exists(backupDirectorySPtr->operator LPCWSTR()))
+            if (Common::Directory::Exists(backupDirectorySPtr->operator wchar_t const *()))
             {
-                Common::Directory::Delete(backupDirectorySPtr->operator LPCWSTR(), true);
+                Common::Directory::Delete(backupDirectorySPtr->operator wchar_t const *(), true);
             }
 
             backupDirectorySPtr = nullptr;
             Cleanup();
         }
 
-        KString::SPtr CreateBackupFolderNameString(__in KAllocator & allocator)
+        KString::SPtr CreateBackupFolderNameString(KAllocator & allocator)
         {
             KString::SPtr backupDirectory;
 
             auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
 #if !defined(PLATFORM_UNIX)
-            NTSTATUS status = KString::Create(backupDirectory, allocator, L"\\??\\");
+            ktl::StatusCode status = KString::Create(backupDirectory, allocator, L"\\??\\");
 #else
-            NTSTATUS status = KString::Create(backupDirectory, allocator, L"");
+            ktl::StatusCode status = KString::Create(backupDirectory, allocator, L"");
 #endif
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            BOOLEAN concatSuccess = backupDirectory->Concat(currentDirectory.c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            bool concatSuccess = backupDirectory->Concat(currentDirectory.c_str());
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = backupDirectory->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = backupDirectory->Concat(L"Backup");
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             return backupDirectory.RawPtr();
         }
 
-        ktl::Awaitable<void> PerformBackupAsync(__in KString & backupDirectory)
+        ktl::Awaitable<void> PerformBackupAsync(KString & backupDirectory)
         {
             // Ensure the Backup directory exists.
-            if (!Common::Directory::Exists(backupDirectory.operator LPCWSTR()))
+            if (!Common::Directory::Exists(backupDirectory.operator wchar_t const *()))
             {
-                Common::ErrorCode errorCode = Common::Directory::Create2(backupDirectory.operator LPCWSTR());
+                Common::ErrorCode errorCode = Common::Directory::Create2(backupDirectory.operator wchar_t const *());
                 if (errorCode.IsSuccess() == false)
                 {
                     throw ktl::Exception(errorCode.ToHResult());
@@ -91,7 +91,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> RestoreFromBackupAsync(__in KString & backupDirectory)
+        ktl::Awaitable<void> RestoreFromBackupAsync(KString & backupDirectory)
         {
             // Remove all state from this store, in preparation for the Restore.
             co_await Store->ChangeRoleAsync(FABRIC_REPLICA_ROLE_NONE, CancellationToken::None);
@@ -105,7 +105,7 @@ namespace TStoreTests
             co_return;
         }
 
-        KString::SPtr ToString(__in ULONG seed)
+        KString::SPtr ToString(std::uint32_t seed)
         {
             KString::SPtr value;
             auto str = Common::wformatString("{0}", seed);
@@ -243,12 +243,12 @@ namespace TStoreTests
                 if (i % 100 == 0)
                 {
                     KString::SPtr backupSPtr;
-                    NTSTATUS status = KString::Create(backupSPtr, GetAllocator(), *backupDirectorySPtr);
+                    ktl::StatusCode status = KString::Create(backupSPtr, GetAllocator(), *backupDirectorySPtr);
                     CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                     auto concatSuccess = backupSPtr->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-                    CODING_ERROR_ASSERT(concatSuccess == TRUE);
+                    CODING_ERROR_ASSERT(concatSuccess);
                     concatSuccess = backupSPtr->Concat(*ToString(i));
-                    CODING_ERROR_ASSERT(concatSuccess == TRUE);
+                    CODING_ERROR_ASSERT(concatSuccess);
 
                     co_await PerformBackupAsync(*backupSPtr);
                 }
@@ -257,12 +257,12 @@ namespace TStoreTests
             for (int backupId = 100; backupId <= 1000; backupId += 100)
             {
                 KString::SPtr backupSPtr;
-                NTSTATUS status = KString::Create(backupSPtr, GetAllocator(), *backupDirectorySPtr);
+                ktl::StatusCode status = KString::Create(backupSPtr, GetAllocator(), *backupDirectorySPtr);
                 CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                 auto concatSuccess = backupSPtr->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-                CODING_ERROR_ASSERT(concatSuccess == TRUE);
+                CODING_ERROR_ASSERT(concatSuccess);
                 concatSuccess = backupSPtr->Concat(*ToString(backupId));
-                CODING_ERROR_ASSERT(concatSuccess == TRUE);
+                CODING_ERROR_ASSERT(concatSuccess);
                 co_await RestoreFromBackupAsync(*backupSPtr);
                 VerifyCount(backupId);
 

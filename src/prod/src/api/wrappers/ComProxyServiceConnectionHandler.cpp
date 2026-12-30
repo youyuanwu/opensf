@@ -5,11 +5,8 @@
 
 module;
 
-#include <FabricServiceCommunication_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/TimeSpan.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComProxyAsyncOperation.h"
 #include "api/definitions/IServiceConnectionHandler.h"
 #include "api/definitions/IClientConnection.h"
 #include "api/wrappers/ComFabricClientConnection.h"
@@ -73,7 +70,7 @@ class ComProxyServiceConnectionHandler::DisconnectAsyncOperation : public ComPro
 
 public:
     DisconnectAsyncOperation(
-        __in IFabricServiceConnectionHandler & comImpl,
+        IFabricServiceConnectionHandler & comImpl,
         wstring clientId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -125,7 +122,7 @@ class ComProxyServiceConnectionHandler::ConnectAsyncOperation : public ComProxyA
 
 public:
     ConnectAsyncOperation(
-        __in IFabricServiceConnectionHandler & comImpl,
+        IFabricServiceConnectionHandler & comImpl,
         IClientConnectionPtr clientConnection,
         TimeSpan const & timeout,
         AsyncCallback const & callback,

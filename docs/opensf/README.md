@@ -593,14 +593,18 @@ Keeping the field macros in the implementation unit avoids exposing delayed
 KTL templates to clients and listeners. A missing client ID leaves the
 caller's fallback unchanged, and a missing async flag means one-way delivery.
 
-The COM adapters for both stacks use
-[opensf.api.communication](../../opensf/modules/api/communication.cppm).
-`SfApiModules` exposes the four factories to the tests without including
-their RPC-annotated headers there. Import `opensf.fabricruntime.contracts`
-for SDK transport settings and use `Common/ComImports.h` for COM implementations.
-It owns the request, open and close contexts, six callback proxies and the
-batch disposal operation. The message wrappers keep their existing wire
-headers and COM identities. `FragmentedHeaderAndSharedBodyLifetime` checks
+The [opensf.api.communication](../../opensf/modules/api/communication.cppm)
+module owns the request, open and close contexts, six callback proxies and the
+batch disposal operation. `SfApiModules` exposes the four factories to tests.
+Use `Common/ComImports.h` for the adapters: it imports the generated interfaces
+and IIDs from `opensf.fabricruntime.contracts` and the async bases and string
+results from `opensf.common.components`. Include `Transport/ComponentImports.h`
+first when using messages or transport settings. `check_modules.py` rejects
+generated transport and service communication headers in both API targets
+and SDK headers in their `ComImports.h` consumers.
+
+The service communication loopback test queries the message sender and uses
+it after releasing the client reference. `FragmentedHeaderAndSharedBodyLifetime` checks
 that a split header is reassembled without copying the remaining body and
 that disposal waits for the last shared transport message.
 
@@ -1205,7 +1209,8 @@ required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
-provide an OS runtime.
+provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
+from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
 `check_modules.py` rejects `windows.h` outside RPC consumers, the public
 lease API and the listed COM and file/path adapters. This includes transitive
 dependencies and every compilation of shared test sources. For SDK error
@@ -2687,8 +2692,13 @@ remains header-defined for its separate native entry point. `ApiWrappers.h`
 preserves the previous `Common` namespace visibility for legacy PCH consumers
 only; do not include it from migrated code.
 
-Native COM result wrappers import ServiceModel declarations while retaining
-their generated interfaces and existing class IDs. The private
+Public client result wrappers use `ComClientResultTypes.h` to import the
+generated interfaces and IIDs from the private
+[client results module](../../opensf/modules/api/clientresults.cppm).
+`check_modules.py` rejects RPC, Windows, SAL and generated client headers in
+these consumers. Use `ComInternalClientResultTypes.h` only for wrappers
+that require `FabricClient_.h`. Both paths retain the existing class IDs.
+The private
 [conversion module](../../opensf/modules/api/conversion.cppm) owns the list
 converter shared with the native image store client. Each result keeps its
 public items and nested strings in its own scoped heap. Empty lists have
@@ -3288,6 +3298,12 @@ Monitoring and counter registration use public type modules;
 live configuration, while the conversion to configuration structs stays
 in the settings implementation.
 
+`data/txnreplicator/FactoryTypes.h` uses forward declarations for the factory
+parameters. `ITransactionalReplicatorFactory.cpp` builds in the native core;
+`ReplicatorTypes.h` adds the generated runtime interfaces for the adapters.
+The factory's persisted-state parameter remains a byte to match the COM
+override. Use `bool` for internal flags.
+
 `BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
 conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
 for UTF-16. Neither includes the terminator. `ReadByBytes` and `WriteInBytes`
@@ -3310,11 +3326,17 @@ the replication interfaces. No state manager object includes SDK headers.
 TStore collections, versioned items, checkpoints, copying and counter
 registration build in `objects_TStoreCore` without SDK headers. The store
 and queue providers instantiate the recovery templates separately.
-`StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
-Reliable Collections keeps the C ABI in `RuntimeApiTypes.h` and the callbacks
-in `RuntimeTypes.h`. Its native providers and UTF-16 metadata codec do not
-include either. `ProviderMetadata` in `tstore.test` checks compact metadata,
-managed type names and conversion to and from the C ABI.
+`StoreTestTypes.h` adds mocks and native partition fixtures to `StoreTypes.h`
+without SDK headers. Only COM tests need `ComTestPartitionTypes.h`.
+
+Reliable Collections keeps the C ABI in `RuntimeApiTypes.h`. The API tables
+need neither KTL nor COM. `RuntimeTypes.h` adds providers and callbacks;
+`ComRuntimeTypes.h` adds the COM state provider factory, configuration
+handler and replicator settings results. Only those adapters and replicator
+creation use generated runtime headers. The native providers and UTF-16
+metadata codec do not include the C ABI. `ProviderMetadata` in `tstore.test`
+checks compact metadata, managed type names and conversion to and from
+the C ABI.
 
 `OperationData` owns a vector of shared buffer references. Creating it from
 a span or slice copies the references, not the payload. The replication
