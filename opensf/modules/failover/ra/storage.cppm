@@ -4,7 +4,7 @@ module;
 #include "Common/FabricComponent.h"
 #include "Common/RwLock.h"
 #include "Common/TimeSpan.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Store/StorePointers.h"
 #include "Store/IStoreBase.h"
 #include "ktllogger/KtlLoggerPointers.h"

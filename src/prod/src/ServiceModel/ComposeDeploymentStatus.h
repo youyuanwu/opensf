@@ -8,7 +8,7 @@
 #include <string>
 #include "Common/Serializable.h"
 #include "Common/macro.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 
 namespace Common
 {

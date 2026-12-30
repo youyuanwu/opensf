@@ -7,7 +7,7 @@ module;
 #include "Common/Path.h"
 #include "Common/FileChangeMonitor.h"
 #include "Common/FabricVersion.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "ServiceModel/transport/ProtectionLevel.h"
 #include "Transport/IpcTypes.h"
 #include "Management/ImageModel/RunLayoutSpecification.h"

@@ -7,7 +7,7 @@
 
 #include "Common/Serializable.h"
 #include "Common/macro.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "ServiceModel/management/ImageStore/CopyFlagEnum.h"
 
 namespace Management

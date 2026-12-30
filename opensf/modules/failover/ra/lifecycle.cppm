@@ -2,7 +2,7 @@ module;
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Reliability/Failover/ra/AccessStatus.h"

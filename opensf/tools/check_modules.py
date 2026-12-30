@@ -172,6 +172,7 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
+    "/ServiceModel/PublicFabricTypes.h", "/ServiceModel/InternalFabricTypes.h",
     "/evntprov.h", "/perflib.h", "/winperf.h", "/compat/sdk/security.h", "/windef.h",
     "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
     "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
@@ -191,10 +192,9 @@ SDK_IMPORTS = {
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
-    "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
-                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
+    "opensf.fabrictypes": ("/sdk-imports/FabricTypes.h", "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
-    "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+    "opensf.fabrictypes.internal": ("/sdk-imports/FabricTypes_.h",),
     "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
     "opensf.replication.operations": ("/Replication/OperationTypes.h",),
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),

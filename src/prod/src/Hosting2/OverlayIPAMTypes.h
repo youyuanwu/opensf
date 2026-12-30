@@ -1,7 +1,7 @@
 #pragma once
 
 #ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #endif
 #include <deque>
 #include <unordered_set>

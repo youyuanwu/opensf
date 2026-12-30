@@ -2,7 +2,7 @@
 
 #include <sys/uio.h>
 #ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/ByteBuffer.h"
 #include "Common/TimeSpan.h"
 #endif

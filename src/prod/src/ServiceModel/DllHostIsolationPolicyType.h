@@ -6,7 +6,7 @@
 #pragma once 
 
 #include <string>
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "ServiceModel/CodePackageIsolationPolicyTypeEnum.h"
 
 namespace Common

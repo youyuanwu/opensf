@@ -12,7 +12,7 @@
 #include "Common/TextTraceComponent.h"
 #include "Common/X509StoreLocation.h"
 #include "Common/XmlFwd.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "ServiceModel/NTLMAuthenticationPolicyDescription.h"
 #include "ServiceModel/SecurityPrincipalAccountType.h"
 #include "ServiceModel/SecurityUserDescription.h"

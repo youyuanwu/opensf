@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/ComponentRoot.h"
 #include "Common/Win32Types.h"
 #include "ReplicationPointers.h"

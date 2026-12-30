@@ -1,7 +1,7 @@
 #pragma once
 
 #ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/ActivityId.h"
 #include "Common/TimeSpan.h"
 #endif

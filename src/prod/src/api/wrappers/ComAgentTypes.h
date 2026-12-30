@@ -1,7 +1,7 @@
 #pragma once
 
 #include <sal.h>
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 

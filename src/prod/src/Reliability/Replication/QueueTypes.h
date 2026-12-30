@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/PerformanceCounterSet.h"

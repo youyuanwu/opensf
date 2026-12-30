@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "Common/EnumJsonSerializer.h"
 #include "Common/FabricSerialization.h"
 #include "Common/JsonReaderHelper.h"

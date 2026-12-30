@@ -21,7 +21,7 @@ module;
 #include "Store/StoreType.h"
 #include "Store/StoreFactoryParameters.h"
 #include "Store/ILocalStore.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/management/ImageStore/CopyFlag.h"

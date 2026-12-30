@@ -826,12 +826,11 @@ contract.
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
-In native `.cpp` files, use `import opensf.fabrictypes;` for the
+In native sources, shared headers and module interfaces, use
+`import opensf.fabrictypes;` for the
 [public SDK declarations](../../opensf/modules/fabrictypes.cppm) or
 `import opensf.fabrictypes.internal;` for internal types.
-Shared headers can use the same imports. `ServiceModel/PublicFabricTypes.h`
-and `ServiceModel/InternalFabricTypes.h` also import these modules; the
-internal module re-exports the public types.
+The internal module re-exports the public types, so only one import is needed.
 Keep `IUnknown` out of the type providers. In a source that also needs
 `<Unknwn.h>` (including through `Common/ComPointer.h`), include it **before**
 importing COM modules so Clang sees its UUID only once. Include the specific

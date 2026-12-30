@@ -5,7 +5,7 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/CommonConfig.h"
 #include "Common/ConfigEventSource.h"
 #include "Common/MonitoredConfigSettingsConfigStore.h"

@@ -1,6 +1,6 @@
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "Common/FabricSerialization.h"
 #include "Common/Guid.h"
 #include "Common/LargeInteger.h"

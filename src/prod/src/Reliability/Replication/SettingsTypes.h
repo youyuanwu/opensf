@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Common/ComponentConfig.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "ServiceModel/reliability/replication/REPointers.h"
 #include "ServiceModel/reliability/replication/REConfigMacros.h"

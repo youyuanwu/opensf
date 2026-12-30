@@ -1,7 +1,7 @@
 #pragma once
 
 #ifndef OPENSF_IMPORT_COMPONENTS
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include <FabricRuntime.h>
 #include "Common/Atomics.h"
 #include "Common/ComPointer.h"

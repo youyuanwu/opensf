@@ -15,7 +15,7 @@
 #include "Common/TimeSpan.h"
 
 #include "Common/Win32Types.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 
 #if defined(PLATFORM_UNIX)
 #pragma push_macro("GetTempFileName")
