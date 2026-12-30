@@ -19,6 +19,7 @@ if(BUILD_SF_NATIVE)
     add_sf_test(FM.Test ${FM_TEST_SOURCES} ../FailoverThrottle.Test.cpp
         RESCAN FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
     set_source_files_properties(../TestConstants.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+    opensf_import_serialization("${OPENSF_TEST_DIR}/failover/FaultInjector.Test.cpp")
     set_tests_properties(FM.Test PROPERTIES TIMEOUT 180)
     return()
 endif()

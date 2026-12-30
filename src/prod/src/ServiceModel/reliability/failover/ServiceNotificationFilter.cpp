@@ -5,6 +5,7 @@
 
 #include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
+#include "Common/TraceEventContext.h"
 #include "Common/flags.h"
 
 import std;

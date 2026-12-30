@@ -801,7 +801,6 @@ if(BUILD_SF_NATIVE)
         ../federation/NodeId.cpp
         ../federation/NodeIdGenerator.cpp
         ../federation/NodeInstance.cpp
-        ../reliability/failover/ServiceDescription.cpp
         ../reliability/failover/ServiceNotificationFilter.cpp
         ../reliability/failover/ServiceNotificationFilterFlags.cpp)
     set_source_files_properties(

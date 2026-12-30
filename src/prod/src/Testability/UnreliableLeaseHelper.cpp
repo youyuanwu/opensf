@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ErrorCode.h"
 #include "UnreliableLeaseHelper.h"
 #include "Common/Global.h"
 #include "Common/StringUtility.h"

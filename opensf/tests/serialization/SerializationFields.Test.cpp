@@ -8,8 +8,11 @@
 
 import boost.ut;
 
+DEFINE_USER_MAP_UTILITY(uint64, std::wstring)
+
 std::vector<byte> RoundTripImportedWords(std::vector<byte> & bytes);
 std::vector<byte> RoundTripImportedMap(std::vector<byte> & bytes);
+std::vector<byte> RoundTripImportedIdMap(std::vector<byte> & bytes);
 
 namespace
 {
@@ -41,6 +44,12 @@ namespace
         FABRIC_FIELDS_01(entries);
     };
 
+    struct IdMapRecord : Serialization::FabricSerializable
+    {
+        std::map<uint64, std::wstring> entries;
+        FABRIC_FIELDS_01(entries);
+    };
+
     std::vector<byte> Serialize(Serialization::FabricSerializable const & value)
     {
         std::vector<byte> bytes;
@@ -68,6 +77,14 @@ int main()
         record.entries = {{L"network", L"\u03a9"}, {L"package", L""}};
         auto bytes = Serialize(record);
         expect(RoundTripImportedMap(bytes) == bytes);
+    };
+
+    "ImportedUserMapPreservesHeaderEncoding"_test = []
+    {
+        IdMapRecord record;
+        record.entries = {{0, L""}, {0x100000001ULL, L"replica"}};
+        auto bytes = Serialize(record);
+        expect(RoundTripImportedIdMap(bytes) == bytes);
     };
 
     "MissingTrailingFieldPreservesDefault"_test = []

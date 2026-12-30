@@ -117,6 +117,11 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties("${fm_modules}/diagnostics.cppm" "${fm_modules}/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_FailoverFM PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(
+        ../NodeInfo.cpp
+        ../ReplicaDownTask.cpp
+        ../ServiceCache.RemoveFromDisabledNodesAsyncOperation.cpp
+        ../ServiceCache.UpdateServiceTypesAsyncOperation.cpp)
 else()
     add_precompiled_header(objects_FailoverFM ../stdafx.h)
 endif()

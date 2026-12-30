@@ -244,21 +244,24 @@ Value headers that define `FABRIC_FIELDS_*` should include
 It defaults to the header implementation. For implementations that do not
 otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
 the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
-This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
-The wrapper imports the helper and stream types and includes the field macros.
+This enables module scanning and eager template parsing, and sets
+`OPENSF_IMPORT_SERIALIZATION` only for those sources. The wrapper imports
+the helper and stream types and includes the field macros. Keep KTL buffer
+and stream implementations on the header path. Sources that import
+`opensf.common.serialization` directly without the wrapper need no opt-in.
 `Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
 KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
 check and KTL scope-end value so an absent trailing field keeps its default.
-`check_modules.py` rejects transitive `ktl.h`, `FabricSerializationHelper.h`
-and NT/KTL status headers on these sources.
-Keep this opt-in off module providers and unscanned consumers.
-Clang 21 can select a delayed template from the module if its definition
-is not visible yet. Include prerequisites such as `Common/StringUtility.h`
-before the value header in implementations that instantiate those templates.
-The serialization provider instantiates reads and writes for
-`std::map<std::wstring, std::wstring>` while the original array-pair helpers
-are visible. Include `<map>` before importing the module when using that map.
+`check_modules.py` checks that each opt-in actually imports the module and
+rejects transitive `ktl.h`, `FabricSerializationHelper.h` and KTL status
+headers on both direct and header-based importers.
+
+The provider excludes KTL's legacy network serializer (`kserial.h`) so Clang
+can parse the field helpers eagerly. It exports `ArrayPair` for
+`DEFINE_USER_MAP_UTILITY` without instantiating each key/value combination.
+Include template prerequisites before the value header, for example
+`Common/TraceEventContext.h` for `Common/flags.h`.
 `OpenSF.SerializationFields.Test` compares the bytes from header-based and
 module-based records, including maps and records with missing trailing fields.
 
@@ -495,8 +498,7 @@ The version implementations import
 [opensf.servicemodel.upgrades](../../opensf/modules/servicemodel/upgrades.cppm)
 for the existing rollout, application and service package version classes.
 They no longer include the serialization field macros, so they do not need
-`opensf_import_serialization`. Keep `<map>` in the package version sources
-for Clang's delayed environment-map templates.
+`opensf_import_serialization`.
 
 [opensf.servicemodel.failover](../../opensf/modules/servicemodel/failover.cppm) covers
 the failover models, including service descriptions, scaling policies, safety
@@ -3250,7 +3252,10 @@ Native `objects_replication` scans all 74 sources without a PCH. Import
 `opensf.replication.engine` for the replicator behind the asynchronous COM
 operations, `opensf.replication.diagnostics` for state, replica information,
 statistics and secondary trace records, and `opensf.replication.events` for
-the queue and replicator event writers. Import `opensf.fabrictypes` for
+the queue and replicator event writers. `SenderTypes.h` imports the events
+module before `ReliableOperationSender.h` so the sender's `Open` template
+can resolve its trace calls in both the library and its tests.
+Import `opensf.fabrictypes` for
 `FABRIC_EPOCH`, replica roles and information, and sequence and instance IDs.
 `opensf::invalid_sequence_number` is the SDK sentinel (`-1`), distinct from
 Replication's `Constants::InvalidLSN` (`0`) and Failover's `Constants::UnknownLSN`

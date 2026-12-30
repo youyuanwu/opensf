@@ -10,12 +10,12 @@
 #include "Common/Timer.h"
 #include "QueueTypes.h"
 #include "DecayAverage.h"
+import opensf.replication.events;
 #include "ReliableOperationSender.h"
 
 import std;
 import opensf.fabrictypes;
 import opensf.common.tracing;
-import opensf.replication.events;
 import opensf.replication.operations;
 
 namespace Reliability {

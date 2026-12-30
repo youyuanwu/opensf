@@ -222,6 +222,15 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${ra_private_modules})
     target_link_libraries(objects_FailoverRA PRIVATE SfRAModules SfFailoverModules)
     set_property(TARGET objects_FailoverRA PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(
+        FailoverUnitProxy.ReplicatorBuildIdleReplicaAsyncOperation.cpp
+        FailoverUnitProxy.UserApiInvoker.cpp
+        FailoverUnitProxyOperationManagerBase.cpp
+        OperationManager.cpp
+        ProxyErrorCode.cpp
+        ProxyId.cpp
+        ReplicatorOperationManager.cpp
+        ServiceOperationManager.cpp)
 endif()
 if(NOT BUILD_SF_NATIVE OR BUILD_TESTING)
     add_subdirectory(test)

@@ -378,7 +378,7 @@ def native_replication(target, source):
                             "/Store/ReplicatedStoreSettings.cpp", "/replication/NativeQueueTransport.Test.cpp"))
 
 
-def check_map(build, obj, sdk_imports, target, module_files):
+def check_map(build, obj, tracked_imports, target, module_files):
     # Use Clang's actual requirements, including imports from headers and the
     # implicit primary interface dependency of a module implementation unit.
     scan_path = build / (obj + ".ddi")
@@ -461,8 +461,8 @@ def check_map(build, obj, sdk_imports, target, module_files):
             name = requirement["logical-name"]
             if target == "objects_ApiWrappers" and name == "opensf.fabricclient" and internal and obj.endswith(".cpp.o"):
                 yield f"{obj}: public client result depends on internal IDL"
-            if name in SDK_IMPORTS:
-                sdk_imports[name].add(obj)
+            if name in tracked_imports:
+                tracked_imports[name].add(obj)
             if name not in files or not (build / files[name]).is_file():
                 yield f"{obj}: missing compiled module mapping for {name}"
         for provider in rule.get("provides", []):
@@ -560,7 +560,7 @@ def main():
     scanned = 0
     errors = []
     seen = set()
-    sdk_imports = {name: set() for name in SDK_IMPORTS}
+    tracked_imports = {name: set() for name in (*SDK_IMPORTS, "opensf.common.serialization")}
     module_files = {}
     native_values = set()
     for entry in commands:
@@ -575,8 +575,6 @@ def main():
             continue
         # Keep each compilation of shared sources, not just one per filename.
         forbidden = FORBIDDEN
-        if "-DOPENSF_IMPORT_SERIALIZATION" in command:
-            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h", "/linuxinc/kstatus.h")
         match = re.search(r"CMakeFiles/([^/]+)\.dir/", obj)
         if not match:
             errors.append(f"{obj}: cannot identify CMake target")
@@ -595,7 +593,14 @@ def main():
             forbidden += ("/internal/pal_common.h", "/internal/pal.h", "/internal/palrt.h")
         if ".modmap" in command:
             scanned += 1
-            errors.extend(check_map(build, obj, sdk_imports, target, module_files))
+            errors.extend(check_map(build, obj, tracked_imports, target, module_files))
+        imports_serialization = obj in tracked_imports["opensf.common.serialization"]
+        if "-DOPENSF_IMPORT_SERIALIZATION" in command and not imports_serialization:
+            errors.append(f"{obj}: serialization opt-in without an opensf.common.serialization import")
+        if imports_serialization:
+            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h", "/linuxinc/kstatus.h")
+        if obj.endswith("/common/serialization.cppm.o"):
+            forbidden += ("/kserial.h",)
         source = Path(entry["directory"]) / entry["file"]
         forbidden += RAW_IDL_HEADERS if target in PROVIDER_HEADERS else MIDL_HEADERS
         if source.suffix == ".cpp" and TYPE_INCLUDE.search(source.read_text(encoding="utf-8-sig", errors="replace")):
@@ -604,15 +609,15 @@ def main():
             forbidden += ("/ktl.h", "/KComAdapter.h", "/Common/ComPointer.h")
         if target in ("objects_ApiWrappers", "SfApiModules"):
             forbidden += ("/FabricServiceCommunication_.h", "/FabricTransport_.h")
-        if obj in sdk_imports["opensf.api.agents"]:
+        if obj in tracked_imports["opensf.api.agents"]:
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
                           "/FabricContainerActivatorService_.h", "/FabricFaultAnalysisService_.h",
                           "/FabricGatewayResourceManager_.h", "/FabricInfrastructureService_.h",
                           "/FabricTokenValidationService_.h", "/FabricUpgradeOrchestrationService_.h")
-        if target == "objects_ApiWrappers" and obj in sdk_imports["opensf.fabricclient"] and source.suffix == ".cpp":
+        if target == "objects_ApiWrappers" and obj in tracked_imports["opensf.fabricclient"] and source.suffix == ".cpp":
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricClient.h", "/FabricClient_.h")
-        if obj in sdk_imports["opensf.api.store"] or obj in sdk_imports["opensf.api.transactions"]:
+        if obj in tracked_imports["opensf.api.store"] or obj in tracked_imports["opensf.api.transactions"]:
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricCommon.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if source.as_posix().endswith(("/api/store.cppm", "/api/transactions.cppm")):
@@ -785,7 +790,7 @@ def main():
         if target in ("objects_DnsService", "FabricDnsService", "objects_ServiceGroup", "ServiceGroup.Test"):
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h", "/FabricCommon_.h",
                           "/FabricRuntime.h", "/FabricRuntime_.h", "/FabricClient.h", "/FabricClient_.h")
-        if target in ("objects_ServiceGroup", "ServiceGroup.Test") and obj not in sdk_imports["opensf.fabricruntime.internal"]:
+        if target in ("objects_ServiceGroup", "ServiceGroup.Test") and obj not in tracked_imports["opensf.fabricruntime.internal"]:
             forbidden += ("/ServiceGroup/Service/ServiceGroup.Public.h",)
         if target == "objects_DnsService" and source.parent.name in ("DnsParser", "Transport"):
             forbidden += ("/compat/sdk/sal.h",)
@@ -795,7 +800,7 @@ def main():
                           "/Common/FabricSerializationHelper.h")
             if source.name == "NativeValues.Test.cpp":
                 forbidden += ("/Common/Win32Types.h",)
-            for name, consumers in sdk_imports.items():
+            for name, consumers in tracked_imports.items():
                 if obj in consumers:
                     errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
         if not args.snapshot_pal_headers and str(PAL_ROOT) + "/" in command:
@@ -804,7 +809,7 @@ def main():
             forbidden += ("/Unknwn.h",)
         if target not in TYPE_PROVIDERS:
             for name, wrappers in SDK_IMPORTS.items():
-                if obj not in sdk_imports[name]:
+                if obj not in tracked_imports[name]:
                     forbidden += wrappers
         objects[obj] = (target, source.as_posix(), forbidden)
 
@@ -821,7 +826,7 @@ def main():
         return 0
     print(f"Checked {len(objects)} native objects for PCHs, umbrella and generated SDK headers, "
           f"and {scanned} module maps.")
-    for name, consumers in sdk_imports.items():
+    for name, consumers in tracked_imports.items():
         print(f"{len(consumers)} objects import {name}.")
     print(f"{sum(pal_counts.values())} objects in {len(pal_counts)} targets include PAL headers.")
     return 0

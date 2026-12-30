@@ -67,10 +67,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Only module interfaces and sources with imports need dependency scanning.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-# Opt in per source: other users of these value headers still need the KTL definitions.
+# Parse value records eagerly on both sides of the module boundary. KTL stream
+# consumers still need the header implementation and delayed template parsing.
 function(opensf_import_serialization)
     set_property(SOURCE ${ARGN} PROPERTY CXX_SCAN_FOR_MODULES ON)
     set_property(SOURCE ${ARGN} APPEND PROPERTY COMPILE_DEFINITIONS OPENSF_IMPORT_SERIALIZATION)
+    set_property(SOURCE ${ARGN} APPEND PROPERTY COMPILE_OPTIONS -fno-delayed-template-parsing)
 endfunction()
 
 add_compile_definitions(K_UseResumable)

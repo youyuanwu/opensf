@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/TraceEventContext.h"
+#include "Common/TraceTaskCodes.h"
 #include "ServiceDirectMessagingClient.h"
 #include "Common/ActivityId.h"
 #include "Common/AsyncOperation.h"

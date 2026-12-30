@@ -83,6 +83,7 @@ include_directories("..")
 
 add_library(objects_EntreeService OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
+    opensf_import_serialization(../TestTokenAuthenticator.cpp)
     set_target_properties(objects_EntreeService PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     target_sources(objects_EntreeService PRIVATE FILE_SET CXX_MODULES

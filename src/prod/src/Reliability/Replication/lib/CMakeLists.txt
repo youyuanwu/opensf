@@ -87,6 +87,7 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES
             "${replication_modules}/contracts.cppm"
+            "${replication_modules}/events.cppm"
             "${replication_modules}/operations.cppm"
             "${replication_modules}/proxies.cppm")
     target_link_libraries(objects_replication PRIVATE SfReplicationModules)
@@ -94,15 +95,24 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES
             "${replication_modules}/diagnostics.cppm"
-            "${replication_modules}/engine.cppm"
-            "${replication_modules}/events.cppm")
+            "${replication_modules}/engine.cppm")
     set_source_files_properties("${replication_modules}/diagnostics.cppm" "${replication_modules}/events.cppm"
         "${replication_modules}/contracts.cppm"
         "${replication_modules}/operations.cppm"
         "${replication_modules}/proxies.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_replication PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../ComOperationStream.cpp ../ComOperationStream.GetOperationOperation.cpp)
+    opensf_import_serialization(
+        ../AckSender.cpp
+        ../ApiMonitoringWrapper.cpp
+        ../BatchedHealthReporter.cpp
+        ../ComOperationStream.cpp
+        ../ComOperationStream.GetOperationOperation.cpp
+        ../CopyAsyncOperation.cpp
+        ../CopyContextReceiver.cpp
+        ../CopySender.cpp
+        ../ReliableOperationSender.cpp
+        ../ReplicationEndpointId.cpp)
 else()
     add_precompiled_header(objects_replication ../stdafx.h)
 endif()

@@ -19,6 +19,7 @@ add_library(objects_SystemServices OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_SystemServices PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(../ServiceDirectMessagingClient.cpp)
 else()
     add_precompiled_header(objects_SystemServices ../stdafx.h)
 endif()

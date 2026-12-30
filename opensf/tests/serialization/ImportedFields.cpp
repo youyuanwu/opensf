@@ -9,7 +9,7 @@
 #error Serialization importers must not need NT or KTL status macros
 #endif
 
-import opensf.common.serialization;
+DEFINE_USER_MAP_UTILITY(uint64, std::wstring)
 
 namespace
 {
@@ -23,6 +23,12 @@ namespace
     struct ImportedMap : Serialization::FabricSerializable
     {
         std::map<std::wstring, std::wstring> entries;
+        FABRIC_FIELDS_01(entries);
+    };
+
+    struct ImportedIdMap : Serialization::FabricSerializable
+    {
+        std::map<uint64, std::wstring> entries;
         FABRIC_FIELDS_01(entries);
     };
 }
@@ -45,4 +51,9 @@ std::vector<unsigned char> RoundTripImportedWords(std::vector<unsigned char> & b
 std::vector<unsigned char> RoundTripImportedMap(std::vector<unsigned char> & bytes)
 {
     return RoundTripImported<ImportedMap>(bytes);
+}
+
+std::vector<unsigned char> RoundTripImportedIdMap(std::vector<unsigned char> & bytes)
+{
+    return RoundTripImported<ImportedIdMap>(bytes);
 }

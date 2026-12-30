@@ -257,28 +257,33 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
-    # KTL still requires delayed parsing; its modules instantiate the exported operations.
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/error.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/tracing.cppm")
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
+        PROPERTIES COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules}
-            "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module opensf::asio_module)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting PRIVATE opensf::asio_module)
-    opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
+    opensf_import_serialization(
+        ../ActivityId.cpp
+        ../ActivityDescription.cpp
+        ../ApiEventSource.cpp
+        ../ApiMonitoring.ApiNameDescription.cpp
+        ../ApiMonitoring.MonitoringComponent.cpp)
     set_source_files_properties(
         ${common_os_sources}
         ../AccountHelper.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp
-        ../ApiMonitoring.ApiNameDescription.cpp
         ../ApiMonitoring.InterfaceName.cpp
         ../AssertWF.cpp
         ../AsyncFabricComponent.cpp

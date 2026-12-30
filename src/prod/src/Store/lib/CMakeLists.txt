@@ -103,7 +103,15 @@ if(BUILD_SF_NATIVE)
         "${store_modules}/runtime.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_store PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../ReplicaActivityId.cpp ../StoreData.cpp)
+    opensf_import_serialization(
+        ../FileStreamFullCopyContext.cpp
+        ../FileStreamFullCopyManager.cpp
+        ../OpenLocalStoreJobQueue.cpp
+        ../ReplicaActivityId.cpp
+        ../ReplicatedStore.BackupAsyncOperation.cpp
+        ../ReplicatedStore.StateMachine.cpp
+        ../ReplicatedStoreEventSource.cpp
+        ../StoreData.cpp)
 else()
     add_precompiled_header(objects_store ../stdafx.h)
 endif()

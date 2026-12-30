@@ -7,8 +7,6 @@
 #include "SenderTypes.h"
 #include "OperationTypes.h"
 #include "Common/Random.h"
-#include "Common/TraceEventWriter.h"
-#include "ReplicatorEventSource.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
