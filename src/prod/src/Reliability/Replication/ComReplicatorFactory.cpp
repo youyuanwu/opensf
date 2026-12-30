@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
+#include "ComReplicatorTypes.h"
 #include "SettingsTypes.h"
 #include "TransportTypes.h"
 #include "Common/ServiceInfoUtility.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "IReplicatorFactory.h"
-#include "IOperationDataFactory.h"
-#include "ComReplicator.h"
 #include "ComReplicatorFactory.h"
 
 import std;

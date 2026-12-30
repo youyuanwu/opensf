@@ -4,11 +4,10 @@
 // ------------------------------------------------------------
 
 #include "RuntimeTypes.h"
-#include "ComOperation.h"
-#include "ComUserDataOperation.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.replication.operations;
 
 namespace Reliability
 {

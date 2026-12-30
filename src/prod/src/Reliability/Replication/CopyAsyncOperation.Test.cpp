@@ -176,8 +176,8 @@ namespace ReplicationUnitTest
         {
             return [this](ComOperationCPtr const & op, bool requestAck, FABRIC_SEQUENCE_NUMBER completedSeqNumber)
             {
-                UNREFERENCED_PARAMETER(requestAck);
-                UNREFERENCED_PARAMETER(completedSeqNumber);
+                (void)requestAck;
+                (void)completedSeqNumber;
 
                 auto cachedOp = copyAsyncOp_;
                 auto copyOp = AsyncOperation::Get<CopyAsyncOperation>(cachedOp);

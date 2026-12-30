@@ -5,7 +5,8 @@
 #include "common/SettingsTypes.h"
 #include "FactoryTypes.h"
 #include "Common/ComponentRoot.h"
-#include "Reliability/Replication/RuntimeTypes.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
 #include "Reliability/Replication/IReplicatorFactory.h"
 #include "Reliability/Replication/IOperationDataFactory.h"
 #include "data/logicallog/LogTypes.h"

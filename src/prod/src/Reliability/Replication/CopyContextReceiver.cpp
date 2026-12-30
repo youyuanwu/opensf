@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "SettingsTypes.h"
-#include "OperationTypes.h"
 #include "QueueTypes.h"
+#include "OperationTypes.h"
 #include "EndpointTypes.h"
 #include "Common/Threadpool.h"
 #include "AckSender.h"

@@ -215,7 +215,7 @@ namespace ReplicationUnitTest
 
     bool TestChangeRole::Setup()
     {
-        return TRUE;
+        return true;
     }
 
     void TestChangeRole::TestSimpleChangeRole(bool hasPersistedState)

@@ -5,11 +5,10 @@
 
 #include "RuntimeTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
-#include "ComProxyAsyncEnumOperation.h"
-#include "ComProxyStateProvider.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.replication.contracts;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -103,7 +102,7 @@ public:
         AsyncOperationSPtr const & asyncOperation)
     {
         auto casted = AsyncOperation::End<UpdateEpochAsyncOperation>(asyncOperation);
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -227,8 +226,8 @@ public:
         bool & isStateChanged)
     {
         auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
-        isStateChanged = (casted->isStateChanged_ == TRUE);
-        return casted->Error;
+        isStateChanged = (casted->isStateChanged_ == 1);
+        return casted->get_Error();
     }
 
 protected:

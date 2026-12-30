@@ -3192,8 +3192,17 @@ independent of concrete COM operations. Import `opensf.replication.operations`
 only in implementations that construct or access operations. Both modules
 use the public `FabricRuntime.h`, not `FabricRuntime_.h`. The operations
 module exposes `opensf::invalid_atomic_group_id` for operation metadata.
-`check_modules.py` rejects SDK headers across the native engine except for
-COM adapters, copy context enumeration and operation validation.
+
+`RuntimeTypes.h` imports the public proxy interfaces and `OperationTypes.h`
+adds the concrete operations. For the COM replicator, batch streams and async
+contexts, `ComReplicatorTypes.h` adds
+[opensf.replication.contracts](../../opensf/modules/replication/contracts.cppm).
+Only this module in `SfReplicationModules` includes `FabricRuntime_.h`.
+The transactional replicator's COM adapters include their own runtime headers
+instead of depending on the replication engine's modules.
+`check_modules.py` rejects generated runtime and RPC headers in
+`objects_replication` and `Replication.Test`, and limits internal contracts
+to the adapters and fixtures that need them.
 `NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
 messages without either runtime header or the operations module.
 

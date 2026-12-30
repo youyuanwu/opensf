@@ -171,6 +171,9 @@ SDK_IMPORTS = {
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+    "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
+    "opensf.replication.operations": ("/Replication/OperationTypes.h",),
+    "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
 NATIVE_VALUES = (
@@ -188,10 +191,13 @@ LINUX_CERTIFICATE_OBJECTS = (
     "/SubjectName.cpp.o", "/Thumbprint.cpp.o", "/objects_Common.dir/__/Types.cpp.o",
     "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
 )
-REPLICATION_ADAPTERS = (
-    "ComFromBytesOperation.cpp", "ComOperation.cpp", "ComOperationDataAsyncEnumerator.cpp",
-    "ComOperationStream.", "ComProxy", "ComReplicator.", "ComReplicatorFactory.cpp", "ComUserDataOperation.cpp",
-    "CopyContextReceiver.cpp", "EnumOperators.cpp", "operations.cppm",
+REPLICATION_CONTRACT_ADAPTERS = (
+    "ComOperationDataAsyncEnumerator.cpp", "ComOperationStream.", "ComProxyAsyncEnumOperation.cpp",
+    "ComProxyStateProvider.cpp", "ComReplicator.", "ComReplicatorFactory.cpp", "EnumOperators.cpp",
+)
+REPLICATION_ADAPTERS = REPLICATION_CONTRACT_ADAPTERS + (
+    "ComFromBytesOperation.cpp", "ComOperation.cpp", "ComProxyStatefulServicePartition.cpp",
+    "ComUserDataOperation.cpp", "CopyContextReceiver.cpp",
 )
 STORE_RUNTIME_ADAPTERS = {
     "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
@@ -359,6 +365,13 @@ def check_map(build, obj, sdk_imports, target):
     if obj.endswith(("/NativeQueueTransport.Test.cpp.o", "/Replicator.ChangeRoleAsyncOperation.cpp.o",
                      "/replication/engine.cppm.o")) and "opensf.replication.operations" in files:
         yield f"{obj}: native replication interfaces depend on COM operations"
+    if "opensf.replication.contracts" in files:
+        adapter = target == "objects_replication" and Path(obj).name.startswith(REPLICATION_CONTRACT_ADAPTERS)
+        fixture = target == "Replication.Test" and obj.endswith((
+            "/ComTestStateProvider.cpp.o", "/ComProxyTestReplicator.cpp.o",
+            "/PublicApi.Test.cpp.o", "/ReplicatorSettings.Test.cpp.o"))
+        if not (adapter or fixture):
+            yield f"{obj}: unexpected dependency on internal replication contracts"
     if obj.endswith("/filestore/NativeRecords.Test.cpp.o") and "opensf.store.runtime" in files:
         yield f"{obj}: FileStore records depend on the Store runtime module"
     if "opensf.store.runtime" in files and obj.endswith((
@@ -535,12 +548,18 @@ def main():
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
             forbidden += ("/Common/CryptoUtility.h",)
-        if native_replication(target, source.as_posix()):
+        native_replication_source = native_replication(target, source.as_posix())
+        if target in ("objects_replication", "Replication.Test") or native_replication_source:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
+                          "/FabricRuntime.h", "/FabricRuntime_.h", "/Replication/ComReplicator.h",
+                          "/Replication/ComOperation.h", "/Replication/ComOperationStream.h")
+        if native_replication_source:
             forbidden += ("/Replication/RuntimeTypes.h", "/Replication/OperationTypes.h",
-                          "/Replication/ComOperation.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
-        if obj.endswith(("/replication/operations.cppm.o", "/replication/proxies.cppm.o")):
-            forbidden += ("/FabricRuntime_.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
+        if target == "SfReplicationModules":
+            forbidden += ("/ktl.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
+            if source.name != "contracts.cppm":
+                forbidden += ("/FabricRuntime_.h", "/Replication/ComReplicator.h")
         if target == "SfStoreRuntime":
             forbidden += ("/FabricRuntime_.h", "/Store/ReplicatedStoreTypes.h", "/Store/TSSettingsTypes.h")
         native_replica = target in NATIVE_REPLICA_TARGETS and source.name not in (

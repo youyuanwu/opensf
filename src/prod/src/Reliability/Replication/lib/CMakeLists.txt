@@ -85,16 +85,19 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET objects_replication SfReplicationModules PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(SfReplicationModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${replication_modules}/proxies.cppm")
+        FILES
+            "${replication_modules}/contracts.cppm"
+            "${replication_modules}/operations.cppm"
+            "${replication_modules}/proxies.cppm")
     target_link_libraries(objects_replication PRIVATE SfReplicationModules)
     target_sources(objects_replication PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES
             "${replication_modules}/diagnostics.cppm"
             "${replication_modules}/engine.cppm"
-            "${replication_modules}/events.cppm"
-            "${replication_modules}/operations.cppm")
+            "${replication_modules}/events.cppm")
     set_source_files_properties("${replication_modules}/diagnostics.cppm" "${replication_modules}/events.cppm"
+        "${replication_modules}/contracts.cppm"
         "${replication_modules}/operations.cppm"
         "${replication_modules}/proxies.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)

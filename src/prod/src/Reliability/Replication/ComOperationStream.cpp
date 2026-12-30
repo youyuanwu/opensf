@@ -3,11 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
+#include "ComReplicatorTypes.h"
 #include "EndpointTypes.h"
-#include "Common/ComAsyncOperationContext.h"
 #include "OperationStream.h"
-#include "ComOperationStream.h"
 #include "ComOperationStream.GetOperationOperation.h"
 
 import std;
@@ -58,8 +56,8 @@ HRESULT ComOperationStream::BeginGetBatchOperation(
     /* [in] */ __in IFabricAsyncOperationCallback * callback,
     /* [out, retval] */ __out IFabricAsyncOperationContext ** context)
 {
-    UNREFERENCED_PARAMETER(callback);
-    UNREFERENCED_PARAMETER(context);
+    (void)callback;
+    (void)context;
     return ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
@@ -67,8 +65,8 @@ HRESULT ComOperationStream::EndGetBatchOperation(
     /* [in] */ __in IFabricAsyncOperationContext * context,
     /* [out, retval] */ __out IFabricBatchOperation ** batchOperation)
 {
-    UNREFERENCED_PARAMETER(context);
-    UNREFERENCED_PARAMETER(batchOperation);
+    (void)context;
+    (void)batchOperation;
     return ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 

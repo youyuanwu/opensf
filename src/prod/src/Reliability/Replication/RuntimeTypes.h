@@ -1,8 +1,7 @@
 #pragma once
 
 #include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include <sal.h>
 #include "Common/AsyncOperation.h"
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
@@ -14,3 +13,5 @@
 #include "ReplicationPointers.h"
 #include "Constants.h"
 #include "EnumOperators.h"
+
+import opensf.replication.proxies;

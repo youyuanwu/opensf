@@ -649,23 +649,23 @@ namespace ReplicationUnitTest
             LONGLONG numberOfOperations = 0;
 
             DateTime start = now - TimeSpan::FromSeconds(1);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(1)) << fatal;
 
             start = now - TimeSpan::FromSeconds(3);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(2)) << fatal;
 
             start = now - TimeSpan::FromSeconds(5);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(3)) << fatal;
 
             start = now - TimeSpan::FromSeconds(7);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(4)) << fatal;
 
             start = now - TimeSpan::FromSeconds(9);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(5)) << fatal;
         }
 
@@ -676,23 +676,23 @@ namespace ReplicationUnitTest
             LONGLONG numberOfOperations = 0;
 
             StopwatchTime start = now - TimeSpan::FromSeconds(5);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(5)) << fatal;
 
             start = now - TimeSpan::FromSeconds(3);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(4)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(3)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromMilliseconds(2500)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromMilliseconds(2200)) << fatal;
         }
 
@@ -703,27 +703,27 @@ namespace ReplicationUnitTest
             LONGLONG numberOfOperations = 0;
 
             StopwatchTime start = now - TimeSpan::FromSeconds(1);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(1)) << fatal;
 
             start = now - TimeSpan::FromSeconds(2);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromMilliseconds(1500)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg > TimeSpan::FromMilliseconds(1333) && currentAvg <= TimeSpan::FromMilliseconds(1334)) << fatal;
 
             start = now - TimeSpan::FromSeconds(2);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromMilliseconds(1500)) << fatal;
 
             start = now - TimeSpan::FromSeconds(0);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromMilliseconds(1200)) << fatal;
 
             start = now - TimeSpan::FromSeconds(114);
-            UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
+            UpdateAverageTime(now.get_Ticks() - start.get_Ticks(), currentAvg, numberOfOperations);
             expect(currentAvg == TimeSpan::FromSeconds(20)) << fatal;
         }
 
@@ -1032,7 +1032,7 @@ namespace ReplicationUnitTest
         config_->MaxPrimaryReplicationQueueSize = 0;
         config_->MaxPrimaryReplicationQueueMemorySize = 0;
         config_->QueueHealthMonitoringInterval = TimeSpan::Zero;
-        return TRUE;
+        return true;
     }
 
     void TestOperationQueue::TestInOrderOperations(bool cleanOnComplete)

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/Threadpool.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
@@ -11,6 +10,7 @@
  
 import boost.ut;
 import opensf.common.tracing;
+import opensf.replication.contracts;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -198,7 +198,7 @@ namespace ReplicationUnitTest
         /* [in] */ IFabricAsyncOperationContext *context,
         /* [retval][string][out] */ BOOLEAN * isStateChanged)
     {
-        *isStateChanged = changeStateOnDataLoss_ ? TRUE : FALSE;
+        *isStateChanged = changeStateOnDataLoss_;
         return ComCompletedAsyncOperationContext::End(context);
     }
 
@@ -342,7 +342,7 @@ namespace ReplicationUnitTest
 
             if (!error.IsSuccess())
             {
-                this->TryComplete(asyncOperation->Parent, error.ToHResult());
+                this->TryComplete(asyncOperation->get_State(), error.ToHResult());
             }
             else
             {
@@ -356,7 +356,7 @@ namespace ReplicationUnitTest
                     expect(false) << "Inner enumerator: There should be no operations left when done" << fatal;
                 }
                 --comEnumeratorPointer_->numberOfInnerOperations_;
-                GenerateOp(asyncOperation->Parent);
+                GenerateOp(asyncOperation->get_State());
             }
         }
 

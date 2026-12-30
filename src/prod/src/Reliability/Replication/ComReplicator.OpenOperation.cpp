@@ -5,7 +5,6 @@
 
 #include "ComReplicatorTypes.h"
 #include "ComReplicator.OpenOperation.h"
-#include "Common/ComStringResult.h"
 
 import std;
 import opensf.common.tracing;

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComAsyncOperationContext.h"
 #include "OperationTypes.h"
 #include "ComOperationDataAsyncEnumerator.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.replication.contracts;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -116,7 +116,7 @@ protected:
             [this](AsyncOperationSPtr const & asyncOperation) { this->DequeueCallback(asyncOperation); },
             proxySPtr);
 
-        if (inner->CompletedSynchronously)
+        if (inner->get_CompletedSynchronously())
         {
             this->FinishDequeue(inner);
         }
@@ -126,7 +126,7 @@ private:
 
     void DequeueCallback(AsyncOperationSPtr const & asyncOperation)
     {
-        if (!asyncOperation->CompletedSynchronously)
+        if (!asyncOperation->get_CompletedSynchronously())
         {
             this->FinishDequeue(asyncOperation);
         }
@@ -141,7 +141,7 @@ private:
         {
             if (enumerator_.errorsEncountered_)
             {
-                this->TryComplete(asyncOperation->Parent, E_ABORT);
+                this->TryComplete(asyncOperation->get_State(), E_ABORT);
 
                 return;
             }
@@ -153,7 +153,7 @@ private:
             }            
         }
 
-        this->TryComplete(asyncOperation->Parent, error.ToHResult());
+        this->TryComplete(asyncOperation->get_State(), error.ToHResult());
     }
 
     ComOperationDataAsyncEnumerator const & enumerator_;
