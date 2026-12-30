@@ -10,10 +10,10 @@ import boost.ut;
 import opensf.common.tracing;
 
 extern void TR_Test_InitializeKtlConfig(
-    __in KAllocator & allocator,
-    __in std::wstring workDir,
-    __in std::wstring fileName,
-    __out KtlLogger::SharedLogSettingsSPtr & sharedLogSettings);
+    KAllocator & allocator,
+    std::wstring workDir,
+    std::wstring fileName,
+    KtlLogger::SharedLogSettingsSPtr & sharedLogSettings);
 
 namespace TransactionalReplicatorTests
 {
@@ -33,8 +33,8 @@ namespace TransactionalReplicatorTests
 
     public:
         Awaitable<void> Test_Life_CreateOpenClose_Success(
-            __in KAllocator & allocator,
-            __in Data::Log::LogManager & logManager)
+            KAllocator & allocator,
+            Data::Log::LogManager & logManager)
         {
             NTSTATUS status;
 
@@ -97,8 +97,8 @@ namespace TransactionalReplicatorTests
         };
 
         Awaitable<void> InitializeAndOpenLogManager(
-            __in KAllocator & allocator,
-            __out Data::Log::LogManager::SPtr & logManager)
+            KAllocator & allocator,
+            Data::Log::LogManager::SPtr & logManager)
         {
             NTSTATUS status;
             status = Data::Log::LogManager::Create(allocator, logManager);

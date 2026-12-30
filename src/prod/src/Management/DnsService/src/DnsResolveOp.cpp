@@ -14,14 +14,14 @@ using namespace DNS;
 
 /*static*/
 void DnsResolveOp::Create(
-    __out DnsResolveOp::SPtr& spResolveOp,
-    __in KAllocator& allocator,
-    __in IDnsTracer& tracer,
-    __in INetIoManager& netIoManager,
-    __in IDnsParser& dnsParser,
-    __in IFabricResolve& fabricResolve,
-    __in INetworkParams& networkParams,
-    __in const DnsServiceParams& params
+    DnsResolveOp::SPtr& spResolveOp,
+    KAllocator& allocator,
+    IDnsTracer& tracer,
+    INetIoManager& netIoManager,
+    IDnsParser& dnsParser,
+    IFabricResolve& fabricResolve,
+    INetworkParams& networkParams,
+    const DnsServiceParams& params
 )
 {
     spResolveOp = _new(TAG, allocator) DnsResolveOp(tracer, netIoManager,dnsParser, fabricResolve, networkParams, params);
@@ -29,12 +29,12 @@ void DnsResolveOp::Create(
 }
 
 DnsResolveOp::DnsResolveOp(
-    __in IDnsTracer& tracer,
-    __in INetIoManager& netIoManager,
-    __in IDnsParser& dnsParser,
-    __in IFabricResolve& fabricResolve,
-    __in INetworkParams& networkParams,
-    __in const DnsServiceParams& params
+    IDnsTracer& tracer,
+    INetIoManager& netIoManager,
+    IDnsParser& dnsParser,
+    IFabricResolve& fabricResolve,
+    INetworkParams& networkParams,
+    const DnsServiceParams& params
 ) : _tracer(tracer),
 _params(params),
 _netIoManager(netIoManager),
@@ -98,8 +98,8 @@ void DnsResolveOp::OnStart()
 //***************************************
 
 void DnsResolveOp::OnBeforeStateChange(
-    __in LPCWSTR fromState,
-    __in LPCWSTR toState
+    LPCWSTR fromState,
+    LPCWSTR toState
 )
 {
     _tracer.Trace(DnsTraceLevel_Noise,
@@ -382,10 +382,10 @@ void DnsResolveOp::OnStateEnter_End()
 //***************************************
 
 void DnsResolveOp::StartResolve(
-    __in_opt KAsyncContextBase* const parent,
-    __in KStringView& activityId,
-    __in IDnsMessage& message,
-    __in DnsResolveCallback resolveCallback
+    KAsyncContextBase* const parent,
+    KStringView& activityId,
+    IDnsMessage& message,
+    DnsResolveCallback resolveCallback
 )
 {
     _activityId = activityId;
@@ -396,8 +396,8 @@ void DnsResolveOp::StartResolve(
 }
 
 void DnsResolveOp::OnFabricResolveCompleted(
-    __in IDnsRecord& question,
-    __in KArray<KString::SPtr>& arrResults
+    IDnsRecord& question,
+    KArray<KString::SPtr>& arrResults
 )
 {
     const ULONG MaxResults = 16;
@@ -445,8 +445,8 @@ void DnsResolveOp::OnFabricResolveCompleted(
 }
 
 void DnsResolveOp::OnDnsResolveFqdnCompleted(
-    __in_opt IDnsMessage* pMessage,
-    __in_opt PVOID context
+    IDnsMessage* pMessage,
+    PVOID context
 )
 {
     KInvariant(context != nullptr);
@@ -488,7 +488,7 @@ void DnsResolveOp::OnDnsResolveFqdnCompleted(
 
 /*static*/
 void DnsResolveOp::Shuffle(
-    __inout KArray<KString::SPtr>& arr
+    KArray<KString::SPtr>& arr
 )
 {
     if (arr.Count() > 1)
@@ -499,10 +499,10 @@ void DnsResolveOp::Shuffle(
 
 /*static*/
 void DnsResolveOp::DnsAnswer::Create(
-    __out DnsResolveOp::DnsAnswer::SPtr& spAnswer,
-    __in KAllocator& allocator,
-    __in IDnsRecord& question,
-    __in KString& rawAnswer
+    DnsResolveOp::DnsAnswer::SPtr& spAnswer,
+    KAllocator& allocator,
+    IDnsRecord& question,
+    KString& rawAnswer
 )
 {
     spAnswer = _new(TAG, allocator) DnsResolveOp::DnsAnswer(question, rawAnswer);
@@ -510,8 +510,8 @@ void DnsResolveOp::DnsAnswer::Create(
 }
 
 DnsResolveOp::DnsAnswer::DnsAnswer(
-    __in IDnsRecord& question,
-    __in KString& rawAnswer
+    IDnsRecord& question,
+    KString& rawAnswer
 ) : _fIsFqdnHost(false),
 _spQuestion(&question),
 _spRawAnswer(&rawAnswer),
@@ -556,9 +556,9 @@ DnsResolveOp::DnsAnswer::~DnsAnswer()
 
 /*static*/
 void DnsResolveOp::DnsAnswer::FindHostAndPort(
-    __in KStringView strRawUri,
-    __out KStringView& strHost,
-    __out ULONG& port
+    KStringView strRawUri,
+    KStringView& strHost,
+    ULONG& port
 )
 {
     KStringView strDS(L"//");

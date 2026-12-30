@@ -19,17 +19,17 @@ namespace TxnReplicator
     public:
         // Create the ComProxyDataLossHandlerSPtr
         static NTSTATUS Create(
-            __in Common::ComPointer<IFabricDataLossHandler> & dataLossHandler,
-            __in KAllocator & allocator,
-            __out ComProxyDataLossHandler::SPtr & result);
+            Common::ComPointer<IFabricDataLossHandler> & dataLossHandler,
+            KAllocator & allocator,
+            ComProxyDataLossHandler::SPtr & result);
 
     public:
         // ktl Async DataLossAsync call
-        ktl::Awaitable<bool> DataLossAsync(__in ktl::CancellationToken const & cancellationToken) override;
+        ktl::Awaitable<bool> DataLossAsync(ktl::CancellationToken const & cancellationToken) override;
 
     private:
         // Constructor
-        ComProxyDataLossHandler(__in Common::ComPointer<IFabricDataLossHandler> & dataLossHandler);
+        ComProxyDataLossHandler(Common::ComPointer<IFabricDataLossHandler> & dataLossHandler);
 
         class AsyncDataLossContextBase :
             public Ktl::Com::FabricAsyncContextBase
@@ -45,10 +45,10 @@ namespace TxnReplicator
             K_FORCE_SHARED(AsyncDataLossContext)
 
         public:
-            ktl::Awaitable<NTSTATUS> DataLossAsync(__out BOOLEAN * isStateChanged);
+            ktl::Awaitable<NTSTATUS> DataLossAsync(BOOLEAN * isStateChanged);
 
         protected:
-            HRESULT OnEnd(__in IFabricAsyncOperationContext & context);
+            HRESULT OnEnd(IFabricAsyncOperationContext & context);
 
         private:
             BOOLEAN isStateChanged_;

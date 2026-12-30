@@ -39,8 +39,8 @@ ITransactionalReplicatorFactoryUPtr TxnReplicator::TransactionalReplicatorFactor
 }
 
 Common::ErrorCode ComTransactionalReplicatorFactory::Open(
-    __in KtlSystem & ktlSystem,
-    __in Data::Log::LogManager & logManager)
+    KtlSystem & ktlSystem,
+    Data::Log::LogManager & logManager)
 {
     Common::ErrorCode ret = Common::FabricComponent::Open();
 
@@ -83,19 +83,19 @@ void ComTransactionalReplicatorFactory::OnAbort()
 }
 
 HRESULT ComTransactionalReplicatorFactory::CreateReplicator(
-    __in FABRIC_REPLICA_ID replicaId,
-    __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-    __in IFabricStatefulServicePartition * partition,
-    __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-    __in_opt TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,                                          
-    __in IFabricCodePackageActivationContext & codePackage,
-    __in BOOLEAN hasPersistedState,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    __in IFabricStateProvider2Factory * factory,
-    __in IFabricDataLossHandler * userDataLossHandler,
-    __out IFabricPrimaryReplicator ** primaryReplicator,
-    __out PHANDLE transactionalReplicatorHandle)
+    FABRIC_REPLICA_ID replicaId,
+    Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+    IFabricStatefulServicePartition * partition,
+    FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+    TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    IFabricCodePackageActivationContext & codePackage,
+    BOOLEAN hasPersistedState,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    IFabricStateProvider2Factory * factory,
+    IFabricDataLossHandler * userDataLossHandler,
+    IFabricPrimaryReplicator ** primaryReplicator,
+    PHANDLE transactionalReplicatorHandle)
 {
     IRuntimeFolders::SPtr runtimeFolders = RuntimeFolders::Create(
         codePackage, 
@@ -118,19 +118,19 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicator(
 }
 
 HRESULT ComTransactionalReplicatorFactory::CreateReplicator(
-    __in FABRIC_REPLICA_ID replicaId,
-    __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-    __in IFabricStatefulServicePartition * partition,
-    __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-    __in_opt TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,                                          
-    __in IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
-    __in BOOLEAN hasPersistedState,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    __in IFabricStateProvider2Factory * factory,
-    __in IFabricDataLossHandler * userDataLossHandler,
-    __out IFabricPrimaryReplicator ** primaryReplicator,
-    __out PHANDLE transactionalReplicatorHandle)
+    FABRIC_REPLICA_ID replicaId,
+    Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+    IFabricStatefulServicePartition * partition,
+    FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+    TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
+    BOOLEAN hasPersistedState,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    IFabricStateProvider2Factory * factory,
+    IFabricDataLossHandler * userDataLossHandler,
+    IFabricPrimaryReplicator ** primaryReplicator,
+    PHANDLE transactionalReplicatorHandle)
 {
     if (!runtimeConfigurations)
     {
@@ -158,19 +158,19 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicator(
 }
 
 HRESULT ComTransactionalReplicatorFactory::CreateReplicatorPrivate(
-    __in FABRIC_REPLICA_ID replicaId,
-    __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-    __in IFabricStatefulServicePartition * partition,
-    __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-    __in IRuntimeFolders & runtimeFolders,
-    __in BOOLEAN hasPersistedState,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    __in IFabricStateProvider2Factory * factory,
-    __in IFabricDataLossHandler * userDataLossHandler,
-    __in_opt TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,                                          
-    __out IFabricPrimaryReplicator ** primaryReplicator,
-    __out PHANDLE transactionalReplicatorHandle)
+    FABRIC_REPLICA_ID replicaId,
+    Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+    IFabricStatefulServicePartition * partition,
+    FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+    IRuntimeFolders & runtimeFolders,
+    BOOLEAN hasPersistedState,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    IFabricStateProvider2Factory * factory,
+    IFabricDataLossHandler * userDataLossHandler,
+    TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    IFabricPrimaryReplicator ** primaryReplicator,
+    PHANDLE transactionalReplicatorHandle)
 {
     if (!transactionalReplicatorHandle)
     {

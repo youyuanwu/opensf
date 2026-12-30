@@ -13,7 +13,7 @@ using namespace ktl;
 using namespace Data;
 using namespace Data::Utilities;
 
-ComOperationData::ComOperationData(__in OperationData const & innerOperationData)
+ComOperationData::ComOperationData(OperationData const & innerOperationData)
     : KObject()
     , KShared()
     , innerOperationData_(&innerOperationData)
@@ -50,9 +50,9 @@ ComOperationData::~ComOperationData()
 }
 
 NTSTATUS ComOperationData::Create(
-    __in OperationData const & innerOperationData,
-    __in KAllocator & allocator,
-    __out Common::ComPointer<IFabricOperationData> & object)
+    OperationData const & innerOperationData,
+    KAllocator & allocator,
+    Common::ComPointer<IFabricOperationData> & object)
 {
     ComOperationData * pointer = _new(OPERATIONDATA_TAG, allocator) ComOperationData(innerOperationData);
 
@@ -71,8 +71,8 @@ NTSTATUS ComOperationData::Create(
 }
 
 HRESULT ComOperationData::GetData(
-    __out ULONG *count,
-    __out const FABRIC_OPERATION_DATA_BUFFER **buffers)
+    ULONG *count,
+    const FABRIC_OPERATION_DATA_BUFFER **buffers)
 {
     if (!ktl::status::succeeded(Status()))
     {

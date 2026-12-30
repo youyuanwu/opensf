@@ -29,30 +29,30 @@ namespace Store
 
         virtual ::FABRIC_TRANSACTION_ISOLATION_LEVEL GetDefaultIsolationLevel() override;
 
-        virtual Common::ErrorCode CreateTransaction(__out TransactionSPtr &) override;
+        virtual Common::ErrorCode CreateTransaction(TransactionSPtr &) override;
 
         virtual FILETIME GetStoreUtcFILETIME() override;
 
         virtual Common::ErrorCode CreateEnumerationByTypeAndKey(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & keyStart,
-            __out EnumerationSPtr & enumerationSPtr) override;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & keyStart,
+            EnumerationSPtr & enumerationSPtr) override;
 
         virtual Common::ErrorCode ReadExact(
-            __in TransactionSPtr const & tx,
-            __in std::wstring const & type,
-            __in std::wstring const & keyStart,
-            __out std::vector<byte> & value,
-            __out int64 & operationLsn) override;
+            TransactionSPtr const & tx,
+            std::wstring const & type,
+            std::wstring const & keyStart,
+            std::vector<byte> & value,
+            int64 & operationLsn) override;
 
         virtual Common::ErrorCode ReadExact(
-            __in TransactionSPtr const & tx,
-            __in std::wstring const & type,
-            __in std::wstring const & keyStart,
-            __out std::vector<byte> & value,
-            __out int64 & operationLsn,
-            __out FILETIME & lastModified) override;
+            TransactionSPtr const & tx,
+            std::wstring const & type,
+            std::wstring const & keyStart,
+            std::vector<byte> & value,
+            int64 & operationLsn,
+            FILETIME & lastModified) override;
 
     public:
 
@@ -71,36 +71,36 @@ namespace Store
         virtual Common::ErrorCode InitializeLocalStoreForUnittests(bool databaseShouldExist) override;
 
         virtual bool GetIsActivePrimary() const override;
-        virtual Common::ErrorCode GetLastCommittedSequenceNumber(__out FABRIC_SEQUENCE_NUMBER &) override;
+        virtual Common::ErrorCode GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER &) override;
 
         virtual Common::ErrorCode CreateSimpleTransaction(
-            __out TransactionSPtr & transactionSPtr) override;
+            TransactionSPtr & transactionSPtr) override;
 
         virtual Common::ErrorCode Insert(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in void const * value,
-            __in size_t valueSizeInBytes) override;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            void const * value,
+            size_t valueSizeInBytes) override;
 
         virtual Common::ErrorCode Update(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in int64 checkOperationNumber,
-            __in std::wstring const & newKey,
-            __in_opt void const * newValue,
-            __in size_t valueSizeInBytes) override;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            int64 checkOperationNumber,
+            std::wstring const & newKey,
+            void const * newValue,
+            size_t valueSizeInBytes) override;
 
         virtual Common::ErrorCode Delete(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in int64 checkOperationNumber = ILocalStore::SequenceNumberIgnore) override;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            int64 checkOperationNumber = ILocalStore::SequenceNumberIgnore) override;
 
         virtual Common::ErrorCode SetThrottleCallback(ThrottleCallback const &) override;
 
-        virtual Common::ErrorCode GetCurrentEpoch(__out FABRIC_EPOCH &) const override;
+        virtual Common::ErrorCode GetCurrentEpoch(FABRIC_EPOCH &) const override;
             
         virtual Common::ErrorCode UpdateReplicatorSettings(FABRIC_REPLICATOR_SETTINGS const &) override;
 
@@ -120,7 +120,7 @@ namespace Store
 
         virtual Common::ErrorCode EndOpen(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            __out Common::ComPointer<::IFabricReplicator> & replicator) override;
+            Common::ComPointer<::IFabricReplicator> & replicator) override;
 
         virtual Common::AsyncOperationSPtr BeginChangeRole(
             ::FABRIC_REPLICA_ROLE newRole,
@@ -129,7 +129,7 @@ namespace Store
 
         virtual Common::ErrorCode EndChangeRole(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            __out std::wstring & serviceLocation) override;
+            std::wstring & serviceLocation) override;
 
         virtual Common::AsyncOperationSPtr BeginClose(
             Common::AsyncCallback const & callback, 

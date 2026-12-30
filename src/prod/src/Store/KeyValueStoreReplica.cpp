@@ -60,7 +60,7 @@ class KeyValueStoreReplica::OpenAsyncOperation : public AsyncOperation
 {
 public:
     OpenAsyncOperation(
-        __in KeyValueStoreReplica & owner,
+        KeyValueStoreReplica & owner,
         FABRIC_REPLICA_OPEN_MODE openMode,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -74,7 +74,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        __out ComPointer<IFabricReplicator> & replicator)
+        ComPointer<IFabricReplicator> & replicator)
     {
         auto casted = AsyncOperation::End<OpenAsyncOperation>(operation);
 
@@ -169,7 +169,7 @@ class KeyValueStoreReplica::ChangeRoleAsyncOperation : public AsyncOperation
 {
 public:
     ChangeRoleAsyncOperation(
-        __in KeyValueStoreReplica & owner,
+        KeyValueStoreReplica & owner,
         FABRIC_REPLICA_ROLE const & newRole,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -179,7 +179,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out wstring & serviceLocation)
+    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & serviceLocation)
     {
         auto casted = AsyncOperation::End<ChangeRoleAsyncOperation>(operation);
 
@@ -237,7 +237,7 @@ class KeyValueStoreReplica::CloseAsyncOperation : public AsyncOperation
 {
 public:
     CloseAsyncOperation(
-        __in KeyValueStoreReplica & owner,
+        KeyValueStoreReplica & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -375,7 +375,7 @@ ErrorCode KeyValueStoreReplica::CreateForPublicStack_V1(
     ISecondaryEventHandlerPtr const & secondaryEventHandler,
     IClientFactoryPtr const & clientFactory,
     wstring const & serviceName,
-    __out IKeyValueStoreReplicaPtr & kvs)
+    IKeyValueStoreReplicaPtr & kvs)
 {
     auto kvsImpl = make_shared<KeyValueStoreReplica>(
         partitionId,
@@ -408,7 +408,7 @@ ErrorCode KeyValueStoreReplica::CreateForPublicStack_V2(
     TSReplicatedStoreSettingsUPtr && storeSettings,
     Api::IStoreEventHandlerPtr const & storeEventHandler,
     Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
-    __out Api::IKeyValueStoreReplicaPtr & kvs)
+    Api::IKeyValueStoreReplicaPtr & kvs)
 {
     auto kvsImpl = make_shared<KeyValueStoreReplica>(
         partitionId,
@@ -695,7 +695,7 @@ ErrorCode KeyValueStoreReplica::OnOpen(ComPointer<IFabricStatefulServicePartitio
     return ErrorCodeValue::Success; 
 }
 
-ErrorCode KeyValueStoreReplica::OnChangeRole(::FABRIC_REPLICA_ROLE, __out std::wstring &)
+ErrorCode KeyValueStoreReplica::OnChangeRole(::FABRIC_REPLICA_ROLE, std::wstring &)
 { 
     return ErrorCodeValue::Success; 
 }
@@ -718,15 +718,15 @@ void KeyValueStoreReplica::OnDataLoss()
 }
 
 AsyncOperationSPtr KeyValueStoreReplica::BeginOnDataLoss(
-    __in AsyncCallback const & callback,
-    __in AsyncOperationSPtr const & parent)
+    AsyncCallback const & callback,
+    AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, parent);
 }
 
 ErrorCode KeyValueStoreReplica::EndOnDataLoss(
-    __in AsyncOperationSPtr const & asyncOperation,
-    __out bool & isStateChanged)
+    AsyncOperationSPtr const & asyncOperation,
+    bool & isStateChanged)
 {
     isStateChanged = false;
 
@@ -775,7 +775,7 @@ AsyncOperationSPtr KeyValueStoreReplica::BeginOpen(
 
 ErrorCode KeyValueStoreReplica::EndOpen(
     AsyncOperationSPtr const & operation, 
-    __out ComPointer<::IFabricReplicator> & replicator)
+    ComPointer<::IFabricReplicator> & replicator)
 {
     this->UntrackLifeCycleAssertEvent(*Constants::LifecycleOpen);
 
@@ -794,7 +794,7 @@ AsyncOperationSPtr KeyValueStoreReplica::BeginChangeRole(
 
 ErrorCode KeyValueStoreReplica::EndChangeRole(
     AsyncOperationSPtr const & operation, 
-    __out wstring & serviceLocation)
+    wstring & serviceLocation)
 {
     this->UntrackLifeCycleAssertEvent(*Constants::LifecycleChangeRole);
 
@@ -884,7 +884,7 @@ ErrorCode KeyValueStoreReplica::UpdateInitializationData(vector<::byte> && initD
 // IKeyValueStoreMethods methods
 //
 ErrorCode KeyValueStoreReplica::GetCurrentEpoch(
-    __out ::FABRIC_EPOCH & currentEpoch)
+    ::FABRIC_EPOCH & currentEpoch)
 {
     return iReplicatedStore_->GetCurrentEpoch(currentEpoch);
 }
@@ -1043,7 +1043,7 @@ ErrorCode KeyValueStoreReplica::TryInitializeMigrator_Unlocked(unique_ptr<Migrat
 
 ErrorCode KeyValueStoreReplica::CreateTransaction(
     ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
-    __out ITransactionPtr & transaction)
+    ITransactionPtr & transaction)
 {
     Guid txId = Guid::NewGuid();
 
@@ -1069,7 +1069,7 @@ ErrorCode KeyValueStoreReplica::CreateTransaction(
 ErrorCode KeyValueStoreReplica::CreateTransaction(
     ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
     ::FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const & publicSettings,
-    __out ITransactionPtr & transaction)
+    ITransactionPtr & transaction)
 {
     Guid txId = Guid::NewGuid();
 
@@ -1148,7 +1148,7 @@ ErrorCode KeyValueStoreReplica::Update(
 ErrorCode KeyValueStoreReplica::Get(
     ITransactionBasePtr const & transaction,
     wstring const & key,
-    __out IKeyValueStoreItemResultPtr & itemResult)
+    IKeyValueStoreItemResultPtr & itemResult)
 {
     auto error = this->TryGet(transaction, key, itemResult);
 
@@ -1165,7 +1165,7 @@ ErrorCode KeyValueStoreReplica::TryAdd(
     wstring const & key,
     LONG valueSizeInBytes,
     const BYTE * value,
-    __out bool & added)
+    bool & added)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
 
@@ -1194,7 +1194,7 @@ ErrorCode KeyValueStoreReplica::TryRemove(
     ITransactionBasePtr const & transaction,
     wstring const & key,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-    __out bool & exists)
+    bool & exists)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
 
@@ -1224,7 +1224,7 @@ ErrorCode KeyValueStoreReplica::TryUpdate(
     LONG valueSizeInBytes,
     const BYTE * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
-    __out bool & exists)
+    bool & exists)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
 
@@ -1254,7 +1254,7 @@ ErrorCode KeyValueStoreReplica::TryUpdate(
 ErrorCode KeyValueStoreReplica::TryGet(
     ITransactionBasePtr const & transaction,
     wstring const & key,
-    __out IKeyValueStoreItemResultPtr & itemResult)
+    IKeyValueStoreItemResultPtr & itemResult)
 {
     itemResult = IKeyValueStoreItemResultPtr();
 
@@ -1290,7 +1290,7 @@ ErrorCode KeyValueStoreReplica::TryGet(
 ErrorCode KeyValueStoreReplica::GetMetadata(
     ITransactionBasePtr const & transaction,
     wstring const & key,
-    __out IKeyValueStoreItemMetadataResultPtr & itemMetadataResult)
+    IKeyValueStoreItemMetadataResultPtr & itemMetadataResult)
 {
     auto error = this->TryGetMetadata(transaction, key, itemMetadataResult);
 
@@ -1305,7 +1305,7 @@ ErrorCode KeyValueStoreReplica::GetMetadata(
 ErrorCode KeyValueStoreReplica::TryGetMetadata(
     ITransactionBasePtr const & transaction,
     wstring const & key,
-    __out IKeyValueStoreItemMetadataResultPtr & itemMetadataResult)
+    IKeyValueStoreItemMetadataResultPtr & itemMetadataResult)
 {
     itemMetadataResult = IKeyValueStoreItemMetadataResultPtr();
 
@@ -1356,7 +1356,7 @@ ErrorCode KeyValueStoreReplica::Contains(
 
 ErrorCode KeyValueStoreReplica::Enumerate(
     ITransactionBasePtr const & transaction,
-    __out IKeyValueStoreItemEnumeratorPtr & itemEnumerator)
+    IKeyValueStoreItemEnumeratorPtr & itemEnumerator)
 {
    return EnumerateByKey(
        transaction, 
@@ -1369,7 +1369,7 @@ ErrorCode KeyValueStoreReplica::EnumerateByKey(
     ITransactionBasePtr const & transaction,
     wstring const & key,
     bool strictPrefix,
-    __out IKeyValueStoreItemEnumeratorPtr & itemEnumerator)
+    IKeyValueStoreItemEnumeratorPtr & itemEnumerator)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
 
@@ -1391,7 +1391,7 @@ ErrorCode KeyValueStoreReplica::EnumerateByKey(
 
 ErrorCode KeyValueStoreReplica::EnumerateMetadata(
     ITransactionBasePtr const & transaction,
-    __out IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
+    IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
 {
     return EnumerateMetadataByKey(
         transaction,
@@ -1404,7 +1404,7 @@ ErrorCode KeyValueStoreReplica::EnumerateMetadataByKey(
     ITransactionBasePtr const & transaction,
     wstring const & key,
     bool strictPrefix,
-    __out IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
+    IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
 
@@ -1448,7 +1448,7 @@ AsyncOperationSPtr KeyValueStoreReplica::BeginBackup(
         createError);
 }
 
-ErrorCode KeyValueStoreReplica::EndBackup(__in AsyncOperationSPtr const & operation)
+ErrorCode KeyValueStoreReplica::EndBackup(AsyncOperationSPtr const & operation)
 {   
     return iReplicatedStore_->EndBackupLocal(operation);
 }
@@ -1471,12 +1471,12 @@ AsyncOperationSPtr KeyValueStoreReplica::BeginRestore(
         parent);
 }
 
-ErrorCode KeyValueStoreReplica::EndRestore(__in AsyncOperationSPtr const & operation)
+ErrorCode KeyValueStoreReplica::EndRestore(AsyncOperationSPtr const & operation)
 {
     return iReplicatedStore_->EndRestoreLocal(operation);
 }
 
-ErrorCode KeyValueStoreReplica::GetQueryStatus(__out IStatefulServiceReplicaStatusResultPtr & result)
+ErrorCode KeyValueStoreReplica::GetQueryStatus(IStatefulServiceReplicaStatusResultPtr & result)
 {
     return iReplicatedStore_->GetQueryStatus(result);
 }

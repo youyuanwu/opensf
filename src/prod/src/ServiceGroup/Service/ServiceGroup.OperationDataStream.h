@@ -31,8 +31,8 @@ namespace ServiceGroup
             //
             // IFabricOperationDataStream methods.
             //
-            STDMETHOD(BeginGetNext)(__in IFabricAsyncOperationCallback* callback, __out IFabricAsyncOperationContext ** context);
-            STDMETHOD(EndGetNext)(__in IFabricAsyncOperationContext* context, __out IFabricOperationData** operationData);
+            STDMETHOD(BeginGetNext)(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context);
+            STDMETHOD(EndGetNext)(IFabricAsyncOperationContext* context, IFabricOperationData** operationData);
             //
             // Initialization.
             //
@@ -40,17 +40,17 @@ namespace ServiceGroup
             //
             // Additional methods.
             //
-            HRESULT EnqueueOperationData(__in HRESULT errorCode, __in_opt IFabricOperationData* operationData);
-            HRESULT ForceDrain(__in HRESULT errorCode);
+            HRESULT EnqueueOperationData(HRESULT errorCode, IFabricOperationData* operationData);
+            HRESULT ForceDrain(HRESULT errorCode);
             static void CompleteWaiter(
-                __in HRESULT errorCode, 
-                __in CGetOperationDataAsyncOperationContext* contextCompleted, 
-                __in IFabricOperationData* operationCompleted
+                HRESULT errorCode,
+                CGetOperationDataAsyncOperationContext* contextCompleted,
+                IFabricOperationData* operationCompleted
                 );
             static void CompleteWaiterOnThreadPool(
-                __in HRESULT errorCode, 
-                __in CGetOperationDataAsyncOperationContext* contextCompleted, 
-                __in IFabricOperationData* operationCompleted
+                HRESULT errorCode,
+                CGetOperationDataAsyncOperationContext* contextCompleted,
+                IFabricOperationData* operationCompleted
                 );
 
         private:

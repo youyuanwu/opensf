@@ -26,8 +26,8 @@ namespace Store
             Common::ComponentRoot const & root);
         ~ComCopyContextEnumerator();
 
-        HRESULT STDMETHODCALLTYPE BeginGetNext(__in IFabricAsyncOperationCallback *, __out IFabricAsyncOperationContext **);
-        HRESULT STDMETHODCALLTYPE EndGetNext(__in IFabricAsyncOperationContext *, __out IFabricOperationData **);
+        HRESULT STDMETHODCALLTYPE BeginGetNext(IFabricAsyncOperationCallback *, IFabricAsyncOperationContext **);
+        HRESULT STDMETHODCALLTYPE EndGetNext(IFabricAsyncOperationContext *, IFabricOperationData **);
 
     private:
         class ComCopyContextContext;

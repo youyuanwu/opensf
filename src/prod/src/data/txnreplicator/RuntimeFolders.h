@@ -18,18 +18,18 @@ namespace TxnReplicator
     public:
 
         static IRuntimeFolders::SPtr Create(
-            __in IFabricCodePackageActivationContext & codePackage,
-            __in KAllocator & allocator);
+            IFabricCodePackageActivationContext & codePackage,
+            KAllocator & allocator);
 
         static IRuntimeFolders::SPtr Create(
-            __in IFabricTransactionalReplicatorRuntimeConfigurations & runtimeConfigurations,
-            __in KAllocator & allocator);
+            IFabricTransactionalReplicatorRuntimeConfigurations & runtimeConfigurations,
+            KAllocator & allocator);
 
         LPCWSTR get_WorkDirectory() const override;
 
     private:
 
-        RuntimeFolders(__in LPCWSTR workDirectory);
+        RuntimeFolders(LPCWSTR workDirectory);
 
         KString::SPtr workDirectory_;
     };

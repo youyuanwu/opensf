@@ -14,18 +14,18 @@ using namespace DNS;
 
 /*static*/
 void FabricResolveOp::Create(
-    __out FabricResolveOp::SPtr& spResolveOp,
-    __in KAllocator& allocator,
-    __in KString& serviceName,
-    __in IDnsTracer& tracer,
-    __in IFabricData& data,
-    __in IDnsCache& cache,
-    __in IFabricServiceManagementClient& fabricServiceClient,
-    __in IFabricPropertyManagementClient& fabricPropertyClient,
-    __in ULONG fabricQueryTimeoutInSeconds,
-    __in const KString::SPtr& spStrPartitionPrefix,
-    __in const KString::SPtr& spStrPartitionSuffix,
-    __in bool fIsPartitionedQueryEnabled
+    FabricResolveOp::SPtr& spResolveOp,
+    KAllocator& allocator,
+    KString& serviceName,
+    IDnsTracer& tracer,
+    IFabricData& data,
+    IDnsCache& cache,
+    IFabricServiceManagementClient& fabricServiceClient,
+    IFabricPropertyManagementClient& fabricPropertyClient,
+    ULONG fabricQueryTimeoutInSeconds,
+    const KString::SPtr& spStrPartitionPrefix,
+    const KString::SPtr& spStrPartitionSuffix,
+    bool fIsPartitionedQueryEnabled
 )
 {
     spResolveOp = _new(TAG, allocator) FabricResolveOp(serviceName, tracer, data, cache,
@@ -35,16 +35,16 @@ void FabricResolveOp::Create(
 }
 
 FabricResolveOp::FabricResolveOp(
-    __in KString& serviceName,
-    __in IDnsTracer& tracer,
-    __in IFabricData& data,
-    __in IDnsCache& cache,
-    __in IFabricServiceManagementClient& fabricServiceClient,
-    __in IFabricPropertyManagementClient& fabricPropertyClient,
-    __in ULONG fabricQueryTimeoutInSeconds,
-    __in const KString::SPtr& spStrPartitionPrefix,
-    __in const KString::SPtr& spStrPartitionSuffix,
-    __in bool fIsPartitionedQueryEnabled
+    KString& serviceName,
+    IDnsTracer& tracer,
+    IFabricData& data,
+    IDnsCache& cache,
+    IFabricServiceManagementClient& fabricServiceClient,
+    IFabricPropertyManagementClient& fabricPropertyClient,
+    ULONG fabricQueryTimeoutInSeconds,
+    const KString::SPtr& spStrPartitionPrefix,
+    const KString::SPtr& spStrPartitionSuffix,
+    bool fIsPartitionedQueryEnabled
 ) : _serviceName(serviceName),
 _tracer(tracer),
 _data(data),
@@ -105,8 +105,8 @@ void FabricResolveOp::OnCancel()
 //***************************************
 
 void FabricResolveOp::OnBeforeStateChange(
-    __in LPCWSTR fromState,
-    __in LPCWSTR toState
+    LPCWSTR fromState,
+    LPCWSTR toState
 )
 {
     _tracer.Trace(DnsTraceLevel_Noise,
@@ -380,10 +380,10 @@ void FabricResolveOp::OnStateEnter_End()
 
 
 void FabricResolveOp::StartResolve(
-    __in_opt KAsyncContextBase* const parent,
-    __in KStringView& activityId,
-    __in IDnsRecord& record,
-    __in FabricResolveCompletedCallback callback
+    KAsyncContextBase* const parent,
+    KStringView& activityId,
+    IDnsRecord& record,
+    FabricResolveCompletedCallback callback
 )
 {
     _activityId = activityId;
@@ -416,7 +416,7 @@ void FabricResolveOp::CancelResolve()
 }
 
 void FabricResolveOp::OnFabricGetPropertyCompleted(
-    __in IFabricAsyncOperationContext* pResolveContext
+    IFabricAsyncOperationContext* pResolveContext
 )
 {
     ComPointer<IFabricPropertyValueResult> spPropertyResult;
@@ -463,7 +463,7 @@ void FabricResolveOp::OnFabricGetPropertyCompleted(
 }
 
 void FabricResolveOp::OnFabricGetServiceDescriptionCompleted(
-    __in IFabricAsyncOperationContext* pContext
+    IFabricAsyncOperationContext* pContext
 )
 {
     KString& strQuestion = _spQuestion->Name();
@@ -544,7 +544,7 @@ void FabricResolveOp::OnFabricGetServiceDescriptionCompleted(
 }
 
 void FabricResolveOp::OnFabricResolveCompleted(
-    __in IFabricAsyncOperationContext* pResolveContext
+    IFabricAsyncOperationContext* pResolveContext
 )
 {
     KInvariant(_spQuestion != nullptr);
@@ -582,12 +582,12 @@ void FabricResolveOp::OnFabricResolveCompleted(
 
 /*static*/
 void FabricResolveOp::ExtractPartition(
-    __in KString& strQuestion,
-    __in KAllocator& allocator,
-    __in const KString::SPtr& spStrPartitionPrefix,
-    __in const KString::SPtr& spStrPartitionSuffix,
-    __out KString::SPtr& spStrPartition,
-    __out KString::SPtr& spStrDnsName
+    KString& strQuestion,
+    KAllocator& allocator,
+    const KString::SPtr& spStrPartitionPrefix,
+    const KString::SPtr& spStrPartitionSuffix,
+    KString::SPtr& spStrPartition,
+    KString::SPtr& spStrDnsName
 )
 {
     spStrDnsName = &strQuestion;

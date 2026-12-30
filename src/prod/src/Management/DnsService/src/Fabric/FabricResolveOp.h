@@ -43,47 +43,47 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
         virtual void OnBeforeStateChange(
-            __in LPCWSTR fromState,
-            __in LPCWSTR toState
+            LPCWSTR fromState,
+            LPCWSTR toState
             ) override;
 
     public:
         static void Create(
-            __out FabricResolveOp::SPtr& spResolveOp,
-            __in KAllocator& allocator,
-            __in KString& serviceName,
-            __in IDnsTracer& tracer,
-            __in IFabricData& data,
-            __in IDnsCache& cache,
-            __in IFabricServiceManagementClient& fabricServiceClient,
-            __in IFabricPropertyManagementClient& fabricPropertyClient,
-            __in ULONG fabricQueryTimeoutInSeconds,
-            __in const KString::SPtr& spStrPartitionPrefix,
-            __in const KString::SPtr& spStrPartitionSuffix,
-            __in bool fIsPartitionedQueryEnabled
+            FabricResolveOp::SPtr& spResolveOp,
+            KAllocator& allocator,
+            KString& serviceName,
+            IDnsTracer& tracer,
+            IFabricData& data,
+            IDnsCache& cache,
+            IFabricServiceManagementClient& fabricServiceClient,
+            IFabricPropertyManagementClient& fabricPropertyClient,
+            ULONG fabricQueryTimeoutInSeconds,
+            const KString::SPtr& spStrPartitionPrefix,
+            const KString::SPtr& spStrPartitionSuffix,
+            bool fIsPartitionedQueryEnabled
         );
 
     private:
         FabricResolveOp(
-            __in KString& serviceName,
-            __in IDnsTracer& tracer,
-            __in IFabricData& data,
-            __in IDnsCache& cache,
-            __in IFabricServiceManagementClient& fabricServiceClient,
-            __in IFabricPropertyManagementClient& fabricPropertyClient,
-            __in ULONG fabricQueryTimeoutInSeconds,
-            __in const KString::SPtr& spStrPartitionPrefix,
-            __in const KString::SPtr& spStrPartitionSuffix,
-            __in bool fIsPartitionedQueryEnabled
+            KString& serviceName,
+            IDnsTracer& tracer,
+            IFabricData& data,
+            IDnsCache& cache,
+            IFabricServiceManagementClient& fabricServiceClient,
+            IFabricPropertyManagementClient& fabricPropertyClient,
+            ULONG fabricQueryTimeoutInSeconds,
+            const KString::SPtr& spStrPartitionPrefix,
+            const KString::SPtr& spStrPartitionSuffix,
+            bool fIsPartitionedQueryEnabled
         );
 
     public:
         // IFabricResolveOp Impl.
         virtual void StartResolve(
-            __in_opt KAsyncContextBase* const parent,
-            __in KStringView& activityId,
-            __in IDnsRecord& record,
-            __in FabricResolveCompletedCallback callback
+            KAsyncContextBase* const parent,
+            KStringView& activityId,
+            IDnsRecord& record,
+            FabricResolveCompletedCallback callback
         ) override;
 
         virtual void CancelResolve() override;
@@ -99,24 +99,24 @@ namespace DNS
 
     private:
         void OnFabricGetServiceDescriptionCompleted(
-            __in IFabricAsyncOperationContext* pResolveContext
+            IFabricAsyncOperationContext* pResolveContext
         );
 
         void OnFabricResolveCompleted(
-            __in IFabricAsyncOperationContext* pResolveContext
+            IFabricAsyncOperationContext* pResolveContext
         );
 
         void OnFabricGetPropertyCompleted(
-            __in IFabricAsyncOperationContext* pResolveContext
+            IFabricAsyncOperationContext* pResolveContext
         );
 
         static void ExtractPartition(
-            __in KString& strQuestion,
-            __in KAllocator& allocator,
-            __in const KString::SPtr& spStrPartitionPrefix,
-            __in const KString::SPtr& spStrPartitionSuffix,
-            __out KString::SPtr& spStrPartition,
-            __out KString::SPtr& spStrDnsName
+            KString& strQuestion,
+            KAllocator& allocator,
+            const KString::SPtr& spStrPartitionPrefix,
+            const KString::SPtr& spStrPartitionSuffix,
+            KString::SPtr& spStrPartition,
+            KString::SPtr& spStrDnsName
         );
 
     private:

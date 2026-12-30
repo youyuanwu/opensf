@@ -17,7 +17,7 @@ namespace DNS
         }
 
         ComPointer(
-            __in_opt T* other
+            T* other
             ) : _pRawPtr(other)
         {
             if (_pRawPtr != nullptr)
@@ -27,7 +27,7 @@ namespace DNS
         }
 
         ComPointer(
-            __in const ComPointer& other
+            const ComPointer& other
             ) : _pRawPtr(other._pRawPtr)
         {
             if (_pRawPtr != nullptr)
@@ -42,7 +42,7 @@ namespace DNS
         }
 
         ComPointer& operator = (
-            __in_opt T* other
+            T* other
             ) 
         {
             if (_pRawPtr != other)
@@ -60,7 +60,7 @@ namespace DNS
         }
 
         ComPointer& operator = (
-            __in const ComPointer& other
+            const ComPointer& other
             ) 
         {
             if (_pRawPtr != other._pRawPtr)
@@ -78,28 +78,28 @@ namespace DNS
         }
 
         bool operator == (
-            __in_opt T* other
+            T* other
             ) const
         {
             return (_pRawPtr == other);
         }
 
         bool operator != (
-            __in_opt T* other
+            T* other
             ) const
         {
             return (_pRawPtr != other);
         }
 
         bool operator == (
-            __in const ComPointer& other
+            const ComPointer& other
             ) const
         {
             return (_pRawPtr == other.RawPtr());
         }
 
         bool operator != (
-            __in const ComPointer& other
+            const ComPointer& other
             ) const
         {
             return (_pRawPtr != other.RawPtr());
@@ -120,7 +120,7 @@ namespace DNS
         }
 
         void Attach(
-            __in_opt T* other
+            T* other
             )
         {
             Release();

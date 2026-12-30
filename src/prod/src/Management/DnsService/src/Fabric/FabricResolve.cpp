@@ -14,14 +14,14 @@ import std;
 using namespace DNS;
 
 void DNS::CreateFabricResolve(
-    __out IFabricResolve::SPtr& spResolve,
-    __in KAllocator& allocator,
-    __in const KString::SPtr& spServiceName,
-    __in const IDnsTracer::SPtr& spTracer,
-    __in const IFabricData::SPtr& spData,
-    __in const IDnsCache::SPtr& spCache,
-    __in IFabricServiceManagementClient* pFabricServiceClient,
-    __in IFabricPropertyManagementClient* pFabricPropertyClient
+    IFabricResolve::SPtr& spResolve,
+    KAllocator& allocator,
+    const KString::SPtr& spServiceName,
+    const IDnsTracer::SPtr& spTracer,
+    const IFabricData::SPtr& spData,
+    const IDnsCache::SPtr& spCache,
+    IFabricServiceManagementClient* pFabricServiceClient,
+    IFabricPropertyManagementClient* pFabricPropertyClient
 )
 {
     FabricResolve::SPtr spOp;
@@ -32,14 +32,14 @@ void DNS::CreateFabricResolve(
 
 /*static*/
 void FabricResolve::Create(
-    __out FabricResolve::SPtr& spResolveOp,
-    __in KAllocator& allocator,
-    __in const KString::SPtr& spServiceName,
-    __in const IDnsTracer::SPtr& spTracer,
-    __in const IFabricData::SPtr& spData,
-    __in const IDnsCache::SPtr& spCache,
-    __in IFabricServiceManagementClient* pFabricServiceClient,
-    __in IFabricPropertyManagementClient* pFabricPropertyClient
+    FabricResolve::SPtr& spResolveOp,
+    KAllocator& allocator,
+    const KString::SPtr& spServiceName,
+    const IDnsTracer::SPtr& spTracer,
+    const IFabricData::SPtr& spData,
+    const IDnsCache::SPtr& spCache,
+    IFabricServiceManagementClient* pFabricServiceClient,
+    IFabricPropertyManagementClient* pFabricPropertyClient
 )
 {
     spResolveOp = _new(TAG, allocator) FabricResolve(spServiceName, spTracer, spData, spCache, pFabricServiceClient, pFabricPropertyClient);
@@ -47,12 +47,12 @@ void FabricResolve::Create(
 }
 
 FabricResolve::FabricResolve(
-    __in const KString::SPtr& spServiceName,
-    __in const IDnsTracer::SPtr& spTracer,
-    __in const IFabricData::SPtr& spData,
-    __in const IDnsCache::SPtr& spCache,
-    __in IFabricServiceManagementClient* pFabricServiceClient,
-    __in IFabricPropertyManagementClient* pFabricPropertyClient
+    const KString::SPtr& spServiceName,
+    const IDnsTracer::SPtr& spTracer,
+    const IFabricData::SPtr& spData,
+    const IDnsCache::SPtr& spCache,
+    IFabricServiceManagementClient* pFabricServiceClient,
+    IFabricPropertyManagementClient* pFabricPropertyClient
 ) : _fActive(false),
 _spServiceName(spServiceName),
 _spTracer(spTracer),
@@ -69,7 +69,7 @@ FabricResolve::~FabricResolve()
 }
 
 void FabricResolve::Open(
-    __in KAsyncContextBase* const parent
+    KAsyncContextBase* const parent
 )
 {
     Start(parent, nullptr/*callback*/);
@@ -85,10 +85,10 @@ void FabricResolve::CloseAsync()
 }
 
 IFabricResolveOp::SPtr FabricResolve::CreateResolveOp(
-    __in ULONG fabricQueryTimeoutInSeconds,
-    __in const KString::SPtr& spStrPartitionPrefix,
-    __in const KString::SPtr& spStrPartitionSuffix,
-    __in bool fIsPartitionedQueryEnabled
+    ULONG fabricQueryTimeoutInSeconds,
+    const KString::SPtr& spStrPartitionPrefix,
+    const KString::SPtr& spStrPartitionSuffix,
+    bool fIsPartitionedQueryEnabled
 ) const
 {
     FabricResolveOp::SPtr spOp;
@@ -102,8 +102,8 @@ IFabricResolveOp::SPtr FabricResolve::CreateResolveOp(
 }
 
 void FabricResolve::NotifyServiceChanged(
-    __in KString& serviceName,
-    __in bool fServiceDeleted
+    KString& serviceName,
+    bool fServiceDeleted
 )
 {
     if (fServiceDeleted)

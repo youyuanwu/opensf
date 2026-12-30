@@ -45,7 +45,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CStatefulServiceUnit(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_REPLICA_ID replicaId);
+        CStatefulServiceUnit(FABRIC_PARTITION_ID partitionId, FABRIC_REPLICA_ID replicaId);
         virtual ~CStatefulServiceUnit(void);
     
         BEGIN_COM_INTERFACE_LIST(CStatefulServiceUnit)
@@ -66,43 +66,43 @@ namespace ServiceGroup
         //  IFabricStatefulServiceReplica methods.
         //
         STDMETHOD(BeginOpen)(
-            __in FABRIC_REPLICA_OPEN_MODE openMode,
-            __in IFabricStatefulServicePartition* partition,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_REPLICA_OPEN_MODE openMode,
+            IFabricStatefulServicePartition* partition,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndOpen)(
-            __in IFabricAsyncOperationContext* context,
-            __out IFabricReplicator** replicator
+            IFabricAsyncOperationContext* context,
+            IFabricReplicator** replicator
             );
         STDMETHOD(BeginChangeRole)(
-            __in FABRIC_REPLICA_ROLE newRole,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_REPLICA_ROLE newRole,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndChangeRole)(
-            __in IFabricAsyncOperationContext* context,
-            __out IFabricStringResult** serviceEndpoint
+            IFabricAsyncOperationContext* context,
+            IFabricStringResult** serviceEndpoint
             );
         STDMETHOD(BeginClose)(
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndClose)(__in IFabricAsyncOperationContext * context);
+        STDMETHOD(EndClose)(IFabricAsyncOperationContext * context);
         STDMETHOD_(void, Abort)();
         //
         // IFabricStatefulServicePartition methods.
         //
-        STDMETHOD(GetPartitionInfo)(__out const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue);
-        STDMETHOD(GetReadStatus)(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* readStatus);
-        STDMETHOD(GetWriteStatus)(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* writeStatus);
+        STDMETHOD(GetPartitionInfo)(const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue);
+        STDMETHOD(GetReadStatus)(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* readStatus);
+        STDMETHOD(GetWriteStatus)(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* writeStatus);
         STDMETHOD(CreateReplicator)(
-            __in IFabricStateProvider* stateProvider, 
-            __in_opt FABRIC_REPLICATOR_SETTINGS const* replicatorSettings,
-            __out IFabricReplicator ** replicator, 
-            __out IFabricStateReplicator** stateReplicator
+            IFabricStateProvider* stateProvider,
+            FABRIC_REPLICATOR_SETTINGS const* replicatorSettings,
+            IFabricReplicator ** replicator,
+            IFabricStateReplicator** stateReplicator
             );
-        STDMETHOD(ReportLoad)(__in ULONG metricCount, __in const FABRIC_LOAD_METRIC* metrics);
+        STDMETHOD(ReportLoad)(ULONG metricCount, const FABRIC_LOAD_METRIC* metrics);
         STDMETHOD(ReportFault)(FABRIC_FAULT_TYPE faultType);
         //
         // IFabricStatefulServicePartition1 methods.
@@ -111,166 +111,166 @@ namespace ServiceGroup
         //
         // IFabricStatefulServicePartition2 methods.
         //
-        STDMETHOD(ReportReplicaHealth)(__in const FABRIC_HEALTH_INFORMATION* healthInformation);
-        STDMETHOD(ReportPartitionHealth)(__in const FABRIC_HEALTH_INFORMATION* healthInformation);
+        STDMETHOD(ReportReplicaHealth)(const FABRIC_HEALTH_INFORMATION* healthInformation);
+        STDMETHOD(ReportPartitionHealth)(const FABRIC_HEALTH_INFORMATION* healthInformation);
         //
         // IFabricStatefulServicePartition3 methods.
         //
-        STDMETHOD(ReportReplicaHealth2)(__in const FABRIC_HEALTH_INFORMATION* healthInformation, __in const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
-        STDMETHOD(ReportPartitionHealth2)(__in const FABRIC_HEALTH_INFORMATION* healthInformation, __in const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
+        STDMETHOD(ReportReplicaHealth2)(const FABRIC_HEALTH_INFORMATION* healthInformation, const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
+        STDMETHOD(ReportPartitionHealth2)(const FABRIC_HEALTH_INFORMATION* healthInformation, const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
         //
         // IFabricServiceGroupPartition methods.
         //
         STDMETHOD(ResolveMember)(
-            __in FABRIC_URI name,
-            __in REFIID riid,
-            __out void ** member);
+            FABRIC_URI name,
+            REFIID riid,
+            void ** member);
         //
         // IFabricStateProvider methods.
         //
         STDMETHOD(BeginUpdateEpoch)(
-            __in FABRIC_EPOCH const* epoch, 
-            __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_EPOCH const* epoch,
+            FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndUpdateEpoch)(
-            __in IFabricAsyncOperationContext* context
+            IFabricAsyncOperationContext* context
             );
-        STDMETHOD(GetLastCommittedSequenceNumber)(__out FABRIC_SEQUENCE_NUMBER* sequenceNumber);
+        STDMETHOD(GetLastCommittedSequenceNumber)(FABRIC_SEQUENCE_NUMBER* sequenceNumber);
         STDMETHOD(BeginOnDataLoss)(
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndOnDataLoss)(
-            __in IFabricAsyncOperationContext* context,
-            __out BOOLEAN* isStateChanged
+            IFabricAsyncOperationContext* context,
+            BOOLEAN* isStateChanged
             );
-        STDMETHOD(GetCopyContext)(__out IFabricOperationDataStream** copyContextEnumerator);
+        STDMETHOD(GetCopyContext)(IFabricOperationDataStream** copyContextEnumerator);
         STDMETHOD(GetCopyState)(
-            __in FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-            __in IFabricOperationDataStream* copyContextEnumerator,
-            __out IFabricOperationDataStream** copyStateEnumerator
+            FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+            IFabricOperationDataStream* copyContextEnumerator,
+            IFabricOperationDataStream** copyStateEnumerator
             );
         //
         // IFabricAtomicGroupStateProvider methods.
         //
         STDMETHOD(BeginAtomicGroupCommit)(
-            __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            __in FABRIC_SEQUENCE_NUMBER commitSequenceNumber,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            FABRIC_SEQUENCE_NUMBER commitSequenceNumber,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndAtomicGroupCommit)(__in IFabricAsyncOperationContext* context);
+        STDMETHOD(EndAtomicGroupCommit)(IFabricAsyncOperationContext* context);
         STDMETHOD(BeginAtomicGroupRollback)(
-            __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            __in FABRIC_SEQUENCE_NUMBER rollbackSequenceNumber,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            FABRIC_SEQUENCE_NUMBER rollbackSequenceNumber,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndAtomicGroupRollback)(__in IFabricAsyncOperationContext* context);
+        STDMETHOD(EndAtomicGroupRollback)(IFabricAsyncOperationContext* context);
         STDMETHOD(BeginUndoProgress)(
-            __in FABRIC_SEQUENCE_NUMBER fromCommitSequenceNumber,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_SEQUENCE_NUMBER fromCommitSequenceNumber,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndUndoProgress)(__in IFabricAsyncOperationContext* context);
+        STDMETHOD(EndUndoProgress)(IFabricAsyncOperationContext* context);
         //
         // IFabricStateReplicator methods.
         //
         STDMETHOD(BeginReplicate)(
-            __in IFabricOperationData* operationData,
-            __in IFabricAsyncOperationCallback* callback,
-            __out FABRIC_SEQUENCE_NUMBER* sequenceNumber,
-            __out IFabricAsyncOperationContext** context
+            IFabricOperationData* operationData,
+            IFabricAsyncOperationCallback* callback,
+            FABRIC_SEQUENCE_NUMBER* sequenceNumber,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndReplicate)(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* sequenceNumber);
-        STDMETHOD(GetCopyStream)(__out IFabricOperationStream** stream);
-        STDMETHOD(GetReplicationStream)(__out IFabricOperationStream** stream);
-        STDMETHOD(UpdateReplicatorSettings)(__in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings);
+        STDMETHOD(EndReplicate)(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* sequenceNumber);
+        STDMETHOD(GetCopyStream)(IFabricOperationStream** stream);
+        STDMETHOD(GetReplicationStream)(IFabricOperationStream** stream);
+        STDMETHOD(UpdateReplicatorSettings)(FABRIC_REPLICATOR_SETTINGS const * replicatorSettings);
         //
         // IFabricStateReplicator2 methods.
         //
-        STDMETHOD(GetReplicatorSettings)(__out IFabricReplicatorSettingsResult** replicatorSettings);
+        STDMETHOD(GetReplicatorSettings)(IFabricReplicatorSettingsResult** replicatorSettings);
         //
         // IFabricInternalManagedReplicator methods
         //
         STDMETHOD(BeginReplicate2)(
-            __in ULONG bufferCount,
-            __in FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers,
-            __in IFabricAsyncOperationCallback * callback,
-            __out FABRIC_SEQUENCE_NUMBER * sequenceNumber,
-            __out IFabricAsyncOperationContext ** context);
+            ULONG bufferCount,
+            FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers,
+            IFabricAsyncOperationCallback * callback,
+            FABRIC_SEQUENCE_NUMBER * sequenceNumber,
+            IFabricAsyncOperationContext ** context);
         //
         // IFabricInternalStateReplicator methods
         //
         STDMETHOD(ReserveSequenceNumber)(
-            __in BOOLEAN alwaysReserveWhenPrimary,
-            __out FABRIC_SEQUENCE_NUMBER * sequenceNumber
+            BOOLEAN alwaysReserveWhenPrimary,
+            FABRIC_SEQUENCE_NUMBER * sequenceNumber
             );
         STDMETHOD(BeginReplicateBatch)(
-            __in IFabricBatchOperationData* operationData,
-            __in IFabricAsyncOperationCallback* callback,
-            __out IFabricAsyncOperationContext** context
+            IFabricBatchOperationData* operationData,
+            IFabricAsyncOperationCallback* callback,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndReplicateBatch)(__in IFabricAsyncOperationContext* context);
-        STDMETHOD(GetBatchReplicationStream)(__out IFabricBatchOperationStream** stream);
-        STDMETHOD(GetReplicationQueueCounters)(__out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS * counters);
+        STDMETHOD(EndReplicateBatch)(IFabricAsyncOperationContext* context);
+        STDMETHOD(GetBatchReplicationStream)(IFabricBatchOperationStream** stream);
+        STDMETHOD(GetReplicationQueueCounters)(FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS * counters);
         //
         // IFabricAtomicGroupStateReplicator methods.
         //
-        STDMETHOD(CreateAtomicGroup)(__out FABRIC_ATOMIC_GROUP_ID* atomicGroupId);
+        STDMETHOD(CreateAtomicGroup)(FABRIC_ATOMIC_GROUP_ID* atomicGroupId);
         STDMETHOD(BeginReplicateAtomicGroupOperation)(
-            __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            __in IFabricOperationData* operationData,
-            __in IFabricAsyncOperationCallback* callback,
-            __out FABRIC_SEQUENCE_NUMBER* operationSequenceNumber,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            IFabricOperationData* operationData,
+            IFabricAsyncOperationCallback* callback,
+            FABRIC_SEQUENCE_NUMBER* operationSequenceNumber,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndReplicateAtomicGroupOperation)(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* operationSequenceNumber);
+        STDMETHOD(EndReplicateAtomicGroupOperation)(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* operationSequenceNumber);
         STDMETHOD(BeginReplicateAtomicGroupCommit)(
-            __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            __in IFabricAsyncOperationCallback* callback,
-            __out FABRIC_SEQUENCE_NUMBER* commitSequenceNumber,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            IFabricAsyncOperationCallback* callback,
+            FABRIC_SEQUENCE_NUMBER* commitSequenceNumber,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndReplicateAtomicGroupCommit)(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* commitSequenceNumber);
+        STDMETHOD(EndReplicateAtomicGroupCommit)(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* commitSequenceNumber);
         STDMETHOD(BeginReplicateAtomicGroupRollback)(
-            __in FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            __in IFabricAsyncOperationCallback* callback,
-            __out FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber,
-            __out IFabricAsyncOperationContext** context
+            FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+            IFabricAsyncOperationCallback* callback,
+            FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber,
+            IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndReplicateAtomicGroupRollback)(__in IFabricAsyncOperationContext* context, __out FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber);
+        STDMETHOD(EndReplicateAtomicGroupRollback)(IFabricAsyncOperationContext* context, FABRIC_SEQUENCE_NUMBER* rollbackSequenceNumber);
         //
         // IOperationDataFactory methods.
         //
         STDMETHOD(CreateOperationData)(
-            __in_ecount( segmentSizesCount ) ULONG * segmentSizes,
-            __in ULONG segmentSizesCount,
-            __out IFabricOperationData** operationData
+            ULONG * segmentSizes,
+            ULONG segmentSizesCount,
+            IFabricOperationData** operationData
             );
         STDMETHOD(CreateOperationData)(
-            __in ULONG bufferCount,
-            __in FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers,
-            __out IFabricOperationData** operationData
+            ULONG bufferCount,
+            FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers,
+            IFabricOperationData** operationData
             );
         //
         // Initialization/Cleanup the stateful service unit. Overrides from base class.
         //
         STDMETHOD(FinalConstruct)(
-            __in ServiceModel::CServiceGroupMemberDescription* serviceActivationInfo,
-            __in IFabricStatefulServiceFactory* factory
+            ServiceModel::CServiceGroupMemberDescription* serviceActivationInfo,
+            IFabricStatefulServiceFactory* factory
             );
         STDMETHOD(FinalDestruct)(void);
         //
         // Operation stream helper methods.
         //
         HRESULT StartOperationStreams(void);
-        HRESULT EnqueueCopyOperation(__in_opt IFabricOperation* operation);
-        HRESULT EnqueueReplicationOperation(__in_opt IFabricOperation* operation);
-        HRESULT ForceDrainReplicationStream(__in BOOLEAN waitForNullDispatch);
-        HRESULT UpdateOperationStreams(__in BOOLEAN isClosing, __in FABRIC_REPLICA_ROLE newReplicaRole);
+        HRESULT EnqueueCopyOperation(IFabricOperation* operation);
+        HRESULT EnqueueReplicationOperation(IFabricOperation* operation);
+        HRESULT ForceDrainReplicationStream(BOOLEAN waitForNullDispatch);
+        HRESULT UpdateOperationStreams(BOOLEAN isClosing, FABRIC_REPLICA_ROLE newReplicaRole);
         HRESULT ClearOperationStreams(void);
         HRESULT DrainUpdateEpoch(void);
         //
@@ -280,11 +280,11 @@ namespace ServiceGroup
         //
         // Inner stateful service replica query interface.
         //
-        HRESULT InnerQueryInterface(__in REFIID riid, __out void ** ppvObject);
+        HRESULT InnerQueryInterface(REFIID riid, void ** ppvObject);
         //
         // Called as part of faulting or aborting the replica after report fault has been called by the service.
         //
-        void InternalTerminateOperationStreams(__in BOOLEAN forceDrainStream, __in BOOLEAN isReportFault);
+        void InternalTerminateOperationStreams(BOOLEAN forceDrainStream, BOOLEAN isReportFault);
         //
         // Used to release resources acquired during open.
         //

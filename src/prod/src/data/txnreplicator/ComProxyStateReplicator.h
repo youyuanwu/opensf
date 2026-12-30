@@ -22,18 +22,18 @@ namespace TxnReplicator
     public:
          
         static NTSTATUS Create(
-            __in Data::Utilities::PartitionedReplicaId const & traceId,
-            __in Common::ComPointer<IFabricStateReplicator> & v1StateReplicator,
-            __in KAllocator & allocator,
-            __out ComProxyStateReplicator::SPtr & comProxyStateReplicator);
+            Data::Utilities::PartitionedReplicaId const & traceId,
+            Common::ComPointer<IFabricStateReplicator> & v1StateReplicator,
+            KAllocator & allocator,
+            ComProxyStateReplicator::SPtr & comProxyStateReplicator);
          
         CompletionTask::SPtr ReplicateAsync(
-            __in Data::Utilities::OperationData const & replicationData,
-            __out LONG64 & logicalSequenceNumber) override;
+            Data::Utilities::OperationData const & replicationData,
+            LONG64 & logicalSequenceNumber) override;
 
-        NTSTATUS GetCopyStream(__out Data::LoggingReplicator::IOperationStream::SPtr & result) override;
+        NTSTATUS GetCopyStream(Data::LoggingReplicator::IOperationStream::SPtr & result) override;
         
-        NTSTATUS GetReplicationStream(__out Data::LoggingReplicator::IOperationStream::SPtr & result) override;
+        NTSTATUS GetReplicationStream(Data::LoggingReplicator::IOperationStream::SPtr & result) override;
         
         int64 GetMaxReplicationMessageSize() override;
 
@@ -42,8 +42,8 @@ namespace TxnReplicator
     private:
 
         ComProxyStateReplicator(
-            __in Data::Utilities::PartitionedReplicaId const & traceId,
-            __in Common::ComPointer<IFabricStateReplicator> & v1StateReplicator);
+            Data::Utilities::PartitionedReplicaId const & traceId,
+            Common::ComPointer<IFabricStateReplicator> & v1StateReplicator);
 
         class AsyncReplicateContextBase : 
             public Ktl::Com::FabricAsyncContextBase
@@ -64,13 +64,13 @@ namespace TxnReplicator
 
             CompletionTask::SPtr ReplicateAsync(
                 Common::ComPointer<IFabricOperationData> comOperationData,
-                __out LONG64 & logicalSequenceNumber);
+                LONG64 & logicalSequenceNumber);
 
             FABRIC_SEQUENCE_NUMBER GetResultLsn() const;
 
         protected:
 
-            HRESULT OnEnd(__in IFabricAsyncOperationContext & context);
+            HRESULT OnEnd(IFabricAsyncOperationContext & context);
 
         private:
 
@@ -80,8 +80,8 @@ namespace TxnReplicator
         };
 
         NTSTATUS GetOperationStream(
-            __in bool isCopyStream,
-            __out Data::LoggingReplicator::IOperationStream::SPtr & result);
+            bool isCopyStream,
+            Data::LoggingReplicator::IOperationStream::SPtr & result);
 
         Common::ComPointer<IFabricStateReplicator> comStateReplicator_;
 

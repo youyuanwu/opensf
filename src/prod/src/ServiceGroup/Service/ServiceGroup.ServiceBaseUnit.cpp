@@ -11,7 +11,7 @@ using namespace ServiceGroup;
 //
 // Constructor/Destructor.
 //
-CBaseServiceUnit::CBaseServiceUnit(__in FABRIC_PARTITION_ID partitionId) : 
+CBaseServiceUnit::CBaseServiceUnit(FABRIC_PARTITION_ID partitionId) :
     partitionId_(Common::Guid(partitionId))
 {
     opened_ = false;

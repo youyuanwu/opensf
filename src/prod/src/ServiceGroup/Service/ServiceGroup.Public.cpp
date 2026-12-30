@@ -9,7 +9,7 @@
 
 using namespace ServiceGroup;
 
-HRESULT CreateServiceGroupFactoryBuilder(__in IFabricCodePackageActivationContext * activationContext, __out IFabricServiceGroupFactoryBuilder ** builder)
+HRESULT CreateServiceGroupFactoryBuilder(IFabricCodePackageActivationContext * activationContext, IFabricServiceGroupFactoryBuilder ** builder)
 {
     if (NULL == builder)
     {

@@ -23,18 +23,18 @@ namespace DNS
 
     public:
         static void Create(
-            __out FabricGetDnsNameOp::SPtr& spNotification,
-            __in KAllocator& allocator,
-            __in IDnsCache& cache,
-            __in KString& serviceName,
-            __in IFabricServiceManagementClient& _fabricServiceClient
+            FabricGetDnsNameOp::SPtr& spNotification,
+            KAllocator& allocator,
+            IDnsCache& cache,
+            KString& serviceName,
+            IFabricServiceManagementClient& _fabricServiceClient
             );
 
     private:
         FabricGetDnsNameOp(
-            __in IDnsCache& cache,
-            __in KString& serviceName,
-            __in IFabricServiceManagementClient& _fabricServiceClient
+            IDnsCache& cache,
+            KString& serviceName,
+            IFabricServiceManagementClient& _fabricServiceClient
             );
 
     private:
@@ -45,12 +45,12 @@ namespace DNS
 
     public:
         void StartResolve(
-            __in KAsyncContextBase* const parent
+            KAsyncContextBase* const parent
         );
 
     private:
         void OnFabricGetServiceDescriptionCompleted(
-            __in IFabricAsyncOperationContext* pResolveContext
+            IFabricAsyncOperationContext* pResolveContext
         );
 
     private:

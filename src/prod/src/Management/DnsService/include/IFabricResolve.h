@@ -10,8 +10,8 @@
 namespace DNS
 {
     typedef KDelegate<void(
-        __in IDnsRecord& question,
-        __in KArray<KString::SPtr>&)> FabricResolveCompletedCallback;
+        IDnsRecord& question,
+        KArray<KString::SPtr>&)> FabricResolveCompletedCallback;
 
     struct IFabricResolveOp
     {
@@ -19,10 +19,10 @@ namespace DNS
 
     public:
         virtual void StartResolve(
-            __in_opt KAsyncContextBase* const parent,
-            __in KStringView& activityId,
-            __in IDnsRecord& question,
-            __in FabricResolveCompletedCallback callback
+            KAsyncContextBase* const parent,
+            KStringView& activityId,
+            IDnsRecord& question,
+            FabricResolveCompletedCallback callback
         ) = 0;
 
         virtual void CancelResolve() = 0;
@@ -34,21 +34,21 @@ namespace DNS
 
     public:
         virtual void Open(
-            __in KAsyncContextBase* const parent
+            KAsyncContextBase* const parent
         ) = 0;
 
         virtual void CloseAsync() = 0;
 
         virtual IFabricResolveOp::SPtr CreateResolveOp(
-            __in ULONG fabricQueryTimeoutInSeconds,
-            __in const KString::SPtr& spStrPartitionPrefix,
-            __in const KString::SPtr& spStrPartitionSuffix,
-            __in bool fIsPartitionedQueryEnabled
+            ULONG fabricQueryTimeoutInSeconds,
+            const KString::SPtr& spStrPartitionPrefix,
+            const KString::SPtr& spStrPartitionSuffix,
+            bool fIsPartitionedQueryEnabled
         ) const = 0;
 
         virtual void NotifyServiceChanged(
-            __in KString& serviceName,
-            __in bool fServiceDeleted
+            KString& serviceName,
+            bool fServiceDeleted
         ) = 0;
     };
 
@@ -58,24 +58,24 @@ namespace DNS
 
     public:
         virtual bool DeserializeServiceEndpoints(
-            __in IFabricResolvedServicePartitionResult&,
-            __out KArray<KString::SPtr>&
+            IFabricResolvedServicePartitionResult&,
+            KArray<KString::SPtr>&
         ) const = 0;
 
         virtual bool DeserializePropertyValue(
-            __in IFabricPropertyValueResult&,
-            __out KString::SPtr&
+            IFabricPropertyValueResult&,
+            KString::SPtr&
         ) const = 0;
     };
 
     void CreateFabricResolve(
-        __out IFabricResolve::SPtr& spResolve,
-        __in KAllocator& allocator,
-        __in const KString::SPtr& spServiceName,
-        __in const IDnsTracer::SPtr& spTracer,
-        __in const IFabricData::SPtr& spData,
-        __in const IDnsCache::SPtr& spCache,
-        __in IFabricServiceManagementClient* pFabricServiceClient,
-        __in IFabricPropertyManagementClient* pFabricPropertyClient
+        IFabricResolve::SPtr& spResolve,
+        KAllocator& allocator,
+        const KString::SPtr& spServiceName,
+        const IDnsTracer::SPtr& spTracer,
+        const IFabricData::SPtr& spData,
+        const IDnsCache::SPtr& spCache,
+        IFabricServiceManagementClient* pFabricServiceClient,
+        IFabricPropertyManagementClient* pFabricPropertyClient
     );
 }

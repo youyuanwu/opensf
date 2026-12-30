@@ -21,39 +21,39 @@ namespace DNS
 
     public:
         static void Create(
-            __out FabricTracer::SPtr& spTracer,
-            __in KAllocator& allocator
+            FabricTracer::SPtr& spTracer,
+            KAllocator& allocator
         );
 
     public:
         virtual void Trace(
-            __in DnsTraceLevel level,
-            __in LPCSTR szFormat,
-            __in KVariant arg1 = KVariant(),
-            __in KVariant arg2 = KVariant(),
-            __in KVariant arg3 = KVariant(),
-            __in KVariant arg4 = KVariant()
+            DnsTraceLevel level,
+            LPCSTR szFormat,
+            KVariant arg1 = KVariant(),
+            KVariant arg2 = KVariant(),
+            KVariant arg3 = KVariant(),
+            KVariant arg4 = KVariant()
         ) override;
 
         virtual void TracesDnsServiceStartingOpen(
-            __in ULONG port
+            ULONG port
         ) override;
 
         virtual void TraceDnsExchangeOpRemoteResolve(
-            __in ULONG count
+            ULONG count
         ) override;
 
         virtual void TraceDnsExchangeOpReadQuestion(
-            __in ULONG count
+            ULONG count
         ) override;
 
         virtual void TraceDnsExchangeOpFabricResolve(
-            __in ULONG count
+            ULONG count
         ) override;
 
     private:
         static Common::VariableArgument ToVA(
-            __in KVariant& arg
+            KVariant& arg
         );
 
     private:

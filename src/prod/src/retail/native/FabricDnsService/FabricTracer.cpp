@@ -14,8 +14,8 @@ Common::StringLiteral const ServiceName("Trace");
 
 /*static*/
 void FabricTracer::Create(
-    __out FabricTracer::SPtr& spTracer,
-    __in KAllocator& allocator
+    FabricTracer::SPtr& spTracer,
+    KAllocator& allocator
 )
 {
     spTracer = _new(TAG, allocator) FabricTracer();
@@ -32,12 +32,12 @@ FabricTracer::~FabricTracer()
 }
 
 void FabricTracer::Trace(
-    __in DnsTraceLevel level,
-    __in LPCSTR szFormat,
-    __in KVariant arg1,
-    __in KVariant arg2,
-    __in KVariant arg3,
-    __in KVariant arg4
+    DnsTraceLevel level,
+    LPCSTR szFormat,
+    KVariant arg1,
+    KVariant arg2,
+    KVariant arg3,
+    KVariant arg4
 )
 {
     size_t size = strlen(szFormat);
@@ -69,21 +69,21 @@ void FabricTracer::Trace(
 }
 
 void FabricTracer::TracesDnsServiceStartingOpen(
-    __in ULONG port
+    ULONG port
 )
 {
     _eventSource.DnsServiceStartingOpen(port);
 }
 
 void FabricTracer::TraceDnsExchangeOpRemoteResolve(
-    __in ULONG count
+    ULONG count
 )
 {
     _eventSource.DnsExchangeOpRemoteResolve(count);
 }
 
 void FabricTracer::TraceDnsExchangeOpReadQuestion(
-    __in ULONG count
+    ULONG count
 )
 {
     _eventSource.DnsExchangeOpReadQuestion(count);
@@ -91,7 +91,7 @@ void FabricTracer::TraceDnsExchangeOpReadQuestion(
 
 
 void FabricTracer::TraceDnsExchangeOpFabricResolve(
-    __in ULONG count
+    ULONG count
 )
 {
     _eventSource.DnsExchangeOpFabricResolve(count);
@@ -99,7 +99,7 @@ void FabricTracer::TraceDnsExchangeOpFabricResolve(
 
 /*static*/
 Common::VariableArgument FabricTracer::ToVA(
-    __in KVariant& arg
+    KVariant& arg
 )
 {
     switch (arg.Type())

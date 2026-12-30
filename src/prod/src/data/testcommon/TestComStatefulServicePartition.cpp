@@ -14,7 +14,7 @@ using namespace Data::TestCommon;
 
 #define TESTSTATEFULPARTITION_TAG 'PFST'
 
-TestComStatefulServicePartition::TestComStatefulServicePartition(__in KGuid partitionId)
+TestComStatefulServicePartition::TestComStatefulServicePartition(KGuid partitionId)
 {
     Common::Guid guid(partitionId);
     singletonPartitionInfo_.Id = guid.AsGUID();
@@ -29,14 +29,14 @@ TestComStatefulServicePartition::~TestComStatefulServicePartition()
 {
 }
 
-TestComStatefulServicePartition::SPtr TestComStatefulServicePartition::Create(__in KAllocator & allocator)
+TestComStatefulServicePartition::SPtr TestComStatefulServicePartition::Create(KAllocator & allocator)
 {
     KGuid guid;
     guid.CreateNew();
     return Create(guid, allocator);
 }
 
-TestComStatefulServicePartition::SPtr TestComStatefulServicePartition::Create(__in KGuid partitionId, __in KAllocator & allocator)
+TestComStatefulServicePartition::SPtr TestComStatefulServicePartition::Create(KGuid partitionId, KAllocator & allocator)
 {
     TestComStatefulServicePartition * pointer = _new(TESTSTATEFULPARTITION_TAG, allocator)TestComStatefulServicePartition(partitionId);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -44,29 +44,29 @@ TestComStatefulServicePartition::SPtr TestComStatefulServicePartition::Create(__
     return SPtr(pointer);
 }
 
-HRESULT TestComStatefulServicePartition::GetPartitionInfo(__out const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue)
+HRESULT TestComStatefulServicePartition::GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue)
 {
     *BufferedValue = &partitionInfo_;
     return STATUS_SUCCESS;
 }
 
-HRESULT TestComStatefulServicePartition::GetReadStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* ReadStatus)
+HRESULT TestComStatefulServicePartition::GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* ReadStatus)
 {
     *ReadStatus = readStatus_;
     return STATUS_SUCCESS;
 }
 
-HRESULT TestComStatefulServicePartition::GetWriteStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* WriteStatus)
+HRESULT TestComStatefulServicePartition::GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* WriteStatus)
 {
     *WriteStatus = writeStatus_;
     return STATUS_SUCCESS;
 }
 
 HRESULT TestComStatefulServicePartition::CreateReplicator(
-    __in ::IFabricStateProvider *stateProvider,
-    __in const FABRIC_REPLICATOR_SETTINGS* ReplicatorSettings,
-    __out ::IFabricReplicator **replicator,
-    __out ::IFabricStateReplicator **stateReplicator)
+    ::IFabricStateProvider *stateProvider,
+    const FABRIC_REPLICATOR_SETTINGS* ReplicatorSettings,
+    ::IFabricReplicator **replicator,
+    ::IFabricStateReplicator **stateReplicator)
 {
     (void)stateProvider;
     (void)ReplicatorSettings;
@@ -77,8 +77,8 @@ HRESULT TestComStatefulServicePartition::CreateReplicator(
 }
 
 HRESULT TestComStatefulServicePartition::ReportLoad(
-    __in ULONG MetricCount,
-    __in_ecount(MetricCount) const FABRIC_LOAD_METRIC* Metrics)
+    ULONG MetricCount,
+    const FABRIC_LOAD_METRIC* Metrics)
 {
     (void)MetricCount;
     (void)Metrics;
@@ -86,7 +86,7 @@ HRESULT TestComStatefulServicePartition::ReportLoad(
     return STATUS_SUCCESS;
 }
         
-HRESULT TestComStatefulServicePartition::ReportFault(__in FABRIC_FAULT_TYPE FaultType)
+HRESULT TestComStatefulServicePartition::ReportFault(FABRIC_FAULT_TYPE FaultType)
 {
     (void)FaultType;
     return STATUS_SUCCESS;

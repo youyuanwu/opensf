@@ -14,10 +14,10 @@ using namespace Data::Utilities;
 using namespace Data::Interop;
 
 extern "C" HRESULT StateProviderEnumerator_MoveNext(
-    __in StateProviderEnumeratorHandle enumeratorHandle,
-    __out BOOL* advanced,
-    __out LPCWSTR* providerName,
-    __out StateProviderHandle* provider)
+    StateProviderEnumeratorHandle enumeratorHandle,
+    BOOL* advanced,
+    LPCWSTR* providerName,
+    StateProviderHandle* provider)
 {
     NTSTATUS status = STATUS_SUCCESS;
     IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>* enumerator = (IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>*)enumeratorHandle;
@@ -44,14 +44,14 @@ extern "C" HRESULT StateProviderEnumerator_MoveNext(
 }
 
 extern "C" void StateProviderEnumerator_Release(
-    __in StateProviderEnumeratorHandle enumerator)
+    StateProviderEnumeratorHandle enumerator)
 {
     IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>::SPtr enumeratorSPtr;
     enumeratorSPtr.Attach((IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>*)enumerator);
 }
 
 extern "C" void StateProviderEnumerator_AddRef(
-    __in StateProviderEnumeratorHandle enumerator)
+    StateProviderEnumeratorHandle enumerator)
 {
     IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>::SPtr((IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>*)enumerator).Detach();
 }

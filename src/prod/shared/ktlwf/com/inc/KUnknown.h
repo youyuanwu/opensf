@@ -32,8 +32,8 @@ public:                                                                         
     public:\
         inline LONG IShared::AddRef() { return KSharedBase::AddRef(); } \
         inline LONG IShared::Release() { return KSharedBase::Release(); } \
-        inline VOID IShared::AddTrackedSPtr(__inout LinkListEntry* SptrLinkage) { return KSharedBase::AddTrackedSPtr(SptrLinkage); } \
-        inline VOID IShared::RemoveTrackedSPtr(__inout LinkListEntry* SptrLinkage) { return KSharedBase::RemoveTrackedSPtr(SptrLinkage); } \
+        inline VOID IShared::AddTrackedSPtr(LinkListEntry* SptrLinkage) { return KSharedBase::AddTrackedSPtr(SptrLinkage); } \
+        inline VOID IShared::RemoveTrackedSPtr(LinkListEntry* SptrLinkage) { return KSharedBase::RemoveTrackedSPtr(SptrLinkage); } \
     private:
 #else
 #define K_I_SHARED() \
@@ -52,9 +52,9 @@ public:
     virtual LONG Release() = 0;
 
 #if DBG
-    virtual VOID AddTrackedSPtr(__inout LinkListEntry* SptrLinkage) = 0;
+    virtual VOID AddTrackedSPtr(LinkListEntry* SptrLinkage) = 0;
 
-    virtual VOID RemoveTrackedSPtr(__inout LinkListEntry* SptrLinkage) = 0;
+    virtual VOID RemoveTrackedSPtr(LinkListEntry* SptrLinkage) = 0;
 #endif
 
 };

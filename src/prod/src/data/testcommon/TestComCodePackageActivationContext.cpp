@@ -14,7 +14,7 @@ using namespace Data::TestCommon;
 
 #define TESTCODEPACKAGE 'ppCT'
 
-TestComCodePackageActivationContext::TestComCodePackageActivationContext(__in LPCWSTR workingDirectory)
+TestComCodePackageActivationContext::TestComCodePackageActivationContext(LPCWSTR workingDirectory)
 {
     NTSTATUS status = KString::Create(workDirectory_, GetThisAllocator(), workingDirectory);
     THROW_ON_FAILURE(status);
@@ -25,8 +25,8 @@ TestComCodePackageActivationContext::~TestComCodePackageActivationContext()
 }
 
 TestComCodePackageActivationContext::SPtr TestComCodePackageActivationContext::Create(
-    __in LPCWSTR workingDirectory,
-    __in KAllocator & allocator)
+    LPCWSTR workingDirectory,
+    KAllocator & allocator)
 {
     TestComCodePackageActivationContext * pointer = _new(TESTCODEPACKAGE, allocator) TestComCodePackageActivationContext(workingDirectory);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -106,8 +106,8 @@ HRESULT TestComCodePackageActivationContext::GetConfigurationPackageNames(
 }
 
 HRESULT TestComCodePackageActivationContext::GetCodePackage(
-    __in_z LPCWSTR CodePackageName,
-    __out IFabricCodePackage **codePackage)
+    LPCWSTR CodePackageName,
+    IFabricCodePackage **codePackage)
 {
     (void)CodePackageName;
     (void)codePackage;
@@ -116,8 +116,8 @@ HRESULT TestComCodePackageActivationContext::GetCodePackage(
 }
 
 HRESULT TestComCodePackageActivationContext::GetConfigurationPackage(
-    __in_z LPCWSTR ConfigPackageName,
-    __out IFabricConfigurationPackage **configPackage)
+    LPCWSTR ConfigPackageName,
+    IFabricConfigurationPackage **configPackage)
 {
     (void)ConfigPackageName;
     (void)configPackage;
@@ -126,8 +126,8 @@ HRESULT TestComCodePackageActivationContext::GetConfigurationPackage(
 }
 
 HRESULT TestComCodePackageActivationContext::GetDataPackage(
-    __in_z LPCWSTR DataPackageName,
-    __out IFabricDataPackage **dataPackage)
+    LPCWSTR DataPackageName,
+    IFabricDataPackage **dataPackage)
 {
     (void)DataPackageName;
     (void)dataPackage;

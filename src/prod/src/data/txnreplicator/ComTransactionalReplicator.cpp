@@ -18,19 +18,19 @@ using namespace TxnReplicator;
 Common::StringLiteral const TraceComponent("ComTransactionalReplicator");
 
 ComTransactionalReplicator::ComTransactionalReplicator(
-    __in PartitionedReplicaId const & prId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in IFabricStatefulServicePartition & fabricPartition,
-    __in ComPointer<IFabricPrimaryReplicator> & v1PrimaryReplicator,
-    __in LoggingReplicator::IStateReplicator & v1StateReplicator,
-    __in IFabricStateProvider2Factory & factory,
-    __in IRuntimeFolders & runtimeFolders,
-    __in TRInternalSettingsSPtr && transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
-    __in Log::LogManager & logManager,
-    __in IFabricDataLossHandler & userDataLossHandler,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    __in BOOLEAN hasPersistedState)
+    PartitionedReplicaId const & prId,
+    FABRIC_REPLICA_ID replicaId,
+    IFabricStatefulServicePartition & fabricPartition,
+    ComPointer<IFabricPrimaryReplicator> & v1PrimaryReplicator,
+    LoggingReplicator::IStateReplicator & v1StateReplicator,
+    IFabricStateProvider2Factory & factory,
+    IRuntimeFolders & runtimeFolders,
+    TRInternalSettingsSPtr && transactionalReplicatorConfig,
+    SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
+    Log::LogManager & logManager,
+    IFabricDataLossHandler & userDataLossHandler,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    BOOLEAN hasPersistedState)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(prId)
@@ -127,21 +127,21 @@ ComTransactionalReplicator::~ComTransactionalReplicator()
 }
 
 NTSTATUS ComTransactionalReplicator::Create(
-    __in FABRIC_REPLICA_ID replicaId,
-    __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-    __in IFabricStatefulServicePartition & partition,
-    __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-    __in IRuntimeFolders & runtimeFolders,
-    __in BOOLEAN hasPersistedState,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    __in IFabricStateProvider2Factory & factory,
-    __in TRInternalSettingsSPtr && transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
-    __in Log::LogManager & logManager,
-    __in IFabricDataLossHandler & userDataLossHandler,
-    __in KAllocator & allocator,
-    __out IFabricPrimaryReplicator ** replicator,
-    __out ITransactionalReplicator::SPtr & transactionalReplicator)
+    FABRIC_REPLICA_ID replicaId,
+    Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+    IFabricStatefulServicePartition & partition,
+    FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+    IRuntimeFolders & runtimeFolders,
+    BOOLEAN hasPersistedState,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    IFabricStateProvider2Factory & factory,
+    TRInternalSettingsSPtr && transactionalReplicatorConfig,
+    SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
+    Log::LogManager & logManager,
+    IFabricDataLossHandler & userDataLossHandler,
+    KAllocator & allocator,
+    IFabricPrimaryReplicator ** replicator,
+    ITransactionalReplicator::SPtr & transactionalReplicator)
 {
     ComPointer<IFabricStateReplicator> v1StateReplicator;
     ComPointer<IFabricPrimaryReplicator> v1PrimaryReplicator;
@@ -306,8 +306,8 @@ NTSTATUS ComTransactionalReplicator::Create(
 }
 
 HRESULT ComTransactionalReplicator::BeginOpen(
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 {
     if (!callback)
     {
@@ -343,8 +343,8 @@ HRESULT ComTransactionalReplicator::BeginOpen(
 }
 
 HRESULT ComTransactionalReplicator::EndOpen(
-    __in IFabricAsyncOperationContext * context,
-    __out IFabricStringResult ** replicationAddress)
+    IFabricAsyncOperationContext * context,
+    IFabricStringResult ** replicationAddress)
 {
     if (!context)
     {
@@ -363,10 +363,10 @@ HRESULT ComTransactionalReplicator::EndOpen(
 }
 
 HRESULT ComTransactionalReplicator::BeginChangeRole(
-    __in FABRIC_EPOCH const * epoch,
-    __in FABRIC_REPLICA_ROLE role,
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    FABRIC_EPOCH const * epoch,
+    FABRIC_REPLICA_ROLE role,
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 { 
     if (!epoch)
     {
@@ -413,7 +413,7 @@ HRESULT ComTransactionalReplicator::BeginChangeRole(
     });
 }
 
-HRESULT ComTransactionalReplicator::EndChangeRole(__in IFabricAsyncOperationContext * context)
+HRESULT ComTransactionalReplicator::EndChangeRole(IFabricAsyncOperationContext * context)
 {
     if (!context)
     {
@@ -434,8 +434,8 @@ HRESULT ComTransactionalReplicator::EndChangeRole(__in IFabricAsyncOperationCont
 }
 
 HRESULT ComTransactionalReplicator::BeginClose(
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 {
     if (!callback)
     {
@@ -470,7 +470,7 @@ HRESULT ComTransactionalReplicator::BeginClose(
     });
 }
 
-HRESULT ComTransactionalReplicator::EndClose(__in IFabricAsyncOperationContext * context)
+HRESULT ComTransactionalReplicator::EndClose(IFabricAsyncOperationContext * context)
 {
     if (!context)
     {
@@ -493,9 +493,9 @@ void ComTransactionalReplicator::Abort()
 // All the below methods are just a pass through to the V1 replicator as the transactional replicator has nothing to do here
 //
 HRESULT ComTransactionalReplicator::BeginUpdateEpoch(
-    __in FABRIC_EPOCH const * epoch,
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    FABRIC_EPOCH const * epoch,
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 {
     return primaryReplicator_->BeginUpdateEpoch(
         epoch,
@@ -504,19 +504,19 @@ HRESULT ComTransactionalReplicator::BeginUpdateEpoch(
 }
 
 HRESULT ComTransactionalReplicator::EndUpdateEpoch(
-    __in IFabricAsyncOperationContext * context)
+    IFabricAsyncOperationContext * context)
 {
     return primaryReplicator_->EndUpdateEpoch(context);
 }
 
 HRESULT ComTransactionalReplicator::GetCurrentProgress(
-    __out FABRIC_SEQUENCE_NUMBER * lastSequenceNumber)
+    FABRIC_SEQUENCE_NUMBER * lastSequenceNumber)
 {
     return primaryReplicator_->GetCurrentProgress(lastSequenceNumber);
 }
 
 HRESULT ComTransactionalReplicator::GetCatchUpCapability(
-    __out FABRIC_SEQUENCE_NUMBER * fromSequenceNumber)
+    FABRIC_SEQUENCE_NUMBER * fromSequenceNumber)
 {
     return primaryReplicator_->GetCatchUpCapability(fromSequenceNumber);
 }
@@ -526,8 +526,8 @@ HRESULT ComTransactionalReplicator::GetCatchUpCapability(
 //
 
 HRESULT ComTransactionalReplicator::BeginOnDataLoss(
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 {
     return primaryReplicator_->BeginOnDataLoss(
         callback,
@@ -535,8 +535,8 @@ HRESULT ComTransactionalReplicator::BeginOnDataLoss(
 }
 
 HRESULT ComTransactionalReplicator::EndOnDataLoss(
-    __in IFabricAsyncOperationContext * context,
-    __out BOOLEAN * isStateChanged)
+    IFabricAsyncOperationContext * context,
+    BOOLEAN * isStateChanged)
 {
     return primaryReplicator_->EndOnDataLoss(
         context,
@@ -544,8 +544,8 @@ HRESULT ComTransactionalReplicator::EndOnDataLoss(
 }
 
 HRESULT ComTransactionalReplicator::UpdateCatchUpReplicaSetConfiguration(
-    __in const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration,
-    __in const FABRIC_REPLICA_SET_CONFIGURATION * previousConfiguration)
+    const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration,
+    const FABRIC_REPLICA_SET_CONFIGURATION * previousConfiguration)
 {
     return primaryReplicator_->UpdateCatchUpReplicaSetConfiguration(
         currentConfiguration,
@@ -553,9 +553,9 @@ HRESULT ComTransactionalReplicator::UpdateCatchUpReplicaSetConfiguration(
 }
 
 HRESULT ComTransactionalReplicator::BeginWaitForCatchUpQuorum(
-    __in FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 {
     return primaryReplicator_->BeginWaitForCatchUpQuorum(
         catchUpMode,
@@ -564,21 +564,21 @@ HRESULT ComTransactionalReplicator::BeginWaitForCatchUpQuorum(
 }
 
 HRESULT ComTransactionalReplicator::EndWaitForCatchUpQuorum(
-    __in IFabricAsyncOperationContext * context)
+    IFabricAsyncOperationContext * context)
 {
     return primaryReplicator_->EndWaitForCatchUpQuorum(context);
 }
 
 HRESULT ComTransactionalReplicator::UpdateCurrentReplicaSetConfiguration(
-    __in const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration)
+    const FABRIC_REPLICA_SET_CONFIGURATION * currentConfiguration)
 {
     return primaryReplicator_->UpdateCurrentReplicaSetConfiguration(currentConfiguration);
 }
 
 HRESULT ComTransactionalReplicator::BeginBuildReplica(
-    __in const FABRIC_REPLICA_INFORMATION * replica,
-    __in IFabricAsyncOperationCallback * callback,
-    __out IFabricAsyncOperationContext ** context)
+    const FABRIC_REPLICA_INFORMATION * replica,
+    IFabricAsyncOperationCallback * callback,
+    IFabricAsyncOperationContext ** context)
 {
     return primaryReplicator_->BeginBuildReplica(
         replica,
@@ -587,31 +587,31 @@ HRESULT ComTransactionalReplicator::BeginBuildReplica(
 }
 
 HRESULT ComTransactionalReplicator::EndBuildReplica(
-    __in IFabricAsyncOperationContext * context)
+    IFabricAsyncOperationContext * context)
 {
     return primaryReplicator_->EndBuildReplica(context);
 }
 
 HRESULT ComTransactionalReplicator::RemoveReplica(
-    __in FABRIC_REPLICA_ID replicaId)
+    FABRIC_REPLICA_ID replicaId)
 {
     return primaryReplicator_->RemoveReplica(replicaId);
 }
 
 HRESULT ComTransactionalReplicator::UpdateReplicatorSettings(
-    __in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
+    FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
 {
     return fabricStateReplicator_->UpdateReplicatorSettings(replicatorSettings);
 }
 
 HRESULT ComTransactionalReplicator::GetReplicatorStatus(
-    __in IFabricGetReplicatorStatusResult ** replicatorStatus)
+    IFabricGetReplicatorStatusResult ** replicatorStatus)
 {
     return fabricInternalReplicator_->GetReplicatorStatus(replicatorStatus);
 }
 
 HRESULT ComTransactionalReplicator::GetReplicationQueueCounters(
-    __in FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS * counters)
+    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS * counters)
 {
     ComPointer<IFabricInternalStateReplicator> internalStateReplicator;
     HRESULT hr = fabricInternalReplicator_->QueryInterface(IID_IFabricInternalStateReplicator, internalStateReplicator.VoidInitializationAddress());
@@ -641,14 +641,14 @@ ComTransactionalReplicator::ComAsyncOpenContext::~ComAsyncOpenContext()
 {
 }
 
-void ComTransactionalReplicator::ComAsyncOpenContext::GetResult(__out IFabricStringResult ** replicatorAddress)
+void ComTransactionalReplicator::ComAsyncOpenContext::GetResult(IFabricStringResult ** replicatorAddress)
 {
     *replicatorAddress = replicatorAddress_.DetachNoRelease();
 }
 
 HRESULT ComTransactionalReplicator::ComAsyncOpenContext::StartOpen(
-    __in_opt KAsyncContextBase * const parentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback callback)
+    KAsyncContextBase * const parentAsyncContext,
+    KAsyncContextBase::CompletionCallback callback)
 {
     Start(parentAsyncContext, callback);
     
@@ -670,12 +670,12 @@ void ComTransactionalReplicator::ComAsyncOpenContext::OnStart()
     OnFinishV1ReplicatorOpen(context.GetRawPointer(), true);
 }
 
-void ComTransactionalReplicator::ComAsyncOpenContext::Invoke(__in IFabricAsyncOperationContext *context)
+void ComTransactionalReplicator::ComAsyncOpenContext::Invoke(IFabricAsyncOperationContext *context)
 {
     OnFinishV1ReplicatorOpen(context, false);
 }
 
-void ComTransactionalReplicator::ComAsyncOpenContext::OnFinishV1ReplicatorOpen(__in IFabricAsyncOperationContext *context, __in BOOLEAN expectCompletedSynchronously)
+void ComTransactionalReplicator::ComAsyncOpenContext::OnFinishV1ReplicatorOpen(IFabricAsyncOperationContext *context, BOOLEAN expectCompletedSynchronously)
 {
     ASSERT_IFNOT(
         context != nullptr,
@@ -728,8 +728,8 @@ ComTransactionalReplicator::ComAsyncCloseContext::~ComAsyncCloseContext()
 }
 
 HRESULT ComTransactionalReplicator::ComAsyncCloseContext::StartClose(
-    __in_opt KAsyncContextBase * const parentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback callback)
+    KAsyncContextBase * const parentAsyncContext,
+    KAsyncContextBase::CompletionCallback callback)
 {
     Start(parentAsyncContext, callback);
 
@@ -751,14 +751,14 @@ void ComTransactionalReplicator::ComAsyncCloseContext::OnStart()
     OnFinishV1ReplicatorClose(context.GetRawPointer(), true);
 }
 
-void ComTransactionalReplicator::ComAsyncCloseContext::Invoke(__in IFabricAsyncOperationContext *context)
+void ComTransactionalReplicator::ComAsyncCloseContext::Invoke(IFabricAsyncOperationContext *context)
 {
     OnFinishV1ReplicatorClose(context, false);
 }
 
 void ComTransactionalReplicator::ComAsyncCloseContext::OnFinishV1ReplicatorClose(
-    __in IFabricAsyncOperationContext *context, 
-    __in BOOLEAN expectCompletedSynchronously)
+    IFabricAsyncOperationContext *context,
+    BOOLEAN expectCompletedSynchronously)
 {
     ASSERT_IFNOT(
         context != nullptr,
@@ -818,10 +818,10 @@ ComTransactionalReplicator::ComAsyncChangeRoleContext::~ComAsyncChangeRoleContex
 }
 
 HRESULT ComTransactionalReplicator::ComAsyncChangeRoleContext::StartChangeRole(
-    __in FABRIC_EPOCH const * epoch,
-    __in FABRIC_REPLICA_ROLE role,
-    __in_opt KAsyncContextBase * const parentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback callback)
+    FABRIC_EPOCH const * epoch,
+    FABRIC_REPLICA_ROLE role,
+    KAsyncContextBase * const parentAsyncContext,
+    KAsyncContextBase::CompletionCallback callback)
 {
     newRole_ = role;
     epoch_ = *epoch;
@@ -850,14 +850,14 @@ void ComTransactionalReplicator::ComAsyncChangeRoleContext::OnStart()
     OnFinishV1ReplicatorChangeRole(context.GetRawPointer(), true);
 }
 
-void ComTransactionalReplicator::ComAsyncChangeRoleContext::Invoke(__in IFabricAsyncOperationContext *context)
+void ComTransactionalReplicator::ComAsyncChangeRoleContext::Invoke(IFabricAsyncOperationContext *context)
 {
     OnFinishV1ReplicatorChangeRole(context, false);
 }
 
 void ComTransactionalReplicator::ComAsyncChangeRoleContext::OnFinishV1ReplicatorChangeRole(
-    __in IFabricAsyncOperationContext *context, 
-    __in BOOLEAN expectCompletedSynchronously)
+    IFabricAsyncOperationContext *context,
+    BOOLEAN expectCompletedSynchronously)
 {
     ASSERT_IFNOT(
         context != nullptr,

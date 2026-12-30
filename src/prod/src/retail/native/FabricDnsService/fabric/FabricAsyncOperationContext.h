@@ -22,14 +22,14 @@ namespace DNS
 
     public:
         static void Create(
-            __out FabricAsyncOperationContext::SPtr& spContext,
-            __in KAllocator& allocator,
-            __in IFabricAsyncOperationCallback* callback
+            FabricAsyncOperationContext::SPtr& spContext,
+            KAllocator& allocator,
+            IFabricAsyncOperationCallback* callback
             );
 
     private:
         FabricAsyncOperationContext(
-            __in IFabricAsyncOperationCallback* callback
+            IFabricAsyncOperationCallback* callback
             );
 
     public:
@@ -44,15 +44,15 @@ namespace DNS
         }
 
         virtual HRESULT get_Callback(
-            __out IFabricAsyncOperationCallback **callback
+            IFabricAsyncOperationCallback **callback
             ) override;
 
         virtual HRESULT Cancel(void) override;
 
     public:
-        void SetCompleted(__in BOOLEAN fCompleted) { _fIsCompleted = fCompleted; }
+        void SetCompleted(BOOLEAN fCompleted) { _fIsCompleted = fCompleted; }
 
-        void SetCompletedSync(__in BOOLEAN fCompleted) { _fCompletedSync = fCompleted; }
+        void SetCompletedSync(BOOLEAN fCompleted) { _fCompletedSync = fCompleted; }
 
     private:
         BOOLEAN _fIsCompleted;

@@ -13,9 +13,9 @@ using namespace DNS;
 
 /*static*/
 void OperationCallback::Create(
-    __out OperationCallback::SPtr& spCallback,
-    __in KAllocator& allocator,
-    __in FabricAsyncOperationCallback callback
+    OperationCallback::SPtr& spCallback,
+    KAllocator& allocator,
+    FabricAsyncOperationCallback callback
     )
 {
     spCallback = _new(TAG, allocator) OperationCallback(callback);
@@ -23,7 +23,7 @@ void OperationCallback::Create(
 }
 
 OperationCallback::OperationCallback(
-    __in FabricAsyncOperationCallback callback
+    FabricAsyncOperationCallback callback
 ) : _callback(callback)
 {
 }
@@ -33,7 +33,7 @@ OperationCallback::~OperationCallback()
 }
 
 void OperationCallback::Invoke(
-    __in_opt IFabricAsyncOperationContext *context
+    IFabricAsyncOperationContext *context
     )
 {
     _callback(context);
