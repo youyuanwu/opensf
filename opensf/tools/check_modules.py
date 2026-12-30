@@ -164,6 +164,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
+    "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
@@ -492,6 +493,11 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if obj in sdk_imports["opensf.api.clientresults"]:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
+                          "/FabricClient.h", "/FabricClient_.h")
+        if source.as_posix().endswith("/api/clientresults.cppm"):
+            forbidden += ("/FabricClient_.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if target in ("objects_FailoverRA", "RA.Test"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
         if (target in ("objects_ImageStore", "ImageStore.Test", "objects_FileStoreService", "objects_Client")

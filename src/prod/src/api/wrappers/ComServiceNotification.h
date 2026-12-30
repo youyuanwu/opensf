@@ -29,7 +29,7 @@ namespace Api
         const FABRIC_SERVICE_NOTIFICATION * STDMETHODCALLTYPE get_Notification();
 
         HRESULT STDMETHODCALLTYPE GetVersion(
-            __out /* [out, retval] */ IFabricServiceEndpointsVersion ** result);
+            /* [out, retval] */ IFabricServiceEndpointsVersion ** result);
 
     private:
 

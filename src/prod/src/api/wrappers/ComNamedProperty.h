@@ -23,20 +23,20 @@ namespace Api
         const FABRIC_NAMED_PROPERTY * STDMETHODCALLTYPE get_Property();
 
         HRESULT STDMETHODCALLTYPE GetValueAsBinary(
-            __out ULONG * byteCount,
-            __out const BYTE ** bufferedValue);
+            ULONG * byteCount,
+            const BYTE ** bufferedValue);
 
         HRESULT STDMETHODCALLTYPE GetValueAsInt64(
-            __out LONGLONG * value);
+            LONGLONG * value);
 
         HRESULT STDMETHODCALLTYPE GetValueAsDouble(
-            __out double * value);
+            double * value);
 
         HRESULT STDMETHODCALLTYPE GetValueAsWString(
-            __out LPCWSTR * bufferedValue);
+            LPCWSTR * bufferedValue);
 
         HRESULT STDMETHODCALLTYPE GetValueAsGuid(
-            __out GUID * value);
+            GUID * value);
 
     private:
         Common::ScopedHeap heap_;

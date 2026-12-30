@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "api/wrappers/ComClientResultTypes.h"
-#include <FabricClient_.h>
+#include "api/wrappers/ComInternalClientResultTypes.h"
 
 import std;
 import opensf.servicemodel.naming;

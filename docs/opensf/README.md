@@ -1205,7 +1205,8 @@ required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
-provide an OS runtime.
+provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
+from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
 `check_modules.py` rejects `windows.h` outside RPC consumers, the public
 lease API and the listed COM and file/path adapters. This includes transitive
 dependencies and every compilation of shared test sources. For SDK error
@@ -2687,8 +2688,13 @@ remains header-defined for its separate native entry point. `ApiWrappers.h`
 preserves the previous `Common` namespace visibility for legacy PCH consumers
 only; do not include it from migrated code.
 
-Native COM result wrappers import ServiceModel declarations while retaining
-their generated interfaces and existing class IDs. The private
+Public client result wrappers use `ComClientResultTypes.h` to import the
+generated interfaces and IIDs from the private
+[client results module](../../opensf/modules/api/clientresults.cppm).
+`check_modules.py` rejects RPC, Windows, SAL and generated client headers in
+these consumers. Use `ComInternalClientResultTypes.h` only for wrappers
+that require `FabricClient_.h`. Both paths retain the existing class IDs.
+The private
 [conversion module](../../opensf/modules/api/conversion.cppm) owns the list
 converter shared with the native image store client. Each result keeps its
 public items and nested strings in its own scoped heap. Empty lists have

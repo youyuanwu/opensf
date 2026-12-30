@@ -47,17 +47,15 @@ ErrorCode ComProxyClientConnectionEventHandler::OnConnected(Naming::GatewayDescr
     return ErrorCode::FromHResult(comImpl_->OnConnected(comPtr.GetRawPointer()), true);
 }
 
-ErrorCode ComProxyClientConnectionEventHandler::OnDisconnected(Naming::GatewayDescription const & impl, ErrorCode const & error)
+ErrorCode ComProxyClientConnectionEventHandler::OnDisconnected(Naming::GatewayDescription const & impl, ErrorCode const &)
 {
-    UNREFERENCED_PARAMETER( error );
-
     auto comPtr = make_com<ComGatewayInformationResult, IFabricGatewayInformationResult>(impl);
     return ErrorCode::FromHResult(comImpl_->OnDisconnected(comPtr.GetRawPointer()), true);
 }
 
 ErrorCode ComProxyClientConnectionEventHandler::OnClaimsRetrieval(
     shared_ptr<Transport::ClaimsRetrievalMetadata> const & metadata, 
-    __out wstring & token)
+    wstring & token)
 {
     ComPointer<IFabricClientConnectionEventHandler2> comImpl2;
 

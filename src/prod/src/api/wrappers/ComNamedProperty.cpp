@@ -50,8 +50,8 @@ const FABRIC_NAMED_PROPERTY * STDMETHODCALLTYPE ComNamedProperty::get_Property()
 }
 
 HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsBinary(
-    __out ULONG * byteCount,
-    __out const BYTE ** bufferedValue)
+    ULONG * byteCount,
+    const BYTE ** bufferedValue)
 {
     if ((byteCount == NULL) || (bufferedValue == NULL))
     {
@@ -69,7 +69,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsBinary(
 }
 
 HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsInt64(
-    __out LONGLONG * value)
+    LONGLONG * value)
 {
     if (value == NULL)
     {
@@ -96,7 +96,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsInt64(
 }
 
 HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsDouble(
-    __out double * value)
+    double * value)
 {
     if (value == NULL)
     {
@@ -123,7 +123,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsDouble(
 }
 
 HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsWString(
-    __out LPCWSTR * value)
+    LPCWSTR * value)
 {
     if (value == NULL)
     {
@@ -158,7 +158,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsWString(
 }
 
 HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsGuid(
-    __out GUID * value)
+    GUID * value)
 {
     if (value == NULL)
     {

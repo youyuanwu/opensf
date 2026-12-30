@@ -32,8 +32,8 @@ namespace Api
         IServiceEndpointsVersionPtr const & get_Impl() const { return impl_; }
 
         HRESULT STDMETHODCALLTYPE Compare(
-            __in /* [in] */ IFabricServiceEndpointsVersion * other,
-            __out /* [out, retval] */ LONG * result);
+            /* [in] */ IFabricServiceEndpointsVersion * other,
+            /* [out, retval] */ LONG * result);
 
     private:
 

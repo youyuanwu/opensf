@@ -1,6 +1,6 @@
 #pragma once
 
-#include <FabricAbi.h>
+#include <ComMethods.h>
 
 extern "C" const IID IID_IUnknown;
 

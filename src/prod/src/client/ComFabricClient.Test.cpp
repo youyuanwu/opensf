@@ -22,6 +22,7 @@
 #include "api/definitions/ITokenValidationServiceAgent.h"
 #include "api/definitions/ITokenValidationServiceAgentFactory.h"
 #include "api/wrappers/ComGetApplicationTypePagedListResult.h"
+#include "api/wrappers/ComGetNodeListResult.h"
 #include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
 #include "api/wrappers/ComProxySecondaryEventHandler.h"
 #include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
@@ -64,6 +65,7 @@ namespace ClientTest
     {
     struct Cases : ComFabricClientTest
     {
+        void NodeListSupportsBothInterfaceVersions();
         void PagedApplicationTypesOwnPublicItems();
         void ImageStoreProgressProxyRetainsHandler();
         void SecondaryCallbackRetainsEnumerators();
@@ -71,6 +73,22 @@ namespace ClientTest
         void InvalidNetworkCompletesWithoutDispatch();
         void RefCountTest();
     };
+
+    void Cases::NodeListSupportsBothInterfaceVersions()
+    {
+        auto wrapper = make_com<ComGetNodeListResult>(
+            vector<NodeQueryResult>{}, make_unique<PagingStatus>(L"next"));
+        ComPointer<IFabricGetNodeListResult> nodes;
+        expect(wrapper->QueryInterface(IID_IFabricGetNodeListResult, nodes.VoidInitializationAddress()) == S_OK) << fatal;
+        wrapper.Release();
+
+        ComPointer<IFabricGetNodeListResult2> paged;
+        expect(nodes->QueryInterface(IID_IFabricGetNodeListResult2, paged.VoidInitializationAddress()) == S_OK) << fatal;
+        expect(nodes->get_NodeList() == paged->get_NodeList());
+        nodes.Release();
+        expect(paged->get_PagingStatus() != nullptr) << fatal;
+        expect(wstring(paged->get_PagingStatus()->ContinuationToken) == L"next");
+    }
 
     void Cases::PagedApplicationTypesOwnPublicItems()
     {
@@ -369,6 +387,7 @@ namespace ClientTest
     static const boost::ut::suite<"ComFabricClientTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "ComFabricClientTestSuite/NodeListSupportsBothInterfaceVersions"_test = [] { Cases().NodeListSupportsBothInterfaceVersions(); };
         "ComFabricClientTestSuite/PagedApplicationTypesOwnPublicItems"_test = [] { Cases().PagedApplicationTypesOwnPublicItems(); };
         "ComFabricClientTestSuite/ImageStoreProgressProxyRetainsHandler"_test = [] { Cases().ImageStoreProgressProxyRetainsHandler(); };
         "ComFabricClientTestSuite/SecondaryCallbackRetainsEnumerators"_test = [] { Cases().SecondaryCallbackRetainsEnumerators(); };

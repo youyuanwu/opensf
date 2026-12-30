@@ -8,7 +8,8 @@
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include <utility>
 #include <stddef.h>
-#include <windows.h>
+#include <Unknwn.h>
+#include <winerror.h>
 #include "Common/macro.h"
 #include <atomic>
 #include "Common/ComUtility.h"
