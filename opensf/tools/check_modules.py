@@ -539,6 +539,8 @@ def main():
             continue
         target = match[1].partition("@synth_")[0]
         seen.add(target)
+        if target in KTL_LIBRARY_TARGETS:
+            forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
         if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):
             errors.append(f"{obj}: SDK overlay must be private to IDL providers")
         if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):

@@ -404,8 +404,7 @@ void
 KThreadPoolStandard::QueueWorkItem(/* [in][out] */ KThreadPool::WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue)
 
 {
-    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
-                                                                // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
+    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {
@@ -834,8 +833,7 @@ Return Value:
 --*/
 
 {
-    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
-                                                                // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
+    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {

@@ -527,13 +527,9 @@ struct KMemRef : public _KMemRef
 
 #include <kdgrammeta.h>
 
-#include <itransport.h>
-
 #ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kserial.h>
 #endif
-#include <kmessageport.h>
-
 
 #include <KTextFile.h>
 #include <KQuotaGate.h>

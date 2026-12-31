@@ -508,6 +508,7 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     struct Cell { int value = 42; };
     auto cells = _newArray<Cell>(KTL_TAG_TEST, allocator, 2, 3, 4);
     KInvariant(cells && KAllocatorSupport::GetAllocatedSize(cells) == 24 * sizeof(Cell) && cells[23].value == 42);
+    KInvariant(KAllocatorSupport::GetAllocationCaller(cells) != nullptr);
     _deleteArray(cells);
 
     KMemChannel channel(allocator);
@@ -532,8 +533,13 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     auto tooLarge = _newArray<Cell>(KTL_TAG_TEST, allocator, UINT32_MAX / sizeof(Cell) + 1);
     opensf::utf16::counted_string oversized{};
     channel >> &oversized;
+    // The DOM must reject an unrepresentable byte count before reading the input.
+    KStringView largeXml(text, KStringView::MaxLength, KStringView::MaxLength);
+    KIMutableDomNode::SPtr root;
+    auto status = KDom::FromString(largeXml, allocator, root);
     SetKInvariantCallout(previous);
-    KInvariant(failures == 3 && !tooMany && !tooLarge && !oversized.Buffer && !oversized.Length);
+    KInvariant(failures == 4 && !tooMany && !tooLarge && !oversized.Buffer && !oversized.Length);
+    KInvariant(status == ktl::status::integer_overflow && !root);
 }
 
 static void CheckAllocators(KtlSystem& system)
@@ -546,6 +552,7 @@ static void CheckAllocators(KtlSystem& system)
     KInvariant(block && reinterpret_cast<std::uintptr_t>(block) % 16 == 0);
     KInvariant(KAllocatorSupport::GetAllocationTag(block) == KTL_TAG_TEST);
     KInvariant(KAllocatorSupport::GetAllocatedSize(block) == 37);
+    KInvariant(KAllocatorSupport::GetAllocationCaller(block) != nullptr);
     KInvariant(&KAllocatorSupport::GetAllocator(block) == &paged);
     KInvariant(paged.GetAllocsRemaining() == pagedBefore + 1);
     KInvariant(nonPaged.GetAllocsRemaining() == nonPagedBefore);

@@ -317,7 +317,7 @@ private:
 
     #define ADD_REF() \
         AddRef(),\
-        _AllocationAddress = __builtin_return_address(0), \
+        _AllocationAddress = KTL_RETURN_ADDRESS(), \
         AddTrackedSPtr(&_Linkage)
 
     #define RELEASE() \
@@ -496,7 +496,7 @@ void KSharedPtr<T>::Attach(
 #if DBG
     if (_Proxy)
     {
-        _AllocationAddress = __builtin_return_address(0);
+        _AllocationAddress = KTL_RETURN_ADDRESS();
         AddTrackedSPtr(&_Linkage);
     }
 #endif

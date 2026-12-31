@@ -120,7 +120,7 @@ KAllocatorSupport::Allocate(
 )
 {
     KInvariant(Allocator != nullptr);
-    return Allocate(*Allocator, Size, Tag, __builtin_return_address(0));
+    return Allocate(*Allocator, Size, Tag, KTL_RETURN_ADDRESS());
 }
 
 inline void
@@ -143,12 +143,12 @@ KAllocatorSupport::Free(/* [in] */ void* Mem)
 // KTL specific global new operator - _new/_newArray() should be used by all application code
 inline void* operator new(/* [in] */ size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, KTL_RETURN_ADDRESS());
 }
 
 inline void* operator new[](/* [in] */ size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, KTL_RETURN_ADDRESS());
 }
 
 // Simple operator placement delete for matching operator placement new
@@ -215,7 +215,7 @@ _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in
         return nullptr;
     }
     auto bytes = static_cast<std::uint32_t>(sizeof(T) * Dim0Limit);
-    auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
+    auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, KTL_RETURN_ADDRESS(), Dim0Limit));
     if (!result)
     {
         return nullptr;

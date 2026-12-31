@@ -1778,6 +1778,13 @@ OpenSF does not build or maintain KXM, KAWIpc, `KResourceLock`, `KDomPipe`,
 the legacy task manager and its in-memory database, or `KNetworkEndpoint`.
 Their upstream sources remain for reference only. The DOM, XML parser and
 coroutine support remain in `ktlfull`.
+Keep the legacy transport and message port interfaces out of `ktl.h`.
+Socket consumers include their platform headers directly.
+
+[KtlCompiler.h](../../src/prod/ktl/src/inc/KtlCompiler.h) isolates return
+address capture, debugger breaks and checksum prefetch hints. Capture the
+return address at the call site so allocation and queue diagnostics still
+identify the caller in unoptimized builds.
 
 `KThreadPool` retains the legacy callback signature with an opaque
 `ktl::IoRequest*`, but registration returns `STATUS_NOT_SUPPORTED` and

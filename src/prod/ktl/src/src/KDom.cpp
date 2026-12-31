@@ -3712,13 +3712,13 @@ KDom::FromString(
     KBuffer::SPtr buf;
 
     auto const capacity = 2ULL * Src.Length() + 2; // Include the BOM and terminator.
-    std::uint32_t allocLength;
-    if (__builtin_mul_overflow(capacity, sizeof(wchar_t), &allocLength))
+    if (capacity > std::numeric_limits<std::uint32_t>::max() / sizeof(wchar_t))
     {
         KInvariant(false);
         return ktl::status::integer_overflow;
     }
 
+    auto const allocLength = static_cast<std::uint32_t>(capacity * sizeof(wchar_t));
     status = KBuffer::Create(allocLength, buf, Allocator);
     if (!ktl::status::succeeded(status))
     {
