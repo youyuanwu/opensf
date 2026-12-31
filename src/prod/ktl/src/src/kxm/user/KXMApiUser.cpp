@@ -98,7 +98,7 @@ ktl::StatusCode KXMFlushBuffersFileU(KXMHandle, KXMFileHandle& file)
 try
 {
     if (!file.IsOpen()) { return ktl::status::invalid_handle; }
-    auto result = opensf::os::file::borrow(reinterpret_cast<std::intptr_t>(file.GetKxmHandle())).flush();
+    auto result = file.GetFile().flush();
     return result ? ktl::status::success : LinuxError::LinuxErrorToNTStatus(result.error().value());
 }
 catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }

@@ -56,7 +56,7 @@ endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES "${modules}/os/async_file.cppm"
-        PRIVATE AsyncFile.cpp)
+        PRIVATE AsyncFile.cpp ${backend}/AsyncFile.cpp)
     set_source_files_properties("${modules}/os.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_ASYNC_FILE)
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

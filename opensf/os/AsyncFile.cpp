@@ -38,6 +38,16 @@ namespace opensf::os
         asio::random_access_file file;
         std::mutex mutex;
 
+        os::file borrow()
+        {
+            std::lock_guard lock(mutex);
+#if defined(ASIO_HAS_IO_URING)
+            return os::file::borrow(file.native_handle());
+#else
+            return os::file::borrow(reinterpret_cast<std::intptr_t>(file.native_handle()));
+#endif
+        }
+
         template<class Buffer>
         struct transfer
         {
@@ -170,6 +180,7 @@ namespace opensf::os
 #endif
         return async_file(std::move(state));
     }
+    catch (std::bad_alloc const &) { return std::unexpected(std::make_error_code(std::errc::not_enough_memory)); }
     catch (std::system_error const & error) { return std::unexpected(normalize_system_error(error.code())); }
 
     void async_file::async_read_at(std::uint64_t offset, mutable_buffers buffers,
@@ -190,21 +201,17 @@ namespace opensf::os
         state::transfer<asio::const_buffer>::start(state_, offset, buffers, std::move(done), stop);
     }
 
+    std::expected<void, std::error_code> async_file::flush() const
+    {
+        return state_->borrow().flush();
+    }
+
     void async_file::async_flush(completion done, std::stop_token stop)
     {
         // A full barrier is blocking. Retain the file but never hold its submission
         // lock across the barrier, or a slow flush can stall the I/O executor.
-        std::intptr_t handle;
-        {
-            std::lock_guard lock(state_->mutex);
-#if defined(ASIO_HAS_IO_URING)
-            handle = state_->file.native_handle();
-#else
-            handle = reinterpret_cast<std::intptr_t>(state_->file.native_handle());
-#endif
-        }
         asio::post(state_->flushes, [owner = state_, work = asio::make_work_guard(state_->pool),
-                                    target = file::borrow(handle), done = std::move(done), stop]() mutable {
+                                    target = state_->borrow(), done = std::move(done), stop]() mutable {
             std::error_code error;
             if (stop.stop_requested()) { error = std::make_error_code(std::errc::operation_canceled); }
             else

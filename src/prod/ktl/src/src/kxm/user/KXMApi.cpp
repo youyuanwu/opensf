@@ -28,6 +28,7 @@ Abstract:
 #include "KxmDevice.h"
 #include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
+#include "../../KtlAsyncFile.h"
 
 import std;
 import opensf.os.error;
@@ -244,6 +245,17 @@ KXMFileHandle::KXMFileHandle()
 
 KXMFileHandle::~KXMFileHandle() = default;
 
+std::error_code KXMFileHandle::BindFile(int fd)
+try
+{
+    auto bound = ktl::GetAsyncFileService().bind(opensf::os::file::borrow(fd));
+    if (!bound) { return bound.error(); }
+    _File = std::move(*bound);
+    return {};
+}
+catch (std::bad_alloc const&) { return std::make_error_code(std::errc::not_enough_memory); }
+catch (std::system_error const& error) { return error.code(); }
+
 KXMFileHandle::SPtr KXMFileHandle::Create()
 {
     return _new(KXM_FILEHANDLE_TAG, KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) KXMFileHandle();
@@ -333,14 +345,12 @@ KXMHandle KXMCreateFile(
             opensf::os::set_last_error(WinError::invalid_parameter);
             return KXM_INVALID_HANDLE_VALUE;
         }
-        auto bound = ktl::AsyncFileBinding::Bind(FileFD);
-        if (!bound)
+        if (auto error = handle->BindFile(FileFD))
         {
-            if (bound.error() == std::errc::not_supported) { opensf::os::set_last_error(WinError::not_supported); }
-            else { Report(bound.error()); }
+            if (error == std::errc::not_supported) { opensf::os::set_last_error(WinError::not_supported); }
+            else { Report(error); }
             return KXM_INVALID_HANDLE_VALUE;
         }
-        handle->SetFile(*bound);
         Flags |= KXMFLAG_USE_FILESYSTEM_ONLY;
     }
     handle->SetOpen();

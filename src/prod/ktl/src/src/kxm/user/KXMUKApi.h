@@ -13,7 +13,9 @@ Abstract:
 --*/
 
 #include "KXMKApi.h"
-#include "../../KtlAsyncFile.h"
+
+import std;
+import opensf.os.async_file;
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -52,11 +54,7 @@ public:
         return(_KxmHandle);
     }
 
-    void SetFile(ktl::AsyncFileBinding const& binding)
-    {
-        _File = binding.file;
-        _KxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(binding.descriptor));
-    }
+    std::error_code BindFile(int fd);
 
     opensf::os::async_file& GetFile() { return *_File; }
     

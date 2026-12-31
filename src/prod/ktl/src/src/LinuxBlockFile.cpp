@@ -42,11 +42,11 @@ namespace ktl
         default: return ktl::status::invalid_parameter;
         }
         // A missing io_uring backend must not leave an empty file behind.
-        if (native.creation != os::file_creation::open_existing) { AsyncFileBinding::Service(); }
+        if (native.creation != os::file_creation::open_existing) { GetAsyncFileService(); }
         auto opened = os::file::open(path, native);
         if (!opened) { return LinuxError::LinuxErrorToNTStatus(opened.error().value()); }
 
-        auto bound = AsyncFileBinding::Bind(static_cast<int>(opened->native_handle()));
+        auto bound = GetAsyncFileService().bind(*opened);
         if (!bound)
         {
             if (bound.error() == std::errc::not_supported) { return ktl::status::not_supported; }
@@ -62,7 +62,7 @@ namespace ktl
         }
         const auto page = os::page_size();
         size = truncate ? 0 : (*eof + page - 1) & ~(page - 1);
-        async_ = std::move(bound->file);
+        async_ = std::move(*bound);
         file_ = std::move(*opened);
         return ktl::status::success;
     }

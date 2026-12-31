@@ -207,6 +207,7 @@ static void CheckUserTransfers()
     std::byte marker{};
     KInvariant(pread(fd, &marker, 1, 0x100002000LL + page + 1) == 1 && marker == std::byte{'B'});
     KInvariant(close(fd) == 0);
+    KInvariant(KXMFlushBuffersFile(emulated, file) == STATUS_SUCCESS);
 
     int full = open("/dev/full", O_WRONLY | O_CLOEXEC);
     KInvariant(full >= 0);

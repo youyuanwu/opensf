@@ -1324,7 +1324,12 @@ user and cgroup setup keep their own process lifecycle.
 
 `async_file_service::open` opens an existing file with Asio's
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
-I/O with IOCP. `adopt` takes ownership of an existing handle on success;
+I/O with IOCP. `bind(file const&)` leaves the caller's file open and binds
+the same file without looking up its path. Linux duplicates the descriptor
+and rejects raw block devices. Windows uses `ReOpenFile` for a separate
+overlapped handle, preserving access, direct I/O and write-through flags.
+The original file's sharing mode must permit reopening.
+`adopt` takes ownership of an existing handle on success;
 on Windows it must be an overlapped handle not yet associated with a
 completion port. Native setup failures propagate to the caller. A dedicated
 Asio pool runs blocking `file::flush` calls without holding the file's
@@ -1942,8 +1947,8 @@ The logger keeps the existing UTF-16 master-block fields, including the
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
-and mode `0700` before umask. The backend binds a duplicate descriptor to
-`opensf::os::async_file` directly, without opening a KXM device or token.
+and mode `0700` before umask. The backend passes the open file to
+`async_file_service::bind` without opening a KXM device or token.
 Accepted operations retain this binding even if the original file closes.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
 keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
@@ -1989,7 +1994,8 @@ write half of a copy and recycle packets directly. Once all packets for a
 transfer finish, its KTL async context dispatches the caller's callback
 on the configured KTL pool. Block files and block devices do not expose
 native handles or KXM tokens. Standalone `KXMCreateFile` callers bind their
-own completion ports independently of `KBlockFile`.
+own completion ports independently of `KBlockFile`. Their synchronous
+flushes use `async_file::flush` on the bound file, not the original descriptor.
 Use a filesystem supporting direct I/O, sparse files
 and FIEMAP for the block-file tests.
 

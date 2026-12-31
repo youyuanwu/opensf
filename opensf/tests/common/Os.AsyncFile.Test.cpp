@@ -75,6 +75,38 @@ namespace
 int main()
 {
     "NativeFileTransfers"_test = [] { check_transfers(); };
+    "BindingRetainsTheOpenFileAfterSourceClose"_test = [] {
+        file_fixture test;
+        os::async_file_service service;
+        auto source = os::file::open(test.path, {.access = os::file_access::read_write,
+            .creation = os::file_creation::create_new});
+        expect(source.has_value()) << fatal;
+        auto original = test.directory / "other";
+        std::filesystem::rename(test.path, original);
+        std::ofstream(test.path) << "replacement";
+        auto bound = service.bind(*source);
+        expect(bound.has_value() && source->is_open()) << fatal;
+        expect(source->close().has_value()) << fatal;
+        auto invalid = service.bind(*source);
+        expect(!invalid && invalid.error() == std::errc::bad_file_descriptor);
+
+        std::span<std::byte const> writes[] = {std::as_bytes(std::span("ok", 2))};
+        auto write = wait([&](auto done) { bound->async_write_at(3, writes, done); });
+        expect(!write.error && write.bytes == 2u && bound->flush().has_value()) << fatal;
+        expect(std::filesystem::file_size(original) == 5u && std::filesystem::file_size(test.path) == 11u);
+
+        auto reader = os::file::open(original);
+        expect(reader.has_value()) << fatal;
+        auto readOnly = service.bind(*reader);
+        expect(readOnly.has_value()) << fatal;
+        auto denied = wait([&](auto done) { readOnly->async_write_at(0, writes, done); });
+        expect(bool(denied.error) && denied.bytes == 0u);
+        std::array<std::byte, 2> data{};
+        std::span<std::byte> reads[] = {data};
+        auto read = wait([&](auto done) { readOnly->async_read_at(3, reads, done); });
+        expect(!read.error && read.bytes == 2u && data[0] == std::byte{'o'} && data[1] == std::byte{'k'});
+        expect(reader->seek(0, std::ios::cur) == 0u);
+    };
     "MutableWriteBuffersAreCopiedBeforeSubmissionReturns"_test = [] {
         file_fixture test;
         std::ofstream(test.path).close();
