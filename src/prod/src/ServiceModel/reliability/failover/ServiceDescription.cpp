@@ -94,7 +94,7 @@ ServiceDescription::ServiceDescription(
 
 ServiceDescription::ServiceDescription(
     ServiceDescription const & other,
-    std::vector<byte> && initializationDataOverride)
+    std::vector<std::byte> && initializationDataOverride)
   : initializationData_(std::move(initializationDataOverride)),
     name_(other.name_),
     instance_(other.instance_),
@@ -127,7 +127,7 @@ ServiceDescription::ServiceDescription(
     ServiceDescription const & other,
     std::wstring && nameOverride,
     ServiceModel::ServiceTypeIdentifier && typeOverride,
-    std::vector<byte> && initializationDataOverride,
+    std::vector<std::byte> && initializationDataOverride,
     std::vector<ServiceLoadMetricDescription> && loadMetricOverride,
     unsigned int defaultMoveCostOverride)
   : initializationData_(std::move(initializationDataOverride)),
@@ -207,7 +207,7 @@ ServiceDescription::ServiceDescription(
     int scaleoutCount,
     std::vector<ServiceLoadMetricDescription> const& metrics,
     unsigned int defaultMoveCost,
-    std::vector<byte> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     std::wstring const & applicationName,
     std::vector<ServiceModel::ServicePlacementPolicyDescription> const& placementPolicies,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,

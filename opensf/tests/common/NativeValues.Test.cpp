@@ -20,7 +20,7 @@ namespace
         "NativeValues/ByteBufferPreservesUtf16CodeUnits"_test = []
         {
             auto bytes = StringToByteBuffer(std::wstring(L"A\0\u20ac", 3));
-            expect(bytes == ByteBuffer{0x41, 0, 0, 0, 0xac, 0x20});
+            expect(ByteBufferToString(bytes) == L"41000000ac20");
         };
 
         "NativeValues/UnixEpochRetainsTickPrecision"_test = []

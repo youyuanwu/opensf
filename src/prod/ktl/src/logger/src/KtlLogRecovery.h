@@ -11,6 +11,8 @@
 
 
 #pragma once
+
+#include <cstddef>
 #include "InternalKtlLogger.h"
 
 //** Common base class for both Log file-level and stream-level derivation classes
@@ -593,7 +595,7 @@ private:
         /* [in][out] */ std::uint32_t& ChunkIoBufferPositionHint,
         /* [in][out] */ std::uint32_t& ChunkIoBufferSize,
         /* [in][out] */ std::uint32_t& InElementOffset,
-        /* [in][out] */ std::uint8_t*& InElementPointer
+        /* [in][out] */ std::byte*& InElementPointer
         );
         
     void

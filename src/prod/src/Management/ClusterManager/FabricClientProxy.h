@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Management
@@ -104,7 +105,7 @@ namespace Management
             Common::AsyncOperationSPtr BeginPutProperty(
                 Common::NamingUri const &,
                 std::wstring const &,
-                std::vector<byte> const &,
+                std::vector<std::byte> const &,
                 Common::ActivityId const &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,

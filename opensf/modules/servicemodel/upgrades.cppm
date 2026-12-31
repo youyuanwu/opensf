@@ -65,7 +65,6 @@ export namespace Reliability
 
 export namespace ServiceModel
 {
-    using ::byte;
     using ::ServiceModel::ServicePackageVersion;
     using ::ServiceModel::ServiceTypeIdentifier;
     using ::ServiceModel::ApplicationDescriptionWrapper;

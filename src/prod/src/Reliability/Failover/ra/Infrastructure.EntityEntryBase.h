@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Reliability
@@ -49,7 +50,7 @@ namespace Reliability
 
                 virtual Common::AsyncOperationSPtr BeginCommit(
                     Storage::Api::OperationType::Enum operationType,
-                    std::vector<unsigned char> && bytes,
+                    std::vector<std::byte> && bytes,
                     Common::TimeSpan const timeout,
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent) = 0;

@@ -43,7 +43,7 @@ namespace
         Serialization::IFabricStream* raw = nullptr;
         if (!ktl::status::succeeded(Serialization::FabricStream::Create(&raw))) { return false; }
         Serialization::IFabricStreamUPtr stream(raw);
-        std::uint8_t data[129]{};
+        std::byte data[129]{};
         if (!ktl::status::succeeded(stream->WriteBytes(sizeof(data), data))) { return false; }
         unsigned callbacks = 0;
         for (unsigned i = 0; i < 20; ++i)

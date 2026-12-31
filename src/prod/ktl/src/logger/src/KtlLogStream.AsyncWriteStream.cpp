@@ -1289,7 +1289,7 @@ RvdLogStreamImp::AsyncWriteStream::OnStartUserRecordWrite()
 
         // Compute a partial chksum - sans RvdLogRecordHeader::LsnChksumBlock
         headerPtr->ThisBlockChecksum = KChecksum::Crc64(
-            ((std::uint8_t*)headerPtr) + sizeof(headerPtr->LsnChksumBlock),
+            ((std::byte*)headerPtr) + sizeof(headerPtr->LsnChksumBlock),
             metaDataSize + sizeof(RvdLogRecordHeader) - sizeof(headerPtr->LsnChksumBlock),
             0);
 
@@ -3032,7 +3032,7 @@ RvdLogStreamImp::AsyncWriteStream::CompleteHeaderAndStartWrites(
 {
     KIoBufferElement*   currentElement = FullRecordBuffer.First();
     RvdLogRecordHeader* recordHeader = (RvdLogRecordHeader*)(currentElement->GetBuffer());
-    void*               currentBufferPtr = ((std::uint8_t*)recordHeader) + sizeof(recordHeader->LsnChksumBlock);
+    void*               currentBufferPtr = ((std::byte*)recordHeader) + sizeof(recordHeader->LsnChksumBlock);
     std::uint32_t               currentBufferSize = currentElement->QuerySize() - sizeof(recordHeader->LsnChksumBlock);
     std::uint64_t           chksumAccum = 0;
 

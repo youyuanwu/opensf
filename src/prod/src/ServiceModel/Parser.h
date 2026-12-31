@@ -150,7 +150,7 @@ namespace ServiceModel
             static void ReadPercentageAttribute(
             Common::XmlReaderUPtr const & xmlReader,
             std::wstring const & attrName,
-            ::byte & value);
+            std::uint8_t & value);
         };
 
     private:

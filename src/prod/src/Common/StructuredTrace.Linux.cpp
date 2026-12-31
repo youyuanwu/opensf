@@ -18,11 +18,11 @@ void Common::WriteStructuredTrace(
         size += field.Size;
     }
 
-    std::array<unsigned char, 512> local;
-    std::unique_ptr<unsigned char[]> large;
+    std::array<std::byte, 512> local;
+    std::unique_ptr<std::byte[]> large;
     if (size > local.size())
     {
-        large.reset(new (std::nothrow) unsigned char[size]);
+        large.reset(new (std::nothrow) std::byte[size]);
         if (!large) return;
     }
     auto bytes = large ? large.get() : local.data();
@@ -38,6 +38,7 @@ void Common::WriteStructuredTrace(
     for (auto const & event : events)
     {
         TraceWrapperBinaryStructured(reinterpret_cast<unsigned char *>(&provider), event.Id,
-            event.Version, event.Channel, event.Level, event.Opcode, event.Task, event.Keyword, bytes, size);
+            event.Version, event.Channel, event.Level, event.Opcode, event.Task, event.Keyword,
+            reinterpret_cast<unsigned char *>(bytes), size);
     }
 }

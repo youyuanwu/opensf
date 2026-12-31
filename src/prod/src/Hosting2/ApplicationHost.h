@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Data::Log { class LogManager; }
@@ -120,7 +121,7 @@ namespace Hosting2
             ServiceModel::ServiceTypeIdentifier const & serviceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & serviceName,
-            std::vector<byte> const & initializationData,
+            std::vector<std::byte> const & initializationData,
             Common::Guid const & partitionId,
             std::int64_t instanceId,
             Common::AsyncCallback const & callback,
@@ -135,7 +136,7 @@ namespace Hosting2
             ServiceModel::ServiceTypeIdentifier const & serviceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & serviceName,
-            std::vector<byte> const & initializationData,
+            std::vector<std::byte> const & initializationData,
             Common::Guid const & partitionId,
             std::int64_t replicaId,
             Common::AsyncCallback const & callback,

@@ -121,13 +121,13 @@ namespace ServiceModelTests
             }
 
             // Serialize and then deserialize to stream
-            std::vector<::byte> buffer;
+            std::vector<std::byte> buffer;
             expect(FabricSerializer::Serialize(&application, buffer).IsSuccess()) << fatal;
 
             Application deserialized;
             expect(FabricSerializer::Deserialize(deserialized, buffer).IsSuccess()) << fatal;
             // AutoScalingPolicy equality compares pointer identities, not the serialized values.
-            std::vector<::byte> roundTrip;
+            std::vector<std::byte> roundTrip;
             expect(FabricSerializer::Serialize(&deserialized, roundTrip).IsSuccess()) << fatal;
             expect(roundTrip == buffer) << fatal;
         }

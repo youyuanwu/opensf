@@ -16,7 +16,6 @@
 
 namespace Naming
 {
-    using ::byte;
     class StoreServiceProperties;
     using Common::StringWriter;
 }

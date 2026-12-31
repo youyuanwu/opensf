@@ -2526,7 +2526,7 @@ Return Value:
 NTSTATUS
 SerializeLeaseRelationshipIdentifierList(
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
-    /* [in][byte_count(BufferSize)] */ PBYTE Buffer,
+    /* [in][byte_count(BufferSize)] */ std::byte * Buffer,
     /* [in] */ std::uint32_t ElementCount,
     /* [in] */ std::uint32_t BufferSize
     )
@@ -2603,7 +2603,7 @@ namespace
 NTSTATUS
 SerializeMessageListenEndPoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in][byte_count(BufferSize)] */ PBYTE StartBuffer,
+    /* [in][byte_count(BufferSize)] */ std::byte * StartBuffer,
     /* [in] */ std::uint32_t BufferSize
     )
 
@@ -2628,7 +2628,7 @@ Routine description
 NTSTATUS
 SerializeMessageExtension(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in][byte_count(BufferSize)] */ PBYTE StartBuffer,
+    /* [in][byte_count(BufferSize)] */ std::byte * StartBuffer,
     /* [in] */ std::uint32_t BufferSize
     )
 /*++
@@ -2724,7 +2724,7 @@ Return Value:
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_MESSAGE_HEADER LeaseMessageHeader = NULL;
     PVOID LeaseMessage = NULL;
-    PBYTE StartBuffer = NULL;
+    std::byte * StartBuffer = NULL;
     std::uint32_t LeaseMessageSize = 0;
     std::uint32_t LeaseMessageSubjectPendingListSize = 0;
     std::uint32_t LeaseMessageSubjectPendingListCount = 0;
@@ -3001,7 +3001,7 @@ Return Value:
     //
     // Serialize lists.
     //
-    StartBuffer = (PBYTE)LeaseMessage + MsgHeaderSize;
+    StartBuffer = reinterpret_cast<std::byte *>(LeaseMessage) + MsgHeaderSize;
 
     //
     // Subject pending list.
@@ -3480,7 +3480,7 @@ n/a
 {
     constexpr auto headerSize = 2 * sizeof(std::uint32_t);
     if (!Buffer || Size < headerSize) return STATUS_INVALID_PARAMETER;
-    std::span remaining(static_cast<BYTE const *>(Buffer), Size);
+    std::span remaining(static_cast<std::byte const *>(Buffer), Size);
     std::uint32_t bufferSize, elementCount;
     std::memcpy(&bufferSize, remaining.data(), sizeof(std::uint32_t));
     if (bufferSize < headerSize || bufferSize > Size) return STATUS_INVALID_PARAMETER;
@@ -3524,11 +3524,11 @@ DeserializeMessageListenEndPoint(
     /* [in] */ std::uint32_t Size
     )
 {
-    PBYTE Source = NULL;
+    std::byte * Source = NULL;
     std::uint32_t ListenEndPointAddressSize = 0;
     NTSTATUS Status = STATUS_SUCCESS;
 
-    Source = (PBYTE)Buffer;
+    Source = reinterpret_cast<std::byte *>(Buffer);
 
     //
     // Check incoming string.
@@ -3675,44 +3675,44 @@ Return Value:
     // Start deserialization.
     //
     SubjectPendingListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectPendingListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     SubjectFailedPendingListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectFailedPendingListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     MonitorFailedListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->MonitorFailedPendingListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     SubjectPendingAcceptedListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectPendingAcceptedListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     SubjectFailedAcceptedListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectFailedAcceptedListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     MonitorFailedAcceptedListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->MonitorFailedAcceptedListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     SubjectPendingRejectedListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectPendingRejectedListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     SubjectTerminatePendingListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectTerminatePendingListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
     SubjectTerminateAcceptedListStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->SubjectTerminateAcceptedListDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
 
     MessageListenEndPointStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->MessageListenEndPointDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
 
@@ -3724,7 +3724,7 @@ Return Value:
         LeaseMessageHeader->LeaseListenEndPointDescriptor.StartOffset != 0)
     {
         LeaseListenEndPointStartBuffer = 
-            (PBYTE)Buffer + 
+            reinterpret_cast<std::byte *>(Buffer) +
             LeaseMessageHeader->LeaseListenEndPointDescriptor.StartOffset - 
             LeaseMessageHeader->MessageHeaderSize;
 
@@ -3735,7 +3735,7 @@ Return Value:
     if (MessageBodySize < LeaseMessageHeader->MessageSize)
     {
         // There is message extension
-        MessageExtensionStartBuffer = (PBYTE)Buffer + MessageBodySize - LeaseMessageHeader->MessageHeaderSize;
+        MessageExtensionStartBuffer = reinterpret_cast<std::byte *>(Buffer) + MessageBodySize - LeaseMessageHeader->MessageHeaderSize;
         IncomingMessageExtensionSize = LeaseMessageHeader->MessageSize - MessageBodySize;
     }
 

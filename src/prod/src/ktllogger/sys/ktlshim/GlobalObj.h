@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstddef>
 #include <array>
 #include <bit>
 #include <mutex>
@@ -3235,10 +3237,10 @@ class OverlayStream : public OverlayStreamBase
             // Members needed for functionality (reused)
             //
             KLogicalLogInformation::StreamBlockHeader* _StreamBlockHeader;
-            std::uint8_t* _MetadataBufferPtr;
+            std::byte* _MetadataBufferPtr;
             std::uint32_t _MetadataBufferSizeLeft;
             std::uint32_t _OffsetToDataLocation;
-            std::uint8_t* _IoBufferPtr;
+            std::byte* _IoBufferPtr;
             std::uint32_t _IoBufferSizeLeft;
             std::uint32_t _TotalSize;
 

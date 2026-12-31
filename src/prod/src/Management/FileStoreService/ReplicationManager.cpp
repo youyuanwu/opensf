@@ -111,7 +111,7 @@ bool ReplicationManager::ProcessCopyNotification(IStoreItemEnumeratorPtr const &
         }
 
         FileMetadata metadata;
-        std::vector<unsigned char> data = storeItem->GetValue();
+        std::vector<std::byte> data = storeItem->GetValue();
         error = FabricSerializer::Deserialize(metadata, data);
 
         ASSERT_IFNOT(error.IsSuccess(), "Deserialization of metadata object should succeed. Error:{0}", error);
@@ -200,7 +200,7 @@ bool ReplicationManager::ProcessReplicationNotification(IStoreNotificationEnumer
         if (!shouldDelete)
         {
             FileMetadata metadata;
-            std::vector<unsigned char> data = storeItem->GetValue();
+            std::vector<std::byte> data = storeItem->GetValue();
             error = FabricSerializer::Deserialize(metadata, data);
 
             ASSERT_IFNOT(error.IsSuccess(), "Deserialization of metadata object should succeed. Error:{0}", error);

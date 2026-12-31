@@ -38,7 +38,7 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
     KIoBuffer::SPtr storage;
     void* data;
     KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(count * block, storage, data, allocator)));
-    auto bytes = static_cast<unsigned char*>(data);
+    auto bytes = static_cast<std::byte*>(data);
     std::array<KSynchronizer, count> done;
     for (std::uint32_t i = 0; i < count; ++i)
     {
@@ -62,7 +62,7 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
     {
         KInvariant(done[i].WaitForCompletion() == STATUS_SUCCESS);
         KInvariant(std::all_of(bytes + i * block, bytes + (i + 1) * block,
-            [i](auto byte) { return byte == i + 1; }));
+            [i](auto byte) { return byte == static_cast<std::byte>(i + 1); }));
     }
 }
 
@@ -160,8 +160,8 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
     std::memset(second, 0, block);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS);
     auto filled = [](void* buffer, unsigned char value) {
-        auto bytes = static_cast<unsigned char*>(buffer);
-        return std::all_of(bytes, bytes + block, [value](auto byte) { return byte == value; });
+        auto bytes = static_cast<std::byte*>(buffer);
+        return std::all_of(bytes, bytes + block, [value](auto byte) { return byte == std::byte{value}; });
     };
     KInvariant(filled(first, 0x25) && filled(second, 0x42));
 

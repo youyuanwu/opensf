@@ -180,7 +180,7 @@ namespace Common
         Thumbprint moved(std::move(copy));
         auto const & blob = *static_cast<CRYPT_HASH_BLOB const *>(moved.Value());
         expect(blob.cbData == testCert.Thumbprint()->HashSizeInBytes());
-        expect(blob.pbData == moved.Hash() && blob.pbData != testCert.Thumbprint()->Hash());
+        expect(reinterpret_cast<std::byte const *>(blob.pbData) == moved.Hash() && moved.Hash() != testCert.Thumbprint()->Hash());
         expect(moved.PrimaryToString() == thumbprintStr);
     }
 

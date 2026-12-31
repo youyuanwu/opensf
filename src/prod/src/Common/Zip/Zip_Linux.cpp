@@ -133,12 +133,11 @@ namespace Common
         }
 
         std::size_t sizeRead;
-        std::vector<char> buff;
-        buff.resize(WRITEBUFFERSIZE);
+        std::vector<std::byte> buff(WRITEBUFFERSIZE);
 
         do
         {
-            input.read(buff.data(), buff.size());
+            input.read(reinterpret_cast<char *>(buff.data()), buff.size());
             sizeRead = static_cast<std::size_t>(input.gcount());
 
             if (sizeRead < buff.size() && !input.eof() && !input.good())
@@ -297,8 +296,7 @@ namespace Common
                 return err;
             }
 
-            std::vector<char> buffer;
-            buffer.resize(WRITEBUFFERSIZE);
+            std::vector<std::byte> buffer(WRITEBUFFERSIZE);
 
             do
             {
@@ -306,7 +304,7 @@ namespace Common
 
                 if (err > 0)
                 {
-                    outputFile.write(buffer.data(), err);
+                    outputFile.write(reinterpret_cast<char const *>(buffer.data()), err);
                     if (!outputFile.good())
                     {
                         Zip::CopyFromString(wformatString(StringResource::Get(IDS_COMMON_UNIX_Unzip_Failure), "Write to file", ""), errorMessageBuffer, errorMessageBufferSize);

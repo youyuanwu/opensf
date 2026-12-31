@@ -1634,7 +1634,7 @@ namespace Transport
                 expect(message->SerializedBodySize() == bufferSizeTotal) << fatal;
 
                 std::size_t offset = 0;
-                auto stringBuffer = reinterpret_cast<::byte const *>(myString.c_str());
+                auto stringBuffer = reinterpret_cast<std::byte const *>(myString.c_str());
                 for (int i = 0; i < buffers.size(); ++ i)
                 {
                     expect(memcmp(stringBuffer + offset, buffers[i].data(), buffers[i].size()) == 0) << fatal;
@@ -1667,7 +1667,7 @@ namespace Transport
             {
                 expect(state == &myString) << fatal;
                 expect(buffers.size() == 1) << fatal;
-                expect(buffers[0].data() == reinterpret_cast<::byte const*>(myString.c_str())) << fatal;
+                expect(buffers[0].data() == reinterpret_cast<std::byte const*>(myString.c_str())) << fatal;
 
                 std::wstring receiverString(reinterpret_cast<wchar_t const*>(buffers[0].data()));
 
@@ -2761,7 +2761,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
+                auto bufUPtr = std::make_unique<std::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -2794,7 +2794,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
+                auto bufUPtr = std::make_unique<std::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -3103,7 +3103,7 @@ namespace Transport
 #ifdef PLATFORM_UNIX
         "TcpSuite/PartialVectoredWrite"_test = []
         {
-            unsigned char bytes[] = {1, 2, 3, 4, 5, 6, 7};
+            std::byte bytes[7]{};
             iovec buffers[] = {
                 ToSendDescriptor({bytes, 2}), ToSendDescriptor({bytes + 2, 3}),
                 ToSendDescriptor({}), ToSendDescriptor({bytes + 5, 2})};
@@ -3367,10 +3367,10 @@ namespace Transport
         const std::int32_t sendTotal = 400;
         std::shared_ptr<Common::atomic_long> receiveCount = std::make_shared<Common::atomic_long>(0);
 
-        auto bodyByteBlock = std::make_shared<std::vector<::byte>>(messageSize);
+        auto bodyByteBlock = std::make_shared<std::vector<std::byte>>(messageSize);
         for (int i = 0; i < messageSize; ++i)
         {
-            (*bodyByteBlock)[i] = (i & 0xff); // set up pattern for receiving side to verify
+            (*bodyByteBlock)[i] = static_cast<std::byte>(i & 0xff); // set up pattern for receiving side to verify
         }
 
         std::wstring testAction = TTestUtil::GetGuidAction();

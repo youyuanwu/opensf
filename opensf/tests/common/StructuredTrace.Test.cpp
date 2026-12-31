@@ -11,7 +11,7 @@ namespace
     struct Record
     {
         Common::TraceEventDescriptor event;
-        std::vector<unsigned char> bytes;
+        std::vector<std::byte> bytes;
     };
 
     thread_local std::vector<Record> records;
@@ -22,7 +22,8 @@ extern "C" void __wrap_TraceWrapperBinaryStructured(
     unsigned char level, unsigned char opcode, unsigned short task, unsigned long long keyword,
     unsigned char * data, unsigned long size)
 {
-    records.push_back({{id, version, channel, level, opcode, task, keyword}, {data, data + size}});
+    auto bytes = std::as_bytes(std::span(data, size));
+    records.push_back({{id, version, channel, level, opcode, task, keyword}, {bytes.begin(), bytes.end()}});
 }
 
 int main()
@@ -33,12 +34,14 @@ int main()
     "ManagedTracePreservesMetadataAndFull64KiBPayload"_test = []
     {
         // GenericEventDescriptor.cs uses explicit field offsets, not the C++ declaration.
-        std::array<unsigned char, 16> managed{17, 0, 2, 3, 4, 5, 6, 0, 1, 0, 0, 0, 1, 0, 0, 0x80};
+        constexpr std::array<std::byte, 16> managed{
+            std::byte{17}, std::byte{}, std::byte{2}, std::byte{3}, std::byte{4}, std::byte{5}, std::byte{6}, std::byte{},
+            std::byte{1}, std::byte{}, std::byte{}, std::byte{}, std::byte{1}, std::byte{}, std::byte{}, std::byte{0x80}};
         auto event = std::bit_cast<TraceEventDescriptor>(managed);
         constexpr std::uint32_t maxPayload = 64 * 1024;
-        std::vector<unsigned char> bytes(maxPayload, 0x5a);
-        bytes.front() = 0;
-        bytes.back() = 0xff;
+        std::vector<std::byte> bytes(maxPayload, std::byte{0x5a});
+        bytes.front() = std::byte{};
+        bytes.back() = std::byte{0xff};
         TraceDataDescriptor fields[] = {
             {reinterpret_cast<std::uintptr_t>(bytes.data()), 1, 0},
             {},
@@ -50,7 +53,7 @@ int main()
         auto const & actual = records.front().event;
         expect(actual.Id == 17 && actual.Version == 2 && actual.Channel == 3);
         expect(actual.Level == 4 && actual.Opcode == 5 && actual.Task == 6);
-        expect(actual.Keyword == 0x8000000100000001ULL && records.front().bytes == bytes);
+        expect(actual.Keyword == 0x8000000100000001ULL && std::ranges::equal(records.front().bytes, bytes));
 
         ++fields[2].Size;
         expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::Success);
@@ -77,7 +80,7 @@ int main()
         TraceEvent event{TraceTaskCodes::General, "General", 4, "Query", LogLevel::Info,
             TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "{0}", 0, filter};
         event.AddField<std::string>("value");
-        unsigned char text[]{'a', 0};
+        std::byte text[]{std::byte{'a'}, std::byte{}};
         TraceDataDescriptor field{reinterpret_cast<std::uintptr_t>(text), sizeof(text), 0};
         records.clear();
         event.Write(&field);
@@ -85,7 +88,7 @@ int main()
         auto mask = TraceKeywords::Default | TraceKeywords::ForQuery;
         expect((records[0].event.Keyword & mask) == TraceKeywords::Default);
         expect((records[1].event.Keyword & mask) == TraceKeywords::ForQuery);
-        expect(records[0].bytes == std::vector<unsigned char>{'a', 0});
-        expect(records[1].bytes == records[0].bytes);
+        expect(std::ranges::equal(records[0].bytes, text));
+        expect(std::ranges::equal(records[1].bytes, records[0].bytes));
     };
 }

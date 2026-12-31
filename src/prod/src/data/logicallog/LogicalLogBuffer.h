@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Data
 {
     namespace Log
@@ -31,22 +32,22 @@ namespace Data
 
             ktl::StatusCode Put(
                 /* [out] */ std::uint32_t& bytesWritten,
-                /* [in] */ std::uint8_t const * toWrite,
+                /* [in] */ std::byte const * toWrite,
                 /* [in] */ std::uint32_t size);
 
             ktl::StatusCode Put(
                 /* [out] */ std::uint32_t& bytesWritten,
-                /* [in] */ std::uint8_t const * buffer,
+                /* [in] */ std::byte const * buffer,
                 /* [in] */ std::int32_t offset,
                 /* [in] */ std::uint32_t count);
 
             ktl::StatusCode Get(
-                /* [out] */ std::uint8_t* dest,
+                /* [out] */ std::byte* dest,
                 /* [out] */ std::uint32_t& bytesRead,
                 /* [in] */ std::uint32_t size);
 
             ktl::StatusCode Get(
-                /* [out] */ std::uint8_t* buffer,
+                /* [out] */ std::byte* buffer,
                 /* [out] */ std::uint32_t& bytesRead,
                 /* [in] */ std::int32_t offset,
                 /* [in] */ std::uint32_t size);

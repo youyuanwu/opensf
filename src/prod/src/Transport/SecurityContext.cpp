@@ -179,7 +179,7 @@ SecurityContext::~SecurityContext()
 
 ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
 {
-    std::vector<::byte> merged;
+    std::vector<std::byte> merged;
     if (!inputMessage)
     {
         return merged;
@@ -478,13 +478,13 @@ void SecurityContext::FreeSecurityBuffers(std::vector<Common::const_buffer> cons
 {
     for (std::size_t i = 0; i < buffers.size(); i++)
     {
-        ::FreeContextBuffer(reinterpret_cast<char*>(const_cast<unsigned char*>(buffers[i].data())));
+        ::FreeContextBuffer(reinterpret_cast<char*>(const_cast<std::byte*>(buffers[i].data())));
     }
 }
 
 void SecurityContext::FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state)
 {
-    std::unique_ptr<std::vector<::byte>> poi(static_cast<std::vector<::byte> *>(state));
+    std::unique_ptr<std::vector<std::byte>> poi(static_cast<std::vector<std::byte> *>(state));
 }
 
 void SecurityContext::FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state)

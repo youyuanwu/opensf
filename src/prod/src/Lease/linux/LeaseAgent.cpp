@@ -4085,7 +4085,7 @@ Return Value:
     //
     Status = DeserializeLeaseMessage(
         LeaseMessageHeader,
-        (PBYTE)Buffer + LeaseMessageHeader->MessageHeaderSize,
+        reinterpret_cast<std::byte *>(Buffer) + LeaseMessageHeader->MessageHeaderSize,
         SubjectPendingList,
         SubjectFailedPendingList,
         MonitorFailedPendingList,
@@ -4535,7 +4535,7 @@ Routine Description:
     //
     Status = DeserializeForwardMessage(
         LeaseMessageHeader,
-        (PBYTE)Buffer + LeaseMessageHeader->MessageHeaderSize,
+        reinterpret_cast<std::byte *>(Buffer) + LeaseMessageHeader->MessageHeaderSize,
         SourceSocketAddress,
         LeaseSocketAddress
         );
@@ -4617,12 +4617,12 @@ Routine Description:
         LeaseMessageHeader->LeaseListenEndPointDescriptor.Size != 0);
 
     SourceAddressStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->MessageListenEndPointDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
 
     DestAddressStartBuffer = 
-        (PBYTE)Buffer + 
+        reinterpret_cast<std::byte *>(Buffer) +
         LeaseMessageHeader->LeaseListenEndPointDescriptor.StartOffset - 
         LeaseMessageHeader->MessageHeaderSize;
 
@@ -4744,7 +4744,7 @@ Routine Description:
     std::uint32_t LocalListenEndpointSize = 0;
     std::uint32_t RelayMsgSize = 0;
     PVOID RelayMsgBuf = NULL;
-    PBYTE RelayMsgStartBuffer = NULL;
+    std::byte * RelayMsgStartBuffer = NULL;
     PLEASE_MESSAGE_HEADER RelayMsgHeader = NULL;
 
     std::uint32_t MsgSourceSocketAddressSize = LeaseMessageHeader->MessageListenEndPointDescriptor.Size;
@@ -4852,7 +4852,7 @@ Routine Description:
 
     // Update the Message Address and Lease Address in the RELAY message body
     //
-    RelayMsgStartBuffer = (PBYTE)RelayMsgBuf;
+    RelayMsgStartBuffer = reinterpret_cast<std::byte *>(RelayMsgBuf);
 
     RelayMsgStartBuffer += RelayMsgHeader->MessageListenEndPointDescriptor.StartOffset;
 

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "Common/WaitHandle.h"
 
 namespace Reliability
@@ -96,7 +97,7 @@ namespace Reliability
                     {
                         Common::ManualResetEvent ev;
 
-                        std::vector<::byte> v;
+                        std::vector<std::byte> v;
 
                         if (data != nullptr)
                         {

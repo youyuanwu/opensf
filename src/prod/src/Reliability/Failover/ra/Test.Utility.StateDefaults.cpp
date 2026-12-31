@@ -231,7 +231,7 @@ void Default::Init()
         0,      /* ScaleoutCount */
         std::vector<ServiceLoadMetricDescription>(),
         0,      /* DefaultMoveCost */
-        std::vector<::byte>(),
+        std::vector<std::byte>(),
         ServiceModel::SystemServiceApplicationNameHelper::SystemServiceApplicationName);
 
     singleton_->rmc_STContext_.ShortName = L"RMC";
@@ -266,7 +266,7 @@ void Default::Init()
         0,      /* ScaleoutCount */
         std::vector<ServiceLoadMetricDescription>(),
         0,      /* DefaultMoveCost */
-        std::vector<::byte>());
+        std::vector<std::byte>());
 
     singleton_->aSP1_STContext_.ShortName = L"ASP1";
     singleton_->aSP1_STContext_.HostId = HostId1;

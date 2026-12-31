@@ -1712,7 +1712,7 @@ KAsyncContextInterceptor::UnsafeGetKAsyncContextInterceptors()
     KAssert(gs_GlobalLock.owned_by_current_thread());
 
     static bool volatile     isInitialized = false;
-    static std::uint8_t                listStorage[sizeof(KNodeList<KAsyncContextInterceptor>)];
+    static std::byte                   listStorage[sizeof(KNodeList<KAsyncContextInterceptor>)];
 
     KNodeList<KAsyncContextInterceptor>*   result = (KNodeList<KAsyncContextInterceptor>*)&listStorage[0];
 

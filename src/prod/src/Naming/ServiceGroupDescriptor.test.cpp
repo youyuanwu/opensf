@@ -18,7 +18,6 @@ using boost::ut::fatal;
 
 namespace Naming
 {
-    using ::byte;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -49,11 +48,11 @@ namespace Naming
             TestInitData() {}
             TestInitData(std::wstring const & data) : data_(data) { }
 
-            static void Verify(TestInitData & expected, const byte* actual, Common::Win32ULong actualSize)
+            static void Verify(TestInitData & expected, const unsigned char* actual, Common::Win32ULong actualSize)
             {
                 TestInitData other;
 
-                std::vector<byte> data;
+                std::vector<std::byte> data;
                 data.resize(actualSize);
                 
                 std::memcpy(data.data(), actual, actualSize);
@@ -270,7 +269,7 @@ namespace Naming
 
     ServiceDescription ServiceGroupDescriptorTest::CreateServiceDescription(std::wstring const & name, bool stateful, CServiceGroupDescription & serviceGroup, int partitionCount)
     {
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
 
         expect(FabricSerializer::Serialize(&serviceGroup, initData).IsSuccess()) << fatal;
 

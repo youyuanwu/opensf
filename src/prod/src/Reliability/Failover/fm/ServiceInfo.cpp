@@ -372,7 +372,7 @@ ServiceModel::ServiceGroupMemberQueryResult ServiceInfo::ToServiceGroupMemberQue
     }
 
     CServiceGroupDescription cServiceGroupDescription;
-    std::vector<::byte> serializedInitializationData(serviceDesc_.get_InitializationData());
+    std::vector<std::byte> serializedInitializationData(serviceDesc_.get_InitializationData());
     Common::FabricSerializer::Deserialize(cServiceGroupDescription, serializedInitializationData);
 
     return ServiceModel::ServiceGroupMemberQueryResult::CreateServiceGroupMemberQueryResult(

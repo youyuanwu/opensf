@@ -18,7 +18,7 @@ namespace Transport
         public:
             Frame(
                 MessageUPtr && message,
-                byte securityProviderMask,
+                std::uint8_t securityProviderMask,
                 Common::TimeSpan expiration,
                 bool shouldEncrypt);
 

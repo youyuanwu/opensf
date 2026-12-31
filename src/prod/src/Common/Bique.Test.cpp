@@ -64,7 +64,7 @@ namespace Common
     void Cases::SerializedMapInIteratorRange()
     {
         std::map<int, int> const source{{1, 7}, {3, 11}};
-        vector<byte> bytes{0};
+        vector<std::byte> bytes{std::byte{}};
         ByteVectorWriteStream writer(bytes);
         writer << source;
 
@@ -395,15 +395,15 @@ namespace Common
         };
         "TestBiqueSuite/BoundedFragmentRead"_test = []
         {
-            bique<byte> bytes(3);
-            for (byte i = 0; i < 8; ++i) { bytes.push_back(byte{i}); }
+            bique<std::byte> bytes(3);
+            for (std::uint8_t i = 0; i < 8; ++i) { bytes.push_back(std::byte{i}); }
             BiqueRangeReadStream reader({bytes.cbegin() + 1, bytes.cbegin() + 5});
-            byte result[5]{};
+            std::byte result[5]{};
             reader.ReadBytes(result, 1);
             reader.ReadBytes(result + 1, 4);
             expect(reader.empty()) << fatal;
-            expect(result[0] == 1 && result[1] == 2 && result[2] == 3 && result[3] == 4) << fatal;
-            expect(result[4] == 0) << fatal;
+            expect(result[0] == std::byte{1} && result[1] == std::byte{2} && result[2] == std::byte{3} && result[3] == std::byte{4}) << fatal;
+            expect(result[4] == std::byte{0}) << fatal;
         };
         "TestBiqueSuite/SmokeTest"_test = [] { Cases().SmokeTest(); };
         "TestBiqueSuite/QueueTest"_test = [] { Cases().QueueTest(); };

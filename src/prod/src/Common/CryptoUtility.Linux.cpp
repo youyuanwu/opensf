@@ -305,7 +305,7 @@ ErrorCode LinuxCryptUtil::GetSHA1Thumbprint(PCCertContext x, ByteBuffer & md_val
     md_valueV = ByteBuffer(EVP_MAX_MD_SIZE);
 
     const EVP_MD* mdalgo = EVP_sha1();
-    int error = X509_digest(x, mdalgo, md_valueV.data(), &md_len);
+    int error = X509_digest(x, mdalgo, reinterpret_cast<unsigned char *>(md_valueV.data()), &md_len);
 
     if (error <= 0)
     {
@@ -1172,7 +1172,7 @@ ErrorCode LinuxCryptUtil::SerializePkcs(PKCS7* p7, std::wstring & out)
 
     char* chEnc = NULL;
     long len = BIO_get_mem_data(memBioUPtr.get(), &chEnc);
-    out = CryptoUtility::BytesToBase64String((BYTE const*)chEnc, len);
+    out = CryptoUtility::BytesToBase64String((std::byte const*)chEnc, len);
     return ErrorCodeValue::Success;
 }
 
@@ -1199,13 +1199,13 @@ ErrorCode LinuxCryptUtil::DeriveKey(ByteBuffer const & input, ByteBuffer & key) 
 {
     key.resize(256/8); // LINUXTODO determize key size based on encryption algorithm
 
-    ByteBuffer b1(64, 0x36);
+    ByteBuffer b1(64, std::byte{0x36});
     for(unsigned int i = 0; i < std::min(input.size(), b1.size()); ++i)
     {    
         b1[i] ^= input[i];
     }
 
-    ByteBuffer b2(64, 0x5c);
+    ByteBuffer b2(64, std::byte{0x5c});
     for(unsigned int i = 0; i < std::min(input.size(), b2.size()); ++i)
     {    
         b2[i] ^= input[i];
@@ -1243,14 +1243,14 @@ ErrorCode LinuxCryptUtil::ComputeHmac(ByteBuffer const& data, ByteBuffer const& 
 
     unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int len = 0;
-    if (!HMAC(EVP_sha512(), key.data(), static_cast<int>(key.size()), data.data(), data.size(), digest, &len))
+    if (!HMAC(EVP_sha512(), key.data(), static_cast<int>(key.size()), reinterpret_cast<unsigned char const *>(data.data()), data.size(), digest, &len))
     {
         auto error = GetOpensslErr();
         WriteError(TraceType, "ComputeHmac: HMAC failed: {0}:{1}", error, error.Message);
         return error;
     }
 
-    output.assign(digest, digest + len);
+    output.assign_range(std::as_bytes(std::span(digest, len)));
     return ErrorCode();
 }
 
@@ -1265,7 +1265,7 @@ ErrorCode LinuxCryptUtil::ComputeHash(ByteBuffer const & input, ByteBuffer & out
         return error;
     }
 
-    output.assign(digest, digest + mdLen);
+    output.assign_range(std::as_bytes(std::span(digest, mdLen)));
     return ErrorCode(); 
 }
 
@@ -1278,7 +1278,7 @@ ErrorCode LinuxCryptUtil::GetOpensslErr(std::uint64_t err) const
     return ErrorCode(ErrorCodeValue::OperationFailed, wformatString("openssl:{0}", errStr));
 }
 
-ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, unsigned char const* input, std::size_t inputLen, ByteBuffer & output) const
+ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, std::byte const* input, std::size_t inputLen, ByteBuffer & output) const
 {
     PrivKeyContext privKey;
     auto error = ReadPrivateKey(cert, privKey);

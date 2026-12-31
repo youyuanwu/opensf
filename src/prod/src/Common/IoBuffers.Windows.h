@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <vector>
 #include <stddef.h>
 #include <windows.h>
@@ -24,7 +25,7 @@ namespace Common
         const_buffer(void const * data, size_t size) { len = (ULONG)size; buf =  (char*)const_cast<void*>(data); }
         const_buffer(void const * beg, void const * end)
         {
-            ptrdiff_t diff = reinterpret_cast<byte const*>(end) - reinterpret_cast<byte const*>(beg);
+            ptrdiff_t diff = reinterpret_cast<std::byte const*>(end) - reinterpret_cast<std::byte const*>(beg);
             coding_error_assert(diff >= 0);
             len = (ULONG)diff;
             buf = (char*)const_cast<void*>(beg);
@@ -38,9 +39,9 @@ namespace Common
             return *this;
         }
 
-        byte const * cbegin() const { return reinterpret_cast<byte const*>(buf); }
-        byte const * cend() const { return cbegin() + len; }
-        byte const * data() const { return cbegin(); }
+        std::byte const * cbegin() const { return reinterpret_cast<std::byte const*>(buf); }
+        std::byte const * cend() const { return cbegin() + len; }
+        std::byte const * data() const { return cbegin(); }
         size_t size() const { return len; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const & option) const;
@@ -58,8 +59,8 @@ namespace Common
             return *this;
         }
 
-        byte * begin() const { return reinterpret_cast<byte*>(buf); }
-        byte * end() const { return begin() + len; }
+        std::byte * begin() const { return reinterpret_cast<std::byte*>(buf); }
+        std::byte * end() const { return begin() + len; }
     };
 
     inline const_buffer operator + (const_buffer buf, size_t increment) { return buf += increment; }
@@ -81,10 +82,10 @@ namespace Common
 
     struct ConstBufferSequence_t
     {
-        ConstBufferSequence_t (byte const * buf, DWORD len)
+        ConstBufferSequence_t (std::byte const * buf, DWORD len)
             : bufCount_(1)
         {
-            wsaBuf_.buf = reinterpret_cast<char*>( const_cast<byte*>(buf) );
+            wsaBuf_.buf = reinterpret_cast<char*>( const_cast<std::byte*>(buf) );
             wsaBuf_.len = len;
         }
         ConstBufferSequence_t (std::vector<const_buffer> const & buf)
@@ -123,7 +124,7 @@ namespace Common
 
     struct BufferSequence_t : public ConstBufferSequence_t
     {
-        BufferSequence_t (byte* buf, DWORD len)
+        BufferSequence_t (std::byte* buf, DWORD len)
             : ConstBufferSequence_t(buf, len)
         {}
 
@@ -136,7 +137,7 @@ namespace Common
         {}
     };
 
-    inline ConstBufferSequence_t BufferSequence(byte const * buf, DWORD len) { return ConstBufferSequence_t(buf, len); }
-    inline BufferSequence_t BufferSequence(byte * buf, DWORD len) { return BufferSequence_t(buf, len); }
+    inline ConstBufferSequence_t BufferSequence(std::byte const * buf, DWORD len) { return ConstBufferSequence_t(buf, len); }
+    inline BufferSequence_t BufferSequence(std::byte * buf, DWORD len) { return BufferSequence_t(buf, len); }
 
 }

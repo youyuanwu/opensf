@@ -49,7 +49,7 @@ ktl::Task ConcurrentQueueEnqueueAsyncInternal(
     auto buffer = bufferSptr->GetBuffer();
 #ifdef FEATURE_CACHE_OBJHANDLE
     *(size_t*)buffer = objectHandle;
-    buffer = (byte*)buffer + sizeof(size_t);
+    buffer = (std::byte*)buffer + sizeof(size_t);
 #endif
     memcpy(buffer, bytes, bytesLength);
 
@@ -171,7 +171,7 @@ ktl::Task ConcurrentQueueTryDequeueAsyncInternal(
     if (result)
     {
         size_t objHandle = 0;
-        byte* buffer = (byte*)bufferSPtr->GetBuffer();
+        std::byte* buffer = (std::byte*)bufferSPtr->GetBuffer();
         ULONG bufferLength = bufferSPtr->QuerySize();
 #ifdef FEATURE_CACHE_OBJHANDLE
         objHandle = *(size_t*)buffer;

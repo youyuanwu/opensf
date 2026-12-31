@@ -603,16 +603,16 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(/* [out] */ 
             return K_STATUS_INVALID_STREAM_FORMAT;
         }
 
-        std::uint8_t temporaryBuffer[4];
-        std::unique_ptr<std::uint8_t[]> temporaryBufferUPtr;
-        std::uint8_t* bufferPtr;
+        std::byte temporaryBuffer[4];
+        std::unique_ptr<std::byte[]> temporaryBufferUPtr;
+        std::byte* bufferPtr;
         if (typeInfo.length <= sizeof(temporaryBuffer))
         {
             bufferPtr = temporaryBuffer;
         }
         else
         {
-            temporaryBufferUPtr.reset(new (std::nothrow) std::uint8_t[typeInfo.length]);
+            temporaryBufferUPtr.reset(new (std::nothrow) std::byte[typeInfo.length]);
             bufferPtr = temporaryBufferUPtr.get();
             if (!bufferPtr)
             {
@@ -935,14 +935,14 @@ ktl::StatusCode FabricSerializableStream::ReadUChar(/* [out] */ std::uint8_t & f
     return this->ReadBlittableValue<std::uint8_t, FabricSerializationTypes::UChar>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteUCharArray(std::uint8_t * field, std::uint32_t count)
+ktl::StatusCode FabricSerializableStream::WriteUCharArray(std::byte * field, std::uint32_t count)
 {
-    return this->WriteBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(field, count);
+    return this->WriteBlittableArray<std::byte, FabricSerializationTypes::UChar>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadUCharArray(std::uint8_t * field, std::uint32_t & count)
+ktl::StatusCode FabricSerializableStream::ReadUCharArray(std::byte * field, std::uint32_t & count)
 {
-    return this->ReadBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(field, count);
+    return this->ReadBlittableArray<std::byte, FabricSerializationTypes::UChar>(field, count);
 }
 
 ktl::StatusCode FabricSerializableStream::WriteShort(/* [in] */ std::int16_t field)
@@ -1527,14 +1527,14 @@ ktl::StatusCode FabricSerializableStream::InvokeCallbacks()
 ktl::StatusCode FabricSerializableStream::WriteUInt32WithNoMetaData(/* [in] */ std::uint32_t value)
 {
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(std::uint32_t));
-    std::uint8_t buffer[Size];
+    std::byte buffer[Size];
 
     std::uint32_t compressedBytesCount = UnsignedByteCompressor::Compress<std::uint32_t>(value, buffer);
 
     if (compressedBytesCount == 0)
     {
         // Since there is no metadata to indicate empty we have to write at least one byte
-        buffer[Size-1] = 0;
+        buffer[Size-1] = std::byte{};
         compressedBytesCount = 1;
     }
 
@@ -1679,7 +1679,7 @@ ktl::StatusCode FabricSerializableStream::ReadUnknownData()
         return K_STATUS_INVALID_STREAM_FORMAT;
     }
 
-    std::unique_ptr<std::uint8_t[]> unknownDataBufferUPtr(new (std::nothrow) std::uint8_t[sizeOfUnknownData]);
+    std::unique_ptr<std::byte[]> unknownDataBufferUPtr(new (std::nothrow) std::byte[sizeOfUnknownData]);
     if (!unknownDataBufferUPtr)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -1799,7 +1799,7 @@ ktl::StatusCode FabricSerializableStream::ReadUnknownDataArray(FabricSerializati
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::UChar))
     {
-        status = this->ReadBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(nullptr, count, true);
+        status = this->ReadBlittableArray<std::byte, FabricSerializationTypes::UChar>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Short))
     {
@@ -2075,7 +2075,7 @@ ktl::StatusCode FabricSerializableStream::WriteCompressableValue(/* [in] */ T fi
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
 
     FabricSerializationTypes::Enum metadata = ST;
-    std::uint8_t buffer[Size];
+    std::byte buffer[Size];
     ktl::StatusCode status;
 
     std::uint32_t compressedByteCount = Compressor::Compress(field, buffer);
@@ -2153,7 +2153,7 @@ ktl::StatusCode FabricSerializableStream::WriteCompressableArray(T * field, std:
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
 
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(ST);
-    std::uint8_t buffer[Size];
+    std::byte buffer[Size];
     ktl::StatusCode status;
 
     if (count == 0)
@@ -2188,7 +2188,7 @@ ktl::StatusCode FabricSerializableStream::WriteCompressableArray(T * field, std:
         {
             // In an array, the value must be present even if empty
             compressedByteCount = 1;
-            buffer[Size - 1] = 0;
+            buffer[Size - 1] = std::byte{};
         }
 
         status = this->_stream->WriteBytes(compressedByteCount, buffer + Size - compressedByteCount);

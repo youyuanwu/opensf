@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/RequestReply.h"
@@ -178,7 +179,7 @@ namespace Transport
             data_.reserve(size);
             for (std::uint32_t i = 0; i < size; ++ i)
             {
-                data_.push_back((byte)i);
+                data_.push_back((std::byte)i);
             }
         }
 
@@ -186,7 +187,7 @@ namespace Transport
         {
             for (std::uint32_t i = 0; i < data_.size(); ++ i)
             {
-                if (data_[i] != (byte)i)
+                if (data_[i] != (std::byte)i)
                 {
                     return false;
                 }
@@ -200,7 +201,7 @@ namespace Transport
         FABRIC_FIELDS_01(data_);
 
     private:
-        std::vector<byte> data_;
+        std::vector<std::byte> data_;
     };
 
     struct RequestReplyWrapper : public Common::ComponentRoot
@@ -256,7 +257,7 @@ namespace Transport
 
             for(unsigned int i = 0; i < sizeof(data); ++i)
             {
-                data[i] = (unsigned char)i;
+                data[i] = (std::byte)i;
             }
         }
 
@@ -264,12 +265,12 @@ namespace Transport
         {
             for(int i = 0; i < sizeof(data); ++i)
             {
-                if (data[i] != (unsigned char)i) return false;
+                if (data[i] != (std::byte)i) return false;
             }
 
             return true;
         }
 
-        unsigned char data[256];
+        std::byte data[256];
     };
 }

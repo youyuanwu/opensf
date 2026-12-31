@@ -195,7 +195,7 @@ public:
 
         if (_DepthToDo != _DepthDone)
         {
-            std::uint8_t bigStackObj[4096];
+            std::byte bigStackObj[4096];
             bigStackObj;
 
             NestedWorkItem::SPtr  child;

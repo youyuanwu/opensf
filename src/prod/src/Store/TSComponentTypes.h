@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 namespace Store
 {
     using ::_delete;
-    using ::byte;
 }
 
 #include "TSComponent.h"

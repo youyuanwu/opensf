@@ -91,7 +91,7 @@ namespace Naming
 
     PartitionedServiceDescriptor::PartitionedServiceDescriptor(
         PartitionedServiceDescriptor const & other,
-        std::vector<std::uint8_t> && initializationDataOverride)
+        std::vector<std::byte> && initializationDataOverride)
       : service_(other.service_, std::move(initializationDataOverride))
       , isPlacementConstraintsValid_(other.isPlacementConstraintsValid_)
       , partitionScheme_(other.partitionScheme_)
@@ -110,7 +110,7 @@ namespace Naming
         PartitionedServiceDescriptor const & other,
         std::wstring && nameOverride,
         ServiceModel::ServiceTypeIdentifier && typeOverride,
-        std::vector<std::uint8_t> && initializationDataOverride,
+        std::vector<std::byte> && initializationDataOverride,
         std::vector<Reliability::ServiceLoadMetricDescription> && loadMetricOverride,
         unsigned int defaultMoveCostOverride)
       : service_(other.service_, std::move(nameOverride), std::move(typeOverride), std::move(initializationDataOverride), std::move(loadMetricOverride), defaultMoveCostOverride)
@@ -797,7 +797,7 @@ namespace Naming
         
         for (std::size_t i = 0; i < initDataSize; i++)
         {
-            initData[i] = Service.get_InitializationData()[i];
+            initData[i] = std::to_integer<std::uint8_t>(Service.get_InitializationData()[i]);
         }
         
         if (Service.get_IsStateful())
@@ -1334,7 +1334,7 @@ namespace Naming
         TimeSpan replicaRestartWaitDuration(TimeSpan::MinValue);
         TimeSpan quorumLossWaitDuration(TimeSpan::MinValue);
         TimeSpan standByReplicaKeepDuration(TimeSpan::MinValue);
-        std::vector<std::uint8_t> initializationData;
+        std::vector<std::byte> initializationData;
         std::vector<Reliability::ServiceCorrelationDescription> correlations;
         std::wstring placementConstraints;
         std::vector<Reliability::ServiceLoadMetricDescription> metrics;
@@ -1431,7 +1431,7 @@ namespace Naming
             if (stateless->InitializationDataSize > 0)
             {
                 if (!stateless->InitializationData) { return ErrorCodeValue::ArgumentNull; }
-                initializationData.assign(stateless->InitializationData, stateless->InitializationData + stateless->InitializationDataSize);
+                initializationData.assign_range(std::as_bytes(std::span(stateless->InitializationData, stateless->InitializationDataSize)));
             }
             targetReplicaSetSize = stateless->InstanceCount;
             minReplicaSetSize = 1;
@@ -1602,7 +1602,7 @@ namespace Naming
                 if (stateful->InitializationDataSize > 0)
                 {
                     if (!stateful->InitializationData) { return ErrorCodeValue::ArgumentNull; }
-                    initializationData.assign(stateful->InitializationData, stateful->InitializationData + stateful->InitializationDataSize);
+                    initializationData.assign_range(std::as_bytes(std::span(stateful->InitializationData, stateful->InitializationDataSize)));
                 }
                 targetReplicaSetSize = stateful->TargetReplicaSetSize;
                 minReplicaSetSize = stateful->MinReplicaSetSize;
@@ -2371,8 +2371,8 @@ namespace Naming
             // These should be ignored during comparison.
 
             // Check whether the SDs are equal without the SG init data
-            ServiceDescription first(service_, std::move(std::vector<std::uint8_t>()));
-            ServiceDescription second(other.service_, std::move(std::vector<std::uint8_t>()));
+            ServiceDescription first(service_, std::move(std::vector<std::byte>()));
+            ServiceDescription second(other.service_, std::move(std::vector<std::byte>()));
 
             auto error = first.Equals(second);
             if (!error.IsSuccess())

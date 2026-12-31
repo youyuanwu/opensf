@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Common/ByteBufferTypes.h"
 
@@ -23,13 +24,13 @@ namespace Reliability
 
         ServiceDescription(
             ServiceDescription const & other,
-            std::vector<byte> && initializationDataOverride);
+            std::vector<std::byte> && initializationDataOverride);
 
         ServiceDescription(
             ServiceDescription const & other,
             std::wstring && nameOverride,
             ServiceModel::ServiceTypeIdentifier && typeOverride,
-            std::vector<byte> && initializationDataOverride,
+            std::vector<std::byte> && initializationDataOverride,
             std::vector<ServiceLoadMetricDescription> && loadMetricOverride,
             unsigned int defaultMoveCostOverride);
 
@@ -55,7 +56,7 @@ namespace Reliability
             int scaleoutCount,
             std::vector<ServiceLoadMetricDescription> const& metrics,
             unsigned int defaultMoveCost,
-            std::vector<byte> const & initializationData,
+            std::vector<std::byte> const & initializationData,
             std::wstring const & applicationName = L"",
             std::vector<ServiceModel::ServicePlacementPolicyDescription> const& placementPolicies = std::vector<ServiceModel::ServicePlacementPolicyDescription>(),
             ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode = ServiceModel::ServicePackageActivationMode::SharedProcess,
@@ -138,10 +139,10 @@ namespace Reliability
         Common::TimeSpan get_StandByReplicaKeepDuration() const;
         void put_StandByReplicaKeepDuration(Common::TimeSpan value) { standByReplicaKeepDuration_ = value; }
 
-        __declspec (property(get = get_InitializationData, put = put_InitializationData)) std::vector<byte> const & InitializationData;
-        std::vector<byte> const & get_InitializationData() const { return initializationData_; }
-        std::vector<byte> & get_MutableInitializationData() { return initializationData_; }
-        void put_InitializationData(std::vector<byte> && value) { initializationData_ = std::move(value); }
+        __declspec (property(get = get_InitializationData, put = put_InitializationData)) std::vector<std::byte> const & InitializationData;
+        std::vector<std::byte> const & get_InitializationData() const { return initializationData_; }
+        std::vector<std::byte> & get_MutableInitializationData() { return initializationData_; }
+        void put_InitializationData(std::vector<std::byte> && value) { initializationData_ = std::move(value); }
 
         __declspec(property(get = get_IsServiceGroup, put = set_IsServiceGroup)) bool IsServiceGroup;
         bool get_IsServiceGroup() const { return isServiceGroup_; }
@@ -243,7 +244,7 @@ namespace Reliability
         Common::TimeSpan quorumLossWaitDuration_;
         Common::TimeSpan standByReplicaKeepDuration_;
 
-        std::vector<byte> initializationData_;
+        std::vector<std::byte> initializationData_;
         bool isServiceGroup_;
 
         std::vector<ServiceCorrelationDescription> serviceCorrelations_;

@@ -801,7 +801,7 @@ ErrorCode FailoverManagerStore::InternalGetData(
     if (!error.IsSuccess()) { return error; }
     auto rootedStore = *rootedStoreSPtr;
 
-    std::vector<::byte> buffer;
+    std::vector<std::byte> buffer;
     FABRIC_SEQUENCE_NUMBER operationLsn;
     error = rootedStore->ReadExact(tx, type, key, buffer, operationLsn);
 
@@ -839,7 +839,7 @@ ErrorCode FailoverManagerStore::TryInsertData(
     auto rootedStore = *rootedStoreSPtr;
 
     // TODO: Consider creating a buffer pool for performance
-    std::vector<::byte> buffer;
+    std::vector<std::byte> buffer;
     buffer.reserve(StoreDataBufferSize);
 
     error = FabricSerializer::Serialize(&data, buffer);
@@ -870,7 +870,7 @@ ErrorCode FailoverManagerStore::TryUpdateData(
     auto rootedStore = *rootedStoreSPtr;
 
     // TODO: Consider creating a buffer pool for performance
-    std::vector<::byte> buffer;
+    std::vector<std::byte> buffer;
     buffer.reserve(StoreDataBufferSize);
 
     error = FabricSerializer::Serialize(&data, buffer);
@@ -909,7 +909,7 @@ ErrorCode FailoverManagerStore::TryDeleteData(
 template <class T>
 ErrorCode FailoverManagerStore::ReadCurrentData(IStoreBase::EnumerationSPtr const & enumeration, /* [out] */ T & result)
 {
-    std::vector<::byte> bytes;
+    std::vector<std::byte> bytes;
     bytes.reserve(StoreDataBufferSize);
     ErrorCode error;
     if (!(error = enumeration->CurrentValue(bytes)).IsSuccess())

@@ -18,7 +18,7 @@ using namespace Hosting2;
 ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     std::wstring const & serviceType,
     std::wstring const & serviceName,
-    std::vector<std::uint8_t> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
     /* [out] */ ComPointer<IFabricStatelessServiceInstance> & service)
@@ -29,7 +29,7 @@ ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
         serviceType.c_str(),
         serviceName.c_str(),
         static_cast<Win32ULong>(initializationData.size()),
-        initializationData.data(),
+        reinterpret_cast<unsigned char const *>(initializationData.data()),
         partitionId.AsGUID(),
         instanceId,
         comService.InitializationAddress());

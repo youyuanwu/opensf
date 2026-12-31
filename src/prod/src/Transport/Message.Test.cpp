@@ -197,7 +197,7 @@ namespace Transport
 
         std::size_t beforeSize = biqueStream.Size();
 
-        std::vector<::byte> bytes;
+        std::vector<std::byte> bytes;
 
         Serialization::IFabricSerializable * serializable = const_cast<T*>(&header);
 
@@ -953,7 +953,7 @@ namespace Transport
         for (std::int32_t i=0; i<10; i++) { samples.push_back(i); }
 
         ExampleHeader header(std::move(name), std::move(samples));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
 
         expect(FabricSerializer::Serialize(&header, buffer).IsSuccess()) << fatal;
 
@@ -1328,7 +1328,7 @@ namespace Transport
             ByteBique bodyBytes;
             BiqueWriteStream bodyStream(bodyBytes);
 
-            std::vector<::byte> messageBytes;
+            std::vector<std::byte> messageBytes;
             expect(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess()) << fatal;
             bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -1354,7 +1354,7 @@ namespace Transport
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        std::vector<::byte> messageBytes;
+        std::vector<std::byte> messageBytes;
         expect(FabricSerializer::Serialize(&msgBody, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -1427,13 +1427,13 @@ namespace Transport
         ByteBique b1;
         for (std::size_t i = 0; i < size1; ++ i)
         {
-            b1.push_back('0');
+            b1.push_back(std::byte{'0'});
         }
 
         ByteBique b2;
         for (std::size_t i = 0; i < size2; ++ i)
         {
-            b2.push_back('0');
+            b2.push_back(std::byte{'0'});
         }
 
         ByteBiqueRange br1(std::move(b1));
@@ -1520,7 +1520,7 @@ namespace Transport
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        std::vector<::byte> messageBytes;
+        std::vector<std::byte> messageBytes;
         expect(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -1562,7 +1562,7 @@ namespace Transport
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        std::vector<::byte> messageBytes;
+        std::vector<std::byte> messageBytes;
         expect(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -2048,7 +2048,7 @@ namespace Transport
         expect(message.Actor == actor) << fatal;
 
         // The below code is simply to copy the bytes to a new buffer and construct a message from them
-        bique<::byte> headersBique(1024);
+        bique<std::byte> headersBique(1024);
         BiqueWriteStream headersWriteStream(headersBique);
 
         for (BiqueChunkIterator chunk = message.BeginHeaderChunks(); !(chunk == message.EndHeaderChunks()); ++chunk)
@@ -2058,7 +2058,7 @@ namespace Transport
             headersWriteStream.WriteBytes(buffer.data(), buffer.size());
         }
 
-        bique<::byte> bodyBique(1024);
+        bique<std::byte> bodyBique(1024);
         BiqueWriteStream bodyWriteStream(bodyBique);
 
         for (BufferIterator chunk = message.BeginBodyChunks(); !(chunk == message.EndBodyChunks()); ++chunk)
@@ -2084,12 +2084,12 @@ namespace Transport
     struct LargeHeader : public MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
     {
         LargeHeader() {}
-        LargeHeader(std::vector<::byte> && samples) : samples_(std::move(samples)) {}
+        LargeHeader(std::vector<std::byte> && samples) : samples_(std::move(samples)) {}
 
         FABRIC_FIELDS_01(samples_);
 
     private:
-        std::vector<::byte> samples_;
+        std::vector<std::byte> samples_;
     };
 
     static void HeaderAddFailure()
@@ -2098,10 +2098,10 @@ namespace Transport
 
         Assert::DisableTestAssertInThisScope disableTestAssert;
 
-        std::vector<::byte> v(48*1024); // two such headers will exceed 64KB header limit
+        std::vector<std::byte> v(48*1024); // two such headers will exceed 64KB header limit
         for(auto & e : v)
         {
-            e = 0xff; // choose a value that avoids integer compression in serialization 
+            e = std::byte{0xff};
         }
 
         LargeHeader lh(std::move(v));
@@ -2379,9 +2379,9 @@ namespace Transport
         "MessageTests/MergeFragmentedStream"_test = []
         {
             auto stream = KtlFabricSerializer::CreateSerializableStream();
-            std::vector<std::uint8_t> payload(80 * 1024);
+            std::vector<std::byte> payload(80 * 1024);
             for (std::size_t i = 0; i < payload.size(); ++i)
-                payload[i] = static_cast<std::uint8_t>(i % 251);
+                payload[i] = static_cast<std::byte>(i % 251);
             expect(stream->WriteRawBytes(static_cast<std::uint32_t>(payload.size()), payload.data()) >= 0) << fatal;
             std::size_t count = 0;
             expect(stream->GetAllBuffers(nullptr, count) == K_STATUS_BUFFER_TOO_SMALL) << fatal;

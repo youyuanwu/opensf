@@ -34,7 +34,7 @@ ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(std::size_t count)
 
     std::size_t len = 0;
 
-    Common::bique<::byte>::iterator walker = receiveQueue_.end();
+    Common::bique<std::byte>::iterator walker = receiveQueue_.end();
 
     while (walker < receiveQueue_.uninitialized_end())
     {

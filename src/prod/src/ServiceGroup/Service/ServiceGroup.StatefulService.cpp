@@ -3803,9 +3803,9 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
         {
             try
             {
-                std::vector<byte> buffer;
+                std::vector<std::byte> buffer;
                 ASSERT_IFNOT(bufferCount == 2, "buffer Count");
-                buffer.insert(buffer.end(), replicaBuffers[1].Buffer, replicaBuffers[1].Buffer + replicaBuffers[1].BufferSize);
+                buffer.assign_range(std::as_bytes(std::span(replicaBuffers[1].Buffer, replicaBuffers[1].BufferSize)));
                 AtomicGroupCopyState atomicGroupCopyState;
 
                 Common::ErrorCode error = Common::FabricSerializer::Deserialize(atomicGroupCopyState, buffer);
@@ -6745,7 +6745,7 @@ STDMETHODIMP CAtomicGroupStateOperationData::FinalConstruct(/* [in] */ const Ato
     ASSERT_IF(buffer_.empty(), "Unexpected length");
 
     replicaBuffer_.BufferSize = static_cast<ULONG>(buffer_.size());
-    replicaBuffer_.Buffer = buffer_.data();
+    replicaBuffer_.Buffer = reinterpret_cast<BYTE *>(buffer_.data());
     return S_OK;
 }
 

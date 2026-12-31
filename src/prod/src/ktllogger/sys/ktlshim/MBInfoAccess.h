@@ -29,6 +29,8 @@
 // and determination of which copy is the most recent.
 //
 #pragma once
+
+#include <cstddef>
 #include <mutex>
 
 class MBInfoAccess : public KAsyncContextBase
@@ -578,7 +580,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             DispositionFlags Flags;
             opensf::utf16::code_unit AliasName[KtlLogContainer::MaxAliasLength+1];
             opensf::utf16::code_unit PathToDedicatedContainer[KtlLogManager::MaxPathnameLengthInChar];
-            std::uint8_t Padding[1];
+            std::byte Padding[1];
         } SharedLCEntryWithoutPadding;
 
         //
@@ -598,7 +600,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             DispositionFlags Flags;
             opensf::utf16::code_unit AliasName[KtlLogContainer::MaxAliasLength+1];
             opensf::utf16::code_unit PathToDedicatedContainer[KtlLogManager::MaxPathnameLengthInChar];
-            std::uint8_t PaddingTo1024Bytes[1024 - FIELD_OFFSET(SharedLCEntryWithoutPadding, Padding)];
+            std::byte PaddingTo1024Bytes[1024 - FIELD_OFFSET(SharedLCEntryWithoutPadding, Padding)];
         } SharedLCEntry;
 
         typedef struct
@@ -607,7 +609,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             std::uint32_t SectionIndex;
             std::uint32_t TotalNumberSections;
             std::uint32_t TotalMaxNumberEntries;
-            std::uint8_t Padding[1];
+            std::byte Padding[1];
         } SharedLCSectionWithoutPadding;
         
         typedef struct
@@ -616,7 +618,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             std::uint32_t SectionIndex;
             std::uint32_t TotalNumberSections;
             std::uint32_t TotalMaxNumberEntries;
-            std::uint8_t PadTo1024Bytes[1024 - FIELD_OFFSET(SharedLCSectionWithoutPadding, Padding)];
+            std::byte PadTo1024Bytes[1024 - FIELD_OFFSET(SharedLCSectionWithoutPadding, Padding)];
             SharedLCEntry Entries[_EntriesPerSection];
         } SharedLCSection;
         static_assert( (sizeof(SharedLCSection) == (64 * 1024)), "SharedLCSection must be 64K in size" );
@@ -1152,7 +1154,7 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
             std::uint32_t MaxMetadataSize;
             std::uint32_t SecurityDescriptorSize;
             std::uint32_t ActualMetadataSize;
-            std::uint8_t SecurityDescriptor[1];
+            std::byte SecurityDescriptor[1];
         } DedicatedLCHeaderNoPadding;
 
     public:
@@ -1165,7 +1167,7 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
             std::uint32_t MaxMetadataSize;
             std::uint32_t SecurityDescriptorSize;
             std::uint32_t ActualMetadataSize;
-            std::uint8_t SecurityDescriptor[_MaxSecurityDescriptorSize];
+            std::byte SecurityDescriptor[_MaxSecurityDescriptorSize];
         } DedicatedLCHeader;
         static_assert( (sizeof(DedicatedLCHeader) == 0x1000), "DedicatedLCHeader must be 4K in size" );     
 

@@ -380,6 +380,9 @@ def check_map(build, obj, tracked_imports, target, module_files):
 
 
 LEGACY_INTEGER = re.compile(r"\b(?:uint|u?int(?:16|32|64))\b")
+LEGACY_BYTE_BUFFER = re.compile(
+    r"\b(?:vector|span|bique|BiqueRange)\s*<\s*(?:const\s+)?"
+    r"(?:(?:::|Common::)?byte|BYTE|UCHAR|unsigned\s+char|(?:std::)?uint8_t)\b")
 USING_NAMESPACE_STD = re.compile(r"\busing\s+namespace\s+(?:::\s*)?std\s*;")
 STD_NAME = re.compile(r"\bstd\s*::")
 STD_IMPORT = re.compile(r"\bimport\s+std\s*;")
@@ -392,13 +395,17 @@ COMMENTS_AND_LITERALS = re.compile(
 def check_native_names(path):
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     implementation = path.suffix in (".cpp", ".cppm", ".cc", ".cxx")
-    if not LEGACY_INTEGER.search(text) and not ("std" in text and (implementation or "namespace" in text)):
+    if not (LEGACY_INTEGER.search(text) or LEGACY_BYTE_BUFFER.search(text)
+            or ("std" in text and (implementation or "namespace" in text))):
         return
     # Keep line numbers for diagnostics, including after multiline comments.
     code = COMMENTS_AND_LITERALS.sub(lambda match: " " + "\n" * match[0].count("\n"), text)
     for match in USING_NAMESPACE_STD.finditer(code):
         line = code.count("\n", 0, match.start()) + 1
         yield f"{path}:{line}: qualify standard library names with std:: instead of using namespace std"
+    for match in LEGACY_BYTE_BUFFER.finditer(code):
+        line = code.count("\n", 0, match.start()) + 1
+        yield f"{path}:{line}: use std::byte for native binary buffers"
     if implementation:
         # Textual dependencies in the global module fragment precede any named-module imports.
         declaration = MODULE_DECLARATION.search(code)

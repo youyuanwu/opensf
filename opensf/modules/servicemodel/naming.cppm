@@ -39,7 +39,6 @@ export namespace Common
 
 export namespace ServiceModel
 {
-    using ::byte;
     using ::ServiceModel::ApplicationIdentifier;
     using ::ServiceModel::Constants;
     using ::ServiceModel::ClientServerMessageBody;
@@ -94,7 +93,6 @@ export namespace Reliability
 
 export namespace Naming
 {
-    using ::byte;
     using ::Naming::AddressDetectionFailure;
     using ::Naming::AddressDetectionFailureSPtr;
     using ::Naming::BinaryPropertyValueDescription;

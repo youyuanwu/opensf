@@ -2573,7 +2573,7 @@ ServiceDescription ServiceCache::GetFMServiceDescription()
         0,      /* ScaleoutCount */
         std::vector<ServiceLoadMetricDescription>(),
         FABRIC_MOVE_COST_LOW,      /* DefaultMoveCost */
-        std::vector<::byte>());
+        std::vector<std::byte>());
 }
 
 ServiceDescription ServiceCache::GetTombstoneServiceDescription()
@@ -2596,7 +2596,7 @@ ServiceDescription ServiceCache::GetTombstoneServiceDescription()
         1,     /* ScaleoutCount */
         std::vector<ServiceLoadMetricDescription>(),
         FABRIC_MOVE_COST_LOW,     /* DefaultMoveCost */
-        std::vector<::byte>());
+        std::vector<std::byte>());
 }
 
 void ServiceCache::TraceServices()

@@ -26,7 +26,7 @@ ContainerApiExecutionResponse::ContainerApiExecutionResponse(
     unsigned short statusCode,
     std::wstring const & contentType,
     std::wstring const & contentEncoding,
-    std::vector<unsigned char> && responseBody)
+    std::vector<std::byte> && responseBody)
     : StatusCode(statusCode)
     , ContentType(contentType)
     , ContentEncoding(contentEncoding)
@@ -53,11 +53,8 @@ ErrorCode ContainerApiExecutionResponse::FromPublicApi(
 
     if (apiExecutionResponse.ResponseBodyBufferSize > 0)
     {
-        std::vector<unsigned char> responseBody(
-            apiExecutionResponse.ResponseBodyBuffer,
-            apiExecutionResponse.ResponseBodyBuffer + apiExecutionResponse.ResponseBodyBufferSize);
-
-        this->ResponseBody = std::move(responseBody);
+        ResponseBody.assign_range(std::as_bytes(std::span(
+            apiExecutionResponse.ResponseBodyBuffer, apiExecutionResponse.ResponseBodyBufferSize)));
     }
 
     return ErrorCode::Success();

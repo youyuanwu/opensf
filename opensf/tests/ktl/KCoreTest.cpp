@@ -370,11 +370,11 @@ static void CheckArrayStorage(KAllocator& allocator)
 
 static void CheckChannelBlocks(KAllocator& allocator)
 {
-    std::uint8_t borrowed[] = {1, 2, 3};
+    std::byte borrowed[]{std::byte{1}, std::byte{2}, std::byte{3}};
     KMemChannel source(allocator, 4, 4, 4), target(allocator);
     KInvariant(ktl::status::succeeded(source.CaptureBorrowed(borrowed)));
     KInvariant(ktl::status::succeeded(source.SetCursor(0, KMemChannel::eBeforeEnd)));
-    std::uint8_t tail[] = {4, 5, 6, 7, 8};
+    std::byte tail[]{std::byte{4}, std::byte{5}, std::byte{6}, std::byte{7}, std::byte{8}};
     KInvariant(ktl::status::succeeded(source.Write(sizeof(tail), tail)));
     KMemRef before, after;
     KInvariant(ktl::status::succeeded(source.GetBlock(1, before)));
@@ -382,17 +382,17 @@ static void CheckChannelBlocks(KAllocator& allocator)
     KInvariant(source.Size() == 0 && source.GetBlockCount() == 0);
     KInvariant(ktl::status::succeeded(target.GetBlock(1, after)) && before._Address == after._Address);
     KInvariant(ktl::status::succeeded(target.GetBlock(2, after)) && after._Param == 1 && after._Size == 4);
-    borrowed[1] = 9;
-    std::uint8_t result[10]{};
+    borrowed[1] = std::byte{9};
+    std::byte result[10]{};
     std::uint32_t read = 0;
     KInvariant(ktl::status::succeeded(target.Read(sizeof(result), result, &read)) && read == 8);
-    KInvariant(result[1] == 9 && std::memcmp(result + 3, tail, sizeof(tail)) == 0);
+    KInvariant(result[1] == std::byte{9} && std::memcmp(result + 3, tail, sizeof(tail)) == 0);
     KInvariant(ktl::status::succeeded(target.SetCursor(1, KMemChannel::eBeforeEnd)));
     target.SetReadFullRequired(true);
     KInvariant(target.Read(2, result) == K_STATUS_COULD_NOT_READ_STREAM);
     KInvariant(target.ResetCursor() == K_STATUS_COULD_NOT_READ_STREAM);
     target.Reset();
-    KInvariant(ktl::status::succeeded(target.Write(1, tail)) && borrowed[1] == 9);
+    KInvariant(ktl::status::succeeded(target.Write(1, tail)) && borrowed[1] == std::byte{9});
 
     KOutChannel out(allocator);
     KInChannel in(allocator);
@@ -512,7 +512,7 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     channel >> &decoded;
     KInvariant(decoded.Length == source.Length && decoded.MaximumLength == sizeof(text));
     KInvariant(decoded.Buffer && std::memcmp(decoded.Buffer, text, sizeof(text)) == 0);
-    _deleteArray(reinterpret_cast<std::uint8_t*>(decoded.Buffer));
+    _deleteArray(reinterpret_cast<std::byte*>(decoded.Buffer));
 
     // An invariant hook can decline to trap. Do not allocate a wrapped size in that case.
     channel.Reset();
@@ -554,14 +554,14 @@ static void CheckAllocators(KtlSystem& system)
     KInvariant(size > 0);
     KInvariant(ktl::status::succeeded(KIoBufferElement::CreateNew(size, element, buffer, nonPaged)));
     KInvariant(reinterpret_cast<std::uintptr_t>(buffer) % size == 0);
-    auto bytes = static_cast<unsigned char*>(buffer);
-    KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == 0; }));
+    auto bytes = static_cast<std::byte*>(buffer);
+    KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == std::byte{}; }));
     KInvariant(element->SetPageAccess(0) == STATUS_INVALID_PARAMETER);
     KInvariant(ktl::status::succeeded(element->SetPageAccess(KIoBufferElement::PageAccess::NoAccess)));
     KInvariant(ktl::status::succeeded(element->SetPageAccess(KIoBufferElement::PageAccess::ReadWrite)));
-    bytes[0] = 42;
+    bytes[0] = std::byte{42};
     KInvariant(ktl::status::succeeded(element->SetPageAccess(KIoBufferElement::PageAccess::ReadOnly)));
-    KInvariant(bytes[0] == 42);
+    KInvariant(bytes[0] == std::byte{42});
     element.Reset();
     KInvariant(pages.GetAllocsRemaining() == pagesBefore);
 }

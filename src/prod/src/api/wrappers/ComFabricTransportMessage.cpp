@@ -151,7 +151,7 @@ void ComFabricTransportMessage::SetBuffers(std::vector<const_buffer> const & bod
         header_->BufferSize = headerSize;
         if (headerSize <= body.front().size())
         {
-            header_->Buffer = const_cast<std::uint8_t *>(body.front().data());
+            header_->Buffer = reinterpret_cast<unsigned char *>(const_cast<std::byte *>(body.front().data()));
             if (headerSize == body.front().size()) { ++index; }
             else { offset = headerSize; }
         }
@@ -169,7 +169,7 @@ void ComFabricTransportMessage::SetBuffers(std::vector<const_buffer> const & bod
                 if (take == buffer.size()) { ++index; }
                 else { offset = take; }
             }
-            header_->Buffer = headerBytes_.data();
+            header_->Buffer = reinterpret_cast<unsigned char *>(headerBytes_.data());
         }
     }
 
@@ -179,7 +179,7 @@ void ComFabricTransportMessage::SetBuffers(std::vector<const_buffer> const & bod
     {
         auto buffer = body[index + i];
         if (i == 0 && offset) { buffer += offset; }
-        bodybuffer_[i].Buffer = const_cast<std::uint8_t *>(buffer.data());
+        bodybuffer_[i].Buffer = reinterpret_cast<unsigned char *>(const_cast<std::byte *>(buffer.data()));
         bodybuffer_[i].BufferSize = static_cast<ULONG>(buffer.size());
     }
 }

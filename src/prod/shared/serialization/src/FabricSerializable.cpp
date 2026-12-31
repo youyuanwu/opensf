@@ -60,7 +60,7 @@ ktl::StatusCode FabricSerializable::SetUnknownData(/* [in] */ std::uint32_t scop
     if (!buffer.buffer || !buffer.length) { return STATUS_INVALID_PARAMETER; }
     try
     {
-        std::vector<std::uint8_t> bytes(buffer.buffer, buffer.buffer + buffer.length);
+        std::vector<std::byte> bytes(buffer.buffer, buffer.buffer + buffer.length);
         if (!unknownScopeData_) { unknownScopeData_ = std::make_unique<Scopes>(); }
         if (scope >= unknownScopeData_->size()) { unknownScopeData_->resize(size_t(scope) + 1); }
         (*unknownScopeData_)[scope] = std::move(bytes);

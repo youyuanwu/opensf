@@ -199,7 +199,7 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
         return status;
     }
 
-    std::vector<::byte> input = GetMergedMessageBody(inputMessage);
+    std::vector<std::byte> input = GetMergedMessageBody(inputMessage);
 
     bool shouldAddClientAuthHeader = false;
     if (!inbound_)
@@ -245,7 +245,7 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
     output.cbBuffer = BIO_ctrl_pending(outBio_);
     if (output.cbBuffer > 0)
     {
-        output.pvBuffer = new ::byte[output.cbBuffer];
+        output.pvBuffer = new std::byte[output.cbBuffer];
         auto read = BIO_read(outBio_, output.pvBuffer, output.cbBuffer);//LINUXTODO avoid memory copy
         Invariant(read == output.cbBuffer);
     }
@@ -415,7 +415,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
     Assert::CodingError("not implemented");
 }
 
-SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+SecurityStatus SecurityContextSsl::DecodeMessage(bique<std::byte> & receiveQueue, bique<std::byte> & decrypted)
 {
     // prepare data for decryption
     std::size_t totalBufferUsed = receiveQueue.end() - receiveQueue.begin();
@@ -867,7 +867,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
     return status;
 }
 
-SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+SecurityStatus SecurityContextSsl::DecodeMessage(bique<std::byte> & receiveQueue, bique<std::byte> & decrypted)
 {
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
@@ -883,7 +883,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
         decrypted.reserve_back(cipherTextLength); // decrypted text length <= cipherTextLength
     }
 
-    ::byte* decryptInput = nullptr;
+    std::byte* decryptInput = nullptr;
     unsigned int bytesToDecrypt = 0;
     bool shouldMergeInput = false;
     const auto tlsRecordSize = (unsigned int)decryptionInputMergeBuffer_.size();
@@ -955,7 +955,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
             return status;
         }
 
-        auto srcBegin = (::byte*)(buffers[1].pvBuffer);
+        auto srcBegin = (std::byte*)(buffers[1].pvBuffer);
         unsigned int srcLength = buffers[1].cbBuffer;
 #if DBG && 0
         WriteNoise(
@@ -988,14 +988,14 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
 // In some cases, this simple "merge all input buffers and then decrypt" code below actually performs
 // better than the optimized version above, where mering is only done when absolutely needed. 
 
-SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+SecurityStatus SecurityContextSsl::DecodeMessage(bique<std::byte> & receiveQueue, bique<std::byte> & decrypted)
 {
     const auto sslRecordSize = (unsigned int)decryptionInputMergeBuffer_.size();
     const auto receiveChunkSize = TransportConfig::GetConfig().SslReceiveChunkSize;
 
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
-    ::byte* decryptBegin = nullptr;
+    std::byte* decryptBegin = nullptr;
     unsigned int bytesToDecrypt = 0;
     SecurityStatus status = SEC_E_OK;
 
@@ -1048,7 +1048,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
             return status;
         }
 
-        auto srcBegin = (::byte*)(buffers[1].pvBuffer);
+        auto srcBegin = (std::byte*)(buffers[1].pvBuffer);
         unsigned int srcLength = buffers[1].cbBuffer;
         WriteNoise(
             TraceType, id_,
@@ -1859,7 +1859,7 @@ bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextSsl::WriteSslRecord(ULONG dataLength, byte * record, ULONG & sslRecordSize)
+SecurityStatus SecurityContextSsl::WriteSslRecord(ULONG dataLength, std::byte * record, ULONG & sslRecordSize)
 {
     SecBuffer buffers[3];
     buffers[0].BufferType = SECBUFFER_STREAM_HEADER;
@@ -1902,7 +1902,7 @@ public:
         SecurityContextSsl & context,
         TChunkIterator const & inputChunkBegin,
         TChunkIterator const & inputChunkEnd,
-        ::byte * const encrypted,
+        std::byte * const encrypted,
         _Inout_ ULONG & outputSize);
 };
 
@@ -1933,21 +1933,21 @@ SecurityStatus SecurityContextSsl::TemplateHelper::Encrypt(
     SecurityContextSsl & context,
     TChunkIterator const & inputChunkBegin,
     TChunkIterator const & inputChunkEnd,
-    ::byte * const encrypted,
+    std::byte * const encrypted,
     ULONG & outputSize)
 {
     SecurityStatus status = SEC_E_OK;
-    ::byte* sslRecord = encrypted;
+    std::byte* sslRecord = encrypted;
     ULONG sslRecordSize;
     SecPkgContext_StreamSizes const & streamSizes = context.streamSizes_;
-    ::byte* outputPtr = encrypted + streamSizes.cbHeader;
+    std::byte* outputPtr = encrypted + streamSizes.cbHeader;
     const ULONG outputCapacity = outputSize;
     ULONG copiedToCurrentRecord = 0;
 
     // Pack max size SSL record when possible
     for (auto iter = inputChunkBegin; iter != inputChunkEnd; ++ iter)
     {
-        ::byte* inputPtr = (::byte*)iter->buf;
+        std::byte* inputPtr = (std::byte*)iter->buf;
 
         for (ULONG remainedInThisChunk = iter->len; remainedInThisChunk > 0; )
         {
@@ -2000,10 +2000,10 @@ SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const & frameHea
 
     encrypted.resize(outputLimit);
 
-    ::byte* sslRecord = encrypted.data();
+    std::byte* sslRecord = encrypted.data();
     ULONG sslRecordSize;
     SecPkgContext_StreamSizes const & streamSizes = streamSizes_;
-    ::byte* outputPtr = encrypted.data() + streamSizes.cbHeader;
+    std::byte* outputPtr = encrypted.data() + streamSizes.cbHeader;
 
     // add frame header to encryption stream
     Invariant(sizeof(frameHeader) <= streamSizes.cbMaximumMessage);
@@ -2014,19 +2014,19 @@ SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const & frameHea
     // Pack max size SSL record when possible
     auto iter1 = message.BeginHeaderChunks();
     auto iter2 = message.BeginBodyChunks();
-    ::byte* inputPtr = nullptr;
+    std::byte* inputPtr = nullptr;
     ULONG chunkSize = 0;
     for(;;)
     {
         if (iter1 != message.EndHeaderChunks())
         {
-            inputPtr = (::byte*)iter1->buf;
+            inputPtr = (std::byte*)iter1->buf;
             chunkSize = iter1->len;
             ++iter1;
         }
         else if (iter2 != message.EndBodyChunks())
         {
-            inputPtr = (::byte*)iter2->buf;
+            inputPtr = (std::byte*)iter2->buf;
             chunkSize = iter2->len;
             ++iter2;
         }
@@ -2123,7 +2123,7 @@ SecurityStatus SecurityContextSsl::EncodeMessage(MessageUPtr & message)
         status = GetSslOutputLimit(message->SerializedBodySize(), outputLimit);
         if (FAILED(status)) return status;
 
-        ::byte * bodyData = new byte[outputLimit];
+        std::byte * bodyData = new std::byte[outputLimit];
         ULONG outputSize = (ULONG)outputLimit;
         status = TemplateHelper::Encrypt<BufferIterator>(
             *this,
@@ -2167,7 +2167,7 @@ SecurityStatus SecurityContextSsl::EncodeMessage(MessageUPtr & message)
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG inputLength, SecBuffer buffers[4])
+SecurityStatus SecurityContextSsl::SspiDecrypt(_Inout_ std::byte* input, ULONG inputLength, SecBuffer buffers[4])
 {
     buffers[0].BufferType = SECBUFFER_DATA;
     buffers[0].pvBuffer = input;
@@ -2191,7 +2191,7 @@ SecurityStatus SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG inputL
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextSsl::DecryptMessageHeaders(std::vector<::byte> & input, ByteBique & output)
+SecurityStatus SecurityContextSsl::DecryptMessageHeaders(std::vector<std::byte> & input, ByteBique & output)
 {
     if (input.empty())
     {
@@ -2202,9 +2202,9 @@ SecurityStatus SecurityContextSsl::DecryptMessageHeaders(std::vector<::byte> & i
     output.reserve_back(input.size());
     const ULONG outputBufferSize = (ULONG)input.capacity();
     ULONG bytesToDecrypt = (ULONG)input.size();
-    ::byte* inputCursor = input.data();
-    ::byte* outputCursor = output.end().fragment_begin();
-    ::byte* const outputStart = outputCursor;
+    std::byte* inputCursor = input.data();
+    std::byte* outputCursor = output.end().fragment_begin();
+    std::byte* const outputStart = outputCursor;
 
     for (;;)
     {
@@ -2257,11 +2257,11 @@ SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
 
     Message::BodyBuffers decryptedBuffers(decrypedBufferCountMax);
 
-    ::byte* decryptBegin = nullptr;
-    ::byte* decryptEnd = nullptr;
+    std::byte* decryptBegin = nullptr;
+    std::byte* decryptEnd = nullptr;
     ULONG bytesToDecrypt = 0;
     ULONG readFromThisChunk = 0;
-    ::byte* sslRecordStartInFirstChunk = nullptr;
+    std::byte* sslRecordStartInFirstChunk = nullptr;
     SecurityStatus status = SEC_E_OK;
     for (auto chunk = message->BeginBodyChunks(); chunk != message->EndBodyChunks(); )
     {
@@ -2276,11 +2276,11 @@ SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
                 readFromThisChunk);
 
             bytesToDecrypt += readFromThisChunk;
-            decryptEnd = (::byte*)chunk->buf + readFromThisChunk;
+            decryptEnd = (std::byte*)chunk->buf + readFromThisChunk;
         }
         else if (bytesToDecrypt == 0)
         {
-            decryptBegin = (::byte*)chunk->buf;
+            decryptBegin = (std::byte*)chunk->buf;
             bytesToDecrypt = chunk->len;
             decryptEnd = decryptBegin + bytesToDecrypt;
             readFromThisChunk = chunk->len;
@@ -2337,7 +2337,7 @@ SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
 
             if (copyToSecondChunk > 0)
             {
-                KMemCpySafe(chunk->buf, chunk->len, (::byte*)buffers[1].pvBuffer + copyToFirstChunk, copyToSecondChunk);
+                KMemCpySafe(chunk->buf, chunk->len, (std::byte*)buffers[1].pvBuffer + copyToFirstChunk, copyToSecondChunk);
                 decryptedBuffers.AddBuffer(chunk->buf, copyToSecondChunk);
             }
         }

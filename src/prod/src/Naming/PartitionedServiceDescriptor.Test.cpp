@@ -18,7 +18,6 @@ using boost::ut::fatal;
 
 namespace Naming
 {
-    using ::byte;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -678,8 +677,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            std::vector<byte> serializedFirst;
-            std::vector<byte> serializedSecond;
+            std::vector<std::byte> serializedFirst;
+            std::vector<std::byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -725,8 +724,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            std::vector<byte> serializedFirst;
-            std::vector<byte> serializedSecond;
+            std::vector<std::byte> serializedFirst;
+            std::vector<std::byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -769,8 +768,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            std::vector<byte> serializedFirst;
-            std::vector<byte> serializedSecond;
+            std::vector<std::byte> serializedFirst;
+            std::vector<std::byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -813,8 +812,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            std::vector<byte> serializedFirst;
-            std::vector<byte> serializedSecond;
+            std::vector<std::byte> serializedFirst;
+            std::vector<std::byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -857,8 +856,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            std::vector<byte> serializedFirst;
-            std::vector<byte> serializedSecond;
+            std::vector<std::byte> serializedFirst;
+            std::vector<std::byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -950,7 +949,7 @@ namespace Naming
 
             for (std::size_t j = 0; j < i; ++j)
             {
-                member.ServiceGroupMemberInitializationData.push_back((byte)(j % 255));
+                member.ServiceGroupMemberInitializationData.push_back((std::byte)(j % 255));
             }
 
             for (std::size_t j = 0; j < metricCount; j++)
@@ -994,7 +993,7 @@ namespace Naming
             0, 
             std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
-            std::vector<byte>());
+            std::vector<std::byte>());
     }
 
 }

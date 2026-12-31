@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -143,7 +145,7 @@ namespace Common
             WRITE_PROPERTY_VALUE(IntValue, nValue);
         }
 
-        SfResult Visit(wchar_t const * pszName, byte value, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::uint8_t value, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -339,7 +341,7 @@ namespace Common
         //
         // Byte array is serialized as array of Json numbers.
         //
-        SfResult Visit(wchar_t const * pszName, std::vector<unsigned char> &byteArray, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::vector<std::byte> &byteArray, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -349,7 +351,7 @@ namespace Common
 
             for (size_t i = 0; i < byteArray.size(); i++)
             {
-                Win32Long value = byteArray[i];
+                Win32Long value = std::to_integer<Win32Long>(byteArray[i]);
                 hr = Visit(nullptr, value, condition);
                 if (hr < 0) { return hr; }
             }
@@ -595,7 +597,7 @@ namespace Common
 
             try
             {
-                StringUtility::Utf8ToUtf16(std::string(bytes->begin(), bytes->end()), jsonString);
+                StringUtility::Utf8ToUtf16(std::string(reinterpret_cast<char const *>(bytes->data()), bytes->size()), jsonString);
             }
             catch (std::range_error const &)
             {
@@ -631,7 +633,7 @@ namespace Common
                 return ErrorCodeValue::SerializationError;
             }
 
-            auto bytes = std::make_unique<ByteBuffer>(utf8.begin(), utf8.end());
+            auto bytes = std::make_unique<ByteBuffer>(std::from_range, std::as_bytes(std::span(utf8)));
             return Deserialize(object, bytes, serializerFlags);
         }
 

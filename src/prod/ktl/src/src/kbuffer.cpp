@@ -39,7 +39,7 @@ class KBufferStandard : public KBuffer
         );
 
     NOFAIL
-    KBufferStandard(/* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse);
+    KBufferStandard(/* [in] */ KUniquePtr<std::byte>& AllocationToUse);
 
 private:
     ktl::StatusCode
@@ -109,7 +109,7 @@ private:
 private:
     std::uint32_t _Size = 0;
     std::uint32_t _MaxSize = 0;
-    KUniquePtr<std::uint8_t> _Content;
+    KUniquePtr<std::byte> _Content;
 };
 
 
@@ -131,7 +131,7 @@ KBufferStandard::KBufferStandard(
     SetConstructorStatus(Initialize(Size, false, AllocationTag));
 }
 
-KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse)
+KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::byte>& AllocationToUse)
     : _Content(std::move(AllocationToUse))
 {
     if (_Content)
@@ -147,7 +147,7 @@ KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::uint8_t>& Allocation
 
 ktl::StatusCode
 KBuffer::Create(
-    /* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse,
+    /* [in] */ KUniquePtr<std::byte>& AllocationToUse,
     /* [out] */ KBuffer::SPtr& Buffer,
     /* [in] */ KAllocator& Allocator,
     /* [in] */ std::uint32_t AllocationTag
@@ -439,7 +439,7 @@ KBufferStandard::CopyFrom(
     KInvariant(SourceBuffer.QuerySize() - SourceOffset >= Length);
     if (Length) 
     {
-        KMemCpySafe(_Content.get() + TargetOffset, Length, (std::uint8_t*) SourceBuffer.GetBuffer() + SourceOffset, Length);
+        KMemCpySafe(_Content.get() + TargetOffset, Length, (std::byte*) SourceBuffer.GetBuffer() + SourceOffset, Length);
     }
 }
 
@@ -510,11 +510,11 @@ Return Value:
         return ktl::status::success;
     }
 
-    KUniquePtr<std::uint8_t> newContent(_new(AllocationTag, GetThisAllocator()) std::uint8_t[Size]);
+    KUniquePtr<std::byte> newContent(_new(AllocationTag, GetThisAllocator()) std::byte[Size]);
     if (!newContent) { return ktl::status::insufficient_resources; }
     auto retained = PreserveOldContents ? _Size : 0;
     if (retained) { std::copy_n(_Content.get(), retained, newContent.get()); }
-    std::fill_n(newContent.get() + retained, Size - retained, std::uint8_t{});
+    std::fill_n(newContent.get() + retained, Size - retained, std::byte{});
     _Size = _MaxSize = Size;
     _Content = std::move(newContent);
 

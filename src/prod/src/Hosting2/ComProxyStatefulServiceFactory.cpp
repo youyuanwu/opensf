@@ -18,7 +18,7 @@ using namespace Hosting2;
 ErrorCode ComProxyStatefulServiceFactory::CreateReplica(
     std::wstring const & serviceType,
     std::wstring const & serviceName,
-    std::vector<std::uint8_t> const & initParams,
+    std::vector<std::byte> const & initParams,
     Guid const & partitionId,
     const FABRIC_REPLICA_ID replicaId, 
     Common::ComPointer<IFabricStatefulServiceReplica> & service)
@@ -29,7 +29,7 @@ ErrorCode ComProxyStatefulServiceFactory::CreateReplica(
         serviceType.c_str(),
         serviceName.c_str(),
         static_cast<Win32ULong>(initParams.size()),
-        initParams.data(),
+        reinterpret_cast<unsigned char const *>(initParams.data()),
         partitionId.AsGUID(),
         replicaId,
         comService.InitializationAddress());

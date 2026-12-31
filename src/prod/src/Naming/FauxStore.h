@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Naming
@@ -32,7 +33,7 @@ namespace Naming
 
         bool NameExists(Common::NamingUri const & name);
 
-        bool AddProperty(Common::NamingUri const & name, std::wstring const & prop, ::FABRIC_PROPERTY_TYPE_ID typeId, std::vector<byte> && value, std::wstring const & customTypeId);
+        bool AddProperty(Common::NamingUri const & name, std::wstring const & prop, ::FABRIC_PROPERTY_TYPE_ID typeId, std::vector<std::byte> && value, std::wstring const & customTypeId);
 
         bool RemoveProperty(Common::NamingUri const & name, std::wstring const & prop);
 
@@ -87,7 +88,7 @@ namespace Naming
                 std::wstring const & customTypeId,
                 std::int64_t sequenceNumber,
                 ::FABRIC_PROPERTY_TYPE_ID typeId,
-                std::vector<byte> && propertyValue)
+                std::vector<std::byte> && propertyValue)
                 : Name(name)
                 , CustomTypeId(customTypeId)
                 , SequenceNumber(sequenceNumber)
@@ -100,7 +101,7 @@ namespace Naming
             std::wstring CustomTypeId;
             std::int64_t SequenceNumber;
             ::FABRIC_PROPERTY_TYPE_ID TypeId;
-            std::vector<byte> PropertyValue;
+            std::vector<std::byte> PropertyValue;
         };
 
         bool TryGetProperty(Common::NamingUri const & name, std::wstring const & propName, /* [out] */ PropertyData & propData);

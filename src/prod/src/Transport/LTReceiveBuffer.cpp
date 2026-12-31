@@ -100,12 +100,12 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
 
             // copy frame header
             auto iter = msgBuffers_->begin();
-            ::byte * dest = static_cast<::byte*>(static_cast<void*>(&currentFrame_));
+            std::byte * dest = static_cast<std::byte*>(static_cast<void*>(&currentFrame_));
             std::size_t toCopy = sizeof(LTFrameHeader);
             while (toCopy > 0)
             {
                 std::size_t copyFromCurrentFragment = (iter.fragment_size() <= toCopy) ? iter.fragment_size() : toCopy;
-                auto destLimit = static_cast<::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
+                auto destLimit = static_cast<std::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
 
                 Invariant(destLimit >= 0);
                 Common::CopyBuffer(dest, static_cast<std::size_t>(destLimit), &(*iter),  copyFromCurrentFragment);

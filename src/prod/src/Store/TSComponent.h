@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Store
 {
 #define RETURN_IF_ERROR( error ) \
@@ -80,7 +81,7 @@ namespace Store
 
         std::wstring ToWString(KString::SPtr const &);
         std::wstring ToWString(KUri const &);
-        std::vector<byte> ToByteVector(KBuffer::SPtr const &);
+        std::vector<std::byte> ToByteVector(KBuffer::SPtr const &);
 
     private:
         Common::ErrorCode FromException(Common::StringLiteral const & tag, ktl::Exception const &) const;

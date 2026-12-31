@@ -31,7 +31,7 @@ int main()
         std::vector<ServiceModel::ApplicationAggregatedHealthState> items;
         items.emplace_back(L"fabric:/Worker", FABRIC_HEALTH_STATE_WARNING);
         ServiceModel::QueryResult input(std::move(items));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(Common::FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ServiceModel::QueryResult restored;
         expect(Common::FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -47,7 +47,7 @@ int main()
         items.emplace_back(L"Worker", L"2.1", std::map<std::wstring, std::wstring>{},
             ServiceModel::ApplicationTypeStatus::Available, L"");
         ServiceModel::QueryResult input(std::move(items), std::make_unique<ServiceModel::PagingStatus>(L"next"));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(Common::FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ServiceModel::QueryResult restored;
         expect(Common::FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -66,7 +66,7 @@ int main()
         std::vector<ServiceModel::DeployedServiceManifestQueryResult> manifests;
         manifests.emplace_back(L"Worker", L"activation-7", L"2.1", ServiceModel::DeploymentStatus::Upgrading);
         ServiceModel::QueryResult input(std::move(manifests));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(Common::FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ServiceModel::QueryResult restored;
         expect(Common::FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -82,7 +82,7 @@ int main()
     {
         std::vector<std::wstring> ids{L"Worker_App1", L"Worker_App2"};
         ServiceModel::QueryResult input(std::make_unique<ServiceModel::InternalDeletedApplicationsQueryObject>(ids));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(Common::FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ServiceModel::QueryResult restored;
         expect(Common::FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;

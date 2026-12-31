@@ -63,12 +63,12 @@ int main(int argc, char ** argv)
 
         File file;
         expect(file.TryOpen(path).IsSuccess()) << fatal;
-        std::array<unsigned char, 8> bytes{};
+        std::array<std::byte, 8> bytes{};
         auto read = file.TryRead(bytes.data(), static_cast<int>(bytes.size()));
         file.Close();
         File::Delete(path);
         expect(read == 7);
-        expect(bytes[0] == 'A' && std::memcmp(bytes.data() + 1, data, 6) == 0);
+        expect(bytes[0] == std::byte{'A'} && std::memcmp(bytes.data() + 1, data, 6) == 0);
     };
 
     "DisabledTracesStillReadErrors"_test = []

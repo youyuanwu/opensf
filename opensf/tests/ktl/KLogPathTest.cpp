@@ -2,9 +2,9 @@
 
 import std;
 
-static ktl::StatusCode VerifyRecord(std::uint8_t const* metadata, std::uint32_t size, KIoBuffer::SPtr const& data)
+static ktl::StatusCode VerifyRecord(std::byte const* metadata, std::uint32_t size, KIoBuffer::SPtr const& data)
 {
-    return size == 1 && metadata[0] == 42 && data && data->QuerySize() == 4096
+    return size == 1 && metadata[0] == std::byte{42} && data && data->QuerySize() == 4096
         ? STATUS_SUCCESS : K_STATUS_LOG_STRUCTURE_FAULT;
 }
 
@@ -72,7 +72,7 @@ static void CheckLogPath(KAllocator& allocator)
         KIoBuffer::SPtr data;
         void* bytes;
         KInvariant(ktl::status::succeeded(KBuffer::Create(1, metadata, allocator)));
-        *static_cast<std::uint8_t*>(metadata->GetBuffer()) = 42;
+        *static_cast<std::byte*>(metadata->GetBuffer()) = std::byte{42};
         KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(4096, data, bytes, allocator)));
         std::memset(bytes, 0x5a, 4096);
         write->StartWrite(RvdLogAsn(7), 3, metadata, data, nullptr, done);
@@ -103,8 +103,8 @@ static void CheckLogPath(KAllocator& allocator)
         std::uint64_t version = 0;
         read->StartRead(RvdLogAsn(7), &version, metadata, data, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && version == 3);
-        KInvariant(ktl::status::succeeded(VerifyRecord(static_cast<std::uint8_t*>(metadata->GetBuffer()), metadata->QuerySize(), data)));
-        KInvariant(*static_cast<std::uint8_t const*>(data->First()->GetBuffer()) == 0x5a);
+        KInvariant(ktl::status::succeeded(VerifyRecord(static_cast<std::byte*>(metadata->GetBuffer()), metadata->QuerySize(), data)));
+        KInvariant(*static_cast<std::byte const*>(data->First()->GetBuffer()) == std::byte{0x5a});
     }
     checkAndClose();
     {

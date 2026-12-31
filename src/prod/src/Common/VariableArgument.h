@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <map>
@@ -171,6 +172,7 @@ namespace Common
         VariableArgument(std::uint64_t value);
         VariableArgument(std::uint16_t value);
         VariableArgument(unsigned char value);
+        VariableArgument(std::byte value) : VariableArgument(std::to_integer<unsigned char>(value)) {}
         VariableArgument(std::uint32_t value);
         VariableArgument(LargeInteger const & value);
         VariableArgument(Guid const & value);

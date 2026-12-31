@@ -34,7 +34,7 @@ ServiceFromTemplateDescription::ServiceFromTemplateDescription(
 	std::wstring const & serviceDnsName,
     std::wstring const & serviceTypeName,
     ServicePackageActivationMode::Enum servicePackageActivationMode,
-    std::vector<byte> const & initializationData)
+    std::vector<std::byte> const & initializationData)
     : applicationName_(applicationName)
     , serviceName_(serviceName)
 	, serviceDnsName_(serviceDnsName)
@@ -157,7 +157,7 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
         return error;
     }
 
-    initializationData_ = std::vector<byte>(initializationData, initializationData + initializationDataSize);
+    initializationData_.assign_range(std::as_bytes(std::span(initializationData, initializationDataSize)));
 
     return error;
 }

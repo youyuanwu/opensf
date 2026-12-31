@@ -373,7 +373,7 @@ KXmlParser::RecognizeElement()
     // Allocate local stack
     constexpr auto size = sizeof(StackFrame) * MaxNestedElements;
     static_assert(size <= UINT32_MAX);
-    StackFrame *const stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) std::uint8_t[size];
+    StackFrame *const stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) std::byte[size];
     KFinally([stack]() { _delete(stack); });
 
     if (stack == nullptr)

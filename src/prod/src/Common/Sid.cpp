@@ -279,7 +279,7 @@ ErrorCode BufferedSid::Create(__in PSID pSid, __inout ByteBuffer & buffer)
     ASSERT_IFNOT(Sid::IsValid(pSid), "The specified Sid must be valid.");
 
     UINT sidLength = ::GetLengthSid(pSid);
-    buffer.resize(sidLength, 0);
+    buffer.resize(sidLength);
     PSID pNewSid = GetPSID(buffer);
 
     if (!::CopySid(sidLength, pNewSid, pSid))
@@ -300,7 +300,7 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  __inout ByteBuffer &
 
     SID_NAME_USE accountType;
     DWORD sidLength = SECURITY_MAX_SID_SIZE;
-    buffer.resize(sidLength, 0);
+    buffer.resize(sidLength);
     PSID pSid = GetPSID(buffer);
     DWORD domainLength = MAX_PATH;
     wstring domainName;
@@ -331,7 +331,7 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  __inout ByteBuffer &
 ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  __inout Common::ByteBuffer & buffer)
 {
     DWORD sidLength = SECURITY_MAX_SID_SIZE;
-    buffer.resize(sidLength, 0);
+    buffer.resize(sidLength);
     PSID pSid = GetPSID(buffer);
 
     if (!::CreateWellKnownSid (wellKnownSid, NULL, pSid, &sidLength))
@@ -353,7 +353,7 @@ ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthori
 {
     ASSERT_IF(subAuthority.empty(), "SubAuthorities cannot be empty");
 
-    buffer.resize(SECURITY_MAX_SID_SIZE, 0);
+    buffer.resize(SECURITY_MAX_SID_SIZE);
     PSID pSid = GetPSID(buffer);
 
     auto subAuthoritySize = static_cast<BYTE>(subAuthority.size());
@@ -407,7 +407,7 @@ ErrorCode BufferedSid::GetCurrentUserSid(__out SidUPtr & sid)
 
     ::GetTokenInformation(processToken->Value, TokenUser, nullptr, 0, &length);
   
-    userToken.resize(length, 0);
+    userToken.resize(length);
 
     retval = ::GetTokenInformation(processToken->Value, TokenUser, &userToken.front(), length, &length);
     if(!retval)
@@ -431,7 +431,7 @@ PSID BufferedSid::GetPSID(ByteBuffer const & buffer)
     }
     else
     {
-        auto pByte = const_cast<BYTE*>(buffer.data());
+        auto pByte = const_cast<std::byte*>(buffer.data());
         return reinterpret_cast<PSID>(pByte);
     }
 }

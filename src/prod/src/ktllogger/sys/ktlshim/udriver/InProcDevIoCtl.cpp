@@ -116,9 +116,9 @@ class DevIoControlInprocUser : public DevIoControlUser
             _Retries = 0;
         }
                 
-        std::uint8_t* GetTransferBuffer()
+        std::byte* GetTransferBuffer()
         {
-            return((std::uint8_t*)_TransferKBuffer->GetBuffer());
+            return((std::byte*)_TransferKBuffer->GetBuffer());
         }
 
         std::uint32_t GetTransferBufferSize()
@@ -207,7 +207,7 @@ class DevIoControlInprocKernel : public DevIoControlKernel
         );
 
         void Initialize(
-            /* [in] */ std::uint8_t* Buffer,
+            /* [in] */ std::byte* Buffer,
             /* [in] */ std::uint32_t InBufferSize,
             /* [in] */ std::uint32_t OutBufferSize
         );
@@ -227,7 +227,7 @@ class DevIoControlInprocKernel : public DevIoControlKernel
             return(_OutBufferSize);
         }
         
-        std::uint8_t* GetBuffer() override
+        std::byte* GetBuffer() override
         {
             return(_Buffer);
         }
@@ -235,7 +235,7 @@ class DevIoControlInprocKernel : public DevIoControlKernel
     private:
         std::uint32_t _AllocationTag;
         
-        std::uint8_t* _Buffer;
+        std::byte* _Buffer;
         std::uint32_t _InBufferSize;
         std::uint32_t _OutBufferSize;
         
@@ -594,7 +594,7 @@ DevIoControlInprocKernel::Create(
 
 void
 DevIoControlInprocKernel::Initialize(
-    /* [in] */ std::uint8_t* Buffer,
+    /* [in] */ std::byte* Buffer,
     /* [in] */ std::uint32_t InBufferSize,
     /* [in] */ std::uint32_t OutBufferSize
 )

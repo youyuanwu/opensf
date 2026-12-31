@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "Common/KtlFabricSerializer.h"
 
 namespace Store
@@ -147,7 +148,7 @@ namespace Store
         ILocalStore::EnumerationSPtr const & enumSPtr, 
         /* [out] */ T & result)
     {
-        std::vector<byte> buffer;
+        std::vector<std::byte> buffer;
         Common::ErrorCode error = enumSPtr->CurrentValue(buffer);
         if (error.IsSuccess())
         {

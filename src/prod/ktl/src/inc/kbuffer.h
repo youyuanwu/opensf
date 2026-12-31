@@ -24,6 +24,7 @@ Notes:
 
 #pragma once
 
+#include <cstddef>
 class KBuffer : public KObject<KBuffer>, public KShared<KBuffer> 
 {
     K_FORCE_SHARED_WITH_INHERITANCE(KBuffer);
@@ -82,7 +83,7 @@ public:
     static
     ktl::StatusCode
     Create(
-        /* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse,
+        /* [in] */ KUniquePtr<std::byte>& AllocationToUse,
         /* [out] */ KBuffer::SPtr& Buffer,
         /* [in] */ KAllocator& Allocator,
         /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER

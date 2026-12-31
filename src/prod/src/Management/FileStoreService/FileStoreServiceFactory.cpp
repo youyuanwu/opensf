@@ -251,7 +251,7 @@ void FileStoreServiceFactory::ClusterSecuritySettingUpdateHandler(std::weak_ptr<
 ErrorCode FileStoreServiceFactory::CreateReplica(
     std::wstring const & serviceType,
     Common::NamingUri const & serviceName,
-    std::vector<::byte> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     Common::Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     /* [out] */ Api::IStatefulServiceReplicaPtr & serviceReplica)

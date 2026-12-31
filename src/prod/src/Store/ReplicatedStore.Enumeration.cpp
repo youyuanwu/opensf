@@ -174,7 +174,7 @@ namespace Store
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentKey(buffer); }, 5);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentValue(/* [out] */ std::vector<byte> & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentValue(/* [out] */ std::vector<std::byte> & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentValue(buffer); }, 6);
     }

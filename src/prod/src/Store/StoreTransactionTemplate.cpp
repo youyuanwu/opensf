@@ -310,7 +310,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::InternalReadExact(
 {
     if (!storeError_.IsSuccess()) { return storeError_; }
 
-    std::vector<byte> buffer;
+    std::vector<std::byte> buffer;
     std::int64_t operationLsn = -1;
 
     auto error = this->OnReadExact(type, key, buffer, operationLsn);
@@ -654,7 +654,7 @@ template<>
 ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    /* [out] */ std::vector<byte> & buffer,
+    /* [out] */ std::vector<std::byte> & buffer,
     /* [out] */ std::int64_t & operationLsn) const
 {
 
@@ -665,7 +665,7 @@ template<>
 ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    /* [out] */ std::vector<byte> & buffer,
+    /* [out] */ std::vector<std::byte> & buffer,
     /* [out] */ std::int64_t & operationLsn) const
 {
 

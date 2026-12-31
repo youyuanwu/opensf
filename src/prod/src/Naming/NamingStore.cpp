@@ -151,7 +151,7 @@ namespace Naming
     {
         // TODO: Optimize with GetSequenceNumber API from v2 stack
         //
-        std::vector<byte> unusedBuffer;
+        std::vector<std::byte> unusedBuffer;
         return iReplicatedStore_.ReadExact(txSPtr, type, key, unusedBuffer, result);
     }
 
@@ -454,7 +454,7 @@ namespace Naming
         std::size_t operationIndex,
         /* [out] */ NamePropertyResult & result)
     {
-        std::vector<byte> buffer;
+        std::vector<std::byte> buffer;
         std::int64_t sequenceNumber;
         FILETIME lastModifiedUtc;
         auto error = iReplicatedStore_.ReadExact(txSPtr, storeType, storeKey, buffer, sequenceNumber, lastModifiedUtc);
@@ -665,7 +665,7 @@ namespace Naming
         /* [out] */ T & result,
         /* [out] */ std::int64_t & currentSequenceNumber)
     {
-        std::vector<byte> buffer;
+        std::vector<std::byte> buffer;
         auto error = iReplicatedStore_.ReadExact(txSPtr, type, key, buffer, currentSequenceNumber);
         if (!error.IsSuccess()) { return error; }
 
@@ -681,7 +681,7 @@ namespace Naming
     template <class T>
     ErrorCode NamingStore::ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ T & result)
     {
-        std::vector<byte> buffer;
+        std::vector<std::byte> buffer;
         ErrorCode error = enumSPtr->CurrentValue(buffer);
         if (error.IsSuccess())
         {
@@ -696,7 +696,7 @@ namespace Naming
     template <class T>
     ErrorCode NamingStore::TryInsertRootName(TransactionSPtr const & txSPtr, T nameData, std::wstring const & dataType)
     {
-        std::vector<byte> unusedBuffer;
+        std::vector<std::byte> unusedBuffer;
         std::int64_t nameSequenceNumber = -1;
         auto error = iReplicatedStore_.ReadExact(
             txSPtr, 

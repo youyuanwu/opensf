@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Management/FaultAnalysisService/FaultAnalysisServiceConfig.h"
 namespace Client
@@ -2571,7 +2572,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode Test_EndTestNamespaceManager(
             Common::AsyncOperationSPtr const &,
-            /* [out] */ std::vector<byte> & result);
+            /* [out] */ std::vector<std::byte> & result);
 
     protected:
         Common::ErrorCode OnOpen();

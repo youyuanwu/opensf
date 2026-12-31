@@ -480,8 +480,8 @@ namespace Transport
         expect(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         // Set an incorrect server certificate thumbprint
-        ::byte* hashBuffer = (::byte*)(serverCertThumbprint.Hash());
-        hashBuffer[0] = !hashBuffer[0];
+        std::byte* hashBuffer = (std::byte*)(serverCertThumbprint.Hash());
+        hashBuffer[0] ^= std::byte{1};
         error = clientSecurity.SetRemoteCertThumbprints(serverCertThumbprint.PrimaryToString());
         expect(error.IsSuccess()) << fatal;
         target->Reset();
@@ -960,7 +960,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
+                auto bufUPtr = std::make_unique<std::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -993,7 +993,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
+                auto bufUPtr = std::make_unique<std::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -3173,14 +3173,14 @@ namespace Transport
             data_.reserve(size);
             for (std::uint32_t i = 0; i < size; ++ i)
             {
-                data_.push_back((::byte)i);
+                data_.push_back((std::byte)i);
             }
         }
 
         FABRIC_FIELDS_01(data_);
 
     private:
-        std::vector<::byte> data_;
+        std::vector<std::byte> data_;
     };
 
     void SecureTransportTests::EncryptionTestX509(std::uint32_t outgoingHeaderChunkSize)

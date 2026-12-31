@@ -26,7 +26,7 @@ namespace
             FabricAcl acl;
             expect(FabricAcl::FromPublic(&input, acl).IsSuccess()) << fatal;
 
-            std::vector<std::uint8_t> bytes;
+            std::vector<std::byte> bytes;
             expect(Common::FabricSerializer::Serialize(&acl, bytes).IsSuccess()) << fatal;
             FabricAcl restored;
             expect(Common::FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;

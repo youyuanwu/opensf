@@ -445,7 +445,7 @@ ktl::StatusCode LogicalLogBuffer::SetPosition(/* [in] */ std::int64_t bufferOffs
 
 ktl::StatusCode LogicalLogBuffer::Put(
     /* [out] */ std::uint32_t& bytesWritten,
-    /* [in] */ std::uint8_t const * toWrite,
+    /* [in] */ std::byte const * toWrite,
     /* [in] */ std::uint32_t size)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -476,14 +476,14 @@ ktl::StatusCode LogicalLogBuffer::Put(
 
 ktl::StatusCode LogicalLogBuffer::Put(
     /* [out] */ std::uint32_t& bytesWritten,
-    /* [in] */ std::uint8_t const * buffer,
+    /* [in] */ std::byte const * buffer,
     /* [in] */ std::int32_t offset,
     /* [in] */ std::uint32_t count)
 {
     KAssert(offset >= 0);
     ktl::StatusCode status = STATUS_SUCCESS;
     std::uint32_t done;
-    std::uint8_t const * inPtr = &buffer[offset];
+    std::byte const * inPtr = &buffer[offset];
 
     status = Put(done, inPtr, count);
     if (!ktl::status::succeeded(status))
@@ -504,7 +504,7 @@ ktl::StatusCode LogicalLogBuffer::Put(
 }
 
 ktl::StatusCode LogicalLogBuffer::Get(
-    /* [out] */ std::uint8_t* dest,
+    /* [out] */ std::byte* dest,
     /* [out] */ std::uint32_t& bytesRead,
     /* [in] */ std::uint32_t size)
 {
@@ -532,7 +532,7 @@ ktl::StatusCode LogicalLogBuffer::Get(
 }
 
 ktl::StatusCode LogicalLogBuffer::Get(
-    /* [out] */ std::uint8_t* buffer,
+    /* [out] */ std::byte* buffer,
     /* [out] */ std::uint32_t& bytesRead,
     /* [in] */ std::int32_t offset,
     /* [in] */ std::uint32_t size)
@@ -540,7 +540,7 @@ ktl::StatusCode LogicalLogBuffer::Get(
     KAssert(offset >= 0);
     ktl::StatusCode status = STATUS_SUCCESS;
     std::uint32_t done;
-    std::uint8_t* outPtr = &buffer[offset];
+    std::byte* outPtr = &buffer[offset];
 
     status = Get(outPtr, done, size);
     if (!ktl::status::succeeded(status))

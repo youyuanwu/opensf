@@ -3484,7 +3484,7 @@ Return Value:
 
             std::uint64_t fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
             std::uint64_t targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
-            void* buffer = (void*) ((std::uint8_t*) queue->CurrentRequest->_Buffer + queue->CurrentRequestOffset);
+            void* buffer = (void*) ((std::byte*) queue->CurrentRequest->_Buffer + queue->CurrentRequestOffset);
             std::uint32_t length = queue->CurrentRequest->_Length - queue->CurrentRequestOffset;
             std::uint32_t lengthNotAdded;
 
@@ -3532,7 +3532,7 @@ Return Value:
 
                     std::uint64_t fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
                     std::uint64_t targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
-                    void* buffer = (void*) ((std::uint8_t*) element->GetBuffer() + (queue->CurrentRequestOffset - offset));
+                    void* buffer = (void*) ((std::byte*) element->GetBuffer() + (queue->CurrentRequestOffset - offset));
                     std::uint32_t length = next - queue->CurrentRequestOffset;
                     std::uint32_t lengthNotAdded;
 

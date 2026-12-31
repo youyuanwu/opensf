@@ -83,7 +83,7 @@ FailoverManagerServiceFactory::~FailoverManagerServiceFactory()
 ErrorCode FailoverManagerServiceFactory::CreateReplica(
     std::wstring const & serviceType,
     NamingUri const & serviceName,
-    std::vector<::byte> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     /* [out] */ IStatefulServiceReplicaPtr & replicaResult)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include "Common/ByteBufferTypes.h"
 #include <algorithm>
 #include <map>
@@ -68,14 +70,14 @@ namespace Common
                 WriteBytes( &size, 1 );
             else
             {
-                byte ch = 255;
+                std::uint8_t ch = 255;
                 WriteBytes( &ch, 1 );
                 WriteBytes( &size, 4 );
             }
         }
         size_t ReadLength()
         {
-            byte ch;
+            std::uint8_t ch;
             ReadBytes( &ch, 1 );
             if ( ch < 255 )
                 return ch;
@@ -201,22 +203,22 @@ namespace Common
     };
     
     // Vector of bytes can just be blitted.
-    template < > struct ByteSerializer< std::vector< byte >>
+    template < > struct ByteSerializer< std::vector< std::byte >>
     {
-        typedef std::vector< byte > value_type;
+        typedef std::vector< std::byte > value_type;
 
         template < class ByteStream >
         static void WriteTo( ByteStream& w, value_type const& value )
         {
             w.WriteLength( value.size() );
-            w.WriteBytes( &value[0], value.size() );
+            if (!value.empty()) w.WriteBytes( value.data(), value.size() );
         }
         template < class ByteStream >
         static void ReadFrom( ByteStream& r, value_type & value )
         {
             size_t size = r.ReadLength();
             value.resize( size );
-            r.ReadBytes( &value[0], size );
+            if (size) r.ReadBytes( value.data(), size );
         }
     };
 
@@ -270,27 +272,27 @@ namespace Common
 
     struct ByteVectorWriteStream : public ByteStream< ByteVectorWriteStream >
     {
-        ByteVectorWriteStream( std::vector< byte > & b ) : v_( b ) {}
+        ByteVectorWriteStream( std::vector< std::byte > & b ) : v_( b ) {}
 
         void WriteBytes( void const * buf, size_t size ) 
         {
-            byte const * begin = reinterpret_cast< byte const* >( buf );
+            std::byte const * begin = reinterpret_cast< std::byte const* >( buf );
             v_.insert( v_.end(), begin, begin + size );
         }
     private:
         DENY_COPY_ASSIGNMENT( ByteVectorWriteStream );
 
-        std::vector< byte > & v_;
+        std::vector< std::byte > & v_;
     };
 
     struct ByteVectorReadStream : public ByteStream< ByteVectorReadStream >
     {
-        ByteVectorReadStream(std::span<byte const> bytes) : remaining_(bytes) {}
+        ByteVectorReadStream(std::span<std::byte const> bytes) : remaining_(bytes) {}
 
         void ReadBytes( void * buf, size_t count ) 
         {
             size_t available = std::min(count, remaining_.size());
-            std::copy_n(remaining_.begin(), available, static_cast<byte *>(buf));
+            std::copy_n(remaining_.begin(), available, static_cast<std::byte *>(buf));
             remaining_ = remaining_.subspan(available);
         }
 
@@ -298,7 +300,7 @@ namespace Common
     private:
         DENY_COPY_ASSIGNMENT( ByteVectorReadStream );
 
-        std::span<byte const> remaining_;
+        std::span<std::byte const> remaining_;
     };
 
 }

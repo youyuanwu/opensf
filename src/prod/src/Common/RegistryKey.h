@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -36,7 +37,7 @@ namespace Common
 
         bool SetValue(std::wstring const & name, std::vector<std::wstring> const & value);
 
-        bool SetValue(std::wstring const & name, const unsigned char * value, std::uint32_t valueLen);
+        bool SetValue(std::wstring const & name, std::byte const * value, std::uint32_t valueLen);
 
         bool DeleteValue(std::wstring const & name);
 

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Transport
@@ -29,7 +30,7 @@ namespace Transport
             Common::ByteBuffer2 & encrypted) override;
 
         SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) override;
-        SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
+        SecurityStatus DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted) override;
 
         bool AuthenticateRemoteByClaims() const override;
         bool ShouldPerformClaimsRetrieval() const override;
@@ -77,15 +78,15 @@ namespace Transport
         SecurityStatus CheckClientAuthHeader(/* [in] */ MessageUPtr const & inputMessage);
 
 #ifndef PLATFORM_UNIX
-        SecurityStatus SspiDecrypt(_Inout_ byte* input, ULONG inputLength, _Inout_ SecBuffer buffers[4]);
-        SecurityStatus DecryptMessageHeaders(_Inout_ std::vector<byte> & input, _Out_ ByteBique & output);
+        SecurityStatus SspiDecrypt(_Inout_ std::byte* input, ULONG inputLength, _Inout_ SecBuffer buffers[4]);
+        SecurityStatus DecryptMessageHeaders(_Inout_ std::vector<std::byte> & input, _Out_ ByteBique & output);
         SecurityStatus DecryptMessageBody(_Inout_ MessageUPtr & message);
 
         Common::SfResult GetSslOutputLimit(ULONG inputBytes, _Out_ ULONG & outputLimit);
 
         SecurityStatus WriteSslRecord(
             ULONG dataLength,
-            _Inout_ byte * sslRecord,
+            _Inout_ std::byte * sslRecord,
             _Out_ ULONG & sslRecordSize);
 
         static SecurityStatus TryMatchCertThumbprint(

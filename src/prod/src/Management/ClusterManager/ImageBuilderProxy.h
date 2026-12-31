@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "ImageBuilderProcesses.h"
 
@@ -601,7 +602,7 @@ namespace Management
                 /* [in] */ ServiceModel::ApplicationServiceDescription const & serviceDescription,
                 /* [in] */ Common::NamingUri const & serviceName,
                 /* [out] */ std::vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-                /* [out] */ std::vector<byte> & initData);
+                /* [out] */ std::vector<std::byte> & initData);
                 
             Common::ErrorCode ParseFabricVersion(
                 std::wstring const & code, 

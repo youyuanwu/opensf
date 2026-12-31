@@ -1133,7 +1133,7 @@ namespace Store
             }
 
             std::wstring key;
-            std::vector<byte> bytes;
+            std::vector<std::byte> bytes;
 			FILETIME lastModifiedOnPrimaryUtc;
 
             if (!(error = enumSPtr->CurrentKey(key)).IsSuccess()) { return error; }

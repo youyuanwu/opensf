@@ -451,7 +451,7 @@ public:
     void*
     GetCurrentSegmentAddress(std::uint32_t& RemainingSize)
     {
-        return ((std::uint8_t*)_CurrentElement->GetBuffer()) +
+        return ((std::byte*)_CurrentElement->GetBuffer()) +
                 (_CurrentElementSize - (RemainingSize = _CurrentElementRemainingSize));
     }
 
@@ -659,7 +659,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     }
 
     bufferCursor.SeekTo(FIELD_OFFSET(RvdLogUserRecordHeader, UserMetaData));
-    std::uint8_t* destUserMetaDataPtr = (std::uint8_t*)(*_ResultMetaDataBuffer)->GetBuffer();
+    std::byte* destUserMetaDataPtr = (std::byte*)(*_ResultMetaDataBuffer)->GetBuffer();
     
     while (sizeOfUserMetaData > 0)
     {

@@ -219,7 +219,7 @@ ErrorCode FauxLocalStore::Enumeration::CurrentKey(
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValue(
-    /* [in][out] */ std::vector<::byte> &)
+    /* [in][out] */ std::vector<std::byte> &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }

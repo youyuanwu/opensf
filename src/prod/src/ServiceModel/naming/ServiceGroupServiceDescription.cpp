@@ -56,7 +56,7 @@ namespace Naming
     Common::SfResult ServiceGroupServiceDescription::ProcessServiceDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
         std::uint32_t initializationDataSize = 0;
-        byte* initializationData = nullptr;
+        unsigned char* initializationData = nullptr;
 
         std::set<NamingUri> serviceInstanceNames;
 
@@ -137,10 +137,9 @@ namespace Naming
 
         if (0 != initializationDataSize)
         {
-            serviceGroupDescription_.ServiceGroupInitializationData.insert(
-                serviceGroupDescription_.ServiceGroupInitializationData.begin(), 
-                initializationData,
-                initializationData + initializationDataSize);
+            serviceGroupDescription_.ServiceGroupInitializationData.insert_range(
+                serviceGroupDescription_.ServiceGroupInitializationData.begin(),
+                std::as_bytes(std::span(initializationData, initializationDataSize)));
         }
 
         return Common::HResultValues::Success;
@@ -219,11 +218,9 @@ namespace Naming
         
         if (0 != memberDescription.InitializationDataSize)
         {
-            serviceGroupDescription_.ServiceGroupMemberData[memberIndex].ServiceGroupMemberInitializationData.insert(
+            serviceGroupDescription_.ServiceGroupMemberData[memberIndex].ServiceGroupMemberInitializationData.insert_range(
                 serviceGroupDescription_.ServiceGroupMemberData[memberIndex].ServiceGroupMemberInitializationData.begin(),
-                memberDescription.InitializationData,
-                memberDescription.InitializationData + 
-                memberDescription.InitializationDataSize);
+                std::as_bytes(std::span(memberDescription.InitializationData, memberDescription.InitializationDataSize)));
         }
 
         auto hr = Common::HResultValues::Success;
@@ -308,7 +305,7 @@ namespace Naming
             {
                 FABRIC_STATELESS_SERVICE_DESCRIPTION * statelessServiceDescription = (FABRIC_STATELESS_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 statelessServiceDescription->InitializationDataSize = newInitializationDataSize;
-                statelessServiceDescription->InitializationData = serializedServiceGroupDescription_.data();
+                statelessServiceDescription->InitializationData = reinterpret_cast<unsigned char *>(serializedServiceGroupDescription_.data());
             }
             break;
 
@@ -316,7 +313,7 @@ namespace Naming
             {
                 FABRIC_STATEFUL_SERVICE_DESCRIPTION * statefulServiceDescription = (FABRIC_STATEFUL_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 statefulServiceDescription->InitializationDataSize = newInitializationDataSize;
-                statefulServiceDescription->InitializationData = serializedServiceGroupDescription_.data();
+                statefulServiceDescription->InitializationData = reinterpret_cast<unsigned char *>(serializedServiceGroupDescription_.data());
             }
             break;
         }

@@ -451,7 +451,7 @@ bool RvdLogRecovery::HasValidRecordHeader(
             return(true);
         }
         currentChunkOffset += RvdDiskLogConstants::BlockSize;
-        currentChunkRecord = (RvdLogRecordHeader*)(((std::uint8_t*)currentChunkRecord) + RvdDiskLogConstants::BlockSize);
+        currentChunkRecord = (RvdLogRecordHeader*)(((std::byte*)currentChunkRecord) + RvdDiskLogConstants::BlockSize);
     }
 
     return(false);
@@ -1019,7 +1019,7 @@ RvdLogRecovery::SplitRecordReadComplete(/* [in][optional] */ KAsyncContextBase* 
     union
     {
         RvdLogRecordHeader*     currentRecord;
-        std::uint8_t*                  rawBufferPtr;
+        std::byte*                  rawBufferPtr;
     };
 
     currentRecord = (RvdLogRecordHeader*)_SplitReadBuffer->GetBuffer();
@@ -1119,12 +1119,12 @@ RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
     /* [in][out] */ std::uint32_t& ChunkIoBufferPositionHint,
     /* [in][out] */ std::uint32_t& ChunkIoBufferSize,
     /* [in][out] */ std::uint32_t& InElementOffset,
-    /* [in][out] */ std::uint8_t*& InElementPointer
+    /* [in][out] */ std::byte*& InElementPointer
     )
 {
     if ((InElementOffset + SkipOffset) >= ChunkIoBufferSize)
     {       
-        InElementPointer = (std::uint8_t*)ChunkIoBuffer.GetContiguousPointer(ChunkIoBufferElementHint,
+        InElementPointer = (std::byte*)ChunkIoBuffer.GetContiguousPointer(ChunkIoBufferElementHint,
                                                                       ChunkIoBufferPositionHint,
                                                                       ChunkOffset, sizeof(RvdLogRecordHeader));
         InElementOffset = (std::uint32_t)((std::uintptr_t)InElementPointer - (std::uintptr_t)ChunkIoBufferElementHint->GetBuffer());
@@ -1162,7 +1162,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
     std::uint32_t                   currentChunkIoBufferPositionHint = 0;
     std::uint32_t                   chunkIoBufferSize = currentChunkIoBufferElementHint->QuerySize();
     std::uint32_t                   inElementOffset = 0;
-    std::uint8_t*                  inElementPointer = (std::uint8_t*)currentChunkIoBufferElementHint->GetBuffer();
+    std::byte*                  inElementPointer = (std::byte*)currentChunkIoBufferElementHint->GetBuffer();
     currentChunkRecord = GetCurrentChunkRecordHeader(*_IoBuffer0, currentChunkOffset, 0,
                                                      currentChunkIoBufferElementHint,
                                                      currentChunkIoBufferPositionHint,
@@ -1283,7 +1283,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
                 std::uint64_t savedChksum = currentChunkRecord->ThisBlockChecksum;
                 currentChunkRecord->ThisBlockChecksum = 0;
                 std::uint64_t partialChksum = KChecksum::Crc64(
-                    ((std::uint8_t*)currentChunkRecord) + sizeof(currentChunkRecord->LsnChksumBlock),
+                    ((std::byte*)currentChunkRecord) + sizeof(currentChunkRecord->LsnChksumBlock),
                     sizeToCheckSum - sizeof(currentChunkRecord->LsnChksumBlock));
 
                 currentChunkRecord->ThisBlockChecksum = savedChksum;
@@ -1584,7 +1584,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
         // We did a split read - build a single memory continous buffer under _IoBuffer0 for the sake
         // of simplicity.
         KIoBufferElement::SPtr      b;
-        std::uint8_t*                      bPtr;
+        std::byte*                      bPtr;
 
         // Hint to prefast
 
@@ -1703,7 +1703,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
 
                 currentOffset += recordSize;
                 nextExpectedLsn = nextExpectedLsn.Get() + recordSize;
-                currentRecord = (RvdLogRecordHeader*)(((std::uint8_t*)currentRecord) + recordSize);
+                currentRecord = (RvdLogRecordHeader*)(((std::byte*)currentRecord) + recordSize);
                 continue;
             }
         }
@@ -1717,7 +1717,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
 
         currentOffset += RvdDiskLogConstants::BlockSize;
         nextExpectedLsn = nextExpectedLsn.Get() + RvdDiskLogConstants::BlockSize;
-        currentRecord = (RvdLogRecordHeader*)(((std::uint8_t*)currentRecord) + RvdDiskLogConstants::BlockSize);
+        currentRecord = (RvdLogRecordHeader*)(((std::byte*)currentRecord) + RvdDiskLogConstants::BlockSize);
     }
 
     if (foundValidRecord)
@@ -1885,7 +1885,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(/* [in][optional] */ KAsyncContextB
                 metatdataSize = userRecordHeader->MetaDataSize
                                     - (sizeof(RvdLogUserRecordHeader) - sizeof(RvdLogRecordHeader));
 
-                ioBufferPtr = ((std::uint8_t*)userRecordHeader) + userRecordHeader->ThisHeaderSize;
+                ioBufferPtr = ((std::byte*)userRecordHeader) + userRecordHeader->ThisHeaderSize;
                 userRecordsAsn = userRecordHeader->Asn;
                 userRecordsAsnVersion = userRecordHeader->AsnVersion;
             }
@@ -2699,7 +2699,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
         KMemCpySafe(bPtr, be->QuerySize(), _IoBuffer0->First()->GetBuffer(), _IoBuffer0->QuerySize());
         KMemCpySafe(
-            ((std::uint8_t*)bPtr) + _IoBuffer0->QuerySize(),
+            ((std::byte*)bPtr) + _IoBuffer0->QuerySize(),
             be->QuerySize() - _IoBuffer0->QuerySize(), 
             _IoBuffer1->First()->GetBuffer(), 
             _IoBuffer1->QuerySize());
@@ -2710,7 +2710,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             KInvariant(_IoBuffer2->QueryNumberOfIoBufferElements() == 1);
             KAssert((_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize() + _IoBuffer2->QuerySize()) <= _TotalSizeToRead);
             KMemCpySafe(
-                ((std::uint8_t*)bPtr) + _IoBuffer0->QuerySize() + _IoBuffer1->QuerySize(),
+                ((std::byte*)bPtr) + _IoBuffer0->QuerySize() + _IoBuffer1->QuerySize(),
                 be->QuerySize() - (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()),
                 _IoBuffer2->First()->GetBuffer(), 
                 _IoBuffer2->QuerySize());
@@ -3231,7 +3231,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                 userRecord->AsnVersion,
                 &userRecord->UserMetaData[0],
                 userRecord->MetaDataSize - (sizeof(RvdLogUserRecordHeader) - sizeof(RvdLogRecordHeader)),
-                ((std::uint8_t*)userRecord) + userRecord->ThisHeaderSize,
+                ((std::byte*)userRecord) + userRecord->ThisHeaderSize,
                 recordHeader->IoBufferSize);
 
             if (!isValid)

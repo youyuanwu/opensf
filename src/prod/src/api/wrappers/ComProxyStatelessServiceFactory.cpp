@@ -32,7 +32,7 @@ ComProxyStatelessServiceFactory::~ComProxyStatelessServiceFactory()
 ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     std::wstring const & serviceType,
     std::wstring const & serviceName,
-    std::vector<::byte> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
     /* [out] */ IStatelessServiceInstancePtr & )
@@ -44,7 +44,7 @@ ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
         serviceType.c_str(),
         serviceName.c_str(),
         (ULONG)initializationData.size(),
-        initializationData.data(),
+        reinterpret_cast<unsigned char const *>(initializationData.data()),
         partitionId.AsGUID(),
         instanceId,
         comService.InitializationAddress());

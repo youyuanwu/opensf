@@ -1,17 +1,13 @@
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
 
-#ifndef __RPCNDR_H__
-typedef unsigned char byte;
-#endif
-
 namespace Common
 {
-    using ::byte;
-    using ByteBuffer = std::vector<unsigned char>;
+    using ByteBuffer = std::vector<std::byte>;
     using ByteBufferUPtr = std::unique_ptr<ByteBuffer>;
     using ByteBufferSPtr = std::shared_ptr<ByteBuffer>;
 

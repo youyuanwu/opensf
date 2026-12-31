@@ -11,7 +11,7 @@ namespace opensf::os
 {
     namespace
     {
-        using net_buffer = std::unique_ptr<BYTE, decltype(&::NetApiBufferFree)>;
+        using net_buffer = std::unique_ptr<std::byte, decltype(&::NetApiBufferFree)>;
 
         std::expected<std::wstring, std::error_code> account_name(std::string const & name)
         {
@@ -29,10 +29,10 @@ namespace opensf::os
         }
     }
 
-    std::expected<bool, std::error_code> token_membership(void * token, std::span<std::uint8_t const> sid)
+    std::expected<bool, std::error_code> token_membership(void * token, std::span<std::byte const> sid)
     {
         BOOL member;
-        if (!::CheckTokenMembership(token, const_cast<std::uint8_t *>(sid.data()), &member))
+        if (!::CheckTokenMembership(token, const_cast<std::byte *>(sid.data()), &member))
             return std::unexpected(windows::last_error());
         return member == TRUE;
     }

@@ -102,7 +102,7 @@ public:
         std::wstring && key,
         DateTime fileTime,
         DateTime fileTimeOnPrimary,
-        std::vector<byte> && value,
+        std::vector<std::byte> && value,
         bool isDelete)
         : metadata_(std::make_shared<StoreItemMetadata>(
             lsn,
@@ -111,17 +111,17 @@ public:
             fileTime,
             fileTimeOnPrimary,
             value.size()))
-        , value_(std::forward<std::vector<byte>>(value))
+        , value_(std::forward<std::vector<std::byte>>(value))
         , isDelete_(isDelete)
     {
     }
 
     StoreItem(
         std::shared_ptr<StoreItemMetadata> const & metadata,
-        std::vector<byte> && value,
+        std::vector<std::byte> && value,
         bool isDelete)
         : metadata_(metadata)
-        , value_(std::forward<std::vector<byte>>(value))
+        , value_(std::forward<std::vector<std::byte>>(value))
         , isDelete_(isDelete)
     {
     }
@@ -134,11 +134,11 @@ public:
     DateTime GetLastModifiedUtc() const { return metadata_->GetLastModifiedUtc(); }
     DateTime GetLastModifiedOnPrimaryUtc() const { return metadata_->GetLastModifiedOnPrimaryUtc(); }
     std::size_t GetValueSize() const { return metadata_->GetValueSize(); }
-    std::vector<byte> const & GetValue() const { return value_; }
+    std::vector<std::byte> const & GetValue() const { return value_; }
 
     std::wstring TakeType() { return metadata_->TakeType(); }
     std::wstring TakeKey() { return metadata_->TakeKey(); }
-    std::vector<byte> TakeValue() { return std::move(value_); }
+    std::vector<std::byte> TakeValue() { return std::move(value_); }
 
     bool IsDelete() const { return isDelete_; }
 
@@ -160,7 +160,7 @@ public:
 
 private:
     std::shared_ptr<StoreItemMetadata> metadata_;
-    std::vector<byte> value_;
+    std::vector<std::byte> value_;
     bool isDelete_;
 };
 
@@ -373,7 +373,7 @@ public:
             return error;
         }
 
-        std::vector<byte> value;
+        std::vector<std::byte> value;
         error = enumSPtr_->CurrentValue(value);
         if (!error.IsSuccess()) 
         { 
@@ -820,7 +820,7 @@ ErrorCode ReplicatedStore::NotificationManager::NotifyReplication(
             std::wstring(it->Key),
             DateTime::Now(),
             it->GetLastModifiedOnPrimaryUtcAsDateTime(),
-            std::vector<byte>(it->Bytes),
+            std::vector<std::byte>(it->Bytes),
             isDelete);
 
         items.push_back(std::move(sPtr));

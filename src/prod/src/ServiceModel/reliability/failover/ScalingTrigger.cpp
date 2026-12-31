@@ -48,7 +48,7 @@ void ScalingTrigger::WriteTo(TextWriter & w, FormatOptions const&) const
 Common::SfStatus ScalingTrigger::GetTypeInformation(
     /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::byte const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }

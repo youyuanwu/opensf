@@ -275,11 +275,11 @@ std::uint64_t CRC64::ToCRC64(
    /* [in] */ std::uint32_t offset,
    /* [in] */ std::uint32_t count)
 {
-   return CRC64::ToCRC64(static_cast<std::uint8_t const *>(buffer.GetBuffer()), offset, count);
+   return CRC64::ToCRC64(static_cast<std::byte const *>(buffer.GetBuffer()), offset, count);
 }
 
 std::uint64_t CRC64::ToCRC64(
-    /* [in] */ std::uint8_t const value[],
+    /* [in] */ std::byte const value[],
     /* [in] */ std::uint32_t offset,
     /* [in] */ std::uint32_t count)
 {
@@ -287,7 +287,7 @@ std::uint64_t CRC64::ToCRC64(
 
     for (std::uint32_t i = offset; i < offset + count; i++)
     {
-        std::uint64_t tableIndex = (static_cast<std::uint64_t>(crc >> 56) ^ value[i]) & 0xff;
+        std::uint64_t tableIndex = ((crc >> 56) ^ std::to_integer<std::uint64_t>(value[i])) & 0xff;
         crc = Crc64Table[tableIndex] ^ (crc << 8);
     }
 
@@ -309,8 +309,8 @@ std::uint64_t CRC64::ToCRC64(
         for (std::uint32_t byteIndex = 0; byteIndex < bufferCSPtr->QuerySize(); byteIndex++)
         {
             void const * rawBuffer = bufferCSPtr->GetBuffer();
-            std::uint8_t const * byteBuffer = static_cast<std::uint8_t const *>(rawBuffer);
-            std::uint64_t tableIndex = (static_cast<std::uint64_t>(crc >> 56) ^ byteBuffer[byteIndex]) & 0xff;
+            std::byte const * byteBuffer = static_cast<std::byte const *>(rawBuffer);
+            std::uint64_t tableIndex = ((crc >> 56) ^ std::to_integer<std::uint64_t>(byteBuffer[byteIndex])) & 0xff;
             crc = Crc64Table[tableIndex] ^ (crc << 8);
         }
     }
@@ -336,8 +336,8 @@ std::uint64_t CRC64::ToCRC64(
             KBuffer::CSPtr bufferCSPtr = (*operationDataCSPtr)[bufferIndex];
             for (std::uint32_t byteIndex = 0; byteIndex < bufferCSPtr->QuerySize(); byteIndex++)
             {
-                std::uint8_t const * byteBuffer = static_cast<std::uint8_t const *>(bufferCSPtr->GetBuffer());
-                std::uint64_t tableIndex = (static_cast<std::uint64_t>(crc >> 56) ^ byteBuffer[byteIndex]) & 0xff;
+                std::byte const * byteBuffer = static_cast<std::byte const *>(bufferCSPtr->GetBuffer());
+                std::uint64_t tableIndex = ((crc >> 56) ^ std::to_integer<std::uint64_t>(byteBuffer[byteIndex])) & 0xff;
                 crc = Crc64Table[tableIndex] ^ (crc << 8);
             }
         }

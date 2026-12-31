@@ -107,18 +107,18 @@ namespace Common
     {
     public:
         atomic_address() = default;
-        explicit atomic_address(void * value) : value_(static_cast<unsigned char *>(value)) {}
+        explicit atomic_address(void * value) : value_(static_cast<std::byte *>(value)) {}
 
         bool is_lock_free() const volatile { return value_.is_lock_free(); }
-        void store(void * value) volatile { value_.store(static_cast<unsigned char *>(value)); }
+        void store(void * value) volatile { value_.store(static_cast<std::byte *>(value)); }
         void * load() const volatile { return value_.load(); }
-        void * exchange(void * value) volatile { return value_.exchange(static_cast<unsigned char *>(value)); }
+        void * exchange(void * value) volatile { return value_.exchange(static_cast<std::byte *>(value)); }
         void * fetch_add(std::ptrdiff_t offset) volatile { return value_.fetch_add(offset); }
         void * fetch_sub(std::ptrdiff_t offset) volatile { return value_.fetch_sub(offset); }
         void fence(memory_order order) const volatile { detail::atomic_fence(order); }
 
     private:
-        std::atomic<unsigned char *> value_{nullptr};
+        std::atomic<std::byte *> value_{nullptr};
     };
 
     class atomic_long : public detail::atomic_integer<std::int32_t>

@@ -137,7 +137,7 @@ namespace Common
         expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip2, error).c_str()) << fatal;
 
         std::size_t bufferSize = 64 * 1024;
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         buffer.resize(bufferSize);
 
         Win32ULong bytesRead = 0;

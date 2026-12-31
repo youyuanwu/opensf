@@ -2380,7 +2380,7 @@ public:
         std::wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         std::wstring const & serviceName,
-        std::vector<std::uint8_t> const & initializationData,
+        std::vector<std::byte> const & initializationData,
         Guid const & partitionId,
         std::int64_t & instanceId,
         AsyncCallback const & callback,
@@ -2485,7 +2485,7 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<std::uint8_t> const initializationData_;
+    std::vector<std::byte> const initializationData_;
     Common::Guid const partitionId_;
     std::int64_t instanceId_;
     Common::ComPointer<IFabricStatelessServiceInstance> statelessService_;
@@ -2506,7 +2506,7 @@ public:
         std::wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         std::wstring const & serviceName,
-        std::vector<std::uint8_t> const & initializationData,
+        std::vector<std::byte> const & initializationData,
         Guid const & partitionId,
         std::int64_t & replicaId,
         AsyncCallback const & callback,
@@ -2611,7 +2611,7 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<std::uint8_t> const initializationData_;
+    std::vector<std::byte> const initializationData_;
     Common::Guid const partitionId_;
     std::int64_t replicaId_;
     Common::ComPointer<IFabricStatefulServiceReplica> statefulService_;
@@ -2856,7 +2856,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     std::wstring const & serviceName,
-    std::vector<std::uint8_t> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     Guid const & partitionId,
     std::int64_t instanceId,
     AsyncCallback const & callback,
@@ -2889,7 +2889,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     std::wstring const & serviceName,
-    std::vector<std::uint8_t> const & initializationData,
+    std::vector<std::byte> const & initializationData,
     Guid const & partitionId,
     std::int64_t replicaId,
     AsyncCallback const & callback,

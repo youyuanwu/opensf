@@ -555,7 +555,7 @@ Common::ErrorCode CryptoUtility::SignMessage(
     /* [out] */ ByteBuffer & signedMessage)
 {
     return SignMessage(
-        (BYTE const*)message.c_str(),
+        (std::byte const*)message.c_str(),
         message.size() * sizeof(wchar_t),
         opensf::win32::Sha1RsaOid,
         certContext,
@@ -563,7 +563,7 @@ Common::ErrorCode CryptoUtility::SignMessage(
 }
 
 ErrorCode CryptoUtility::SignMessage(
-    BYTE const* inputBuffer,
+    std::byte const* inputBuffer,
     std::size_t inputSize,
     char const* algOID,
     CertContextUPtr const & certContext,
@@ -603,7 +603,7 @@ ErrorCode CryptoUtility::SignMessage(
     signParameters.pvHashAuxInfo = NULL;
     signParameters.rgAuthAttr = NULL;
 
-    const BYTE* messageArray[] = { inputBuffer };
+    const BYTE* messageArray[] = { reinterpret_cast<BYTE const *>(inputBuffer) };
     DWORD messageSizeArray[1];
     messageSizeArray[0] = inputSizeUInt;
 
@@ -636,7 +636,7 @@ ErrorCode CryptoUtility::SignMessage(
         1,
         messageArray,
         messageSizeArray,
-        signedMessage.data(),
+        reinterpret_cast<BYTE *>(signedMessage.data()),
         &signedMessageSize))
     {
         auto error = ErrorCode::FromWin32Error();
@@ -1401,7 +1401,7 @@ ErrorCode CryptoUtility::DecryptText(std::wstring const & encryptedText, X509Sto
     DWORD decryptedMessageSize;
     if (!CryptDecryptMessage(
         &decryptParams,
-        byteBuffer.data(),
+        reinterpret_cast<BYTE const *>(byteBuffer.data()),
         (DWORD)byteBuffer.size(),
         NULL,
         &decryptedMessageSize,
@@ -1420,9 +1420,9 @@ ErrorCode CryptoUtility::DecryptText(std::wstring const & encryptedText, X509Sto
     ByteBuffer decryptedMessageBuffer(decryptedMessageSize);
     if (!CryptDecryptMessage(
         &decryptParams,
-        byteBuffer.data(),
+        reinterpret_cast<BYTE const *>(byteBuffer.data()),
         (DWORD)byteBuffer.size(),
-        decryptedMessageBuffer.data(),
+        reinterpret_cast<BYTE *>(decryptedMessageBuffer.data()),
         &decryptedMessageSize,
         NULL))
     {
@@ -1453,7 +1453,7 @@ std::wstring & encryptedText)
 {
   std::vector<PCCertContext> recipientCertificates;
   recipientCertificates.push_back(certContext);
-  const BYTE * byteBuffer = reinterpret_cast<const BYTE *>(plainText.c_str());
+  auto byteBuffer = reinterpret_cast<std::byte const *>(plainText.data());
   DWORD plainTextSize = (DWORD)plainText.size() * sizeof(WCHAR);
   ByteBuffer plainTextBuffer(byteBuffer, byteBuffer + plainTextSize);
   return LinuxCryptUtil().Pkcs7Encrypt(recipientCertificates, plainTextBuffer, encryptedText);
@@ -1508,7 +1508,7 @@ std::wstring & encryptedText)
         recipientCertificateArray,
         reinterpret_cast<const BYTE *>(plainText.c_str()),
         (DWORD)plainText.size() * sizeof(WCHAR),
-        cipherTextBuffer.data(),
+        reinterpret_cast<BYTE *>(cipherTextBuffer.data()),
         &cipherTextSize))
     {
         error = ErrorCode::FromWin32Error();
@@ -1628,17 +1628,17 @@ void CryptoUtility::Base64StringToBytes(std::wstring const& encodedString, ByteB
     std::size_t indexLength = encodedString.size();
     std::size_t i = 0, j = 0;
     int index = 0;
-    BYTE array_4[4], array_3[3];
+    std::uint8_t array_4[4], array_3[3];
 
     while (indexLength-- && encodedString[index] != '=' && IsBase64(encodedString[index]))
     {
-        array_4[i++] = static_cast<BYTE>(encodedString[index]);
+        array_4[i++] = static_cast<std::uint8_t>(encodedString[index]);
         index++;
         if (i == 4)
         {
             for (i = 0; i < 4; i++)
             {
-                array_4[i] = static_cast<BYTE>(BASE64_CHARS.find(array_4[i]));
+                array_4[i] = static_cast<std::uint8_t>(BASE64_CHARS.find(array_4[i]));
             }
 
             array_3[0] = (array_4[0] << 2) + ((array_4[1] & 0x30) >> 4);
@@ -1647,7 +1647,7 @@ void CryptoUtility::Base64StringToBytes(std::wstring const& encodedString, ByteB
 
             for (i = 0; (i < 3); i++)
             {
-                decodedBytes.push_back(array_3[i]);
+                decodedBytes.push_back(std::byte{array_3[i]});
             }
 
             i = 0;
@@ -1663,7 +1663,7 @@ void CryptoUtility::Base64StringToBytes(std::wstring const& encodedString, ByteB
 
         for (j = 0; j < 4; j++)
         {
-            array_4[j] = static_cast<BYTE>(BASE64_CHARS.find(array_4[j]));
+            array_4[j] = static_cast<std::uint8_t>(BASE64_CHARS.find(array_4[j]));
         }
         array_3[0] = (array_4[0] << 2) + ((array_4[1] & 0x30) >> 4);
         array_3[1] = ((array_4[1] & 0xf) << 4) + ((array_4[2] & 0x3c) >> 2);
@@ -1671,20 +1671,20 @@ void CryptoUtility::Base64StringToBytes(std::wstring const& encodedString, ByteB
 
         for (j = 0; (j < i - 1); j++)
         {
-            decodedBytes.push_back(array_3[j]);
+            decodedBytes.push_back(std::byte{array_3[j]});
         }
     }
 }
 
-std::wstring CryptoUtility::BytesToBase64String(BYTE const* bytesToEncode, unsigned int length) {
+std::wstring CryptoUtility::BytesToBase64String(std::byte const* bytesToEncode, unsigned int length) {
     std::wstring encodedString;
     int i = 0, j = 0;
-    BYTE array_3[3];
-    BYTE array_4[4];
+    std::uint8_t array_3[3];
+    std::uint8_t array_4[4];
 
     while (length--)
     {
-        array_3[i++] = *(bytesToEncode++);
+        array_3[i++] = std::to_integer<std::uint8_t>(*bytesToEncode++);
         if (i == 3)
         {
             array_4[0] = (array_3[0] & 0xfc) >> 2;
@@ -1800,7 +1800,7 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
                 }
             }
 
-            std::unique_ptr<BYTE[]> buffer(new BYTE[size]);
+            std::unique_ptr<std::byte[]> buffer(new std::byte[size]);
             success = CryptDecodeObjectEx(
                 X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
                 certExt->pszObjId,
@@ -1966,7 +1966,7 @@ ErrorCode CryptoUtility::GetCertificate(std::wstring const & certFilePath, CertC
 
     PCCertContext contextPtr = ::CertCreateCertificateContext(
         X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-        buffer.data(),
+        reinterpret_cast<BYTE const *>(buffer.data()),
         (DWORD)buffer.size());
 
     if (!contextPtr)
@@ -3062,7 +3062,7 @@ ErrorCode CryptoUtility::CreateCertFromKey(
 
     PCCertContext contextPtr  = ::CertCreateCertificateContext(
         X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-        buffer.data(),
+        reinterpret_cast<BYTE const *>(buffer.data()),
         (DWORD)buffer.size());
 
     ErrorCode error;
@@ -3138,7 +3138,7 @@ ErrorCode CryptoUtility::ImportCertKey(std::wstring const& keyContainerName, std
 
     if (!::CryptImportKey(
         hProv,
-        keyBuffer.data(),
+        reinterpret_cast<BYTE const *>(keyBuffer.data()),
         (DWORD)keyBuffer.size(),
         0,
         CRYPT_EXPORTABLE,
@@ -3240,7 +3240,7 @@ ErrorCode CryptoUtility::GenerateExportableKey(std::wstring const& keyContainerN
         0,
         PRIVATEKEYBLOB,
         0,
-        keyBlob.data(),
+        reinterpret_cast<BYTE *>(keyBlob.data()),
         &dwBlobLen))
     {
         auto error = ErrorCode::FromWin32Error();

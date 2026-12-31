@@ -118,11 +118,11 @@ namespace Common
         return Sample();
     }
 
-    void Random::NextBytes(std::vector<unsigned char> & buffer)
+    void Random::NextBytes(std::vector<std::byte> & buffer)
     {
         for ( size_t i = 0; i < buffer.size(); ++i )
         {
-            buffer[i] = static_cast<unsigned char>(Next(Byte_MaxValue));
+            buffer[i] = static_cast<std::byte>(Next(Byte_MaxValue));
         }
     }
 

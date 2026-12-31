@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <climits>
 #include <vector>
 
@@ -54,7 +55,7 @@ namespace Common
         /// <returns> A double [0..1) </returns>
         virtual double NextDouble();
 
-        virtual void NextBytes(std::vector<unsigned char> & buffer);
+        virtual void NextBytes(std::vector<std::byte> & buffer);
 
     protected:
 

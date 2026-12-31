@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <cstddef>
+#include <vector>
 
 namespace Api
 {
@@ -15,7 +18,7 @@ namespace Api
         virtual Common::ErrorCode CreateReplica(
             std::wstring const & serviceType,
             Common::NamingUri const & serviceName,
-            std::vector<byte> const & initializationData, 
+            std::vector<std::byte> const & initializationData,
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId,
             /* [out] */ IStatefulServiceReplicaPtr & serviceReplica) = 0;

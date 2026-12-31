@@ -126,7 +126,7 @@ class KBitmap : public KObject<KBitmap> {
 
         K_DENY_COPY(KBitmap);
 
-        std::uint8_t* _Buffer;
+        std::byte* _Buffer;
         std::uint32_t _BufferSize;
         std::uint32_t _Bits;
 

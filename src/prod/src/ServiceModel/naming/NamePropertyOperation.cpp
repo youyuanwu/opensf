@@ -46,7 +46,7 @@ namespace Naming
         NamePropertyOperationType::Enum operationType,
         std::wstring const & propertyName,
         ::FABRIC_PROPERTY_TYPE_ID propertyTypeId,
-        std::vector<byte> && value)
+        std::vector<std::byte> && value)
         : operationType_(operationType)
         , propertyName_(propertyName)
         , propertyTypeId_(propertyTypeId)
@@ -61,7 +61,7 @@ namespace Naming
         NamePropertyOperationType::Enum operationType,
         std::wstring const & propertyName,
         ::FABRIC_PROPERTY_TYPE_ID propertyTypeId,
-        std::vector<byte> && value,
+        std::vector<std::byte> && value,
         std::wstring && customTypeId)
         : operationType_(operationType)
         , propertyName_(propertyName)

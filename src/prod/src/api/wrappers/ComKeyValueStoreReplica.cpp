@@ -590,7 +590,7 @@ HRESULT ComKeyValueStoreReplica::Add(
         GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
-        value);
+        reinterpret_cast<std::byte const *>(value));
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -653,7 +653,7 @@ HRESULT ComKeyValueStoreReplica::Update(
         GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
-        value,
+        reinterpret_cast<std::byte const *>(value),
         checkSequenceNumber);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
@@ -1086,7 +1086,7 @@ HRESULT ComKeyValueStoreReplica::TryAdd(
         GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
-        value,
+        reinterpret_cast<std::byte const *>(value),
         internalAdded);
 
     *added = internalAdded;
@@ -1159,7 +1159,7 @@ HRESULT ComKeyValueStoreReplica::TryUpdate(
         GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
-        value,
+        reinterpret_cast<std::byte const *>(value),
         checkSequenceNumber,
         internalExists);
 

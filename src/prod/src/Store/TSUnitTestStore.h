@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "ktllogger/KtlLoggerPointers.h"
 
@@ -44,14 +45,14 @@ namespace Store
             /* [in] */ TransactionSPtr const & tx,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & keyStart,
-            /* [out] */ std::vector<byte> & value,
+            /* [out] */ std::vector<std::byte> & value,
             /* [out] */ std::int64_t & operationLsn) override;
 
         virtual Common::ErrorCode ReadExact(
             /* [in] */ TransactionSPtr const & tx,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & keyStart,
-            /* [out] */ std::vector<byte> & value,
+            /* [out] */ std::vector<std::byte> & value,
             /* [out] */ std::int64_t & operationLsn,
             /* [out] */ FILETIME & lastModified) override;
 

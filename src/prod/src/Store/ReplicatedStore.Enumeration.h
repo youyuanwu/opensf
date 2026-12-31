@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Store
@@ -28,7 +29,7 @@ namespace Store
         virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(/* [out] */ FILETIME & fileTime);
         virtual Common::ErrorCode CurrentType(/* [out] */ std::wstring & buffer);
         virtual Common::ErrorCode CurrentKey(/* [out] */ std::wstring & buffer);
-        virtual Common::ErrorCode CurrentValue(/* [out] */ std::vector<byte> & buffer);
+        virtual Common::ErrorCode CurrentValue(/* [out] */ std::vector<std::byte> & buffer);
         virtual Common::ErrorCode CurrentValueSize(/* [out] */ size_t & size);
 
     private:

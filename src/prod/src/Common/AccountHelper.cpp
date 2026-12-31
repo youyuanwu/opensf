@@ -304,7 +304,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     // append a shortened expiration time (4 characters).
     //
 
-    unsigned char const * hash = thumbprint->Hash();
+    std::byte const * hash = thumbprint->Hash();
     std::uint32_t hashSizeInBytes = thumbprint->HashSizeInBytes();
     const unsigned int maxConvertByteCount = 12;
     ASSERT_IFNOT(hashSizeInBytes >= maxConvertByteCount, "GenerateUserAcountName: the certificate thumbprint has less than {0} bytes, can't create account name", maxConvertByteCount);
@@ -358,7 +358,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     }
 
     // Add the chars for the ticks since baseline, using only the last 3 BYTES.
-    unsigned char const* expiryBytes = reinterpret_cast<unsigned char const*>(&minSinceBaseline);
+    std::byte const* expiryBytes = reinterpret_cast<std::byte const*>(&minSinceBaseline);
     std::wstring expiryStr = CryptoUtility::BytesToBase64String(expiryBytes + 1, 3);
     userName.append(expiryStr);
 
@@ -389,14 +389,14 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
     // for each replaced 0 add another 255 at the end.
     //
 
-    unsigned char const * hash = thumbprint->Hash();
+    std::byte const * hash = thumbprint->Hash();
     std::uint32_t hashSizeInBytes = thumbprint->HashSizeInBytes();
 
     // First, find out how many 0 entries we have in the hash, to know the final size of the BYTE *.
     std::uint32_t bytesToReplace = 0;
     for (std::uint32_t i = 0; i < hashSizeInBytes; ++i)
     {
-        if(*(hash + i) == 0)
+        if (hash[i] == std::byte{})
         {
             ++bytesToReplace;
         }
@@ -413,7 +413,7 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         sizeInBytes += charSize - charReminder;
     }
 
-    auto userNameData = new unsigned char[sizeInBytes];
+    auto userNameData = new std::byte[sizeInBytes];
 
     if (bytesToReplace > 0)
     {
@@ -423,9 +423,9 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         memcpy(userNameData, hash, hashSizeInBytes);
         for (std::uint32_t i = 0; i < hashSizeInBytes; ++i)
         {
-            if (*(userNameData + i) == 0)
+            if (userNameData[i] == std::byte{})
             {
-                *(userNameData + i) = encodeByte;
+                userNameData[i] = std::byte{encodeByte};
             }
         }
     }
@@ -442,7 +442,7 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         bytesToReplace);
 
     std::wstring userName(reinterpret_cast<wchar_t*>(userNameData), charCount);
-    delete userNameData;
+    delete[] userNameData;
 
     return userName;
 }
@@ -512,7 +512,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         [](ResourceHolder<ByteBuffer> * thisPtr)
     {
 #ifdef PLATFORM_UNIX
-        if (!thisPtr->Value.empty()) ::explicit_bzero(const_cast<unsigned char *>(thisPtr->Value.data()), thisPtr->Value.size());
+        if (!thisPtr->Value.empty()) ::explicit_bzero(const_cast<std::byte *>(thisPtr->Value.data()), thisPtr->Value.size());
 #else
         SecureZeroMemory((void *)thisPtr->Value.data(), thisPtr->Value.size());
 #endif
@@ -578,7 +578,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         CryptDestroyHash(thisPtr->Value);
     });
 
-    if(!CryptHashData(hHash, signedMessageBufferHolder.Value.data(), static_cast<DWORD>(signedMessageBufferHolder.Value.size()), 0))
+    if(!CryptHashData(hHash, reinterpret_cast<BYTE const *>(signedMessageBufferHolder.Value.data()), static_cast<DWORD>(signedMessageBufferHolder.Value.size()), 0))
     {
         errorCode = ErrorCode::FromWin32Error();
         TraceWarning(
@@ -675,8 +675,8 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     }
 
     ASSERT_IF(dataSize == 0, "dataSize should be set to a positive value");
-    std::vector<BYTE> hashedData(dataSize);
-    if(!CryptGetHashParam(hHmacHash, HP_HASHVAL, hashedData.data(), &dataSize, 0))
+    std::vector<std::byte> hashedData(dataSize);
+    if(!CryptGetHashParam(hHmacHash, HP_HASHVAL, reinterpret_cast<BYTE *>(hashedData.data()), &dataSize, 0))
     {
         Common::Assert::CodingError("Unable to retrieve hash value from the crypt framework, error: {0}", ErrorCode::FromWin32Error());
     }
@@ -739,11 +739,11 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(std::wstring c
         result = CryptGetHashParam(hHash, HP_HASHSIZE, (BYTE *)&dataSize, &dataSizeLength, 0);
     }
 
-    std::vector<BYTE> hashedData(dataSize);
+    std::vector<std::byte> hashedData(dataSize);
     if(result)
     {
         ASSERT_IF(dataSize == 0, "dataSize should be set to a positive value");
-        result = CryptGetHashParam(hHash, HP_HASHVAL, hashedData.data(), &dataSize, 0);
+        result = CryptGetHashParam(hHash, HP_HASHVAL, reinterpret_cast<BYTE *>(hashedData.data()), &dataSize, 0);
         if(!result)
         {
             Common::Assert::CodingError("Unable to retrieve hash value from the crypt framework");

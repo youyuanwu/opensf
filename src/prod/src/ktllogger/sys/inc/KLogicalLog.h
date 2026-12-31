@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 //
 // Handy macros
 //
@@ -143,7 +144,7 @@ class KLogicalLogInformation
         }
 
         
-        std::uint8_t* dataPtr;
+        std::byte* dataPtr;
         std::uint32_t dataSize;
 
         if (IoDataOffset < KLogicalLogInformation::FixedMetadataSize)
@@ -152,7 +153,7 @@ class KLogicalLogInformation
             // First block to calculate is part of the metadata
             // block
             //
-            dataPtr = (std::uint8_t*)StreamBlockHdr + sizeof(KLogicalLogInformation::StreamBlockHeader);
+            dataPtr = (std::byte*)StreamBlockHdr + sizeof(KLogicalLogInformation::StreamBlockHeader);
             dataSize = FixedMetadataSize - IoDataOffset;
 
             if (dataSize > totalDataSize)
@@ -175,7 +176,7 @@ class KLogicalLogInformation
              ioBufferElement = IoData.Next(*ioBufferElement))
         {
             IoDataOffset = IoDataOffset - KLogicalLogInformation::FixedMetadataSize;
-            dataPtr = (std::uint8_t*)ioBufferElement->GetBuffer() + IoDataOffset;
+            dataPtr = (std::byte*)ioBufferElement->GetBuffer() + IoDataOffset;
             dataSize = ioBufferElement->QuerySize() - IoDataOffset;
 
             if (dataSize > totalDataSize)
@@ -268,7 +269,7 @@ class KLogicalLogInformation
     //     buffer into data buffer.
     //
     static ktl::StatusCode FindLogicalLogHeaders(
-        /* [in] */ std::uint8_t* MetadataBuffer,
+        /* [in] */ std::byte* MetadataBuffer,
         /* [in] */ KIoBuffer& IoBuffer,
         /* [in] */ std::uint32_t ReservedMetadataSize,
         /* [out] */ KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
@@ -278,7 +279,7 @@ class KLogicalLogInformation
     )
     {
         ktl::StatusCode status = STATUS_SUCCESS;
-        std::uint8_t* p = MetadataBuffer;
+        std::byte* p = MetadataBuffer;
         std::uint32_t totalDataSpace;
 
         StreamBlockHeader = NULL;
@@ -313,7 +314,7 @@ class KLogicalLogInformation
                 return(STATUS_INVALID_PARAMETER);
             }
 
-            p = (std::uint8_t*)IoBuffer.First()->GetBuffer();
+            p = (std::byte*)IoBuffer.First()->GetBuffer();
             StreamBlockHeader = (KLogicalLogInformation::StreamBlockHeader*)(p +
                                                     (MetadataHeader->OffsetToStreamHeader - KLogicalLogInformation::FixedMetadataSize));
         }
@@ -353,7 +354,7 @@ class KLogicalLogInformation
     {
         ktl::StatusCode status;
         
-        status = FindLogicalLogHeaders((std::uint8_t*)MetadataBuffer->GetBuffer(),
+        status = FindLogicalLogHeaders((std::byte*)MetadataBuffer->GetBuffer(),
                               IoBuffer,
                               ReservedMetadataSize,
                               MetadataHeader,
@@ -377,7 +378,7 @@ class KLogicalLogInformation
     {
         ktl::StatusCode status;
         
-        status = FindLogicalLogHeaders((std::uint8_t*)(MetadataBuffer->GetBuffer()) - CoreLoggerOffset,
+        status = FindLogicalLogHeaders((std::byte*)(MetadataBuffer->GetBuffer()) - CoreLoggerOffset,
                               IoBuffer,
                               ReservedMetadataSize + CoreLoggerOffset,
                               MetadataHeader,
@@ -390,7 +391,7 @@ class KLogicalLogInformation
 
 
     static ktl::StatusCode FindLogicalLogHeadersWithCoreLoggerOffset(
-        /* [in] */ std::uint8_t* MetadataBuffer,
+        /* [in] */ std::byte* MetadataBuffer,
         /* [in] */ std::uint32_t CoreLoggerOffset,
         /* [in] */ KIoBuffer& IoBuffer,
         /* [in] */ std::uint32_t ReservedMetadataSize,
@@ -666,7 +667,7 @@ class LLRecordObject : public KObject<LLRecordObject>
             );
 
         bool CopyFrom(
-            /* [in] */ std::uint8_t*& Source,
+            /* [in] */ std::byte*& Source,
             /* [in] */ std::uint32_t& SourceOffset,
             /* [in] */ std::uint32_t& NumberOfBytes
             );
@@ -728,7 +729,7 @@ class LLRecordObject : public KObject<LLRecordObject>
             return(_IoBuffer.RawPtr());
         }
 
-        std::uint8_t* GetMetadataBuffer()
+        std::byte* GetMetadataBuffer()
         {
             return(_MetadataBuffer);
         }
@@ -836,7 +837,7 @@ class LLRecordObject : public KObject<LLRecordObject>
         std::uint32_t _HeaderSkipOffset;
         std::uint32_t _CoreLoggerOverhead;
         std::uint32_t _TotalOverhead;
-        std::uint8_t* _MetadataBuffer;
+        std::byte* _MetadataBuffer;
         std::uint32_t _MetadataBufferSize;
         KIoBuffer::SPtr _IoBuffer;
 
@@ -848,7 +849,7 @@ class LLRecordObject : public KObject<LLRecordObject>
         //
         // Used for destination of copy
         //
-        std::uint8_t* _MetadataBufferPtr;
+        std::byte* _MetadataBufferPtr;
         std::uint32_t _MetadataBufferSizeLeft;
         std::uint32_t _IoBufferOffset;
         std::uint32_t _IoBufferSizeLeft;
@@ -907,7 +908,7 @@ class KtlLogVerify
         
         static ktl::StatusCode
         VerifyRecordCallback(
-            /* [in][byte_count(MetaDataBufferSize)] */ std::uint8_t const *const MetaDataBuffer,
+            /* [in][byte_count(MetaDataBufferSize)] */ std::byte const *const MetaDataBuffer,
             /* [in] */ std::uint32_t MetaDataBufferSize,
             /* [in] */ const KIoBuffer::SPtr& IoBuffer
             );                      

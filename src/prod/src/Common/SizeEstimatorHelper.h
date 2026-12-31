@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -124,7 +125,7 @@ namespace Common
             return 0;
         }
 
-        static size_t EvaluateDynamicSize(std::vector<unsigned char> const & value)
+        static size_t EvaluateDynamicSize(std::vector<std::byte> const & value)
         {
             return value.size();
         }

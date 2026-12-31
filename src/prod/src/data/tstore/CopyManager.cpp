@@ -81,7 +81,7 @@ ktl::Awaitable<std::uint32_t> CopyManager::ProcessCopyOperationAsync(/* [in] */ 
     STORE_ASSERT(dataSPtr->QuerySize() > 0, "OperationData buffer is empty");
     
     // The last byte indicates the operation type.
-    unsigned char* buffer = static_cast<unsigned char *>(dataSPtr->GetBuffer());
+    std::byte* buffer = static_cast<std::byte *>(dataSPtr->GetBuffer());
     StoreCopyOperation::Enum operation = static_cast<StoreCopyOperation::Enum>(buffer[dataSPtr->QuerySize() - 1]);
 
     // Create a buffer with all the data except the last byte
@@ -661,7 +661,7 @@ ktl::Awaitable<KBlockFile::SPtr> CopyManager::OpenFileAsync(/* [in] */ KStringVi
 
 std::uint32_t CopyManager::GetULONG32(/* [in] */ KBuffer & buffer, /* [in] */ std::uint32_t offsetBytes)
 {
-    unsigned char* data = static_cast<unsigned char *>(buffer.GetBuffer());
+    std::byte* data = static_cast<std::byte *>(buffer.GetBuffer());
     void* valueAddress = static_cast<void *>(&data[offsetBytes]);
     std::uint32_t* valuePtr = static_cast<std::uint32_t *>(valueAddress);
     return *valuePtr;

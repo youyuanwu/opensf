@@ -132,7 +132,7 @@ namespace FailoverManagerUnitTest
 
             auto serviceType = std::make_shared<ServiceType>(typeId, applicationEntry);
             auto serviceInfo = std::make_unique<ServiceInfo>(
-                ServiceDescription(serviceName, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>()),
+                ServiceDescription(serviceName, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<std::byte>()),
                 serviceType,
                 FABRIC_INVALID_SEQUENCE_NUMBER,
                 false);

@@ -566,7 +566,7 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 
     if (InitializationData)
     {
-        serviceDescription.put_InitializationData(std::vector<byte>(*InitializationData));
+        serviceDescription.put_InitializationData(std::vector<std::byte>(*InitializationData));
         isUpdated = true;
     }
 
@@ -755,8 +755,8 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
 
     if (shouldUpdateInitData)
     {
-        updateDescription->InitializationData = std::make_shared<std::vector<byte>>(target.get_InitializationData());
-        rollbackUpdateDescription->InitializationData = std::make_shared<std::vector<byte>>(active.get_InitializationData());
+        updateDescription->InitializationData = std::make_shared<std::vector<std::byte>>(target.get_InitializationData());
+        rollbackUpdateDescription->InitializationData = std::make_shared<std::vector<std::byte>>(active.get_InitializationData());
     }
 
     if (active.get_ScalingPolicies() != target.get_ScalingPolicies())

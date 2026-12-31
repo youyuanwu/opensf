@@ -5,6 +5,7 @@
 
 #pragma once 
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Naming
@@ -35,12 +36,12 @@ namespace Naming
 
         void AddPutPropertyOperation(
             std::wstring const & name, 
-            std::vector<byte> && value, 
+            std::vector<std::byte> && value,
             ::FABRIC_PROPERTY_TYPE_ID typeId);
 
         void AddPutCustomPropertyOperation(
             std::wstring const & name, 
-            std::vector<byte> && value, 
+            std::vector<std::byte> && value,
             ::FABRIC_PROPERTY_TYPE_ID typeId, 
             std::wstring && customTypeId);
 
@@ -51,7 +52,7 @@ namespace Naming
 
         void AddCheckValuePropertyOperation(
             std::wstring const & name, 
-            std::vector<byte> && value, 
+            std::vector<std::byte> && value,
             ::FABRIC_PROPERTY_TYPE_ID typeId);
 
         bool IsReadonly() const;

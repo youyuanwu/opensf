@@ -72,7 +72,6 @@ export namespace ServiceModel
 
 export namespace Reliability
 {
-    using ::byte;
     using ::Reliability::AddRemoveIncrementalNamedPartitionScalingMechanism;
     using ::Reliability::ApplicationCapacityDescription;
     using ::Reliability::ApplicationMetricDescription;

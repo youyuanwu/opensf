@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
+#include <cstddef>
 #include "Common/Win32Types.h"
 
 namespace Api
@@ -33,7 +34,7 @@ namespace Api
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value) = 0;
+            const std::byte * value) = 0;
 
         virtual Common::ErrorCode Remove(
             ITransactionBasePtr const & transaction,
@@ -44,7 +45,7 @@ namespace Api
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value,
+            const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber) = 0;
 
         virtual Common::ErrorCode Get(
@@ -56,7 +57,7 @@ namespace Api
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value,
+            const std::byte * value,
             /* [out] */ bool & added) = 0;
 
         virtual Common::ErrorCode TryRemove(
@@ -69,7 +70,7 @@ namespace Api
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value,
+            const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
             /* [out] */ bool & exists) = 0;
 

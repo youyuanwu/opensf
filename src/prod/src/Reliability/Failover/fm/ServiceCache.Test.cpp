@@ -100,7 +100,7 @@ namespace FailoverManagerUnitTest
                         0, // ScaleoutCount
                         std::vector<ServiceLoadMetricDescription>(),
                         0, // DefaultMoveCost
-                        std::vector<::byte>());
+                        std::vector<std::byte>());
 
                     std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
                     consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(Guid::NewGuid()));
@@ -172,7 +172,7 @@ namespace FailoverManagerUnitTest
                         0, // ScaleoutCount
                         std::vector<ServiceLoadMetricDescription>(),
                         0, // DefaultMoveCost
-                        std::vector<::byte>());
+                        std::vector<std::byte>());
 
                     std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
                     consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(Guid::NewGuid()));

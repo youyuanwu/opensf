@@ -157,7 +157,7 @@ ErrorCode GetTcpPortOwnerInfoImpl(
         return ErrorCode::FromWin32Error(getSizeErr);
     }
 
-    std::vector<byte> buffer;
+    std::vector<std::byte> buffer;
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);

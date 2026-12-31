@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Transport
 {
     class ListenSocket
@@ -38,7 +39,7 @@ namespace Transport
         virtual void OnComplete(PTP_CALLBACK_INSTANCE, Common::ErrorCode const & error, ULONG_PTR) override;
 
         Common::ThreadpoolIo io_;
-        byte connectData_[Common::Socket::MIN_ACCEPTEX_BUFFER_SIZE];
+        std::byte connectData_[Common::Socket::MIN_ACCEPTEX_BUFFER_SIZE];
 #endif
     };
 }

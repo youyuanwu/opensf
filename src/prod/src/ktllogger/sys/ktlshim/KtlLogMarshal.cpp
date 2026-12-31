@@ -41,7 +41,7 @@ RequestMarshaller::SetWriteIndex(
             {
                 return(status);
             }
-            _Buffer = (std::uint8_t*)_KBuffer->GetBuffer();
+            _Buffer = (std::byte*)_KBuffer->GetBuffer();
             _MaxIndex = newSize;
         }
     }
@@ -53,7 +53,7 @@ RequestMarshaller::SetWriteIndex(
 
 ktl::StatusCode
 RequestMarshaller::WriteBytes(
-    /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+    /* [in][byte_count(ByteCount)] */ std::byte* Bytes,
     /* [in] */ std::uint32_t ByteCount,
     /* [in] */ std::uint32_t Alignment
 )
@@ -90,7 +90,7 @@ RequestMarshaller::WriteBytes(
     
     if (ktl::status::succeeded(status) && (nextWriteIndex <= _MaxIndex))
     {
-        std::uint8_t* destination = static_cast<std::uint8_t*>(_Buffer) + (oldWriteIndex + alignmentNeeded);
+        std::byte* destination = static_cast<std::byte*>(_Buffer) + (oldWriteIndex + alignmentNeeded);
         KMemCpySafe(destination, _MaxIndex - (oldWriteIndex + alignmentNeeded), Bytes, ByteCount);
     }
     
@@ -116,7 +116,7 @@ RequestMarshaller::WriteKBuffer(
             return(status);
         }
 
-        status = WriteBytes((std::uint8_t*)Buffer->GetBuffer(),
+        status = WriteBytes((std::byte*)Buffer->GetBuffer(),
                             Buffer->QuerySize(),
                             sizeof(std::uint64_t));
     } else {
@@ -306,7 +306,7 @@ RequestMarshaller::WriteString(
             return(status);
         }
 
-        status = WriteBytes((std::uint8_t*)((void*)(*String)),
+        status = WriteBytes((std::byte*)((void*)(*String)),
                             String->LengthInBytes(),
                             sizeof(opensf::utf16::code_unit));
 
@@ -345,7 +345,7 @@ RequestMarshaller::SetReadIndex(
 }
 
 ktl::StatusCode RequestMarshaller::ReadBytes(
-    /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+    /* [in][byte_count(ByteCount)] */ std::byte* Bytes,
     /* [in] */ std::uint32_t ByteCount,
     /* [in] */ std::uint32_t Alignment
 )
@@ -371,7 +371,7 @@ ktl::StatusCode RequestMarshaller::ReadBytes(
 
     _ReadIndex += alignmentNeeded;
 
-    std::uint8_t* source = static_cast<std::uint8_t*>(_Buffer) + _ReadIndex;
+    std::byte* source = static_cast<std::byte*>(_Buffer) + _ReadIndex;
     KMemCpySafe(Bytes, bytesLeft, source, ByteCount);
 
     _ReadIndex += ByteCount;
@@ -386,7 +386,7 @@ RequestMarshaller::ReadObjectTypeAndId(
 {
     ktl::StatusCode status;
 
-    status = ReadBytes((std::uint8_t*)(&ObjectTypeAndId),
+    status = ReadBytes((std::byte*)(&ObjectTypeAndId),
                        sizeof(ObjectTypeAndId),
                        sizeof(std::int64_t));
 
@@ -419,7 +419,7 @@ RequestMarshaller::ReadKBuffer(
             return(status);
         }
 
-        status = ReadBytes((std::uint8_t*)Buffer->GetBuffer(),
+        status = ReadBytes((std::byte*)Buffer->GetBuffer(),
                            bufferSize,
                            sizeof(std::uint64_t));
         if (! ktl::status::succeeded(status))
@@ -688,7 +688,7 @@ RequestMarshaller::ReadString(
         }
 
 
-        status = ReadBytes((std::uint8_t*)((void*)*String),
+        status = ReadBytes((std::byte*)((void*)*String),
                            length * sizeof(opensf::utf16::code_unit),
                            sizeof(opensf::utf16::code_unit));
         if (! ktl::status::succeeded(status))

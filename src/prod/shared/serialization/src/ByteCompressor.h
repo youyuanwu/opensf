@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <math.h>
 
 #define MAX_COMPRESSION_SIZE(typeSize)     ((typeSize * 8 + 6) / 7)   /*ceiling of (typeSize * 8 / 7)*/
@@ -17,21 +18,21 @@ class ByteCompressor
 public:
 
     template <class T>
-    static std::uint32_t CompressValue(T value, std::uint8_t * buffer, bool isSigned);
+    static std::uint32_t CompressValue(T value, std::byte * buffer, bool isSigned);
     
     template <class T>
     static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, /* [out] */ T& value, bool signedRead);
 };
 
 template <class T>
-std::uint32_t ByteCompressor::CompressValue(T value, /* [out][byte_count(MAX_COMPRESSION_SIZE(sizeof(T)))] */ std::uint8_t * buffer, bool isSigned)
+std::uint32_t ByteCompressor::CompressValue(T value, /* [out][byte_count(MAX_COMPRESSION_SIZE(sizeof(T)))] */ std::byte * buffer, bool isSigned)
 {
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
     std::uint32_t index = Size - 1;
 
     if (value == 0)
     {
-        buffer[index] = 0;
+        buffer[index] = std::byte{};
         return 0;
     }
 
@@ -54,7 +55,7 @@ std::uint32_t ByteCompressor::CompressValue(T value, /* [out][byte_count(MAX_COM
             b |= MASK_MOREDATA;
         }
         
-        buffer[index] = b;            
+        buffer[index] = std::byte{b};
         isFirst = false;
         --index;          
 
@@ -125,7 +126,7 @@ class SignedByteCompressor
 public:
 
     template <class T>
-    static std::uint32_t Compress(T t, std::uint8_t * buffer)
+    static std::uint32_t Compress(T t, std::byte * buffer)
     {
         // Don't compress BOOL, CHAR, UCHAR
         static_assert(sizeof(T) >= 2, "Values under 2 bytes cannot be compressed");
@@ -145,7 +146,7 @@ class UnsignedByteCompressor
 public:
 
     template <class T>
-    static std::uint32_t Compress(T t, std::uint8_t * buffer)
+    static std::uint32_t Compress(T t, std::byte * buffer)
     {
         // Don't compress BOOL, CHAR, UCHAR
         static_assert(sizeof(T) >= 2, "Values under 2 bytes cannot be compressed");

@@ -1289,7 +1289,7 @@ KDiskBlockDevice::CachedReadContext::ContinueRoutine(
 
                 size = ioBufferElement->QuerySize();
 
-                KMemCpySafe((std::uint8_t*)buffer + offset, _Length - offset, ioBufferElement->GetBuffer(), size);
+                KMemCpySafe((std::byte*)buffer + offset, _Length - offset, ioBufferElement->GetBuffer(), size);
 
                 offset += size;
             }

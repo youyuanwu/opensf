@@ -13,7 +13,7 @@ import std;
 import opensf.common.formatting;
 import opensf.store.config;
 
-namespace Store { using ::byte; }
+namespace Store { using std::byte; }
 #include "MigrationSettings.h"
 #include "MigrationInitData.h"
 
@@ -47,12 +47,12 @@ MigrationInitData::MigrationInitData()
 { 
 }
 
-ErrorCode MigrationInitData::FromBytes(std::vector<byte> const & buffer)
+ErrorCode MigrationInitData::FromBytes(std::vector<std::byte> const & buffer)
 {
-    return FabricSerializer::Deserialize(*this, const_cast<std::vector<byte>&>(buffer));
+    return FabricSerializer::Deserialize(*this, const_cast<std::vector<std::byte>&>(buffer));
 }
 
-ErrorCode MigrationInitData::ToBytes(/* [out] */ std::vector<byte> & buffer)
+ErrorCode MigrationInitData::ToBytes(/* [out] */ std::vector<std::byte> & buffer)
 {
     return FabricSerializer::Serialize(this, buffer);
 }

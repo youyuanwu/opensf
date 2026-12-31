@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Hosting2
 {
     class ComProxyStatefulServiceFactory
@@ -20,7 +21,7 @@ namespace Hosting2
         Common::ErrorCode CreateReplica(
             std::wstring const & serviceType, 
             std::wstring const & serviceName, 
-            std::vector<byte> const & initParams, 
+            std::vector<std::byte> const & initParams,
             Common::Guid const & partitionId,
             const FABRIC_REPLICA_ID replicaId, 
             Common::ComPointer<IFabricStatefulServiceReplica> & service);

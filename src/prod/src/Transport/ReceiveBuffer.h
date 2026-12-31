@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Transport
@@ -30,13 +31,13 @@ namespace Transport
         TcpConnection* const connectionPtr_;
         std::uint64_t receiveCount_ = 0;
         std::uint64_t receivedByteTotal_ = 0;
-        Common::bique<byte> receiveQueue_;
-        Common::bique<byte>* msgBuffers_;
+        Common::bique<std::byte> receiveQueue_;
+        Common::bique<std::byte>* msgBuffers_;
         Buffers buffers_;
         std::uint32_t currentFrameMissing_ = 0;
         bool haveFrameHeader_ = false;
         bool firstFrameHeaderSaved_ = false;
 
-        Common::bique<byte> decrypted_;
+        Common::bique<std::byte> decrypted_;
     };
 }

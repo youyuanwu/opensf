@@ -1028,7 +1028,7 @@ DomNode::WalkGraph(GraphWalker Walker)
     // Allocate local stack
     // BUG: RLH: possible overflow
     StackFrame *const   stack = (StackFrame*)_new(KTL_TAG_DOM, GetThisAllocator())
-                                                 std::uint8_t[sizeof(StackFrame) * KXmlParser::MaxNestedElements];
+                                                 std::byte[sizeof(StackFrame) * KXmlParser::MaxNestedElements];
                         KFinally([stack]() {_delete(stack); });
 
     if (stack == nullptr)
@@ -3314,7 +3314,7 @@ UnicodeOutputStreamImp::GuaranteeSpace(std::uint32_t WCSizeNeeded)
 __inline void*
 UnicodeOutputStreamImp::NextBufferAddr()
 {
-    return (std::uint8_t*)(_Buffer->GetBuffer()) + _NextOffset;
+    return (std::byte*)(_Buffer->GetBuffer()) + _NextOffset;
 }
 
 __inline ktl::StatusCode

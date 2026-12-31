@@ -2452,7 +2452,7 @@ ktl::StatusCode OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
             // able to use the IO buffer up to the last 4K since we
             // know that will not change.
             //
-            std::uint8_t* oldMetadataBuffer = _LLDestination.GetMetadataBuffer();
+            std::byte* oldMetadataBuffer = _LLDestination.GetMetadataBuffer();
             std::uint32_t oldMetadataSize = _LLDestination.GetMetadataBufferSize();
             KBuffer::SPtr metadataBuffer;
             status = KBuffer::Create(oldMetadataSize, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());

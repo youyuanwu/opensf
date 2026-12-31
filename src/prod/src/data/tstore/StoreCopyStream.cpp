@@ -393,8 +393,8 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageCompleteAsync()
         auto status = KBuffer::Create(sizeof(unsigned char), operationDataBufferSPtr, GetThisAllocator());
         Diagnostics::Validate(status);
 
-        unsigned char* data = static_cast<unsigned char *>(operationDataBufferSPtr->GetBuffer());
-        *data = StoreCopyOperation::Enum::Complete;
+        std::byte* data = static_cast<std::byte *>(operationDataBufferSPtr->GetBuffer());
+        *data = static_cast<std::byte>(StoreCopyOperation::Enum::Complete);
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCompleted(
             traceComponent_->PartitionId,
@@ -563,8 +563,8 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     if (bytesRead > 0)
     {
         // Send the partial table file operation data
-        unsigned char* data = static_cast<unsigned char *>(copyDataBufferSPtr_->GetBuffer());
-        data[bytesRead] = writeMarker;
+        std::byte* data = static_cast<std::byte *>(copyDataBufferSPtr_->GetBuffer());
+        data[bytesRead] = std::byte{writeMarker};
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkWrite(
             traceComponent_->PartitionId,
@@ -596,8 +596,8 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     status = KBuffer::Create(sizeof(unsigned char), operationDataBufferSPtr, GetThisAllocator());
     Diagnostics::Validate(status);
 
-    unsigned char* data = static_cast<unsigned char *>(operationDataBufferSPtr->GetBuffer());
-    *data = endMarker;
+    std::byte* data = static_cast<std::byte *>(operationDataBufferSPtr->GetBuffer());
+    *data = std::byte{endMarker};
 
     StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkEnd(
         traceComponent_->PartitionId,

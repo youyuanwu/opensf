@@ -24,7 +24,7 @@ namespace
 
         "MessageBuffers/HeaderlessMessageKeepsBorrowedBody"_test = []
         {
-            std::uint8_t data[]{1, 2, 3};
+            std::byte data[]{std::byte{1}, std::byte{2}, std::byte{3}};
             Common::ComPointer<IFabricTransportMessage> wrapper;
             expect(ComFabricTransportMessage::Create(
                 MakeMessage({{data, sizeof(data)}}), wrapper.InitializationAddress()) == S_OK) << fatal;
@@ -41,7 +41,7 @@ namespace
         "MessageBuffers/RejectOversizedBodyBeforeCopy"_test = []
         {
             // Only the descriptors are inspected; neither conversion should read the advertised bytes.
-            std::uint8_t data = 0;
+            std::byte data{};
             auto source = MakeMessage({{&data, UINT32_MAX}, {&data, 1}});
             Common::ComPointer<IFabricServiceCommunicationMessage> flattened;
             auto hr = ComFabricServiceCommunicationMessage::Create(source, flattened.InitializationAddress());
@@ -58,7 +58,7 @@ namespace
 
         "MessageBuffers/RejectHeaderLongerThanBody"_test = []
         {
-            std::uint8_t data[]{1, 2};
+            std::byte data[]{std::byte{1}, std::byte{2}};
             auto source = MakeMessage({{data, sizeof(data)}});
             source->Headers.Add(FabricTransportMessageHeader{3});
             Common::ComPointer<IFabricTransportMessage> wrapper;

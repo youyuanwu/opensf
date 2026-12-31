@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #ifdef PLATFORM_UNIX
 #include <span>
 #include <sys/uio.h>
@@ -22,7 +23,7 @@ namespace Transport
     inline iovec ToSendDescriptor(ConstBuffer buffer)
     {
         // writev shares iovec with readv but does not modify the payload.
-        return {const_cast<unsigned char*>(buffer.data()), buffer.size()};
+        return {const_cast<std::byte*>(buffer.data()), buffer.size()};
     }
 
     inline iovec ToReceiveDescriptor(MutableBuffer buffer)
@@ -41,7 +42,7 @@ namespace Transport
         {
             CODING_ERROR_ASSERT(!buffers.empty());
             auto & first = buffers.front();
-            first.iov_base = static_cast<unsigned char*>(first.iov_base) + sent;
+            first.iov_base = static_cast<std::byte*>(first.iov_base) + sent;
             first.iov_len -= sent;
         }
         return buffers;

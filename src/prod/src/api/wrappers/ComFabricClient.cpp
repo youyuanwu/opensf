@@ -4682,7 +4682,7 @@ public:
             return FABRIC_E_VALUE_TOO_LARGE;
         }
 
-        data_ = std::vector<::byte>(data, data + dataLength);
+        data_.assign_range(std::as_bytes(std::span(data, dataLength)));
         typeId_ = propertyType;
         return S_OK;
     }
@@ -4989,7 +4989,7 @@ public:
                 auto op = reinterpret_cast<FABRIC_PUT_PROPERTY_OPERATION*>(operation.Value);
                 if (op == NULL) { return E_POINTER; }
 
-                std::vector<::byte> data;
+                std::vector<std::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
@@ -5048,7 +5048,7 @@ public:
                     return E_INVALIDARG;
                 }
 
-                std::vector<::byte> data;
+                std::vector<std::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
@@ -5077,7 +5077,7 @@ public:
                     return E_INVALIDARG;
                 }
 
-                std::vector<::byte> data;
+                std::vector<std::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
@@ -5099,7 +5099,7 @@ public:
     static HRESULT GetOperationBytes(
         FABRIC_PROPERTY_TYPE_ID propertyTypeId,
         void * propertyValue,
-        /* [out] */ std::vector<::byte> & bytes)
+        /* [out] */ std::vector<std::byte> & bytes)
     {
         BYTE * data = NULL;
         ULONG dataLength = 0;
@@ -5144,7 +5144,7 @@ public:
             return E_INVALIDARG;
         }
 
-        bytes = std::vector<::byte>(data, data + dataLength);
+        bytes.assign_range(std::as_bytes(std::span(data, dataLength)));
         return S_OK;
     }
 

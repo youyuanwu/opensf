@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -237,7 +238,7 @@ namespace Reliability
 
                         entityMap_.perfCounters_.CommitsPerSecond.Increment();
 
-                        std::vector<::byte> bytes;
+                        std::vector<std::byte> bytes;
                         auto error = Serialize(bytes);
                         if (!error.IsSuccess())
                         {
@@ -367,7 +368,7 @@ namespace Reliability
                         }
                     }
 
-                    Common::ErrorCode Serialize(/* [out] */ std::vector<::byte> & bytes)
+                    Common::ErrorCode Serialize(/* [out] */ std::vector<std::byte> & bytes)
                     {
                         T const * item = commitDescription_.Data.get();
                         switch (commitDescription_.Type.StoreOperationType)

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Data
 {
     namespace Utilities
@@ -20,7 +21,7 @@ namespace Data
                 /* [in] */ std::uint32_t count);
 
             static std::uint64_t ToCRC64(
-                /* [in] */ std::uint8_t const value[],
+                /* [in] */ std::byte const value[],
                 /* [in] */ std::uint32_t offset,
                 /* [in] */ std::uint32_t count);
 

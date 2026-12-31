@@ -36,18 +36,18 @@ namespace Common
         void WriteBytes(void const * buf, std::size_t size)
         {
             Trace.WriteInfo(TraceType, "writing {0} bytes", size); 
-            byte const * begin = reinterpret_cast<byte const*>(buf);
+            std::byte const * begin = reinterpret_cast<std::byte const*>(buf);
             q_.insert(q_.end(), begin, begin + size);
         }
         void ReadBytes(void * buf, std::size_t size)
         {
             Trace.WriteInfo(TraceType, "reading {0} bytes", size); 
-            byte * begin = reinterpret_cast<byte*>(buf);
+            std::byte * begin = reinterpret_cast<std::byte*>(buf);
             q_.pop_front_n(size, begin);
         }
         bool empty() { return q_.empty(); }
     private:
-        bique<byte> q_;
+        bique<std::byte> q_;
     };
 
     class TestErrorCode

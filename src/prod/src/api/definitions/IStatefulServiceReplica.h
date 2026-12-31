@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <cstddef>
+#include <vector>
 
 namespace Api
 {
@@ -43,6 +46,6 @@ namespace Api
         virtual Common::ErrorCode GetQueryStatus(
             /* [out] */ IStatefulServiceReplicaStatusResultPtr &) = 0;
 
-        virtual Common::ErrorCode UpdateInitializationData(std::vector<byte> &&) = 0;
+        virtual Common::ErrorCode UpdateInitializationData(std::vector<std::byte> &&) = 0;
     };
 }

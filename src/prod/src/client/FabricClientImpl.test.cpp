@@ -110,8 +110,7 @@ namespace ClientTest
         ClientConfig::GetConfig().HealthOperationTimeout = healthOperationTimeout;
         ClientConfig::GetConfig().HealthReportSendInterval = healthReportSendInterval;
 
-        std::vector<std::wstring> entreeServiceAddresses;
-        entreeServiceAddresses.push_back(L"127.0.0.1:22222");
+        std::vector<std::wstring> entreeServiceAddresses{L"127.0.0.1:22222"};
 
         std::shared_ptr<FabricClientImpl> client = std::make_shared<FabricClientImpl>(std::move(entreeServiceAddresses));
         
@@ -328,8 +327,7 @@ namespace ClientTest
         auto error = Directory::Create2(imageStoreDirectory);
         expect(error.IsSuccess()) << "Create ImageStore directory" << fatal;
 
-        std::vector<std::wstring> entreeServiceAddresses;
-        entreeServiceAddresses.push_back(L"127.0.0.1:22222");
+        std::vector<std::wstring> entreeServiceAddresses{L"127.0.0.1:22222"};
 
         std::shared_ptr<FabricClientImpl> client = std::make_shared<FabricClientImpl>(std::move(entreeServiceAddresses));
 

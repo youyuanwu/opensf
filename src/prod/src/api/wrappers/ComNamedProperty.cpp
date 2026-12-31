@@ -26,7 +26,7 @@ ComNamedProperty::ComNamedProperty(NamePropertyResult && property)
 
     property.Metadata.ToPublicApi(heap_, *metadata);
 
-    property_->Value = bytes_.data();
+    property_->Value = reinterpret_cast<BYTE *>(bytes_.data());
 }
 
 ComNamedProperty::ComNamedProperty(NamePropertyMetadataResult && propertyMetadata)

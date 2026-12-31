@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <deque>
 #include <map>
@@ -111,7 +112,7 @@ struct ArrayUtility
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
-        return stream->WriteUCharArray(reinterpret_cast<std::uint8_t*>(data), static_cast<Serialization::UInt32>(count * sizeof(T)));
+        return stream->WriteUCharArray(reinterpret_cast<std::byte*>(data), static_cast<Serialization::UInt32>(count * sizeof(T)));
     }
 
     static Common::SfStatus ReadArray(/* [in] */ Serialization::IFabricSerializableStream * stream, /* [out] */ T * data, /* [in][out] */ Serialization::UInt32 & count)
@@ -130,7 +131,7 @@ struct ArrayUtility
             return _status;
         }
 
-        _status = stream->ReadUCharArray(reinterpret_cast<std::uint8_t*>(data), byteCount);
+        _status = stream->ReadUCharArray(reinterpret_cast<std::byte*>(data), byteCount);
 
         count = byteCount / static_cast<Serialization::UInt32>(sizeof(T));
 
@@ -156,7 +157,7 @@ template <> struct ArrayUtility<TYPE>                                           
 
 DEFINE_ARRAY_UTILITY(bool, Bool);
 DEFINE_ARRAY_UTILITY(char, Char);
-DEFINE_ARRAY_UTILITY(std::uint8_t, UChar);
+DEFINE_ARRAY_UTILITY(std::byte, UChar);
 DEFINE_ARRAY_UTILITY(std::int16_t, Short);
 DEFINE_ARRAY_UTILITY(std::uint16_t, UShort);
 DEFINE_ARRAY_UTILITY(Serialization::Int32, Int32);
@@ -773,12 +774,12 @@ public:
 
     Common::SfStatus WriteByteArray(void * field, Serialization::UInt32 size)
     {
-        return this->stream_->WriteUCharArray(static_cast<std::uint8_t*>(field), size);
+        return this->stream_->WriteUCharArray(static_cast<std::byte*>(field), size);
     }
 
     Common::SfStatus ReadByteArray(void * field, Serialization::UInt32 size)
     {
-        Common::SfStatus _status = this->stream_->ReadUCharArray(static_cast<std::uint8_t*>(field), size);
+        Common::SfStatus _status = this->stream_->ReadUCharArray(static_cast<std::byte*>(field), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -788,12 +789,12 @@ public:
         return _status;
     }
 
-    Common::SfStatus Write(std::vector<std::uint8_t> & field)
+    Common::SfStatus Write(std::vector<std::byte> & field)
     {
-        return this->stream_->WriteUCharArray(const_cast<std::uint8_t*>(field.data()), static_cast<Serialization::UInt32>(field.size()));
+        return this->stream_->WriteUCharArray(field.data(), static_cast<Serialization::UInt32>(field.size()));
     }
 
-    Common::SfStatus Read(std::vector<std::uint8_t> & field)
+    Common::SfStatus Read(std::vector<std::byte> & field)
     {
         Serialization::UInt32 size = 0;
 
@@ -813,7 +814,7 @@ public:
             return _status;
         }
 
-        return this->stream_->ReadUCharArray(const_cast<std::uint8_t*>(field.data()), size);
+        return this->stream_->ReadUCharArray(field.data(), size);
     }
 
     template <class T>

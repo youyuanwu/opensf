@@ -60,9 +60,9 @@ bool RegistryKey::SetValue(wstring const & name, wstring const & value, bool typ
     return  IsValid;
 }
 
-bool RegistryKey::SetValue(wstring const & name, const BYTE * value, std::uint32_t valueLen)
+bool RegistryKey::SetValue(wstring const & name, std::byte const * value, std::uint32_t valueLen)
 {
-    error_ = RegSetValueEx(key_, name.c_str(), 0, REG_BINARY, value, valueLen);
+    error_ = RegSetValueEx(key_, name.c_str(), 0, REG_BINARY, reinterpret_cast<BYTE const *>(value), valueLen);
     return  IsValid;
 }
 

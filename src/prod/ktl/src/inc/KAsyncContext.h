@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <mutex>
 #include <KtlTrackedMutex.h>
@@ -800,14 +801,14 @@ inline KAsyncContextBase*
 KAsyncContextBase::KAsyncContextBasePtrFromWaitListEntry(/* [in] */ LinkListEntry* WaitListEntryPtr)
 {
     static const std::size_t offsetOfWaitListEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
-    return (KAsyncContextBase*)(((std::uint8_t*)WaitListEntryPtr) - offsetOfWaitListEntry);
+    return (KAsyncContextBase*)(((std::byte*)WaitListEntryPtr) - offsetOfWaitListEntry);
 }
 
 inline KAsyncContextBase*
 KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(/* [in] */ WorkItem* WorkItemEntryPtr)
 {
     static const std::size_t offsetOfWorkItemEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
-    return (KAsyncContextBase*)(((std::uint8_t*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
+    return (KAsyncContextBase*)(((std::byte*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
 }
 
 inline bool

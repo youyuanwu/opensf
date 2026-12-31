@@ -153,13 +153,13 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
         
         std::wstring text;
         int fileSize = static_cast<int>(outputFile.size());
-        std::vector<::byte> buffer(fileSize);
+        std::vector<std::byte> buffer(fileSize);
 
         if (outputFile.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize) > 0)
         {
             // ensure null termination
-            buffer.push_back(0);
-            buffer.push_back(0);
+            buffer.push_back(std::byte{});
+            buffer.push_back(std::byte{});
 
             // skip byte-order mark
             text = std::wstring(reinterpret_cast<wchar_t *>(&buffer[2]));

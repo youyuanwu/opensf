@@ -146,7 +146,7 @@ Return Value:
         return ktl::status::invalid_parameter;
     }
 
-    _Buffer = reinterpret_cast<std::uint8_t*>(BitmapBuffer);
+    _Buffer = reinterpret_cast<std::byte*>(BitmapBuffer);
     _BufferSize = BitmapBufferSize;
     _Bits = NumberOfBits;
 
@@ -183,7 +183,7 @@ KBitmap::ClearBits(
     KInvariant(StartingBit < _Bits);
     KInvariant(NumberOfBits <= _Bits - StartingBit);
 
-    std::uint8_t* CurrentPosition = _Buffer + NumberOfBytes(StartingBit);
+    std::byte* CurrentPosition = _Buffer + NumberOfBytes(StartingBit);
     StartingBit = RemainderBits(StartingBit);
 
     //
@@ -192,7 +192,7 @@ KBitmap::ClearBits(
 
     if (StartingBit + NumberOfBits <= CHAR_BIT) {
         if (NumberOfBits > 0) {
-            *CurrentPosition &= ~RangeMask(StartingBit, NumberOfBits);
+            *CurrentPosition &= ~static_cast<std::byte>(RangeMask(StartingBit, NumberOfBits));
         }
         return;
     }
@@ -203,7 +203,7 @@ KBitmap::ClearBits(
     //
 
     if (StartingBit > 0) {
-        *CurrentPosition &= Mask(StartingBit);
+        *CurrentPosition &= static_cast<std::byte>(Mask(StartingBit));
         ++CurrentPosition;
         NumberOfBits -= CHAR_BIT - StartingBit;
     }
@@ -224,7 +224,7 @@ KBitmap::ClearBits(
     //
 
     if (NumberOfBits > 0) {
-        *CurrentPosition &= ~Mask(NumberOfBits);
+        *CurrentPosition &= ~static_cast<std::byte>(Mask(NumberOfBits));
     }
 }
 
@@ -237,7 +237,7 @@ KBitmap::SetBits(
     KInvariant(StartingBit < _Bits);
     KInvariant(NumberOfBits <= _Bits - StartingBit);
 
-    std::uint8_t* CurrentPosition = _Buffer + (NumberOfBytes(StartingBit));
+    std::byte* CurrentPosition = _Buffer + (NumberOfBytes(StartingBit));
     StartingBit = RemainderBits(StartingBit);
 
     //
@@ -246,7 +246,7 @@ KBitmap::SetBits(
 
     if (StartingBit + NumberOfBits <= CHAR_BIT) {
         if (NumberOfBits > 0) {
-            *CurrentPosition |= RangeMask(StartingBit, NumberOfBits);
+            *CurrentPosition |= static_cast<std::byte>(RangeMask(StartingBit, NumberOfBits));
         }
         return;
     }
@@ -256,7 +256,7 @@ KBitmap::SetBits(
     //
 
     if (StartingBit > 0) {
-        *CurrentPosition |= ~Mask(StartingBit);
+        *CurrentPosition |= ~static_cast<std::byte>(Mask(StartingBit));
         ++CurrentPosition;
         NumberOfBits -= CHAR_BIT - StartingBit;
     }
@@ -277,7 +277,7 @@ KBitmap::SetBits(
     //
 
     if (NumberOfBits > 0) {
-        *CurrentPosition |= Mask(NumberOfBits);
+        *CurrentPosition |= static_cast<std::byte>(Mask(NumberOfBits));
     }
 }
 
@@ -287,7 +287,7 @@ KBitmap::CheckBit(
     )
 {
     KInvariant(BitNumber < _Bits);
-    return (_Buffer[NumberOfBytes(BitNumber)] & (1 << RemainderBits(BitNumber))) != 0;
+    return (_Buffer[NumberOfBytes(BitNumber)] & (std::byte{1} << RemainderBits(BitNumber))) != std::byte{};
 }
 
 void
@@ -330,8 +330,8 @@ KBitmap::QueryNumberOfSetBits(
         3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
         4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8 };
 
-    std::uint8_t* volatile CurrentPosition;
-    std::uint8_t* EndPosition;
+    std::byte* volatile CurrentPosition;
+    std::byte* EndPosition;
     KBitmapChunkType Chunk;
     std::uint32_t NumberOfChunks = _Bits / g_BitsPerChunk;
     std::uint32_t TrailingBytes = NumberOfBytes(_Bits) - (NumberOfChunks * g_BytesPerChunk);
@@ -371,7 +371,7 @@ KBitmap::QueryNumberOfSetBits(
 
     EndPosition += TrailingBytes;
     while (CurrentPosition != EndPosition) {
-        TotalSet += SetBitsMap[*CurrentPosition++];
+        TotalSet += SetBitsMap[std::to_integer<unsigned int>(*CurrentPosition++)];
     }
 
     //
@@ -379,7 +379,7 @@ KBitmap::QueryNumberOfSetBits(
     //
 
     if (TrailingBits > 0) {
-        TotalSet += SetBitsMap[*CurrentPosition & Mask(TrailingBits)];
+        TotalSet += SetBitsMap[std::to_integer<unsigned int>(*CurrentPosition) & Mask(TrailingBits)];
     }
 
     return TotalSet;

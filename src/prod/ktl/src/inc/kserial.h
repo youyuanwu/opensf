@@ -18,6 +18,8 @@
 --*/
 
 #pragma once
+
+#include <cstddef>
 #include <mutex>
 
 #include <unordered_map>
@@ -443,7 +445,7 @@ operator >> (
        }
        Str->MaximumLength = static_cast<std::uint16_t>(Length + sizeof(wchar_t));
        Str->Length = Length;
-       Str->Buffer = reinterpret_cast<wchar_t*>(_newArray<std::uint8_t>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
+       Str->Buffer = reinterpret_cast<wchar_t*>(_newArray<std::byte>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
        if (Str->Buffer == nullptr)
        {
             Ch.Log(ktl::status::insufficient_resources);
@@ -871,8 +873,8 @@ KSerializeToBuffer(
     // Copy the Header.
     //
 
-    std::uint8_t* p = (std::uint8_t*)SerializedBuffer._Address;
-    std::uint8_t* const endOfBuffer = (std::uint8_t*)SerializedBuffer._Address + SerializedBuffer._Size;
+    std::byte* p = (std::byte*)SerializedBuffer._Address;
+    std::byte* const endOfBuffer = (std::byte*)SerializedBuffer._Address + SerializedBuffer._Size;
 
     KMemCpySafe(p, (std::uint32_t)(endOfBuffer - p), &Header, sizeof(Header));
     p += sizeof(Header);
@@ -1216,8 +1218,8 @@ KDeserializeFromBuffer(
     // Load meta data blocks.
     //
 
-    std::uint8_t* p = (std::uint8_t*)SerializedBuffer._Address;
-    std::uint8_t* const endOfBuffer = (std::uint8_t*)SerializedBuffer._Address + SerializedBuffer._Param;
+    std::byte* p = (std::byte*)SerializedBuffer._Address;
+    std::byte* const endOfBuffer = (std::byte*)SerializedBuffer._Address + SerializedBuffer._Param;
 
     p += sizeof(KSerializationBaseHeader);  // Skip the header at the beginning of the buffer
 
@@ -1226,7 +1228,7 @@ KDeserializeFromBuffer(
     BlockRef._Address = p;
     BlockRef._Size = BlockRef._Param = HeaderPtr->_MetaLength;
 
-    if ((std::uint8_t*)BlockRef._Address + BlockRef._Param <= endOfBuffer)
+    if ((std::byte*)BlockRef._Address + BlockRef._Param <= endOfBuffer)
     {
         status = Dz->LoadBlock(eBlockTypeMeta, BlockRef);
         if (!ktl::status::succeeded(status))
@@ -1249,7 +1251,7 @@ KDeserializeFromBuffer(
     BlockRef._Address = p;
     BlockRef._Size = BlockRef._Param = HeaderPtr->_DataLength;
 
-    if ((std::uint8_t*)BlockRef._Address + BlockRef._Param <= endOfBuffer)
+    if ((std::byte*)BlockRef._Address + BlockRef._Param <= endOfBuffer)
     {
         status = Dz->LoadBlock(eBlockTypeData, BlockRef);
         if (!ktl::status::succeeded(status))

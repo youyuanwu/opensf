@@ -17,6 +17,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
+#include <cstddef>
 #include <mutex>
 #include <unordered_map>
 
@@ -34,7 +35,7 @@ public:
     //* Convert a GUID to an array of ascii characters in the form of:
     //      {12345678-1234-1234-1234-123456789012} - 38 bytes
     //
-    GuidToAcsii(/* [in] */ const opensf::guid& Guid, /* [out][byte_count(38)] */ std::uint8_t* ResultArray);
+    GuidToAcsii(/* [in] */ const opensf::guid& Guid, /* [out][byte_count(38)] */ char* ResultArray);
 
     class AsciiGuid
     {
@@ -53,7 +54,7 @@ public:
         Init();
 
     private:
-        std::uint8_t           _Value[RvdLogUtility::AsciiGuidLength + 1];
+        char _Value[RvdLogUtility::AsciiGuidLength + 1];
     };
 
     class AsciiTwinGuid
@@ -73,7 +74,7 @@ public:
         Init();
 
     private:
-        std::uint8_t           _Value[(RvdLogUtility::AsciiGuidLength * 2) + 2];
+        char _Value[(RvdLogUtility::AsciiGuidLength * 2) + 2];
     };
 };
 
@@ -418,7 +419,7 @@ struct RvdLogRecordHeader
         //       first the entire header and meta-data is chksummed starting with LogId
         //       and then once Lsn assignments have occured the last chunck of the
         //       RvdLogRecordHeader (LsnChksumBlock) is then included in ThisBlockChecksum.
-        std::uint8_t           LsnChksumBlock[4 * sizeof(RvdLogLsn)];
+        std::byte              LsnChksumBlock[4 * sizeof(RvdLogLsn)];
     };
 
     // Unique id of this log.
@@ -612,7 +613,7 @@ struct RvdLogRecordHeader
 
         this->ThisBlockChecksum = 0;
         std::uint64_t   partialChksum = KChecksum::Crc64(
-            ((std::uint8_t*)this) + sizeof(this->LsnChksumBlock),
+            ((std::byte*)this) + sizeof(this->LsnChksumBlock),
             sizeToCheckSum - sizeof(this->LsnChksumBlock));
         this->ThisBlockChecksum = savedChksum;
 
@@ -680,7 +681,7 @@ struct RvdLogUserRecordHeader : public RvdLogUserStreamRecordHeader
     // Version of this log record.
     std::uint64_t           AsnVersion;
 
-    std::uint8_t               UserMetaData[];
+    std::byte                  UserMetaData[];
 
     //** Supporting Utility Functions
     std::uint32_t __inline

@@ -51,7 +51,7 @@ namespace
                 constexpr std::uint8_t payload[]{1, 2, 3};
                 BinaryWriter writer(allocator);
                 for (auto value : payload) { writer.Write(value); }
-                writer.Write(CRC64::ToCRC64(payload, 0, sizeof(payload)));
+                writer.Write(CRC64::ToCRC64(std::as_bytes(std::span(payload)).data(), 0, sizeof(payload)));
                 auto bytes = writer.GetBuffer(0);
                 MemoryStream::SPtr stream;
                 BlockHandle::SPtr handle;
@@ -68,7 +68,7 @@ namespace
                     return ktl::SyncAwait(Block::ReadBlockAsync(*stream, *handle, read, allocator, ktl::CancellationToken::None));
                 };
                 expect(load() == payload[0]);
-                static_cast<std::uint8_t*>(bytes->GetBuffer())[sizeof(payload)] ^= 1;
+                static_cast<std::byte*>(bytes->GetBuffer())[sizeof(payload)] ^= std::byte{1};
                 try
                 {
                     load();
@@ -180,14 +180,14 @@ namespace
                 expect(encoded->BufferCount == 5) << fatal;
                 expect((*encoded)[3].RawPtr() == bytes.RawPtr());
                 constexpr std::uint8_t expected[] = {255,255,255,255, 2,0,0,0, 3,0,0,0, 'a','b','c', 0,0,0,0};
-                std::vector<std::uint8_t> flat;
+                std::vector<std::byte> flat;
                 for (std::uint32_t i = 0; i < encoded->BufferCount; ++i)
                 {
                     auto const& buffer = (*encoded)[i];
-                    auto first = static_cast<std::uint8_t const*>(buffer->GetBuffer());
+                    auto first = static_cast<std::byte const*>(buffer->GetBuffer());
                     flat.insert(flat.end(), first, first + buffer->QuerySize());
                 }
-                expect(std::ranges::equal(flat, expected));
+                expect(std::ranges::equal(flat, std::as_bytes(std::span(expected))));
                 int index = -1;
                 expect(!OperationData::DeSerialize(*encoded, index, allocator));
                 auto decoded = OperationData::DeSerialize(*encoded, index, allocator);
@@ -302,7 +302,7 @@ namespace
             WithAllocator([](KAllocator & allocator) {
                 KBuffer::SPtr storage;
                 expect(ktl::status::succeeded(KBuffer::Create(6, storage, allocator))) << fatal;
-                auto bytes = static_cast<char *>(storage->GetBuffer());
+                auto bytes = static_cast<std::byte *>(storage->GetBuffer());
                 std::memcpy(bytes, "abcdef", 6);
                 KArray<KBuffer::SPtr> buffers(allocator);
                 expect(ktl::status::succeeded(buffers.Append(storage))) << fatal;

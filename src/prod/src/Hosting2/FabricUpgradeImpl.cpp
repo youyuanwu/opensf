@@ -1159,12 +1159,12 @@ ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & fil
 
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    std::vector<::byte> buffer(fileSize);
+    std::vector<std::byte> buffer(fileSize);
 
     if((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {
-        buffer.push_back(0);
-        buffer.push_back(0);
+        buffer.push_back(std::byte{});
+        buffer.push_back(std::byte{});
 
         // skip byte-order mark
         fileContent = std::wstring(reinterpret_cast<wchar_t *>(&buffer[2]));

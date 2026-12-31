@@ -46,10 +46,10 @@ SerializableWithActivation::SerializableWithActivation(SerializableWithActivatio
 
 Serialization::Status SerializableWithActivation::GetTypeInformation(/* [out] */ FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&typeId_);
+    typeInformation.buffer = reinterpret_cast<std::byte const *>(&typeId_);
 
     int i;
-    for (i = 3; i > 0 && typeInformation.buffer[i] == 0; i--);
+    for (i = 3; i > 0 && typeInformation.buffer[i] == std::byte{}; i--);
 
     typeInformation.length = i + 1;
 
@@ -62,7 +62,7 @@ IFabricSerializable* SerializableWithActivation::FabricSerializerActivator(Fabri
     for (int i = static_cast<int>(typeInformation.length) - 1; i >= 0; i--)
     {
         typeId <<= 8;
-        typeId += typeInformation.buffer[i];
+        typeId += std::to_integer<unsigned int>(typeInformation.buffer[i]);
     }
 
     return SerializableActivationFactory::Create(typeId);

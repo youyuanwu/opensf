@@ -686,7 +686,7 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
     std::int64_t potentialBufferOffset;
     std::uint32_t actualBufferOffset;
     std::uint32_t bytesRead = 0;
-    std::uint8_t* outPtr = static_cast<std::uint8_t*>(Buffer.GetBuffer()) + OffsetIntoBuffer;
+    std::byte* outPtr = static_cast<std::byte*>(Buffer.GetBuffer()) + OffsetIntoBuffer;
 
     while (bytesRead < Count)
     {
@@ -886,7 +886,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
 
     std::uint32_t myBufferOffset;
     std::uint32_t bytesWritten = 0;
-    const std::uint8_t* inPtr = static_cast<const std::uint8_t*>(Buffer.GetBuffer()) + OffsetIntoBuffer;
+    const std::byte* inPtr = static_cast<const std::byte*>(Buffer.GetBuffer()) + OffsetIntoBuffer;
 
     while (bytesWritten < Count)
     {

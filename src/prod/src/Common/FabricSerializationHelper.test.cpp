@@ -57,8 +57,8 @@ using std::unique_ptr;
     {
         wstring name_;
         Guid guid_;
-        vector<byte> bytes_;
-        std::uint64_t checksum_;
+        vector<std::byte> bytes_;
+        std::uint64_t checksum_ = 0;
         wstring id_;
 
         FABRIC_FIELDS_05(name_, guid_, bytes_, checksum_, id_);
@@ -198,8 +198,8 @@ using std::unique_ptr;
 
         for (size_t i = 0; i < value; ++i)
         {
-            byte b = random.NextByte();
-            operation.checksum_ += b;
+            operation.bytes_[i] = std::byte{random.NextByte()};
+            operation.checksum_ += std::to_integer<unsigned int>(operation.bytes_[i]);
         }
 
         return operation;
@@ -360,10 +360,10 @@ using std::unique_ptr;
             MakeVector<Win32Long>( VAR_ARGS(11, 12)), \
             MakeVector<Win32Long>( VAR_ARGS(22, 23)), \
             MakeVector<Win32Long>( VAR_ARGS(33, 34))) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<byte>, \
-            MakeVector<byte>( VAR_ARGS(11, 12)), \
-            MakeVector<byte>( VAR_ARGS(22, 23)), \
-            MakeVector<byte>( VAR_ARGS(33, 34))) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<std::byte>, \
+            MakeVector<std::byte>(std::byte{11}, std::byte{12}), \
+            MakeVector<std::byte>(std::byte{22}, std::byte{23}), \
+            MakeVector<std::byte>(std::byte{33}, std::byte{34})) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<wstring>, \
             MakeVector<wstring>( VAR_ARGS(L"a", L"b")), \
             MakeVector<wstring>( VAR_ARGS(L"c", L"d")), \
@@ -424,7 +424,7 @@ using std::unique_ptr;
         success = (objV2.Field2 == value3);
         VERIFY_AND_BREAK(success);
 
-        vector<byte> buffer;
+        vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&objV2, buffer).IsSuccess()) << fatal;
 
         expect(FabricSerializer::Deserialize(objV1, buffer).IsSuccess()) << fatal;
@@ -453,7 +453,7 @@ using std::unique_ptr;
     template <class T, typename TestObjV2>
     void SerializeFromTruncated(TestObjV1<T> const & objTruncated, /* [out] */ TestObjV2 & objResult)
     {
-        vector<byte> buffer;
+        vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&objTruncated, buffer).IsSuccess()) << fatal;
 
         expect(FabricSerializer::Deserialize(objResult, buffer).IsSuccess()) << fatal;
@@ -467,8 +467,8 @@ using std::unique_ptr;
     {
         TestObjV1<TValue> input(value);
         TestObjV1<TPrimitive> raw(primitive);
-        vector<byte> encoded;
-        vector<byte> expected;
+        vector<std::byte> encoded;
+        vector<std::byte> expected;
         expect(FabricSerializer::Serialize(&input, encoded).IsSuccess()) << fatal;
         expect(FabricSerializer::Serialize(&raw, expected).IsSuccess()) << fatal;
         expect(encoded == expected) << fatal;
@@ -537,7 +537,7 @@ using std::unique_ptr;
         body1.map1 = myStrings;
         body1.map2 = myStringAndInt;
 
-        vector<byte> buffer;
+        vector<std::byte> buffer;
 
         expect(FabricSerializer::Serialize(&body1, buffer).IsSuccess()) << fatal;
 
@@ -567,7 +567,7 @@ using std::unique_ptr;
         body1.enum2 = TestFlags::TestMax;
         body1.enum3 = TestFlags2::TestMax;
 
-        vector<byte> buffer;
+        vector<std::byte> buffer;
 
         expect(FabricSerializer::Serialize(&body1, buffer).IsSuccess()) << fatal;
 
@@ -593,7 +593,7 @@ using std::unique_ptr;
         NullableFields output;
         output.text = std::make_shared<wstring>(L"previous");
         output.flag = std::make_shared<bool>(true);
-        vector<byte> buffer;
+        vector<std::byte> buffer;
 
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         expect(FabricSerializer::Deserialize(output, buffer).IsSuccess()) << fatal;
@@ -617,7 +617,7 @@ using std::unique_ptr;
         body1.s1 = nullptr;
         body1.s2 = make_unique<WStringBody>(body);
 
-        vector<byte> buffer;
+        vector<std::byte> buffer;
 
         expect(FabricSerializer::Serialize(&body1, buffer).IsSuccess()) << fatal;
 
@@ -682,7 +682,7 @@ using std::unique_ptr;
 
             TestLargeObjectContainer container1 = CreateRandomLargeObjectContainer(random);
 
-            vector<byte> buffer;
+            vector<std::byte> buffer;
             //cout << "Serializing " << container1.operations_.size() << " operations..." << endl;
             expect(FabricSerializer::Serialize(&container1, buffer).IsSuccess()) << fatal;
 
@@ -769,7 +769,7 @@ using std::unique_ptr;
             TestObjV1<int> objV1(value1);
             TestObjV3Extend<int> objV3(value2, value3, value4);
 
-            vector<byte> buffer;
+            vector<std::byte> buffer;
             expect(FabricSerializer::Serialize(&objV3, buffer).IsSuccess()) << fatal;
 
             expect(FabricSerializer::Deserialize(objV1, buffer).IsSuccess()) << fatal;

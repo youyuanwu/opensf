@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Naming
@@ -21,13 +22,13 @@ namespace Naming
 
         PartitionedServiceDescriptor(
             PartitionedServiceDescriptor const & other,
-            std::vector<byte> && initializationDataOverride);
+            std::vector<std::byte> && initializationDataOverride);
 
         PartitionedServiceDescriptor(
             PartitionedServiceDescriptor const & other,
             std::wstring && nameOverride,
             ServiceModel::ServiceTypeIdentifier && typeOverride,
-            std::vector<byte> && initializationDataOverride,
+            std::vector<std::byte> && initializationDataOverride,
             std::vector<Reliability::ServiceLoadMetricDescription> && loadMetricOverride,
             unsigned int defaultMoveCostOverride);
 

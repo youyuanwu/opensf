@@ -146,7 +146,7 @@ namespace Naming
 
     void NamePropertyOperationBatch::AddPutPropertyOperation(
         std::wstring const & name,
-        std::vector<byte> && value,
+        std::vector<std::byte> && value,
         ::FABRIC_PROPERTY_TYPE_ID typeId)
     {
         auto operation = NamePropertyOperation(
@@ -159,7 +159,7 @@ namespace Naming
 
     void NamePropertyOperationBatch::AddPutCustomPropertyOperation(
         std::wstring const & name,
-        std::vector<byte> && value,
+        std::vector<std::byte> && value,
         ::FABRIC_PROPERTY_TYPE_ID typeId,
         std::wstring && customTypeId)
     {
@@ -201,7 +201,7 @@ namespace Naming
 
     void NamePropertyOperationBatch::AddCheckValuePropertyOperation(
         std::wstring const & name,
-        std::vector<byte> && value,
+        std::vector<std::byte> && value,
         ::FABRIC_PROPERTY_TYPE_ID typeId)
     {
         auto operation = NamePropertyOperation(

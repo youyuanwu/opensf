@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace ServiceModel
@@ -22,7 +23,7 @@ namespace ServiceModel
 			std::wstring const & serviceDnsName,
             std::wstring const & serviceTypeName,
             ServicePackageActivationMode::Enum servicePackageActivationMode,
-            std::vector<byte> const & initializationData);
+            std::vector<std::byte> const & initializationData);
         
         ServiceFromTemplateDescription(ServiceGroupFromTemplateDescription const & svcGroupFromTemplateDesc);
 
@@ -54,8 +55,8 @@ namespace ServiceModel
         __declspec(property(get = get_ServicePackageActivationMode)) ServicePackageActivationMode::Enum ServicePackageActivationMode;
         ServicePackageActivationMode::Enum get_ServicePackageActivationMode() const { return servicePackageActivationMode_; }
 
-        __declspec(property(get = get_InitializationData)) std::vector<byte> const & InitializationData;
-        std::vector<byte> const & get_InitializationData() const { return initializationData_; }
+        __declspec(property(get = get_InitializationData)) std::vector<std::byte> const & InitializationData;
+        std::vector<std::byte> const & get_InitializationData() const { return initializationData_; }
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
 
@@ -85,6 +86,6 @@ namespace ServiceModel
 		std::wstring serviceDnsName_;
         std::wstring serviceTypeName_;
         ServicePackageActivationMode::Enum servicePackageActivationMode_;
-        std::vector<byte> initializationData_;
+        std::vector<std::byte> initializationData_;
     };
 }

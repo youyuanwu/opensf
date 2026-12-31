@@ -22,7 +22,6 @@ using boost::ut::fatal;
 
 namespace Naming
 {
-    using ::byte;
     using namespace Common;
     using namespace Client;
     using namespace Transport;
@@ -109,7 +108,7 @@ namespace Naming
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<byte>());
+                std::vector<std::byte>());
 
             Transport::SecuritySettings defaultSettings;
             result->fs_ = std::make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
@@ -2608,7 +2607,7 @@ namespace Naming
             0, 
             std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
-            std::vector<byte>());
+            std::vector<std::byte>());
     }
 
     void CachingTest::SynchronousCreateName(/* [in] */ FabricClientImpl & client, NamingUri const & nameToTest)

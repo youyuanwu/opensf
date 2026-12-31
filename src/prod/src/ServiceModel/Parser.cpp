@@ -188,7 +188,7 @@ ErrorCode Parser::ParseElement(
 void Parser::Utility::ReadPercentageAttribute(
     XmlReaderUPtr const & xmlReader, 
     std::wstring const & attrName,
-    byte & value)
+    std::uint8_t & value)
 {
     std::wstring attrValue = xmlReader->ReadAttributeValue(attrName);
     int intValue = 0;
@@ -203,7 +203,7 @@ void Parser::Utility::ReadPercentageAttribute(
         Parser::ThrowInvalidContent(xmlReader, L"percentage[0-100]", attrValue);
     }
     
-    value = (byte)intValue;
+    value = (std::uint8_t)intValue;
 }
 
 ErrorCode Parser::ReadSettingsValue(

@@ -52,7 +52,7 @@ private:
 
         if (_LastVerificationCallback && (_LastLogStreamType == LogStreamType))
         {
-            return _LastVerificationCallback((std::uint8_t*)UserMetadata, UserMetadataSize, UserIoBuffer);
+            return _LastVerificationCallback((std::byte*)UserMetadata, UserMetadataSize, UserIoBuffer);
         }
 
         KDbgErrorWStatus(GetActivityId(), "Registered RvdLogManager::VerificationCallback Missing: ", ktl::status::not_found);

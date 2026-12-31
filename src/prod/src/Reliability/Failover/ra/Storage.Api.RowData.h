@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -13,7 +14,7 @@ namespace Reliability
         {
             namespace Api
             {
-                typedef std::vector<byte> RowData;
+                typedef std::vector<std::byte> RowData;
             }
         }
     }

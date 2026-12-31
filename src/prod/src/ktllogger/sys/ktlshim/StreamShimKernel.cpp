@@ -637,7 +637,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     KIoBufferElement::SPtr ioBufferElement;
     KIoBufferView::SPtr ioBufferView;
     std::uint32_t offset;
-    std::uint8_t* buffer;
+    std::byte* buffer;
     std::uint32_t metaDataSize = _MetaDataBuffer->QuerySize();
 
     if (metaDataSize < _LogStream->QueryReservedMetadataSize())
@@ -685,7 +685,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     }
 
     offset = 0;
-    buffer = static_cast<std::uint8_t*>(metaDataKBuffer->GetBuffer());
+    buffer = static_cast<std::byte*>(metaDataKBuffer->GetBuffer());
 
     //
     // Although the core logger overhead is included in the KIoBuffer
@@ -703,7 +703,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         KMemCpySafe(
             &buffer[offset],
             metaDataKBuffer->QuerySize() - offset,
-            (std::uint8_t*)(ioBufferElement->GetBuffer()) + bytesToSkip,
+            (std::byte*)(ioBufferElement->GetBuffer()) + bytesToSkip,
             bytesToCopy);
 
         offset += bytesToCopy;
@@ -1241,7 +1241,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
     }
 
     KMemCpySafe(
-        (std::uint8_t*)(metaDataBuffer) + bytesToSkip,
+        (std::byte*)(metaDataBuffer) + bytesToSkip,
         metaDataKIoBuffer->QuerySize() - bytesToSkip,
         _MetaDataKBuffer->GetBuffer(), 
         metaDataSize);
@@ -1258,7 +1258,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
     //
     // Validate data read
     //
-    status = KtlLogVerify::VerifyRecordCallback((std::uint8_t const * const)_MetaDataKBuffer->GetBuffer(),
+    status = KtlLogVerify::VerifyRecordCallback((std::byte const * const)_MetaDataKBuffer->GetBuffer(),
                                                     _MetaDataKBuffer->QuerySize(),
                                                     *_IoBuffer);
 

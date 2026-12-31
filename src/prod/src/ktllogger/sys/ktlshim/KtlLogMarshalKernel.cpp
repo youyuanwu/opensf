@@ -158,7 +158,7 @@ RequestMarshallerKernel::WriteObject(
     objectTypeAndId.ObjectType = static_cast<OBJECT_TYPE>(ObjectType);
     objectTypeAndId.ObjectId = ObjectId;
     
-    status = WriteBytes((std::uint8_t*)&objectTypeAndId, sizeof(objectTypeAndId), sizeof(std::int64_t));
+    status = WriteBytes((std::byte*)&objectTypeAndId, sizeof(objectTypeAndId), sizeof(std::int64_t));
     if (! ktl::status::succeeded(status))
     {
         return(status);
@@ -205,7 +205,7 @@ RequestMarshallerKernel::WriteKIoBufferPreAlloc(
             // Fit into a single IoBufferElement
             //
             KMemCpySafe(
-                (void*)( (std::uint8_t*)ioBufferElementU->GetBuffer() + offsetU),
+                (void*)( (std::byte*)ioBufferElementU->GetBuffer() + offsetU),
                 ioBufferElementU->QuerySize() - offsetU,
                 (void*)ioBufferElementK->GetBuffer(),
                 ioBufferElementK->QuerySize());
@@ -4267,7 +4267,7 @@ RequestMarshallerKernel::ObjectMethodRequest(
     }
 
     objectMethod = ObjectMethodNone;
-    status = ReadBytes((std::uint8_t*)(&objectMethod),
+    status = ReadBytes((std::byte*)(&objectMethod),
                        sizeof(objectMethod),
                        sizeof(OBJECT_METHOD));
 

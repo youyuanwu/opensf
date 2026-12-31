@@ -9,14 +9,16 @@
 #include "Common/AssertWF.h"
 #include "Common/Utility.h"
 
+import std;
+
 namespace Common
 {
     void VectorStream::WriteBytes(void const * buf, size_t size)
     {
-        ASSERT_IF(isReadonly_, "Cannot write to a const vector<byte>.  Must use non-const constructor.");
+        ASSERT_IF(isReadonly_, "Cannot write to a const vector<std::byte>.  Must use non-const constructor.");
 
         size_t oldSize = iterator_ - vector_.begin();
-        byte const * begin = reinterpret_cast<byte const*>(buf);
+        std::byte const * begin = reinterpret_cast<std::byte const*>(buf);
         vector_.insert(iterator_, begin, begin + size);
         iterator_ = vector_.begin() + oldSize + size;
     }
@@ -24,7 +26,7 @@ namespace Common
     void VectorStream::ReadBytes(void * buf, size_t size)
     {
         ASSERT_IF(iterator_ + size > vector_.end(), "Read beyond the vector");
-        copy_n_checked(&(*iterator_), size, static_cast<byte*>(buf), size); 
+        copy_n_checked(&(*iterator_), size, static_cast<std::byte*>(buf), size);
         iterator_ += size;
     }
 

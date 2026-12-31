@@ -276,11 +276,11 @@ namespace ServiceModelTests
         NamePropertyStoreData npsd1;
         CheckSize(npsd1, L"NamePropertyStoreData-Default");
 
-        std::vector<::byte> bytes(234, 100);
+        std::vector<std::byte> bytes(234, std::byte{100});
         NamePropertyStoreData npsd2(std::move(metadataCopy), std::move(bytes));
         CheckSize(npsd2, L"NamePropertyStoreData");
 
-        std::vector<::byte> bytes2(372, 132);
+        std::vector<std::byte> bytes2(372, std::byte{132});
         NamePropertyResult npr(std::move(metadataResult), std::move(bytes2));
         CheckSize(npr, L"NamePropertyResult");
     }
@@ -299,7 +299,7 @@ namespace ServiceModelTests
         std::vector<NamePropertyResult> properties;
         for (int i = 0; i < 10; ++i)
         {
-            std::vector<::byte> bytes(i, 132);
+            std::vector<std::byte> bytes(i, std::byte{132});
             NamePropertyMetadataResult mr(
                 NamingUri(L"fabric:NamingUri/For/Metadata/Result/EnumeratePropertiesResultTest"),
                 NamePropertyMetadata(

@@ -38,8 +38,8 @@ ktl::StatusCode KMemChannel::Grow(/* [in] */ std::uint32_t hint)
     if (!size) { return Fail(ktl::status::insufficient_resources); }
     try
     {
-        auto owner = std::make_unique<std::uint8_t[]>(size);
-        std::span<std::uint8_t> bytes(owner.get(), size);
+        auto owner = std::make_unique<std::byte[]>(size);
+        std::span<std::byte> bytes(owner.get(), size);
         _blocks.push_back({std::move(owner), bytes, _cursor});
         return ktl::status::success;
     }
@@ -50,7 +50,7 @@ ktl::StatusCode KMemChannel::Write(/* [in] */ std::uint32_t count, /* [in][byte_
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
     if (count > UINT32_MAX - _cursor) { return Fail(ktl::status::integer_overflow); }
-    auto input = static_cast<std::uint8_t const*>(source);
+    auto input = static_cast<std::byte const*>(source);
     while (count)
     {
         if (_index == _blocks.size() && !ktl::status::succeeded(Grow(count))) { return Status(); }
@@ -76,7 +76,7 @@ ktl::StatusCode KMemChannel::Read(/* [in] */ std::uint32_t count, /* [out][byte_
 
     count = std::min(count, Remaining());
     if (actuallyRead) { *actuallyRead = count; }
-    auto output = static_cast<std::uint8_t*>(destination);
+    auto output = static_cast<std::byte*>(destination);
     while (count)
     {
         auto const& block = _blocks[_index];
@@ -122,7 +122,7 @@ ktl::StatusCode KMemChannel::GetBlock(/* [in] */ std::uint32_t index, /* [out] *
     return ktl::status::success;
 }
 
-ktl::StatusCode KMemChannel::CaptureBorrowed(std::span<std::uint8_t> bytes)
+ktl::StatusCode KMemChannel::CaptureBorrowed(std::span<std::byte> bytes)
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
     if (bytes.empty()) { return Fail(ktl::status::invalid_parameter_1); }

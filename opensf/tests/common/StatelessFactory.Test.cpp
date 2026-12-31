@@ -21,7 +21,7 @@ namespace
 
         exec::task<std::string> open(stateless_partition partition)
         {
-            if (!partition || info.initialization_data.at(0) != 42) { throw hresult_error(Common::HResultValues::InvalidArgument); }
+            if (!partition || info.initialization_data.at(0) != std::byte{42}) { throw hresult_error(Common::HResultValues::InvalidArgument); }
             co_return info.service_name + "/" + std::to_string(info.id);
         }
         exec::task<void> close() { co_return; }

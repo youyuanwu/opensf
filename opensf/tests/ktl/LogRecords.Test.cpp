@@ -30,7 +30,7 @@ namespace
             KBuffer::SPtr source, output;
             expect(KBuffer::Create(chunk + 4, source, allocator) == STATUS_SUCCESS) << fatal;
             expect(KBuffer::Create(8, output, allocator) == STATUS_SUCCESS) << fatal;
-            auto bytes = static_cast<std::uint8_t*>(source->GetBuffer());
+            auto bytes = static_cast<std::byte*>(source->GetBuffer());
             std::memset(bytes, 0, chunk);
             std::memcpy(bytes + chunk - 1, "abcde", 5);
             expect(ktl::SyncAwait(log->AppendAsync(*source, 1, chunk + 3)) == STATUS_SUCCESS) << fatal;
@@ -40,7 +40,7 @@ namespace
             std::uint32_t read = 0;
             expect(ktl::SyncAwait(reader->ReadAsync(*output, read, 1, 7)) == STATUS_SUCCESS) << fatal;
             expect(read == 5 && reader->GetPosition() == chunk + 3);
-            expect(std::memcmp(static_cast<std::uint8_t*>(output->GetBuffer()) + 1, "abcde", 5) == 0);
+            expect(std::memcmp(static_cast<std::byte*>(output->GetBuffer()) + 1, "abcde", 5) == 0);
             expect(ktl::SyncAwait(log->TruncateHead(chunk)) == STATUS_SUCCESS) << fatal;
             expect(ktl::SyncAwait(log->TruncateTail(chunk + 2)) == STATUS_SUCCESS) << fatal;
             reader->SetPosition(chunk - 1);

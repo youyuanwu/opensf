@@ -1270,7 +1270,7 @@ Guid TSLocalStore::ToGuid(Federation::NodeId const & nodeId)
     USHORT data2 = (value.High >> (sizeof(data3) * 8)) & 0xFFFF;
     int data1 = (value.High >> ((sizeof(data2)+sizeof(data3)) * 8)) & 0xFFFFFFFF;
 
-    ::byte data4[8];
+    std::uint8_t data4[8];
     for (auto ix=0; ix<8; ++ix)
     {
         data4[ix] = (value.Low >> ((7-ix) * 8)) & 0xFF;

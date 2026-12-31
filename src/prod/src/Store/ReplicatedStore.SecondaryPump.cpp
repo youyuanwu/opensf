@@ -1036,7 +1036,7 @@ namespace Store
 
         } // IsFirstChunk
 
-        std::vector<byte> buffer;
+        std::vector<std::byte> buffer;
         auto error = copyOperationData->TakeData(buffer);
 
         if (!error.IsSuccess())
@@ -1530,7 +1530,7 @@ namespace Store
         if (!replicatedStore_.TryParseTombstoneKey1(operation.Key, dataType, dataKey))
         {
             TombstoneData tombstone;
-            auto error = FabricSerializer::Deserialize(tombstone, const_cast<std::vector<byte>&>(operation.Bytes));
+            auto error = FabricSerializer::Deserialize(tombstone, const_cast<std::vector<std::byte>&>(operation.Bytes));
 
             if (!error.IsSuccess()) 
             { 
@@ -1558,7 +1558,7 @@ namespace Store
         /* [out] */ bool & shouldAccept)
     {
         TombstoneLowWatermarkData incomingLowWatermark;
-        auto error = FabricSerializer::Deserialize(incomingLowWatermark, const_cast<std::vector<byte>&>(operation.Bytes));
+        auto error = FabricSerializer::Deserialize(incomingLowWatermark, const_cast<std::vector<std::byte>&>(operation.Bytes));
 
         if (!error.IsSuccess())
         {
@@ -1618,7 +1618,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::ProcessEpochHistory(TransactionSPtr const &, ReplicationOperation const & operation)
     {
         ProgressVectorData progressVector;
-        auto error = FabricSerializer::Deserialize(progressVector, const_cast<std::vector<byte>&>(operation.Bytes));
+        auto error = FabricSerializer::Deserialize(progressVector, const_cast<std::vector<std::byte>&>(operation.Bytes));
 
         if (error.IsSuccess())
         {
@@ -1640,7 +1640,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::ProcessEpochUpdate(TransactionSPtr const &, ReplicationOperation const & operation)
     {
         CurrentEpochData currentEpoch;
-        auto error = FabricSerializer::Deserialize(currentEpoch, const_cast<std::vector<byte>&>(operation.Bytes));
+        auto error = FabricSerializer::Deserialize(currentEpoch, const_cast<std::vector<std::byte>&>(operation.Bytes));
 
         if (error.IsSuccess())
         {

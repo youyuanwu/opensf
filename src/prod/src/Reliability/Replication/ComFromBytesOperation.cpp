@@ -47,7 +47,7 @@ ComFromBytesOperation::ComFromBytesOperation(
 }
 
 ComFromBytesOperation::ComFromBytesOperation(
-    std::vector<BYTE> && data,
+    std::vector<std::byte> && data,
     std::vector<std::uint32_t> const & segmentSizes,
     FABRIC_OPERATION_METADATA const & metadata,
     FABRIC_EPOCH const & epoch,
@@ -97,7 +97,7 @@ void ComFromBytesOperation::InitData()
         {
             FABRIC_OPERATION_DATA_BUFFER replicaBuffer;
             // for 0 size buffer, point the Buffer to any valid non-NULL address with BufferSize=0
-            replicaBuffer.Buffer = (0 == size) ? (BYTE*)&data_ : (this->data_.data() + segmentWalker);
+            replicaBuffer.Buffer = (0 == size) ? (BYTE*)&data_ : reinterpret_cast<BYTE *>(data_.data() + segmentWalker);
             replicaBuffer.BufferSize = segmentSize;
 
             segmentWalker += segmentSize;

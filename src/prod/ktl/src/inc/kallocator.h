@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <atomic>
 #include <cstring>
 #include <new>
@@ -286,13 +287,13 @@ _deleteArray(T* HeapArrayObj)
 
 // Special POD type-specific optimizations for single dim _new/_deleteArray
 template<> __inline
-std::uint8_t*
-_newArray<std::uint8_t>(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Dim0Limit)
+std::byte*
+_newArray<std::byte>(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Dim0Limit)
 {
-    std::uint8_t* ret = _new(Tag, Allocator) std::uint8_t[Dim0Limit];
+    std::byte* ret = _new(Tag, Allocator) std::byte[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<void*>(ret), 0, Dim0Limit * sizeof(std::uint8_t));
+        std::memset(static_cast<void*>(ret), 0, Dim0Limit * sizeof(std::byte));
     }
     return ret;
 }
@@ -335,7 +336,7 @@ _newArray<wchar_t>(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocato
 
 template<> __inline
 void
-_deleteArray<std::uint8_t>(std::uint8_t* CharArray)
+_deleteArray<std::byte>(std::byte* CharArray)
 {
     _delete(CharArray);
 }
