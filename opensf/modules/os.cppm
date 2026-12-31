@@ -3,6 +3,9 @@ export module opensf.os;
 #if defined(OPENSF_HAS_ASYNC_FILE)
 export import opensf.os.async_file;
 #endif
+#if defined(OPENSF_HAS_IPC_EVENT)
+export import opensf.os.ipc_event;
+#endif
 export import opensf.os.block_file;
 export import opensf.os.diagnostics;
 export import opensf.os.environment;

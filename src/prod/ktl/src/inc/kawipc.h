@@ -72,8 +72,9 @@
 
 #include <cstddef>
 #include <mutex>
-
+#include <stop_token>
 #include <thread>
+#include <opensf/ipc_event_handle.h>
 
 #include <palerr.h>
 
@@ -113,9 +114,9 @@ public:
 //
 // Platform independent type for identifying an eventing object
 //
-class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, int>
+class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, opensf::os::ipc_event::handle>
 {
-    K_STRONG_TYPE(EVENTHANDLEFD, int);
+    K_STRONG_TYPE(EVENTHANDLEFD, opensf::os::ipc_event::handle);
 
 public:
     EVENTHANDLEFD() {};
@@ -368,18 +369,12 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
 // This class encapsulates a mechanism to wakeup a peer.
 // This would typically be used by a component that is awaiting
 // some action, for example, an entry added
-// to a list of operations. The async completes when the associated
-// event handle or fd is signalled. On Linux it may use eventfd or KXM
-// syncfile while on Windows it would use a named event. On destruction
-// the EventHandle or EventFd is closed. Creation and deletion of the
-// underlying eventfd or named event is not done by the constructor of
-// this class but is done by the user of the class through the
-// CreateEventWaiter and CleanupEventWaiter static methods.
+// to a list of operations. The caller owns the event through
+// CreateEventWaiter and CleanupEventWaiter. Each wait borrows it.
 //
-class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KAWIpcEventWaiter>
+class KAWIpcEventWaiter : public KAsyncContextBase
 {
     K_FORCE_SHARED(KAWIpcEventWaiter);
-    friend SystemThreadWorker<KAWIpcEventWaiter>;
 
     public:
         static ktl::StatusCode Create(
@@ -440,18 +435,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         OnCancel(
             )  override ;
                 
-        void Execute() ;
-                
-        void
-        OnStart(
-            )
-        {
-            ktl::StatusCode status = SystemThreadWorker<KAWIpcEventWaiter>::OnStartHook();
-            if (! ktl::status::succeeded(status))
-            {
-                Complete(status);
-            }
-        }
+        void OnStart() override;
 
         void
         OnReuse(
@@ -459,9 +443,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
 
     private:
         EVENTHANDLEFD _EventHandleFd;
-        bool _Cancel;
-        static const std::uint32_t _PollIntervalInMs = 2000;
-        int _LastError;
+        std::stop_source _Stop{std::nostopstate};
 };
 
 //
@@ -469,11 +451,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
 // from the client or server to another client or server. This would
 // typically be used by a component that is producing something for the
 // waiter to process and wants to wake up the waiter, for example, an entry added
-// to a list of operations. On Linux it may use eventfd or KXM
-// syncfile while on Windows it would use a named event. On destruction
-// the EventHandle or EventFd is closed. The EventHandleFd used would
-// be created by KAWIpcEventWaiter::CreateEventWaiter and closed with
-// KAWIpcEventWaiter::CleanupEventWaiter.
+// to a list of operations. The kicker does not own the event.
 //
 class KAWIpcEventKicker : public KObject<KAWIpcEventKicker>, public KShared<KAWIpcEventKicker>
 {

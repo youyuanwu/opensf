@@ -26,38 +26,36 @@ Revision History:
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
-
-#include <sys/epoll.h>
-#include <unistd.h>
-#include <sys/eventfd.h>
+#include <KtlFileStatus.h>
+#include "Common/Global.h"
 
 import std;
+import opensf.os.ipc_event;
+
+namespace
+{
+    ktl::StatusCode EventStatus(std::error_code error)
+    {
+        if (error == std::errc::operation_canceled) { return ktl::status::cancelled; }
+        return ktl::file::to_status(error);
+    }
+}
 
 ktl::StatusCode KAWIpcEventWaiter::CreateEventWaiter(
     /* [in][optional] */ wchar_t* Name,
     /* [out] */ EVENTHANDLEFD& EventHandleFd
     )
 {
-    static_cast<void>(Name);
-
-    ktl::StatusCode status = ktl::status::success;
-    
-    EventHandleFd = eventfd(0, EFD_CLOEXEC);
-    if (EventHandleFd == -1)
-    {
-        status = LinuxError::LinuxErrorToNTStatus(EventHandleFd.Get());
-    }
-
-    return(status);
+    auto event = opensf::os::ipc_event::create(Name);
+    EventHandleFd = event.value_or(opensf::os::ipc_event::invalid_handle);
+    return event ? ktl::status::success : EventStatus(event.error());
 }
 
 ktl::StatusCode KAWIpcEventWaiter::CleanupEventWaiter(
     /* [in] */ EVENTHANDLEFD EventHandleFd
     )
 {
-    close(EventHandleFd.Get());
-
-    return(ktl::status::success);
+    return EventStatus(opensf::os::ipc_event::close(EventHandleFd.Get()));
 }
 
 
@@ -105,8 +103,6 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcEventWaiter::WaitAsync(
     Reuse();
     
     _EventHandleFd = EventHandleFd;
-    _Cancel = false;
-    _LastError = 0;
 
     StartAwaiter::SPtr awaiter;
 
@@ -127,105 +123,32 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcEventWaiter::WaitAsync(
     co_return status;   
 }
 
-void KAWIpcEventWaiter::Execute(
-    )
+void KAWIpcEventWaiter::OnStart()
 {
-    //
-    // TODO: Replace blocking thread with syncfile support when KXM is
-    //       ready.
-    //
-    
-    ktl::StatusCode status;
-
-    //
-    // For safety, keep a ref on this for the lifetime of the whole
-    // routine.
-    //
-    KAWIpcEventWaiter::SPtr thisPtr = this;
-    
-    int err;
-    int epollFileDescriptor;
-    struct epoll_event evnt = {0};
-    struct epoll_event evnts[1];
-
-    epollFileDescriptor = epoll_create1(EPOLL_CLOEXEC);
-    if (epollFileDescriptor == -1)
+    try
     {
-        _LastError = errno;
-        status = LinuxError::LinuxErrorToNTStatus(_LastError);
-        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
-        Complete(status);
-        return;
+        static auto service = Common::make_global<opensf::os::ipc_event::service>();
+        _Stop = std::stop_source{};
+        // KAsyncContextBase retains the waiter until the one terminal completion.
+        auto error = service->async_wait(_EventHandleFd.Get(),
+            [this](std::error_code result) { Complete(EventStatus(result)); }, _Stop.get_token());
+        if (error) { Complete(EventStatus(error)); }
     }
-    KFinally([&](){  close(epollFileDescriptor); });
-        
-    evnt.data.fd = _EventHandleFd.Get();
-    evnt.events = EPOLLIN;
-    err = epoll_ctl(epollFileDescriptor, EPOLL_CTL_ADD, _EventHandleFd.Get(), &evnt);
-    if (err == -1)
-    {
-        _LastError = errno;
-        status = LinuxError::LinuxErrorToNTStatus(_LastError);
-        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
-        Complete(status);
-        return;
-    }
-    
-    while (true)
-    {
-        if (_Cancel)
-        {
-            Complete(ktl::status::cancelled);
-            return;
-        }
-
-        err = epoll_wait(epollFileDescriptor, evnts, 1, _PollIntervalInMs);
-        if (err == 0)
-        {
-            continue;
-        }
-        
-        if (err == -1)
-        {
-            _LastError = errno;
-            if (_LastError == EINTR)
-            {
-                continue;
-            }
-            status = LinuxError::LinuxErrorToNTStatus(_LastError);
-            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
-            Complete(status);
-            return;
-        }
-
-        eventfd_t val;
-        err = eventfd_read(_EventHandleFd.Get(), &val);
-        if (err == -1)
-        {
-            _LastError = errno;
-            status = LinuxError::LinuxErrorToNTStatus(_LastError);
-            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
-            Complete(status);
-            return;
-        }
-        
-        Complete(ktl::status::success);
-        return;
-
-    }
+    catch (std::bad_alloc const &) { Complete(ktl::status::insufficient_resources); }
+    catch (std::system_error const & error) { Complete(EventStatus(error.code())); }
 }
 
 void KAWIpcEventWaiter::OnReuse(
     )
 {
-    _EventHandleFd = 0;
-    _Cancel = false;
+    _EventHandleFd = opensf::os::ipc_event::invalid_handle;
+    _Stop = std::stop_source{std::nostopstate};
 }
 
 void KAWIpcEventWaiter::OnCancel(
     )
 {
-    _Cancel = true;
+    _Stop.request_stop();
 }
 
 
@@ -285,15 +208,5 @@ ktl::StatusCode KAWIpcEventKicker::Create(
 
 ktl::StatusCode KAWIpcEventKicker::Kick()
 {
-    ktl::StatusCode status = ktl::status::success;
-    
-    int err;
-
-    err = eventfd_write(_EventHandleFd.Get(), 1);
-    if (err != 0)
-    {
-        status = LinuxError::LinuxErrorToNTStatus(err);
-    }
-    
-    return(status);
+    return EventStatus(opensf::os::ipc_event::signal(_EventHandleFd.Get()));
 }

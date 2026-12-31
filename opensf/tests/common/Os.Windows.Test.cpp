@@ -15,6 +15,21 @@ int main()
     using namespace boost::ut;
     using opensf::tests::file_fixture;
 
+    "NamedEventCanBeSignaledThroughASeparateHandle"_test = []
+    {
+        auto name = L"Local\\OpenSFIpcEvent-" + std::to_wstring(os::process_id());
+        auto event = os::ipc_event::create(name.c_str()).value();
+        auto peer = ::OpenEventW(EVENT_MODIFY_STATE, FALSE, name.c_str());
+        expect(peer != nullptr) << fatal;
+        std::promise<std::error_code> result;
+        os::ipc_event::service service;
+        expect(!service.async_wait(event, [&](auto error) { result.set_value(error); })) << fatal;
+        expect(!os::ipc_event::close(event));
+        expect(!os::ipc_event::signal(peer)) << fatal;
+        expect(!os::ipc_event::close(peer));
+        expect(!result.get_future().get());
+    };
+
     "ExtendedPathsPreserveUNCAndRelativeComponents"_test = []
     {
         expect(os::native_path(L"D:\\") == L"D:\\");

@@ -84,7 +84,7 @@ if(NOT BUILD_SF_NATIVE)
 endif()
 set_source_files_properties(../kthreadpool.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool;${CMAKE_SOURCE_DIR}/src/prod/src")
-set_source_files_properties(../KtlAsyncFile.cpp PROPERTIES
+set_source_files_properties(../KtlAsyncFile.cpp ../kawipceventwaiter.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
 
 include_directories("../../inc")

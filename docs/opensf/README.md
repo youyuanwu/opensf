@@ -1244,6 +1244,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
 | `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
+| `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1351,6 +1352,16 @@ Callbacks run on service threads and must not throw. Release the files
 before destroying the service outside its threads. Shutdown drains both
 pools, including transfers started by a flush callback.
 
+`opensf::os::ipc_event::create` returns a caller-owned handle. Linux peers
+share an `eventfd` by passing its descriptor; Windows peers can open the
+same named auto-reset event. Multiple signals before a wait coalesce into
+one wakeup. Use `signal` to wake a waiter and `close` to release the handle.
+`ipc_event::service::async_wait` duplicates the handle before returning.
+Setup failures return an error without a callback. An accepted wait completes
+once on the service thread; requesting stop cancels only that wait. Callbacks
+must not throw or block. Destroy the service outside its thread to cancel
+and drain outstanding waits.
+
 ### Selecting and testing platform backends
 
 Use the standard library first. If an operation needs native APIs, expose
@@ -1364,7 +1375,8 @@ not in portable process code. The native SF graph itself still targets Linux.
 Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
 `Path.Test.cpp` without platform conditionals. Linux-specific SF checks
 such as the directory creation mask belong in `Directory.Linux.Test.cpp`.
-The shared `OpenSF.Os.Test`, `OpenSF.Os.AsyncFile.Test` and `OpenSF.Os.BlockFile.Test`
+The shared `OpenSF.Os.Test`, `OpenSF.Os.AsyncFile.Test`, `OpenSF.Os.IpcEvent.Test`
+and `OpenSF.Os.BlockFile.Test`
 exercise the OS contracts. Run the block-file tests on a filesystem that supports
 sparse files and allocation queries, not tmpfs. CMake adds
 `OpenSF.Os.Linux.Test` for descriptor flags, permissions, direct I/O and
@@ -2126,7 +2138,10 @@ Pool creation fails if the mask cannot be read or a worker cannot be pinned.
 The dedicated pool owns `std::jthread` workers. `Wait()` releases one extra
 permit per started worker so each exits on an empty queue, including after
 partial startup. `std::call_once` makes concurrent callers wait for the same shutdown.
-The IPC and DNS event loops join before releasing their descriptors.
+KAWIpc ring waiters share one process-lifetime `ipc_event::service` rather
+than starting a thread per wait. `OnCancel` requests stop without signaling
+the peer. The separate IPC listener and DNS loops join before releasing
+their descriptors.
 Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
 

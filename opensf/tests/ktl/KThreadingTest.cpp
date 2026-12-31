@@ -98,6 +98,33 @@ static void CheckEvents()
     KInvariant(async.IsSignaled());
 }
 
+static void CheckIpcEvents()
+{
+    auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    EVENTHANDLEFD event;
+    KInvariant(KAWIpcEventWaiter::CreateEventWaiter(nullptr, event) == STATUS_SUCCESS);
+    KFinally([&] { KInvariant(KAWIpcEventWaiter::CleanupEventWaiter(event) == STATUS_SUCCESS); });
+    KAWIpcEventWaiter::SPtr waiter;
+    KAWIpcEventKicker::SPtr kicker;
+    KInvariant(KAWIpcEventWaiter::Create(allocator, KTL_TAG_TEST, waiter) == STATUS_SUCCESS);
+    KInvariant(KAWIpcEventKicker::Create(allocator, KTL_TAG_TEST, event, kicker) == STATUS_SUCCESS);
+
+    KSynchronizer pending;
+    waiter->StartWait(event, nullptr, pending);
+    KInvariant(pending.WaitForCompletion(20) == STATUS_IO_TIMEOUT);
+    KInvariant(waiter->Cancel());
+    KInvariant(pending.WaitForCompletion(1000) == STATUS_CANCELLED);
+
+    KInvariant(kicker->Kick() == STATUS_SUCCESS);
+    KInvariant(ktl::SyncAwait(waiter->WaitAsync(event, nullptr)) == STATUS_SUCCESS);
+    waiter->Reuse();
+    KSynchronizer signaled;
+    waiter->StartWait(event, nullptr, signaled);
+    KInvariant(kicker->Kick() == STATUS_SUCCESS);
+    KInvariant(signaled.WaitForCompletion(1000) == STATUS_SUCCESS);
+    KInvariant(ktl::SyncAwait(waiter->WaitAsync(opensf::os::ipc_event::invalid_handle, nullptr)) == STATUS_INVALID_HANDLE);
+}
+
 static void CheckIpcWorkerShutdown()
 {
     // Rebinding the same abstract socket requires the previous worker to have exited.
@@ -296,6 +323,7 @@ int main()
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
     CheckQueueDrain();
+    CheckIpcEvents();
     CheckIpcWorkerShutdown();
     CheckDeferredClose(STATUS_SUCCESS);
     CheckDeferredClose(STATUS_IO_TIMEOUT);

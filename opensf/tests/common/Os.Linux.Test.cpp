@@ -1,5 +1,6 @@
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "OsFileFixture.h"
 
@@ -14,6 +15,22 @@ int main()
 {
     using namespace boost::ut;
     using opensf::tests::file_fixture;
+
+    "ChildProcessCanSignalAnInheritedEventDescriptor"_test = []
+    {
+        auto event = os::ipc_event::create().value();
+        expect((::fcntl(event, F_GETFD) & FD_CLOEXEC) != 0);
+        auto child = ::fork();
+        if (child == 0) ::_exit(os::ipc_event::signal(event) ? 1 : 0);
+        expect(child > 0) << fatal;
+        int status{};
+        expect(::waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0) << fatal;
+        std::promise<std::error_code> result;
+        os::ipc_event::service service;
+        expect(!service.async_wait(event, [&](auto error) { result.set_value(error); })) << fatal;
+        expect(!os::ipc_event::close(event));
+        expect(!result.get_future().get());
+    };
 
     "NativePathsPreserveBackslashesWithoutChangingPortableDefaults"_test = []
     {
