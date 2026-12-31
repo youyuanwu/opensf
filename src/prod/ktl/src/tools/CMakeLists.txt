@@ -60,7 +60,8 @@ if (BUILD_SF_NATIVE)
     target_link_options(KCompletionQueueTest PRIVATE "LINKER:--wrap=open" "LINKER:--wrap=ioctl")
     target_link_libraries(KCompletionQueueTest PRIVATE opensf::os_module)
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
-    target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev" "LINKER:--wrap=fsync" "LINKER:--wrap=fstat")
+    target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev" "LINKER:--wrap=fsync" "LINKER:--wrap=fstat"
+        "LINKER:--wrap=io_uring_queue_init_params")
     target_include_directories(KLogPathTest PRIVATE ../logger/inc)
     target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS

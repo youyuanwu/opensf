@@ -13,7 +13,11 @@ namespace opensf::os
 {
     struct async_file_service::impl
     {
-        explicit impl(unsigned threads) : pool(std::max(threads, 1u)) {}
+        explicit impl(unsigned threads) : pool(std::max(threads, 1u))
+        {
+            // Initialize the native file service before callers create or truncate a path.
+            asio::random_access_file initialize(pool);
+        }
         ~impl()
         {
             // Flush callbacks hold I/O work guards and may submit follow-up transfers.

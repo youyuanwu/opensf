@@ -505,8 +505,7 @@ class KBlockFileStandard final : public KBlockFile {
         ktl::StatusCode AllocateContext(KSharedPtr<Base>& result, std::uint32_t tag);
         template<class Context, class Base = Context>
         ktl::StatusCode PrepareContext(KSharedPtr<Context>& context, bool requiresWrite, Base* reuse = nullptr);
-        ktl::StatusCode PrepareTransfer(const TransferRequest& request, TransferContext* reuse,
-                                        TransferStandard::SPtr& context);
+        void InitializeTransfer(const TransferRequest& request, TransferStandard& context);
         ktl::StatusCode StartTransfer(const TransferRequest& request, KAsyncContextBase::CompletionCallback completion,
                                       KAsyncContextBase* parent, TransferContext* reuse);
 #if defined(K_UseResumable)
@@ -826,7 +825,7 @@ KBlockFileStandard::QueryFileHandle(
     /* [out] */ void*& Handle
     )
 {
-    Handle = _Backend.QueryFileHandle();
+    Handle = _Backend.QueryFileHandle(GetThisKtlSystem().DefaultThreadPool().GetThreadCount());
 }
 
 
@@ -1046,32 +1045,28 @@ ktl::StatusCode KBlockFileStandard::AllocateTransfer(TransferContext::SPtr& asyn
     return AllocateContext<TransferStandard>(async, allocationTag);
 }
 
-ktl::StatusCode KBlockFileStandard::PrepareTransfer(const TransferRequest& request, TransferContext* reuse,
-                                                    TransferStandard::SPtr& context)
+void KBlockFileStandard::InitializeTransfer(const TransferRequest& request, TransferStandard& context)
 {
-    auto status = PrepareContext(context, request.Type == eWrite || request.CopyTarget, reuse);
-    if (!ktl::status::succeeded(status)) { return status; }
-
-    context->_Priority = request.Priority;
-    context->_TransferType = request.Type;
-    context->_Offset = request.Offset;
-    context->_IsCopy = request.CopyTarget.has_value();
-    context->_TargetOffset = request.CopyTarget.value_or(0);
-    context->_Buffer = request.Buffer.Data;
-    context->_Length = request.Buffer.Length;
-    context->_IoBuffer = request.Buffer.Segments;
-    context->_InstrumentedOperation.SetInstrumentedComponent(*_InstrumentedComponent);
+    context._Priority = request.Priority;
+    context._TransferType = request.Type;
+    context._Offset = request.Offset;
+    context._IsCopy = request.CopyTarget.has_value();
+    context._TargetOffset = request.CopyTarget.value_or(0);
+    context._Buffer = request.Buffer.Data;
+    context._Length = request.Buffer.Length;
+    context._IoBuffer = request.Buffer.Segments;
+    context._InstrumentedOperation.SetInstrumentedComponent(*_InstrumentedComponent);
     auto bytes = static_cast<std::int64_t>(request.Buffer.Length);
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(request.CopyTarget ? 2 * bytes : bytes);
-    return ktl::status::success;
 }
 
 ktl::StatusCode KBlockFileStandard::StartTransfer(const TransferRequest& request,
     KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent, TransferContext* reuse)
 {
     TransferStandard::SPtr context;
-    auto status = PrepareTransfer(request, reuse, context);
+    auto status = PrepareContext(context, request.Type == eWrite || request.CopyTarget, reuse);
     if (!ktl::status::succeeded(status)) { return status; }
+    InitializeTransfer(request, *context);
     context->Start(parent, completion);
     return ktl::status::pending;
 }
@@ -1081,8 +1076,10 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::StartTransferAsync(TransferReques
     KAsyncContextBase* parent, TransferContext* reuse)
 {
     TransferStandard::SPtr context;
-    auto status = PrepareTransfer(request, reuse, context);
+    // Only segmented writes historically failed before starting the coroutine's context.
+    auto status = PrepareContext(context, request.Type == eWrite && request.Buffer.Segments, reuse);
     if (!ktl::status::succeeded(status)) { co_return status; }
+    InitializeTransfer(request, *context);
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
@@ -1353,9 +1350,6 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
     _IsWriteThrough = parameters.WriteThrough;
     _IsSparseFile = parameters.Sparse;
     _IsReadOnlyFile = (parameters.Options & eReadOnly) != 0;
-    status = _Backend.Open(_FileName, parameters.Disposition, parameters.Options, _IsWriteThrough, _FileSize);
-    if (!ktl::status::succeeded(status)) { return status; }
-
     for (std::uint32_t i = 0; i < parameters.QueueDepth; ++i)
     {
         auto packet = _new(parameters.AllocationTag, GetThisAllocator()) IoPacket{};
@@ -1364,6 +1358,8 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
         _FreePackets = packet;
     }
 
+    status = _Backend.Open(_FileName, parameters.Disposition, parameters.Options, _IsSparseFile, _IsWriteThrough, _FileSize);
+    if (!ktl::status::succeeded(status)) { return status; }
     _InstrumentedComponent->SetComponentName(_FileName);
     _InstrumentedComponent->SetReportFrequency(DefaultReportFrequency);
     return ktl::status::success;
@@ -1569,7 +1565,7 @@ KBlockFileStandard::SetFileSizeContext::~SetFileSizeContext() = default;
 void
 KBlockFileStandard::SetFileSizeContext::Execute()
 {
-    auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile);
+    auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile, GetThisAllocator());
     if (ktl::status::succeeded(status)) { _File->_FileSize = _FileSize; }
     Complete(status);
 }
@@ -1603,6 +1599,13 @@ void KBlockFileStandard::TransferStandard::OnStart()
     if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, (std::uint64_t)_File, 0);
         Complete(status);
+        return;
+    }
+
+    if (_TransferType == eWrite && _File->_IsReadOnlyFile)
+    {
+        // Preserve the contiguous TransferAsync EBADF completion without issuing a write.
+        Complete(ktl::status::invalid_handle);
         return;
     }
 

@@ -8,6 +8,12 @@ import std;
 
 namespace ktl
 {
+    opensf::os::async_file_service& AsyncFileBinding::Service()
+    {
+        static auto service = Common::make_global<opensf::os::async_file_service>();
+        return *service;
+    }
+
     std::expected<AsyncFileBinding, std::error_code> AsyncFileBinding::Bind(int fd)
     try
     {
@@ -15,12 +21,11 @@ namespace ktl
         if (fstat(fd, &info) != 0) { return std::unexpected(std::error_code(errno, std::generic_category())); }
         if (S_ISBLK(info.st_mode)) { return std::unexpected(std::make_error_code(std::errc::not_supported)); }
 
-        static auto service = Common::make_global<opensf::os::async_file_service>();
         // Accepted operations must survive close and reuse of the caller's descriptor.
         auto copy = opensf::os::file::borrow(fd).duplicate_handle();
         if (!copy) { return std::unexpected(copy.error()); }
         KFinally([&] { if (*copy >= 0) { close(static_cast<int>(*copy)); } });
-        auto bound = service->adopt(*copy);
+        auto bound = Service().adopt(*copy);
         if (!bound) { return std::unexpected(bound.error()); }
         return AsyncFileBinding{std::move(*bound), static_cast<int>(std::exchange(*copy, -1))};
     }

@@ -124,7 +124,7 @@ int KXMUnregisterCompletionThread(KXMHandle DevFD, KXMHandle CompHandle);
 
 // Block files duplicate FileFD and report KXMFLAG_USE_FILESYSTEM_ONLY on success.
 // Direct I/O and write-through are properties of FileFD. NumCacheEntries is unused.
-// Explicit raw-device requests (KXMFLAG_AVOID_FILESYSTEM) are unsupported.
+// USE_FILESYSTEM_ONLY takes precedence. Raw-device-only requests are unsupported.
 // Event files use the driver, FileName, EVENT_PRODUCER/EVENT_CONSUMER and RemotePID.
 #define KXMFLAG_USE_FILESYSTEM_ONLY           0x00000001
 #define KXMFLAG_AVOID_FILESYSTEM              0x00000002

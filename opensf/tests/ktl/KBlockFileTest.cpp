@@ -13,10 +13,20 @@ using ktl::SyncAwait;
 constexpr std::uint32_t block = File::BlockSize;
 
 static std::atomic<unsigned> blockingWrites;
+static std::atomic<bool> denyRing;
 static std::atomic<bool> failBinding;
 static std::atomic<int> delayedFlushError{-1};
 static std::binary_semaphore flushStarted(0);
 static std::binary_semaphore releaseFlush(0);
+
+struct io_uring;
+struct io_uring_params;
+extern "C" int __real_io_uring_queue_init_params(unsigned, io_uring*, io_uring_params*);
+extern "C" int __wrap_io_uring_queue_init_params(unsigned count, io_uring* ring, io_uring_params* params)
+{
+    if (denyRing) { return -EPERM; }
+    return __real_io_uring_queue_init_params(count, ring, params);
+}
 
 extern "C" int __real_fstat(int, struct stat*);
 extern "C" int __wrap_fstat(int fd, struct stat* info)
@@ -46,6 +56,38 @@ extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t
     return __real_pwritev(fd, buffers, count, offset);
 }
 
+static void CheckFailedOpen(KAllocator& allocator, const fs::path& directory)
+{
+    auto path = directory / "preserve";
+    auto name = Utf8To16(path.native());
+    File::SPtr file;
+    auto open = [&](File::CreateDisposition disposition) {
+        return SyncAwait(File::CreateAsync(name, false, disposition, File::eAlwaysUseFileSystem, 1,
+            file, nullptr, allocator));
+    };
+    // Run before the first successful open initializes the shared Asio service.
+    denyRing = true;
+    for (auto disposition : {File::eCreateNew, File::eOpenAlways, File::eCreateAlways})
+    {
+        KInvariant(open(disposition) == STATUS_ACCESS_DENIED && !file && !fs::exists(path));
+    }
+    std::ofstream(path) << "unchanged";
+    for (auto disposition : {File::eCreateAlways, File::eTruncateExisting})
+    {
+        KInvariant(open(disposition) == STATUS_ACCESS_DENIED && !file && fs::file_size(path) == 9);
+    }
+    denyRing = false;
+    for (auto disposition : {File::eCreateAlways, File::eTruncateExisting})
+    {
+        failBinding = true;
+        KInvariant(open(disposition) == STATUS_UNEXPECTED_IO_ERROR && !file && fs::file_size(path) == 9);
+    }
+    std::string contents;
+    std::ifstream(path) >> contents;
+    KInvariant(contents == "unchanged");
+    KInvariant(open(File::eCreateAlways) == STATUS_SUCCESS && file->QueryFileSize() == 0 && fs::file_size(path) == 0);
+}
+
 static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& directory)
 {
     constexpr std::uint32_t count = 48;
@@ -57,7 +99,7 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& 
             files[i], nullptr, allocator)) == STATUS_SUCCESS);
         KInvariant(SyncAwait(files[i]->SetFileSizeAsync(count * block)) == STATUS_SUCCESS);
     }
-    KInvariant(blockingWrites == 0);
+    auto writesBeforeTransfers = blockingWrites.load();
 
     KIoBuffer::SPtr storage;
     void* data;
@@ -72,7 +114,7 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& 
             bytes + i * block, block, done[i]) == STATUS_PENDING);
     }
     for (auto& completion : done) { KInvariant(completion.WaitForCompletion() == STATUS_SUCCESS); }
-    KInvariant(blockingWrites == 0);
+    KInvariant(blockingWrites == writesBeforeTransfers);
     std::memset(bytes, 0, count * block);
     for (std::uint32_t i = 0; i < count; ++i)
     {
@@ -199,10 +241,14 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
         context.RawPtr()) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion(5000) == STATUS_SUCCESS);
     KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eWrite,
-        0, data, block, nullptr, context.RawPtr())) == STATUS_ACCESS_DENIED);
+        0, data, block, nullptr, context.RawPtr())) == STATUS_INVALID_HANDLE);
+    KInvariant(context->Status() == STATUS_INVALID_HANDLE);
+    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eWrite,
+        0, *storage, nullptr, context.RawPtr())) == STATUS_ACCESS_DENIED);
+    KInvariant(file->Transfer(File::eForeground, File::eWrite, 0, data, block, sync) == STATUS_ACCESS_DENIED);
     KInvariant(file->Copy(File::eForeground, block, 0, *storage, sync, nullptr,
         context.RawPtr()) == STATUS_ACCESS_DENIED);
-    KInvariant(context->Status() == STATUS_SUCCESS);
+    KInvariant(context->Status() == STATUS_INVALID_HANDLE);
     context.Reset();
     file.Reset();
     KInvariant(open(File::eTruncateExisting) == STATUS_SUCCESS && fs::file_size(path) == 0);
@@ -242,6 +288,15 @@ static void CheckCreateAndPriorityHints(KAllocator& allocator, const fs::path& d
         File::eAlwaysUseFileSystem, File::DefaultQueueDepth + 1, file, nullptr, allocator)) == STATUS_INVALID_PARAMETER);
     KInvariant(file.RawPtr() == original && fs::file_size(path) == block);
 
+    // The filesystem selection takes precedence over the legacy raw-device flag.
+    File::SPtr other;
+    auto both = static_cast<File::CreateOptions>(File::eAlwaysUseFileSystem | File::eAvoidUseFileSystem);
+    KInvariant(SyncAwait(File::CreateAsync(name, false, File::eOpenExisting, both, 1,
+        other, nullptr, allocator)) == STATUS_SUCCESS);
+    other.Reset();
+    KInvariant(SyncAwait(File::CreateSparseFileAsync(name, false, File::eOpenExisting, File::eAvoidUseFileSystem,
+        1, other, nullptr, allocator)) == STATUS_SUCCESS && other->IsSparseFile());
+
     File::SetSystemIoPriorityHintContext::SPtr hint;
     KInvariant(file->AllocateSetSystemIoPriorityHint(hint) == STATUS_SUCCESS);
     for (auto priority : {File::eLow, File::eHigh})
@@ -249,6 +304,36 @@ static void CheckCreateAndPriorityHints(KAllocator& allocator, const fs::path& d
         KInvariant(file->SetSystemIoPriorityHint(priority, done, nullptr, hint.RawPtr()) == STATUS_PENDING);
         KInvariant(done.WaitForCompletion(5000) == STATUS_NOT_SUPPORTED);
         KInvariant(file->GetSystemIoPriorityHint() == File::eNotDefined);
+    }
+}
+
+static void CheckNonSparseGrowth(KAllocator& allocator, const fs::path& directory)
+{
+    auto name = Utf8To16((directory / "growth").native());
+    File::SPtr file;
+    KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
+        1, file, nullptr, allocator)) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(block)) == STATUS_SUCCESS);
+    // Metadata EOF may be ahead of the logical size. Growth must initialize
+    // that range too, including the tail beyond a full zero-fill chunk.
+    constexpr std::uint32_t end = 1024 * 1024 + 2 * block;
+    KInvariant(SyncAwait(file->SetEndOfFileAsync(end)) == STATUS_SUCCESS);
+    KIoBuffer::SPtr buffer;
+    void* data;
+    KInvariant(KIoBuffer::CreateSimple(block, buffer, data, allocator) == STATUS_SUCCESS);
+    auto transfer = [&](File::TransferType type, std::uint32_t offset) {
+        return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type, offset, data, block));
+    };
+    std::memset(data, 0x4a, block);
+    for (auto offset : {0u, block, end - block}) { KInvariant(transfer(File::eWrite, offset) == STATUS_SUCCESS); }
+    KInvariant(SyncAwait(file->SetFileSizeAsync(end)) == STATUS_SUCCESS);
+    for (auto offset : {0u, block, end - block})
+    {
+        std::memset(data, 0xff, block);
+        KInvariant(transfer(File::eRead, offset) == STATUS_SUCCESS);
+        auto expected = offset ? std::byte{} : std::byte{0x4a};
+        auto bytes = static_cast<std::byte*>(data);
+        KInvariant(std::all_of(bytes, bytes + block, [expected](auto value) { return value == expected; }));
     }
 }
 
@@ -407,10 +492,12 @@ int main()
     KInvariant(mkdtemp(directory));
     KFinally([&] { fs::remove_all(directory); });
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    CheckFailedOpen(allocator, directory);
     CheckConcurrentFileTransfers(allocator, directory);
     CheckSplitTransfer(allocator, directory);
     CheckOpenAndResize(allocator, directory);
     CheckCreateAndPriorityHints(allocator, directory);
+    CheckNonSparseGrowth(allocator, directory);
     CheckEndOfFileReuse(allocator, directory);
     CheckFragmentedFile(allocator, directory);
     CheckSparseTransfers(allocator, directory);

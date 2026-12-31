@@ -244,8 +244,20 @@ KXMFileHandle::KXMFileHandle()
 
 KXMFileHandle::~KXMFileHandle()
 {
+    if (_OwnedPortDevice && _CompletionPort)
+    {
+        KInvariant(KXMCloseIoCompletionPort(_OwnedPortDevice->Get(), _CompletionPort));
+    }
 }
 
+bool KXMFileHandle::CreateCompletionPort(std::uint32_t workers)
+{
+    // The borrowed block-file token owns its port. Pending requests retain
+    // both through their reference to the handle, even after the file closes.
+    _OwnedPortDevice.emplace();
+    return KXMCreateIoCompletionPort(_OwnedPortDevice->Get(), this, nullptr,
+        reinterpret_cast<std::uintptr_t>(this), workers) != nullptr;
+}
 
 KXMFileHandle::SPtr KXMFileHandle::Create()
 {
@@ -292,7 +304,7 @@ KXMHandle KXMCreateFile(
     std::uint32_t& Flags
     )
 {
-    if (Flags & KXMFLAG_AVOID_FILESYSTEM)
+    if ((Flags & KXMFLAG_AVOID_FILESYSTEM) && !(Flags & KXMFLAG_USE_FILESYSTEM_ONLY))
     {
         opensf::os::set_last_error(WinError::not_supported);
         return KXM_INVALID_HANDLE_VALUE;

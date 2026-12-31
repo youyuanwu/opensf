@@ -6,7 +6,7 @@ import std;
 
 namespace ktl
 {
-    void* KxmFile::Token(AsyncFileBinding const& binding)
+    void* KxmFile::Token(AsyncFileBinding const& binding, std::uint32_t workers)
     {
         if (!file_)
         {
@@ -14,6 +14,7 @@ namespace ktl
             if (!handle) { return nullptr; }
             handle->SetFile(binding);
             handle->SetOpen();
+            if (!handle->CreateCompletionPort(workers)) { return nullptr; }
             file_ = handle.Detach();
         }
         return file_;

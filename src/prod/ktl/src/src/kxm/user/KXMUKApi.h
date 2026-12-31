@@ -13,6 +13,7 @@ Abstract:
 --*/
 
 #include "KXMKApi.h"
+#include "KxmDevice.h"
 #include "../../KtlAsyncFile.h"
 
 //////////////////////////////////////
@@ -31,6 +32,7 @@ public:
     static KXMFileHandle::SPtr Create();
 
     bool Close();
+    bool CreateCompletionPort(std::uint32_t workers);
 
     inline void SetOpen()
     {
@@ -104,6 +106,7 @@ public:
 private:
     std::atomic<bool> _IsOpen{false};
     std::optional<opensf::os::async_file> _File;
+    std::optional<ktl::KxmDevice> _OwnedPortDevice;
     KXMHandle _KxmHandle;
     KXMHandle _CompletionPort;
     std::uintptr_t _CompletionKey;

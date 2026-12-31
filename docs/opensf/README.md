@@ -1935,14 +1935,17 @@ Accepted operations retain this binding even if the original file closes.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
 keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
 queries, which combine adjacent logical ranges. Non-sparse growth reserves
-space before extending the file and flushing it. Unwritten ranges read as
-zeroes through the filesystem, so growth needs no zero-fill writes.
+space, writes zeroes from the previous rounded block-file size, flushes,
+then sets EOF. Explicit writes also initialize extents for older direct-device
+readers. Sparse growth only sets EOF.
 
 All block transfers use filesystem offsets, even when `/dev/sfkxm`
 is present. `O_DIRECT` bypasses the page cache, not the filesystem.
-`eAvoidUseFileSystem` returns `STATUS_NOT_SUPPORTED` before opening the
-file, and KXM rejects `KXMFLAG_AVOID_FILESYSTEM`. The optional driver still
-supports event files and completion ports.
+Sparse creation and `eAlwaysUseFileSystem` take precedence over
+`eAvoidUseFileSystem`. KXM likewise honors `KXMFLAG_USE_FILESYSTEM_ONLY`
+first. A raw-device-only request returns `STATUS_NOT_SUPPORTED` before
+opening the file. The optional driver still supports event files and
+completion ports.
 
 `KBlockFile` submits byte spans and flushes directly to `async_file` without
 registering a KXM completion callback. Each priority queue tracks the next
@@ -1952,11 +1955,14 @@ destinations. `NoScatterGather` limits each packet to one span. Empty
 transfers complete with `STATUS_INVALID_PARAMETER` before queueing.
 Callback and coroutine operations bind reusable contexts to the file at
 submission, not at allocation. Read-only files reject writes, copies,
-flushes and metadata changes before reusing a caller's context. Coroutines
+flushes and metadata changes. The contiguous `TransferAsync` write overload
+retains its historical `STATUS_INVALID_HANDLE` result; the other write
+overloads return `STATUS_ACCESS_DENIED`. Coroutines
 keep the KTL start awaiter in their frame. Creation, resize, EOF, trim and
 allocation queries run on KTL's system pool because these calls can block.
-Regular and sparse creation validate queue depth before opening the path
-and publish the file only on success. KTL still schedules foreground and
+Regular and sparse creation validate queue depth and initialize Asio before
+creating a path. Truncation is deferred until the descriptor has been bound
+successfully. KTL still schedules foreground and
 background requests separately. OS priority hints are unsupported:
 `SetSystemIoPriorityHint` completes asynchronously with `STATUS_NOT_SUPPORTED`
 and `GetSystemIoPriorityHint` returns `eNotDefined`.
@@ -1971,8 +1977,10 @@ transfer finish, its KTL async context dispatches the caller's callback
 on the configured KTL pool. Only an explicit `QueryFileHandle` creates a borrowed
 [KXM token](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp), not a POSIX
 descriptor. It shares the existing Asio binding and remains stable until
-close. Legacy asynchronous KXM callers must bind a completion port
-before submitting I/O. Use a filesystem supporting direct I/O, sparse files
+close. The token owns a pre-associated completion port for legacy requests;
+use `KXMGetCompletionPortInfo` to retrieve it and drain requests before
+closing the block file. Standalone `KXMCreateFile` callers still bind their
+own ports. Use a filesystem supporting direct I/O, sparse files
 and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`

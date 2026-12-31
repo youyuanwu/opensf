@@ -295,6 +295,10 @@ static void CheckFilesystemWithDriver()
         std::uint32_t flags = KXMFLAG_AVOID_FILESYSTEM;
         auto raw = KXMCreateFile(dev, device, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
         KInvariant(raw == opensf::win32::InvalidHandleValue && opensf::os::last_error() == WinError::not_supported);
+        flags |= KXMFLAG_USE_FILESYSTEM_ONLY;
+        auto filesystem = KXMCreateFile(dev, device, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
+        KInvariant(filesystem != opensf::win32::InvalidHandleValue);
+        KInvariant(KXMCloseFile(dev, filesystem) == STATUS_SUCCESS);
     }
     std::uint32_t flags = 0;
     auto invalid = KXMCreateFile(KXM_INVALID_HANDLE_VALUE, device, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
@@ -367,10 +371,26 @@ static void CheckDirectBlockTransfers()
     file->QueryFileHandle(token);
     KInvariant(paged.GetAllocsRemaining() == allocations + 1);
     KInvariant(token && KXMFlushBuffersFile(shared.Get(), token) == STATUS_SUCCESS);
+    KXMHandle port;
+    std::uintptr_t key;
+    std::uint32_t workers;
+    KXMGetCompletionPortInfo(token, port, key, workers);
+    KInvariant(port && key && workers == KtlSystem::GetDefaultKtlSystem().DefaultThreadPool().GetThreadCount());
+    KInvariant(KXMRegisterCompletionThread(shared.Get(), port));
     OVERLAPPED request{};
-    KInvariant(KXMReadFileAsync(shared.Get(), token, data, 1, &request) == ktl::status::invalid_device_request);
+    std::memset(data, 0, File::BlockSize);
+    KInvariant(KXMReadFileAsync(shared.Get(), token, data, 1, &request) == STATUS_PENDING);
+    auto result = ktl::kxm::Take(shared.Get(), port, 5000);
+    KInvariant(result && result->Request == &request && result->Key == key && result->Bytes == File::BlockSize);
+    KInvariant(request.Internal == STATUS_SUCCESS && bytes[0] == std::byte{0x3a});
+    KInvariant(KXMUnregisterCompletionThread(shared.Get(), port));
     file->Close();
-    KInvariant(paged.GetAllocsRemaining() == allocations);
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (paged.GetAllocsRemaining() != allocations)
+    {
+        KInvariant(std::chrono::steady_clock::now() < deadline);
+        std::this_thread::yield();
+    }
 }
 
 static void CheckDriverQueue(KtlSystem& system)

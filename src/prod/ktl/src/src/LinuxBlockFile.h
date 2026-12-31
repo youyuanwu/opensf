@@ -19,10 +19,10 @@ namespace ktl
         LinuxBlockFile& operator=(const LinuxBlockFile&) = delete;
 
         ktl::StatusCode Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
-                      KBlockFile::CreateOptions options, bool writeThrough, std::uint64_t& size);
+                      KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
         void Close();
         bool IsOpen();
-        void* QueryFileHandle();
+        void* QueryFileHandle(std::uint32_t workers);
         static constexpr std::uint32_t MaxIoSize = 1024 * 1024;
         static constexpr auto MaxBuffers = MaxIoSize / KBlockFile::BlockSize;
 
@@ -49,7 +49,7 @@ namespace ktl
             });
         }
 
-        ktl::StatusCode Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse);
+        ktl::StatusCode Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator);
         ktl::StatusCode GetEndOfFile(std::int64_t& size);
         ktl::StatusCode SetEndOfFile(std::int64_t size);
         ktl::StatusCode Trim(std::uint64_t start, std::uint64_t end);

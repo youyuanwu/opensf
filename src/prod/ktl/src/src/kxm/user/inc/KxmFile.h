@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace ktl
 {
     struct AsyncFileBinding;
@@ -12,7 +14,7 @@ namespace ktl
         KxmFile(KxmFile const&) = delete;
         KxmFile& operator=(KxmFile const&) = delete;
         ~KxmFile() { Close(); }
-        void* Token(AsyncFileBinding const& binding);
+        void* Token(AsyncFileBinding const& binding, std::uint32_t workers);
         void Close();
 
     private:
