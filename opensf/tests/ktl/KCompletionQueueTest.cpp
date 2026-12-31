@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <ktl.h>
+#include <palerr.h>
 #include <KXMApi.h>
 #include <KxmCompletionQueue.h>
 #include <KxmDevice.h>
@@ -70,7 +71,7 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
     if (request == KXM_CREATE_DESCRIPTOR)
     {
         auto& cmd = *static_cast<KXMOpenCommand*>(argument);
-        if (cmd.Type == BlockFile)
+        if (cmd.Type == EventFile)
         {
             cmd.Handle = fileDescriptor;
             cmd.Status = STATUS_SUCCESS;
@@ -175,12 +176,13 @@ static void CheckUserTransfers()
 {
     auto emulated = KXM_USER_EMULATION_FD;
     auto port = KXMCreateIoCompletionPort(emulated, opensf::win32::InvalidHandleValue, nullptr, 0, 1);
-    std::uint32_t flags = KXMFLAG_USE_FILESYSTEM_ONLY;
+    std::uint32_t flags = 0;
     char path[] = "ktl-transfer-XXXXXX";
     int fd = mkstemp(path);
     KInvariant(fd >= 0 && unlink(path) == 0);
     auto file = KXMCreateFile(emulated, fd, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue && port);
+    KInvariant(flags == KXMFLAG_USE_FILESYSTEM_ONLY);
     KInvariant(KXMCreateIoCompletionPort(emulated, file, port, UINTPTR_MAX, 1) == port);
     KInvariant(!KXMCreateIoCompletionPort(emulated, file, port, 0, 1));
     KInvariant(opensf::os::last_error() == opensf::win32::AlreadyAssigned);
@@ -265,11 +267,11 @@ static void CheckCompletionErrors()
     KInvariant(KXMCloseIoCompletionPort(shared.Get(), port));
 }
 
-static void CheckFileStatus()
+static void CheckEventFileStatus()
 {
     ktl::KxmDevice shared;
     std::uint32_t flags = 0;
-    auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, true, EVENT_CONSUMER, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue);
     OVERLAPPED request{};
     request.OffsetHigh = 1;
@@ -282,33 +284,40 @@ static void CheckFileStatus()
     KInvariant(KXMCloseFile(shared.Get(), file) == STATUS_SUCCESS);
 }
 
-static void CheckFileRebind()
+static void CheckFilesystemWithDriver()
 {
+    ktl::KxmDevice shared;
+    for (auto dev : {shared.Get(), KXM_USER_EMULATION_FD})
+    {
+        std::uint32_t flags = KXMFLAG_AVOID_FILESYSTEM;
+        auto raw = KXMCreateFile(dev, device, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
+        KInvariant(raw == opensf::win32::InvalidHandleValue && opensf::os::last_error() == WinError::not_supported);
+    }
+    std::uint32_t flags = 0;
+    auto invalid = KXMCreateFile(KXM_INVALID_HANDLE_VALUE, device, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    KInvariant(invalid == opensf::win32::InvalidHandleValue && opensf::os::last_error() == WinError::invalid_handle);
+    auto token = KXMCreateFile(shared.Get(), device, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    KInvariant(token != opensf::win32::InvalidHandleValue && flags == KXMFLAG_USE_FILESYSTEM_ONLY);
+    auto port = KXMCreateIoCompletionPort(shared.Get(), token, nullptr, 123, 1);
+    KInvariant(port && KXMCloseFile(shared.Get(), token) == STATUS_SUCCESS);
+    KInvariant(KXMCloseIoCompletionPort(shared.Get(), port));
+
     ktl::CompletionQueue queue;
     ktl::KxmFile file;
     KInvariant(queue.Open(1) && queue.RegisterWorker());
-    KInvariant(file.Open(device, "test", ktl::KxmFile::Access::Direct, false));
-    auto unexpected = [](void*, ktl::StatusCode) { KInvariant(false); };
-    KInvariant(file.SubmitFlush(nullptr, unexpected) == STATUS_SUCCESS);
-    auto original = file.Token();
+    KInvariant(file.Open(device, false));
     int registration = 0;
-    KInvariant(queue.Bind(original, &registration));
+    KInvariant(queue.Bind(file.Token(), &registration));
     ktl::IoRequest request{};
     std::vector<std::byte> data(getpagesize());
-    ktl::KxmFile::Fragment fragment{reinterpret_cast<std::uintptr_t>(data.data()), 0x100002000ULL, 1};
-    KInvariant(file.Submit(true, 0x100002000ULL, {&fragment, 1}, request) == STATUS_DISK_FULL);
-    KInvariant(request.OffsetHigh == 1 && request.Offset == 0x2000);
-
-    // A failed replacement must not detach the old file or lose its registration.
-    KInvariant(file.UseFileSystem(-1) == STATUS_UNSUCCESSFUL);
-    KInvariant(file.Token() == original && !file.UsesFileSystem());
-    KInvariant(file.UseFileSystem(device) == STATUS_SUCCESS && file.UsesFileSystem());
-    KInvariant(file.Submit(false, 0, {&fragment, 1}, request) == STATUS_PENDING);
+    ktl::KxmFile::Fragment fragment{reinterpret_cast<std::uintptr_t>(data.data()), 0, 1};
+    KInvariant(file.Submit(false, 0x100002000ULL, {&fragment, 1}, request) == STATUS_PENDING);
     auto completion = std::get<ktl::IoCompletion>(queue.Take());
+    KInvariant(request.OffsetHigh == 1 && request.Offset == 0x2000);
     KInvariant(completion.Key == reinterpret_cast<std::uintptr_t>(&registration));
     KInvariant(completion.Request == &request && request.Status() == STATUS_INTERNAL_ERROR);
     KInvariant(file.Close() && !file.Close() && file.Flush() == STATUS_INVALID_HANDLE);
-    KInvariant(file.SubmitFlush(nullptr, unexpected) == STATUS_INVALID_HANDLE);
+    KInvariant(file.SubmitFlush(nullptr, [](void*, ktl::StatusCode) { KInvariant(false); }) == STATUS_INVALID_HANDLE);
     queue.UnregisterWorker();
 }
 
@@ -357,8 +366,8 @@ int main()
     CheckStandaloneQueue();
     CheckUserTransfers();
     CheckCompletionErrors();
-    CheckFileStatus();
-    CheckFileRebind();
+    CheckEventFileStatus();
+    CheckFilesystemWithDriver();
     CheckDriverQueue(KtlSystem::GetDefaultKtlSystem());
     KtlSystem::Shutdown();
     KInvariant(ports.empty() && fcntl(device, F_GETFD) == -1 && errno == EBADF);

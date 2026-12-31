@@ -12,16 +12,13 @@ namespace ktl
     class KxmFile final
     {
     public:
-        enum class Access { Automatic, FileSystem, Direct };
         using Fragment = KXMFileOffset;
         static constexpr auto MaxFragments = KXM_MAX_FILE_SG;
 
         ~KxmFile() { Close(); }
-        bool Open(int fd, const char* path, Access access, bool writeThrough);
+        bool Open(int fd, bool writeThrough);
         bool Close();
         void* Token() const { return file_.load(); }
-        bool UsesFileSystem() const { return filesystem_; }
-        std::int32_t UseFileSystem(int fd);
         std::int32_t Flush();
         using FlushCompletion = void (*)(void*, std::int32_t);
         // Only a pending submission invokes the callback.
@@ -31,7 +28,5 @@ namespace ktl
     private:
         KxmDevice device_;
         std::atomic<void*> file_{nullptr};
-        bool filesystem_ = false;
-        bool writeThrough_ = false;
     };
 }

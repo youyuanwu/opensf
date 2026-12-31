@@ -13,7 +13,6 @@ Abstract:
 --*/
 
 #include "KXMKApi.h"
-#include "KxmIo.h"
 #include <optional>
 
 import opensf.os.async_file;
@@ -130,8 +129,6 @@ ktl::StatusCode KXMReadFileScatterAsyncU(KXMHandle DevFD, KXMFileHandle& FileHan
 ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
-
-ktl::StatusCode KXMCloseFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 
 ktl::StatusCode KXMFlushBuffersFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 

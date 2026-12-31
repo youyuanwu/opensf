@@ -1340,26 +1340,15 @@ Return Value:
 --*/
 
 {
-    ktl::StatusCode status;
-
     if (! IsSparseFile)
     {
         KTraceFailedAsyncRequest(ktl::status::invalid_parameter, NULL, (std::uint64_t)this, 0);
         return(ktl::status::invalid_parameter);
     }
     
-    if (_IsSparseFile)
-    {
-        return(ktl::status::success);
-    }
-    
-    status = _Backend.UseFileSystem();
-    if (ktl::status::succeeded(status))
-    {
-        _IsSparseFile = IsSparseFile;
-    }
-    
-    return(status);
+    if (!_IsSparseFile && !_Backend.CompletionHandle()) { return ktl::status::invalid_handle; }
+    _IsSparseFile = true;
+    return ktl::status::success;
 }
 
 KBlockFile::SystemIoPriorityHint
@@ -3326,7 +3315,7 @@ Return Value:
     _IsSparseFile = CreateSparseFile;
     _IsReadOnlyFile = (Options & eReadOnly) != 0;
     _PageSize = opensf::os::page_size();
-    status = _Backend.Open(_FileName, Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
+    status = _Backend.Open(_FileName, Disposition, Options, IsWriteThrough, _FileSize);
     if (!ktl::status::succeeded(status)) { return status; }
 
     status = GetThisKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
@@ -4217,7 +4206,7 @@ KBlockFileStandard::SetFileSizeContext::OnStart(
 void
 KBlockFileStandard::SetFileSizeContext::Execute()
 {
-    auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile, GetThisAllocator());
+    auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile);
     if (ktl::status::succeeded(status)) { _File->_FileSize = _FileSize; }
     Complete(status);
 }

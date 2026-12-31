@@ -1931,28 +1931,28 @@ use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 and mode `0700` before umask. Each filesystem KXM token holds one duplicate
 descriptor so queued transfers survive reuse of the original descriptor.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
-keeps `fallocate` and FIEMAP out of KTL. KTL combines adjacent logical
-extents for allocation queries. Direct KXM mappings also require physical
-contiguity. When growing a non-sparse file, KTL explicitly writes and
-flushes aligned zeroes because direct reads bypass filesystem zero filling.
-KXM handles asynchronous vectored transfers using filesystem offsets
-or mapped physical extents. The thread pool binds each
-KXM file to its completion queue. Filesystem reads and writes share a
+keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
+queries, which combine adjacent logical ranges. Non-sparse growth reserves
+space before extending the file and flushing it. Unwritten ranges read as
+zeroes through the filesystem, so growth needs no zero-fill writes.
+
+All KXM block transfers use filesystem offsets, even when `/dev/sfkxm`
+is present. `O_DIRECT` bypasses the page cache, not the filesystem.
+`eAvoidUseFileSystem` returns `STATUS_NOT_SUPPORTED` before opening the
+file, and KXM rejects `KXMFLAG_AVOID_FILESYSTEM`. The optional driver still
+supports event files and completion ports. The thread pool binds each
+block file to its completion queue. Filesystem reads and writes share a
 process-lifetime `async_file_service`. Each outstanding transfer borrows
 the token's descriptor in a separate Asio file object so same-direction
 requests can run concurrently on io_uring. `KBlockFile` submits filesystem
 flushes directly to `async_file::async_flush` without queuing a KTL work
-item. Raw-device flushes share the `opensf::worker_pool` used by the
-[KXM transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp).
-The driver still uses force-unit-access writes and completes flushes immediately.
-Both user paths retry interruptions at the same offset and advance partial
+item. The service retries interruptions at the same offset and advances partial
 transfers by bytes. The KXM adapter maps errors to `ktl::StatusCode` and
 posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)
-owns that token and binds a replacement to the same port and key before
-releasing the old token. The same descriptor stays open across the switch
-to filesystem I/O. Use a filesystem supporting
+keeps the same token and registration when a file becomes sparse.
+Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`

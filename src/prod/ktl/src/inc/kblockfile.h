@@ -69,7 +69,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             eShareDelete                = 32,
             eInheritFileSecurity        = 64,   // Security descriptor is inherited from parent
             eAlwaysUseFileSystem        = 128,  // IO is only done via file system apis
-            eAvoidUseFileSystem         = 256,  // File may not be readable via file system apis
+            eAvoidUseFileSystem         = 256,  // Legacy raw-device access; unsupported on Linux
             eReadOnly                   = 512   // File will only be read
         };
 

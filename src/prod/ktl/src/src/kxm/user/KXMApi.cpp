@@ -112,21 +112,28 @@ KXMHandle KXMCreateIoCompletionPort(KXMHandle DevFD, KXMHandle FileHandle,
                         KXMHandle CompHandle, std::uintptr_t CompletionKey,
                         std::uint32_t MaxConcurrentThreads)
 {
-    if (DevFD == KXM_USER_EMULATION_FD && FileHandle == KXM_INVALID_HANDLE_VALUE)
-    {
-        if (CompHandle) { return CompHandle; }
-        auto& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
-        auto queue = _new('pcoI', allocator) ktl::UserCompletionQueue();
-        if (!queue) { opensf::os::set_last_error(WinError::not_enough_memory); }
-        return queue;
-    }
-
     KXMFileHandle::SPtr handle;
     if (FileHandle != KXM_INVALID_HANDLE_VALUE) { handle = ResolveFile(FileHandle); }
-    if (DevFD != KXM_USER_EMULATION_FD && (!handle || !handle->UseFileSystemOnly()))
+    if (handle && handle->GetCompletionPort())
     {
-        auto port = CreateIoCompletionPortK(DevFD, handle ? handle->GetKxmHandle() : KXM_INVALID_HANDLE_VALUE,
-                                            CompHandle, CompletionKey, MaxConcurrentThreads);
+        opensf::os::set_last_error(WinError::already_assigned);
+        return nullptr;
+    }
+    if (DevFD == KXM_USER_EMULATION_FD && !CompHandle)
+    {
+        auto& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
+        CompHandle = _new('pcoI', allocator) ktl::UserCompletionQueue();
+        if (!CompHandle)
+        {
+            opensf::os::set_last_error(WinError::not_enough_memory);
+            return nullptr;
+        }
+    }
+    else if (DevFD != KXM_USER_EMULATION_FD && (!CompHandle || !handle || !handle->UseFileSystemOnly()))
+    {
+        // Only event files have driver descriptors. Filesystem completions post to the port directly.
+        auto event = handle && !handle->UseFileSystemOnly() ? handle->GetKxmHandle() : KXM_INVALID_HANDLE_VALUE;
+        auto port = CreateIoCompletionPortK(DevFD, event, CompHandle, CompletionKey, MaxConcurrentThreads);
         if (!port)
         {
             Report(port.error());
@@ -278,13 +285,23 @@ KXMHandle KXMCreateFile(
     KXMHandle DevFD,
     int FileFD,
     const char *FileName,
-    unsigned long *NumCacheEntries,
+    unsigned long *,
     std::uint8_t IsEventFile,
     FileMode Mode,
     pid_t RemotePID,
     std::uint32_t& Flags
     )
 {
+    if (Flags & KXMFLAG_AVOID_FILESYSTEM)
+    {
+        opensf::os::set_last_error(WinError::not_supported);
+        return KXM_INVALID_HANDLE_VALUE;
+    }
+    if (DevFD == KXM_INVALID_HANDLE_VALUE)
+    {
+        opensf::os::set_last_error(WinError::invalid_handle);
+        return KXM_INVALID_HANDLE_VALUE;
+    }
     auto handle = KXMFileHandle::Create();
     if (! handle)
     {
@@ -293,9 +310,14 @@ KXMHandle KXMCreateFile(
     }
     
     KXMHandle kxmHandle = KXM_INVALID_HANDLE_VALUE;
-    if (!(Flags & KXMFLAG_USE_FILESYSTEM_ONLY) && DevFD != KXM_USER_EMULATION_FD)
+    if (IsEventFile)
     {
-        auto file = KXMCreateFileK(DevFD, FileName, NumCacheEntries, IsEventFile, Mode, RemotePID, Flags);
+        if (DevFD == KXM_USER_EMULATION_FD || (Flags & KXMFLAG_USE_FILESYSTEM_ONLY))
+        {
+            opensf::os::set_last_error(WinError::not_supported);
+            return KXM_INVALID_HANDLE_VALUE;
+        }
+        auto file = KXMCreateEventFileK(DevFD, FileName, Mode, RemotePID);
         if (!file)
         {
             Report(file.error());
@@ -305,27 +327,30 @@ KXMHandle KXMCreateFile(
     }
     else
     {
-        if (IsEventFile)
+        if (Mode != BLOCK_FLUSH && Mode != BLOCK_NOFLUSH)
+        {
+            opensf::os::set_last_error(WinError::invalid_parameter);
+            return KXM_INVALID_HANDLE_VALUE;
+        }
+        struct stat info;
+        if (FileFD < 0 || fstat(FileFD, &info) != 0)
+        {
+            opensf::os::set_last_error(WinError::invalid_handle);
+            return KXM_INVALID_HANDLE_VALUE;
+        }
+        if (S_ISBLK(info.st_mode))
         {
             opensf::os::set_last_error(WinError::not_supported);
             return KXM_INVALID_HANDLE_VALUE;
         }
-        if (!(Flags & KXMFLAG_USE_FILESYSTEM_ONLY))
+        auto bound = handle->BindFile(FileFD);
+        if (!bound)
         {
-            auto direct = GetDirectDiskDeviceFD(FileName);
-            if (direct) { kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(*direct)); }
-            else { Flags |= KXMFLAG_USE_FILESYSTEM_ONLY; }
+            Report(bound.error());
+            return KXM_INVALID_HANDLE_VALUE;
         }
-        if (Flags & KXMFLAG_USE_FILESYSTEM_ONLY)
-        {
-            auto bound = handle->BindFile(FileFD);
-            if (!bound)
-            {
-                Report(bound.error());
-                return KXM_INVALID_HANDLE_VALUE;
-            }
-            kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(*bound));
-        }
+        kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(*bound));
+        Flags |= KXMFLAG_USE_FILESYSTEM_ONLY;
     }
     if (kxmHandle == KXM_INVALID_HANDLE_VALUE)
     {
@@ -343,7 +368,7 @@ ktl::StatusCode KXMReadFileAsync(KXMHandle DevFD, KXMHandle FileHandle, void *Us
     ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
-    if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
+    if (handle->UseFileSystemOnly())
     {
         status = KXMReadFileAsyncU(DevFD, *handle, UserAddress, NumPages, Overlapped);
     } else {
@@ -359,7 +384,7 @@ ktl::StatusCode KXMWriteFileAsync(KXMHandle DevFD, KXMHandle FileHandle, void *U
     ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
-    if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
+    if (handle->UseFileSystemOnly())
     {
         status = KXMWriteFileAsyncU(DevFD, *handle, UserAddress, NumPages, Overlapped);
     } else {
@@ -376,7 +401,7 @@ ktl::StatusCode KXMReadFileScatterAsync(KXMHandle DevFD, KXMHandle FileHandle,
     ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
-    if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
+    if (handle->UseFileSystemOnly())
     {
         status = KXMReadFileScatterAsyncU(DevFD, *handle, Frag, NumEntries, Overlapped);
     } else {
@@ -393,7 +418,7 @@ ktl::StatusCode KXMWriteFileGatherAsync(KXMHandle DevFD, KXMHandle FileHandle,
     ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
-    if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
+    if (handle->UseFileSystemOnly())
     {
         status = KXMWriteFileGatherAsyncU(DevFD, *handle, Frag, NumEntries, Overlapped);
     } else {
@@ -408,31 +433,14 @@ ktl::StatusCode KXMFlushBuffersFile(
     KXMHandle FileHandle
 )
 {
-    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
-    
-    if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
-    {
-        status = KXMFlushBuffersFileU(DevFD, *handle);
-    } else {
-        status = KXMFlushBuffersFileK(DevFD, handle->GetKxmHandle());
-    }
-
-    return(status);
+    return handle->UseFileSystemOnly() ? KXMFlushBuffersFileU(DevFD, *handle) : ktl::status::success;
 }
 
 ktl::StatusCode KXMCloseFile(KXMHandle DevFD, KXMHandle FileHandle)
 {
-    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
-    
-    if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
-    {
-        status = KXMCloseFileU(DevFD, *handle);
-    } else {
-        status = KXMCloseFileK(DevFD, handle->GetKxmHandle());
-    }
-
+    auto status = handle->UseFileSystemOnly() ? ktl::status::success : KXMCloseFileK(DevFD, handle->GetKxmHandle());
     return handle->Close() ? status : ktl::status::invalid_handle;
 }
 
