@@ -1,6 +1,7 @@
 module;
 
 #include <netdb.h>
+#include <sched.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <time.h>
@@ -12,6 +13,68 @@ import opensf.os.error;
 
 namespace opensf::os
 {
+#if defined(__linux__)
+    namespace
+    {
+        using cpu_mask = std::unique_ptr<cpu_set_t, decltype([](cpu_set_t * p) { CPU_FREE(p); })>;
+    }
+
+    std::expected<std::size_t, std::error_code> allowed_processors(std::span<processor_id> output) noexcept
+    {
+        // Even a small cpuset needs enough space for the kernel's entire CPU mask.
+        for (unsigned capacity = CPU_SETSIZE; ; capacity *= 2)
+        {
+            cpu_mask mask(CPU_ALLOC(capacity));
+            if (!mask) return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
+            auto bytes = CPU_ALLOC_SIZE(capacity);
+            if (::sched_getaffinity(0, bytes, mask.get()) != 0)
+            {
+                auto error = errno_code();
+                if (error == std::errc::invalid_argument && capacity <= std::numeric_limits<int>::max() / 2)
+                    continue;
+                return std::unexpected(error);
+            }
+            std::size_t count = 0;
+            for (unsigned cpu = 0; cpu < capacity && count < output.size(); ++cpu)
+            {
+                if (CPU_ISSET_S(cpu, bytes, mask.get())) output[count++] = {cpu};
+            }
+            return count;
+        }
+    }
+
+    std::error_code pin_current_thread(processor_id processor) noexcept
+    {
+        if (processor.group || processor.index >= std::numeric_limits<int>::max())
+            return std::make_error_code(std::errc::invalid_argument);
+
+        cpu_set_t local;
+        cpu_mask large;
+        auto bytes = sizeof(local);
+        if (processor.index >= CPU_SETSIZE)
+        {
+            large.reset(CPU_ALLOC(processor.index + 1));
+            if (!large) return std::make_error_code(std::errc::not_enough_memory);
+            bytes = CPU_ALLOC_SIZE(processor.index + 1);
+        }
+        auto mask = large ? large.get() : &local;
+        CPU_ZERO_S(bytes, mask);
+        CPU_SET_S(processor.index, bytes, mask);
+        if (::sched_setaffinity(0, bytes, mask) != 0) return errno_code();
+        return {};
+    }
+#else
+    std::expected<std::size_t, std::error_code> allowed_processors(std::span<processor_id>) noexcept
+    {
+        return std::unexpected(std::make_error_code(std::errc::operation_not_supported));
+    }
+
+    std::error_code pin_current_thread(processor_id) noexcept
+    {
+        return std::make_error_code(std::errc::operation_not_supported);
+    }
+#endif
+
     std::int64_t timestamp() noexcept
     {
         // Lease timestamps use the raw clock's epoch, not steady_clock's.

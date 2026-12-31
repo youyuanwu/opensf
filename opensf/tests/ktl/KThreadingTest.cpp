@@ -9,10 +9,32 @@
 import std;
 
 static std::atomic<unsigned> failPin{0};
+static std::atomic<bool> largeMask{false};
+static constexpr unsigned highCpu = CPU_SETSIZE + 7;
+
+extern "C" int __real_sched_getaffinity(pid_t, std::size_t, cpu_set_t*);
+extern "C" int __wrap_sched_getaffinity(pid_t pid, std::size_t size, cpu_set_t* mask)
+{
+    if (!largeMask) { return __real_sched_getaffinity(pid, size, mask); }
+    if (size < CPU_ALLOC_SIZE(highCpu + 1))
+    {
+        errno = EINVAL;
+        return -1;
+    }
+    CPU_ZERO_S(size, mask);
+    CPU_SET_S(highCpu, size, mask);
+    return 0;
+}
 
 extern "C" int __real_sched_setaffinity(pid_t, std::size_t, const cpu_set_t*);
 extern "C" int __wrap_sched_setaffinity(pid_t pid, std::size_t size, const cpu_set_t* mask)
 {
+    if (largeMask)
+    {
+        KInvariant(CPU_ISSET_S(highCpu, size, mask) && CPU_COUNT_S(size, mask) == 1);
+        largeMask = false;
+        return 0;
+    }
     if (failPin && --failPin == 0)
     {
         errno = EINVAL;
@@ -138,6 +160,13 @@ static void CheckWorkerAffinity()
     failPin = first == last ? 1 : 2;
     KInvariant(KThreadPool::Create(failed, allocator, KTL_TAG_TEST, 2) == ktl::status::unsuccessful);
     KInvariant(!failed && failPin == 0);
+
+    // A single allowed CPU can be beyond the end of a fixed-size cpu_set_t.
+    largeMask = true;
+    KThreadPool::SPtr sparse;
+    KInvariant(ktl::status::succeeded(KThreadPool::Create(sparse, allocator, KTL_TAG_TEST, 1)));
+    KInvariant(!largeMask && sparse->GetThreadCount() == 1);
+    sparse->Wait();
 
     for (std::uint32_t limit : {0u, 1u})
     {

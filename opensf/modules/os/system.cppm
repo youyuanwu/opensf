@@ -19,5 +19,14 @@ export namespace opensf::os
     std::int64_t timestamp_frequency() noexcept;
     bool calendar_time(std::time_t seconds, bool local, std::tm & result) noexcept;
     unsigned processor_count() noexcept;
+    struct processor_id
+    {
+        unsigned index;
+        std::uint16_t group = 0;
+        bool operator==(processor_id const &) const = default;
+    };
+    // Return the number written, in increasing CPU order within the calling thread's group.
+    std::expected<std::size_t, std::error_code> allowed_processors(std::span<processor_id> output) noexcept;
+    std::error_code pin_current_thread(processor_id processor) noexcept;
     void secure_erase(std::span<std::byte> buffer) noexcept;
 }

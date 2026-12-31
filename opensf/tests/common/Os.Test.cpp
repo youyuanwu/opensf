@@ -294,6 +294,27 @@ int main(int argc, char ** argv)
         expect(user && !user->name.empty() && !user->home_directory.empty());
     };
 
+    "PinningChangesOnlyTheCallingThreadsAllowedProcessors"_test = []
+    {
+        std::array<os::processor_id, 2> original{};
+        auto count = os::allowed_processors(original);
+        if (!count && count.error() == std::errc::operation_not_supported) return;
+        expect(count && *count > 0 && *count <= original.size()) << fatal;
+        auto target = original[*count - 1];
+        bool pinned = false;
+        std::thread worker([&] {
+            if (os::pin_current_thread(target)) return;
+            std::array<os::processor_id, 2> current{};
+            pinned = os::allowed_processors(current) == 1u && current.front() == target;
+        });
+        worker.join();
+        expect(pinned);
+        std::array<os::processor_id, 2> after{};
+        expect(os::allowed_processors(after) == count);
+        expect(std::ranges::equal(after, original));
+        expect(os::pin_current_thread({std::numeric_limits<unsigned>::max()}) == std::errc::invalid_argument);
+    };
+
     "AccountQueriesDistinguishMissingAndInvalidNames"_test = []
     {
         auto check = [](std::string const & name, std::errc error) {

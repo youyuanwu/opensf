@@ -1237,7 +1237,7 @@ and SF's UTF-16 strings at the Common boundary.
 
 | Module | Operations |
 | --- | --- |
-| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count and secure buffer erasure |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count, thread affinity and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
 | `opensf.os.file` | Move-only files, byte-span transfers, positional reads and writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
@@ -2115,10 +2115,13 @@ item. `KCompletionQueue` verifies that pool startup, work dispatch and block
 transfers do not open the simulated KXM device. It exercises the standalone
 adapter separately, including registration failure and I/O errors.
 
-On Linux, the dedicated KTL pool pins one worker per CPU in the creating
-thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
-The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
-be read or a worker cannot be pinned.
+The dedicated KTL pool uses `opensf.os.system` to enumerate the creating
+thread's `allowed_processors` and `pin_current_thread` on each worker.
+The limit of 32 or a lower caller-supplied value counts workers, not CPU IDs.
+Linux reads the full affinity mask even for sparse CPU sets. Windows uses
+the calling thread's primary processor group and preserves the group when
+pinning. Other backends report `std::errc::operation_not_supported`.
+Pool creation fails if the mask cannot be read or a worker cannot be pinned.
 
 The dedicated pool owns `std::jthread` workers. `Wait()` releases one extra
 permit per started worker so each exits on an empty queue, including after

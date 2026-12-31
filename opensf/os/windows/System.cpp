@@ -8,6 +8,31 @@ import std;
 
 namespace opensf::os
 {
+    std::expected<std::size_t, std::error_code> allowed_processors(std::span<processor_id> output) noexcept
+    {
+        GROUP_AFFINITY affinity{};
+        if (!::GetThreadGroupAffinity(::GetCurrentThread(), &affinity))
+            return std::unexpected(windows::last_error());
+        std::size_t count = 0;
+        while (affinity.Mask && count < output.size())
+        {
+            output[count++] = {static_cast<unsigned>(std::countr_zero(affinity.Mask)), affinity.Group};
+            affinity.Mask &= affinity.Mask - 1;
+        }
+        return count;
+    }
+
+    std::error_code pin_current_thread(processor_id processor) noexcept
+    {
+        if (processor.index >= std::numeric_limits<KAFFINITY>::digits)
+            return std::make_error_code(std::errc::invalid_argument);
+        GROUP_AFFINITY affinity{};
+        affinity.Group = processor.group;
+        affinity.Mask = KAFFINITY{1} << processor.index;
+        if (!::SetThreadGroupAffinity(::GetCurrentThread(), &affinity, nullptr)) return windows::last_error();
+        return {};
+    }
+
     std::int64_t timestamp() noexcept
     {
         LARGE_INTEGER value;

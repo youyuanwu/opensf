@@ -25,14 +25,11 @@ Revision History:
 
 #include "WorkerPool.h"
 #include "Common/Global.h"
-#include <cerrno>
-#include <climits>
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <sched.h>
-
 import std;
+import opensf.os.system;
 
 #pragma region ** KThreadPool common and default implementation
 KThreadPool::KThreadPool()
@@ -225,42 +222,6 @@ Return Value:
 
 
 #pragma region ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
-namespace
-{
-    class WorkerAffinity
-    {
-    public:
-        std::uint32_t Capacity = CPU_SETSIZE;
-
-        ktl::StatusCode Load()
-        {
-            // The kernel requires space for its entire CPU mask, even for a small cpuset.
-            for (;;)
-            {
-                mask.reset(CPU_ALLOC(Capacity));
-                if (!mask) { return ktl::status::insufficient_resources; }
-                maskSize = CPU_ALLOC_SIZE(Capacity);
-                if (sched_getaffinity(0, maskSize, mask.get()) == 0) { return ktl::status::success; }
-                if (errno != EINVAL || Capacity > INT_MAX / 2) { return ktl::status::unsuccessful; }
-                Capacity *= 2;
-            }
-        }
-
-        bool Allows(std::uint32_t cpu) const { return CPU_ISSET_S(cpu, maskSize, mask.get()); }
-
-        bool Pin(std::uint32_t cpu)
-        {
-            CPU_ZERO_S(maskSize, mask.get());
-            CPU_SET_S(cpu, maskSize, mask.get());
-            return sched_setaffinity(0, maskSize, mask.get()) == 0;
-        }
-
-    private:
-        std::unique_ptr<cpu_set_t, decltype([](cpu_set_t* p) { CPU_FREE(p); })> mask;
-        size_t maskSize = 0;
-    };
-}
-
 class KThreadPoolStandard : public KThreadPool
 {
     K_FORCE_SHARED(KThreadPoolStandard);
@@ -310,8 +271,7 @@ private:
     {
         KThreadPoolStandard*    ThreadPool;
         std::binary_semaphore&  ReadyEvent;
-        WorkerAffinity&         Affinity;
-        std::uint32_t                   Processor;
+        opensf::os::processor_id Processor;
         bool                    Ready = false;
     };
 
@@ -411,32 +371,24 @@ Return Value:
 --*/
 
 {
-    WorkerAffinity affinity;
-    auto status = affinity.Load();
-    if (!ktl::status::succeeded(status)) { return status; }
-
-    std::array<std::uint32_t, WorkerLimit> processors;
-    for (std::uint32_t i = 0; i < affinity.Capacity && _NumberOfThreads < WorkerLimit; ++i)
+    std::array<opensf::os::processor_id, WorkerLimit> processors;
+    auto limit = MaximumNumberOfThreads ? std::min(MaximumNumberOfThreads, WorkerLimit) : WorkerLimit;
+    auto count = opensf::os::allowed_processors(std::span(processors).first(limit));
+    if (!count)
     {
-        if (!affinity.Allows(i)) { continue; }
-
-        processors[_NumberOfThreads++] = i;
-        if (MaximumNumberOfThreads && _NumberOfThreads == MaximumNumberOfThreads)
-        {
-            break;
-        }
+        return count.error() == std::errc::not_enough_memory
+            ? ktl::status::insufficient_resources : ktl::status::unsuccessful;
     }
-
+    _NumberOfThreads = static_cast<std::uint32_t>(*count);
     if (!_NumberOfThreads) { return ktl::status::unsuccessful; }
 
     std::binary_semaphore threadReadySignal{0};
     for (std::uint32_t i = 0; i < _NumberOfThreads; ++i)
     {
-        WorkerThreadStartupInfo startupInfo{this, threadReadySignal, affinity, processors[i]};
+        WorkerThreadStartupInfo startupInfo{this, threadReadySignal, processors[i]};
         try
         {
             std::jthread thread(Worker, std::ref(startupInfo));
-            // The worker must finish using the shared mask before it can be reused.
             threadReadySignal.acquire();
             if (!startupInfo.Ready) { return ktl::status::unsuccessful; }
             _Threads[i] = std::move(thread);
@@ -528,7 +480,7 @@ KThreadPoolStandard::ExecuteWorkItem(/* [in] */ WorkItem& Work)
 void KThreadPoolStandard::Worker(/* [in][out] */ WorkerThreadStartupInfo& startup)
 {
     auto threadPool = startup.ThreadPool;
-    bool ready = startup.Affinity.Pin(startup.Processor);
+    bool ready = !opensf::os::pin_current_thread(startup.Processor);
     startup.Ready = ready;
     startup.ReadyEvent.release();
     if (!ready) { return; }
