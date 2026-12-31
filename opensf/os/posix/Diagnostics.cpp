@@ -72,4 +72,11 @@ namespace opensf::os
         if (skip >= static_cast<std::size_t>(count)) return {};
         return buffer.first(count).subspan(skip + 1);
     }
+
+    stack_symbols::stack_symbols(std::span<void * const> frames) noexcept
+    {
+        if (frames.empty() || !std::in_range<int>(frames.size())) return;
+        names_.reset(::backtrace_symbols(frames.data(), static_cast<int>(frames.size())));
+        count_ = frames.size();
+    }
 }

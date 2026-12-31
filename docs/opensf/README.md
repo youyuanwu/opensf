@@ -1247,7 +1247,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
-| `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
+| `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
 Use `std::filesystem` for ordinary path operations. Use `opensf::os::file`
 when an operation needs an open file, sharing protection or durability:
@@ -2061,8 +2061,10 @@ larger events are dropped. Windows passes the descriptors directly to ETW.
 KTL coroutine frames use nonthrowing C++ allocation so allocation failure
 still produces an unstarted `Task` or an unbound `Awaitable`. Only
 [`KTpl.cpp`](../../src/prod/ktl/src/src/KTpl.cpp) imports
-`opensf.os.diagnostics` for KTL exception capture. `Exception::ToString`
-resolves each saved stack with one `backtrace_symbols` call on Linux.
+`opensf.os.diagnostics` for KTL exception capture and formatting. Without a
+custom provider, `Exception::ToString` uses `opensf::os::stack_symbols` to
+resolve each saved stack with one `backtrace_symbols` call on Linux or
+format frame addresses on Windows without initializing DbgHelp.
 Custom `ExceptionDebugInfoProvider` implementations receive the numeric
 process ID once on first use and return a symbol, optional file and line
 from `Resolve`. A null symbol skips the frame. The strings must remain

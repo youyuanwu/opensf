@@ -24,7 +24,6 @@ set( SOURCES
   ../OverlayStreamFS.cpp
   ../servicewrapper.cpp
   ../alias.cpp
-  ../ValidateLinuxLog.cpp
 )
 
 add_library(objects_KtlLoggerShimUnify OBJECT ${SOURCES})

@@ -391,4 +391,21 @@ int main(int argc, char ** argv)
         expect(os::capture_stack(buffer, std::size(buffer)).empty());
         expect(os::capture_stack({}).empty());
     };
+
+    "StackSymbolsOutliveTheCaptureBuffer"_test = []
+    {
+        auto capture = [] {
+            void * buffer[8]{};
+            auto frames = os::capture_stack(buffer);
+            return std::pair{os::stack_symbols(frames), frames.size()};
+        };
+        auto [names, count] = capture();
+        expect(count > 0) << fatal;
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            expect(names[i] != nullptr && *names[i] != '\0');
+        }
+        expect(names[count] == nullptr);
+        expect(os::stack_symbols(std::span<void * const>{})[0] == nullptr);
+    };
 }
