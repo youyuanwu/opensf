@@ -145,16 +145,55 @@ std::string FileNormalizePath(LPCWSTR pathW)
     return pathA;
 }
 
-bool ReadFileFindData(std::filesystem::path const & path, WIN32_FIND_DATA & data)
+namespace
 {
-    struct stat info;
-    if (stat(path.c_str(), &info) != 0) { return false; }
+    namespace fs = std::filesystem;
 
-    auto name = Common::StringUtility::Utf8ToUtf16(path.filename().native());
+    Common::ErrorCode FromFileError(std::error_code error)
+    {
+        if (!error) { return Common::ErrorCodeValue::Success; }
+        return Common::ErrorCode::FromWin32Error(FileErrorFromErrno(error.value()));
+    }
+
+    std::expected<fs::file_status, std::error_code> FileStatus(fs::path const & path)
+    {
+        std::error_code error;
+        auto status = fs::status(path, error);
+        if (error) { return std::unexpected(error); }
+        if (!fs::is_regular_file(status) && !fs::is_directory(status))
+        {
+            return std::unexpected(std::make_error_code(std::errc::permission_denied));
+        }
+        return status;
+    }
+
+    Common::FileAttributes::Enum ToFileAttributes(bool directory, bool symlink, fs::perms permissions)
+    {
+        namespace attributes = Common::FileAttributes;
+        unsigned int flags = directory ? attributes::Directory : attributes::None;
+        if (symlink) { flags |= attributes::ReparsePoint; }
+        if ((permissions & (fs::perms::owner_read | fs::perms::owner_write)) == fs::perms::owner_read)
+        {
+            flags |= attributes::ReadOnly;
+        }
+        return flags == attributes::None ? attributes::Normal : static_cast<attributes::Enum>(flags);
+    }
+}
+
+bool ReadFileFindData(fs::directory_entry const & entry, WIN32_FIND_DATA & data)
+{
+    // SF find records also need access and status-change times, not just last_write_time.
+    struct stat info;
+    if (stat(entry.path().c_str(), &info) != 0) { return false; }
+
+    auto name = Common::StringUtility::Utf8ToUtf16(entry.path().filename().native());
     if (name.size() >= std::size(data.cFileName)) { return false; }
+    std::error_code error;
+    auto symlink = entry.is_symlink(error);
+    if (error) { return false; }
     data = {};
     std::ranges::copy(name, data.cFileName);
-    data.dwFileAttributes = S_ISDIR(info.st_mode) ? Common::FileAttributes::Directory : Common::FileAttributes::Normal;
+    data.dwFileAttributes = ToFileAttributes(S_ISDIR(info.st_mode), symlink, static_cast<fs::perms>(info.st_mode));
     data.ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(info.st_ctime, info.st_ctim.tv_nsec));
     data.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(info.st_atime, info.st_atim.tv_nsec));
     data.ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(info.st_mtime, info.st_mtim.tv_nsec));
@@ -200,94 +239,6 @@ static int mkdir_r(std::string const & path)
         }
     }
     return 0;
-}
-
-DWORD GetFileAttributesW(LPCWSTR lpFileName)
-{
-    DWORD attr = 0;
-    if (lpFileName == NULL)
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return opensf::win32::InvalidFileAttributes;
-    }
-    struct stat stat_data, lstat_data;
-    std::string pathA = FileNormalizePath(lpFileName);
-
-    if (stat(pathA.c_str(), &stat_data) != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return opensf::win32::InvalidFileAttributes;
-    }
-
-    if (lstat(pathA.c_str(), &lstat_data) == 0)
-    {
-        attr |= Common::FileAttributes::ReparsePoint;
-    }
-
-    if ((stat_data.st_mode & S_IFMT) == S_IFDIR)
-    {
-        attr |= Common::FileAttributes::Directory;
-    }
-    else if ((stat_data.st_mode & S_IFMT) != S_IFREG)
-    {
-        opensf::os::set_last_error(opensf::win32::AccessDenied);
-        return opensf::win32::InvalidFileAttributes;
-    }
-
-    if (attr == 0)
-    {
-        attr = Common::FileAttributes::Normal;
-    }
-
-    if ((stat_data.st_mode & S_IRUSR) && !(stat_data.st_mode & S_IWUSR))
-    {
-        attr |= Common::FileAttributes::ReadOnly;
-    }
-
-    return attr;
-}
-
-BOOL SetFileAttributesW(LPCWSTR lpFileName, DWORD dwFileAttributes)
-{
-    if (lpFileName == NULL)
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-    struct stat stat_data;
-    std::string pathA = FileNormalizePath(lpFileName);
-
-    if (stat(pathA.c_str(), &stat_data) != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-
-    int mode = stat_data.st_mode;
-    if (!(mode & S_IFREG) && !(mode & S_IFDIR))
-    {
-        opensf::os::set_last_error(opensf::win32::AccessDenied);
-        return false;
-    }
-
-    if (dwFileAttributes & Common::FileAttributes::ReadOnly)
-    {
-        mode &= ~(S_IWUSR | S_IWGRP | S_IWOTH);
-    }
-    else if (mode & S_IRUSR)
-    {
-        mode |= S_IWUSR;
-    }
-
-    if (mode != stat_data.st_mode)
-    {
-        if (chmod(pathA.c_str(), mode) != 0)
-        {
-            opensf::os::set_last_error(FileGetLastErrorFromErrno());
-            return false;
-        }
-    }
-    return true;
 }
 
 BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfExists)
@@ -418,34 +369,6 @@ BOOL DeleteFileW(LPCWSTR lpFileName)
         opensf::os::set_last_error(FileGetLastErrorFromErrno());
     }
     return (result == 0);
-}
-
-BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelId, LPVOID lpFileInformation)
-{
-    if (lpFileName == NULL)
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-    LPWIN32_FILE_ATTRIBUTE_DATA attr_data = (LPWIN32_FILE_ATTRIBUTE_DATA)lpFileInformation;;
-    struct stat stat_data;
-    std::string pathA = FileNormalizePath(lpFileName);
-    attr_data->dwFileAttributes = GetFileAttributesW(lpFileName);
-    if (attr_data->dwFileAttributes == (DWORD)-1)
-    {
-        return false;
-    }
-    if (stat(pathA.c_str(), &stat_data) != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-    attr_data->ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
-    attr_data->ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
-    attr_data->ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
-    attr_data->nFileSizeLow = (DWORD) stat_data.st_size;
-    attr_data->nFileSizeHigh = (DWORD)(stat_data.st_size >> 32);
-    return true;
 }
 
 HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
@@ -819,7 +742,6 @@ namespace Common
             if (!initialized_)
             {
                 initialized_ = true;
-                namespace fs = std::filesystem;
                 fs::path search(FileNormalizePath(pattern_.c_str()));
                 auto pattern = search.filename();
                 auto directory = search.has_parent_path() ? search.parent_path() : fs::path(".");
@@ -830,7 +752,7 @@ namespace Common
                     auto const & path = it->path();
                     if (!GlobMatch(path.filename().c_str(), pattern.c_str())) { continue; }
                     WIN32_FIND_DATA data;
-                    if (ReadFileFindData(path, data)) { fileList_.push_back(data); }
+                    if (ReadFileFindData(*it, data)) { fileList_.push_back(data); }
                 }
                 if (fileList_.empty())
                 {
@@ -997,6 +919,96 @@ namespace Common
         return;
     }
 
+#if defined(PLATFORM_UNIX)
+    bool File::Exists(std::wstring const & path)
+    {
+        std::error_code error;
+        return fs::is_regular_file(FileNormalizePath(path.c_str()), error);
+    }
+
+    ErrorCode File::GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime)
+    {
+        fs::path native(FileNormalizePath(path.c_str()));
+        auto status = FileStatus(native);
+        if (!status) { return FromFileError(status.error()); }
+
+        std::error_code error;
+        auto time = fs::last_write_time(native, error);
+        if (error) { return FromFileError(error); }
+
+        auto unixTime = std::chrono::file_clock::to_sys(time).time_since_epoch();
+        auto seconds = std::chrono::floor<std::chrono::seconds>(unixTime);
+        auto remainder = std::chrono::duration_cast<std::chrono::nanoseconds>(unixTime - seconds);
+        lastWriteTime = DateTime::FromUnixTime(seconds.count(), remainder.count());
+        return ErrorCodeValue::Success;
+    }
+
+    ErrorCode File::GetAttributes(std::wstring const & path, FileAttributes::Enum & attributes)
+    {
+        attributes = static_cast<FileAttributes::Enum>(opensf::win32::InvalidFileAttributes);
+        fs::path native(FileNormalizePath(path.c_str()));
+        auto status = FileStatus(native);
+        if (!status) { return FromFileError(status.error()); }
+
+        std::error_code error;
+        bool symlink = fs::is_symlink(native, error);
+        if (error) { return FromFileError(error); }
+        attributes = ToFileAttributes(fs::is_directory(*status), symlink, status->permissions());
+        return ErrorCodeValue::Success;
+    }
+
+    ErrorCode File::SetAttributes(std::wstring const & path, FileAttributes::Enum attributes)
+    {
+        fs::path native(FileNormalizePath(path.c_str()));
+        auto status = FileStatus(native);
+        if (!status) { return FromFileError(status.error()); }
+
+        auto permissions = status->permissions();
+        if (attributes & FileAttributes::ReadOnly)
+        {
+            permissions &= ~(fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write);
+        }
+        else if ((permissions & fs::perms::owner_read) != fs::perms::none)
+        {
+            permissions |= fs::perms::owner_write;
+        }
+        if (permissions == status->permissions()) { return ErrorCodeValue::Success; }
+
+        std::error_code error;
+        fs::permissions(native, permissions, error);
+        return FromFileError(error);
+    }
+
+    ErrorCode File::AllowAccessToAll(std::wstring const & path)
+    {
+        std::error_code error;
+        fs::permissions(FileNormalizePath(path.c_str()), fs::perms::all, error);
+        return FromFileError(error);
+    }
+#else
+    bool File::Exists(std::wstring const & path)
+    {
+        auto result = ::GetFileAttributesW(Path::ConvertToNtPath(path).c_str());
+        return result != opensf::win32::InvalidFileAttributes && !(result & FileAttributes::Directory);
+    }
+
+    ErrorCode File::GetAttributes(std::wstring const & path, FileAttributes::Enum & attributes)
+    {
+        auto result = ::GetFileAttributesW(Path::ConvertToNtPath(path).c_str());
+        attributes = static_cast<FileAttributes::Enum>(result);
+        if (result == opensf::win32::InvalidFileAttributes) { return ErrorCode::FromWin32Error(); }
+        return ErrorCodeValue::Success;
+    }
+
+    ErrorCode File::SetAttributes(std::wstring const & path, FileAttributes::Enum attributes)
+    {
+        if (!::SetFileAttributesW(Path::ConvertToNtPath(path).c_str(), attributes))
+        {
+            return ErrorCode::FromWin32Error();
+        }
+        return ErrorCodeValue::Success;
+    }
+
     ErrorCode File::GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime)
     {
         WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
@@ -1020,6 +1032,7 @@ namespace Common
             lastWriteTime);
         return ErrorCodeValue::Success;
     }
+#endif
 
     int File::ReadByte()
     {
@@ -1076,81 +1089,6 @@ namespace Common
 
         return ErrorCodeValue::Success;
     }
-
-    ErrorCode File::GetAttributes(const std::wstring& path, FileAttributes::Enum & attribute)
-    {
-        ErrorCode error;
-        auto ntPath = Path::ConvertToNtPath(path);
-        ::DWORD result = ::GetFileAttributesW(ntPath.c_str());
-        if (result == opensf::win32::InvalidFileAttributes)
-        {
-            error = ErrorCode::FromWin32Error();
-            Trace.WriteWarning(
-                TraceSource,
-                L"File.GetAttributes",
-                "GetAttributes failed with the following error {0} for the path:{1}",
-                error,
-                path);
-        }
-
-        attribute = FileAttributes::Enum(result);
-        return error;
-    }
-
-    /*
-     On Linux if you want to grant 777 permission to file/directory use method AllowAccessToAll.
-    */
-    ErrorCode File::SetAttributes(const std::wstring& path, FileAttributes::Enum fileAttributes)
-    {
-        ErrorCode error;
-        auto ntPath = Path::ConvertToNtPath(path);
-        if(!::SetFileAttributesW(ntPath.c_str(), fileAttributes))
-        {
-            error = ErrorCode::FromWin32Error();
-        }
-
-        return error;
-    }
-
-#if defined(PLATFORM_UNIX)
-    /*
-     Grants 777 permission to a file/directory.
-    */
-    ErrorCode File::AllowAccessToAll(const std::wstring& path)
-    {
-        auto ntPath = Path::ConvertToNtPath(path);
-        LPCWSTR lpFileName = ntPath.c_str();
-        if (lpFileName == NULL)
-        {
-            Trace.WriteError(
-                TraceSource,
-                L"File.AllowAccessToAll",
-                "AllowAccessToAll Failed. Error:FileNotFound, path:{0}, ntPath:{1}",
-                path,
-                ntPath);
-            opensf::os::set_last_error(opensf::win32::PathNotFound);
-            return ErrorCode::FromWin32Error();
-        }
-
-        std::string pathA = FileNormalizePath(lpFileName);
-        int result = chmod(pathA.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
-        if (result != 0)
-        {
-            auto error = FileGetLastErrorFromErrno();
-            Trace.WriteError(
-                TraceSource,
-                L"File.AllowAccessToAll",
-                "AllowAccessToAll Failed. Error:{0}, path:{1}, lpFileName:{2}",
-                result,
-                path,
-                lpFileName);
-            opensf::os::set_last_error(error);
-            return ErrorCode::FromWin32Error(error);
-        }
-
-        return ErrorCodeValue::Success;
-    }
-#endif
 
     ErrorCode File::RemoveReadOnlyAttribute(const std::wstring& path)
     {
@@ -1306,24 +1244,13 @@ namespace Common
     bool File::CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName)
     {
 #ifdef PLATFORM_UNIX
-        std::string fileNameUtf8;
-        StringUtility::Utf16ToUtf8(fileName, fileNameUtf8);
-        std::string existingFileNameUtf8;
-        StringUtility::Utf16ToUtf8(existingFileName, existingFileNameUtf8);
-        auto retval = link(existingFileNameUtf8.c_str(), fileNameUtf8.c_str());
-        if (retval < 0)
+        std::error_code error;
+        fs::create_hard_link(StringUtility::Utf16ToUtf8(existingFileName), StringUtility::Utf16ToUtf8(fileName), error);
+        if (error)
         {
-            auto err = opensf::os::errno_code().value();
-            Trace.WriteWarning(
-                TraceSource,
-                "{0}: link({1}, {2}) failed: {3}",
-                __func__,
-                existingFileNameUtf8,
-                fileNameUtf8,
-                err);
+            Trace.WriteWarning(TraceSource, "{0}: link({1}, {2}) failed: {3}", __func__, existingFileName, fileName, error.value());
         }
-
-        return retval == 0;
+        return !error;
 #else
         auto ntPathFileName = Path::ConvertToNtPath(fileName);
         auto ntPathExistingFileName = Path::ConvertToNtPath(existingFileName);
@@ -1548,23 +1475,6 @@ namespace Common
         }
 
         return error;
-    }
-
-    bool File::Exists(const std::wstring& path)
-    {
-        auto ntPath = Path::ConvertToNtPath(path);
-        ::DWORD result = ::GetFileAttributesW(ntPath.c_str());
-
-        if (result != opensf::win32::InvalidFileAttributes) {
-            return (result & Common::FileAttributes::Directory) == 0; // not a directory
-        }
-        if (result == opensf::win32::FileNotFound)
-            return false;
-        if (result == opensf::win32::AccessDenied)
-            return true;
-
-        // CONSIDER: throwing exception on unknown failures
-        return false;
     }
 
     ErrorCode File::Move( const std::wstring& SourceFile, const std::wstring& DestFile, bool throwIfFail)
@@ -2125,25 +2035,20 @@ namespace Common
 #else
         DWORD flag = Common::MoveFileMode::WriteThrough;
 #endif
-        DWORD fileAttributes = opensf::win32::InvalidFileAttributes;
+        FileAttributes::Enum fileAttributes = FileAttributes::None;
         std::wstring srcUncPath = Path::ConvertToNtPath(source);
         std::wstring destUncPath = Path::ConvertToNtPath(destination);
         if (owerwrite)
         {
             if (File::Exists(destination))
             {
-                fileAttributes = ::GetFileAttributesW(destUncPath.c_str());
-                if (fileAttributes == opensf::win32::InvalidFileAttributes)
-                {
-                    return ErrorCode::FromWin32Error(fileAttributes);
-                }
+                auto error = File::GetAttributes(destination, fileAttributes);
+                if (!error.IsSuccess()) { return error; }
                 if (fileAttributes & Common::FileAttributes::ReadOnly)
                 {
                     isReadOnly = true;
-                    if (!::SetFileAttributesW(destUncPath.c_str(), fileAttributes & !Common::FileAttributes::ReadOnly))
-                    {
-                        return ErrorCode::FromWin32Error();
-                    }
+                    error = File::SetAttributes(destination, static_cast<FileAttributes::Enum>(fileAttributes & ~FileAttributes::ReadOnly));
+                    if (!error.IsSuccess()) { return error; }
                 }
                 if (!File::Delete(destination, NOTHROW()))
                 {
@@ -2161,10 +2066,7 @@ namespace Common
 
         if (isReadOnly)
         {
-            if (!::SetFileAttributesW(destUncPath.c_str(), fileAttributes | Common::FileAttributes::ReadOnly))
-            {
-                return ErrorCode::FromWin32Error();
-            }
+            return File::SetAttributes(destination, fileAttributes);
         }
         return ErrorCodeValue::Success;
     }

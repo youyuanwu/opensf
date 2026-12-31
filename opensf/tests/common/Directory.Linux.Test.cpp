@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include "Common/DateTime.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 
@@ -16,7 +17,9 @@ namespace
     using boost::ut::fatal;
     using boost::ut::operator""_test;
     using Common::Directory;
+    using Common::File;
     using Common::StringUtility;
+    namespace attributes = Common::FileAttributes;
     namespace fs = std::filesystem;
 
     struct TestDirectory
@@ -75,11 +78,77 @@ namespace
             expect(!exists);
             auto files = Directory::Find(path, L"?.txt", 0, true);
             expect(files.size() == 1u && files.front() == path + L"/sub/a.txt");
-            auto search = Common::File::Search(path + L"\\*.txt");
+            auto search = File::Search(path + L"\\*.txt");
             expect(search->MoveNext().IsSuccess()) << fatal;
             expect(search->GetCurrentPath() == L"b.txt");
+            expect(search->GetCurrentAttributes() == attributes::ReparsePoint);
             expect(search->MoveNext().IsWin32Error(opensf::win32::NoMoreFiles));
-            expect(Common::File::Search(path + L"/*.bin")->MoveNext().IsWin32Error(opensf::win32::FileNotFound));
+            expect(File::Search(path + L"/*.bin")->MoveNext().IsWin32Error(opensf::win32::FileNotFound));
+        };
+
+        "NativeDirectory/FileAttributes"_test = []
+        {
+            TestDirectory test;
+            auto file = test.root / "file";
+            std::ofstream(file) << "data";
+            fs::create_symlink("file", test.root / "link");
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            auto path = root + L"\\file";
+            auto link = root + L"/link";
+            expect(File::Exists(link) && !File::Exists(root));
+            attributes::Enum value;
+            expect(File::GetAttributes(root, value).IsSuccess() && value == attributes::Directory);
+            expect(File::GetAttributes(path, value).IsSuccess() && value == attributes::Normal);
+            expect(File::GetAttributes(link, value).IsSuccess() && value == attributes::ReparsePoint);
+
+            using fs::perms;
+            auto retained = perms::owner_read | perms::owner_exec | perms::group_read;
+            fs::permissions(file, retained | perms::owner_write | perms::group_write | perms::others_write);
+            expect(File::SetAttributes(link, attributes::ReadOnly).IsSuccess()) << fatal;
+            expect(fs::status(file).permissions() == retained);
+            expect(File::GetAttributes(link, value).IsSuccess() && value == (attributes::ReparsePoint | attributes::ReadOnly));
+            auto search = File::Search(root + L"/file");
+            expect(search->MoveNext().IsSuccess() && search->GetCurrentAttributes() == attributes::ReadOnly);
+            expect(File::RemoveReadOnlyAttribute(path).IsSuccess()) << fatal;
+            expect(fs::status(file).permissions() == (retained | perms::owner_write));
+            fs::remove(file);
+            expect(!File::Exists(link));
+            expect(File::GetAttributes(link, value).IsWin32Error(opensf::win32::PathNotFound));
+        };
+
+        "NativeDirectory/LastWriteTime"_test = []
+        {
+            TestDirectory test;
+            auto file = test.root / "time";
+            std::ofstream(file) << "data";
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            auto path = root + L"/time";
+            namespace chrono = std::chrono;
+            auto timestamp = chrono::sys_seconds{chrono::seconds{-1}} + chrono::nanoseconds{123456789};
+            fs::last_write_time(file, chrono::file_clock::from_sys(timestamp));
+            fs::last_write_time(test.root, chrono::file_clock::from_sys(timestamp + chrono::seconds{2}));
+            Common::DateTime result;
+            expect(File::GetLastWriteTime(path, result).IsSuccess()) << fatal;
+            expect(result == Common::DateTime::FromUnixTime(-1, 123456789));
+            expect(Directory::GetLastWriteTime(root, result).IsSuccess()) << fatal;
+            expect(result == Common::DateTime::FromUnixTime(1, 123456789));
+            fs::remove(file);
+            expect(File::GetLastWriteTime(path, result).IsWin32Error(opensf::win32::PathNotFound));
+            expect(result == Common::DateTime::FromUnixTime(1, 123456789));
+        };
+
+        "NativeDirectory/OverwriteReadOnlyFile"_test = []
+        {
+            TestDirectory test;
+            std::ofstream(test.root / "source") << "new";
+            std::ofstream(test.root / "target") << "old";
+            fs::permissions(test.root / "target", fs::perms::owner_read);
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            expect(File::MoveTransacted(root + L"/source", root + L"/target", true).IsSuccess()) << fatal;
+            std::string contents;
+            std::ifstream(test.root / "target") >> contents;
+            expect(contents == "new");
+            expect((fs::status(test.root / "target").permissions() & fs::perms::owner_write) == fs::perms::none);
         };
     };
 }

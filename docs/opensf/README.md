@@ -1379,6 +1379,15 @@ in [File.Linux.h](../../src/prod/src/Common/File.Linux.h) and its adapters.
 Use `opensf.win32.records` for the file records. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
 accessing the find record. `File::NativeHandle` preserves the opaque handle
 type; constructing a `File` from an existing handle borrows it.
+
+On Linux, Common converts SF paths to UTF-8 before using `std::filesystem`
+for directory creation, enumeration and path-based metadata. `File::Search`
+snapshots matching entries and follows links for target attributes;
+`Directory::FindWithFileProperties` skips links during traversal. Only symlinks
+carry `ReparsePoint`. Convert `file_clock` timestamps through `to_sys` before
+creating an SF `DateTime`. Keep handle-based queries on the open descriptor:
+the pathname may have been replaced since the file was opened.
+
 Use `Common::FileMode`,
 `FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
 for file operations. File access, sharing and attribute flags use the

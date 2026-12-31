@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/DateTimeInterop.h"
 import opensf.win32.scalars;
 import opensf.win32.errors;
 #include "Common/Directory.h"
@@ -11,7 +10,6 @@ import opensf.win32.errors;
 #include <cstring>
 #include <stddef.h>
 #include <unistd.h>
-#include "Common/DateTime.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
@@ -751,8 +749,7 @@ namespace Common
                 if (type == fs::file_type::regular && GlobMatch(it->path().filename().c_str(), pattern.c_str()))
                 {
                     WIN32_FIND_DATA data;
-                    if (!ReadFileFindData(it->path(), data)) { continue; }
-                    data.dwFileAttributes = Common::FileAttributes::ReparsePoint;
+                    if (!ReadFileFindData(*it, data)) { continue; }
                     fileList.emplace(SfPath(it->path()), data);
                     if (fileList.size() == expectedFileCount) { return fileList; }
                 }
@@ -980,28 +977,7 @@ namespace Common
 
     ErrorCode Directory::GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime)
     {
-        WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
-        auto ntPath = Path::ConvertToNtPath(path);
-        if (!::GetFileAttributesExW(ntPath.c_str(), GET_FILEEX_INFO_LEVELS::GetFileExInfoStandard, &fileAttributes))
-        {
-            auto error = opensf::os::last_error();
-            Trace.WriteWarning(
-                TraceSource,
-                L"File.GetLastWriteTime",
-                "GetFileAttributesEx failed with the following error {0}",
-                error);
-            return ErrorCode::FromWin32Error(error);
-        }
-
-        lastWriteTime = Common::DateTimeInterop::FromFileTime(fileAttributes.ftLastWriteTime);
-        Trace.WriteNoise(
-            TraceSource,
-            L"File.GetLastWriteTime",
-            "GetFileAttributesEx got file time {0} and set last writetime to {1}",
-            fileAttributes.ftLastWriteTime.dwLowDateTime,
-            lastWriteTime);
-
-        return ErrorCodeValue::Success;
+        return File::GetLastWriteTime(path, lastWriteTime);
     }
 
     bool Directory::IsSymbolicLink(std::wstring const & path)
