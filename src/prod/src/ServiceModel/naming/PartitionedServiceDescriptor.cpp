@@ -17,6 +17,7 @@
 #include "Common/StringUtility.h"
 #include "Common/TryParse.h"
 #include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "inc/resourceids.h"
 
@@ -788,7 +789,14 @@ namespace Naming
     // NOTE: Removes service type qualification
     void PartitionedServiceDescriptor::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
     {
-        Common::Win32ULong const initDataSize = static_cast<const Common::Win32ULong>(Service.get_InitializationData().size());
+        auto const initDataSize = CheckedPublicApiCount(Service.get_InitializationData().size());
+        auto const correlationCount = CheckedPublicApiCount(Service.get_Correlations().size());
+        auto const metricCount = CheckedPublicApiCount(Service.get_Metrics().size());
+        auto const policyCount = CheckedPublicApiCount(Service.get_PlacementPolicies().size());
+        auto const scalingPolicyCount = CheckedPublicApiCount(Service.get_ScalingPolicies().size());
+        auto const partitionCount = PartitionScheme == FABRIC_PARTITION_SCHEME_NAMED
+            ? CheckedPublicApiCount<Common::Win32Long>(partitionNames_.size())
+            : Service.get_PartitionCount();
         auto initData = heap.AddArray<std::uint8_t>(initDataSize);
         
         for (size_t i = 0; i < initDataSize; i++)
@@ -813,8 +821,7 @@ namespace Naming
             statefulDescription->PlacementConstraints = heap.AddString(Service.get_PlacementConstraints());
             
 
-            size_t correlationCount = Service.get_Correlations().size();
-            statefulDescription->CorrelationCount = static_cast<std::uint32_t>(correlationCount);
+            statefulDescription->CorrelationCount = correlationCount;
             if (correlationCount > 0)
             {
                 auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
@@ -836,12 +843,11 @@ namespace Naming
             statefulDescription->Reserved = statefulDescriptionEx1.GetRawPointer();
 
             // policy description
-            size_t policyCount = Service.get_PlacementPolicies().size();
             if (policyCount > 0)
             {
                 auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
                 statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-                policyDescription->PolicyCount = static_cast<std::uint32_t>(policyCount);
+                policyDescription->PolicyCount = policyCount;
 
                 auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
                 policyDescription->Policies = policies.GetRawArray();
@@ -881,7 +887,7 @@ namespace Naming
             if (PartitionScheme == FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE)
             {
                 auto partitionDescription = heap.AddItem<FABRIC_UNIFORM_INT64_RANGE_PARTITION_SCHEME_DESCRIPTION>();
-                partitionDescription->PartitionCount = Service.get_PartitionCount();
+                partitionDescription->PartitionCount = partitionCount;
                 partitionDescription->LowKey = lowRange_;
                 partitionDescription->HighKey = highRange_;
                 partitionDescription->Reserved = nullptr;
@@ -890,9 +896,9 @@ namespace Naming
             else if (PartitionScheme == FABRIC_PARTITION_SCHEME_NAMED)
             {
                 auto partitionDescription = heap.AddItem<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION>();
-                partitionDescription->PartitionCount = Service.get_PartitionCount();
-                auto pNames = heap.AddArray<wchar_t const *>(Service.get_PartitionCount());
-                for (size_t i = 0; i < static_cast<size_t>(Service.get_PartitionCount()); ++i)
+                partitionDescription->PartitionCount = partitionCount;
+                auto pNames = heap.AddArray<wchar_t const *>(partitionCount);
+                for (std::size_t i = 0; i < pNames.GetCount(); ++i)
                 {
                     pNames[i] = heap.AddString(partitionNames_[i]);
                 }
@@ -906,8 +912,7 @@ namespace Naming
                 statefulDescription->PartitionSchemeDescription = nullptr;
             }
 
-            size_t metricCount = Service.get_Metrics().size();
-            statefulDescription->MetricCount = static_cast<std::uint32_t>(metricCount);
+            statefulDescription->MetricCount = metricCount;
             if (metricCount > 0)
             {
                 auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
@@ -938,10 +943,9 @@ namespace Naming
 	    auto statefulDescriptionEx4 = heap.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX4>();
             statefulDescriptionEx3->Reserved = statefulDescriptionEx4.GetRawPointer();
 
-            size_t scalingPolicyCount = Service.get_ScalingPolicies().size();
             if (scalingPolicyCount > 0)
             {
-                statefulDescriptionEx4->ScalingPolicyCount = static_cast<std::uint32_t>(scalingPolicyCount);
+                statefulDescriptionEx4->ScalingPolicyCount = scalingPolicyCount;
                 auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(scalingPolicyCount);
                 statefulDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
                 for (size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
@@ -971,8 +975,7 @@ namespace Naming
             statelessDescription->PlacementConstraints = heap.AddString(Service.get_PlacementConstraints());
             statelessDescription->Reserved = nullptr;
 
-            size_t correlationCount = Service.get_Correlations().size();
-            statelessDescription->CorrelationCount = static_cast<std::uint32_t>(correlationCount);
+            statelessDescription->CorrelationCount = correlationCount;
             if (correlationCount > 0)
             {
                 auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
@@ -991,7 +994,7 @@ namespace Naming
             if (PartitionScheme == FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE)
             {
                 auto partitionDescription = heap.AddItem<FABRIC_UNIFORM_INT64_RANGE_PARTITION_SCHEME_DESCRIPTION>();
-                partitionDescription->PartitionCount = Service.get_PartitionCount();
+                partitionDescription->PartitionCount = partitionCount;
                 partitionDescription->LowKey = lowRange_;
                 partitionDescription->HighKey = highRange_;
                 statelessDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
@@ -999,9 +1002,9 @@ namespace Naming
             else if (PartitionScheme == FABRIC_PARTITION_SCHEME_NAMED)
             {
                 auto partitionDescription = heap.AddItem<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION>();
-                partitionDescription->PartitionCount = Service.get_PartitionCount();
-                auto pNames = heap.AddArray<wchar_t const *>(Service.get_PartitionCount());
-                for (size_t i = 0; i < static_cast<size_t>(Service.get_PartitionCount()); ++i)
+                partitionDescription->PartitionCount = partitionCount;
+                auto pNames = heap.AddArray<wchar_t const *>(partitionCount);
+                for (std::size_t i = 0; i < pNames.GetCount(); ++i)
                 {
                     pNames[i] = heap.AddString(partitionNames_[i]);
                 }
@@ -1014,8 +1017,7 @@ namespace Naming
                 statelessDescription->PartitionSchemeDescription = nullptr;
             }
 
-            size_t metricCount = Service.get_Metrics().size();
-            statelessDescription->MetricCount = static_cast<std::uint32_t>(metricCount);
+            statelessDescription->MetricCount = metricCount;
             if (metricCount > 0)
             {
                 auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
@@ -1037,12 +1039,11 @@ namespace Naming
             statelessDescription->Reserved = statelessDescriptionEx1.GetRawPointer();
 
             // policy description
-            size_t policyCount = Service.get_PlacementPolicies().size();
             if (policyCount > 0)
             {
                 auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
                 statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-                policyDescription->PolicyCount = static_cast<std::uint32_t>(policyCount);
+                policyDescription->PolicyCount = policyCount;
 
                 auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
                 policyDescription->Policies = policies.GetRawArray();
@@ -1069,10 +1070,9 @@ namespace Naming
 	    auto statelessDescriptionEx4 = heap.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX4>();
             statelessDescriptionEx3->Reserved = statelessDescriptionEx4.GetRawPointer();
 
-            size_t scalingPolicyCount = Service.get_ScalingPolicies().size();
             if (scalingPolicyCount > 0)
             {
-                statelessDescriptionEx4->ScalingPolicyCount = static_cast<std::uint32_t>(scalingPolicyCount);
+                statelessDescriptionEx4->ScalingPolicyCount = scalingPolicyCount;
                 auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY> (scalingPolicyCount);
                 statelessDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
                 for (size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
@@ -1220,7 +1220,7 @@ namespace Naming
 
         isPlacementPolicyValid_ = (!psdWrapper.PlacementPolicies.empty());
 
-        int partitionCount = psdWrapper.PartitionCount;
+        int partitionCount = 1;
         FABRIC_PARTITION_SCHEME scheme;
         switch (psdWrapper.PartitionScheme)
         {
@@ -1230,13 +1230,13 @@ namespace Naming
             default: scheme = FABRIC_PARTITION_SCHEME_INVALID;
         }
 
-        if (scheme == FABRIC_PARTITION_SCHEME_SINGLETON)
+        if (scheme != FABRIC_PARTITION_SCHEME_SINGLETON)
         {
-            partitionCount = 1;
-        }
-        else if (scheme == FABRIC_PARTITION_SCHEME_NAMED)
-        {
-            partitionCount = static_cast<int>(psdWrapper.PartitionNames.size());
+            auto const count = scheme == FABRIC_PARTITION_SCHEME_NAMED
+                ? psdWrapper.PartitionNames.size()
+                : psdWrapper.PartitionCount;
+            if (!std::in_range<int>(count)) { return ErrorCodeValue::InvalidArgument; }
+            partitionCount = static_cast<int>(count);
         }
 
         error = ValidateServiceParameters(
@@ -1432,9 +1432,11 @@ namespace Naming
                     stateless->Metrics[i].SecondaryDefaultLoad));
             }
 
-            initializationData = std::vector<std::uint8_t>(
-                stateless->InitializationData,
-                stateless->InitializationData + stateless->InitializationDataSize);
+            if (stateless->InitializationDataSize > 0)
+            {
+                if (!stateless->InitializationData) { return ErrorCodeValue::ArgumentNull; }
+                initializationData.assign(stateless->InitializationData, stateless->InitializationData + stateless->InitializationDataSize);
+            }
             targetReplicaSetSize = stateless->InstanceCount;
             minReplicaSetSize = 1;
             isStateful = false;
@@ -1601,9 +1603,11 @@ namespace Naming
                         stateful->Metrics[i].SecondaryDefaultLoad));
                 }
 
-                initializationData = std::vector<std::uint8_t>(
-                    stateful->InitializationData,
-                    stateful->InitializationData + stateful->InitializationDataSize);
+                if (stateful->InitializationDataSize > 0)
+                {
+                    if (!stateful->InitializationData) { return ErrorCodeValue::ArgumentNull; }
+                    initializationData.assign(stateful->InitializationData, stateful->InitializationData + stateful->InitializationDataSize);
+                }
                 targetReplicaSetSize = stateful->TargetReplicaSetSize;
                 minReplicaSetSize = stateful->MinReplicaSetSize;
                 isStateful = true;
@@ -1771,6 +1775,8 @@ namespace Naming
 
                 auto d = reinterpret_cast<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION*>(partitionDescription);
                 partitionCount = d->PartitionCount;
+                if (partitionCount < 0) { return ErrorCodeValue::InvalidArgument; }
+                if (partitionCount > 0 && !d->Names) { return ErrorCodeValue::ArgumentNull; }
                 auto hr = StringUtility::FromLPCWSTRArray(partitionCount, d->Names, partitionNames);
                 if (hr < 0) { return ErrorCode::FromHResult(hr); }
                 break;

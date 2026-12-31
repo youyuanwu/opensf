@@ -2,6 +2,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include "Common/ComProxyXmlLiteReader.h"
 #include "Common/ComProxyXmlLiteWriter.h"
 
 import boost.ut;
@@ -14,6 +15,55 @@ namespace
     {
         using namespace boost::ut;
         using namespace Common;
+
+        "XmlStream/ReaderValueChunks"_test = []
+        {
+            ComProxyXmlLiteReaderUPtr proxy;
+            expect(ComProxyXmlLiteReader::Create(
+                "<root a='A\xe2\x82\xac\xf0\x9f\x8c\x8dZ' b='B'>text</root>",
+                proxy).IsSuccess()) << fatal;
+            auto const & reader = proxy->XmlLiteReader;
+            expect(reader->Read(nullptr) == S_OK) << fatal;
+            expect(reader->MoveToFirstAttribute() == S_OK) << fatal;
+            LPCWSTR value = nullptr;
+            UINT count = 0;
+            expect(reader->GetValue(&value, &count) == S_OK) << fatal;
+            expect(count == 5u);
+            std::array<WCHAR, 4> chunk{L'!', L'!', L'!', L'!'};
+            expect(reader->ReadValueChunk(chunk.data(), 2, &count) == S_OK) << fatal;
+            expect(count == 2u && chunk[0] == L'A' && chunk[1] == L'\u20ac' && chunk[2] == L'!') << fatal;
+            LPCWSTR name = nullptr;
+            expect(reader->GetLocalName(&name, nullptr) == S_OK) << fatal;
+            expect(std::wstring(value) == L"A\u20ac\U0001f30dZ");
+            expect(reader->MoveToAttributeByName(L"missing", nullptr) == S_FALSE);
+            expect(reader->ReadValueChunk(chunk.data(), 4, &count) == S_OK) << fatal;
+            expect(count == 3u && std::wstring(chunk.data(), count) == L"\U0001f30dZ");
+            expect(reader->ReadValueChunk(chunk.data(), 4, &count) >= 0);
+            expect(count == 0u);
+
+            expect(reader->MoveToNextAttribute() == S_OK) << fatal;
+            expect(reader->ReadValueChunk(nullptr, 0, &count) == S_OK);
+            expect(count == 0u);
+            expect(reader->ReadValueChunk(chunk.data(), 4, &count) == S_OK) << fatal;
+            expect(count == 1u && chunk[0] == L'B');
+            expect(reader->MoveToElement() == S_OK) << fatal;
+            expect(reader->ReadValueChunk(chunk.data(), 4, &count) >= 0);
+            expect(count == 0u);
+            expect(reader->Read(nullptr) == S_OK) << fatal;
+            expect(reader->ReadValueChunk(chunk.data(), 4, &count) == S_OK) << fatal;
+            expect(count == 4u && std::wstring(chunk.data(), count) == L"text");
+            expect(reader->Read(nullptr) == S_OK) << fatal;
+            expect(reader->GetLocalName(&name, &count) == S_OK && count == 4u);
+            expect(reader->Read(nullptr) == S_FALSE);
+            expect(reader->GetLocalName(&name, &count) == S_OK && count == 0u);
+        };
+
+        "XmlStream/ReaderRejectsNullInput"_test = []
+        {
+            ComProxyXmlLiteReaderUPtr proxy;
+            expect(!ComProxyXmlLiteReader::Create(static_cast<char const *>(nullptr), proxy).IsSuccess());
+            expect(proxy == nullptr);
+        };
 
         "XmlStream/Utf16BytePositions"_test = []
         {

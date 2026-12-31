@@ -46,6 +46,10 @@ namespace Naming
         if (hr < 0) { return hr; }
 
         // set the aggregated load metrics
+        if (!std::in_range<Common::Win32ULong>(loadMetrics_.size()))
+        {
+            return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value()).ToHResult();
+        }
         UpdateLoadMetrics();
         
         return Common::HResultValues::Success;
@@ -324,14 +328,15 @@ namespace Naming
 
     void ServiceGroupServiceDescription::UpdateLoadMetrics()
     {
-        if (loadMetrics_.size() == 0)
+        if (loadMetrics_.empty())
         {
             return;
         }
 
-        auto metrics = heap_.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(loadMetrics_.size());
+        auto const count = static_cast<Common::Win32ULong>(loadMetrics_.size());
+        auto metrics = heap_.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(count);
 
-        std::uint32_t index = 0;
+        std::size_t index = 0;
         for (auto it = begin(loadMetrics_); it != end(loadMetrics_); ++it, ++index)
         {
             metrics[index].PrimaryDefaultLoad = it->second.PrimaryDefaultLoad;
@@ -348,7 +353,7 @@ namespace Naming
                 FABRIC_STATELESS_SERVICE_DESCRIPTION * statelessServiceDescription = (FABRIC_STATELESS_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 if (statelessServiceDescription->MetricCount == 0)
                 {
-                    statelessServiceDescription->MetricCount = static_cast<std::uint32_t>(loadMetrics_.size());
+                    statelessServiceDescription->MetricCount = count;
                     statelessServiceDescription->Metrics = metrics.GetRawArray();
                 }
             }
@@ -359,7 +364,7 @@ namespace Naming
                 FABRIC_STATEFUL_SERVICE_DESCRIPTION * statefulServiceDescription = (FABRIC_STATEFUL_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 if (statefulServiceDescription->MetricCount == 0)
                 {
-                    statefulServiceDescription->MetricCount = static_cast<std::uint32_t>(loadMetrics_.size());
+                    statefulServiceDescription->MetricCount = count;
                     statefulServiceDescription->Metrics = metrics.GetRawArray();
                 }
             }

@@ -6,6 +6,7 @@
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -51,24 +52,25 @@ namespace Naming
         serviceGroupDescription.Description = serviceDescription.GetRawPointer();
 
         // service member descriptions
-        serviceGroupDescription.MemberCount = static_cast<std::uint32_t>(serviceGroupDescription_.ServiceGroupMemberData.size());
-        auto members = heap.AddArray<FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION>(serviceGroupDescription_.ServiceGroupMemberData.size()).GetRawArray();
-        serviceGroupDescription.MemberDescriptions = members;
+        auto const & memberData = serviceGroupDescription_.ServiceGroupMemberData;
+        auto const memberCount = ServiceModel::CheckedPublicApiCount(memberData.size());
+        auto members = heap.AddArray<FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION>(memberCount);
 
-        for (unsigned int i = 0; i < serviceGroupDescription.MemberCount; ++i)
+        for (std::size_t i = 0; i < memberCount; ++i)
         {
-            members[i].ServiceName = heap.AddString(serviceGroupDescription_.ServiceGroupMemberData[i].ServiceName);
-            members[i].ServiceType = heap.AddString(serviceGroupDescription_.ServiceGroupMemberData[i].ServiceType);
+            auto const & member = memberData[i];
+            members[i].ServiceName = heap.AddString(member.ServiceName);
+            members[i].ServiceType = heap.AddString(member.ServiceType);
 
-            if (serviceGroupDescription_.ServiceGroupMemberData[i].ServiceGroupMemberInitializationData.size() > 0)
+            auto const & data = member.ServiceGroupMemberInitializationData;
+            members[i].InitializationDataSize = ServiceModel::CheckedPublicApiCount(data.size());
+            if (!data.empty())
             {
-                members[i].InitializationDataSize = static_cast<std::uint32_t>(serviceGroupDescription_.ServiceGroupMemberData[i].ServiceGroupMemberInitializationData.size());
-
                 auto initData = heap.AddArray<byte>(members[i].InitializationDataSize).GetRawArray();
                 members[i].InitializationData = initData;
 
                 copy_n_checked(
-                    begin(serviceGroupDescription_.ServiceGroupMemberData[i].ServiceGroupMemberInitializationData),
+                    begin(data),
                     members[i].InitializationDataSize,
                     initData,
                     members[i].InitializationDataSize);
@@ -76,32 +78,29 @@ namespace Naming
             else
             {
                 members[i].InitializationData = nullptr;
-                members[i].InitializationDataSize = 0;
             }
 
-            if (serviceGroupDescription_.ServiceGroupMemberData[i].Metrics.size() > 0)
+            members[i].MetricCount = ServiceModel::CheckedPublicApiCount(member.Metrics.size());
+            if (!member.Metrics.empty())
             {
-                members[i].MetricCount = static_cast<std::uint32_t>(serviceGroupDescription_.ServiceGroupMemberData[i].Metrics.size());
-
                 members[i].Metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(members[i].MetricCount).GetRawArray();
 
-                for (unsigned int j = 0; j < members[i].MetricCount; ++j)
+                for (std::size_t j = 0; j < members[i].MetricCount; ++j)
                 {
-                    members[i].Metrics[j].Name = heap.AddString(serviceGroupDescription_.ServiceGroupMemberData[i].Metrics[j].Name);
-                    members[i].Metrics[j].Weight = serviceGroupDescription_.ServiceGroupMemberData[i].Metrics[j].Weight;
-                    members[i].Metrics[j].PrimaryDefaultLoad = serviceGroupDescription_.ServiceGroupMemberData[i].Metrics[j].PrimaryDefaultLoad;
-                    members[i].Metrics[j].SecondaryDefaultLoad = serviceGroupDescription_.ServiceGroupMemberData[i].Metrics[j].SecondaryDefaultLoad;
+                    members[i].Metrics[j].Name = heap.AddString(member.Metrics[j].Name);
+                    members[i].Metrics[j].Weight = member.Metrics[j].Weight;
+                    members[i].Metrics[j].PrimaryDefaultLoad = member.Metrics[j].PrimaryDefaultLoad;
+                    members[i].Metrics[j].SecondaryDefaultLoad = member.Metrics[j].SecondaryDefaultLoad;
                 }
             }
             else
             {
                 members[i].Metrics = nullptr;
-                members[i].MetricCount = 0;
             }
         }
 
-        serviceGroupDescription.MemberDescriptions = members;
-        serviceGroupDescription.MemberCount = static_cast<std::uint32_t>(serviceGroupDescription_.ServiceGroupMemberData.size());
+        serviceGroupDescription.MemberDescriptions = members.GetRawArray();
+        serviceGroupDescription.MemberCount = memberCount;
     }
 
     ErrorCode ServiceGroupDescriptor::GetServiceDescriptorForMember(/* [in] */ NamingUri const & name, /* [out] */ PartitionedServiceDescriptor & memberServiceDescription)

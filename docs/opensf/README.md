@@ -1440,6 +1440,9 @@ The Linux XML memory writer stores UTF-8 in libxml, but its `IStream`
 reports and seeks in **UTF-16 bytes**. Use the decoded byte length for
 `Stat` and `Read`, and check the full `cbSize.QuadPart` before converting
 to a single COM read count.
+In contrast, `IXmlReader::ReadValueChunk` takes and returns counts of
+UTF-16 **code units**. Its cursor belongs to the current node and resets
+on a read or a successful move to another attribute or element.
 
 For implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from

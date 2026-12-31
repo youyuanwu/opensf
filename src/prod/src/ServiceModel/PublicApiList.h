@@ -11,13 +11,14 @@
 namespace ServiceModel
 {
     // For void exporters, report overflow before allocating a truncated SDK array.
-    inline Common::Win32ULong CheckedPublicApiCount(std::size_t size)
+    template<class TCount = Common::Win32ULong>
+    TCount CheckedPublicApiCount(std::size_t size)
     {
-        if (!std::in_range<Common::Win32ULong>(size))
+        if (!std::in_range<TCount>(size))
         {
             THROW_SYSTEM_ERROR(Common::detail::ArithmeticOverflowError(), "Public API list count overflow");
         }
-        return static_cast<Common::Win32ULong>(size);
+        return static_cast<TCount>(size);
     }
 
     template<class T, class TPublic>

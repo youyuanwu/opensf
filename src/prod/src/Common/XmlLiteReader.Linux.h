@@ -5,11 +5,13 @@
 
 #pragma once
 
-#include "Common/XmlImports.h"
 #include <atomic>
-#include <string>
-#include <vector>
+#include <cstddef>
+#include <cstdint>
 #include <memory>
+#include <optional>
+#include <string>
+#include "Common/XmlImports.h"
 
 #define U_HAVE_INT64_T  1
 #define U_HAVE_UINT64_T 1
@@ -20,10 +22,11 @@ namespace Common
     class XmlLiteReader;
     typedef std::unique_ptr<XmlLiteReader> XmlLiteReaderUPtr;
 
-    class XmlLiteReader : public IXmlReader, public IUnknown
+    class XmlLiteReader final : public IXmlReader
     {
     public: 
-        XmlLiteReader(xmlTextReaderPtr rd) : reader_(rd), refCount_(0) { };
+        explicit XmlLiteReader(xmlTextReaderPtr rd) : reader_(rd) { }
+        ~XmlLiteReader() { xmlFreeTextReader(reader_); }
 
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
@@ -114,9 +117,22 @@ namespace Common
             /* [out] */ void ** ppvObject);
 
     private:
+        HRESULT MoveResult(int result);
+
+        struct NodeStrings
+        {
+            std::optional<std::wstring> qualifiedName;
+            std::optional<std::wstring> namespaceUri;
+            std::optional<std::wstring> localName;
+            std::optional<std::wstring> prefix;
+            std::optional<std::wstring> value;
+            std::optional<std::wstring> baseUri;
+            std::size_t valueOffset = 0;
+        };
+
         xmlTextReaderPtr reader_;
-        std::vector<std::wstring> wstrbuf_;
-        std::atomic<LONG> refCount_;
+        NodeStrings node_;
+        std::atomic<std::int32_t> refCount_{0};
     };
 }
 
