@@ -186,9 +186,9 @@ namespace Common
                 std::wstring fullPath;
 
                 ErrorCode err;
-                while ((err = find->MoveNext()).IsSuccess())
+                while ((err = find.MoveNext()).IsSuccess())
                 {
-                    auto currentName = &(find->GetCurrent().cFileName[0]);
+                    auto currentName = &(find.GetCurrent().cFileName[0]);
                     if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
                         ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))
                     {
@@ -200,7 +200,7 @@ namespace Common
                     fullPath.append(Path::GetPathSeparatorWstr());
                     fullPath.append(currentName);
 
-                    if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
+                    if ((find.GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
                     {
                         err = Directory::DeleteInternal(fullPath, recursive, deleteReadOnlyFiles);
 
@@ -574,9 +574,9 @@ namespace Common
         std::wstring pattern(src);
         pattern.append(Path::GetPathSeparatorWstr() + L"*");
         auto find = File::Search(std::move(pattern));
-        while ((err = find->MoveNext()).IsSuccess())
+        while ((err = find.MoveNext()).IsSuccess())
         {
-            auto currentName = &(find->GetCurrent().cFileName[0]);
+            auto currentName = &(find.GetCurrent().cFileName[0]);
             if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
                 ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)) ||
                 HasFileLockExtension(currentName))
@@ -593,7 +593,7 @@ namespace Common
             destinationPath.append(Path::GetPathSeparatorWstr());
             destinationPath.append(currentName);
 
-            if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
+            if ((find.GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
             {
                 err = Directory::Echo(sourcePath, destinationPath, timeout);
                 if (!err.IsSuccess())
@@ -684,12 +684,12 @@ namespace Common
             auto findFiles = File::Search(std::move(fileSearchPattern));
 
             ErrorCode err;
-            while ((err = findFiles->MoveNext()).IsSuccess())
+            while ((err = findFiles.MoveNext()).IsSuccess())
             {
-                auto fileProperties = findFiles->GetCurrent();
+                auto fileProperties = findFiles.GetCurrent();
                 auto currentName = &(fileProperties.cFileName[0]);
 
-                if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
+                if (!(findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory))
                 {
                     fileList.insert(
                         std::make_pair(Path::Combine(currentDirectory, currentName), fileProperties));
@@ -707,9 +707,9 @@ namespace Common
                 auto findDirectories = File::Search(std::move(directorySearchPattern));
 
                 ErrorCode err2;
-                while ((err2 = findDirectories->MoveNext()).IsSuccess())
+                while ((err2 = findDirectories.MoveNext()).IsSuccess())
                 {
-                    auto currentName = &(findDirectories->GetCurrent().cFileName[0]);
+                    auto currentName = &(findDirectories.GetCurrent().cFileName[0]);
 
                     if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
                         ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))
@@ -718,7 +718,7 @@ namespace Common
                         continue;
                     }
 
-                    if (findDirectories->GetCurrentAttributes() & Common::FileAttributes::Directory)
+                    if (findDirectories.GetCurrentAttributes() & Common::FileAttributes::Directory)
                     {
                         directoriesToSearch.push(Path::Combine(currentDirectory, currentName));
                     }
@@ -794,12 +794,12 @@ namespace Common
         auto findFiles = File::Search(std::move(fileSearchPattern));
 
         ErrorCode err;
-        while ((err = findFiles->MoveNext()).IsSuccess())
+        while ((err = findFiles.MoveNext()).IsSuccess())
         {
-            auto fileProperties = findFiles->GetCurrent();
+            auto fileProperties = findFiles.GetCurrent();
             auto currentName = &(fileProperties.cFileName[0]);            
 
-            if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
+            if (!(findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory))
             {
                 if (fullPath)
                 {
@@ -857,9 +857,9 @@ namespace Common
         auto findFiles = File::Search(std::move(fileSearchPattern));
 
         ErrorCode err;
-        while ((err = findFiles->MoveNext()).IsSuccess())
+        while ((err = findFiles.MoveNext()).IsSuccess())
         {
-            auto fileProperties = findFiles->GetCurrent();
+            auto fileProperties = findFiles.GetCurrent();
             auto currentName = &(fileProperties.cFileName[0]);
 
             if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
@@ -869,7 +869,7 @@ namespace Common
                 continue;
             }
 
-            if (findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory)
+            if (findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory)
             {
                 if (fullPath)
                 {
@@ -924,25 +924,23 @@ namespace Common
 
         std::vector<std::wstring> files = GetFiles(path, L"*", true, false);
 
-        ErrorCode error(ErrorCodeValue::Success);
         std::int64_t accumulator = 0;
-        std::int64_t size = 0;
         for (auto& file : files)
         {
-            error = File::GetSize(file, size);
-            if (!error.IsSuccess())
+            auto size = File::size(file);
+            if (!size)
             {
                 Trace.WriteWarning(
                     TraceSource,
                     L"GetDirectorySize",
                     "GetDirectorySize could not get size of file={0} error={1}. Cumulative size may be inaccurate.",
                     file,
-                    error);
+                    File::ToError(size.error()));
 
                 continue;
             }
 
-            accumulator += size;
+            accumulator += *size;
         }
 
         return accumulator;

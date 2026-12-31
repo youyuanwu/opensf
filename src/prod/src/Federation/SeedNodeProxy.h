@@ -49,7 +49,7 @@ namespace Federation
 
     private:
         Common::ErrorCode LoadTickets(/* [out] */ VoteOwnerState & state);
-        Common::ErrorCode WriteData(int offset, void const* buffer, int size);
+        Common::ErrorCode WriteData(int offset, Common::DateTime ticket);
         void Cleanup();
 
         static void ProcessArbitrationReply(SiteNodeSPtr const & siteNode, Common::AsyncOperationSPtr const & routeOperation);

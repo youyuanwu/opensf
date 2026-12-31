@@ -53,19 +53,10 @@ namespace NativeAndManagedSerializationInteropTest
     template<typename T>
     ErrorCode DeserializeFromFile(T &item, const wstring &fileIn)
     {
-        Common::File fr;
-        ErrorCode er = fr.TryOpen(fileIn);
-        if (!er.IsSuccess()) 
-        {
-            Trace.WriteError(traceType, "Error: call to File.TryOpen() for file {0} failed with {1}", fileIn, er);
-            return er; 
-        }
-
-        ByteBufferUPtr bufferUPtr = make_unique<ByteBuffer>(fr.size());
-        byte *bytes = bufferUPtr->data();
-        fr.Read(bytes, (int)bufferUPtr->capacity());
-        fr.Close();
-        er = JsonHelper::Deserialize(item, bufferUPtr);
+        auto contents = Common::File::read_file(fileIn, Common::FileShare::None);
+        if (!contents) { return Common::File::ToError(contents.error()); }
+        auto bufferUPtr = std::make_unique<ByteBuffer>(std::move(*contents));
+        auto er = JsonHelper::Deserialize(item, bufferUPtr);
 
         if (!er.IsSuccess())
         {

@@ -7,8 +7,6 @@
 
 namespace Common
 {
-    using namespace std;
-
     static Common::StringLiteral const FileLockSource = "FileLock";
 
     template <bool IsReaderLock>
@@ -46,90 +44,43 @@ namespace Common
     template <bool IsReaderLock>
     ErrorCode FileLock<IsReaderLock>::AcquireImpl()
     {   
-        unique_ptr<File> localReadFile = make_unique<File>();
-        unique_ptr<File> localWriteFile = make_unique<File>();
-
-        wstring writerLockPath = FileLock::GetWriterLockPath(this->path_);
-        wstring readerLockPath = FileLock::GetReaderLockPath(this->path_);
-
-        ErrorCode errorCode = ErrorCode(ErrorCodeValue::Success);
-
-        bool isReaderLock = IsReaderLock;
-        
-        if (isReaderLock)
+        auto writerLockPath = GetWriterLockPath(path_);
+        auto readerLockPath = GetReaderLockPath(path_);
+        auto reader = File::open(readerLockPath, {FileMode::OpenOrCreate,
+            IsReaderLock ? FileAccess::Read : FileAccess::Write, IsReaderLock ? FileShare::Read : FileShare::None});
+        if (!reader)
         {
-            errorCode = localReadFile->TryOpen(
-                readerLockPath,
-                FileMode::OpenOrCreate,
-                FileAccess::Read,
-                FileShare::Read,
-                FileAttributes::None);
-            if (!errorCode.IsSuccess())
-            {
-                Trace.WriteWarning(FileLockSource, "Failed to acquire ReaderLock for path {0}. LockType = {1} Error = {2}", path_, operation_, errorCode);
+            auto error = File::ToError(reader.error());
+            Trace.WriteWarning(FileLockSource, "Failed to acquire ReaderLock for path {0}. LockType = {1} Error = {2}", path_, operation_, error);
+            if (error.IsWin32Error(ERROR_SHARING_VIOLATION)) { return ErrorCodeValue::SharingAccessLockViolation; }
+            return error;
+        }
 
-                if (errorCode.IsWin32Error(ERROR_SHARING_VIOLATION))
-                {
-                    return ErrorCodeValue::SharingAccessLockViolation;
-                }
-
-                return errorCode;
-            }
-            
+        if constexpr (IsReaderLock)
+        {
             if (File::Exists(writerLockPath))
             {
                 Trace.WriteWarning(FileLockSource, "CorruptedImageStoreObjectFound found for path {0}. LockType = {1}", path_, operation_);
                 return ErrorCodeValue::CorruptedImageStoreObjectFound;
             }
-
-            readFile_ = move(localReadFile);
-
         }
         else
         {
-            errorCode = localReadFile->TryOpen(
-                readerLockPath,
-                FileMode::OpenOrCreate,
-                FileAccess::Write,
-                FileShare::None,
-                FileAttributes::None);
-            if (!errorCode.IsSuccess())
+            auto writer = File::open(writerLockPath, {FileMode::OpenOrCreate, FileAccess::Write});
+            if (!writer)
             {
-                Trace.WriteInfo(FileLockSource, "Failed to acquire ReaderLock for path {0}. LockType = {1} Error = {2}", path_, operation_, errorCode);
-                
-                if (errorCode.IsWin32Error(ERROR_SHARING_VIOLATION))
-                {
-                    return ErrorCodeValue::SharingAccessLockViolation;
-                }
-
-                return errorCode;
+                auto error = File::ToError(writer.error());
+                Trace.WriteInfo(FileLockSource, "Failed to acquire WriterLock for path {0}. LockType = {1} Error = {2}", path_, operation_, error);
+                if (error.IsWin32Error(ERROR_SHARING_VIOLATION)) { return ErrorCodeValue::SharingAccessLockViolation; }
+                return error;
             }
-
-            errorCode = localWriteFile->TryOpen(
-                writerLockPath,
-                FileMode::OpenOrCreate,
-                FileAccess::Write,
-                FileShare::None,
-                FileAttributes::None);
-            if (!errorCode.IsSuccess())
-            {
-                Trace.WriteInfo(FileLockSource, "Failed to acquire WriterLock for path {0}. LockType = {1} Error = {2}", path_, operation_, errorCode);
-
-                if (errorCode.IsWin32Error(ERROR_SHARING_VIOLATION))
-                {
-                    errorCode = ErrorCodeValue::SharingAccessLockViolation;
-                }
-
-                return errorCode;
-            }
-
-            readFile_ = move(localReadFile);
-            writeFile_ = move(localWriteFile);
+            writeFile_ = std::make_unique<File>(std::move(*writer));
         }
+        readFile_ = std::make_unique<File>(std::move(*reader));
 
         Trace.WriteInfo(FileLockSource, "Obtained {0} lock for {1}", operation_, path_);            
 
-        return errorCode;
+        return ErrorCodeValue::Success;
     }
 
     template <bool IsReaderLock>
@@ -138,7 +89,7 @@ namespace Common
         if(writeFile_)
         {
             writeFile_.reset();
-            wstring writerLockPath = FileLock::GetWriterLockPath(this->path_);
+            std::wstring writerLockPath = FileLock::GetWriterLockPath(this->path_);
             ErrorCode error = File::Delete2(writerLockPath);
             Trace.WriteTrace(
                 error.ToLogLevel(),
@@ -154,7 +105,7 @@ namespace Common
         if(readFile_)
         {
             readFile_.reset();
-            wstring readerLockPath = FileLock::GetReaderLockPath(this->path_);
+            std::wstring readerLockPath = FileLock::GetReaderLockPath(this->path_);
             ErrorCode error = File::Delete2(readerLockPath);            
             Trace.WriteNoise(
                 FileLockSource, 

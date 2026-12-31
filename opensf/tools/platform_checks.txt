@@ -24,7 +24,7 @@ src/prod/src/Common/Endpoint.cpp 3
 src/prod/src/Common/Environment.Test.cpp 5
 src/prod/src/Common/FabricConstants.cpp 1
 src/prod/src/Common/FabricEnvironment.cpp 14
-src/prod/src/Common/File.cpp 15
+src/prod/src/Common/File.cpp 13
 src/prod/src/Common/File.test.cpp 4
 src/prod/src/Common/FileLock.Test.cpp 1
 src/prod/src/Common/Guid.cpp 2
@@ -119,7 +119,7 @@ src/prod/src/Lease/LeaseLayerTestCommon.cpp 1
 src/prod/src/LeaseAgent/LeaseAgent.cpp 12
 src/prod/src/Management/CentralSecretService/CentralSecretServiceFactory.cpp 1
 src/prod/src/Management/ClusterManager/ClusterBaselineAsyncOperation.cpp 1
-src/prod/src/Management/ClusterManager/ImageBuilderProxy.cpp 3
+src/prod/src/Management/ClusterManager/ImageBuilderProxy.cpp 1
 src/prod/src/Management/DnsService/src/DnsHealthMonitor.cpp 1
 src/prod/src/Management/DnsService/src/DnsNodeCacheMonitor.cpp 6
 src/prod/src/Management/DnsService/src/DnsParser/DnsText.cpp 1
@@ -142,7 +142,7 @@ src/prod/src/Management/FileStoreService/ProcessRequestAsyncOperation.cpp 1
 src/prod/src/Management/FileStoreService/ReplicationManager.cpp 1
 src/prod/src/Management/FileStoreService/RequestManager.cpp 1
 src/prod/src/Management/FileStoreService/Utility.cpp 6
-src/prod/src/Management/FileStoreService/processcommituploadsessionrequestasyncoperation.cpp 3
+src/prod/src/Management/FileStoreService/processcommituploadsessionrequestasyncoperation.cpp 2
 src/prod/src/Management/FileStoreService/processuploadchunkcontentrequestasyncoperation.cpp 1
 src/prod/src/Management/FileStoreService/processuploadchunkrequestasyncoperation.cpp 1
 src/prod/src/Management/ImageModel/FabricDeploymentSpecification.Test.cpp 9

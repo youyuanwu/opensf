@@ -6087,18 +6087,18 @@ bool FabricTestDispatcher::PrepareUpgradeFabric(StringCollection const & params)
     if (!configVersion.empty())
     {
         wstring pathToTemplate = Path::Combine(Environment::GetExecutablePath(), L"ClusterManifest-FabricUpgrade.xml");
-        File fileReader;
-        auto error = fileReader.TryOpen(pathToTemplate, FileMode::Open, FileAccess::Read, FileShare::ReadWrite);
+        auto fileReader = File::open(pathToTemplate, {FileMode::Open, FileAccess::Read, FileShare::ReadWrite});
+        auto error = File::ToError(fileReader);
         if (!error.IsSuccess())
         {
             TestSession::WriteError(TraceSource, "read file {0} error {1}", pathToTemplate, error);
             return false;
         }
-        size_t size = static_cast<size_t>(fileReader.size());
+        size_t size = static_cast<size_t>(File::require(fileReader->size()));
         string filetext;
         filetext.resize(size);
-        fileReader.Read(&filetext[0], static_cast<int>(size));
-        fileReader.Close();
+        File::require(fileReader->read_exact(std::as_writable_bytes(std::span(filetext))));
+        fileReader->close();
 
         string configVersionAsc;
         StringUtility::UnicodeToAnsi(configVersion, configVersionAsc);

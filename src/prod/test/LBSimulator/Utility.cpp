@@ -152,19 +152,19 @@ StringCollection Utility::SplitWithParentheses(wstring const& input, wstring con
 
 void Utility::LoadFile(wstring const & fileName, wstring & fileTextW)
 {
-    File fileReader;
-    auto error = fileReader.TryOpen(fileName, FileMode::OpenOrCreate, FileAccess::Read, FileShare::ReadWrite);
+    auto fileReader = File::open(fileName, {FileMode::OpenOrCreate, FileAccess::Read, FileShare::ReadWrite});
+    auto error = File::ToError(fileReader);
     if (!error.IsSuccess())
     {
         RealConsole().WriteLine("Failed to open {0}: {1}", fileName, error);
         return;
     }
 
-    size_t size = static_cast<size_t>(fileReader.size());
+    size_t size = static_cast<size_t>(File::require(fileReader->size()));
     string filetext;
     filetext.resize(size);
-    fileReader.Read(&filetext[0], static_cast<int>(size));
-    fileReader.Close();
+    File::require(fileReader->read_exact(std::as_writable_bytes(std::span(filetext))));
+    fileReader->close();
     StringWriter(fileTextW).Write(filetext);
 }
 

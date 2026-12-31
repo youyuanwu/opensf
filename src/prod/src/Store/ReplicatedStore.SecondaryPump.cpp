@@ -973,7 +973,7 @@ namespace Store
 
             if (fullCopyFileUPtr_)
             {
-                auto error = fullCopyFileUPtr_->Close2();
+                auto error = File::ToError(fullCopyFileUPtr_->close());
 
                 if (!error.IsSuccess())
                 {
@@ -992,7 +992,7 @@ namespace Store
                 }
             }
 
-            fullCopyFileUPtr_ = std::make_unique<File>();
+            fullCopyFileUPtr_.reset();
 
             if (Directory::Exists(backupDir))
             {
@@ -1018,22 +1018,13 @@ namespace Store
                 }
             }
 
-            auto error = fullCopyFileUPtr_->TryOpen(
-                archiveFileName,
-                FileMode::CreateNew,
-                FileAccess::Write,
-                FileShare::None,
-                FileAttributes::Normal);
-
-            if (!error.IsSuccess())
-            { 
-                fullCopyFileUPtr_.reset();
-
+            auto file = File::open(archiveFileName, {FileMode::CreateNew, FileAccess::Write});
+            if (!file)
+            {
                 errorMessage = wformatString("failed to open {0}", archiveFileName);
-
-                return error;
+                return File::ToError(file.error());
             }
-
+            fullCopyFileUPtr_ = std::make_unique<File>(std::move(*file));
         } // IsFirstChunk
 
         std::vector<std::byte> buffer;
@@ -1046,10 +1037,7 @@ namespace Store
            return error;
         }
 
-        DWORD bytesWritten = 0;
-
-        error = fullCopyFileUPtr_->TryWrite2(buffer.data(), static_cast<int>(buffer.size()), bytesWritten); 
-
+        error = File::ToError(fullCopyFileUPtr_->write_all(buffer));
         if (!error.IsSuccess())
         {
             errorMessage = wformatString("failed to write {0}", archiveFileName);
@@ -1063,12 +1051,12 @@ namespace Store
            this->TraceId, 
            fullCopyFileUPtr_->FileName,
            operationLsn,
-           bytesWritten);
+           buffer.size());
 
         if (copyOperationData->IsLastChunk)
         {
-            std::int64_t fileSize = 0;
-            error = fullCopyFileUPtr_->GetSize(fileSize);
+            auto fileSize = fullCopyFileUPtr_->size();
+            error = File::ToError(fileSize);
 
             if (!error.IsSuccess())
             {
@@ -1077,7 +1065,7 @@ namespace Store
                 return error;
             }
 
-            error = fullCopyFileUPtr_->Close2();
+            error = File::ToError(fullCopyFileUPtr_->close());
 
             if (!error.IsSuccess())
             {
@@ -1089,7 +1077,7 @@ namespace Store
             replicatedStore_.SetQueryStatusDetails(wformatString(
                 GET_STORE_RC(FS_FullCopy_Unzip), 
                 DateTime::Now(),
-                fileSize));
+                *fileSize));
 
             Stopwatch stopwatch;
 

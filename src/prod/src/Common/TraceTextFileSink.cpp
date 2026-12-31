@@ -107,7 +107,7 @@ namespace Common
     {
         if (file_.IsValid())
         {
-            file_.Close2();
+            file_.close();
         }
     }
 
@@ -233,13 +233,15 @@ namespace Common
 
         fileName += wformatString("{0}", Extension);
 
-        auto error = file_.TryOpen(fileName, FileMode::Create, FileAccess::Write, FileShare::Read);
-        if (!error.IsSuccess())
+        auto file = File::open(fileName, {FileMode::Create, FileAccess::Write, FileShare::Read});
+        if (!file)
         {
+            auto error = File::ToError(file.error());
             TraceConsoleSink::Write(LogLevel::Error, wformatString("Unable to open text trace file '{0}': {1}", fileName, error));
             throw std::runtime_error(formatString("Unable to open text trace file '{0}': {1}", fileName, error));
         }
 
+        file_ = std::move(*file);
         files_.push_back(fileName);
         if (files_.size() > static_cast<std::size_t>(maxFilesToKeep))
         {
@@ -302,8 +304,7 @@ namespace Common
 
             if (now > sizeCheckTime_)
             {
-                std::int64_t size;
-                if (file_.TryGetSize(size) && (size >= maxSize_))
+                if (auto size = file_.size(); size && std::cmp_greater_equal(*size, maxSize_))
                 {
                     CloseFile();
                 }
@@ -320,7 +321,7 @@ namespace Common
 
             if (file_.IsValid())
             {
-                file_.TryWrite(text.c_str(), static_cast<int>(text.size()));
+                file_.write_all(std::as_bytes(std::span(text)));
             }
         }
     }

@@ -119,34 +119,15 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
         std::wstring filePath = Utility::GetVersionedFileFullPath(storeRoot, metadata.StoreRelativeLocation, metadata.CurrentVersion);
         if(File::Exists(filePath))
         {
-            File file;
-            ErrorCode error = ErrorCode::FromWin32Error(file.TryOpen(filePath, FileMode::Open, FileAccess::Read, FileShare::Read).ReadValue());
-            if(!error.IsSuccess())
-            {
-                return error;
-            }
-
-            Common::DateTime lastWriteTime;
-            error = File::GetLastWriteTime(filePath, lastWriteTime);
-            if(!error.IsSuccess())
-            {
-                return error;
-            }
-
-            std::int64_t size;
-            error = file.GetSize(size);
-            if(!error.IsSuccess())
-            {
-                return error;
-            }
-
-            error = file.Close2();
-            if(!error.IsSuccess())
-            {
-                return error;
-            }
-
-            fileInfo = StoreFileInfo(metadata.StoreRelativeLocation, metadata.CurrentVersion, size, lastWriteTime);
+            auto file = File::open(filePath, {.share = FileShare::Read});
+            if (!file) { return File::ToError(file.error()); }
+            auto lastWriteTime = file->last_write_time();
+            if (!lastWriteTime) { return File::ToError(lastWriteTime.error()); }
+            auto size = file->size();
+            if (!size) { return File::ToError(size.error()); }
+            auto closed = file->close();
+            if (!closed) { return File::ToError(closed.error()); }
+            fileInfo = StoreFileInfo(metadata.StoreRelativeLocation, metadata.CurrentVersion, *size, *lastWriteTime);
             return ErrorCodeValue::Success;
         }
 

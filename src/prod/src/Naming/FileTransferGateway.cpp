@@ -292,8 +292,8 @@ private:
         // Create chunk file if it doesn't exist already
         if (!File::Exists(chunkFileLocation))
         {
-            auto fileUptr = std::make_unique<File>();
-            error = fileUptr->TryOpen(chunkFileLocation, FileMode::CreateNew, FileAccess::Write, FileShare::Write);
+            auto file = File::open(chunkFileLocation, {FileMode::CreateNew, FileAccess::Write, FileShare::Write});
+            error = File::ToError(file);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -306,20 +306,20 @@ private:
                 return error;
             }
 
-            ErrorCode writeError;
-            Win32ULong bytesWritten;
-            writeError = fileUptr->TryWrite2(writeBuffer.data(), static_cast<int>(writeBuffer.size()), bytesWritten);
+            auto writeError = File::ToError(file->write_all(writeBuffer));
+            if (writeError.IsSuccess()) { writeError = File::ToError(file->flush()); }
+            if (writeError.IsSuccess()) { writeError = File::ToError(file->close()); }
             if (!writeError.IsSuccess())
             {
                 WriteWarning(
                     TraceComponent,
                     TraceId,
-                    "{0}: TryWrite2 for sequenceId:{1} failed with {2}. ",
+                    "{0}: Write for sequenceId:{1} failed with {2}. ",
                     operationId_,
                     sequenceId,
                     writeError);
 
-                fileUptr->Close();
+                file->close();
 
                 if (File::Exists(chunkFileLocation))
                 {
@@ -335,9 +335,6 @@ private:
 
                 return writeError;
             }
-
-            fileUptr->Flush();
-            fileUptr->Close();
         }
         else
         {

@@ -984,24 +984,16 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][o
     std::wstring textW;
     try
     {
-        File fileReader; 
-        auto error = fileReader.TryOpen(fileName, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        if (!error.IsSuccess())
+        auto text = File::read_text(fileName);
+        if (!text)
         {
+            auto error = File::ToError(text.error());
             Trace.WriteError("IImageStore.ReadChecksumFile", fileName, "Failed to open '{0}': error={1}", fileName, error);
             return ErrorCode(ErrorCodeValue::FileNotFound,
                 wformatString(L"Failed to open checksum file '{0}'. Error: {1}", fileName, error.ErrorCodeValueToString()));
         }
 
-        std::int64_t fileSize = fileReader.size();
-        std::size_t size = static_cast<std::size_t>(fileSize);
-
-        std::string text;
-        text.resize(size);
-        fileReader.Read(&text[0], static_cast<int>(size));
-        fileReader.Close();
-
-        StringWriter(checksumValue).Write(text);
+        StringWriter(checksumValue).Write(*text);
 
         StringUtility::TrimWhitespaces(checksumValue);
     }

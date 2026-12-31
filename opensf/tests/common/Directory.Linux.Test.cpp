@@ -108,22 +108,65 @@ namespace
         {
             TestDirectory test;
             auto root = StringUtility::Utf8ToUtf16(test.root.native());
-            File owner;
-            expect(owner.TryOpen(root + L"/first", Common::FileMode::CreateNew, Common::FileAccess::ReadWrite).IsSuccess()) << fatal;
-            owner.Write("abc", 3);
+            auto owner = File::require(File::open(root + L"/first", {Common::FileMode::CreateNew, Common::FileAccess::ReadWrite}));
+            expect(owner.write_all(std::as_bytes(std::span("abc", 3))).has_value()) << fatal;
             File borrowed(owner.GetHandle());
-            expect(borrowed.Close2().IsSuccess() && !borrowed.IsValid());
+            expect(borrowed.close().has_value() && !borrowed.IsValid());
             expect(owner.size() == 3);
 
-            File other;
-            expect(other.TryOpen(root + L"/second", Common::FileMode::CreateNew).IsSuccess()) << fatal;
+            auto other = File::require(File::open(root + L"/second", {Common::FileMode::CreateNew}));
             other = std::move(owner);
             expect(!owner.IsValid() && other.size() == 3);
-            expect(owner.TryOpen(root + L"/second").IsSuccess()) << fatal;
+            expect(File::open(root + L"/second").has_value()) << fatal;
             File moved(std::move(other));
             expect(!other.IsValid() && moved.size() == 3);
             expect(File::Delete2(root + L"/first").IsSuccess()) << fatal;
-            expect(moved.Seek(0, Common::SeekOrigin::Begin) == 0 && moved.ReadByte() == 'a');
+            std::byte byte[1]{};
+            expect(moved.seek(0, Common::SeekOrigin::Begin) == 0 && moved.read(byte) == 1 && byte[0] == std::byte{'a'});
+        };
+
+        "NativeDirectory/ExactAndPartialTransfers"_test = []
+        {
+            TestDirectory test;
+            auto path = test.root / "data";
+            std::vector<std::byte> data{std::byte{'a'}, std::byte{}, std::byte{'b'}};
+            expect(File::write_file(path, data).has_value()) << fatal;
+            expect(File::read_file(path) == data);
+            auto name = StringUtility::Utf8ToUtf16(path.native());
+            expect(File::read_text(name, 3) == std::string("a\0b", 3));
+            auto limited = File::read_text(name, 2);
+            expect(!limited && limited.error() == std::errc::file_too_large);
+
+            auto file = File::open(path);
+            expect(file.has_value()) << fatal;
+            std::byte buffer[4]{};
+            expect(file->read(buffer) == 3 && file->read(buffer) == 0);
+            expect(file->seek(0, Common::SeekOrigin::Begin) == 0) << fatal;
+            auto shortRead = file->read_exact(buffer);
+            expect(!shortRead && shortRead.error() == std::errc::io_error);
+            expect(file->read_exact({}).has_value());
+            expect(file->close().has_value());
+            expect(!file->read(buffer) && !file->write_all(data));
+            expect(File::write_file(name, {}).has_value()) << fatal;
+            expect(File::read_file(name) == std::vector<std::byte>{});
+        };
+
+        "NativeDirectory/ResizeAndUtf16"_test = []
+        {
+            TestDirectory test;
+            auto path = test.root / "data";
+            expect(File::size(StringUtility::Utf8ToUtf16(path.native())) == 0u);
+            auto file = File::open(path, {Common::FileMode::Create, Common::FileAccess::ReadWrite});
+            expect(file.has_value()) << fatal;
+            std::wstring text = L"\ufeff\u03a9B";
+            expect(file->write_all(std::as_bytes(std::span(text))).has_value()) << fatal;
+            expect(file->resize(4).has_value() && file->size() == 4u);
+            expect(file->seek(0, Common::SeekOrigin::Current) == 6u);
+            expect(file->seek(0, Common::SeekOrigin::Begin) == 0u) << fatal;
+            expect(file->read_utf16(true) == L"\u03a9");
+            expect(file->resize(3).has_value()) << fatal;
+            auto malformed = file->read_utf16(false);
+            expect(!malformed && malformed.error() == std::errc::illegal_byte_sequence);
         };
 
         "NativeDirectory/ExportedHandleOutlivesFile"_test = []
@@ -131,14 +174,13 @@ namespace
             TestDirectory test;
             std::ofstream(test.root / "data") << "abc";
             auto path = StringUtility::Utf8ToUtf16((test.root / "data").native());
-            File::NativeHandle handle{};
+            int fd;
             {
-                File file;
-                expect(file.Open(path, FABRIC_FILE_MODE_OPEN_EXISTING, FABRIC_FILE_ACCESS_READ,
-                    FABRIC_FILE_SHARE_READ, &handle).IsSuccess()) << fatal;
-                expect(handle != file.GetHandle());
+                auto file = File::open(path, {.share = Common::FileShare::Read});
+                expect(file.has_value()) << fatal;
+                fd = File::require(file->duplicate_handle());
+                expect(fd != file->GetHandle());
             }
-            auto fd = static_cast<int>(reinterpret_cast<std::intptr_t>(handle));
             expect(fcntl(fd, F_GETFD) == FD_CLOEXEC);
             char value{};
             expect(read(fd, &value, 1) == 1 && value == 'a');
@@ -150,19 +192,15 @@ namespace
             TestDirectory test;
             std::ofstream(test.root / "data") << "abc";
             auto path = StringUtility::Utf8ToUtf16((test.root / "data").native());
-            File owner;
-            expect(owner.TryOpen(path).IsSuccess()) << fatal;
-            File writer;
-            auto error = writer.TryOpen(path, Common::FileMode::Create, Common::FileAccess::Write);
-            expect(error.IsWin32Error(opensf::win32::SharingViolation));
-            expect(!writer.IsValid() && owner.size() == 3);
-            Common::Win32ULong count = 1;
-            char byte{};
-            expect(owner.TryRead2(&byte, -1, count).IsWin32Error(opensf::win32::InvalidParameter));
-            expect(count == 0u);
-            owner.Close();
-            expect(writer.TryOpen(path, Common::FileMode::Truncate, Common::FileAccess::Read).IsSuccess()) << fatal;
-            expect(writer.size() == 0 && writer.TryWrite("x", 1) == 0);
+            auto owner = File::open(path);
+            expect(owner.has_value()) << fatal;
+            auto writer = File::open(path, {Common::FileMode::Create, Common::FileAccess::Write});
+            expect(File::ToError(writer).IsWin32Error(opensf::win32::SharingViolation));
+            expect(!writer && owner->size() == 3);
+            owner->close();
+            auto reader = File::open(path, {Common::FileMode::Truncate, Common::FileAccess::Read});
+            expect(reader.has_value()) << fatal;
+            expect(reader->size() == 0 && !reader->write(std::as_bytes(std::span("x", 1))));
         };
 
         "NativeDirectory/TemporaryFileKeepsReplacement"_test = []
@@ -190,10 +228,10 @@ namespace
             expect(File::Copy(source, target).IsWin32Error(opensf::win32::AlreadyExists));
             expect(File::Copy(source, root + L"/alias", true).IsWin32Error(opensf::win32::AlreadyExists));
             expect(fs::file_size(test.root / "source") == 40000u);
-            File locked;
-            expect(locked.TryOpen(target).IsSuccess()) << fatal;
+            auto locked = File::open(target);
+            expect(locked.has_value()) << fatal;
             expect(File::Copy(source, target, true).IsWin32Error(opensf::win32::SharingViolation));
-            locked.Close();
+            locked->close();
             std::string contents;
             std::ifstream(test.root / "target") >> contents;
             expect(contents == "old");
@@ -297,11 +335,11 @@ namespace
             auto files = Directory::Find(path, L"?.txt", 0, true);
             expect(files.size() == 1u && files.front() == path + L"/sub/a.txt");
             auto search = File::Search(path + L"\\*.txt");
-            expect(search->MoveNext().IsSuccess()) << fatal;
-            expect(search->GetCurrentPath() == L"b.txt");
-            expect(search->GetCurrentAttributes() == attributes::ReparsePoint);
-            expect(search->MoveNext().IsWin32Error(opensf::win32::NoMoreFiles));
-            expect(File::Search(path + L"/*.bin")->MoveNext().IsWin32Error(opensf::win32::FileNotFound));
+            expect(search.MoveNext().IsSuccess()) << fatal;
+            expect(search.GetCurrentPath() == L"b.txt");
+            expect(search.GetCurrentAttributes() == attributes::ReparsePoint);
+            expect(search.MoveNext().IsWin32Error(opensf::win32::NoMoreFiles));
+            expect(File::Search(path + L"/*.bin").MoveNext().IsWin32Error(opensf::win32::FileNotFound));
         };
 
         "NativeDirectory/FileAttributes"_test = []
@@ -326,7 +364,7 @@ namespace
             expect(fs::status(file).permissions() == retained);
             expect(File::GetAttributes(link, value).IsSuccess() && value == (attributes::ReparsePoint | attributes::ReadOnly));
             auto search = File::Search(root + L"/file");
-            expect(search->MoveNext().IsSuccess() && search->GetCurrentAttributes() == attributes::ReadOnly);
+            expect(search.MoveNext().IsSuccess() && search.GetCurrentAttributes() == attributes::ReadOnly);
             expect(File::RemoveReadOnlyAttribute(path).IsSuccess()) << fatal;
             expect(fs::status(file).permissions() == (retained | perms::owner_write));
             fs::remove(file);

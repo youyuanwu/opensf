@@ -382,23 +382,15 @@ bool PrincipalsDescription::ReadSIDsFromFile(std::wstring const& fileName, std::
     std::wstring textW;
     try
     {
-        File fileReader;
-        auto error = fileReader.TryOpen(fileName, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        if (!error.IsSuccess())
+        auto text = File::read_text(fileName);
+        if (!text)
         {
+            auto error = File::ToError(text.error());
             Trace.WriteError("EndpointDescription::ReadSIDsFromFile", fileName, "Failed to open '{0}': error={1}", error);
             return false;
         }
 
-        std::int64_t fileSize = fileReader.size();
-        std::size_t size = static_cast<std::size_t>(fileSize);
-
-        std::string text;
-        text.resize(size);
-        fileReader.Read(&text[0], static_cast<int>(size));
-        fileReader.Close();
-
-        StringWriter(textW).Write(text);
+        StringWriter(textW).Write(*text);
     }
     catch (std::exception const& e)
     {

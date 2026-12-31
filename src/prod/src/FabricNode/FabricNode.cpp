@@ -2051,23 +2051,12 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
              Common::Assert::CodingError("Failed to acquire lock file '{0}'", lockFile);
         }
 
-        // Read the file
-        std::string absolutePathToStartFile;
-        StringUtility::Utf16ToUtf8(pathToFile, absolutePathToStartFile);
-
-        File fileReader;
-        auto error = fileReader.TryOpen(pathToFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        if (!error.IsSuccess())
+        auto contents = File::read_text(pathToFile);
+        if (!contents)
         {
-             Common::Assert::CodingError("Failed to open lock file '{0}'", lockFile);
+            Common::Assert::CodingError("Failed to read lock file '{0}'", lockFile);
         }
-
-        std::int64_t fileSize = fileReader.size();
-        size = static_cast<std::size_t>(fileSize);
-       
-        text.resize(size);
-        fileReader.Read(&text[0], static_cast<int>(size));
-        fileReader.Close();
+        text = std::move(*contents);
     }
     
     // Convert to wstring

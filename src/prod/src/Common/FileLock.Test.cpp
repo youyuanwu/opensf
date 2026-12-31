@@ -46,16 +46,14 @@ namespace Common
                 Directory::Create2(folder);
             }
 
-            File file;
-            auto error = file.TryOpen(this->path_, FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::None);
+            auto file = File::open(this->path_, {FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::None});
+            auto error = File::ToError(file);
             if (!error.IsSuccess())
             {
                 return false;
             }
             int x = 64;
-            file.Write(&x, sizeof(int));
-            file.Close();
-            return true;
+            return file->write_all(std::as_bytes(std::span(&x, 1))).has_value();
         }
 
     private:
@@ -141,13 +139,13 @@ namespace Common
         expect(lock.Acquire().ReadValue() == ErrorCodeValue::Success) << fatal;
 
         {
-            File fileWriter;
-            auto error = fileWriter.TryOpen(file, FileMode::OpenOrCreate, FileAccess::Write, FileShare::None);
+            auto fileWriter = File::open(file, {FileMode::OpenOrCreate, FileAccess::Write, FileShare::None});
+            auto error = File::ToError(fileWriter);
             expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         }
 
-        File fileReader;
-        auto error = fileReader.TryOpen(file, FileMode::Open, FileAccess::Read, FileShare::Read);
+        auto fileReader = File::open(file, {FileMode::Open, FileAccess::Read, FileShare::Read});
+        auto error = File::ToError(fileReader);
         expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
     }
 

@@ -710,23 +710,12 @@ private:
 
         if (File::Exists(progressFilename))
         {
-            File progressFile;
-            auto error = progressFile.TryOpen(
-                progressFilename,
-                FileMode::Open,
-                FileAccess::Read,
-                FileShare::Read,
-#if defined(PLATFORM_UNIX)
-                FileAttributes::Normal
-#else
-                FileAttributes::ReadOnly
-#endif
-            );
-
+            auto progressFile = File::open(progressFilename, {.share = FileShare::Read});
+            auto error = File::ToError(progressFile);
             if (error.IsSuccess())
             {
                 std::wstring result;
-                error = this->Owner.ReadFromFile(progressFile, result);
+                error = this->Owner.ReadFromFile(*progressFile, result);
 
                 if (error.IsSuccess())
                 {
@@ -760,7 +749,7 @@ private:
                         error);
                 }
 
-                auto innerError = progressFile.Close2();
+                auto innerError = File::ToError(progressFile->close());
 
                 if (innerError.IsSuccess())
                 {
@@ -4113,19 +4102,8 @@ ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
     /* [out] */ std::wstring & result,
     /* [in] */ bool isBOMPresent)
 {
-    File file;
-    auto error = file.TryOpen(
-        inputFile, 
-        FileMode::Open, 
-        FileAccess::Read, 
-        FileShare::Read, 
-#if defined(PLATFORM_UNIX)
-        FileAttributes::Normal
-#else
-        FileAttributes::ReadOnly
-#endif
-        );
-
+    auto file = File::open(inputFile, {.share = FileShare::Read});
+    auto error = File::ToError(file);
     if (!error.IsSuccess())
     {
         WriteInfo(
@@ -4138,7 +4116,7 @@ ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
         return ErrorCodeValue::CMImageBuilderRetryableError;
     }
 
-    error = ReadFromFile(file, result, isBOMPresent);
+    error = ReadFromFile(*file, result, isBOMPresent);
 
     if (!error.IsSuccess())
     {
@@ -4158,145 +4136,48 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
     /* [out] */ std::wstring & result,
     /* [in] */ bool isBOMPresent)
 {
-    int bytesRead = 0;
-    int fileSize = static_cast<int>(file.size());
-    std::vector<std::byte> buffer(fileSize);
-
-    if ((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
-    {
-        // ensure null termination
-        buffer.push_back(std::byte{});
-
-        // wide null for unicode
-        buffer.push_back(std::byte{});
-        
-        // if the caller indicated that BOM is present, skip byte-order mark
-        result = std::wstring(reinterpret_cast<wchar_t *>(&buffer[isBOMPresent ? 2 : 0]));
-
-        return ErrorCodeValue::Success;
-    }
-
-    WriteInfo(
-        TraceComponent, 
-        "{0} failed to read from file: expected {1} bytes, read {2} bytes",
-        NodeTraceComponent::TraceId,
-        fileSize,
-        bytesRead);
-
-    return ErrorCodeValue::CMImageBuilderRetryableError;
+    auto text = file.read_utf16(isBOMPresent);
+    if (!text || (!isBOMPresent && text->empty())) { return ErrorCodeValue::CMImageBuilderRetryableError; }
+    result = std::move(*text);
+    return ErrorCodeValue::Success;
 }
 
 ErrorCode ImageBuilderProxy::WriteToFile(
     /* [in] */ std::wstring const &fileName,
     /* [in] */ Common::ByteBuffer const &bytes)
 {
-    auto openMode = File::Exists(fileName) ? FileMode::Truncate : FileMode::OpenOrCreate;
-
-    File file;
-    auto error = file.TryOpen(
-        fileName,
-        openMode,
-        FileAccess::Write,
-        FileShare::None,
-        FileAttributes::None);
-
-    if (!error.IsSuccess())
+    if (bytes.size() > INT_MAX) { return ErrorCodeValue::EntryTooLarge; }
+    auto written = File::write_file(fileName, bytes);
+    if (!written)
     {
-        WriteInfo(
-            TraceComponent,
-            "{0} failed to open '{1}' (truncate={2}) for write: error={3}",
-            NodeTraceComponent::TraceId,
-            fileName,
-            (openMode == FileMode::Truncate),
-            error);
-
+        WriteInfo(TraceComponent, "{0} failed to write to '{1}': {2}",
+            NodeTraceComponent::TraceId, fileName, File::ToError(written.error()));
         return ErrorCodeValue::CMImageBuilderRetryableError;
     }
-
-    if (bytes.size() > INT_MAX)
-    {
-        return ErrorCodeValue::EntryTooLarge;
-    }
-
-    try
-    {
-        file.Seek(0, SeekOrigin::Begin);
-        file.Write(&bytes[0], static_cast<int>(bytes.size()));
-    }
-    catch (...)
-    {
-        WriteInfo(
-            TraceComponent,
-            "{0} failed to write to '{1}'",
-            NodeTraceComponent::TraceId,
-            fileName);
-
-        error = ErrorCodeValue::CMImageBuilderRetryableError;
-    }
-
-    return error;
+    return ErrorCodeValue::Success;
 }
 
 ErrorCode ImageBuilderProxy::WriteFilenameList(
     std::wstring const & inputFile,
     std::vector<std::wstring> const & filenameList)
 {
-    auto openMode = File::Exists(inputFile) ? FileMode::Truncate : FileMode::OpenOrCreate;
-
-    File file;
-    auto error = file.TryOpen(
-        inputFile, 
-        openMode,
-        FileAccess::Write, 
-        FileShare::None, 
-        FileAttributes::None);
-
-    if (!error.IsSuccess())
+    auto file = File::open(inputFile, {FileMode::Create, FileAccess::Write});
+    if (!file) { return ErrorCodeValue::CMImageBuilderRetryableError; }
+    auto written = file->write_all(std::as_bytes(std::span(*UnicodeBOM)));
+    for (auto const & name : filenameList)
     {
-        WriteInfo(
-            TraceComponent, 
-            "{0} failed to open '{1}' (truncate={2}) for write: error={3}",
-            NodeTraceComponent::TraceId,
-            inputFile,
-            (openMode == FileMode::Truncate),
-            error);
-
-        error = ErrorCodeValue::CMImageBuilderRetryableError;
+        if (!written) { break; }
+        written = file->write_all(std::as_bytes(std::span(name)));
+        if (written) { written = file->write_all(std::as_bytes(std::span(*Newline))); }
     }
-
-    try
+    if (written) { written = file->flush(); }
+    if (!written)
     {
-        if (error.IsSuccess())
-        {
-            file.Seek(0, SeekOrigin::Begin);
-
-            file.Write(&(*UnicodeBOM)[0], static_cast<int>(UnicodeBOM->size() * sizeof(wchar_t)));
-
-            for (auto it = filenameList.begin(); it != filenameList.end(); ++it)
-            {
-                std::wstring const & buffer = *it;
-
-                file.Write(&buffer[0], static_cast<int>(buffer.size() * sizeof(wchar_t)));
-                file.Write(&(*Newline)[0], static_cast<int>(Newline->size() * sizeof(wchar_t)));
-            }
-
-            file.Flush();
-
-            error = file.Close2();
-        }
+        WriteInfo(TraceComponent, "{0} failed to write to '{1}': {2}",
+            NodeTraceComponent::TraceId, inputFile, File::ToError(written.error()));
+        return ErrorCodeValue::CMImageBuilderRetryableError;
     }
-    catch (...)
-    {
-        WriteInfo(
-            TraceComponent, 
-            "{0} failed to write to '{1}'",
-            NodeTraceComponent::TraceId,
-            inputFile);
-
-        error = ErrorCodeValue::CMImageBuilderRetryableError;
-    }
-
-    return error;
+    return File::ToError(file->close());
 }
 
 ErrorCode ImageBuilderProxy::DeleteFiles(

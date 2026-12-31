@@ -93,7 +93,10 @@ namespace Store
                 this->TraceId,
                 srcPath);
 
-            return File::GetSize(srcPath, openFileSize_);
+            auto size = File::size(srcPath);
+            if (!size) { return File::ToError(size.error()); }
+            openFileSize_ = static_cast<int64>(*size);
+            return ErrorCodeValue::Success;
         }
 
         if (File::Exists(destPath))
@@ -112,8 +115,8 @@ namespace Store
             }
         }
 
-        int64 preFileSize = 0;
-        auto error = File::GetSize(srcPath, preFileSize);
+        auto before = File::size(srcPath);
+        auto error = File::ToError(before);
         if (!error.IsSuccess()) 
         { 
             WriteWarning(
@@ -126,6 +129,7 @@ namespace Store
             return error;
         }
 
+        auto preFileSize = static_cast<int64>(*before);
         if (!this->ShouldAutoCompact(preFileSize))
         {
             WriteInfo(
@@ -216,8 +220,8 @@ namespace Store
         error = File::MoveTransacted(destPath, srcPath, true); // overwrite
         if (error.IsSuccess())
         {
-            int64 postFileSize = 0;
-            error = File::GetSize(srcPath, postFileSize);
+            auto after = File::size(srcPath);
+            error = File::ToError(after);
             if (!error.IsSuccess()) 
             { 
                 WriteWarning(
@@ -237,9 +241,9 @@ namespace Store
                 destPath,
                 srcPath,
                 preFileSize,
-                postFileSize);
+                *after);
 
-            openFileSize_ = postFileSize;
+            openFileSize_ = static_cast<int64>(*after);
         }
         else
         {
@@ -657,9 +661,9 @@ namespace Store
 
         auto path = Path::Combine(eseDirectory_, StoreConfig::GetConfig().ComputeLogFileSizeSource);
 
-        int64 existingLogFileSize;
-        auto error = File::GetSize(path, existingLogFileSize);
-        if (!error.IsSuccess()) { return error; }
+        auto size = File::size(path);
+        if (!size) { return File::ToError(size.error()); }
+        auto existingLogFileSize = static_cast<int64>(*size);
 
         if (existingLogFileSize <= 0 || existingLogFileSize % 1024 != 0)
         {

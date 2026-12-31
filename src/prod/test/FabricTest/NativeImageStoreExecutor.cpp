@@ -578,17 +578,12 @@ bool NativeImageStoreExecutor::GenerateFile(std::wstring const & fileName, bool 
 
 	rand.NextBytes(fileContent);
 
-    File f;
-    auto error = f.TryOpen(fileName, FileMode::Create, FileAccess::Write, FileShare::None);
-    if (!error.IsSuccess())
+    auto result = File::write_file(fileName, std::as_bytes(std::span(fileContent)));
+    if (!result)
     {
-        TestSession::WriteError(TraceSource, "TryOpen of '{0}' failed. Error={1}.", fileName, error);
+        TestSession::WriteError(TraceSource, "Write of '{0}' failed. Error={1}.", fileName, File::ToError(result.error()));
         return false;
     }
-
-    f.Write(fileContent.data(), (int) fileContent.size());
-    f.Close();
-
     return true;
 }
 
@@ -654,19 +649,13 @@ bool NativeImageStoreExecutor::IsFileContentEqual(std::wstring const & filePath1
 
 ErrorCode NativeImageStoreExecutor::TryReadFile(std::wstring const & fileName, __out vector<byte> & fileContent)
 {
-    File file;
-    auto error = file.TryOpen(fileName);
-    if(!error.IsSuccess())
-    {
-        TestSession::WriteWarning(TraceSource, "File:{0} could not be opened for read. Error:{1}", fileName, error);
-        return error;
-    }
-    
-    int fileSize = static_cast<int>(file.size());
-    vector<byte> buffer(fileSize);
-    file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize);
-
-    fileContent = buffer;
-
+    auto file = File::open(fileName);
+    if (!file) { return File::ToError(file.error()); }
+    auto size = file->size();
+    if (!size) { return File::ToError(size.error()); }
+    vector<byte> buffer(*size);
+    auto read = file->read_exact(std::as_writable_bytes(std::span(buffer)));
+    if (!read) { return File::ToError(read.error()); }
+    fileContent = std::move(buffer);
     return ErrorCodeValue::Success;
 }

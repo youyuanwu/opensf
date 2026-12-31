@@ -805,19 +805,8 @@ ErrorCode BackupCopierProxy::ReadBackupCopierOutput(
     __out wstring & result,
     __in bool isBOMPresent)
 {
-    File file;
-    auto error = file.TryOpen(
-        inputFile,
-        FileMode::Open,
-        FileAccess::Read,
-        FileShare::Read,
-#if defined(PLATFORM_UNIX)
-        FileAttributes::Normal
-#else
-        FileAttributes::ReadOnly
-#endif
-    );
-
+    auto file = File::open(inputFile, {.share = FileShare::Read});
+    auto error = File::ToError(file);
     if (!error.IsSuccess())
     {
         WriteInfo(
@@ -830,7 +819,7 @@ ErrorCode BackupCopierProxy::ReadBackupCopierOutput(
         return ErrorCodeValue::BackupCopierRetryableError;
     }
 
-    error = ReadFromFile(file, result, isBOMPresent);
+    error = ReadFromFile(*file, result, isBOMPresent);
 
     if (!error.IsSuccess())
     {
@@ -850,34 +839,8 @@ ErrorCode BackupCopierProxy::ReadFromFile(
     __out wstring & result,
     __in bool isBOMPresent)
 {
-    int bytesRead = 0;
-    int fileSize = static_cast<int>(file.size());
-    vector<byte> buffer(fileSize);
-
-    if ((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
-    {
-        // ensure null termination
-        buffer.push_back(0);
-
-        // wide null for unicode
-        buffer.push_back(0);
-
-
-        // if the caller indicated that BOM is present, skip byte-order mark
-        if (isBOMPresent)
-        {
-            result = wstring(reinterpret_cast<wchar_t *>(&buffer[2]));
-        }
-
-        return ErrorCodeValue::Success;
-    }
-
-    WriteInfo(
-        TraceComponent,
-        "{0} failed to read from file: expected {1} bytes, read {2} bytes",
-        NodeTraceComponent::TraceId,
-        fileSize,
-        bytesRead);
-
-    return ErrorCodeValue::BackupCopierRetryableError;
+    auto text = file.read_utf16(isBOMPresent);
+    if (!text) { return ErrorCodeValue::BackupCopierRetryableError; }
+    result = std::move(*text);
+    return ErrorCodeValue::Success;
 }

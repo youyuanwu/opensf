@@ -39,26 +39,22 @@ public:
 
     LONGLONG GetPosition() const override
     {
-        return logFile_.Seek(0, Common::SeekOrigin::Current);
+        return Common::File::require(logFile_.seek(0, Common::SeekOrigin::Current));
     }
 
     void SetPosition(__in LONGLONG position) override
     {
-        logFile_.Seek(position, Common::SeekOrigin::Begin);
+        Common::File::require(logFile_.seek(position, Common::SeekOrigin::Begin));
     }
 
     LONGLONG GetLength() const override
     {
-        auto currentPos = logFile_.Seek(0, Common::SeekOrigin::Current);
-        auto length = logFile_.Seek(0, Common::SeekOrigin::End);
-        logFile_.Seek(currentPos, Common::SeekOrigin::Begin);
-
-        return length;
+        return Common::File::require(logFile_.size());
     }
 
     void Dispose() override
     {
-        logFile_.Close2();
+        logFile_.close();
     }
 
     Awaitable<NTSTATUS> CloseAsync() override
@@ -78,11 +74,9 @@ public:
             "ReadAsync Offset non 0 {0} is not supported",
             Offset);
 
-        Common::ErrorCode ec = logFile_.TryRead2(
-            Buffer.GetBuffer(),
-            Count,
-            BytesRead);
-
+        BytesRead = 0;
+        if (Count > Buffer.QuerySize()) { co_return STATUS_INVALID_PARAMETER; }
+        auto ec = Common::File::ToError(logFile_.read_exact({static_cast<std::byte *>(Buffer.GetBuffer()), Count}));
         if (!ec.IsSuccess())
         {
             WriteWarning(
@@ -96,14 +90,7 @@ public:
             co_return ec.ToHResult();
         }
 
-        ASSERT_IFNOT(
-            BytesRead == Count,
-            "{0}: BytesRead {1} at {2} Should be equal to Count {3}",
-            logFile_.FileName,
-            BytesRead,
-            Position,
-            Count);
-
+        BytesRead = Count;
         co_return STATUS_SUCCESS;
     }
 
@@ -126,12 +113,10 @@ private:
         std::wstring const & fileName)
         : logFile_()
     {
-        Common::ErrorCode ec = logFile_.TryOpen(
-            fileName,
-            Common::FileMode::Enum::OpenOrCreate,
-            Common::FileAccess::ReadWrite,
-            Common::FileShare::ReadWrite,
-            Common::FileAttributes::SparseFile);
+        auto file = Common::File::open(fileName, {Common::FileMode::OpenOrCreate,
+            Common::FileAccess::ReadWrite, Common::FileShare::ReadWrite, Common::FileAttributes::SparseFile});
+        auto ec = Common::File::ToError(file);
+        if (file) { logFile_ = std::move(*file); }
 
         WriteInfo(
             TraceComponent,
@@ -178,12 +163,10 @@ Awaitable<NTSTATUS> FileLog::OpenAsync(
         Common::Directory::Create(parent);
     }
 
-    Common::ErrorCode ec = logFile_.TryOpen(
-        logFileName.operator PWCHAR(),
-        Common::FileMode::Enum::OpenOrCreate,
-        Common::FileAccess::ReadWrite,
-        Common::FileShare::ReadWrite,
-        Common::FileAttributes::SparseFile);
+    auto file = Common::File::open(logFileName.operator PWCHAR(), {Common::FileMode::OpenOrCreate,
+        Common::FileAccess::ReadWrite, Common::FileShare::ReadWrite, Common::FileAttributes::SparseFile});
+    auto ec = Common::File::ToError(file);
+    if (file) { logFile_ = std::move(*file); }
 
     WriteInfo(
         TraceComponent,
@@ -195,7 +178,7 @@ Awaitable<NTSTATUS> FileLog::OpenAsync(
     if (ec.IsSuccess())
     {
         // Set the position to the tail of the log
-        logFile_.resize(GetLength());
+        ec = Common::File::ToError(logFile_.seek(0, Common::SeekOrigin::End));
     }
 
     co_return ec.ToHResult();
@@ -210,7 +193,7 @@ Awaitable<NTSTATUS> FileLog::CloseAsync(
 
 void FileLog::Abort()
 {
-    Common::ErrorCode ec = logFile_.Close2();
+    auto ec = Common::File::ToError(logFile_.close());
 
     WriteInfo(
         TraceComponent,
@@ -232,16 +215,12 @@ bool FileLog::GetIsFunctional()
 
 LONGLONG FileLog::GetLength() const
 {
-    auto currentPos = logFile_.Seek(0, Common::SeekOrigin::Current);
-    auto length = logFile_.Seek(0, Common::SeekOrigin::End);
-    logFile_.Seek(currentPos, Common::SeekOrigin::Begin);
-
-    return length;
+    return Common::File::require(logFile_.size());
 }
 
 LONGLONG FileLog::GetWritePosition() const
 {
-    return logFile_.Seek(0, Common::SeekOrigin::Current);
+    return Common::File::require(logFile_.seek(0, Common::SeekOrigin::Current));
 }
 
 LONGLONG FileLog::GetReadPosition() const
@@ -327,12 +306,8 @@ Awaitable<NTSTATUS> FileLog::AppendAsync(
         TraceId,
         OffsetIntoBuffer);
 
-    DWORD bytesWritten = 0;
-    Common::ErrorCode ec = logFile_.TryWrite2(
-        Buffer.GetBuffer(),
-        Count,
-        bytesWritten);
-
+    if (Count > Buffer.QuerySize()) { co_return STATUS_INVALID_PARAMETER; }
+    auto ec = Common::File::ToError(logFile_.write_all({static_cast<std::byte const *>(Buffer.GetBuffer()), Count}));
     if (!ec.IsSuccess())
     {
         WriteWarning(
@@ -345,28 +320,19 @@ Awaitable<NTSTATUS> FileLog::AppendAsync(
         co_return ec.ToHResult();
     }
 
-    ASSERT_IFNOT(
-        bytesWritten == Count,
-        "{0}: BytesWritten {1} Should be equal to Count {2}",
-        TraceId,
-        bytesWritten,
-        Count);
-
     co_return STATUS_SUCCESS;
 }
 
 Awaitable<NTSTATUS> FileLog::FlushAsync(
     __in CancellationToken const &)
 {
-    logFile_.Flush();
-    co_return STATUS_SUCCESS;
+    co_return Common::File::ToError(logFile_.flush()).ToHResult();
 }
 
 Awaitable<NTSTATUS> FileLog::FlushWithMarkerAsync(
     __in CancellationToken const &)
 {
-    logFile_.Flush();
-    co_return STATUS_SUCCESS;
+    co_return Common::File::ToError(logFile_.flush()).ToHResult();
 }
 
 Awaitable<NTSTATUS> FileLog::TruncateHead(
@@ -401,8 +367,9 @@ Awaitable<NTSTATUS> FileLog::TruncateTail(
     __in LONGLONG StreamOffset,
     __in CancellationToken const &)
 {
-    logFile_.resize(StreamOffset);
-    co_return STATUS_SUCCESS;
+    auto resized = logFile_.resize(StreamOffset);
+    if (!resized) { co_return Common::File::ToError(resized.error()).ToHResult(); }
+    co_return Common::File::ToError(logFile_.seek(StreamOffset, Common::SeekOrigin::Begin)).ToHResult();
 }
 
 Awaitable<NTSTATUS> FileLog::WaitCapacityNotificationAsync(

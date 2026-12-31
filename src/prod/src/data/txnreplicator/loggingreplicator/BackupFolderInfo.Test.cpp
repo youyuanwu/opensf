@@ -228,9 +228,8 @@ namespace LoggingReplicatorTests
 
             wstring logFilePath = Path::Combine(logFolderPath, wstring(BackupManager::ReplicatorBackupLogName));
 
-            File logFile;
-            logFile.Open(logFilePath, FABRIC_FILE_MODE::FABRIC_FILE_MODE_CREATE_NEW, FABRIC_FILE_ACCESS_READ_WRITE, FABRIC_FILE_SHARE::FABRIC_FILE_SHARE_READ_WRITE, nullptr);
-            logFile.Close();
+            auto logFile = File::open(logFilePath, {Common::FileMode::CreateNew, Common::FileAccess::ReadWrite, Common::FileShare::ReadWrite});
+            KInvariant(logFile.has_value());
         }
 
         void CleanUp()

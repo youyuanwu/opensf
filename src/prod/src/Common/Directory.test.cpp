@@ -128,48 +128,19 @@ namespace Common
 
         VerifyFileExists(zip);
 
-        File srcFile;
-        error = srcFile.TryOpen(zip, FileMode::Open, FileAccess::Read, FileShare::None, FileAttributes::Normal);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip, error).c_str()) << fatal;
-
-        File destFile;
-        error = destFile.TryOpen(zip2, FileMode::CreateNew, FileAccess::Write, FileShare::None, FileAttributes::Normal);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip2, error).c_str()) << fatal;
-
-        std::size_t bufferSize = 64 * 1024;
-        std::vector<std::byte> buffer;
-        buffer.resize(bufferSize);
-
-        Win32ULong bytesRead = 0;
-        Win32ULong totalBytesRead = 0;
-
-        do
+        auto srcFile = File::open(zip);
+        auto destFile = File::open(zip2, {FileMode::CreateNew, FileAccess::Write});
+        expect(srcFile && destFile) << fatal;
+        std::vector<std::byte> buffer(64 * 1024);
+        for (;;)
         {
-            error = srcFile.TryRead2(buffer.data(), static_cast<int>(buffer.size()), bytesRead);
-            expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryRead2 failed: {0}", error).c_str()) << fatal;
-
-            if (error.IsSuccess() && bytesRead > 0)
-            {
-                totalBytesRead += bytesRead;
-
-                Trace.WriteInfo("ArchiveTest", "Read {0} bytes: total={1}", bytesRead, totalBytesRead);
-
-                Win32ULong bytesWritten;
-                error = destFile.TryWrite2(buffer.data(), bytesRead, bytesWritten);
-                expect(error.IsSuccess() && bytesWritten == bytesRead) << Common::formatString("{0}", wformatString("TryRead2 failed: {0} read={1} written={2}", error, bytesRead, bytesWritten).c_str()) << fatal;
-            }
-            else
-            {
-                Trace.WriteInfo("ArchiveTest", "Read failed bytes: error={0} read={1} total={2}", error, bytesRead, totalBytesRead);
-            }
-
-        } while (bytesRead > 0);
-
-        error = srcFile.Close2();
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Close2 {0} failed: {1}", zip, error).c_str()) << fatal;
-
-        error = destFile.Close2();
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Close2 {0} failed: {1}", zip2, error).c_str()) << fatal;
+            auto count = srcFile->read(buffer);
+            expect(count.has_value()) << fatal;
+            if (*count == 0) { break; }
+            expect(destFile->write_all(std::span(buffer).first(*count)).has_value()) << fatal;
+        }
+        expect(srcFile->close().has_value()) << fatal;
+        expect(destFile->close().has_value()) << fatal;
 
         VerifyFileExists(zip2);
 
@@ -421,15 +392,10 @@ namespace Common
         {
             auto fileName = Path::Combine(rootDirName, wformatString("{0}{1}{2}", fileNamePrefix, fx, fileExt));
 
-            File file;
-            auto error = file.TryOpen(fileName, FileMode::OpenOrCreate, FileAccess::Write);
-            expect(error.IsSuccess()) << Common::formatString("TryOpen({0}) error={1}", fileName, error) << fatal;
-
-            file.Write(
-                reinterpret_cast<const void*>(fileName.c_str()), 
-                static_cast<int>(fileName.size() * sizeof(wchar_t)));
-            file.Flush();
-            file.Close();
+            auto file = File::open(fileName, {FileMode::OpenOrCreate, FileAccess::Write});
+            expect(file.has_value()) << fatal;
+            expect(file->write_all(std::as_bytes(std::span(fileName))).has_value()) << fatal;
+            expect(file->flush().has_value()) << fatal;
         }
 
         for (int dx=0; dx<subDirCount; ++dx)

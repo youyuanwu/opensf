@@ -214,8 +214,8 @@ void FileChangeMonitorTest::WriteToFile(std::wstring const & filePath, std::wstr
     std::wstring tempFileName = Guid::NewGuid().ToString();
     std::wstring tempFilePath = Path::Combine(directoryName, tempFileName);
 
-    File file;
-    auto error = file.TryOpen(tempFilePath, FileMode::Create, FileAccess::Write, FileShare::ReadWrite);
+    auto file = File::open(tempFilePath, {FileMode::Create, FileAccess::Write, FileShare::ReadWrite});
+    auto error = File::ToError(file);
     if (!error.IsSuccess())
     {
         File::Delete(tempFilePath, Common::NOTHROW());
@@ -223,16 +223,15 @@ void FileChangeMonitorTest::WriteToFile(std::wstring const & filePath, std::wstr
     }
     
 
-    int size = static_cast<int>(fileText.length() * sizeof(wchar_t));
-    int written = file.TryWrite((void*)fileText.c_str(), size);
+    error = File::ToError(file->write_all(std::as_bytes(std::span(fileText))));
     if (!error.IsSuccess())
     {
         File::Delete(tempFilePath, Common::NOTHROW());
-        FAIL_TEST("Failed write file '{0}': size = {1} written = {2}", filePath, size, written);
+        FAIL_TEST("Failed to write '{0}' due to {1}", filePath, error);
     }
 
-    file.Flush();
-    file.Close();
+    File::require(file->flush());
+    file->close();
 
     File::Copy(tempFilePath, filePath, true);
     File::Delete(tempFilePath, Common::NOTHROW());
@@ -240,24 +239,14 @@ void FileChangeMonitorTest::WriteToFile(std::wstring const & filePath, std::wstr
 
 std::wstring FileChangeMonitorTest::ReadFromFile(std::wstring const & filePath)
 {
-    File file;
-    auto error = file.TryOpen(filePath, FileMode::Open, FileAccess::Read);
+    auto file = File::open(filePath, {FileMode::Open, FileAccess::Read});
+    auto error = File::ToError(file);
     if (!error.IsSuccess())
     {
         FAIL_TEST("Failed to open '{0}' due to {1}", filePath, error);
     }
 
-    int fileSize = static_cast<int>(file.size()+1); //+1 for string terminator
-    std::vector<wchar_t> buffer(fileSize);
-    int readCount = file.TryRead(buffer.data(), fileSize);
-    if (!error.IsSuccess())
-    {
-        FAIL_TEST("Failed read file '{0}': size = {1} read = {2}", filePath, fileSize, readCount);
-    }
-    
-    file.Close();
-
-    return std::wstring(buffer.data());
+    return File::require(file->read_utf16(false));
 }
 
 void FileChangeMonitorTest::TouchFile(std::wstring const & filePath, int round)

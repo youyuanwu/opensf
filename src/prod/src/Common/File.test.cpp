@@ -50,49 +50,42 @@ namespace Common
     void Cases::OpenModesAndSeek()
     {
         auto path = fprefix + Guid::NewGuid().ToString();
-        File file;
-        expect(!file.IsValid()) << fatal;
-        expect(!file.TryOpen(path, FileMode::Open).IsSuccess()) << fatal;
-        expect(file.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
-        expect(file.IsValid()) << fatal;
-        file.Write("abcd", 4);
-        expect(!file.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
-        expect(file.TryOpen(path, FileMode::OpenOrCreate, FileAccess::ReadWrite).IsSuccess()) << fatal;
-        expect(file.Seek(1, SeekOrigin::Begin) == 1) << fatal;
-        expect(file.Seek(1, SeekOrigin::Current) == 2) << fatal;
-        expect(file.Seek(-1, SeekOrigin::End) == 3) << fatal;
-        char last{};
-        expect(file.TryRead(&last, 1) == 1 && last == 'd') << fatal;
-        expect(file.ReadByte() == -1) << fatal;
-        expect(file.Seek(0, SeekOrigin::Begin) == 0) << fatal;
-        expect(file.ReadByte() == 'a') << fatal;
+        expect(!File::open(path)) << fatal;
+        auto created = File::open(path, {FileMode::CreateNew, FileAccess::Write});
+        expect(created.has_value()) << fatal;
+        expect(created->write_all(std::as_bytes(std::span("abcd", 4))).has_value()) << fatal;
+        expect(created->close().has_value() && !created->IsValid()) << fatal;
+        expect(!File::open(path, {FileMode::CreateNew, FileAccess::Write})) << fatal;
+        auto opened = File::open(path, {FileMode::OpenOrCreate, FileAccess::ReadWrite});
+        expect(opened.has_value()) << fatal;
+        auto & handle = *opened;
+        expect(handle.seek(1, SeekOrigin::Begin) == 1u) << fatal;
+        expect(handle.seek(1, SeekOrigin::Current) == 2u) << fatal;
+        expect(handle.seek(-1, SeekOrigin::End) == 3u) << fatal;
+        std::byte last[1]{};
+        expect(handle.read(last) == 1u && last[0] == std::byte{'d'}) << fatal;
+        expect(handle.read(last) == 0u) << fatal;
+        expect(handle.seek(0, SeekOrigin::Begin) == 0u) << fatal;
+        expect(handle.read(last) == 1u && last[0] == std::byte{'a'}) << fatal;
         constexpr std::int64_t largeOffset = (std::int64_t{1} << 32) + 17;
-        expect(file.Seek(largeOffset, SeekOrigin::Begin) == largeOffset) << fatal;
-        expect(file.Seek(-largeOffset, SeekOrigin::Current) == 0) << fatal;
-        expect(file.size() == 4) << fatal;
-        try
-        {
-            file.Seek(INT64_MIN, SeekOrigin::End);
-            expect(false) << "Expected a negative seek error";
-        }
-        catch (std::system_error const & error)
-        {
-            expect(error.code().value() == opensf::win32::NegativeSeek);
-        }
-        expect(file.Seek(0, SeekOrigin::Current) == 0) << fatal;
-        expect(file.TryOpen(path, FileMode::Truncate, FileAccess::Write).IsSuccess()) << fatal;
-        expect(file.size() == 0) << fatal;
-        file.Close();
-        expect(!file.IsValid()) << fatal;
+        expect(handle.seek(largeOffset, SeekOrigin::Begin) == largeOffset) << fatal;
+        expect(handle.seek(-largeOffset, SeekOrigin::Current) == 0u) << fatal;
+        expect(handle.size() == 4u) << fatal;
+        auto invalid = handle.seek(INT64_MIN, SeekOrigin::End);
+        expect(!invalid && invalid.error().value() == opensf::win32::NegativeSeek) << fatal;
+        expect(handle.seek(0, SeekOrigin::Current) == 0u) << fatal;
+        expect(handle.close().has_value()) << fatal;
+        auto truncated = File::open(path, {FileMode::Truncate, FileAccess::Write});
+        expect(truncated && truncated->size() == 0u) << fatal;
+        expect(truncated->close().has_value()) << fatal;
         expect(File::Delete2(path).IsSuccess()) << fatal;
     }
 
     void Cases::CreateHardLink()
     {
             std::wstring fname = fprefix + Guid::NewGuid().ToString();
-            File linkFrom;
-            auto err = linkFrom.TryOpen(fname, FileMode::CreateNew);
-            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+            auto linkFrom = File::open(fname, {FileMode::CreateNew});
+            expect(linkFrom.has_value()) << fatal;
 
             std::wstring linkName = fprefix + Guid::NewGuid().ToString();
             auto linked = File::CreateHardLink(linkName, fname);
@@ -126,12 +119,11 @@ namespace Common
         char c = 'a';
         std::size_t dataSize = sizeof(c);
         {
-            File file;
-            auto error = file.TryOpen(wfname, FileMode::OpenOrCreate, FileAccess::Write);
-            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+            auto file = File::open(wfname, {FileMode::OpenOrCreate, FileAccess::Write});
+            expect(file.has_value()) << fatal;
 
-            file.Write(&c, (int)dataSize);
-            expect(file.size() == (std::int64_t)dataSize) << fatal;
+            expect(file->write_all(std::as_bytes(std::span(&c, 1))).has_value()) << fatal;
+            expect(File::require(file->size()) == (std::int64_t)dataSize) << fatal;
         }
 
         // change permissions so only user can read and write
@@ -158,12 +150,10 @@ namespace Common
         // ensure the file can be opened and read from
         char r;
         {
-            File file;
-            auto error = file.TryOpen(wfname, FileMode::OpenOrCreate, FileAccess::Read);
-            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+            auto file = File::open(wfname, {FileMode::OpenOrCreate, FileAccess::Read});
+            expect(file.has_value()) << fatal;
 
-            int bytesRead = file.TryRead(&r, sizeof(char));
-            expect(bytesRead > 0) << fatal;
+            expect(file->read_exact(std::as_writable_bytes(std::span(&r, 1))).has_value()) << fatal;
             expect(r == 'a') << fatal;
         }
     }
@@ -202,22 +192,20 @@ namespace Common
         std::wstring guid = Guid::NewGuid().ToString();
         std::wstring original = fprefix + L"-original-" + guid;
         {
-            File originalFile;
-            auto err = originalFile.TryOpen(original, FileMode::CreateNew);
-            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-            expect(originalFile.size() == (std::int64_t)0) << fatal;
+            auto originalFile = File::open(original, {FileMode::CreateNew});
+            expect(originalFile.has_value()) << fatal;
+            expect(File::require(originalFile->size()) == (std::int64_t)0) << fatal;
         }
 
         std::wstring replacement = fprefix + L"-replacement-" + guid;
         char c = 'a';
         std::size_t dataSize = sizeof(c);
         {
-            File replacementFile;
-            auto err = replacementFile.TryOpen(replacement, FileMode::CreateNew, FileAccess::Write);
-            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+            auto replacementFile = File::open(replacement, {FileMode::CreateNew, FileAccess::Write});
+            expect(replacementFile.has_value()) << fatal;
 
-            replacementFile.Write(&c, (int)dataSize);
-            expect(replacementFile.size() == (std::int64_t)dataSize) << fatal;
+            expect(replacementFile->write_all(std::as_bytes(std::span(&c, 1))).has_value()) << fatal;
+            expect(File::require(replacementFile->size()) == (std::int64_t)dataSize) << fatal;
         }
 
         auto err = File::Replace(original, replacement, L"", true);
@@ -225,10 +213,7 @@ namespace Common
 
         expect(!File::Exists(replacement)) << fatal;
 
-        std::int64_t newSize = 0;
-        err = File::GetSize(original, newSize);
-        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-        expect(newSize == (std::int64_t)dataSize) << fatal;
+        expect(File::size(original) == dataSize) << fatal;
 
         expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
     }
@@ -239,22 +224,20 @@ namespace Common
         std::wstring original = fprefix + L"-original-" + guid;
         std::int64_t originalFileSize = 0;
         {
-            File originalFile;
-            auto err = originalFile.TryOpen(original, FileMode::CreateNew);
-            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-            expect(originalFile.size() == originalFileSize) << fatal;
+            auto originalFile = File::open(original, {FileMode::CreateNew});
+            expect(originalFile.has_value()) << fatal;
+            expect(File::require(originalFile->size()) == originalFileSize) << fatal;
         }
 
         std::wstring replacement = fprefix + L"-replacement-" + guid;
         char c = 'a';
         std::size_t dataSize = sizeof(c);
         {
-            File replacementFile;
-            auto err = replacementFile.TryOpen(replacement, FileMode::CreateNew, FileAccess::Write);
-            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+            auto replacementFile = File::open(replacement, {FileMode::CreateNew, FileAccess::Write});
+            expect(replacementFile.has_value()) << fatal;
 
-            replacementFile.Write(&c, (int)dataSize);
-            expect(replacementFile.size() == (std::int64_t)dataSize) << fatal;
+            expect(replacementFile->write_all(std::as_bytes(std::span(&c, 1))).has_value()) << fatal;
+            expect(File::require(replacementFile->size()) == (std::int64_t)dataSize) << fatal;
         }
 
         std::wstring backup = fprefix + L"-backup-" + guid;
@@ -263,15 +246,10 @@ namespace Common
 
         expect(!File::Exists(replacement)) << fatal;
 
-        std::int64_t newSize = 0;
-        err = File::GetSize(original, newSize);
-        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-        expect(newSize == (std::int64_t)dataSize) << fatal;
+        expect(File::size(original) == dataSize) << fatal;
 
         expect(File::Exists(backup)) << fatal;
-        std::int64_t backupFileSize = -1;
-        err = File::GetSize(backup, backupFileSize);
-        expect(backupFileSize == originalFileSize) << fatal;
+        expect(File::size(backup) == originalFileSize) << fatal;
 
         expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
         expect(File::Delete2(backup).ReadValue() == ErrorCodeValue::Success) << fatal;

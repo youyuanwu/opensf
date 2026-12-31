@@ -29,27 +29,17 @@ namespace Common
 
         TimeoutHelper timeoutHelper(timeout);
 
-        std::unique_ptr<File> file = Common::make_unique<File>();
-        ErrorCode error;
-
-        do
+        auto file = File::open(path_, {FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::Read});
+        while (!file && !timeoutHelper.IsExpired)
         {
-            error = file->TryOpen(
-                path_,
-                FileMode::OpenOrCreate,
-                FileAccess::ReadWrite,
-                FileShare::Read,
-                FileAttributes::None);
-
-            if (!timeoutHelper.IsExpired && !error.IsSuccess())
-            {
-                Sleep(100);
-            }
+            Sleep(100);
+            if (timeoutHelper.IsExpired) { break; }
+            file = File::open(path_, {FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::Read});
         }
-        while (!timeoutHelper.IsExpired && !error.IsSuccess());
 
-        if (!error.IsSuccess())
+        if (!file)
         {
+            auto error = File::ToError(file.error());
             WriteWarning(ExclusiveFileSource, id_, "Failed to create exclusive file {0}, error = {1}.", path_, error);
             return ErrorCodeValue::Timeout;
         }
@@ -57,17 +47,13 @@ namespace Common
         // At this point we have the lock.  Any subsequent failures do not affect correctness of the lock
         // and therefore should not be reported to the caller.
 
-        try
-        {
-            file->Write(ownerInfo.data(), static_cast<int>(ownerInfo.size() * sizeof(wchar_t)));
-        }
-        catch (std::system_error const &)
+        if (!file->write_all(std::as_bytes(std::span(ownerInfo))))
         {
             WriteWarning(ExclusiveFileSource, id_, "Failed to write machine info to lock file {0}", path_);
         }
 
         WriteInfo(ExclusiveFileSource, id_, "Obtained exclusive file {0}", path_);
-        file_ = std::move(file);
+        file_ = std::make_unique<File>(std::move(*file));
         return ErrorCodeValue::Success;
     }
 

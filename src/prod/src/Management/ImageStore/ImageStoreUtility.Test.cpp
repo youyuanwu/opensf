@@ -199,9 +199,7 @@ void Cases::TestSfpkg()
         L"Test.changes",
         ErrorCode(ErrorCodeValue::Success),
         sfpkgFilePath2);
-    std::int64_t size;
-    auto error = File::GetSize(sfpkgFilePath2, size);
-    VERIFY(error.IsSuccess(), "File::GetSize(sfpkgFilePath2, size) failed with {0}.", error);
+    auto size = File::require(File::size(sfpkgFilePath2));
 
     // Generate to a folder that exists, sfpkg is overwritten.
     // sfpkgDestinationFolder contains the .sfpkg, processSfpkgFolder contains expanded package, processSfpkgFolder2 has sfpkg with compression.
@@ -212,9 +210,7 @@ void Cases::TestSfpkg()
         L"Test.sfpkg",
         ErrorCode(ErrorCodeValue::Success),
         sfpkgFilePath2);
-    std::int64_t size2;
-    error = File::GetSize(sfpkgFilePath2, size2);
-    VERIFY(error.IsSuccess(), "File::GetSize(sfpkgFilePath2, size2) failed with {0}.", error);
+    auto size2 = File::require(File::size(sfpkgFilePath2));
 
     // The sizes are different because the sfpkgs have different compression
     VERIFY(size != size2, "size {0} != size2 {1}", size, size2);

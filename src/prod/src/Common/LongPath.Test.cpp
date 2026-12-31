@@ -112,10 +112,10 @@ namespace Common
             VerifyGetSubDirectories(root, true, 0);
         }
 
-        std::unique_ptr<File> file = std::make_unique<File>();
-        expect(file->TryOpen(longFilePath, FileMode::CreateNew, FileAccess::ReadWrite).IsSuccess()) << fatal;
+        auto file = File::open(longFilePath, {FileMode::CreateNew, FileAccess::ReadWrite});
+        expect(file.has_value()) << fatal;
         expect(File::Exists(longFilePath)) << fatal;
-        expect(file->Close2().IsSuccess()) << fatal;
+        expect(file->close().has_value()) << fatal;
 
         if (StringUtility::CompareCaseInsensitive(childPath, root) != 0)
         {

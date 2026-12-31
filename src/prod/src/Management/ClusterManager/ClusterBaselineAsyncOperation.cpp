@@ -166,11 +166,11 @@ ErrorCode ClusterBaselineAsyncOperation::InitializeMsiPath()
 
     auto fileEnumerator = File::Search(std::wstring(pattern));
 
-    auto error = fileEnumerator->MoveNext();
+    auto error = fileEnumerator.MoveNext();
 
     if (error.IsSuccess())
     {
-        msiPath_ = Path::Combine(dataRoot_, fileEnumerator->GetCurrentPath());
+        msiPath_ = Path::Combine(dataRoot_, fileEnumerator.GetCurrentPath());
     }
     else if (error.IsWin32Error(opensf::win32::FileNotFound))
     {

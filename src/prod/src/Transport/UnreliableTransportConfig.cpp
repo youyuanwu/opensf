@@ -101,8 +101,7 @@ ErrorCode UnreliableTransportConfig::StartMonitoring(std::wstring const & workFo
             if (!File::Exists(fileName))
             {
                 // creating file
-                Common::File file;
-                auto error = file.TryOpen(fileName, FileMode::OpenOrCreate, FileAccess::Write);
+                auto error = File::Touch(fileName);
                 if (!error.IsSuccess())
                 {
                     UnreliableTransport::WriteWarning(
@@ -273,54 +272,19 @@ ErrorCode UnreliableTransportConfig::WriteToINI(std::wstring const & fileName, s
 
 ErrorCode UnreliableTransportConfig::ReadTextFile(std::wstring const & fileName, std::string & text)
 {
-    File fileReader;
-
-    auto error = fileReader.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read);
-    if (!error.IsSuccess())
+    auto contents = File::read_text(fileName, 100000);
+    if (!contents)
     {
-        UnreliableTransport::WriteError(
-            TraceType,
-            "Failed to open UnreliableTransportSettings file for reading at {0}: {1}",
-            fileName,
-            error);
+        UnreliableTransport::WriteError(TraceType, "Failed to read settings file {0}: {1}",
+            fileName, File::ToError(contents.error()));
         return ErrorCodeValue::UnspecifiedError;
     }
-    // TODO: if files are large, read line by line
-    // instead of all file content
-    std::int64_t fileSize = fileReader.size();
-    // For now, we don't expect the files to be large.
-    ASSERT_IF(fileSize > 100000, "File size is {0}", fileSize);
-    std::size_t size = static_cast<std::size_t>(fileSize);
-    // TODO: use streams instead of reading bytes,
-    // because they know how to deal with Unicode/ASCII
-    // For now, until the build team fully integrates VC10, 
-    // we do not have access to locale, regex and stream parts of the VC10 standard library        
-    text.resize(size);
-    fileReader.Read(&text[0], static_cast<int>(size));
-    fileReader.Close();
-
+    text = std::move(*contents);
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode UnreliableTransportConfig::WriteTextFile(std::wstring const & fileName, std::vector<std::pair<std::wstring, std::wstring> > const & parameters)
 {
-    File file;
-    auto error = file.TryOpen(
-        fileName,
-        FileMode::Create,
-        FileAccess::Write);
-
-    if (!error.IsSuccess())
-    {
-        UnreliableTransport::WriteError(
-            TraceType,
-            "Failed to open UnreliableTransportSettings file '{0}' for writing: {1}",
-            fileName,
-            error);
-
-        return ErrorCode(ErrorCodeValue::UnspecifiedError);
-    }
-
     UnreliableTransport::WriteInfo(TraceType, "Updating unreliable transport config");
 
     std::string s;
@@ -331,18 +295,14 @@ ErrorCode UnreliableTransportConfig::WriteTextFile(std::wstring const & fileName
         sw.Write("{0}={1}\n", parameter.first, parameter.second);
     }
 
-    auto written = file.TryWrite(s.c_str(), (unsigned int)s.size());
-    if (written != s.size())
+    auto written = File::write_file(fileName, std::as_bytes(std::span(s)));
+    if (!written)
     {
-        UnreliableTransport::WriteError(
-            TraceType,
-            "TryWrite: wrote {0} bytes, expected {1}",
-            s.size(),
-            written);
-
-        return ErrorCode(ErrorCodeValue::UnspecifiedError);
+        UnreliableTransport::WriteError(TraceType, "Failed to write settings file {0}: {1}",
+            fileName, File::ToError(written.error()));
+        return ErrorCodeValue::UnspecifiedError;
     }
-    
+
     UnreliableTransport::WriteInfo(TraceType, "Updated unreliable transport config");
     return ErrorCode(ErrorCodeValue::Success);
 }

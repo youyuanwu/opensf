@@ -6,6 +6,7 @@
 #include "Common/CabOperations.h"
 #include "Common/CommonConfig.h"
 #include "Common/CryptoUtility.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/Directory.h"
 #include "Common/DllConfig.h"
 #include "Common/Environment.h"
@@ -21,6 +22,7 @@
 
 import std;
 import opensf.win32.scalars;
+import opensf.win32.records;
 import opensf.fabriccommon.internal;
 import opensf.common.tracing;
 import opensf.fabriccommon.configloader;
@@ -653,13 +655,7 @@ void EnsureDllModule()
     /* [in] */ FABRIC_FILE_SHARE fileShare,
     /* [out,retval][nullable_result] */ HANDLE * fileHandle)
 {
-    Common::DllConfig::GetConfig();
-
-    TRY_COM_PARSE_PUBLIC_FILEPATH(path)
-
-    File file;
-    auto error = file.Open(parsed_path, fileMode, fileAccess, fileShare, fileHandle);
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    return FabricFileOpenEx(path, fileMode, fileAccess, fileShare, FABRIC_FILE_ATTRIBUTES_NORMAL, fileHandle);
 }
 
 /* [entry] */ HRESULT FabricFileOpenEx(
@@ -674,9 +670,15 @@ void EnsureDllModule()
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    File file;
-    auto error = file.Open(parsed_path, fileMode, fileAccess, fileShare, fileAttributes, fileHandle);
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    if (!fileHandle) { return ComUtility::OnPublicApiReturn(E_INVALIDARG); }
+    *fileHandle = opensf::win32::InvalidHandleValue;
+    auto file = File::open(parsed_path, {FileMode::Enum(fileMode), FileAccess::Enum(fileAccess),
+        FileShare::Enum(fileShare), FileAttributes::Enum(fileAttributes)});
+    if (!file) { return ComUtility::OnPublicApiReturn(File::ToError(file.error()).ToHResult()); }
+    auto handle = file->duplicate_handle();
+    if (!handle) { return ComUtility::OnPublicApiReturn(File::ToError(handle.error()).ToHResult()); }
+    *fileHandle = reinterpret_cast<HANDLE>(*handle);
+    return ComUtility::OnPublicApiReturn(S_OK);
 }
 
 /* [entry] */ HRESULT FabricFileCopy(
@@ -790,14 +792,11 @@ void EnsureDllModule()
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    File file;
-    auto error = file.TryOpen(parsed_path, FileMode::Open, FileAccess::Read, FileShare::Read);
-    if (error.IsSuccess())
-    {
-        *size = file.size();
-    }
-
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    auto file = File::open(parsed_path, {.share = FileShare::Read});
+    if (!file) { return ComUtility::OnPublicApiReturn(File::ToError(file.error()).ToHResult()); }
+    auto length = file->size();
+    if (length) { *size = static_cast<std::int64_t>(*length); }
+    return ComUtility::OnPublicApiReturn(File::ToError(length).ToHResult());
 }
 
 /* [entry] */ HRESULT FabricFileGetLastWriteTime(
@@ -808,14 +807,11 @@ void EnsureDllModule()
     
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    File file;
-    auto error = file.TryOpen(parsed_path);
-    if (error.IsSuccess())
-    {
-        file.GetWriteTime(*lastWriteTime);
-    }
-
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    auto file = File::open(parsed_path);
+    if (!file) { return ComUtility::OnPublicApiReturn(File::ToError(file.error()).ToHResult()); }
+    auto time = file->last_write_time();
+    if (time) { *lastWriteTime = DateTimeInterop::ToFileTime(*time); }
+    return ComUtility::OnPublicApiReturn(File::ToError(time).ToHResult());
 }
 
 #if !defined(PLATFORM_UNIX)

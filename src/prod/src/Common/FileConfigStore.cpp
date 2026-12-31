@@ -141,34 +141,16 @@ namespace Common
             return;
         }
         
-        File fileReader;
-        auto error = fileReader.TryOpen(fileNameLocal, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        if (!error.IsSuccess())
+        auto configText = File::read_text(fileNameLocal, 100000);
+        if (!configText)
         {
             ConfigEventSource::Events.FileConfigStoreFileReadError(fileNameLocal);
             return;
         }
 
         ConfigEventSource::Events.FileConfigStoreFileReadSuccess(fileNameLocal);
-        // TODO: if files are large, read line by line
-        // instead of all file content
-        std::int64_t fileSize = fileReader.size();
-        // For now, we don't expect the files to be large.
-        ASSERT_IF(fileSize > 100000, "File size is {0}", fileSize);
-
-        size_t size = static_cast<size_t>(fileSize);
-
-        // TODO: use streams instead of reading bytes,
-        // because they know how to deal with Unicode/ASCII
-        // For now, until the build team fully integrates VC10, 
-        // we do not have access to �locale�, �regex� and �stream� parts of the VC10 standard library
-        string configText;
-        configText.resize(size);
-        fileReader.Read(&configText[0], static_cast<int>(size));
-        fileReader.Close();
-
         wstring configTextW;
-        StringWriter(configTextW).Write(configText);
+        StringWriter(configTextW).Write(*configText);
         Parse(configTextW);
     }
      

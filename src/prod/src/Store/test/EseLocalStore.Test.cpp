@@ -621,8 +621,7 @@ namespace Store
             Trace.WriteInfo(testTraceType, "Closing the database.");
         }
         
-        int64 initialDbSize;
-        CODING_ERROR_ASSERT(File::GetSize(dbFilePath, initialDbSize).IsSuccess());
+        auto initialDbSize = File::require(File::size(dbFilePath));
 
         {
             Trace.WriteInfo(testTraceType, "Reopening local database...");
@@ -658,8 +657,7 @@ namespace Store
             Trace.WriteInfo(testTraceType, "Closing the database.");
         }
 
-        int64 finalDbSize1;
-        CODING_ERROR_ASSERT(File::GetSize(dbFilePath, finalDbSize1).IsSuccess());
+        auto finalDbSize1 = File::require(File::size(dbFilePath));
         
         CODING_ERROR_ASSERT(initialDbSize == finalDbSize1);
 
@@ -699,8 +697,7 @@ namespace Store
             Trace.WriteInfo(testTraceType, "Closing the database.");
         }
 
-        int64 finalDbSize2;
-        CODING_ERROR_ASSERT(File::GetSize(dbFilePath, finalDbSize2).IsSuccess());
+        auto finalDbSize2 = File::require(File::size(dbFilePath));
 
         CODING_ERROR_ASSERT(finalDbSize2 >= finalDbSize1 + 50 * 1024 * 1024);
 

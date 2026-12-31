@@ -84,26 +84,13 @@ namespace TestCommon
                 }
             }
 
-            File fileReader;
-            auto error = fileReader.TryOpen(fileNameLocal, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-            if (!error.IsSuccess())
+            auto helpText = File::read_text(fileNameLocal, 1000000);
+            if (!helpText)
             {
-                WriteWarning("FileError", "Could not read file: {0} error={1}", fileNameLocal, error);
+                WriteWarning("FileError", "Could not read file: {0} error={1}", fileNameLocal, File::ToError(helpText.error()));
                 return;
             }
-
-            //Currently we asume the files to be pretty small and so we store the entire text as a wstring
-            //for convinience. If the file size becomes large enough then we can consider reading on the fly
-            int64 fileSize = fileReader.size();
-            TestSession::FailTestIf(fileSize > 1000000, "{0} File size is {1}", fileNameLocal, fileSize);
-
-            size_t size = static_cast<size_t>(fileSize);
-            string helpText;
-            helpText.resize(size);
-            fileReader.Read(&helpText[0], static_cast<int>(size));
-            fileReader.Close();
-
-            StringWriter(text).Write(helpText);
+            StringWriter(text).Write(*helpText);
         }
     }
 
@@ -504,9 +491,7 @@ namespace TestCommon
         queue<Command> tempCommandQueue = move(commands_);
         commands_ = queue<Command>();
 
-        File fileReader;
-        auto error = fileReader.TryOpen(localFileName, FileMode::OpenOrCreate, FileAccess::Read, FileShare::ReadWrite);
-        if (error.IsSuccess())
+        if (auto fileReader = File::open(localFileName, {FileMode::OpenOrCreate, FileAccess::Read, FileShare::ReadWrite}))
         {
             bool done = false;
             int lineNumber = 0;
@@ -516,7 +501,7 @@ namespace TestCommon
                 // However, the line number is used for diagnostics only so it should be very close to the
                 // actual line number from the file and the user can look at the line number reported, the text
                 // and the file to find the approximate location in the file
-                string line = FileReadLine(fileReader, done);
+                string line = FileReadLine(*fileReader, done);
                 lineNumber++;
 
                 wstring commandText(line.begin(), line.end());
@@ -539,8 +524,6 @@ namespace TestCommon
                 }
             }
 
-            fileReader.Close();
-
             intercept_ = 0;
         }
 
@@ -558,14 +541,12 @@ namespace TestCommon
         auto error = fileWriter.TryOpen(fileName);
         if (error.IsSuccess())
         {
-            File logFileReader;
-            error = logFileReader.TryOpen(logFile_, FileMode::Open, FileAccess::Read, FileShare::ReadWrite);
-            if (error.IsSuccess())
+            if (auto logFileReader = File::open(logFile_, {.share = FileShare::ReadWrite}))
             {
                 bool done = false;
                 while (!done)
                 {
-                    string line = FileReadLine(logFileReader, done);
+                    string line = FileReadLine(*logFileReader, done);
                     fileWriter << line << TestSession::NewLine;
                 }
 
@@ -628,7 +609,7 @@ namespace TestCommon
 
         do
         {
-            int read = fileReader.TryRead(&charReadFromFile, 1);
+            auto read = File::require(fileReader.read(std::as_writable_bytes(std::span(&charReadFromFile, 1))));
             if (read == 0)
             {
                 eof = true;

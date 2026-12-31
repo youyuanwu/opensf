@@ -244,19 +244,8 @@ private:
         }
 
         // Validate file size after joining all the staged files
-        auto mergedFile = std::make_unique<File>();
-        auto openError = mergedFile->TryOpen(
-            this->joinedFileName_,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-#if defined(PLATFORM_UNIX)
-            FileAttributes::Normal
-#else
-            FileAttributes::ReadOnly
-#endif
-        );
-
+        auto mergedFile = File::open(this->joinedFileName_, {.share = FileShare::Read});
+        auto openError = File::ToError(mergedFile);
         if (!openError.IsSuccess())
         {
             WriteWarning(
@@ -268,8 +257,8 @@ private:
         }
         else
         {
-            std::uint64_t mergedFileSize = static_cast<std::uint64_t>(mergedFile->size());
-            mergedFile->Close2();
+            auto mergedFileSize = File::require(mergedFile->size());
+            mergedFile->close();
 
             if (mergedFileSize != fileSize)
             {

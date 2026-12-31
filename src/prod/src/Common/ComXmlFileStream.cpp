@@ -19,33 +19,34 @@ ComXmlFileStream::ComXmlFileStream(File && file) : file_(std::move(file))
 
 ErrorCode ComXmlFileStream::Open(std::wstring fileName, bool fWrite, ComPointer<IStream> & xmlFileStream)
 {
-    File file;
-    auto error = file.TryOpen(fileName, fWrite ? FileMode::Create : FileMode::Open,
-        fWrite ? FileAccess::Write : FileAccess::Read, FileShare::Read, FileAttributes::Normal);
-    if (!error.IsSuccess())
+    auto file = File::open(fileName, {fWrite ? FileMode::Create : FileMode::Open,
+        fWrite ? FileAccess::Write : FileAccess::Read, FileShare::Read, FileAttributes::Normal});
+    if (!file)
     {
-        WriteWarning(TraceType_XmlFileStream, "Open failed: file={0} error={1}", fileName, error);
+        WriteWarning(TraceType_XmlFileStream, "Open failed: file={0} error={1}", fileName, File::ToError(file.error()));
         return ErrorCodeValue::OperationFailed;
     }
 
-    xmlFileStream = make_com<ComXmlFileStream, IStream>(std::move(file));
+    xmlFileStream = make_com<ComXmlFileStream, IStream>(std::move(*file));
     return ErrorCodeValue::Success;
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Read(void * pv, ULONG cb, ULONG * pcbRead)
 {
-    Win32ULong count = 0;
-    auto error = file_.TryRead2(pv, static_cast<int>(std::min<ULONG>(cb, std::numeric_limits<int>::max())), count);
-    if (pcbRead) { *pcbRead = count; }
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    if (pcbRead) { *pcbRead = 0; }
+    if (!pv && cb) { return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::NoAccess)); }
+    auto count = file_.read({static_cast<std::byte *>(pv), cb});
+    if (pcbRead && count) { *pcbRead = static_cast<ULONG>(*count); }
+    return ComUtility::OnPublicApiReturn(File::ToError(count).ToHResult());
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const * pv, ULONG cb, ULONG * pcbWritten)
 {
-    Win32ULong count = 0;
-    auto error = file_.TryWrite2(pv, static_cast<int>(std::min<ULONG>(cb, std::numeric_limits<int>::max())), count);
-    if (pcbWritten) { *pcbWritten = count; }
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    if (pcbWritten) { *pcbWritten = 0; }
+    if (!pv && cb) { return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::NoAccess)); }
+    auto count = file_.write({static_cast<std::byte const *>(pv), cb});
+    if (pcbWritten && count) { *pcbWritten = static_cast<ULONG>(*count); }
+    return ComUtility::OnPublicApiReturn(File::ToError(count).ToHResult());
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(LARGE_INTEGER distance, DWORD origin, ULARGE_INTEGER * newPosition)
@@ -59,17 +60,15 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(LARGE_INTEGER distance, DWORD o
     default: return ComUtility::OnPublicApiReturn(opensf::win32::InvalidFunction);
     }
 
-    std::int64_t position;
-    auto error = file_.TrySeek(distance.QuadPart, method, position);
-    if (error.IsSuccess() && newPosition) { newPosition->QuadPart = position; }
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    auto position = file_.seek(distance.QuadPart, method);
+    if (position && newPosition) { newPosition->QuadPart = *position; }
+    return ComUtility::OnPublicApiReturn(File::ToError(position).ToHResult());
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG * stat, DWORD)
 {
     if (!stat) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-    std::int64_t size;
-    auto error = file_.GetSize(size);
-    if (error.IsSuccess()) { stat->cbSize.QuadPart = size; }
-    return ComUtility::OnPublicApiReturn(error.ToHResult());
+    auto size = file_.size();
+    if (size) { stat->cbSize.QuadPart = *size; }
+    return ComUtility::OnPublicApiReturn(File::ToError(size).ToHResult());
 }

@@ -444,7 +444,6 @@ bool ProcessConsoleRedirector::ReRegisterThreadpoolWait(Common::HandleUPtr const
 ProcessConsoleRedirector::~ProcessConsoleRedirector()
 {
     Abort();
-    if (redirectedFile_) { redirectedFile_->Close2(); }
 }
 
 ErrorCode ProcessConsoleRedirector::SetRedirectionFile(bool isOpening)
@@ -468,9 +467,8 @@ ErrorCode ProcessConsoleRedirector::SetRedirectionFile(bool isOpening)
     }
     else
     {
-        // Not owned by Common::File. Hence need to close explicitly
-        // Close need to be happen before we delete. This is especially needed if the retention count is 1.
-        if (redirectedFile_) { redirectedFile_->Close2(); }
+        // Close before deleting the oldest file, including when retention is one.
+        redirectedFile_.reset();
 
         // Look up the files and find out if we can increment the file prefix and write to next file.
         // or if we have exceeded MaxFileRetentionCount and need to delete one file.
@@ -563,21 +561,10 @@ ErrorCode ProcessConsoleRedirector::DeleteRedirectionFile(std::wstring const & f
 
 ErrorCode ProcessConsoleRedirector::CreateFileForRedirection(bool isOpening)
 {    
-    SECURITY_ATTRIBUTES saAttr; 
-    saAttr.nLength = sizeof(SECURITY_ATTRIBUTES); 
-    saAttr.lpSecurityDescriptor = NULL; 
-    saAttr.bInheritHandle = false;
-    HANDLE fileHandle = ::CreateFile(
-        fileName_.c_str(),
-        GENERIC_WRITE,
-        FILE_SHARE_READ,
-        &saAttr,
-        CREATE_ALWAYS,
-        FILE_FLAG_OVERLAPPED,
-        NULL);
-    if (fileHandle == INVALID_HANDLE_VALUE) 
-    { 
-        auto error = ErrorCode::FromWin32Error();
+    auto file = File::open(fileName_, {FileMode::Create, FileAccess::Write, FileShare::Read, FileAttributes::Overlapped});
+    if (!file)
+    {
+        auto error = File::ToError(file.error());
         WriteWarning(
             TraceType,
             "Error while creating file {0}. Console will not be redirected. Error code : {1} Continue to read pipe",
@@ -587,7 +574,7 @@ ErrorCode ProcessConsoleRedirector::CreateFileForRedirection(bool isOpening)
     }
     else
     {
-        redirectedFile_ = make_unique<File>(fileHandle);
+        redirectedFile_ = make_unique<File>(std::move(*file));
 
         WriteInfo(
             TraceType,

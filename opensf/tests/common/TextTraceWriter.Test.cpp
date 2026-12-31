@@ -61,11 +61,11 @@ int main(int argc, char ** argv)
         writer.WriteBuffer(std::span(data).first(3));
         writer.Close();
 
-        File file;
-        expect(file.TryOpen(path).IsSuccess()) << fatal;
+        auto file = File::open(path);
+        expect(file.has_value()) << fatal;
         std::array<std::byte, 8> bytes{};
-        auto read = file.TryRead(bytes.data(), static_cast<int>(bytes.size()));
-        file.Close();
+        auto read = file->read(bytes);
+        file->close();
         File::Delete(path);
         expect(read == 7);
         expect(bytes[0] == std::byte{'A'} && std::memcmp(bytes.data() + 1, data, 6) == 0);

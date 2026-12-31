@@ -1377,12 +1377,24 @@ native build. Both the unsuffixed and `W`-suffixed directory and temporary
 path calls use the existing Unicode entry points. Keep raw Linux file calls
 in [File.Linux.h](../../src/prod/src/Common/File.Linux.h) and its adapters.
 Use `opensf.win32.records` for the file records. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
-accessing the find record. On Linux `Common::File` owns a move-only descriptor.
-`GetHandle()` exposes a borrowed `File::NativeHandle`; constructing a `File`
-from it borrows the descriptor and closing that wrapper only detaches it.
-The `Open` overloads used by `FabricFileOpen` and `FabricFileOpenEx` instead
-return a close-on-exec duplicate that the caller owns. XML streams own a
-`File` and use `TrySeek` to report seek failures through COM.
+accessing the find record.
+
+`Common::File::open(path, options)` returns a move-only file in
+`std::expected<File, std::error_code>`. Pass a native `std::filesystem::path`
+or an SF UTF-16 string. Use `read` and `write` with byte spans when the caller
+needs a partial count, and `read_exact` or `write_all` when the entire buffer
+must transfer. A successful zero-byte read on a nonempty span means EOF;
+`read_exact` reports premature EOF as an error. `read_file`, `write_file`
+and `read_text` handle whole files. `read_text` accepts a byte limit checked
+before allocation. Use `flush()` explicitly for durable writes and `close()`
+when close errors matter; otherwise destruction closes the file.
+
+Translate failures with `File::ToError` at SF boundaries. `File::require`
+is for existing throwing callers. `GetHandle()` borrows a native handle
+(`int` on Linux); constructing a `File` from it borrows rather than adopts it.
+`FabricFileOpen` and `FabricFileOpenEx` return a caller-owned duplicate
+(close-on-exec on Linux). XML streams own a `File` and translate counts,
+seek offsets and errors at the COM boundary.
 
 On Linux, Common converts SF paths to UTF-8 before using `std::filesystem`
 for directory creation, enumeration and path-based metadata. `File::Search`
