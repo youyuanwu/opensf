@@ -1739,8 +1739,8 @@ emulation tokens remain `-1` and `-2`, respectively. `KThreadPool` uses
 `ktl::CompletionQueue` for work, stop messages and legacy I/O. Its legacy
 callback takes an opaque `ktl::IoRequest*` with the original C++ type
 identity. Keep the [request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
-inside the KXM adapter and its tests. `KBlockFile` packets are reusable
-KTL work items and do not embed driver requests.
+inside the KXM adapter and its tests. `KBlockFile` packets contain neither
+driver requests nor KTL work items.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
@@ -1946,9 +1946,10 @@ registering a KXM completion callback. The process-lifetime `async_file_service`
 uses a separate Asio file object per transfer so same-direction requests
 can overlap on io_uring. It retries interruptions and advances partial
 transfers by bytes. The backend maps errors to `ktl::StatusCode` and treats
-EOF before any data as `STATUS_INTERNAL_ERROR`. Asio queues the original
-packet on KTL's dedicated pool for copy sequencing, packet reuse and
-transfer completion. Only an explicit `QueryFileHandle` creates a borrowed
+EOF before any data as `STATUS_INTERNAL_ERROR`. Asio callbacks submit the
+write half of a copy and recycle packets directly. Once all packets for a
+transfer finish, its KTL async context dispatches the caller's callback
+on the configured KTL pool. Only an explicit `QueryFileHandle` creates a borrowed
 [KXM token](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp), not a POSIX
 descriptor. It shares the existing Asio binding and remains stable until
 close. Legacy asynchronous KXM callers must bind a completion port

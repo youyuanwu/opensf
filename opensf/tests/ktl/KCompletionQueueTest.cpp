@@ -41,6 +41,7 @@ namespace
     thread_local int registeredPort = 0;
     unsigned failRegistration = 0;
     std::atomic<unsigned> ioPosts = 0;
+    std::atomic<unsigned> workPosts = 0;
 }
 
 // Exercise the real KXM ioctl adapter without requiring /dev/sfkxm on the host.
@@ -135,6 +136,7 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
         break;
     case PostCompletionEvent:
         if (args.CompletionEvent.Overlapped) { ++ioPosts; }
+        else if (args.CompletionEvent.CompletionKey) { ++workPosts; }
         port.events.push_back(args.CompletionEvent);
         port.ready.notify_one();
         break;
@@ -326,22 +328,35 @@ static void CheckDirectBlockTransfers()
     KInvariant(ktl::SyncAwait(File::CreateAsync(Utf8To16(path), false, File::eOpenExisting,
         File::eAlwaysUseFileSystem, 1, file, nullptr, allocator)) == STATUS_SUCCESS);
     constexpr std::uint32_t size = 1024 * 1024 + File::BlockSize;
-    KInvariant(ktl::SyncAwait(file->SetFileSizeAsync(size)) == STATUS_SUCCESS);
+    KInvariant(ktl::SyncAwait(file->SetFileSizeAsync(2 * size)) == STATUS_SUCCESS);
     KIoBuffer::SPtr storage;
     void* data;
     KInvariant(KIoBuffer::CreateSimple(size, storage, data, allocator) == STATUS_SUCCESS);
-    auto transfer = [&](File::TransferType type) {
-        return ktl::SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type, 0, data, size));
-    };
     auto before = ioPosts.load();
+    auto workBefore = workPosts.load();
     std::memset(data, 0x3a, size);
-    KInvariant(transfer(File::eWrite) == STATUS_SUCCESS);
+    KInvariant(ktl::SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eWrite,
+        0, data, size)) == STATUS_SUCCESS);
     KInvariant(ktl::SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
+
+    // The caller still completes on its KTL system pool, without bouncing
+    // each packet through the dedicated pool's driver queue.
+    struct CopyCompletion : KSynchronizer
+    {
+        void OnCompletion(KAsyncContextBase*, KAsyncContextBase&) override
+        {
+            KInvariant(KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool().IsCurrentThreadOwned());
+        }
+    } copied;
     std::memset(data, 0, size);
-    KInvariant(transfer(File::eRead) == STATUS_SUCCESS);
+    KInvariant(file->Copy(File::eForeground, 0, size, data, size, copied) == STATUS_PENDING);
+    KInvariant(copied.WaitForCompletion(5000) == STATUS_SUCCESS);
+    std::memset(data, 0, size);
+    KInvariant(ktl::SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
+        size, data, size)) == STATUS_SUCCESS);
     auto bytes = static_cast<std::byte*>(data);
     KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == std::byte{0x3a}; }));
-    KInvariant(ioPosts == before);
+    KInvariant(ioPosts == before && workPosts == workBefore);
 
     // Only an explicit query allocates the legacy handle, even after sparse conversion.
     KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);

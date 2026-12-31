@@ -315,7 +315,6 @@ class KBlockFileStandard : public KBlockFile {
                 friend class KBlockFileStandard;
 
                 KListEntry ListEntry;
-                KListEntry ListEntryCompletion;
                                 
                 KBlockFileStandard::SPtr _File;
                 IoPriority _Priority;
@@ -328,8 +327,8 @@ class KBlockFileStandard : public KBlockFile {
                 void* _Buffer;
                 std::uint32_t _Length;
                 KIoBuffer::SPtr _IoBuffer;
-                std::atomic<std::int32_t> _RefCount;
-                std::atomic<ktl::StatusCode> _Status;
+                std::uint32_t _RefCount;
+                ktl::StatusCode _Status;
 
                 KInstrumentedOperation _InstrumentedOperation;
         };
@@ -850,9 +849,7 @@ class KBlockFileStandard : public KBlockFile {
         static constexpr auto MaxIoSize = ktl::LinuxBlockFile::MaxIoSize;
         static constexpr auto MaxBlocksPerIo = ktl::LinuxBlockFile::MaxBuffers;
 
-        struct IoPacket : KThreadPool::WorkItem {
-            void Execute() override { CompleteIoPacket(this, Status); }
-            ktl::StatusCode Status;
+        struct IoPacket {
             IoPacket* Next;
             KBlockFileStandard* File;
             IoPriority Priority;
@@ -901,9 +898,9 @@ class KBlockFileStandard : public KBlockFile {
             /* [in] */ std::uint32_t AllocationTag
             );
 
-        void
-        DispatchIoPackets(
-            );
+        void DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacket* completed = nullptr,
+                               ktl::StatusCode status = ktl::status::success);
+        void RetireIoPacket(IoPacket* packet, ktl::StatusCode status, KNodeList<TransferStandard>& ready);
 
         bool
         FillIoPacket(
@@ -923,14 +920,10 @@ class KBlockFileStandard : public KBlockFile {
             /* [out] */ std::uint32_t& LengthNotAdded
             );
 
-        void
-        SendIoPacket(
-            /* [in][out] */ IoPacket* Packet
-            );
+        ktl::StatusCode SendIoPacket(IoPacket* packet);
+        static void CompleteIoPacket(void* context, ktl::StatusCode status);
 
-        static void CompleteIoPacket(IoPacket* packet, ktl::StatusCode status);
-
-        std::mutex _SpinLock;
+        std::mutex _QueueLock;
         ktl::LinuxBlockFile _Backend;
         std::uint32_t _QueueDepth;
         std::wstring _FileName;
@@ -3185,12 +3178,11 @@ Return Value:
 
     for (;;) {
 
-        _SpinLock.lock();
+        std::unique_lock lock(_QueueLock);
         transfer = _Foreground.Queue.RemoveHead();
         if (!transfer) {
             transfer = _Background.Queue.RemoveHead();
         }
-        _SpinLock.unlock();
 
         if (!transfer) {
 
@@ -3204,6 +3196,7 @@ Return Value:
         KInvariant(transfer->_InQueue);
         transfer->_InQueue = false;
         KInvariant(!transfer->_RefCount);
+        lock.unlock();
 
         //
         // Complete the transfer packet as canceled.
@@ -3224,6 +3217,7 @@ KBlockFileStandard::SetBackgroundQueueLength(
     /* [in] */ std::uint32_t BackgroundQueueLength
     )
 {
+    std::lock_guard lock(_QueueLock);
     _MaxBackground = BackgroundQueueLength;
 }
 
@@ -3318,32 +3312,49 @@ Return Value:
 }
 
 void
-KBlockFileStandard::DispatchIoPackets(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine sends down as many IO packets as are free and available to send down.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacket* completed, ktl::StatusCode status)
 {
-    while (auto ioPacket = _FreePackets) {
-        if (!FillIoPacket(ioPacket)) { break; }
-        _FreePackets = ioPacket->Next;
-        _SpinLock.unlock();
-        SendIoPacket(ioPacket);
-        _SpinLock.lock();
+    KNodeList<TransferStandard> ready(_Foreground.Queue.GetLinkOffset());
+    for (;;)
+    {
+        if (completed) { RetireIoPacket(completed, status, ready); }
+        auto packet = _FreePackets;
+        if (!packet || !FillIoPacket(packet)) { break; }
+        _FreePackets = packet->Next;
+
+        lock.unlock();
+        status = SendIoPacket(packet);
+        // An accepted packet belongs to Asio. Retire synchronous failures without recursion.
+        completed = status == ktl::status::pending ? nullptr : packet;
+        lock.lock();
+    }
+
+    if (DisableDiskIo)
+    {
+        for (auto queue : {&_Foreground, &_Background})
+        {
+            while (auto transfer = queue->Queue.RemoveHead())
+            {
+                transfer->_InQueue = false;
+                transfer->_Status = ktl::status::no_such_device;
+                ready.AppendTail(transfer);
+            }
+        }
+    }
+    lock.unlock();
+
+    // Complete schedules the caller's callback on its KTL async context.
+    while (auto transfer = ready.RemoveHead())
+    {
+        auto result = transfer->_Status;
+        if (!ktl::status::succeeded(result))
+        {
+            KTraceFailedAsyncRequest(result, transfer, transfer->_Offset, transfer->_Length);
+            KTraceFailedAsyncRequest(result, transfer, transfer->_TargetOffset, transfer->_Length);
+        }
+        transfer->_InstrumentedOperation.EndOperation(transfer->_Length);
+        bool completedTransfer = transfer->Complete(result);
+        KAssert(completedTransfer);
     }
 }
 
@@ -3831,150 +3842,58 @@ Return Value:
     Packet->Length += length;
 }
 
-void
+ktl::StatusCode
 KBlockFileStandard::SendIoPacket(/* [in][out] */ IoPacket* Packet)
 {
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
-    ktl::StatusCode status = ktl::status::invalid_parameter;
     if (Packet->Buffer && !(reinterpret_cast<std::uintptr_t>(Packet->Buffer) % _PageSize) &&
         !(Packet->Length % _PageSize))
     {
         Packet->AlignedBuffers[0] = {static_cast<std::byte*>(Packet->Buffer), Packet->Length};
         Packet->NumAlignedBuffers = 1;
     }
-    if (Packet->NumAlignedBuffers && !(Packet->Offset % _PageSize))
+    if (!Packet->NumAlignedBuffers || Packet->Offset % _PageSize)
     {
-        status = _Backend.Submit(Packet->Type, Packet->Offset,
-            {Packet->AlignedBuffers, Packet->NumAlignedBuffers}, Packet, [](void* context, ktl::StatusCode result) {
-                // The transfer contexts retain the file and packet until the KTL worker completes them.
-                auto packet = static_cast<IoPacket*>(context);
-                packet->Status = result;
-                packet->File->GetThisKtlSystem().DefaultThreadPool().QueueWorkItem(*packet);
-            });
+        return ktl::status::invalid_parameter;
     }
-    if (status != ktl::status::pending) { CompleteIoPacket(Packet, status); }
+    return _Backend.Submit(Packet->Type, Packet->Offset,
+        {Packet->AlignedBuffers, Packet->NumAlignedBuffers}, Packet, CompleteIoPacket);
 }
 
 
 void
-KBlockFileStandard::CompleteIoPacket(IoPacket* ioPacket, ktl::StatusCode status)
+KBlockFileStandard::CompleteIoPacket(void* context, ktl::StatusCode status)
 {
-    KBlockFileStandard* file = ioPacket->File;
-
-    KNodeList<TransferStandard> transferList(FIELD_OFFSET(TransferStandard, ListEntryCompletion));
-    TransferStandard* transfer;
-    std::int32_t r;
-    std::uint32_t numTransferPackets;
-
-    //
-    // Update the common status on failure.
-    //
-
-    if (!ktl::status::succeeded(status)) {
-        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)file, 0);
-        KTraceFailedAsyncRequest(status, NULL, ioPacket->Offset, ioPacket->Length);
-
-        for (std::uint32_t i = 0; i < ioPacket->NumTransferPackets; i++) {
-            transfer = ioPacket->TransferPackets[i];
-            transfer->_Status.store(status);
-        }
-    }
-
-    //
-    // If this is a copy, make sure that we did the write after the read.
-    //
-
-    if (ktl::status::succeeded(status) && ioPacket->IsCopy && ioPacket->Type == eRead) {
-        ioPacket->Type = eWrite;
-        ioPacket->Offset = ioPacket->TargetOffset;
-
-        file->SendIoPacket(ioPacket);
-        return;
-    }
-
-    //
-    // Cache the list of transfer packets so the io packet can be
-    // reused. The transfer packets need to be completed last as they
-    // hold a reference on the KBlockFile which needs to stay in
-    // existence until this routine finishes
-    //
-
-    numTransferPackets = ioPacket->NumTransferPackets;
-    KInvariant(numTransferPackets <= MaxBlocksPerIo);
-
-    for (std::uint32_t i = 0; i < numTransferPackets; i++)
+    auto packet = static_cast<IoPacket*>(context);
+    // Another packet can finish the last owning transfer while dispatch drops the lock.
+    KBlockFileStandard::SPtr file(packet->File);
+    if (ktl::status::succeeded(status) && packet->IsCopy && packet->Type == eRead)
     {
-        transfer = ioPacket->TransferPackets[i];
-        r = --transfer->_RefCount;
-        KInvariant(r >= 0);
-        if (r == 0) {
-            transferList.AppendTail(transfer);
-        }
+        packet->Type = eWrite;
+        packet->Offset = packet->TargetOffset;
+        status = file->SendIoPacket(packet);
+        if (status == ktl::status::pending) { return; }
+    }
+    file->DispatchIoPackets(std::unique_lock(file->_QueueLock), packet, status);
+}
+
+void
+KBlockFileStandard::RetireIoPacket(IoPacket* packet, ktl::StatusCode status, KNodeList<TransferStandard>& ready)
+{
+    KInvariant(packet->NumTransferPackets <= MaxBlocksPerIo);
+    for (auto transfer : std::span(packet->TransferPackets, packet->NumTransferPackets))
+    {
+        if (!ktl::status::succeeded(status)) { transfer->_Status = status; }
+        KInvariant(transfer->_RefCount);
+        if (!--transfer->_RefCount) { ready.AppendTail(transfer); }
     }
 
-    //
-    // See if there is more IO to do
-    //
-    file->_SpinLock.lock();
-
-    if (ioPacket->Priority == eForeground) {
-        KInvariant(file->_NumForegroundIoPacketsOutstanding);
-        file->_NumForegroundIoPacketsOutstanding--;
-    } else {
-        KInvariant(file->_NumBackgroundIoPacketsOutstanding);
-        file->_NumBackgroundIoPacketsOutstanding--;
-    }
-
-    //
-    // Return the IO packet to the free list. This must be done before
-    // completing the transfer packets
-    //
-
-    ioPacket->Next = file->_FreePackets;
-    file->_FreePackets = ioPacket;
-
-    file->DispatchIoPackets();
-
-    if (DisableDiskIo) {
-
-        //
-        // Grab whatever is on the queues and fail those.
-        //
-
-        KNodeList<TransferStandard> dumpQueue(FIELD_OFFSET(TransferStandard, ListEntry));
-        TransferStandard* transfer1;
-
-        dumpQueue.AppendTail(file->_Foreground.Queue);
-        dumpQueue.AppendTail(file->_Background.Queue);
-
-        file->_SpinLock.unlock();
-
-        while (dumpQueue.Count()) {
-            transfer1 = dumpQueue.RemoveHead();
-            transfer1->Complete(ktl::status::no_such_device);
-        }
-
-    } else {
-        file->_SpinLock.unlock();
-    }
-
-    //
-    // Decrement the ref count on the transfer packets that are depending on this IO.
-    //
-    while (transferList.Count()) {
-        bool b;
-
-        transfer = transferList.RemoveHead();
-        auto transferStatus = transfer->_Status.load();
-        if (!ktl::status::succeeded(transferStatus)) {
-            KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_Offset, transfer->_Length);
-            KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_TargetOffset, transfer->_Length);
-        }
-
-        transfer->_InstrumentedOperation.EndOperation(static_cast<std::uint64_t>(transfer->_Length));
-        b = transfer->Complete(transferStatus);
-        KAssert(b);
-    }
+    auto& outstanding = packet->Priority == eForeground
+        ? _NumForegroundIoPacketsOutstanding : _NumBackgroundIoPacketsOutstanding;
+    KInvariant(outstanding);
+    --outstanding;
+    packet->Next = _FreePackets;
+    _FreePackets = packet;
 }
 
 
@@ -4468,7 +4387,7 @@ Return Value:
         return;
     }
 
-    _File->_SpinLock.lock();
+    std::unique_lock lock(_File->_QueueLock);
 
     //
     // Take this request and put it at the end of the line.
@@ -4483,9 +4402,7 @@ Return Value:
     KInvariant(!this->_InQueue);
     this->_InQueue = true;
 
-    _File->DispatchIoPackets();
-
-    _File->_SpinLock.unlock();
+    _File->DispatchIoPackets(std::move(lock));
 }
 
 void
@@ -4509,7 +4426,7 @@ Return Value:
 --*/
 
 {
-    _File->_SpinLock.lock();
+    std::unique_lock lock(_File->_QueueLock);
 
     if (!_InQueue) {
 
@@ -4518,7 +4435,7 @@ Return Value:
         // complete normally instead.
         //
 
-        _File->_SpinLock.unlock();
+        lock.unlock();
 
         KTraceCancelCalled(this, false, false, 0);
 
@@ -4538,7 +4455,7 @@ Return Value:
     KInvariant(_InQueue);
     _InQueue = false;
 
-    _File->_SpinLock.unlock();
+    lock.unlock();
 
     //
     // Complete this request with STATUS_CANCELLED.

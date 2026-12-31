@@ -87,6 +87,43 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& 
     }
 }
 
+static void CheckSplitTransfer(KAllocator& allocator, const fs::path& directory)
+{
+    auto name = Utf8To16((directory / "split").native());
+    File::SPtr file;
+    KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
+        2, file, nullptr, allocator)) == STATUS_SUCCESS);
+    constexpr std::uint32_t packet = 1024 * 1024;
+    KInvariant(SyncAwait(file->SetFileSizeAsync(packet)) == STATUS_SUCCESS);
+
+    // The second element straddles two concurrently submitted packets.
+    KIoBuffer::SPtr buffers;
+    void* first;
+    void* second;
+    KInvariant(KIoBuffer::CreateSimple(packet - block, buffers, first, allocator) == STATUS_SUCCESS);
+    KIoBufferElement::SPtr tail;
+    KInvariant(KIoBufferElement::CreateNew(3 * block, tail, second, allocator) == STATUS_SUCCESS);
+    buffers->AddIoBufferElement(*tail);
+    File::TransferContext::SPtr context;
+    KInvariant(file->AllocateTransfer(context) == STATUS_SUCCESS);
+    auto transfer = [&](File::TransferType type) {
+        return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type,
+            0, *buffers, nullptr, context.RawPtr()));
+    };
+    // Only the second packet starts at EOF. Reuse the context after the failure.
+    KInvariant(transfer(File::eRead) == STATUS_INTERNAL_ERROR);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(buffers->QuerySize())) == STATUS_SUCCESS);
+    std::memset(first, 0x11, packet - block);
+    std::memset(second, 0x22, 3 * block);
+    KInvariant(transfer(File::eWrite) == STATUS_SUCCESS);
+    std::memset(second, 0, 3 * block);
+    KInvariant(transfer(File::eRead) == STATUS_SUCCESS);
+    auto bytes = static_cast<std::byte*>(second);
+    KInvariant(std::all_of(bytes, bytes + 3 * block, [](auto byte) { return byte == std::byte{0x22}; }));
+    file->Close();
+    KInvariant(transfer(File::eRead) == STATUS_INVALID_HANDLE);
+}
+
 static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
 {
     auto path = directory / "data";
@@ -264,6 +301,7 @@ int main()
     KFinally([&] { fs::remove_all(directory); });
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     CheckConcurrentFileTransfers(allocator, directory);
+    CheckSplitTransfer(allocator, directory);
     CheckOpenAndResize(allocator, directory);
     CheckFragmentedFile(allocator, directory);
     CheckSparseTransfers(allocator, directory);
