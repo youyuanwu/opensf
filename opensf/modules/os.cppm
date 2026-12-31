@@ -6,6 +6,9 @@ export import opensf.os.async_file;
 #if defined(OPENSF_HAS_IPC_EVENT)
 export import opensf.os.ipc_event;
 #endif
+#if defined(OPENSF_HAS_IPC_SOCKET)
+export import opensf.os.ipc_socket;
+#endif
 export import opensf.os.block_file;
 export import opensf.os.diagnostics;
 export import opensf.os.environment;

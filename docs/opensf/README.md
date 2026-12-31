@@ -1245,6 +1245,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
+| `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1361,6 +1362,16 @@ Setup failures return an error without a callback. An accepted wait completes
 once on the service thread; requesting stop cancels only that wait. Callbacks
 must not throw or block. Destroy the service outside its thread to cancel
 and drain outstanding waits.
+
+`ipc_socket::service` uses nonblocking `SOCK_SEQPACKET` sockets and Asio
+readiness waits. The abstract address includes the entire zero-padded
+`sockaddr_un`, with the native 64-bit identifier after the leading zero.
+One operation transfers one packet. Descriptor-only packets use `SCM_RIGHTS`
+with no payload, so a successful transfer reports zero bytes. Keep the
+buffer and outgoing descriptors alive until completion. The receiver owns
+the new close-on-exec descriptors; the backend closes them if the packet
+does not match the requested count. Cancel an operation via its stop token,
+not by closing the original socket. Destroy the service outside its worker.
 
 ### Selecting and testing platform backends
 
@@ -2140,8 +2151,10 @@ permit per started worker so each exits on an empty queue, including after
 partial startup. `std::call_once` makes concurrent callers wait for the same shutdown.
 KAWIpc ring waiters share one process-lifetime `ipc_event::service` rather
 than starting a thread per wait. `OnCancel` requests stop without signaling
-the peer. The separate IPC listener and DNS loops join before releasing
-their descriptors.
+the peer. KAWIpc socket operations share a separate `ipc_socket::service`.
+The listener cancels and drains its pending accept before releasing the
+address and draining client connections. DNS joins its event loop before
+releasing its descriptors.
 Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
 

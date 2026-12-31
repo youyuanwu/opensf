@@ -133,80 +133,6 @@ public:
 };
 
 //
-// Platform encapsulation for functionality to execute a work item on a
-// thread that is outside of the KTL thread pools.
-//
-template<class T> class SystemThreadWorker
-{
-    public:
-        
-    ktl::StatusCode StartThread()
-    {
-        ktl::StatusCode status = ktl::status::success;
-        int error;
-        pthread_t thread;
-        pthread_attr_t attr;
-        int stack_size = 128 * 1024;
-        void *sp;
-
-        error = pthread_attr_init(&attr);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)error);
-            return(status);
-        }
-		KFinally([&]() {
-			pthread_attr_destroy(&attr);
-		});
-
-        error = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)error);
-            return(status);
-        }
-
-	    error = pthread_attr_setstacksize(&attr, stack_size);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)error);
-            return(status);
-        }
-
-        error = pthread_create(&thread, &attr, T::ThreadProcA, (T*)this);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)error);
-            return(status);
-        }
-
-        return(status);
-    }
-    
-    protected:
-    static void* ThreadProcA(/* [in] */ void* context)
-    {
-        ((T*)context)->Execute();
-        return(nullptr);
-    }
-
-    protected:
-        
-    ktl::StatusCode OnStartHook(
-        )
-    {
-        ktl::StatusCode status;
-                
-        status = StartThread();
-        return(status);
-    }    
-};
-
-//
 // This class owns or accesses a shared memory section and provides mapping between
 // offsets and process specific pointers. All offsets in the shared memory section are
 // based on the ServerBase, that is, the offset from the beginning of
@@ -568,22 +494,9 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         void OnServiceClose() override ;
 
     private:
-        ktl::Task OpenTask();
+        ktl::StatusCode StartAccept();
         ktl::Task CloseTask();
 
-        //
-        // TODO: Since there is not yet first class support for sockets in the
-        // KXM on linux for socket completions through the completion port
-        // model, we need to have a dedicated thread that services the
-        // domain socket. Although this support is available on
-        // windows, we do not use it but instead rely on mechanisms
-        // common to linux and windows.
-        //
-        void ServerWorkerRoutine();
-
-        ktl::Awaitable<void> ShutdownServerWorker();
-
-        
         ktl::Task ProcessIncomingConnection(
             /* [in] */ SOCKETHANDLEFD SocketHandleFd
             );
@@ -592,58 +505,13 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
             /* [out] */ KSharedPtr<KAWIpcServerPipe>& Context
         );
 
-        ktl::Awaitable<ktl::StatusCode> WaitForIncomingConnectionAsync(
-            /* [in] */ SOCKETHANDLEFD ListeningSocketHandleFd,
-            /* [out] */ SOCKETHANDLEFD& SocketHandleFd,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
-            );
-
-        class AsyncWaitForIncomingConnection : public KAsyncContextBase, public SystemThreadWorker<AsyncWaitForIncomingConnection>
-        {
-            K_FORCE_SHARED(AsyncWaitForIncomingConnection);
-            friend KAWIpcServerPipeEndpoint;
-            friend SystemThreadWorker<AsyncWaitForIncomingConnection>;
-            
-            protected:
-                void
-                Execute() ;
-                
-                void
-                OnStart(
-                    )
-                {
-                    ktl::StatusCode status = SystemThreadWorker<AsyncWaitForIncomingConnection>::OnStartHook();
-                    if (! ktl::status::succeeded(status))
-                    {
-                        Complete(status);
-                    }
-                }
-
-                void
-                OnReuse(
-                    )  override ;
-
-                void
-                OnCancel(
-                    )  override ;
-
-            private:
-                SOCKETHANDLEFD _ListeningSocketHandleFd;
-                SOCKETHANDLEFD* _SocketHandleFd;
-        };
-        
-        ktl::StatusCode CreateAsyncWaitForIncomingConnection(
-            /* [out] */ AsyncWaitForIncomingConnection::SPtr& Context
-            );
-                        
     private:
         KSharedPtr<KAWIpcServer> _Server;
         std::uint64_t _SocketAddress;
-        ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr _WorkerStartAcs;
-        KAsyncEvent _WorkerThreadExit;
-        KAsyncEvent::WaitContext::SPtr _WorkerThreadExitWait;
-        int _CancelThreadEventFd = -1;
-        std::jthread _WorkerThread;
+        SOCKETHANDLEFD _Listener{0};
+        std::stop_source _Stop{std::nostopstate};
+        KAsyncEvent _AcceptStopped;
+        KAsyncEvent::WaitContext::SPtr _AcceptStoppedWait;
 };
 
 //
@@ -656,6 +524,7 @@ class KAWIpcPipeAsyncOperation : public KAsyncContextBase
 
     protected:
         void OnCancel() override ;
+        std::stop_source _Stop{std::nostopstate};
     
     public:
         KListEntry _ListEntry;      
@@ -709,42 +578,21 @@ class KAWIpcPipe : public KAsyncServiceBase
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext = nullptr
             );
 		
-        class AsyncSendData : public KAWIpcPipeAsyncOperation, public SystemThreadWorker<AsyncSendData>
+        class AsyncSendData : public KAWIpcPipeAsyncOperation
         {
             K_FORCE_SHARED(AsyncSendData);
             friend KAWIpcPipe;
-            friend SystemThreadWorker<AsyncSendData>;
 
             AsyncSendData(/* [in] */ KAWIpcPipe& Pipe, /* [in] */ SOCKETHANDLEFD SocketHandleFd);
             
             protected:
-                void
-                Execute() ;
-
-                void
-                OnStart()
-                {
-                    ktl::StatusCode status = SystemThreadWorker<AsyncSendData>::OnStartHook();
-                    if (! ktl::status::succeeded(status))
-                    {
-                        Complete(status);
-                    }
-                }
-                
-                void
-                OnReuse(
-                    )  override ;
-
-                void
-                OnCancel(
-                    )  override ;
+                void OnStart() override;
 
             private:
                 SOCKETHANDLEFD _SocketHandleFd;
                 KAWIpcPipe::SPtr _Pipe;
                 KBuffer::SPtr _Data;
                 std::uint32_t* _BytesSent;
-                bool _Cancelled;
 				bool _SendFd;
         };
         
@@ -775,11 +623,10 @@ class KAWIpcPipe : public KAsyncServiceBase
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext = nullptr
             );      
 		
-        class AsyncReceiveData : public KAWIpcPipeAsyncOperation, public SystemThreadWorker<AsyncReceiveData>
+        class AsyncReceiveData : public KAWIpcPipeAsyncOperation
         {
             K_FORCE_SHARED(AsyncReceiveData);
             friend KAWIpcPipe;
-            friend SystemThreadWorker<AsyncReceiveData>;
 
             AsyncReceiveData(/* [in] */ KAWIpcPipe& Pipe, /* [in] */ SOCKETHANDLEFD SocketHandleFd);
             
@@ -792,33 +639,13 @@ class KAWIpcPipe : public KAsyncServiceBase
                 );
 
             protected:
-                void
-                Execute();
-                
-                void
-                OnStart()
-                {
-                    ktl::StatusCode status = SystemThreadWorker<AsyncReceiveData>::OnStartHook();
-                    if (! ktl::status::succeeded(status))
-                    {
-                        Complete(status);
-                    }
-                }
-                
-                void
-                OnReuse(
-                    )  override ;
-
-                void
-                OnCancel(
-                    )  override ;
+                void OnStart() override;
 
             private:
                 SOCKETHANDLEFD _SocketHandleFd;
                 KAWIpcPipe::SPtr _Pipe;
                 KBuffer::SPtr _Data;
                 std::uint32_t* _BytesReceived;
-                bool _Cancelled;
 				bool _ReceiveFd;
         };
         
@@ -935,43 +762,23 @@ class KAWIpcClientPipe : public KAWIpcPipe
 
         SOCKETHANDLEFD GetSocketHandleFd() { return(_SocketHandleFd); };
         
-        class AsyncConnectToServer : public KAsyncContextBase, public SystemThreadWorker<AsyncConnectToServer>
+        class AsyncConnectToServer : public KAsyncContextBase
         {
             K_FORCE_SHARED(AsyncConnectToServer);
             friend KAWIpcClientPipe;
-            friend SystemThreadWorker<AsyncConnectToServer>;
 
             public:
                 AsyncConnectToServer(/* [in] */ KAWIpcClientPipe& Pipe);
                 
             protected:
-                void
-                Execute() ;
-                
-                void
-                OnStart(
-                    )
-                {
-                    ktl::StatusCode status = SystemThreadWorker<AsyncConnectToServer>::OnStartHook();
-                    if (! ktl::status::succeeded(status))
-                    {
-                        Complete(status);
-                    }
-                }
-
-                void
-                OnReuse(
-                    )  override ;
-
-                void
-                OnCancel(
-                    )  override ;
+                void OnStart() override;
+                void OnCancel() override { _Stop.request_stop(); }
 
             private:
+                std::stop_source _Stop{std::nostopstate};
                 std::uint64_t _SocketAddress;
                 SOCKETHANDLEFD* _SocketHandleFd;
                 KAWIpcClientPipe::SPtr _Pipe;
-                bool _Cancelled;
         };
         
         ktl::StatusCode CreateAsyncConnectToServer(

@@ -149,13 +149,14 @@ Task KAWIpcServer::CloseTask()
     //
     KAWIpcServer::SPtr thisPtr = this;
     
-    co_await RundownAllServerClientConnections();
-    
+    // Drain accepted connections only after the endpoint can no longer publish new ones.
     status = co_await _PipeEndpoint->CloseAsync();
     if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _SocketAddress, (std::uint64_t)_PipeEndpoint.RawPtr());
     }
+
+    co_await RundownAllServerClientConnections();
 
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcServer::CloseTask", status,
