@@ -102,8 +102,9 @@ protected:
 
     HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
     {
-        ComPointer<IFabricServiceCommunicationMessage> msgCPointer = make_com<ComFabricServiceCommunicationMessage,
-            IFabricServiceCommunicationMessage>(request_);
+        ComPointer<IFabricServiceCommunicationMessage> msgCPointer;
+        auto hr = ComFabricServiceCommunicationMessage::Create(request_, msgCPointer.InitializationAddress());
+        if (FAILED(hr)) { return hr; }
 
         return comImpl_.BeginProcessRequest(
             clientId_.c_str(),
@@ -178,10 +179,11 @@ ErrorCode ComProxyServiceCommunicationMessageHandler::HandleOneWay(
     wstring const & clientId,
     MessageUPtr && message)
 {
-    ComPointer<IFabricServiceCommunicationMessage> msgCPointer = make_com<ComFabricServiceCommunicationMessage,
-        IFabricServiceCommunicationMessage>(message);
+    ComPointer<IFabricServiceCommunicationMessage> msgCPointer;
+    auto hr = ComFabricServiceCommunicationMessage::Create(message, msgCPointer.InitializationAddress());
+    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
 
-    auto hr = comImpl_->HandleOneWay(
+    hr = comImpl_->HandleOneWay(
         clientId.c_str(),
         msgCPointer.GetRawPointer());
 

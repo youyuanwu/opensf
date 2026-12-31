@@ -106,9 +106,7 @@ HRESULT ComFabricSendRequestAsyncOperation::End(/* [in] */ IFabricAsyncOperation
     HRESULT hr = thisOperation->ComAsyncOperationContextEnd();
     if (SUCCEEDED(hr))
     {
-        auto replyCptr = make_com<ComFabricServiceCommunicationMessage, IFabricServiceCommunicationMessage>(thisOperation->reply_);
-        *reply = replyCptr.DetachNoRelease();
-
+        hr = ComFabricServiceCommunicationMessage::Create(thisOperation->reply_, reply);
     }
 
     return hr;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include "api/wrappers/TransportCallbacks.h"
 
 namespace Api
@@ -29,7 +31,7 @@ namespace Api
 
         virtual ~ComFabricTransportMessage();
         ComFabricTransportMessage();
-        ComFabricTransportMessage(Transport::MessageUPtr  && transportMessage);
+        static HRESULT Create(Transport::MessageUPtr && transportMessage, IFabricTransportMessage ** result);
 
         virtual void GetHeaderAndBodyBuffer(
 		const FABRIC_TRANSPORT_MESSAGE_BUFFER ** headerBuffer,
@@ -44,8 +46,6 @@ namespace Api
         Common::ScopedHeap heap_;
         std::vector<::byte> headerBytes_;
         Transport::MessageUPtr transportMessage_;
-        FabricTransportMessageHeader messageHeader_;
-        void SetBodyBuffer(/* [in] */ std::vector<Common::const_buffer> const & body, size_t bufferIndex, ULONG bufferSize);
-        void SetBuffers(ULONG headerSize);
+        void SetBuffers(std::vector<Common::const_buffer> const & body, std::uint32_t headerSize);
     };
 }

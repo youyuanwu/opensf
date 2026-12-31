@@ -689,8 +689,8 @@ namespace Communication
             auto sendmessgae = std::make_unique<Message>(
                 buffers, [](vector<Common::const_buffer> const &, void *) {}, state);
             sendmessgae->Headers.Add(headers);
-            ComPointer<IFabricServiceCommunicationMessage> message = make_com<ComFabricServiceCommunicationMessage,
-                IFabricServiceCommunicationMessage>(sendmessgae);
+            ComPointer<IFabricServiceCommunicationMessage> message;
+            expect(ComFabricServiceCommunicationMessage::Create(sendmessgae, message.InitializationAddress()) == S_OK) << fatal;
             return message;
         }
 
@@ -707,8 +707,8 @@ namespace Communication
                 replybuffers, [](vector<Common::const_buffer> const &, void *) {}, nullptr);
             replymsg->Headers.Add(replyheaders);
 
-            ComPointer<IFabricServiceCommunicationMessage> replymessage = make_com<ComFabricServiceCommunicationMessage,
-                IFabricServiceCommunicationMessage>(replymsg);
+            ComPointer<IFabricServiceCommunicationMessage> replymessage;
+            expect(ComFabricServiceCommunicationMessage::Create(replymsg, replymessage.InitializationAddress()) == S_OK) << fatal;
             return replymessage;
         }
 

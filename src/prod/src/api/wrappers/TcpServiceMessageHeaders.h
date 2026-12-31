@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+
 namespace Api
 {
     class TcpServiceMessageHeader : public Transport::MessageHeader<Transport::MessageHeaderId::TcpServiceMessageHeader>
@@ -14,14 +16,9 @@ namespace Api
         TcpServiceMessageHeader() {}
 
         TcpServiceMessageHeader(
-            ::byte * bytes, ULONG size)
-           :headers_()
+            ::byte const * bytes, std::size_t size)
+            : headers_(bytes, bytes + size)
         {
-            headers_.reserve(size);
-            for (ULONG i = 0; i < size; ++i)
-            {
-                headers_.push_back(bytes[i]);
-            }
         }
 
         __declspec(property(get = get_Headers))std::vector<::byte>  Headers;

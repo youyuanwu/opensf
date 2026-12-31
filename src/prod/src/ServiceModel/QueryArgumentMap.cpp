@@ -7,6 +7,7 @@
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
+#include "ServiceModel/PublicApiList.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
@@ -183,23 +184,23 @@ void QueryArgumentMap::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
     /* [out] */ FABRIC_STRING_PAIR_LIST & publicNodeQueryArgs) const
 {
-    publicNodeQueryArgs.Count = 0;
-
-    if (queryArgumentMap_.size() > 0)
+    auto const count = CheckedPublicApiCount(queryArgumentMap_.size());
+    if (count == 0)
     {
-        auto argsArray = heap.AddArray<FABRIC_STRING_PAIR>(queryArgumentMap_.size());
-
-        size_t i = 0;
-        for (auto itr = queryArgumentMap_.begin(); itr != queryArgumentMap_.end(); itr++)
-        {
-            argsArray[i].Name = heap.AddString(itr->first.Key);
-            argsArray[i].Value = heap.AddString(itr->second);
-            i++;
-        }
-
-        publicNodeQueryArgs.Count = static_cast<std::uint32_t>(queryArgumentMap_.size());
-        publicNodeQueryArgs.Items = argsArray.GetRawArray();
+        publicNodeQueryArgs = {};
+        return;
     }
+
+    auto argsArray = heap.AddArray<FABRIC_STRING_PAIR>(count);
+    std::size_t i = 0;
+    for (auto const & [key, value] : queryArgumentMap_)
+    {
+        argsArray[i].Name = heap.AddString(key.Key);
+        argsArray[i].Value = heap.AddString(value);
+        ++i;
+    }
+    publicNodeQueryArgs.Count = count;
+    publicNodeQueryArgs.Items = argsArray.GetRawArray();
 }
 
 void QueryArgumentMap::WriteTo(TextWriter & w, FormatOptions const &) const

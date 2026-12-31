@@ -657,6 +657,12 @@ it after releasing the client reference. `FragmentedHeaderAndSharedBodyLifetime`
 that a split header is reassembled without copying the remaining body and
 that disposal waits for the last shared transport message.
 
+Use `ComFabricTransportMessage::Create` and
+`ComFabricServiceCommunicationMessage::Create` to wrap native messages.
+They validate sizes before constructing a COM object and return failures
+as HRESULTs. Check each segment for scatter/gather output, but check the
+combined byte count before copying into a single `FABRIC_MESSAGE_BUFFER`.
+
 Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. `LeaseAgent.h` imports [opensf.lease.types](../../opensf/modules/lease/types.cppm)
 for the driver endpoint, lease durations and ABI types. The module
@@ -1435,6 +1441,9 @@ exporters, use [PublicApiList.h](../../src/prod/src/ServiceModel/PublicApiList.h
 publication. `ToPublicApiListWithNullableItems` preserves a null `Items`
 pointer for empty lists. Exporters returning `ErrorCode` should return
 arithmetic overflow instead of throwing or truncating the list.
+Use [ToPublicApplicationParameters](../../src/prod/src/ServiceModel/PublicApplicationParameters.h)
+for application, default and upgrade parameter maps. Query results include
+an empty list; upgrade requests omit the list when there are no parameters.
 
 The Linux XML memory writer stores UTF-8 in libxml, but its `IStream`
 reports and seeks in **UTF-16 bytes**. Use the decoded byte length for

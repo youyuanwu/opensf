@@ -7,6 +7,8 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.health;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.naming;
+import opensf.servicemodel.queryresults;
+import opensf.servicemodel.upgrades;
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
@@ -102,6 +104,67 @@ namespace
             expect(static_cast<unsigned>(error.ToHResult()) == 0x80070216u);
             expect(output.Count == 1u);
             expect(output.Items == &item);
+        };
+
+        "PublicApiList/ApplicationQueryUpgradeParameters"_test = []
+        {
+            FABRIC_APPLICATION_PARAMETER current[] = {{L"Mode", L"current", nullptr}};
+            FABRIC_APPLICATION_PARAMETER target[] = {{L"Mode", L"new", nullptr}, {L"Port", L"8080", nullptr}};
+            FABRIC_APPLICATION_PARAMETER_LIST parameters{1, current};
+            FABRIC_APPLICATION_PARAMETER_LIST upgrade{2, target};
+            FABRIC_APPLICATION_QUERY_RESULT_ITEM_EX1 ex1{L"2", &upgrade, nullptr};
+            FABRIC_APPLICATION_QUERY_RESULT_ITEM input{};
+            input.ApplicationName = L"fabric:/app";
+            input.ApplicationTypeName = L"AppType";
+            input.ApplicationTypeVersion = L"1";
+            input.Status = FABRIC_APPLICATION_STATUS_UPGRADING;
+            input.ApplicationParameters = &parameters;
+            input.Reserved = &ex1;
+
+            Common::ScopedHeap heap;
+            FABRIC_APPLICATION_QUERY_RESULT_ITEM output{};
+            {
+                ApplicationQueryResult result;
+                expect(result.FromPublicApi(input).IsSuccess()) << fatal;
+                result.ToPublicApi(heap, output);
+            }
+            expect(output.ApplicationParameters->Count == 1u) << fatal;
+            expect(std::wstring(output.ApplicationParameters->Items[0].Value) == L"current");
+            auto const & exported = *static_cast<FABRIC_APPLICATION_QUERY_RESULT_ITEM_EX1 *>(output.Reserved);
+            expect(exported.UpgradeParameters->Count == 2u) << fatal;
+            auto const items = exported.UpgradeParameters->Items;
+            expect(std::wstring(items[0].Value) == L"new");
+            expect(std::wstring(items[1].Name) == L"Port");
+            expect(std::wstring(items[1].Value) == L"8080");
+
+            upgrade.Items = nullptr;
+            expect(ApplicationQueryResult().FromPublicApi(input).IsError(Common::ErrorCodeValue::ArgumentNull));
+            ex1.UpgradeParameters = nullptr;
+            expect(ApplicationQueryResult().FromPublicApi(input).IsSuccess());
+        };
+
+        "PublicApiList/EmptyParameterLists"_test = []
+        {
+            Common::ScopedHeap heap;
+            FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM type{};
+            ApplicationTypeQueryResult().ToPublicApi(heap, type);
+            expect(type.DefaultParameters != nullptr) << fatal;
+            expect(type.DefaultParameters->Count == 0u);
+
+            FABRIC_APPLICATION_UPGRADE_DESCRIPTION upgrade{};
+            ApplicationUpgradeDescriptionWrapper().ToPublicApi(heap, upgrade);
+            expect(upgrade.ApplicationParameters == nullptr);
+
+            QueryArgumentMap args;
+            FABRIC_STRING_PAIR_LIST pairs{};
+            args.Insert(L"Name", L"app");
+            args.ToPublicApi(heap, pairs);
+            expect(pairs.Count == 1u) << fatal;
+            expect(std::wstring(pairs.Items[0].Name) == L"Name");
+            args.Erase(L"Name");
+            args.ToPublicApi(heap, pairs);
+            expect(pairs.Count == 0u);
+            expect(pairs.Items == nullptr);
         };
 
         "PublicApiList/ServiceGroupMembersAndMetrics"_test = []
