@@ -233,112 +233,44 @@ class KBlockFileStandard : public KBlockFile {
             std::int64_t* _GetEndOfFile;
         };
 
-        class TransferStandard : public TransferContext {
+        class TransferStandard final : public TransferContext {
 
             K_FORCE_SHARED(TransferStandard);
 
-            public:
+            void OnStart() override;
+            void OnCancel() override;
+            void OnReuse() override;
+            ktl::StatusCode CheckAlignment() const;
 
-                void InitializeForTransfer(KBlockFileStandard& file, IoPriority priority, TransferType type,
-                    std::uint64_t offset, void* buffer, std::uint32_t length,
-                    std::optional<std::uint64_t> copyTarget = {});
-                void InitializeForTransfer(KBlockFileStandard& file, IoPriority priority, TransferType type,
-                    std::uint64_t offset, KIoBuffer& buffer, std::optional<std::uint64_t> copyTarget = {});
+            friend class KBlockFileStandard;
 
-            private:
+            KListEntry ListEntry;
+            KBlockFileStandard::SPtr _File;
+            IoPriority _Priority = eBackground;
+            TransferType _TransferType = eRead;
+            bool _IsCopy = false;
+            bool _InQueue = false;
+            std::uint64_t _Offset = 0;
+            std::uint64_t _TargetOffset = 0;
+            void* _Buffer = nullptr;
+            std::uint32_t _Length = 0;
+            KIoBuffer::SPtr _IoBuffer;
+            std::uint32_t _RefCount = 0;
+            ktl::StatusCode _Status = ktl::status::success;
 
-                void
-                Zero(
-                    );
-
-                void
-                Cleanup(
-                    );
-
-                ktl::StatusCode
-                Initialize(
-                    );
-
-                void
-                OnStart(
-                    );
-
-                void
-                OnCancel(
-                    );
-
-                void
-                OnReuse(
-                    );
-
-                ktl::StatusCode
-                CheckAlignment(
-                    );
-
-                friend class KBlockFileStandard;
-
-                KListEntry ListEntry;
-                                
-                KBlockFileStandard::SPtr _File;
-                IoPriority _Priority;
-                TransferType _TransferType;
-                bool _IsCopy;
-                bool _InQueue;
-                std::uint64_t _Offset;
-                std::uint64_t _TargetOffset;
-                void* _Buffer;
-                std::uint32_t _Length;
-                KIoBuffer::SPtr _IoBuffer;
-                std::uint32_t _RefCount;
-                ktl::StatusCode _Status;
-
-                KInstrumentedOperation _InstrumentedOperation;
+            KInstrumentedOperation _InstrumentedOperation;
         };
 
-        class FlushStandard : public FlushContext {
+        class FlushStandard final : public FlushContext {
 
             K_FORCE_SHARED(FlushStandard);
 
-            FlushStandard(
-                /* [in] */ KBlockFileStandard& File
-                );
+            void OnStart() override;
+            void OnReuse() override { _File.Reset(); }
+            static void OnFlushComplete(void* context, ktl::StatusCode status);
 
-            public:
-
-                void
-                InitializeForFlush(
-                    /* [in][out] */ KBlockFileStandard& File
-                    );
-
-            private:
-
-                void
-                Zero(
-                    );
-
-                void
-                Cleanup(
-                    );
-
-                ktl::StatusCode
-                Initialize(
-                    /* [in] */ KBlockFileStandard& File
-                    );
-
-                void
-                OnStart(
-                    );
-
-                void
-                OnReuse(
-                    );
-
-                static void OnFlushComplete(void* context, ktl::StatusCode status);
-
-                friend class KBlockFileStandard;
-
-                KBlockFileStandard::SPtr _File;
-
+            friend class KBlockFileStandard;
+            KBlockFileStandard::SPtr _File;
         };
 
         class TrimStandard : public TrimContext, public KThreadPool::WorkItem {
@@ -648,7 +580,7 @@ class KBlockFileStandard : public KBlockFile {
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ TransferContext* Async
-            );
+            ) override;
 
         ktl::StatusCode
         Copy(
@@ -661,7 +593,7 @@ class KBlockFileStandard : public KBlockFile {
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ TransferContext* Async
-            );
+            ) override;
 
         ktl::StatusCode
         Copy(
@@ -773,6 +705,34 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
     private:
+
+        struct TransferBuffer {
+            TransferBuffer(void* data, std::uint32_t length) : Data(data), Length(length) {}
+            TransferBuffer(KIoBuffer& segments) : Length(segments.QuerySize()), Segments(&segments) {}
+
+            void* Data = nullptr;
+            std::uint32_t Length;
+            KIoBuffer* Segments = nullptr;
+        };
+
+        struct TransferRequest {
+            IoPriority Priority;
+            TransferType Type;
+            std::uint64_t Offset;
+            TransferBuffer Buffer;
+            std::optional<std::uint64_t> CopyTarget = {};
+        };
+
+        template<class Context, class Base>
+        ktl::StatusCode PrepareContext(Base* reuse, bool requiresWrite, KSharedPtr<Context>& context);
+        ktl::StatusCode PrepareTransfer(const TransferRequest& request, TransferContext* reuse,
+                                        TransferStandard::SPtr& context);
+        ktl::StatusCode StartTransfer(const TransferRequest& request, KAsyncContextBase::CompletionCallback completion,
+                                      KAsyncContextBase* parent, TransferContext* reuse);
+#if defined(K_UseResumable)
+        Awaitable<ktl::StatusCode> StartTransferAsync(TransferRequest request, KAsyncContextBase* parent,
+                                                       TransferContext* reuse);
+#endif
 
         // A packet can batch adjacent transfers, and a transfer can span packets.
         // Each packet holds one reference per transfer, not one per buffer.
@@ -1774,922 +1734,172 @@ NTSTATUS
 }
 #endif
 
-ktl::StatusCode
-KBlockFileStandard::AllocateTransfer(
-    /* [out] */ TransferContext::SPtr& Async,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine allocates a transfer context.
-
-Arguments:
-
-    Async           - Returns the newly allocated transfer context.
-
-    AllocationTag   - Supplies the allocation tag.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::AllocateTransfer(TransferContext::SPtr& async, std::uint32_t allocationTag)
 {
-    TransferStandard* transfer;
-    ktl::StatusCode status;
-
-    transfer = _new(AllocationTag, GetThisAllocator()) TransferStandard;
-
-    if (!transfer) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = transfer->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(transfer);
-        return status;
-    }
-
-    Async = transfer;
-
+    auto transfer = _new(allocationTag, GetThisAllocator()) TransferStandard;
+    if (!transfer) { return ktl::status::insufficient_resources; }
+    async = transfer;
     return ktl::status::success;
 }
-
-ktl::StatusCode
-KBlockFileStandard::Transfer(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
 
-/*++
-
-Routine Description:
-
-    This routine will start a new transfer.
-
-Arguments:
-
-    Priority    - Supplies the IO priority.
-
-    Type        - Supplies whether this is a write or a read.
-
-    Offset      - Supplies the byte offset of the IO.
-
-    Buffer      - Supplies the buffer.
-
-    Length      - Supplies the length.
-
-    Completion  - Supplies the completion routine.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+template<class Context, class Base>
+ktl::StatusCode KBlockFileStandard::PrepareContext(Base* reuse, bool requiresWrite, KSharedPtr<Context>& context)
 {
-    ktl::StatusCode status;
+    if (_IsReadOnlyFile && requiresWrite) { return ktl::status::access_denied; }
+    if (reuse)
+    {
+        context = static_cast<Context*>(reuse);
+        if (context->Status() != K_STATUS_NOT_STARTED) { context->Reuse(); }
+    }
+    else
+    {
+        context = _new(KTL_TAG_FILE, GetThisAllocator()) Context;
+        if (!context) { return ktl::status::insufficient_resources; }
+    }
 
-    status = Transfer(Priority,
-                      KBlockFile::SystemIoPriorityHint::eNotDefined,
-                      Type,
-                      Offset,
-                      Buffer,
-                      Length,
-                      Completion,
-                      ParentAsync,
-                      Async);
-    return(status);
+    context->_File = this;
+    return ktl::status::success;
 }
 
-ktl::StatusCode
-KBlockFileStandard::Transfer(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start a new transfer.
-
-Arguments:
-
-    Priority    - Supplies the IO priority.
-
-    Type        - Supplies whether this is a write or a read.
-
-    Offset      - Supplies the byte offset of the IO.
-
-    Buffer      - Supplies the buffer.
-
-    Length      - Supplies the length.
-
-    Completion  - Supplies the completion routine.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::PrepareTransfer(const TransferRequest& request, TransferContext* reuse,
+                                                    TransferStandard::SPtr& context)
 {
-    TransferStandard* context;
-    ktl::StatusCode status;
+    auto status = PrepareContext(reuse, request.Type == eWrite || request.CopyTarget, context);
+    if (!ktl::status::succeeded(status)) { return status; }
 
-    if ((_IsReadOnlyFile) &&
-        (Type == KBlockFile::TransferType::eWrite))
-    {
-        return(ktl::status::access_denied);
-    }
-            
-    if (Async) {
-        context = (TransferStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TransferStandard;
-    }
+    context->_Priority = request.Priority;
+    context->_TransferType = request.Type;
+    context->_Offset = request.Offset;
+    context->_IsCopy = request.CopyTarget.has_value();
+    context->_TargetOffset = request.CopyTarget.value_or(0);
+    context->_Buffer = request.Buffer.Data;
+    context->_Length = request.Buffer.Length;
+    context->_IoBuffer = request.Buffer.Segments;
+    context->_InstrumentedOperation.SetInstrumentedComponent(*_InstrumentedComponent);
+    auto bytes = static_cast<std::int64_t>(request.Buffer.Length);
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(request.CopyTarget ? 2 * bytes : bytes);
+    return ktl::status::success;
+}
 
-    if (!context) {
-        KInvariant(false);
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        
-        KInvariant(status != ktl::status::insufficient_resources);
-        
-        return status;
-    }
-
-    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(Length);
-
-    context->InitializeForTransfer(*this, Priority, Type, Offset, Buffer, Length);
-
-    context->Start(ParentAsync, Completion);
-
+ktl::StatusCode KBlockFileStandard::StartTransfer(const TransferRequest& request,
+    KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent, TransferContext* reuse)
+{
+    TransferStandard::SPtr context;
+    auto status = PrepareTransfer(request, reuse, context);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::TransferAsync(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-    /* [in][optional] */ TransferContext* Async = NULL
-)
+Awaitable<ktl::StatusCode> KBlockFileStandard::StartTransferAsync(TransferRequest request,
+    KAsyncContextBase* parent, TransferContext* reuse)
 {
-    ktl::StatusCode status;
     TransferStandard::SPtr context;
-
-    if (Async) {
-        context = (TransferStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TransferStandard;
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(Length);
-
-    context->InitializeForTransfer(*this, Priority, Type, Offset, Buffer, Length);
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return{ status };
-    }
-
-    status = co_await *awaiter;
-    co_return status;
-}
-#endif
-
-#if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::TransferAsync(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in] */ KIoBuffer& IoBuffer,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-    /* [in][optional] */ TransferContext* Async = NULL
-)
-{
-    ktl::StatusCode status;
-    TransferStandard::SPtr context;
-
-    if ((_IsReadOnlyFile) &&
-        (Type == KBlockFile::TransferType::eWrite))
-    {
-        co_return ktl::status::access_denied;
-    }
-            
-    if (Async) {
-        context = (TransferStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TransferStandard;
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(IoBuffer.QuerySize());
-
-    context->InitializeForTransfer(*this, Priority, Type, Offset, IoBuffer);
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return{ status };
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    auto status = PrepareTransfer(request, reuse, context);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 #endif
 
-ktl::StatusCode
-KBlockFileStandard::Transfer(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in] */ KIoBuffer& IoBuffer,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start a new transfer.
-
-Arguments:
-
-    Priority    - Supplies the IO priority.
-
-    Type        - Supplies whether this is a write or a read.
-
-    Offset      - Supplies the byte offset of the IO.
-
-    IoBuffer    - Supplies the IO buffer.
-
-    Completion  - Supplies the completion routine.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, TransferType type, std::uint64_t offset,
+    void* buffer, std::uint32_t length, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, TransferContext* reuse)
 {
-    ktl::StatusCode status;
-
-    status = Transfer(Priority,
-                      KBlockFile::SystemIoPriorityHint::eNotDefined,
-                      Type,
-                      Offset,
-                      IoBuffer,
-                      Completion,
-                      ParentAsync,
-                      Async);
-
-    return(status);
+    return StartTransfer({priority, type, offset, {buffer, length}}, completion, parent, reuse);
 }
-ktl::StatusCode
-KBlockFileStandard::Transfer(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in] */ KIoBuffer& IoBuffer,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
 
-/*++
-
-Routine Description:
-
-    This routine will start a new transfer.
-
-Arguments:
-
-    Priority    - Supplies the IO priority.
-
-    IoPriorityHint - Supplies the system IO priority hint
-
-    Type        - Supplies whether this is a write or a read.
-
-    Offset      - Supplies the byte offset of the IO.
-
-    IoBuffer    - Supplies the IO buffer.
-
-    Completion  - Supplies the completion routine.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, SystemIoPriorityHint, TransferType type,
+    std::uint64_t offset, void* buffer, std::uint32_t length, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, TransferContext* reuse)
 {
-    TransferStandard* context;
-    ktl::StatusCode status;
+    return Transfer(priority, type, offset, buffer, length, completion, parent, reuse);
+}
 
-    if ((_IsReadOnlyFile) &&
-        (Type == KBlockFile::TransferType::eWrite))
-    {
-        return(ktl::status::access_denied);
-    }
-                
-    if (Async) {
-        context = (TransferStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TransferStandard;
-    }
+#if defined(K_UseResumable)
+Awaitable<ktl::StatusCode> KBlockFileStandard::TransferAsync(IoPriority priority, SystemIoPriorityHint,
+    TransferType type, std::uint64_t offset, void* buffer, std::uint32_t length,
+    KAsyncContextBase* parent, TransferContext* reuse)
+{
+    return StartTransferAsync({priority, type, offset, {buffer, length}}, parent, reuse);
+}
 
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
+Awaitable<ktl::StatusCode> KBlockFileStandard::TransferAsync(IoPriority priority, SystemIoPriorityHint,
+    TransferType type, std::uint64_t offset, KIoBuffer& buffer, KAsyncContextBase* parent, TransferContext* reuse)
+{
+    return StartTransferAsync({priority, type, offset, buffer}, parent, reuse);
+}
+#endif
+
+ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, TransferType type, std::uint64_t offset,
+    KIoBuffer& buffer, KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent,
+    TransferContext* reuse)
+{
+    return StartTransfer({priority, type, offset, buffer}, completion, parent, reuse);
+}
 
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        return status;
-    }
-
-    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(IoBuffer.QuerySize());
-
-    context->InitializeForTransfer(*this, Priority, Type, Offset, IoBuffer);
-
-    context->Start(ParentAsync, Completion);
-
-    return ktl::status::pending;
+ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, SystemIoPriorityHint, TransferType type,
+    std::uint64_t offset, KIoBuffer& buffer, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, TransferContext* reuse)
+{
+    return Transfer(priority, type, offset, buffer, completion, parent, reuse);
 }
 
-ktl::StatusCode
-KBlockFileStandard::Copy(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ std::uint64_t SourceOffset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start a new copy operation.
-
-Arguments:
-
-    Priority        - Supplies the IO priority.
-
-    SourceOffset    - Supplies the source byte offset of the copy.
-
-    TargetOffset    - Supplies the target byte offset of the copy.
-
-    Buffer          - Supplies the buffer.
-
-    Length          - Supplies the length, in bytes, of the copy.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async           - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Copy(IoPriority priority, std::uint64_t source, std::uint64_t target,
+    void* buffer, std::uint32_t length, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, TransferContext* reuse)
 {
-    ktl::StatusCode status;
-
-    status = Copy(Priority,
-                  KBlockFile::SystemIoPriorityHint::eNotDefined,
-                  SourceOffset,
-                  TargetOffset,
-                  Buffer,
-                  Length,
-                  Completion,
-                  ParentAsync,
-                  Async);
-
-    return(status);
+    return StartTransfer({priority, eRead, source, {buffer, length}, target}, completion, parent, reuse);
 }
-ktl::StatusCode
-KBlockFileStandard::Copy(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint,
-    /* [in] */ std::uint64_t SourceOffset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
 
-/*++
-
-Routine Description:
-
-    This routine will start a new copy operation.
-
-Arguments:
-
-    Priority        - Supplies the IO priority.
-
-    IoPriorityHint  - Supplies the system IO priority hint
-
-    SourceOffset    - Supplies the source byte offset of the copy.
-
-    TargetOffset    - Supplies the target byte offset of the copy.
-
-    Buffer          - Supplies the buffer.
-
-    Length          - Supplies the length, in bytes, of the copy.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async           - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Copy(IoPriority priority, SystemIoPriorityHint, std::uint64_t source,
+    std::uint64_t target, void* buffer, std::uint32_t length, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, TransferContext* reuse)
 {
-    TransferStandard* context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        return(ktl::status::access_denied);
-    }
-                
-    if (Async) {
-        context = (TransferStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TransferStandard;
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        return status;
-    }
-
-    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(2*Length);
-
-    context->InitializeForTransfer(*this, Priority, eRead, SourceOffset, Buffer, Length, TargetOffset);
-
-    context->Start(ParentAsync, Completion);
-
-    return ktl::status::pending;
+    return Copy(priority, source, target, buffer, length, completion, parent, reuse);
 }
 
-ktl::StatusCode
-KBlockFileStandard::Copy(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ std::uint64_t SourceOffset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in] */ KIoBuffer& IoBuffer,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start a new copy operation.
-
-Arguments:
-
-    Priority        - Supplies the IO priority.
-
-    SourceOffset    - Supplies the source byte offset of the copy.
-
-    TargetOffset    - Supplies the target byte offset of the copy.
-
-    IoBuffer        - Supplies the IO buffer.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async           - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Copy(IoPriority priority, std::uint64_t source, std::uint64_t target,
+    KIoBuffer& buffer, KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent,
+    TransferContext* reuse)
 {
-    ktl::StatusCode status;
-
-    status = Copy(Priority,
-                  KBlockFile::SystemIoPriorityHint::eNotDefined,
-                  SourceOffset,
-                  TargetOffset,
-                  IoBuffer,
-                  Completion,
-                  ParentAsync,
-                  Async);
-
-    return(status);
+    return StartTransfer({priority, eRead, source, buffer, target}, completion, parent, reuse);
 }
 
-ktl::StatusCode
-KBlockFileStandard::Copy(
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint,
-    /* [in] */ std::uint64_t SourceOffset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in] */ KIoBuffer& IoBuffer,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TransferContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start a new copy operation.
-
-Arguments:
-
-    Priority        - Supplies the IO priority.
-
-    IoPriorityHint  - Supplies the system IO priority hint
-
-    SourceOffset    - Supplies the source byte offset of the copy.
-
-    TargetOffset    - Supplies the target byte offset of the copy.
-
-    IoBuffer        - Supplies the IO buffer.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async           - Supplies, optionally, a previously allocated async to use for this transfer request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Copy(IoPriority priority, SystemIoPriorityHint, std::uint64_t source,
+    std::uint64_t target, KIoBuffer& buffer, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, TransferContext* reuse)
 {
-    TransferStandard* context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        return(ktl::status::access_denied);
-    }
-                
-    if (Async) {
-        context = (TransferStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TransferStandard;
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        return status;
-    }
-
-    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(2*IoBuffer.QuerySize());
-
-    context->InitializeForTransfer(*this, Priority, eRead, SourceOffset, IoBuffer, TargetOffset);
-
-    context->Start(ParentAsync, Completion);
-
-    return ktl::status::pending;
+    return Copy(priority, source, target, buffer, completion, parent, reuse);
 }
 
-ktl::StatusCode
-KBlockFileStandard::AllocateFlush(
-    /* [out] */ FlushContext::SPtr& Async,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine allocates a new flush context.
-
-Arguments:
-
-    Async           - Returns the newly allocated flush context.
-
-    AllocationTag   - Supplies the allocation tag.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::AllocateFlush(FlushContext::SPtr& async, std::uint32_t allocationTag)
 {
-    FlushStandard* flush;
-    ktl::StatusCode status;
-
-    flush = _new(AllocationTag, GetThisAllocator()) FlushStandard(*this);
-
-    if (!flush) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = flush->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(flush);
-        return status;
-    }
-
-    Async = flush;
-
+    auto flush = _new(allocationTag, GetThisAllocator()) FlushStandard;
+    if (!flush) { return ktl::status::insufficient_resources; }
+    async = flush;
     return ktl::status::success;
 }
-
-
-ktl::StatusCode
-KBlockFileStandard::Flush(
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ FlushContext* Async
-    )
 
-/*++
-
-Routine Description:
-
-    This routine will start an asynchronous flush operation.
-
-Arguments:
-
-    Completion  - Supplies the completion to be called once the flush is complete.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this flush request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Flush(KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, FlushContext* reuse)
 {
-    FlushStandard* context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        return(ktl::status::access_denied);
-    }
-                
-    if (Async) {
-        context = (FlushStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) FlushStandard(*this);
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        return status;
-    }
-
-    context->InitializeForFlush(*this);
-
-    context->Start(ParentAsync, Completion);
-
+    FlushStandard::SPtr context;
+    auto status = PrepareContext(reuse, true, context);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<ktl::StatusCode>
-KBlockFileStandard::FlushAsync(
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ FlushContext* Async
-    )
+ktl::Awaitable<ktl::StatusCode> KBlockFileStandard::FlushAsync(KAsyncContextBase* parent, FlushContext* reuse)
 {
-    FlushStandard* context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        co_return ktl::status::access_denied;
-    }
-                
-    if (Async) {
-        context = (FlushStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) FlushStandard(*this);
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        co_return status;
-    }
-
-    context->InitializeForFlush(*this);
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    FlushStandard::SPtr context;
+    auto status = PrepareContext(reuse, true, context);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 #endif
 
@@ -2786,7 +1996,7 @@ Return Value:
     {
         return(ktl::status::access_denied);
     }
-                
+
     TrimStandard::SPtr context;
     ktl::StatusCode status;
 
@@ -3673,247 +2883,60 @@ KBlockFileStandard::EndOfFileStandard::Execute()
 }
 
 
-KBlockFileStandard::TransferStandard::~TransferStandard(
-    )
+KBlockFileStandard::TransferStandard::TransferStandard() = default;
+KBlockFileStandard::TransferStandard::~TransferStandard() = default;
+
+void KBlockFileStandard::TransferStandard::OnStart()
 {
-    Cleanup();
-}
-
-
-KBlockFileStandard::TransferStandard::TransferStandard(
-    ) 
-{
-    Zero();
-    SetConstructorStatus(Initialize());
-}
-
-void
-KBlockFileStandard::TransferStandard::InitializeForTransfer(KBlockFileStandard& file, IoPriority priority,
-    TransferType type, std::uint64_t offset, void* buffer, std::uint32_t length,
-    std::optional<std::uint64_t> copyTarget)
-{
-    _File = &file;
-    _Priority = priority;
-    _TransferType = type;
-    _IsCopy = copyTarget.has_value();
-    _InQueue = false;
-    _Offset = offset;
-    _TargetOffset = copyTarget.value_or(0);
-    _Buffer = buffer;
-    _Length = length;
-    _IoBuffer = nullptr;
-    _RefCount = 0;
-    _Status = ktl::status::success;
-    _InstrumentedOperation.SetInstrumentedComponent(*file._InstrumentedComponent);
-}
-
-void
-KBlockFileStandard::TransferStandard::InitializeForTransfer(KBlockFileStandard& file, IoPriority priority,
-    TransferType type, std::uint64_t offset, KIoBuffer& buffer, std::optional<std::uint64_t> copyTarget)
-{
-    InitializeForTransfer(file, priority, type, offset, nullptr, buffer.QuerySize(), copyTarget);
-    _IoBuffer = &buffer;
-}
-
-void
-KBlockFileStandard::TransferStandard::Zero(
-    )
-{
-    _Priority = eBackground;
-    _TransferType = eRead;
-    _IsCopy = false;
-    _InQueue = false;
-    _Offset = 0;
-    _TargetOffset = 0;
-    _Buffer = NULL;
-    _Length = 0;
-    _RefCount = 0;
-    _Status = ktl::status::success;
-}
-
-void
-KBlockFileStandard::TransferStandard::Cleanup(
-    )
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::TransferStandard::Initialize(
-    )
-{
-    return ktl::status::success;
-}
-
-void
-KBlockFileStandard::TransferStandard::OnStart(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine starts off a transfer.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    ktl::StatusCode status;
-
-    _InstrumentedOperation.BeginOperation();    
-    
     if (DisableDiskIo) {
         Complete(ktl::status::no_such_device);
         return;
     }
 
-    //
-    // Validate that the request is properly aligned.
-    //
-
-    status = CheckAlignment();
-
+    auto status = CheckAlignment();
     if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, (std::uint64_t)_File, 0);
         Complete(status);
         return;
     }
 
+    _InstrumentedOperation.BeginOperation();
     std::unique_lock lock(_File->_QueueLock);
-
-    //
-    // Take this request and put it at the end of the line.
-    //
-
-    if (_Priority == eBackground) {
-        _File->_Background.Queue.AppendTail(this);
-    } else {
-        _File->_Foreground.Queue.AppendTail(this);
-    }
-
-    KInvariant(!this->_InQueue);
-    this->_InQueue = true;
-
+    auto& queue = _Priority == eBackground ? _File->_Background : _File->_Foreground;
+    queue.Queue.AppendTail(this);
+    _InQueue = true;
     _File->DispatchIoPackets(std::move(lock));
 }
 
-void
-KBlockFileStandard::TransferStandard::OnCancel(
-    )
-
-/*++
-
-Routine Description:
-
-    Basic cancel support for transfer packets that are still in the queue.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+void KBlockFileStandard::TransferStandard::OnCancel()
 {
     std::unique_lock lock(_File->_QueueLock);
-
-    if (!_InQueue) {
-
-        //
-        // The request is already being processed by the file system.  Don't do anything with cancel but let the request
-        // complete normally instead.
-        //
-
+    // Once the first packet has been built, the transfer must drain normally.
+    if (!_InQueue)
+    {
         lock.unlock();
-
         KTraceCancelCalled(this, false, false, 0);
-
         return;
     }
-
-    //
-    // This transfer packet is in the queue, waiting to be processed.  Just cancel it now.
-    //
-
-    if (_Priority == eBackground) {
-        _File->_Background.Queue.Remove(this);
-    } else {
-        _File->_Foreground.Queue.Remove(this);
-    }
-
-    KInvariant(_InQueue);
+    auto& queue = _Priority == eBackground ? _File->_Background : _File->_Foreground;
+    queue.Queue.Remove(this);
     _InQueue = false;
-
     lock.unlock();
 
-    //
-    // Complete this request with STATUS_CANCELLED.
-    //
-
     KTraceCancelCalled(this, true, true, 0);
-
     Complete(ktl::status::cancelled);
 }
 
-void
-KBlockFileStandard::TransferStandard::OnReuse(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will free up resources held by this transfer packet.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+void KBlockFileStandard::TransferStandard::OnReuse()
 {
-    //
-    // Release references.
-    //
-
-    _File = NULL;
-    _IoBuffer = NULL;
+    KInvariant(!_InQueue && !_RefCount);
+    _File.Reset();
+    _IoBuffer.Reset();
+    _Buffer = nullptr;
+    _Status = ktl::status::success;
 }
 
-ktl::StatusCode
-KBlockFileStandard::TransferStandard::CheckAlignment(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine verifies that the offsets, length, and memory are all 'BlockSize' aligned.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::TransferStandard::CheckAlignment() const
 {
     if (!_Length || (!_Buffer && !_IoBuffer)) { return ktl::status::invalid_parameter; }
 
@@ -3936,64 +2959,14 @@ Return Value:
     return ktl::status::success;
 }
 
-KBlockFileStandard::FlushStandard::~FlushStandard(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::FlushStandard::FlushStandard(
-    /* [in] */ KBlockFileStandard& File
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(File));
-}
-
-void
-KBlockFileStandard::FlushStandard::InitializeForFlush(
-    /* [in][out] */ KBlockFileStandard& File
-    )
-{
-    _File = &File;
-}
-
-void
-KBlockFileStandard::FlushStandard::Zero(
-    )
-{
-}
-
-void
-KBlockFileStandard::FlushStandard::Cleanup(
-    )
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::FlushStandard::Initialize(
-    /* [in] */ KBlockFileStandard& File
-    )
-{
-    ktl::StatusCode status = ktl::status::success;
-
-    static_cast<void>(File);
-
-    return status;
-}
+KBlockFileStandard::FlushStandard::FlushStandard() = default;
+KBlockFileStandard::FlushStandard::~FlushStandard() = default;
 
 void
 KBlockFileStandard::FlushStandard::OnStart()
 {
     auto status = _File->_Backend.SubmitFlush(this, OnFlushComplete);
     if (status != ktl::status::pending) { Complete(status); }
-}
-
-void
-KBlockFileStandard::FlushStandard::OnReuse(
-    )
-{
-    _File = NULL;
 }
 
 void

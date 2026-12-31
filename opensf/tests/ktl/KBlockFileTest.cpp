@@ -110,6 +110,14 @@ static void CheckSplitTransfer(KAllocator& allocator, const fs::path& directory)
         return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type,
             0, *buffers, nullptr, context.RawPtr()));
     };
+    // Hold the copy in the queue, then reuse its context for coroutine reads and writes.
+    file->SetBackgroundQueueLength(0);
+    KSynchronizer cancelled;
+    KInvariant(file->Copy(File::eBackground, File::eLow, 0, block, first, block, cancelled,
+        nullptr, context.RawPtr()) == STATUS_PENDING);
+    KInvariant(context->Cancel());
+    KInvariant(cancelled.WaitForCompletion(5000) == STATUS_CANCELLED);
+
     // Empty requests must complete without occupying the head of the queue.
     KIoBuffer::SPtr empty;
     KInvariant(KIoBuffer::CreateEmpty(empty, allocator) == STATUS_SUCCESS);
@@ -182,6 +190,20 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(file->QueryFileSize() == 2 * block);
     KInvariant(SyncAwait(file->SetFileSizeAsync(block)) == STATUS_ACCESS_DENIED);
     KInvariant(SyncAwait(file->FlushAsync()) == STATUS_ACCESS_DENIED);
+    File::TransferContext::SPtr context;
+    KInvariant(file->AllocateTransfer(context) == STATUS_SUCCESS);
+    KIoBuffer::SPtr storage;
+    void* data;
+    KInvariant(KIoBuffer::CreateSimple(block, storage, data, allocator) == STATUS_SUCCESS);
+    KInvariant(file->Transfer(File::eForeground, File::eRead, 0, *storage, sync, nullptr,
+        context.RawPtr()) == STATUS_PENDING);
+    KInvariant(sync.WaitForCompletion(5000) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eWrite,
+        0, data, block, nullptr, context.RawPtr())) == STATUS_ACCESS_DENIED);
+    KInvariant(file->Copy(File::eForeground, block, 0, *storage, sync, nullptr,
+        context.RawPtr()) == STATUS_ACCESS_DENIED);
+    KInvariant(context->Status() == STATUS_SUCCESS);
+    context.Reset();
     file.Reset();
     KInvariant(open(File::eTruncateExisting) == STATUS_SUCCESS && fs::file_size(path) == 0);
 
