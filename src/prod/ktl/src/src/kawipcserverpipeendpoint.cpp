@@ -192,6 +192,10 @@ void KAWIpcServerPipeEndpoint::OnServiceOpen()
     auto status = _AcceptStopped.CreateWaitContext(GetThisAllocationTag(), GetThisAllocator(), _AcceptStoppedWait);
     if (ktl::status::succeeded(status))
     {
+        status = KTimer::Create(_AcceptRetry, GetThisAllocator(), GetThisAllocationTag());
+    }
+    if (ktl::status::succeeded(status))
+    {
         auto listener = opensf::os::ipc_socket::listen(_SocketAddress);
         if (listener)
         {
@@ -214,16 +218,47 @@ ktl::StatusCode KAWIpcServerPipeEndpoint::StartAccept()
         if (!_Stop.stop_possible()) { _Stop = std::stop_source{}; }
         KAWIpcServerPipeEndpoint::SPtr self = this;
         return service.async_accept(_Listener.Get(), [self](auto incoming) {
-            if (incoming) { self->ProcessIncomingConnection(*incoming); }
-            if (!self->_Stop.stop_requested())
+            if (incoming)
             {
-                auto status = incoming ? self->StartAccept() : ktl::ipc::to_status(incoming.error());
-                if (ktl::status::succeeded(status)) { return; }
-                KTraceFailedAsyncRequest(status, self.RawPtr(), self->_SocketAddress, 0);
+                self->ProcessIncomingConnection(*incoming);
+                self->ContinueAccept(ktl::status::success);
             }
-            self->_AcceptStopped.SetEvent();
+            else
+            {
+                self->ContinueAccept(incoming.error() == std::errc::no_buffer_space
+                    ? ktl::status::insufficient_resources : ktl::ipc::to_status(incoming.error()));
+            }
         }, _Stop.get_token());
     });
+}
+
+void KAWIpcServerPipeEndpoint::ContinueAccept(ktl::StatusCode status)
+{
+    if (!_Stop.stop_requested() && ktl::status::succeeded(status))
+    {
+        status = StartAccept();
+        if (ktl::status::succeeded(status)) { return; }
+    }
+    if (!_Stop.stop_requested())
+    {
+        KTraceFailedAsyncRequest(status, this, _SocketAddress, 0);
+        if (status == ktl::status::insufficient_resources)
+        {
+            // Both accept4 and duplicating the listener to rearm can exhaust descriptors.
+            _AcceptRetry->Reuse();
+            _AcceptRetry->StartTimer(100, nullptr, CompletionCallback(this, &KAWIpcServerPipeEndpoint::OnAcceptRetry));
+            // Close may have tried to cancel before StartTimer made the timer pending.
+            if (_Stop.stop_requested()) { _AcceptRetry->Cancel(); }
+            return;
+        }
+    }
+    _AcceptStopped.SetEvent();
+}
+
+void KAWIpcServerPipeEndpoint::OnAcceptRetry(KAsyncContextBase*, KAsyncContextBase& timer)
+{
+    KAWIpcServerPipeEndpoint::SPtr self = this;
+    ContinueAccept(timer.Status());
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServerPipeEndpoint::CloseAsync()
@@ -262,6 +297,7 @@ Task KAWIpcServerPipeEndpoint::CloseTask()
     KAWIpcServerPipeEndpoint::SPtr thisPtr = this;
     
     _Stop.request_stop();
+    _AcceptRetry->Cancel();
     auto status = co_await _AcceptStoppedWait->StartWaitUntilSetAsync(nullptr);
     KInvariant(ktl::status::succeeded(status));
     KAWIpcServerPipe::CloseSocketHandleFd(_Listener);

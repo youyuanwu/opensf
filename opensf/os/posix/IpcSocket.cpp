@@ -72,6 +72,12 @@ namespace opensf::os::ipc_socket
                 return static_cast<int>(sent);
             }
 
+            // Legacy peers may attach data to SCM_RIGHTS. Report the bounded byte
+            // count, but only put the received descriptors in the caller's buffer.
+            std::byte payload[max_rights * sizeof(int)];
+            iovec data{payload, incoming.size()};
+            message.msg_iov = &data;
+            message.msg_iovlen = 1;
             message.msg_controllen = sizeof(control);
             auto received = ::recvmsg(fd, &message, MSG_DONTWAIT | MSG_CMSG_CLOEXEC);
             if (received < 0) return std::unexpected(errno_code());
@@ -79,7 +85,7 @@ namespace opensf::os::ipc_socket
             if (!header && !received && !(message.msg_flags & (MSG_TRUNC | MSG_CTRUNC)))
                 return std::unexpected(std::make_error_code(std::errc::broken_pipe));
             if (header && header->cmsg_level == SOL_SOCKET && header->cmsg_type == SCM_RIGHTS &&
-                header->cmsg_len == CMSG_LEN(incoming.size()) && !(message.msg_flags & (MSG_CTRUNC | MSG_TRUNC)) &&
+                header->cmsg_len == CMSG_LEN(incoming.size()) && !(message.msg_flags & MSG_CTRUNC) &&
                 !CMSG_NXTHDR(&message, header))
             {
                 std::memcpy(incoming.data(), CMSG_DATA(header), incoming.size());

@@ -73,6 +73,45 @@ int main()
         expect(!refused && refused.error() == std::errc::connection_refused);
     };
 
+    "RightsPacketsReportPayloadBytesAndDeliverDescriptors"_test = []
+    {
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        ipc::service service;
+        auto event = os::ipc_event::create().value();
+        for (std::size_t size : {1u, 4u, 8u})
+        {
+            alignas(cmsghdr) std::byte control[CMSG_SPACE(sizeof(int))]{};
+            std::byte payload[8]{};
+            iovec data{payload, size};
+            msghdr message{};
+            message.msg_iov = &data;
+            message.msg_iovlen = 1;
+            message.msg_control = control;
+            message.msg_controllen = sizeof(control);
+            auto header = CMSG_FIRSTHDR(&message);
+            header->cmsg_level = SOL_SOCKET;
+            header->cmsg_type = SCM_RIGHTS;
+            header->cmsg_len = CMSG_LEN(sizeof(int));
+            std::memcpy(CMSG_DATA(header), &event, sizeof(event));
+            expect(::sendmsg(pair[0], &message, 0) == static_cast<ssize_t>(size)) << fatal;
+
+            int received = -1;
+            auto result = submit([&](auto done) {
+                return service.async_receive(pair[1], std::as_writable_bytes(std::span(&received, 1)), true, done);
+            }).get();
+            expect(result == static_cast<int>(std::min(size, sizeof(int)))) << fatal;
+            expect(received >= 0 && received != event && (::fcntl(received, F_GETFD) & FD_CLOEXEC)) << fatal;
+            expect(!os::ipc_event::signal(received)) << fatal;
+            std::uint64_t counter{};
+            expect(::read(event, &counter, sizeof(counter)) == sizeof(counter) && counter == 1);
+            expect(!os::ipc_event::close(received));
+        }
+        expect(!os::ipc_event::close(event));
+        ipc::close(pair[0]);
+        ipc::close(pair[1]);
+    };
+
     "MismatchedRightsPacketReleasesReceivedDescriptors"_test = []
     {
         int pair[2], pipe[2];

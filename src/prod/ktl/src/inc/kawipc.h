@@ -495,6 +495,8 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
 
     private:
         ktl::StatusCode StartAccept();
+        void ContinueAccept(ktl::StatusCode status);
+        void OnAcceptRetry(KAsyncContextBase*, KAsyncContextBase& timer);
         ktl::Task CloseTask();
 
         ktl::Task ProcessIncomingConnection(
@@ -510,6 +512,7 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         std::uint64_t _SocketAddress;
         SOCKETHANDLEFD _Listener{0};
         std::stop_source _Stop{std::nostopstate};
+        KTimer::SPtr _AcceptRetry;
         KAsyncEvent _AcceptStopped;
         KAsyncEvent::WaitContext::SPtr _AcceptStoppedWait;
 };

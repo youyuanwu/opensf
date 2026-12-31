@@ -1,6 +1,7 @@
 #include <cerrno>
 #include <latch>
 #include <sched.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #include <ktl.h>
 #include <kawipc.h>
@@ -11,6 +12,22 @@ import std;
 static std::atomic<unsigned> failPin{0};
 static std::atomic<bool> largeMask{false};
 static constexpr unsigned highCpu = CPU_SETSIZE + 7;
+
+static std::atomic<unsigned> acceptFailures{0};
+static std::counting_semaphore<> failedAccepts{0};
+
+extern "C" int __real_accept4(int, sockaddr*, socklen_t*, int);
+extern "C" int __wrap_accept4(int fd, sockaddr* address, socklen_t* size, int flags)
+{
+    if (acceptFailures)
+    {
+        auto remaining = --acceptFailures;
+        failedAccepts.release();
+        errno = remaining ? ENOBUFS : EMFILE;
+        return -1;
+    }
+    return __real_accept4(fd, address, size, flags);
+}
 
 extern "C" int __real_sched_getaffinity(pid_t, std::size_t, cpu_set_t*);
 extern "C" int __wrap_sched_getaffinity(pid_t pid, std::size_t size, cpu_set_t* mask)
@@ -148,6 +165,7 @@ static void CheckIpcPipes()
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     auto address = (std::uint64_t{0x4b544c} << 32) | static_cast<unsigned>(getpid());
     KSharedPtr<Server> server = _new(KTL_TAG_TEST, allocator) Server();
+    acceptFailures = 2;
     KInvariant(ktl::SyncAwait(server->OpenAsync(address)) == STATUS_SUCCESS);
     KAWIpcClient::SPtr client;
     KInvariant(KAWIpcClient::Create(allocator, KTL_TAG_TEST, client) == STATUS_SUCCESS);
@@ -156,6 +174,7 @@ static void CheckIpcPipes()
     KInvariant(client->CreateClientServerConnection(connection) == STATUS_SUCCESS);
     KInvariant(ktl::SyncAwait(client->ConnectPipe(address, *connection)) == STATUS_SUCCESS);
     KInvariant(server->accepted.WaitUntilSet(5000));
+    KInvariant(failedAccepts.try_acquire() && failedAccepts.try_acquire());
     auto pipe = connection->GetClientPipe();
 
     KBuffer::SPtr out, in;
@@ -199,7 +218,10 @@ static void CheckIpcListenerShutdown()
     {
         KAWIpcServer::SPtr server;
         KInvariant(ktl::status::succeeded(KAWIpcServer::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, server)));
+        // Close during recovery, then reuse the address with a normal pending accept.
+        if (i == 0) { acceptFailures = 1; }
         KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->OpenAsync(address))));
+        if (i == 0) { KInvariant(failedAccepts.try_acquire_for(std::chrono::seconds(5))); }
         KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->CloseAsync())));
     }
 }

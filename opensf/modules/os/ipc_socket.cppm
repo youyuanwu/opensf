@@ -20,8 +20,8 @@ export namespace opensf::os::ipc_socket
         std::error_code async_accept(int listener, completion done, std::stop_token stop = {});
         std::error_code async_connect(std::uint64_t address, completion done, std::stop_token stop = {});
 
-        // Keep buffers and outgoing descriptors alive through completion. Descriptor-only
-        // packets transfer ownership of the received descriptors and have zero data bytes.
+        // Keep buffers and outgoing descriptors alive through completion. Descriptor receives
+        // return the payload byte count (capped at the buffer size), but store only descriptors.
         std::error_code async_send(int socket, std::span<std::byte const> data, bool descriptors,
             completion done, std::stop_token stop = {});
         std::error_code async_receive(int socket, std::span<std::byte> data, bool descriptors,

@@ -1366,8 +1366,10 @@ and drain outstanding waits.
 `ipc_socket::service` uses nonblocking `SOCK_SEQPACKET` sockets and Asio
 readiness waits. The abstract address includes the entire zero-padded
 `sockaddr_un`, with the native 64-bit identifier after the leading zero.
-One operation transfers one packet. Descriptor-only packets use `SCM_RIGHTS`
-with no payload, so a successful transfer reports zero bytes. Keep the
+One operation transfers one packet. KAWIpc sends `SCM_RIGHTS` without a
+payload, so a successful send reports zero bytes. For peers that attach a
+payload, receive reports the byte count capped at the descriptor buffer
+size, discards the payload and returns only descriptors in the buffer. Keep the
 buffer and outgoing descriptors alive until completion. The receiver owns
 the new close-on-exec descriptors; the backend closes them if the packet
 does not match the requested count. Cancel an operation via its stop token,
@@ -2152,8 +2154,10 @@ partial startup. `std::call_once` makes concurrent callers wait for the same shu
 KAWIpc ring waiters share one process-lifetime `ipc_event::service` rather
 than starting a thread per wait. `OnCancel` requests stop without signaling
 the peer. KAWIpc socket operations share a separate `ipc_socket::service`.
-The listener cancels and drains its pending accept before releasing the
-address and draining client connections. DNS joins its event loop before
+The listener retries temporary resource exhaustion after 100 ms without
+blocking the socket service. Shutdown cancels and drains the pending accept
+or retry before releasing the address and draining client connections.
+DNS joins its event loop before
 releasing its descriptors.
 Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
