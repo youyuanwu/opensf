@@ -304,7 +304,7 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
     vector<Common::Win32ULong> segmentSizes;
     vector<Common::Win32ULong> bufferCounts(1, bufferCount);
 
-    for (Common::Win32ULong i = 0; i < bufferCount; ++i)
+    for (std::uint32_t i = 0; i < bufferCount; ++i)
     {
         buffers.push_back(Common::const_buffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
         segmentSizes.push_back(replicaBuffers[i].BufferSize);
@@ -362,7 +362,7 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
     if (enableReplicationOperationHeaderInBody)
     {
         ASSERT_IF(replicationOperationBodyHeaderBuffer == nullptr, "replication operation header buffer cannot be null");
-        message->Headers.Add(ReplicationOperationBodyHeader(static_cast<Common::Win32ULong>(replicationOperationBodyHeaderBuffer->size())));
+        message->Headers.Add(ReplicationOperationBodyHeader(static_cast<std::uint32_t>(replicationOperationBodyHeaderBuffer->size())));
     }
     else
     {
@@ -393,7 +393,7 @@ bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
         }
         if (msgBuffers.size() > 0)
         {
-            Common::Win32ULong remainingBytes = bodyHeader.ReplicationOperationBodyHeaderSize;
+            std::uint32_t remainingBytes = bodyHeader.ReplicationOperationBodyHeaderSize;
             while (remainingBytes > 0 && msgBuffers.size() > 0)
             {
                 auto const bufferSize = msgBuffers[0].size();
@@ -402,7 +402,7 @@ bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
                 {
                     bodyHeaderBytes.insert(bodyHeaderBytes.end(), msgBuffers[0].cbegin(), msgBuffers[0].cend());
                     msgBuffers.erase(msgBuffers.begin());
-                    remainingBytes -= static_cast<Common::Win32ULong>(bufferSize);
+                    remainingBytes -= static_cast<std::uint32_t>(bufferSize);
                 }
                 else
                 {
@@ -582,7 +582,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
 
             vector<Common::const_buffer> buffers;
 
-            for (Common::Win32ULong i = 0; i < bufferCount; ++i)
+            for (std::uint32_t i = 0; i < bufferCount; ++i)
             {
                 buffers.push_back(Common::const_buffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
                 segmentSizes.push_back(replicaBuffers[i].BufferSize);
@@ -643,7 +643,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
         {
             sequenceNumber = operation->SequenceNumber;
 
-            for (Common::Win32ULong i = 0; i < bufferCount; ++i)
+            for (std::uint32_t i = 0; i < bufferCount; ++i)
             {
                 buffers.push_back(Common::const_buffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
                 segmentSizes.push_back(replicaBuffers[i].BufferSize);
@@ -698,7 +698,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
     message->Headers.Add(MessageIdHeader());
 
     ASSERT_IF(copyOperationHeaderInBodyBuffer == nullptr, "copy operation header buffer cannot be null");
-    message->Headers.Add(ReplicationOperationBodyHeader(static_cast<Common::Win32ULong>(copyOperationHeaderInBodyBuffer->size())));
+    message->Headers.Add(ReplicationOperationBodyHeader(static_cast<std::uint32_t>(copyOperationHeaderInBodyBuffer->size())));
 
     return move(message);
 }

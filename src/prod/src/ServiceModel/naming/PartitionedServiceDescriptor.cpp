@@ -1210,8 +1210,8 @@ namespace Naming
         //
         // TargetReplicaSize is a overloaded member used for both stateless and stateful services.
         //
-        Common::Win32Long targetReplicaSize = psdWrapper.TargetReplicaSetSize;
-        Common::Win32Long minReplicaSetSize = psdWrapper.MinReplicaSetSize;
+        std::int32_t targetReplicaSize = psdWrapper.TargetReplicaSetSize;
+        std::int32_t minReplicaSetSize = psdWrapper.MinReplicaSetSize;
         if (psdWrapper.ServiceKind == FABRIC_SERVICE_KIND_STATELESS)
         {
             targetReplicaSize = psdWrapper.InstanceCount;
@@ -1385,7 +1385,7 @@ namespace Naming
                 Trace.WriteWarning(TraceComponent, "Invalid NULL parameter: Service correlations");
                 return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
             }
-            for (Common::Win32ULong i = 0; i < stateless->CorrelationCount; i++)
+            for (std::uint32_t i = 0; i < stateless->CorrelationCount; i++)
             {
                 wstring correlationServiceName;
                 hr = StringUtility::LpcwstrToWstring(stateless->Correlations[i].ServiceName, true /*acceptNull*/, 0, CommonConfig::GetConfig().get_MaxNamingUriLength(), correlationServiceName);
@@ -1420,7 +1420,7 @@ namespace Naming
                 return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
             }
 
-            for (Common::Win32ULong i = 0; i < stateless->MetricCount; i++)
+            for (std::uint32_t i = 0; i < stateless->MetricCount; i++)
             {
                 wstring metricsName;
                 hr = StringUtility::LpcwstrToWstring(stateless->Metrics[i].Name, true /*acceptNull*/, metricsName);
@@ -1458,7 +1458,7 @@ namespace Naming
                     return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
                 }
 
-                for (Common::Win32ULong i = 0; i < pList->PolicyCount; i++)
+                for (std::uint32_t i = 0; i < pList->PolicyCount; i++)
                 {
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -1513,7 +1513,7 @@ namespace Naming
                 return TraceAndGetErrorDetails(ErrorCodeValue::InvalidServiceScalingPolicy, wformatString(GET_NS_RC(ScalingPolicy_Scaling_Count), statelessEx4->ScalingPolicyCount));
             }
 
-            for (Common::Win32ULong i = 0; i < statelessEx4->ScalingPolicyCount; i++)
+            for (std::uint32_t i = 0; i < statelessEx4->ScalingPolicyCount; i++)
             {
                 Reliability::ServiceScalingPolicyDescription scalingDescription;
                 auto scalingError = scalingDescription.FromPublicApi(statelessEx4->ServiceScalingPolicies[i]);
@@ -1554,7 +1554,7 @@ namespace Naming
                     Trace.WriteWarning(TraceComponent, "Invalid NULL parameter: Service correlations");
                     return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
                 }
-                for(Common::Win32ULong i = 0; i < stateful->CorrelationCount; i++)
+                for(std::uint32_t i = 0; i < stateful->CorrelationCount; i++)
                 {
                     wstring correlationServiceName;
                     hr = StringUtility::LpcwstrToWstring(stateful->Correlations[i].ServiceName, true /*acceptNull*/, 0, CommonConfig::GetConfig().get_MaxNamingUriLength(), correlationServiceName);
@@ -1589,7 +1589,7 @@ namespace Naming
                     return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
                 }
 
-                for(Common::Win32ULong i = 0; i < stateful->MetricCount; i++)
+                for(std::uint32_t i = 0; i < stateful->MetricCount; i++)
                 {
                     wstring metricsName;
                     hr = StringUtility::LpcwstrToWstring(stateful->Metrics[i].Name, true /*acceptNull*/, metricsName);
@@ -1628,7 +1628,7 @@ namespace Naming
                         return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
                     }
 
-                    for (Common::Win32ULong i = 0; i < pList->PolicyCount; i++)
+                    for (std::uint32_t i = 0; i < pList->PolicyCount; i++)
                     {
                         std::wstring domainName;
                         FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -1713,7 +1713,7 @@ namespace Naming
                     return TraceAndGetErrorDetails(ErrorCodeValue::InvalidServiceScalingPolicy, wformatString(GET_NS_RC(ScalingPolicy_Scaling_Count), statefulEx4->ScalingPolicyCount));
                 }
 
-                for (Common::Win32ULong i = 0; i < statefulEx4->ScalingPolicyCount; i++)
+                for (std::uint32_t i = 0; i < statefulEx4->ScalingPolicyCount; i++)
                 {
                     Reliability::ServiceScalingPolicyDescription scalingDescription;
                     auto scalingError = scalingDescription.FromPublicApi(statefulEx4->ServiceScalingPolicies[i]);

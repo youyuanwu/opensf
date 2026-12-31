@@ -19,6 +19,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.records;
 
 using namespace Common;
 using namespace Transport;
@@ -28,7 +29,7 @@ static const StringLiteral TraceType("Security");
 static const Common::Global<wstring> HostSpnPrefix = Common::make_global<wstring>(WINDOWS_FABRIC_SPN_PREFIX);
 
 bool TransportSecurity::AssignAdminRoleToLocalUser = true;
-Common::Win32ULong TransportSecurity::credentialRefreshCount_ = 0;
+std::uint32_t TransportSecurity::credentialRefreshCount_ = 0;
 
 TransportSecurity::TransportSecurity(bool isClientOnly)
     : initialized_(false)
@@ -38,7 +39,7 @@ TransportSecurity::TransportSecurity(bool isClientOnly)
     , messageBodyProtectionLevel_(ProtectionLevel::None)
     , authenticationData_(nullptr)
     , sessionExpirationEnabled_(true)
-    , localTokenHandle_(opensf::abi::InvalidHandle)
+    , localTokenHandle_(opensf::win32::InvalidHandleValue)
     , runningAsMachineAccount_(false)
     , shouldWaitForAuthStatus_(false)
 {
@@ -54,7 +55,7 @@ TransportSecurity::~TransportSecurity()
 #endif
 }
 
-Common::Win32ULong TransportSecurity::GetCredentialRefreshCount()
+std::uint32_t TransportSecurity::GetCredentialRefreshCount()
 {
     return credentialRefreshCount_;
 }
@@ -237,17 +238,17 @@ bool TransportSecurity::IsClientOnly() const
     return isClientOnly_;
 }
 
-Common::Win32ULong TransportSecurity::MaxIncomingFrameSize() const
+std::uint32_t TransportSecurity::MaxIncomingFrameSize() const
 {
     return maxIncomingFrameSize_;
 }
 
-Common::Win32ULong TransportSecurity::MaxOutgoingFrameSize() const
+std::uint32_t TransportSecurity::MaxOutgoingFrameSize() const
 {
     return maxOutgoingFrameSize_;
 }
 
-Common::Win32ULong TransportSecurity::GetInternalMaxFrameSize(Common::Win32ULong value)
+std::uint32_t TransportSecurity::GetInternalMaxFrameSize(std::uint32_t value)
 {
     if (value == 0)
     {
@@ -259,16 +260,16 @@ Common::Win32ULong TransportSecurity::GetInternalMaxFrameSize(Common::Win32ULong
         return value + sizeof(TcpFrameHeader) + MessageHeaders::SizeLimitStatic() + 8*1024 /* body overhead */;
     }
 
-    return value + sizeof(TcpFrameHeader) + MessageHeaders::SizeLimitStatic() + (Common::Win32ULong)(value * 0.05 /* body overhead */);
+    return value + sizeof(TcpFrameHeader) + MessageHeaders::SizeLimitStatic() + static_cast<std::uint32_t>(value * 0.05 /* body overhead */);
 }
 
-void TransportSecurity::SetMaxIncomingFrameSize(Common::Win32ULong value)
+void TransportSecurity::SetMaxIncomingFrameSize(std::uint32_t value)
 {
     maxIncomingFrameSize_ = GetInternalMaxFrameSize(value);
     WriteInfo(TraceType, "SetMaxIncomingFrameSize: input = {0}, internal = {1}", value, maxIncomingFrameSize_);
 }
 
-void TransportSecurity::SetMaxOutgoingFrameSize(Common::Win32ULong value)
+void TransportSecurity::SetMaxOutgoingFrameSize(std::uint32_t value)
 {
     maxOutgoingFrameSize_ = GetInternalMaxFrameSize(value);
     WriteInfo(TraceType, "SetMaxOutgoingFrameSize: input = {0}, internal = {1}", value, maxOutgoingFrameSize_);

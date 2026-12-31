@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -20,11 +22,11 @@ namespace Management
             ChaosScheduleTimeUtc(ChaosScheduleTimeUtc && other) = default;
             ChaosScheduleTimeUtc & operator = (ChaosScheduleTimeUtc && other) = default;
 
-            __declspec(property(get = get_Hour)) Common::Win32ULong const & Hour;
-            Common::Win32ULong const & get_Hour() const { return hour_; }
+            __declspec(property(get = get_Hour)) std::uint32_t const & Hour;
+            std::uint32_t const & get_Hour() const { return hour_; }
 
-            __declspec(property(get = get_Minute)) Common::Win32ULong const & Minute;
-            Common::Win32ULong const & get_Minute() const { return minute_; }
+            __declspec(property(get = get_Minute)) std::uint32_t const & Minute;
+            std::uint32_t const & get_Minute() const { return minute_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_TIME_UTC const &);
             Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_SCHEDULE_TIME_UTC &) const;
@@ -40,8 +42,8 @@ namespace Management
 
         private:
 
-            Common::Win32ULong hour_;
-            Common::Win32ULong minute_;
+            std::uint32_t hour_;
+            std::uint32_t minute_;
         };
     }
 }

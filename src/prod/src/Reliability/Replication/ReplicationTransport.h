@@ -52,8 +52,8 @@ namespace Reliability
                 }
             }
 
-            __declspec(property(put=set_MaxPendingUnsentBytes)) Common::Win32ULong MaxPendingUnsentBytes;
-            void set_MaxPendingUnsentBytes(Common::Win32ULong value)
+            __declspec(property(put=set_MaxPendingUnsentBytes)) std::uint32_t MaxPendingUnsentBytes;
+            void set_MaxPendingUnsentBytes(std::uint32_t value)
             {
                 // We want to maintain increasing value setting, but also ensure once its set to 
                 // max, we dont change it again

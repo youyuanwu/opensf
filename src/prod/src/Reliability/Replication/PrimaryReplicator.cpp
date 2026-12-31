@@ -352,9 +352,9 @@ ErrorCode PrimaryReplicator::GetCatchUpCapability(
 // ******* UpdateCatchUpConfiguration *******
 ErrorCode PrimaryReplicator::UpdateCatchUpReplicaSetConfiguration(
     ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-    Common::Win32ULong previousWriteQuorum,
+    std::uint32_t previousWriteQuorum,
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    Common::Win32ULong currentWriteQuorum)
+    std::uint32_t currentWriteQuorum)
 {
     ReplicatorEventSource::Events->PrimaryUpdateCatchUpConfig(
         partitionId_,
@@ -441,7 +441,7 @@ ErrorCode PrimaryReplicator::EndWaitForCatchUpQuorum(AsyncOperationSPtr const & 
 // ******* UpdateCurrentReplicaSetConfiguration *******
 ErrorCode PrimaryReplicator::UpdateCurrentReplicaSetConfiguration(
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    Common::Win32ULong currentWriteQuorum)
+    std::uint32_t currentWriteQuorum)
 {
     ReplicatorEventSource::Events->PrimaryUpdateCurrentConfig(
         partitionId_,

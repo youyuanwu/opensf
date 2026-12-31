@@ -10,6 +10,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.security;
 
 using namespace std;
 using namespace Common;
@@ -516,7 +517,7 @@ Common::ErrorCode CertificateAclingManager::SetCertificateAcls(
         findType,
         userNames,
         targetSids,
-        opensf::abi::FileAllAccess,
+        opensf::win32::FileAllAccess,
         Common::TimeSpan::FromMinutes(1));
 #else
     error = SecurityUtility::SetCertificateAcls(

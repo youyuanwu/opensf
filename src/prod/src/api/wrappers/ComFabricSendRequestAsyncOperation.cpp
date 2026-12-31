@@ -16,6 +16,7 @@ module;
 module opensf.api.communication;
 
 import std;
+import opensf.win32.errors;
 
 namespace Api
 {
@@ -80,7 +81,7 @@ HRESULT ComFabricSendRequestAsyncOperation::Initialize(
     HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
     if (FAILED(hr)) { return hr; }
 
-    if (timeoutInMilliSeconds == opensf::abi::Infinite)
+    if (timeoutInMilliSeconds == opensf::win32::Infinite)
     {
         timeout_ = TimeSpan::MaxValue;
     }

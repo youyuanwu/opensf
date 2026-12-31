@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -124,9 +126,9 @@ namespace Reliability
             // replicas except the current one.
             Common::ErrorCode UpdateCatchUpReplicaSetConfiguration(
                 ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-                Common::Win32ULong previousWriteQuorum,
+                std::uint32_t previousWriteQuorum,
                 ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-                Common::Win32ULong currentWriteQuorum);
+                std::uint32_t currentWriteQuorum);
 
             // Wait for catchup to be done - either full or quorum.
             // Quorum: After a reconfiguration, 
@@ -142,7 +144,7 @@ namespace Reliability
 
             Common::ErrorCode UpdateCurrentReplicaSetConfiguration(
                 ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-                Common::Win32ULong currentWriteQuorum);
+                std::uint32_t currentWriteQuorum);
 
             // Build an idle replica.
             // The replica is a new one, that doesn't exist in a 

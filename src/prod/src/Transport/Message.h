@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <typeinfo>
@@ -86,7 +87,7 @@ namespace Transport
         __declspec(property(get=get_Actor)) Actor::Enum Actor;
         __declspec(property(get=get_MessageId)) Transport::MessageId const & MessageId;
         __declspec(property(get=get_RelatesTo)) Transport::MessageId const & RelatesTo;
-        __declspec(property(get=get_RetryCount)) Common::Win32Long const & RetryCount;
+        __declspec(property(get=get_RetryCount)) std::int32_t const & RetryCount;
         __declspec(property(get=get_ExpectsReply)) bool ExpectsReply;
         __declspec(property(get=get_Idempotent, put=set_Idempotent)) bool Idempotent;
         __declspec(property(get=get_HighPriority)) bool HighPriority;
@@ -99,7 +100,7 @@ namespace Transport
         Actor::Enum get_Actor() const;
         Transport::MessageId const & get_MessageId() const;
         Transport::MessageId const & get_RelatesTo() const;
-        Common::Win32Long const & get_RetryCount() const;
+        std::int32_t const & get_RetryCount() const;
         bool get_ExpectsReply() const;
         bool get_Idempotent() const { return headers_.Idempotent; }
         void set_Idempotent(bool value) { headers_.Idempotent = value; }
@@ -278,7 +279,7 @@ namespace Transport
             BufferIterator begin();
             BufferIterator end();
             size_t size();
-            void AddBuffer(void const *buffer, Common::Win32ULong size);
+            void AddBuffer(void const *buffer, std::uint32_t size);
             void UpdateBufferList(BodyBuffers && other);
             void PrepareForSend();
             std::vector<Common::const_buffer> const & GetBuffers() const;

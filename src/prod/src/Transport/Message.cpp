@@ -262,7 +262,7 @@ Transport::MessageId const & Message::get_RelatesTo() const
     return headers_.RelatesTo;
 }
 
-Common::Win32Long const & Message::get_RetryCount() const
+std::int32_t const & Message::get_RetryCount() const
 {
     return headers_.RetryCount;
 }
@@ -488,7 +488,7 @@ Message::BodyBuffers::BodyBuffers(size_t reserveCount) : state_(nullptr), totalS
     buffers_.reserve(reserveCount);
 }
 
-void Message::BodyBuffers::AddBuffer(void const *buffer, Common::Win32ULong size)
+void Message::BodyBuffers::AddBuffer(void const *buffer, std::uint32_t size)
 {
     Invariant(buffers_.size() < buffers_.capacity());
     totalSize_ += size;

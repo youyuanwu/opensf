@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -65,7 +64,7 @@ Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(/* [in] */ FABRIC
     if(appDesc.ApplicationParameters != nullptr)
     {
         size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
-        for(Common::Win32ULong i = 0; i < appDesc.ApplicationParameters->Count; i++)
+        for(std::uint32_t i = 0; i < appDesc.ApplicationParameters->Count; i++)
         {
             wstring name;
             error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationParameters->Items[i].Name, false, name);

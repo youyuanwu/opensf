@@ -16,6 +16,7 @@ module;
 #endif
 
 export module opensf.hosting.accounts;
+import opensf.win32.security;
 
 export namespace Common
 {
@@ -61,12 +62,12 @@ export namespace Hosting2
 
     inline Common::ErrorCode EnsureRequestorPrivilege()
     {
-        return Common::SecurityUtility::EnsurePrivilege(opensf::abi::DebugPrivilege);
+        return Common::SecurityUtility::EnsurePrivilege(opensf::win32::DebugPrivilege);
     }
 
     inline Common::ErrorCode CreateRequestorToken(Common::Handle const & process, Common::AccessTokenSPtr & token)
     {
-        return Common::AccessToken::CreateProcessToken(process.Value, opensf::abi::ReadControl | opensf::abi::WriteDac | opensf::abi::TokenDuplicate, token);
+        return Common::AccessToken::CreateProcessToken(process.Value, opensf::win32::ReadControl | opensf::win32::WriteDac | opensf::win32::TokenDuplicate, token);
     }
 
     inline Common::ErrorCode CreateBuiltinSid(

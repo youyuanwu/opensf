@@ -32,6 +32,8 @@
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.win32.errors;
+import opensf.win32.security;
 
 using namespace std;
 using namespace Common;
@@ -3105,7 +3107,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
     }
 
     WriteTrace(
-        (exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == opensf::abi::ControlCError || exitCode == opensf::abi::ControlCStatus) ? LogLevel::Info : LogLevel::Warning,
+        (exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == opensf::win32::ControlCExit || exitCode == opensf::abi::ControlCStatus) ? LogLevel::Info : LogLevel::Warning,
         TraceType_ActivationManager,
         Root.TraceId,
         "Application service {0} with processId {1} for parent process {2} terminated with exit code {3}",
@@ -3114,7 +3116,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
         parentId,
         exitCode);
 
-    if (!(exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == opensf::abi::ControlCError))
+    if (!(exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == opensf::win32::ControlCExit))
     {
         hostingTrace.ProcessUnexpectedTermination(parentId, appServiceId, exitCode, Path::GetFileName(exePath.c_str()), processId, startTime);
     }
@@ -5524,7 +5526,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(winfabAdmin, opensf::abi::GenericAll));
+    principalPermissions.push_back(make_pair(winfabAdmin, opensf::win32::GenericAll));
 
     SidSPtr allowedUsr;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAllowedUsersGroupName, allowedUsr);
@@ -5538,7 +5540,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(allowedUsr, (opensf::abi::GenericRead | opensf::abi::GenericExecute)));
+    principalPermissions.push_back(make_pair(allowedUsr, (opensf::win32::GenericRead | opensf::win32::GenericExecute)));
 
     SidSPtr system;
     error = BufferedSid::CreateSPtr(WinLocalSystemSid, system);
@@ -5552,7 +5554,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(system, opensf::abi::GenericAll));
+    principalPermissions.push_back(make_pair(system, opensf::win32::GenericAll));
 
     SidSPtr ba;
     error = BufferedSid::CreateSPtr(WinBuiltinAdministratorsSid, ba);
@@ -5566,7 +5568,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(ba, opensf::abi::GenericAll));
+    principalPermissions.push_back(make_pair(ba, opensf::win32::GenericAll));
 
     TimeSpan timeout = TimeSpan::FromTicks(request.TimeoutInTicks);
 
@@ -5854,11 +5856,11 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
     for (auto iter = request.Sids.begin(); iter != request.Sids.end(); ++iter)
     {
         string access;
-        if (request.AccessMask & opensf::abi::GenericRead)
+        if (request.AccessMask & opensf::win32::GenericRead)
             access += "rx";
-        if (request.AccessMask & opensf::abi::GenericWrite)
+        if (request.AccessMask & opensf::win32::GenericWrite)
             access += "w";
-        if (request.AccessMask & opensf::abi::GenericAll)
+        if (request.AccessMask & opensf::win32::GenericAll)
             access = "rwx";
 
         string modifier(" -m \"");
@@ -5882,13 +5884,13 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
         }
         else
         {
-            if (sid->GetSubAuthority(0) == opensf::abi::UserDomainId)
+            if (sid->GetSubAuthority(0) == opensf::win32::UserDomainId)
             {
                 auto id = sid->GetSubAuthority(1);
                 modifier += "u:" + std::to_string(id) + ":" + access;
                 modifier += ",d:u:" + std::to_string(id) + ":" + access;
             }
-            else if (sid->GetSubAuthority(0) == opensf::abi::GroupDomainId)
+            else if (sid->GetSubAuthority(0) == opensf::win32::GroupDomainId)
             {
                 auto id = sid->GetSubAuthority(1);
                 modifier += "g:" + std::to_string(id) + ":" + access;
@@ -5918,12 +5920,12 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
         }
         else if (!sid->IsAnonymous())
         {
-            if (sid->GetSubAuthority(0) == opensf::abi::GroupDomainId)
+            if (sid->GetSubAuthority(0) == opensf::win32::GroupDomainId)
             {
                 auto id = sid->GetSubAuthority(1);
                 cmd = string("chown -R :") + std::to_string(id) + " " + dir + " > /dev/null 2>&1";
                 system(cmd.c_str());
-                if (request.AccessMask & opensf::abi::GenericAll) {
+                if (request.AccessMask & opensf::win32::GenericAll) {
                     cmd = string("chmod g+rwx ") + dir + " > /dev/null 2>&1";
                 }
                 else {
@@ -6314,7 +6316,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLCertificateFromDataPackage
     error = SecurityUtility::OverwriteFileAcl(
         sidVector,
         destinationPath,
-        opensf::abi::GenericRead | opensf::abi::GenericWrite,
+        opensf::win32::GenericRead | opensf::win32::GenericWrite,
         TimeSpan::MaxValue);
 
     if (!error.IsSuccess())
@@ -6403,7 +6405,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
     error = SecurityUtility::OverwriteFileAcl(
         sidVector,
         destinationPath,
-        opensf::abi::GenericRead | opensf::abi::GenericWrite,
+        opensf::win32::GenericRead | opensf::win32::GenericWrite,
         TimeSpan::MaxValue);
     if (!error.IsSuccess())
     {

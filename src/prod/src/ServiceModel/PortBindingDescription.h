@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // <PortBinding> element.
@@ -31,7 +33,7 @@ namespace ServiceModel
         FABRIC_FIELDS_02(ContainerPort, EndpointResourceRef);
 
     public:
-        Common::Win32ULong ContainerPort;
+        std::uint32_t ContainerPort;
         std::wstring EndpointResourceRef;
 
     private:

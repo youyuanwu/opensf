@@ -14,6 +14,7 @@ module;
 #include "Hosting2/ComGuestServiceReplica.h"
 
 export module opensf.hosting.com;
+import opensf.win32.errors;
 
 export using ::CreateServiceGroupFactoryBuilder;
 export using ::GUID;
@@ -60,7 +61,7 @@ export namespace ServiceModel
 
 export namespace Hosting2
 {
-    inline constexpr auto InfiniteComTimeout = opensf::abi::Infinite;
+    inline constexpr auto InfiniteComTimeout = opensf::win32::Infinite;
     inline const auto StatelessGroupFactoryId = opensf::abi::StatelessGroupFactoryId;
     inline const auto StatefulGroupFactoryId = opensf::abi::StatefulGroupFactoryId;
 

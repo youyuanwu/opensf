@@ -11,7 +11,7 @@ namespace Hosting2
 {
     namespace ContainerEventType
     {
-        enum Enum : Common::Win32ULong
+        enum Enum : std::uint32_t
         {
             None = 0,
             Stop = 1,
@@ -51,8 +51,8 @@ namespace Hosting2
         __declspec(property(get = get_IsHealthEvent)) bool IsHealthEvent;
         bool get_IsHealthEvent() const { return (eventType_ == ContainerEventType::Health); }
 
-        __declspec(property(get = get_ExitCode)) Common::Win32ULong ExitCode;
-        Common::Win32ULong get_ExitCode() const { return exitCode_; }
+        __declspec(property(get = get_ExitCode)) std::uint32_t ExitCode;
+        std::uint32_t get_ExitCode() const { return exitCode_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -67,7 +67,7 @@ namespace Hosting2
         std::int64_t timeStampInSeconds_;
         
         bool isHealthy_; // Applies to health event.
-        Common::Win32ULong exitCode_; // Applies for die event.
+        std::uint32_t exitCode_; // Applies for die event.
     };
 }
 

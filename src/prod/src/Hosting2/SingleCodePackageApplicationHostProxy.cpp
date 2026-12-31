@@ -1049,7 +1049,7 @@ private:
 
     void FinishActivateProcess(AsyncOperationSPtr const & operation)
     {
-        Win32ULong processId;
+        std::uint32_t processId;
         auto error = owner_.Hosting.ApplicationHostManagerObj->FabricActivator->EndActivateProcess(operation, processId);
         WriteTrace(
             error.ToLogLevel(),
@@ -1639,7 +1639,7 @@ void SingleCodePackageApplicationHostProxy::OnApplicationHostRegistered()
     // NO-OP
 }
 
-void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
+void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(std::uint32_t exitCode)
 {
     this->exitCode_.store(exitCode);
 

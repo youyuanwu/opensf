@@ -9,6 +9,7 @@ import std;
 import opensf.asio;
 import opensf.common.components;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace std;
 using namespace Common;
@@ -200,7 +201,7 @@ ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr
         }
     }
 
-    auto error = ErrorCode::FromWin32Error(opensf::abi::SocketInvalidArgument);
+    auto error = ErrorCode::FromWin32Error(opensf::win32::SocketInvalidArgument);
     WriteError(NIMNetworkAllocationPoolProvider, "GetScalarFromIpAddress: could not convert IP string: [{0}], error: {1}",
         ipStr, error);
     return error;

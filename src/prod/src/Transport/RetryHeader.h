@@ -5,17 +5,19 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class RetryHeader : public MessageHeader<MessageHeaderId::Retry>, public Serialization::FabricSerializable
     {
     public:
         RetryHeader() : retryCount_(0) { }
-        RetryHeader(Common::Win32Long retryCount) : retryCount_(retryCount) { }
+        RetryHeader(std::int32_t retryCount) : retryCount_(retryCount) { }
 
-        __declspec(property(get=get_RetryCount)) Common::Win32Long const & RetryCount;
+        __declspec(property(get=get_RetryCount)) std::int32_t const & RetryCount;
 
-        Common::Win32Long const & get_RetryCount() const { return retryCount_; }
+        std::int32_t const & get_RetryCount() const { return retryCount_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
         {
@@ -24,6 +26,6 @@ namespace Transport
 
         FABRIC_FIELDS_01(retryCount_);
     private:
-        Common::Win32Long retryCount_;
+        std::int32_t retryCount_;
     };
 }

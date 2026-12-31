@@ -54,11 +54,6 @@ export using ::IFabricSecurityCredentialsResult;
 export using ::IID_IFabricConfigurationPackage2;
 export using ::CERT_ALT_NAME_ENTRY;
 
-export namespace opensf::abi
-{
-    inline constexpr auto DnsAltName = opensf::win32::DnsName;
-}
-
 export namespace Common
 {
     using ::Common::BufferedSid;

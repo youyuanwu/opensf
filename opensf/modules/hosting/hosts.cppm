@@ -39,6 +39,8 @@ module;
 #include "Hosting2/RuntimeSharingHelper.h"
 
 export module opensf.hosting.hosts;
+import opensf.win32.records;
+import opensf.win32.security;
 
 export using ::KtlSystem;
 export using ::IID_IFabricCodePackageActivator;
@@ -278,14 +280,14 @@ export namespace Hosting2
 
     inline bool IsValidLeaseHandle(NodeLeaseHandle handle)
     {
-        return handle != nullptr && handle != opensf::abi::InvalidHandle;
+        return handle != nullptr && handle != opensf::win32::InvalidHandleValue;
     }
 
     inline Common::ErrorCode GrantProcessSynchronization(Common::SidSPtr const & sid)
     {
         return Common::SecurityUtility::UpdateProcessAcl(
             Common::ProcessHandle(reinterpret_cast<HANDLE>(static_cast<std::intptr_t>(::getpid())), false),
-            sid, opensf::abi::Synchronize);
+            sid, opensf::win32::Synchronize);
     }
 
     inline KtlSystem * CreateHostKtlSystem()

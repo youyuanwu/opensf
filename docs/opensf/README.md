@@ -1328,6 +1328,13 @@ error codes. `opensf::win32::FromWin32` and `FromNt` preserve the SDK's
 HRESULT encodings. Use `Common::NtStatusInterop`
 for KTL status conversions.
 
+Import Win32 constants directly from `opensf.win32.errors`, `.records`,
+`.security` or `.certificates` rather than copying them into `opensf::abi`.
+Similar names do not imply the same encoding: `opensf::abi::Pending` is
+`STATUS_PENDING`, while `opensf::win32::Pending` is `E_PENDING`.
+Use `opensf::win32::InvalidHandleValue` for the handle sentinel and
+`opensf::win32::InvalidHandle` for the error code.
+
 Header-based adapters use `Common/ComContracts.h` for async callbacks,
 contexts and string results. Module consumers that need the internal
 string-map or last-error interfaces import `opensf.fabriccommon.internal`
@@ -1401,6 +1408,11 @@ IDs, message indexes and rollout counters, and `std::int64_t` for LSNs.
 Include `<cstdint>` in headers or use `import std;` in implementations.
 Use `std::uintptr_t` for pointer-sized integers. `check_modules.py` rejects
 dependencies on the retired `Common/IntegerTypes.h` alias header.
+
+Keep transport retry counts signed (`std::int32_t`) and frame sizes,
+replication queue limits and health counters unsigned (`std::uint32_t`).
+Use the SDK type at the call boundary, for example `Common::Win32ULong`
+for a buffer count passed by pointer to `IFabricOperation::GetData`.
 
 For implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from

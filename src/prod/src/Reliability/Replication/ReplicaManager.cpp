@@ -259,7 +259,7 @@ public:
     // A replica is considered slow if its ack duration is greater than 2*StdDev + Mean of other replicas in the quorum
     static ReplicationSessionSPtr GetSlowestReplicaIfPresent(
         ReplicationSessionVector const & replicas,
-        Common::Win32ULong writeQuorum,
+        std::uint32_t writeQuorum,
         StandardDeviation & avgDuration)
     {
         auto receiveAckDurationSorted = AscendingSortAckDuration(replicas, true /*useReceiveAck*/);
@@ -354,7 +354,7 @@ public:
     static void GetReplicasProgress(
         FABRIC_SEQUENCE_NUMBER completedLsn,
         ReplicationSessionVector const & replicas,
-        Common::Win32ULong writeQuorum,
+        std::uint32_t writeQuorum,
         ReplicationEndpointId const & description,
         /* [out] */ FABRIC_SEQUENCE_NUMBER & committedLSN,
         /* [out] */ FABRIC_SEQUENCE_NUMBER & allAckedLSN,
@@ -1248,9 +1248,9 @@ bool ReplicaManager::GetPendingOperationsCallerHoldsLock(
 
 ErrorCode ReplicaManager::UpdateConfiguration(
     ReplicaInformationVector const & previousReplicas, 
-    Common::Win32ULong previousWriteQuorum,
+    std::uint32_t previousWriteQuorum,
     ReplicaInformationVector const & currentReplicas, 
-    Common::Win32ULong currentWriteQuorum,
+    std::uint32_t currentWriteQuorum,
     bool updatingCatchUpReplicaSetConfiguration,
     bool testOnly)
 {
@@ -1355,7 +1355,7 @@ ErrorCode ReplicaManager::UpdateConfiguration(
 
 bool ReplicaManager::HasEnoughReplicas(
     ReplicationSessionVector const & replicas, 
-    Common::Win32ULong writeQuorum)
+    std::uint32_t writeQuorum)
 {
     if (writeQuorum > 1)
     {
@@ -1417,7 +1417,7 @@ bool ReplicaManager::ValidateReplicas(
 }
 
 bool ReplicaManager::TryUpdateReplicasCallerHoldsLock(
-    Common::Win32ULong previousWriteQuorum,
+    std::uint32_t previousWriteQuorum,
     ReplicaInformationVector const & previousReplicas, 
     ReplicaInformationVector const & currentReplicas, 
     /* [out] */ ReplicationSessionPendingOperationsMap & secondariesWithPendingOps)

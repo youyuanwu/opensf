@@ -41,6 +41,7 @@ module;
 #include "OneboxHostingConfig.h"
 
 export module opensf.hosting.subsystem;
+import opensf.win32.security;
 
 export namespace Common
 {
@@ -196,10 +197,10 @@ export namespace Hosting2::OperationState
 
 export namespace Hosting2
 {
-    inline constexpr std::uint32_t GenericAllAccess = opensf::abi::GenericAll;
-    inline constexpr std::uint32_t ShareReadExecuteAccess = opensf::abi::GenericRead | opensf::abi::GenericExecute;
-    inline constexpr std::uint32_t FileReadAccess = opensf::abi::FileGenericRead;
-    inline constexpr std::uint32_t FileAllAccess = opensf::abi::FileAllAccess;
+    inline constexpr std::uint32_t GenericAllAccess = opensf::win32::GenericAll;
+    inline constexpr std::uint32_t ShareReadExecuteAccess = opensf::win32::GenericRead | opensf::win32::GenericExecute;
+    inline constexpr std::uint32_t FileReadAccess = opensf::win32::FileGenericRead;
+    inline constexpr std::uint32_t FileAllAccess = opensf::win32::FileAllAccess;
     inline constexpr auto AnonymousSidType = WELL_KNOWN_SID_TYPE::WinAnonymousSid;
     inline constexpr auto EveryoneSidType = WELL_KNOWN_SID_TYPE::WinWorldSid;
 

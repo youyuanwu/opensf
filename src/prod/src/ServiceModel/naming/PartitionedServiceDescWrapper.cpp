@@ -7,7 +7,6 @@
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "inc/resourceids.h"
 
@@ -53,18 +52,18 @@ PartitionedServiceDescWrapper::PartitionedServiceDescWrapper(
     std::int64_t lowKeyInt64,
     std::int64_t highKeyInt64,
     vector<wstring> const& partitionNames,
-    Common::Win32Long instanceCount,
-    Common::Win32Long targetReplicaSize,
-    Common::Win32Long minReplicaSize,
+    std::int32_t instanceCount,
+    std::int32_t targetReplicaSize,
+    std::int32_t minReplicaSize,
     bool hasPersistedState,
     wstring const& placementConstraints,
     vector<Reliability::ServiceCorrelationDescription> const& correlations,
     vector<Reliability::ServiceLoadMetricDescription> const& metrics,
     vector<ServicePlacementPolicyDescription> const& placementPolicies,
     FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS flags,
-    Common::Win32ULong replicaRestartWaitDurationSeconds,
-    Common::Win32ULong quorumLossWaitDurationSeconds,
-    Common::Win32ULong standByReplicaKeepDurationSeconds,
+    std::uint32_t replicaRestartWaitDurationSeconds,
+    std::uint32_t quorumLossWaitDurationSeconds,
+    std::uint32_t standByReplicaKeepDurationSeconds,
     FABRIC_MOVE_COST defaultMoveCost,
     ServicePackageActivationMode::Enum const servicePackageActivationMode,
     std::wstring const& serviceDnsName,

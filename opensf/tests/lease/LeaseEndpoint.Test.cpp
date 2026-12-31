@@ -3,6 +3,7 @@ import opensf.common.components;
 import opensf.node.services;
 import opensf.os.error;
 import boost.ut;
+import opensf.win32.errors;
 
 namespace
 {
@@ -24,7 +25,7 @@ namespace
             auto address = host + L"b:20018";
             bool ok = LeaseAgent::InitializeListenEndpoint(nullptr, address, endpoint);
             auto error = opensf::os::last_error();
-            expect(!ok && error == opensf::abi::ErrorInvalidParameter);
+            expect(!ok && error == opensf::win32::InvalidParameter);
         };
 
         "LeaseEndpoint/RejectsInvalidPortAndEmbeddedNull"_test = []
@@ -34,7 +35,7 @@ namespace
             {
                 bool ok = LeaseAgent::InitializeListenEndpoint(nullptr, address, endpoint);
                 auto error = opensf::os::last_error_code();
-                expect(!ok && error.value() == opensf::abi::ErrorInvalidParameter);
+                expect(!ok && error.value() == opensf::win32::InvalidParameter);
             }
         };
     };

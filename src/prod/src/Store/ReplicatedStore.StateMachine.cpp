@@ -370,7 +370,7 @@ namespace Store
         state_ = newState;
     }
 
-    Common::Win32Long ReplicatedStore::StateMachine::DecrementTransactionCount()
+    std::int32_t ReplicatedStore::StateMachine::DecrementTransactionCount()
     {
         --transactionCount_;
 

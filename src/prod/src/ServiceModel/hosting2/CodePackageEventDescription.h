@@ -11,7 +11,7 @@ namespace Hosting2
 {
     namespace CodePackageEventType
     {
-        enum Enum : Common::Win32ULong
+        enum Enum : std::uint32_t
         {
             Invalid = 0,
             StartFailed = 1,

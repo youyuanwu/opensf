@@ -25,6 +25,7 @@ import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.records;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -138,7 +139,7 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     while (++retryCount < retryMaxCount && !fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::None).IsSuccess())
     {
     }
-    expect(fileHandle.GetHandle() != opensf::abi::InvalidHandle) << fatal;
+    expect(fileHandle.GetHandle() != opensf::win32::InvalidHandleValue) << fatal;
 }
 
 void ProcessActivatorTest::ActivateTestProcess(

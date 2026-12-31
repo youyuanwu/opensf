@@ -8,6 +8,7 @@
 import std;
 import boost.ut;
 import opensf.common.components;
+import opensf.win32.errors;
 
 namespace
 {
@@ -37,7 +38,7 @@ namespace
             {
                 unsigned value = 42;
                 auto error = NIMIPv4AllocationPool::GetScalarFromIpAddress(text, value);
-                expect(error.IsWin32Error(opensf::abi::SocketInvalidArgument));
+                expect(error.IsWin32Error(opensf::win32::SocketInvalidArgument));
                 expect(eq(value, 42u));
             }
         };

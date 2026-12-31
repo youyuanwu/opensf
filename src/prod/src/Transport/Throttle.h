@@ -57,7 +57,7 @@ namespace Transport
         void GetMemorySize();
         void IncreaseMemoryThrottle(std::int64_t baseValue, std::int64_t upperLimit);
 
-        bool IsThreadThresholdExceeded(Common::Win32Long count);
+        bool IsThreadThresholdExceeded(std::int32_t count);
         bool IsMemoryThresholdExceeded();
 
         void ReloadThreadThrottle();
@@ -70,7 +70,7 @@ namespace Transport
         Common::ProcessInfo& processInfo_;
 #endif
 
-        Common::Win32Long threadThrottle_;
+        std::int32_t threadThrottle_;
         Common::StopwatchTime threadThrottleStartedTime_;
         Common::StopwatchTime memoryThrottleStartedTime_;
         Common::TimeSpan throttleTestAssertThreshold_;

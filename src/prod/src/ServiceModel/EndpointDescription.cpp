@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -180,7 +179,7 @@ void EndpointDescription::ReadFromXml(XmlReaderUPtr const & xmlReader)
 
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_Port))
     {
-        this->Port = xmlReader->ReadAttributeValueAs<Common::Win32ULong>(*SchemaNames::Attribute_Port);
+        this->Port = xmlReader->ReadAttributeValueAs<std::uint32_t>(*SchemaNames::Attribute_Port);
         this->ExplicitPortSpecified = true;
     }    
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_UriScheme))
@@ -383,8 +382,8 @@ bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointD
         endpointDescription.Protocol = ProtocolType::GetProtocolType(endpointDescriptionValues[1]);
         endpointDescription.Type = EndpointType::GetEndpointType(endpointDescriptionValues[2]); 
 
-        Common::Win32ULong port;
-        ASSERT_IFNOT(StringUtility::TryFromWString<Common::Win32ULong>(endpointDescriptionValues[3], port), "Could not parse port in EndpointDescription {0}", endpointDescriptionString);
+        std::uint32_t port;
+        ASSERT_IFNOT(StringUtility::TryFromWString<std::uint32_t>(endpointDescriptionValues[3], port), "Could not parse port in EndpointDescription {0}", endpointDescriptionString);
         
         endpointDescription.Port = port;
         endpointDescription.CertificateRef = endpointDescriptionValues[4];

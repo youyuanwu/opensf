@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ApplicationUpdateDescriptionWrapper : public Common::IFabricJsonSerializable, public Serialization::FabricSerializable
@@ -59,7 +61,7 @@ namespace ServiceModel
         FABRIC_FIELDS_06(flags_, applicationName_, removeApplicationCapacity_, minimumNodes_, maximumNodes_, metrics_)
 
     private:
-        Common::Win32Long flags_;
+        std::int32_t flags_;
         std::wstring applicationName_;
         bool removeApplicationCapacity_;
         unsigned int maximumNodes_;

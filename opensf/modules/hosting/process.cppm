@@ -12,6 +12,8 @@ namespace ServiceModel { struct DriverOptionDescription; }
 #include "Hosting2/ContainerConfigHelper.h"
 
 export module opensf.hosting.process;
+import opensf.win32.errors;
+import opensf.win32.security;
 
 export namespace Common
 {
@@ -36,18 +38,18 @@ export namespace Hosting2
     using ::Hosting2::ProcessConsoleRedirector;
 
     inline constexpr std::uint32_t ControlCExitCode = opensf::abi::ControlCStatus;
-    inline constexpr std::uint32_t ControlCErrorCode = opensf::abi::ControlCError;
+    inline constexpr std::uint32_t ControlCErrorCode = opensf::win32::ControlCExit;
 
     inline Common::ErrorCode OpenProcessForWait(
         std::uint32_t processId, Common::HandleUPtr & process, bool queryInformation = false)
     {
-        auto const access = opensf::abi::Synchronize | (queryInformation ? opensf::abi::ProcessQueryInformation : 0);
+        auto const access = opensf::win32::Synchronize | (queryInformation ? opensf::abi::ProcessQueryInformation : 0);
         return Common::ProcessUtility::OpenProcess(access, false, processId, process);
     }
 
     inline uid_t UserIdFromSid(Common::Sid const & sid)
     {
-        return sid.GetSubAuthority(opensf::abi::UserIdIndex);
+        return sid.GetSubAuthority(opensf::win32::UserIdIndex);
     }
 
     inline std::vector<std::string> SplitProcessArguments(std::string const & arguments)

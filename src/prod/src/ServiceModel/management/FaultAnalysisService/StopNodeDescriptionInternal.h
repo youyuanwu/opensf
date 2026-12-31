@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -21,11 +23,11 @@ namespace Management
 
             __declspec(property(get = get_NodeName)) std::wstring const & NodeName;
             __declspec(property(get = get_NodeInstanceId)) FABRIC_NODE_INSTANCE_ID NodeInstanceId;
-            __declspec(property(get = get_StopDurationInSeconds)) Common::Win32ULong StopDurationInSeconds;
+            __declspec(property(get = get_StopDurationInSeconds)) std::uint32_t StopDurationInSeconds;
 
             std::wstring const & get_NodeName() const { return nodeName_; }
             FABRIC_NODE_INSTANCE_ID get_NodeInstanceId() const { return instanceId_; }
-            Common::Win32ULong get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
+            std::uint32_t get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_STOP_NODE_DESCRIPTION_INTERNAL const &);
             void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_STOP_NODE_DESCRIPTION_INTERNAL &) const;
@@ -39,7 +41,7 @@ namespace Management
 
             std::wstring nodeName_;
             FABRIC_NODE_INSTANCE_ID instanceId_;
-            Common::Win32ULong stopDurationInSeconds_;
+            std::uint32_t stopDurationInSeconds_;
         };
     }
 }

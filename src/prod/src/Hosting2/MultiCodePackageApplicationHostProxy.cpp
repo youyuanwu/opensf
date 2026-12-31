@@ -13,7 +13,6 @@ module;
 #include "Common/EnvironmentMap.h"
 #include "Common/RootedObject.h"
 #include "Common/TraceTaskCodes.h"
-#include "Common/Win32Types.h"
 #include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Hosting.Protocol.h"
 
@@ -82,7 +81,7 @@ namespace Hosting2
         virtual bool HasHostedCodePackages() override;
 
         virtual void OnApplicationHostRegistered() override;
-        virtual void OnApplicationHostTerminated(Win32ULong exitCode) override;
+        virtual void OnApplicationHostTerminated(std::uint32_t exitCode) override;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) override;
 
@@ -375,7 +374,7 @@ private:
 
     void FinishActivateProcess(AsyncOperationSPtr const & operation)
     {
-        Win32ULong processId;
+        std::uint32_t processId;
         auto error = owner_.Hosting.ApplicationHostManagerObj->FabricActivator->EndActivateProcess(operation, processId);
         WriteTrace(
             error.ToLogLevel(),
@@ -408,7 +407,7 @@ private:
         }
     }
 
-    ErrorCode SetupAppHostMonitor(Win32ULong processId)
+    ErrorCode SetupAppHostMonitor(std::uint32_t processId)
     {
         if (!isContainerHost_)
         {
@@ -432,7 +431,7 @@ private:
                 auto hostMonitor = ProcessWait::CreateAndStart(
                     Handle(owner_.procHandle_->Value, Handle::DUPLICATE()),
                     processId,
-                    [&hosting, hostId](pid_t, ErrorCode const &, Win32ULong exitCode)
+                    [&hosting, hostId](pid_t, ErrorCode const &, std::uint32_t exitCode)
                 {
                     //LINUXTODO, what happens waitResult indicates wait failed?
                     hosting.ApplicationHostManagerObj->OnApplicationHostTerminated(ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), hostId, exitCode);
@@ -1087,7 +1086,7 @@ void MultiCodePackageApplicationHostProxy::OnApplicationHostRegistered()
         error);
 }
 
-void MultiCodePackageApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
+void MultiCodePackageApplicationHostProxy::OnApplicationHostTerminated(std::uint32_t exitCode)
 {
     this->exitCode_.store(exitCode);
     this->terminatedExternally_.store(true);

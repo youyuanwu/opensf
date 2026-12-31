@@ -44,6 +44,7 @@
 import std;
 import opensf.federation.events;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Federation;
 using namespace std;
@@ -148,7 +149,7 @@ protected:
 
         if (!errorCode.IsSuccess())
         {
-            if (errorCode.IsWin32Error(opensf::abi::ErrorRetry) && this->timeoutHelper_.GetRemainingTime() > config.LeaseDuration)
+            if (errorCode.IsWin32Error(opensf::win32::Retry) && this->timeoutHelper_.GetRemainingTime() > config.LeaseDuration)
             {
                 WriteWarning(TraceState, this->siteNode_.IdString, "Open SiteNode {0} with error code {1}, retry after {2}s, remaining time {3}s ",
                     this->siteNode_.Instance, errorCode.ReadValue(),

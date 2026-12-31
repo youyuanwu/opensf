@@ -10,7 +10,7 @@ using namespace std;
 
 namespace
 {
-    void Terminate(NativeHandle process, Win32ULong exitCode)
+    void Terminate(NativeHandle process, std::uint32_t exitCode)
     {
         auto error = ProcessUtility::TryTerminateProcess(process, exitCode);
         if (!error.IsSuccess())

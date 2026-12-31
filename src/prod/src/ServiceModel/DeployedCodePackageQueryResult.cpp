@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -43,7 +42,7 @@ DeployedCodePackageQueryResult::DeployedCodePackageQueryResult(
     HostType::Enum hostType,
     HostIsolationMode::Enum hostIsolationMode,
     DeploymentStatus::Enum deployedCodePackageStatus,
-    Common::Win32ULong runFrequencyInterval,
+    std::uint32_t runFrequencyInterval,
     bool hasSetupEntryPoint,
     CodePackageEntryPoint && mainEntryPoint,
     CodePackageEntryPoint && setupEntryPoint,

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Reliability
 {
@@ -28,7 +28,7 @@ namespace Reliability
             std::wstring const& nodeName,
             std::wstring const& nodeType,
             std::wstring const& ipAddressOrFQDN,
-            Common::Win32ULong clusterConnectionPort,
+            std::uint32_t clusterConnectionPort,
             unsigned short httpGatewayPort);
 
         NodeDescription(NodeDescription const& other) = default;
@@ -66,8 +66,8 @@ namespace Reliability
         __declspec (property(get=get_ipAddressOrFQDN)) std::wstring const& IpAddressOrFQDN;
         std::wstring const& get_ipAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec (property(get=get_clusterConnectionPort)) Common::Win32ULong ClusterConnectionPort;
-        Common::Win32ULong get_clusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec (property(get=get_clusterConnectionPort)) std::uint32_t ClusterConnectionPort;
+        std::uint32_t get_clusterConnectionPort() const { return clusterConnectionPort_; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return httpGatewayPort_; }
@@ -87,7 +87,7 @@ namespace Reliability
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring ipAddressOrFQDN_;
-        Common::Win32ULong clusterConnectionPort_;
+        std::uint32_t clusterConnectionPort_;
         unsigned short httpGatewayPort_ = 0;
     };
 }

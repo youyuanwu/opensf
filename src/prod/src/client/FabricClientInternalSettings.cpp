@@ -77,7 +77,7 @@ FabricClientInternalSettings::FabricClientInternalSettings(
 
 FabricClientInternalSettings::FabricClientInternalSettings(
     std::wstring const & traceId,
-    Common::Win32ULong keepAliveIntervalInSeconds)
+    std::uint32_t keepAliveIntervalInSeconds)
     : useConfigValues_(true)
     , traceId_(traceId)
     , isStale_(false)
@@ -102,17 +102,17 @@ FabricClientInternalSettings::~FabricClientInternalSettings()
 {
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_KeepAliveIntervalInSeconds() const
+std::uint32_t FabricClientInternalSettings::get_KeepAliveIntervalInSeconds() const
 {
     if (useKeepAliveConfigValue_)
     {
-        return static_cast<Common::Win32ULong>(ClientConfig::GetConfig().KeepAliveIntervalInSeconds);
+        return static_cast<std::uint32_t>(ClientConfig::GetConfig().KeepAliveIntervalInSeconds);
     }
 
     return keepAliveIntervalInSeconds_;
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_ConnectionIdleTimeoutInSeconds() const
+std::uint32_t FabricClientInternalSettings::get_ConnectionIdleTimeoutInSeconds() const
 {
     return connectionIdleTimeoutInSeconds_;
 }
@@ -127,7 +127,7 @@ TimeSpan const FabricClientInternalSettings::get_ConnectionIdleTimeout() const
     return TimeSpan::FromSeconds(this->get_ConnectionIdleTimeoutInSeconds());
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_PartitionLocationCacheLimit() const
+std::uint32_t FabricClientInternalSettings::get_PartitionLocationCacheLimit() const
 {
     if (useConfigValues_)
     {
@@ -192,7 +192,7 @@ TimeSpan const FabricClientInternalSettings::get_HealthReportRetrySendInterval()
     return healthReportRetrySendInterval_;
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_PartitionLocationCacheBucketCount() const
+std::uint32_t FabricClientInternalSettings::get_PartitionLocationCacheBucketCount() const
 {
     return partitionLocationCacheBucketCount_;
 }

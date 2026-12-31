@@ -24,6 +24,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -1062,7 +1063,7 @@ ErrorCode TcpConnection::Fault_CallerHoldingLock(ErrorCode const & fault)
     if (fault_.IsSuccess() && !fault.IsSuccess())
     {
         fault_ = fault;
-        if (!fault_.IsWin32Error(opensf::abi::ConnectionAborted))
+        if (!fault_.IsWin32Error(opensf::win32::ConnectionAborted))
         {
             ++connectionFailureCount_;
         }
@@ -1134,7 +1135,7 @@ void TcpConnection::Connect()
         return;
     }
 
-    if (!error.IsWin32Error(opensf::abi::SocketInvalidArgument))
+    if (!error.IsWin32Error(opensf::win32::SocketInvalidArgument))
     {
         WriteError(
             TraceType, traceId_,
@@ -1504,7 +1505,7 @@ void TcpConnection::ReceiveComplete(ErrorCode const & error, size_t bytesTransfe
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
-        if (error.IsWin32Error(opensf::abi::OperationAborted) && (state > TcpConnectionState::Connected))
+        if (error.IsWin32Error(opensf::win32::OperationAborted) && (state > TcpConnectionState::Connected))
         {
             WriteInfo(
                 TraceType, traceId_,
@@ -1756,7 +1757,7 @@ void TcpConnection::SendComplete(ErrorCode const & error, size_t bytesTransferre
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
-        if (error.IsWin32Error(opensf::abi::OperationAborted) && (state > TcpConnectionState::Connected))
+        if (error.IsWin32Error(opensf::win32::OperationAborted) && (state > TcpConnectionState::Connected))
         {
             WriteInfo(
                 TraceType, traceId_,

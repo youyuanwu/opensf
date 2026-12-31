@@ -28,6 +28,7 @@
 import boost.ut;
 import opensf.common.tracing;
 import opensf.hosting.guest;
+import opensf.win32.errors;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -868,7 +869,7 @@ void Cases::NonActivatedHostContextLookup()
 {
     ComPointer<IFabricAsyncOperationContext> operation;
     expect(ApplicationHostContainer::FabricBeginGetActivationContext(
-        IID_IFabricCodePackageActivationContext, opensf::abi::Infinite, nullptr, operation.InitializationAddress()) == S_OK) << fatal;
+        IID_IFabricCodePackageActivationContext, opensf::win32::Infinite, nullptr, operation.InitializationAddress()) == S_OK) << fatal;
     expect(operation->CompletedSynchronously()) << fatal;
 
     ComPointer<IFabricAsyncOperationContext> queried;

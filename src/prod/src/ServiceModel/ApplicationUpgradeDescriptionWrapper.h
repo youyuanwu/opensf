@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ApplicationUpgradeDescriptionWrapper
@@ -23,7 +25,7 @@ namespace ServiceModel
         __declspec(property(get=get_ParamList, put=set_ParamList)) std::map<std::wstring, std::wstring> &Parameters;
         __declspec(property(get=get_UpgradeMode, put=set_UpgradeMode)) ServiceModel::RollingUpgradeMode::Enum &UpgradeMode;
         __declspec(property(get=get_ForceRestart, put=set_ForceRestart)) bool &ForceRestart;
-        __declspec(property(get=get_ReplicaChkTimeout, put=set_ReplicaChkTimeout)) Common::Win32ULong &ReplicaSetTimeoutInSec;
+        __declspec(property(get=get_ReplicaChkTimeout, put=set_ReplicaChkTimeout)) std::uint32_t &ReplicaSetTimeoutInSec;
         __declspec(property(get=get_MonitoringPolicy, put=set_MonitoringPolicy)) RollingUpgradeMonitoringPolicy const & MonitoringPolicy;
         __declspec(property(get=get_HealthPolicy, put=set_HealthPolicy)) std::shared_ptr<ApplicationHealthPolicy> const & HealthPolicy;
 
@@ -32,7 +34,7 @@ namespace ServiceModel
         ServiceModel::UpgradeType::Enum const& get_UpgradeKind() const { return upgradeType_; }
         std::map<std::wstring, std::wstring> const& get_ParamList() const { return parameterList_; }
         ServiceModel::RollingUpgradeMode::Enum const& get_UpgradeMode() const { return rollingUpgradeMode_; }
-        Common::Win32ULong const& get_ReplicaChkTimeout() const { return replicaSetCheckTimeoutInSeconds_; }
+        std::uint32_t const& get_ReplicaChkTimeout() const { return replicaSetCheckTimeoutInSeconds_; }
         bool const& get_ForceRestart() const { return forceRestart_; }
         RollingUpgradeMonitoringPolicy const& get_MonitoringPolicy() const { return monitoringPolicy_; }
         std::shared_ptr<ApplicationHealthPolicy> const& get_HealthPolicy() const { return healthPolicy_; }
@@ -42,7 +44,7 @@ namespace ServiceModel
         void set_UpgradeKind(ServiceModel::UpgradeType::Enum const& value) { upgradeType_ = value; }
         void set_ParamList(std::map<std::wstring, std::wstring> &&value) { parameterList_ = move(value); }
         void set_UpgradeMode(ServiceModel::RollingUpgradeMode::Enum const& value) { rollingUpgradeMode_ = value; }
-        void set_ReplicaChkTimeout(Common::Win32ULong value) { replicaSetCheckTimeoutInSeconds_ = value; }
+        void set_ReplicaChkTimeout(std::uint32_t value) { replicaSetCheckTimeoutInSeconds_ = value; }
         void set_ForceRestart(bool value) { forceRestart_ = value; }
         void set_MonitoringPolicy(RollingUpgradeMonitoringPolicy const & value) { monitoringPolicy_ = value; }
         void set_HealthPolicy(std::shared_ptr<ApplicationHealthPolicy> const & value) { healthPolicy_ = value; }
@@ -64,7 +66,7 @@ namespace ServiceModel
         std::wstring targetAppTypeVersion_;
         std::map<std::wstring, std::wstring> parameterList_;
         ServiceModel::UpgradeType::Enum upgradeType_;
-        Common::Win32ULong replicaSetCheckTimeoutInSeconds_;
+        std::uint32_t replicaSetCheckTimeoutInSeconds_;
         ServiceModel::RollingUpgradeMode::Enum rollingUpgradeMode_;
         bool forceRestart_;
         RollingUpgradeMonitoringPolicy monitoringPolicy_;

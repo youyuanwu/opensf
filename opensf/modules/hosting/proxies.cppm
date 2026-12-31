@@ -41,6 +41,7 @@ module;
 #include "Hosting2/CodePackageTerminationNotificationRequest.h"
 
 export module opensf.hosting.proxies;
+import opensf.win32.security;
 
 export namespace Common
 {
@@ -93,7 +94,7 @@ namespace Common
 
     inline ErrorCode OpenHostProcess(std::uint32_t processId, HandleUPtr & handle)
     {
-        return ProcessUtility::OpenProcess(opensf::abi::Synchronize | opensf::abi::ProcessQueryLimitedInformation, false, processId, handle);
+        return ProcessUtility::OpenProcess(opensf::win32::Synchronize | opensf::win32::ProcessQueryLimitedInformation, false, processId, handle);
     }
 }
 

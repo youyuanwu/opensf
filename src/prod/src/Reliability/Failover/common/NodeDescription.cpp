@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -52,7 +51,7 @@ NodeDescription::NodeDescription(
     std::wstring const& nodeName,
     std::wstring const& nodeType,
     std::wstring const& ipAddressOrFQDN,
-    Common::Win32ULong clusterConnectionPort,
+    std::uint32_t clusterConnectionPort,
     unsigned short httpGatewayPort)
     : versionInstance_(versionInstance),
       nodeUpgradeDomainId_(nodeUpgradeDomainId),

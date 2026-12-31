@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -72,7 +71,7 @@ namespace Naming
     NamePropertyMetadata::NamePropertyMetadata(
         std::wstring const & propertyName,
         ::FABRIC_PROPERTY_TYPE_ID typeId,
-        Common::Win32ULong sizeInBytes,
+        std::uint32_t sizeInBytes,
         std::wstring const & customTypeId)
         : propertyName_(propertyName)
         , typeId_(typeId)

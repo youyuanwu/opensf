@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class FabricClientInternalSettings
@@ -20,21 +22,21 @@ namespace Client
 
         FabricClientInternalSettings(
             std::wstring const & traceId,
-            Common::Win32ULong keepAliveIntervalInSeconds);
+            std::uint32_t keepAliveIntervalInSeconds);
         
         ~FabricClientInternalSettings();
 
         __declspec(property(get=get_ClientFriendlyName)) std::wstring const & ClientFriendlyName;
         std::wstring const &get_ClientFriendlyName() const { return clientFriendlyName_; }
                 
-        __declspec(property(get=get_PartitionLocationCacheLimit)) Common::Win32ULong PartitionLocationCacheLimit;
-        Common::Win32ULong get_PartitionLocationCacheLimit() const;
+        __declspec(property(get=get_PartitionLocationCacheLimit)) std::uint32_t PartitionLocationCacheLimit;
+        std::uint32_t get_PartitionLocationCacheLimit() const;
                 
-        __declspec(property(get=get_KeepAliveIntervalInSeconds)) Common::Win32ULong KeepAliveIntervalInSeconds;
-        Common::Win32ULong get_KeepAliveIntervalInSeconds() const;
+        __declspec(property(get=get_KeepAliveIntervalInSeconds)) std::uint32_t KeepAliveIntervalInSeconds;
+        std::uint32_t get_KeepAliveIntervalInSeconds() const;
 
-        __declspec(property(get=get_ConnectionIdleTimeoutInSeconds)) Common::Win32ULong ConnectionIdleTimeoutInSeconds;
-        Common::Win32ULong get_ConnectionIdleTimeoutInSeconds() const;
+        __declspec(property(get=get_ConnectionIdleTimeoutInSeconds)) std::uint32_t ConnectionIdleTimeoutInSeconds;
+        std::uint32_t get_ConnectionIdleTimeoutInSeconds() const;
 
         __declspec(property(get=get_KeepAliveInterval)) Common::TimeSpan const KeepAliveInterval;
         Common::TimeSpan const get_KeepAliveInterval() const;
@@ -57,8 +59,8 @@ namespace Client
         __declspec(property(get=get_HealthReportRetrySendInterval)) Common::TimeSpan const HealthReportRetrySendInterval;
         Common::TimeSpan const get_HealthReportRetrySendInterval() const;
 
-        __declspec(property(get=get_PartitionLocationCacheBucketCount)) Common::Win32ULong PartitionLocationCacheBucketCount;
-        Common::Win32ULong get_PartitionLocationCacheBucketCount() const;
+        __declspec(property(get=get_PartitionLocationCacheBucketCount)) std::uint32_t PartitionLocationCacheBucketCount;
+        std::uint32_t get_PartitionLocationCacheBucketCount() const;
                 
         __declspec(property(get=get_NotificationGatewayConnectionTimeout)) Common::TimeSpan const NotificationGatewayConnectionTimeout;
         Common::TimeSpan const get_NotificationGatewayConnectionTimeout() const;
@@ -100,15 +102,15 @@ namespace Client
 
         // Can NOT update dynamically - legacy configs do exist
         //
-        Common::Win32ULong partitionLocationCacheLimit_;
+        std::uint32_t partitionLocationCacheLimit_;
 
         // KeepAlive can be configured through SetSettings or through 
         // a special UpdateKeepAlive API (e.g. to override this setting
         // only independent of all other settings).
         //
         bool useKeepAliveConfigValue_;
-        Common::Win32ULong keepAliveIntervalInSeconds_;
-        Common::Win32ULong connectionIdleTimeoutInSeconds_;
+        std::uint32_t keepAliveIntervalInSeconds_;
+        std::uint32_t connectionIdleTimeoutInSeconds_;
 
         // Can update dynamically after Open - legacy configs do exist
         //
@@ -120,11 +122,11 @@ namespace Client
 
         // Can update dynamically - no legacy configs
         //
-        Common::Win32ULong partitionLocationCacheBucketCount_;
+        std::uint32_t partitionLocationCacheBucketCount_;
         Common::TimeSpan notificationGatewayConnectionTimeout_;
         Common::TimeSpan notificationCacheUpdateTimeout_;
 
         // Buffer size to use when retrieving AAD JWT
-        Common::Win32ULong authTokenBufferSize_;
+        std::uint32_t authTokenBufferSize_;
     };
 }

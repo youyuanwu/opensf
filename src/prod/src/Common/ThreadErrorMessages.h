@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include "Common/RwLock.h"
-#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -17,12 +17,12 @@ namespace Common
     public:
         ThreadErrorMessages();
 
-        Win32ULong SetMessage(std::wstring const &);
+        std::uint32_t SetMessage(std::wstring const &);
         std::wstring GetMessage();
-        void ClearMessage(Win32ULong tid);
+        void ClearMessage(std::uint32_t tid);
 
     private:
-        std::map<Win32ULong, std::wstring> tidMessages_;
+        std::map<std::uint32_t, std::wstring> tidMessages_;
         RwLock lock_;
     };
 }

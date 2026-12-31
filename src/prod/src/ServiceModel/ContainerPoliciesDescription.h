@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // <ContainerPoliciesDescription> element.
@@ -44,7 +46,7 @@ namespace ServiceModel
         ContainerIsolationMode::Enum Isolation;
         std::wstring Hostname;
         bool RunInteractive;
-        Common::Win32Long ContainersRetentionCount;
+        std::int32_t ContainersRetentionCount;
         std::wstring AutoRemove;
 
     private:

@@ -51,7 +51,7 @@ ErrorCode AttributeList::FromPublicApi(FABRIC_STRING_PAIR_LIST const & attribute
 {
     if (attributeList.Count > 0)
     {
-        for (Common::Win32ULong i = 0; i < attributeList.Count; i++)
+        for (std::uint32_t i = 0; i < attributeList.Count; i++)
         {
             attributes_.insert(pair<wstring, wstring>(attributeList.Items[i].Name, attributeList.Items[i].Value));
         }

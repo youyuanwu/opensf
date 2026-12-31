@@ -411,9 +411,9 @@ ErrorCode Replicator::GetCatchUpCapability(
 // ******* UpdateCatchUpConfiguration *******
 ErrorCode Replicator::UpdateCatchUpReplicaSetConfiguration(
     ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-    Common::Win32ULong previousWriteQuorum,
+    std::uint32_t previousWriteQuorum,
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    Common::Win32ULong currentWriteQuorum)
+    std::uint32_t currentWriteQuorum)
 {
     ErrorCode error;
     PrimaryReplicatorSPtr primaryCopy;
@@ -455,7 +455,7 @@ ErrorCode Replicator::EndWaitForCatchUpQuorum(AsyncOperationSPtr const & asyncOp
 
 ErrorCode Replicator::UpdateCurrentReplicaSetConfiguration(
     ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-    Common::Win32ULong currentWriteQuorum)
+    std::uint32_t currentWriteQuorum)
 {
     ErrorCode error;
     PrimaryReplicatorSPtr primaryCopy;

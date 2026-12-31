@@ -21,6 +21,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -73,7 +74,7 @@ SecurityContext::SecurityContext(
     , transportSecurity_(transportSecurity)
     , targetName_(targetName)
     , securityRequirements_(transportSecurity->SecurityRequirements)
-    , negotiationState_(opensf::abi::FalseResult)
+    , negotiationState_(opensf::win32::FalseResult)
     , connectionAuthorizationState_(opensf::abi::Pending)
     , roleMask_(transportSecurity_->Settings().DefaultRemoteRole(inbound_))
     , sessionExpiration_(StopwatchTime::MaxValue)
@@ -277,7 +278,7 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
     output.reset();
 
     SecurityStatus state = negotiationState_;
-    if ((state != opensf::abi::FalseResult) && (state != SEC_I_CONTINUE_NEEDED))
+    if ((state != opensf::win32::FalseResult) && (state != SEC_I_CONTINUE_NEEDED))
     {
         WriteWarning(
             TraceType, id_,

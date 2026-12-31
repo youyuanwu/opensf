@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class PodPortMapping : public Serialization::FabricSerializable
@@ -19,15 +21,15 @@ namespace Hosting2
         {
         }
 
-        PodPortMapping(std::wstring hostIp, Protocol proto, Common::Win32ULong containerPort, Common::Win32ULong hostPort)
+        PodPortMapping(std::wstring hostIp, Protocol proto, std::uint32_t containerPort, std::uint32_t hostPort)
         : HostIp(hostIp), Proto(proto), ContainerPort(containerPort), HostPort(hostPort)
         {
         }
 
         std::wstring HostIp;
         Protocol Proto;
-        Common::Win32ULong ContainerPort;
-        Common::Win32ULong HostPort;
+        std::uint32_t ContainerPort;
+        std::uint32_t HostPort;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

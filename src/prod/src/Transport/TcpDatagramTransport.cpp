@@ -20,6 +20,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -703,7 +704,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 }
 #endif
             }
-            else if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
+            else if (error.IsWin32Error(opensf::win32::AddressFamilyNotSupported))
             {
                 WriteWarning(
                     Constants::TcpTrace, traceId_,
@@ -739,7 +740,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 return error;
             }
 
-            if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
+            if (error.IsWin32Error(opensf::win32::AddressFamilyNotSupported))
             {
                 WriteWarning(
                     Constants::TcpTrace, traceId_,
@@ -840,7 +841,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
         {
             this->listenEndpoints_.push_back(listenEndpoint);
         }
-        else if (!parseError.IsWin32Error(opensf::abi::SocketInvalidArgument))
+        else if (!parseError.IsWin32Error(opensf::win32::SocketInvalidArgument))
         {
             WriteError(
                 Constants::TcpTrace, traceId_,
@@ -961,7 +962,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                 auto listenSocket = CreateListenSocket(*iter);
                 error = listenSocket->Open();
 
-                if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
+                if (error.IsWin32Error(opensf::win32::AddressFamilyNotSupported))
                 {
                     WriteWarning(
                         Constants::TcpTrace, traceId_,

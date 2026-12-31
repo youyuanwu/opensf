@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstdint>
-#include "Common/Win32Types.h"
 
 namespace Management
 {
@@ -23,17 +22,17 @@ namespace Management
             HealthCount(HealthCount && other);
             HealthCount & operator = (HealthCount && other);
             
-            __declspec(property(get=get_TotalCount)) Common::Win32ULong TotalCount;
-            Common::Win32ULong get_TotalCount() const { return static_cast<Common::Win32ULong>(totalCount_); }
+            __declspec(property(get=get_TotalCount)) std::uint32_t TotalCount;
+            std::uint32_t get_TotalCount() const { return static_cast<std::uint32_t>(totalCount_); }
             
-            __declspec(property(get = get_ErrorCount)) Common::Win32ULong ErrorCount;
-            Common::Win32ULong get_ErrorCount() const { return static_cast<Common::Win32ULong>(errorCount_); }
+            __declspec(property(get = get_ErrorCount)) std::uint32_t ErrorCount;
+            std::uint32_t get_ErrorCount() const { return static_cast<std::uint32_t>(errorCount_); }
 
-            __declspec(property(get = get_OkCount)) Common::Win32ULong OkCount;
-            Common::Win32ULong get_OkCount() const { return static_cast<Common::Win32ULong>(okCount_); }
+            __declspec(property(get = get_OkCount)) std::uint32_t OkCount;
+            std::uint32_t get_OkCount() const { return static_cast<std::uint32_t>(okCount_); }
 
-            __declspec(property(get = get_WarningCount)) Common::Win32ULong WarningCount;
-            Common::Win32ULong get_WarningCount() const { return static_cast<Common::Win32ULong>(warningCount_); }
+            __declspec(property(get = get_WarningCount)) std::uint32_t WarningCount;
+            std::uint32_t get_WarningCount() const { return static_cast<std::uint32_t>(warningCount_); }
 
             void AddResult(FABRIC_HEALTH_STATE result);
 

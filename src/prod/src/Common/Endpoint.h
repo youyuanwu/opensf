@@ -25,7 +25,6 @@ using SOCKET_ADDRESS = _SOCKET_ADDRESS;
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
-#include "Common/Win32Types.h"
 #if !defined(PLATFORM_UNIX)
 #include <ws2ipdef.h>
 #include <mstcpip.h>
@@ -92,7 +91,7 @@ namespace Common
         __declspec(property(get=get_AsSockAddr))    ::sockaddr*         AsSockAddr;
         __declspec(property(get=get_AddressLength)) int                 AddressLength;
         __declspec(property(get=get_Port,put=put_Port)) std::uint16_t          Port;
-        __declspec(property(get=get_ScopeId,put=put_ScopeId)) Win32ULong ScopeId;
+        __declspec(property(get=get_ScopeId,put=put_ScopeId)) std::uint32_t ScopeId;
 
     public:
 
@@ -136,7 +135,7 @@ namespace Common
             return ( address.ss_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof ( sockaddr_in6 );
         }
 
-        Win32ULong get_ScopeId() const
+        std::uint32_t get_ScopeId() const
         {
             ASSERT_IFNOT(address.ss_family == AF_INET6, "scoped id is supported only for IPv6 address");
             return as_sockaddr_in6()->sin6_scope_id;
@@ -145,7 +144,7 @@ namespace Common
         //
         // Do not complain if the family is not AF_INET6
         //
-        void put_ScopeId(Win32ULong scopeId)
+        void put_ScopeId(std::uint32_t scopeId)
         {
             if ( address.ss_family == AF_INET6 ) {
                 as_sockaddr_in6()->sin6_scope_id = scopeId;

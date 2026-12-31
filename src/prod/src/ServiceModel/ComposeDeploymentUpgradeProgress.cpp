@@ -5,7 +5,6 @@
 
 #include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
@@ -49,7 +48,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     wstring deploymentName,
     NamingUri && applicationName,
     RollingUpgradeMode::Enum rollingUpgradeMode,
-    Common::Win32ULong replicaSetCheckTimeoutInSeconds,
+    std::uint32_t replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
     shared_ptr<ApplicationHealthPolicy> healthPolicy,
     wstring const & targetAppTypeVersion,
@@ -88,7 +87,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     NamingUri && applicationName,
     UpgradeType::Enum const upgradeType,
     RollingUpgradeMode::Enum const rollingUpgradeMode,
-    Common::Win32ULong const replicaSetCheckTimeoutInSeconds,
+    std::uint32_t const replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
     shared_ptr<ApplicationHealthPolicy> healthPolicy,
     wstring const & targetAppTypeVersion,

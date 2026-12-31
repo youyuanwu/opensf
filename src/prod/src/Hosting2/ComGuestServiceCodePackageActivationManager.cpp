@@ -805,10 +805,10 @@ bool ComGuestServiceCodePackageActivationManager::IsFailureCountExceeded(
     auto iter = eventDesc.Properties.find(CodePackageEventProperties::FailureCount);
     if (iter != eventDesc.Properties.end())
     {
-        Win32ULong failureCount;
-        if (StringUtility::TryFromWString<Win32ULong>(iter->second, failureCount))
+        std::uint32_t failureCount;
+        if (StringUtility::TryFromWString<std::uint32_t>(iter->second, failureCount))
         {
-            auto failureCountThreshold = (Win32ULong)HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold;
+            auto failureCountThreshold = static_cast<std::uint32_t>(HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold);
             return (failureCount >= failureCountThreshold);
         }
 

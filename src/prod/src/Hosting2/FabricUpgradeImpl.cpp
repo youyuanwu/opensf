@@ -17,6 +17,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace std;
 using namespace Common;
@@ -840,7 +841,7 @@ protected:
                 if (dwErr != 0)
                 {
                     dwErr = dwErr >> 8;
-                    if (dwErr == opensf::abi::ErrorFileNotFound)
+                    if (dwErr == opensf::win32::FileNotFound)
                     {
                         WriteWarning(TraceType,
                             owner_.Root.TraceId,
@@ -888,7 +889,7 @@ protected:
                 if (dwErr != 0)
                 {
                     dwErr = dwErr >> 8;
-                    if (dwErr == opensf::abi::ErrorInvalidName)
+                    if (dwErr == opensf::win32::InvalidName)
                     {
                         WriteWarning(TraceType,
                             owner_.Root.TraceId,

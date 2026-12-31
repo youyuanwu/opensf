@@ -1,9 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include "Common/Handle.h"
 #include "Common/ErrorCode.h"
 #include "Common/NativeHandle.h"
-#include "Common/Win32Types.h"
 #include <mutex>
 #include <string>
 #include <sys/types.h>
@@ -23,8 +23,8 @@ namespace Management::ClusterManager
             Common::HandleUPtr & process, pid_t & pid);
         void Finish(Common::HandleUPtr & process, pid_t pid, bool waitFailed);
 
-        static Common::Win32ULong const DisabledExitCode;
-        static Common::Win32ULong const AbortedExitCode;
+        static std::uint32_t const DisabledExitCode;
+        static std::uint32_t const AbortedExitCode;
 
     private:
         static void ReapAfterFailedWait(pid_t pid);

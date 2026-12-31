@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Reliability
 {
@@ -88,8 +88,8 @@ namespace Reliability
         __declspec (property(get=get_IpAddressOrFQDN)) std::wstring const& IpAddressOrFQDN;
         std::wstring const& get_IpAddressOrFQDN() const { return nodeDescription_.IpAddressOrFQDN; }
 
-        __declspec (property(get=get_ClusterConnectionPort)) Common::Win32ULong ClusterConnectionPort;
-        Common::Win32ULong get_ClusterConnectionPort() const { return nodeDescription_.ClusterConnectionPort; }
+        __declspec (property(get=get_ClusterConnectionPort)) std::uint32_t ClusterConnectionPort;
+        std::uint32_t get_ClusterConnectionPort() const { return nodeDescription_.ClusterConnectionPort; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return nodeDescription_.HttpGatewayPort; }

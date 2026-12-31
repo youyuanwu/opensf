@@ -17,7 +17,7 @@ TransactionSettings::TransactionSettings()
 {
 } 
 
-TransactionSettings::TransactionSettings(Common::Win32ULong serializationBlockSize)
+TransactionSettings::TransactionSettings(std::uint32_t serializationBlockSize)
     : serializationBlockSize_(serializationBlockSize)
 {
 } 

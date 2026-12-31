@@ -131,7 +131,7 @@ void Throttle::EnableInternal()
 
     TransportConfig const & config = TransportConfig::GetConfig();
 
-    threadThrottle_ = static_cast<Common::Win32ULong>(config.ThreadThrottle);
+    threadThrottle_ = static_cast<std::int32_t>(config.ThreadThrottle);
     throttleTestAssertThreshold_ = config.ThrottleTestAssertThreshold;
     memoryThrottle_ = static_cast<std::int64_t>(config.MemoryThrottleInMB) * 1024 * 1024;
     memoryThrottleInterval_ = config.MemoryThrottleInterval;
@@ -141,7 +141,7 @@ void Throttle::EnableInternal()
     shortMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryThrottleInterval.get_Ticks() / sampleInterval.get_Ticks()));
     longMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryStableInterval.get_Ticks() / sampleInterval.get_Ticks()));
 
-    Common::Win32Long threadTestLimit = static_cast<Common::Win32Long>(config.ThreadTestLimit);
+    std::int32_t threadTestLimit = static_cast<std::int32_t>(config.ThreadTestLimit);
     if (threadTestLimit > 0)
     {
         FabricSetThreadTestLimit(threadTestLimit);
@@ -192,7 +192,7 @@ void Throttle::ReloadMonitorTraceRatio()
 void Throttle::ReloadThreadThrottle()
 {
     auto oldValue = threadThrottle_;
-    threadThrottle_ = static_cast<Common::Win32ULong>(TransportConfig::GetConfig().ThreadThrottle);
+    threadThrottle_ = static_cast<std::int32_t>(TransportConfig::GetConfig().ThreadThrottle);
     WriteInfo(TraceThrottle, "ThreadThrottle updated: {0} -> {1}", oldValue, threadThrottle_);
 }
 
@@ -369,7 +369,7 @@ bool Throttle::IsEnabled()
     return GetThrottle()->throttleEnabled_;
 }
 
-bool Throttle::IsThreadThresholdExceeded(Common::Win32Long count)
+bool Throttle::IsThreadThresholdExceeded(std::int32_t count)
 {
     return (0 < threadThrottle_ && threadThrottle_ <= count);
 }

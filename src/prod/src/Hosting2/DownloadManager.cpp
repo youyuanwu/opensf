@@ -30,6 +30,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.win32.security;
 
 using namespace std;
 using namespace Common;
@@ -793,7 +794,7 @@ private:
             vector<wstring> sidStrings{sidStr};
             auto operation = owner_.hosting_.FabricActivatorClientObj->BeginConfigureResourceACLs(
                 sidStrings,
-                opensf::abi::GenericAll,
+                opensf::win32::GenericAll,
                 certificateAccessDescriptions,
                 applicationFolders,
                 applicationId_.ApplicationNumber,

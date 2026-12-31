@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // <Endpoint> element.
@@ -43,7 +45,7 @@ namespace ServiceModel
         ProtocolType::Enum Protocol;
         EndpointType::Enum Type;
         std::wstring CertificateRef;
-        Common::Win32ULong Port;
+        std::uint32_t Port;
         bool ExplicitPortSpecified;
         std::wstring UriScheme;
         std::wstring PathSuffix;

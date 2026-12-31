@@ -28,7 +28,7 @@ namespace Hosting2
             std::wstring const & runtimeId,
             std::wstring const & codePackageName,
             std::int64_t servicePackageInstanceId,
-            Common::Win32ULong pid);
+            std::uint32_t pid);
 
         ServiceTypeRegistration(
             ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
@@ -36,7 +36,7 @@ namespace Hosting2
             ServiceModel::ServicePackageActivationContext const & activationContext,
 			std::wstring const & servicePackagePublicActivationId,
             std::wstring const & hostId,
-            Common::Win32ULong hostProcessId,
+            std::uint32_t hostProcessId,
             std::wstring const & runtimeId,
             std::wstring const & codePackageName,
             std::int64_t servicePackageInstanceId);
@@ -67,8 +67,8 @@ namespace Hosting2
         __declspec(property(get=get_HostId)) std::wstring const & HostId;
         std::wstring const & get_HostId() const;
 
-        __declspec(property(get=get_HostProcessId)) Common::Win32ULong HostProcessId;
-        Common::Win32ULong get_HostProcessId() const;
+        __declspec(property(get=get_HostProcessId)) std::uint32_t HostProcessId;
+        std::uint32_t get_HostProcessId() const;
 
         __declspec(property(get=get_RuntimeId)) std::wstring const & RuntimeId;
         std::wstring const & get_RuntimeId() const;        
@@ -79,7 +79,7 @@ namespace Hosting2
         ServiceModel::VersionedServiceTypeIdentifier const versionedServiceTypeId_;
         ServiceModel::ServicePackageActivationContext const activationContext_;
         std::wstring const hostId_;
-        Common::Win32ULong const hostProcessId_;
+        std::uint32_t const hostProcessId_;
         std::wstring const runtimeId_;
         std::wstring const codePackageName_;
         std::int64_t const servicePackageInstanceId_;

@@ -27,7 +27,7 @@ FabricComponentState::~FabricComponentState()
 ErrorCode FabricComponentState::TransitionToOpening()
 {
     AcquireWriteLock grab(stateLock_);
-    Win32Long desired = FabricComponentState::Opening;
+    std::int32_t desired = FabricComponentState::Opening;
     if(state_ != FabricComponentState::Created)
     {
         if(abortCalled_ || closeCalled_)
@@ -47,7 +47,7 @@ ErrorCode FabricComponentState::TransitionToOpening()
 ErrorCode FabricComponentState::TransitionToOpened()
 {
     AcquireWriteLock grab(stateLock_);
-    Win32Long desired = FabricComponentState::Opened;
+    std::int32_t desired = FabricComponentState::Opened;
 
     ASSERT_IFNOT(
         state_ == FabricComponentState::Opening, 
@@ -70,7 +70,7 @@ ErrorCode FabricComponentState::TransitionToOpened()
 ErrorCode FabricComponentState::TransitionToClosing()
 {
     AcquireWriteLock grab(stateLock_);
-    Win32Long desired = FabricComponentState::Closing;
+    std::int32_t desired = FabricComponentState::Closing;
     ErrorCode error;
     if(state_ == FabricComponentState::Opened)
     {
@@ -96,7 +96,7 @@ ErrorCode FabricComponentState::TransitionToClosing()
 ErrorCode FabricComponentState::TransitionToClosed()
 {
     AcquireWriteLock grab(stateLock_);
-    Win32Long desired = FabricComponentState::Closed;
+    std::int32_t desired = FabricComponentState::Closed;
 
     ASSERT_IFNOT(
         state_ == FabricComponentState::Closing, 
@@ -123,7 +123,7 @@ ErrorCode FabricComponentState::TransitionToClosed()
 void FabricComponentState::TransitionToFailed()
 {
     AcquireWriteLock grab(stateLock_);
-    Win32Long desired = FabricComponentState::Failed;
+    std::int32_t desired = FabricComponentState::Failed;
     ASSERT_IF(
         (state_ & FabricComponentState::FailedEntryMask) == 0, 
         "Invalid state transition. Current {0}, Desired {1}",
@@ -135,7 +135,7 @@ void FabricComponentState::TransitionToFailed()
 void FabricComponentState::TransitionToAborted(bool & shouldCallOnAbort)
 {
     AcquireWriteLock grab(stateLock_);
-    Win32Long desired = FabricComponentState::Aborted;
+    std::int32_t desired = FabricComponentState::Aborted;
     abortCalled_ = true;
 
     switch (static_cast<int>(state_))
@@ -177,7 +177,7 @@ void FabricComponentState::SetStateToAborted()
     state_ = FabricComponentState::Aborted;
 }
 
-std::wstring FabricComponentState::ToString(Win32Long state)
+std::wstring FabricComponentState::ToString(std::int32_t state)
 {
     switch (static_cast<int>(state))
     {

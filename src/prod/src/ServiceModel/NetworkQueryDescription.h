@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class NetworkQueryDescription
@@ -22,10 +24,10 @@ namespace ServiceModel
         std::wstring const& get_NetworkNameFilter() const { return networkNameFilter_; }
         void set_NetworkNameFilter(std::wstring && value) { networkNameFilter_ = std::move(value); }
 
-        __declspec(property(get = get_NetworkStatusFilter, put = set_NetworkStatusFilter)) Common::Win32ULong const &NetworkStatusFilter;
+        __declspec(property(get = get_NetworkStatusFilter, put = set_NetworkStatusFilter)) std::uint32_t const &NetworkStatusFilter;
 
-        Common::Win32ULong const& get_NetworkStatusFilter() const { return networkStatusFilter_; }
-        void set_NetworkStatusFilter(Common::Win32ULong const value) { networkStatusFilter_ = value; }
+        std::uint32_t const& get_NetworkStatusFilter() const { return networkStatusFilter_; }
+        void set_NetworkStatusFilter(std::uint32_t const value) { networkStatusFilter_ = value; }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) std::unique_ptr<QueryPagingDescription> const & QueryPagingDescriptionObject;
 
@@ -36,7 +38,7 @@ namespace ServiceModel
 
     private:
         std::wstring networkNameFilter_;
-        Common::Win32ULong networkStatusFilter_;
+        std::uint32_t networkStatusFilter_;
         std::unique_ptr<QueryPagingDescription> queryPagingDescription_;
     };
 }
