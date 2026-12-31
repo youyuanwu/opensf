@@ -3,5 +3,8 @@ if(NOT TARGET PkgConfig::LTTNG_UST)
 endif()
 
 add_library(objects_ktltrace OBJECT KTrace.Linux.cpp TraceTemplates.Linux.c TraceWrapper.Linux.c)
+if(EXISTS "/etc/debian_version")
+    target_compile_definitions(objects_ktltrace PRIVATE LINUX_DISTRIB_DEBIAN)
+endif()
 target_include_directories(objects_ktltrace PRIVATE .)
 target_link_libraries(objects_ktltrace PRIVATE PkgConfig::LTTNG_UST)

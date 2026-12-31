@@ -36,6 +36,8 @@ add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)
 set_property(TARGET OpenSFTimerService PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_property(TARGET OpenSFTimerService PROPERTY OPENSF_EAGER_TEMPLATES ON)
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
+set_property(TARGET OpenSFWorkerPool OpenSFTimerService opensf_stdexec_module opensf_asio_module
+    PROPERTY INCLUDE_DIRECTORIES "")
 add_subdirectory(os)
 opensf_sdk_module(com)
 target_include_directories(opensf_com_module INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")

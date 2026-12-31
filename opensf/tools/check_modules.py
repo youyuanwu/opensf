@@ -42,14 +42,16 @@ SDK_MODULE_SOURCES = {
 MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
-SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
-                    "objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser", "objects_KtlLoggerInit",
+KTL_LIBRARY_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
+                       "objects_ktltrace", "objects_KtlLoggerUser", "opensf_utf16", "SfWideString",
+                       "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
+                       "opensf_asio_module", "opensf_os_module"}
+SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "objects_KtlLoggerInit",
                     "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
                     "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
-                    "objects_ktlfile", "objects_ktltrace", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
@@ -472,6 +474,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             for path in dependencies:
                 if path.endswith((".h", ".hpp", ".inl")):
                     native_files.add(path.strip())
+                if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
+                    yield f"{obj}: KTL library depends on Service Fabric: {path.strip()}"
                 if target == "SfComponentModules" and "/Hosting2/" in path:
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
                 if transport_provider and "/Transport/" in path:

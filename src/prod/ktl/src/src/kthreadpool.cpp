@@ -24,7 +24,6 @@ Revision History:
 --*/
 
 #include "WorkerPool.h"
-#include "Common/Global.h"
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -44,7 +43,8 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
 {
     try
     {
-        static auto pool = Common::make_global<opensf::worker_pool>(400);
+        // Shutdown callbacks can submit work after static destruction starts.
+        static auto* const pool = new opensf::worker_pool(400);
         pool->post([callback, context] { callback(context); });
         return true;
     }

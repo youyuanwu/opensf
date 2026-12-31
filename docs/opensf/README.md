@@ -1209,11 +1209,13 @@ with managed initializers, including the `QueueLengthObjectTime` alias.
 Keep SDK declarations in the managed `PerformanceCounterApi` adapter, not
 the native provider or counter definitions.
 
-For a lazy singleton that must remain alive through process shutdown, use
+For a lazy SF singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
 Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
 The [Global wrapper](../../src/prod/src/Common/Global.h) never deletes its
-pointee. Use ordinary objects or smart pointers when destruction is required.
+pointee. KTL and the shared timer service use function-local
+static pointers for the same lifetime without depending on Common headers.
+Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
@@ -2099,9 +2101,13 @@ File APIs still store translated SF error numbers in
 
 ## Native worker pools
 
-Build KTL and Common from the repository root using `linux-dev` or
-`linux-release`. Both require `OpenSFWorkerPool`; there is no standalone
-thread pool fallback.
+The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
+or the SF logger shims. `KtlLoggerUser` links `ktlfull`, which uses
+`OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules.
+
+```sh
+cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser
+```
 
 `Common::Threadpool` and KTL system work use separate process-lifetime
 [stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). `Post` and
