@@ -29,7 +29,7 @@ CBaseServiceGroup::~CBaseServiceGroup(void)
 //
 HRESULT CBaseServiceGroup::UpdateLoadMetrics(
     /* [in] */ FABRIC_PARTITION_ID partitionId,
-    /* [in] */ ULONG metricCount,
+    /* [in] */ std::uint32_t metricCount,
     /* [in] */ const FABRIC_LOAD_METRIC* metrics,
     /* [out] */ FABRIC_LOAD_METRIC** computedMetrics)
 {
@@ -43,11 +43,11 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
 
     HRESULT hr = S_OK;
     Common::Guid serviceReporting(partitionId);
-    std::map<Common::Guid, std::map<std::wstring, ULONG>>::iterator lookupServiceReporting = loadReporting_.find(serviceReporting);
+    auto lookupServiceReporting = loadReporting_.find(serviceReporting);
     if (loadReporting_.end() == lookupServiceReporting)
     {
-        std::map<std::wstring, ULONG> newMetrics;
-        for (ULONG indexMetric = 0; indexMetric < metricCount; indexMetric++)
+        LoadMetrics newMetrics;
+        for (std::uint32_t indexMetric = 0; indexMetric < metricCount; indexMetric++)
         {
             auto error = Common::ParameterValidator::IsValid(metrics[indexMetric].Name, Common::ParameterValidator::MinStringSize, Common::ParameterValidator::MaxNameSize);
             if (!error.IsSuccess())
@@ -74,7 +74,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
                 }
                 else
                 {
-                    newMetrics.insert(MetricName_MetricValue_Pair(metricName, metrics[indexMetric].Value));
+                    newMetrics.emplace(metricName, metrics[indexMetric].Value);
                 }
 
                 ServiceGroupCommonEventSource::GetEvents().Info_1_ServiceGroupCommon(
@@ -99,7 +99,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
         }
         try
         {
-            loadReporting_.insert(Service_Metric_Pair(serviceReporting, newMetrics));
+            loadReporting_.emplace(serviceReporting, std::move(newMetrics));
         }
         catch (std::bad_alloc const &) { hr = E_OUTOFMEMORY; }
         catch (...) { hr = E_FAIL; }
@@ -115,7 +115,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
     }
     else
     {
-        for (ULONG indexMetric = 0; indexMetric < metricCount; indexMetric++)
+        for (std::uint32_t indexMetric = 0; indexMetric < metricCount; indexMetric++)
         {
             auto error = Common::ParameterValidator::IsValid(metrics[indexMetric].Name, Common::ParameterValidator::MinStringSize, Common::ParameterValidator::MaxNameSize);
             if (!error.IsSuccess())
@@ -147,7 +147,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
                 }
                 else
                 {
-                    lookupServiceReporting->second.insert(MetricName_MetricValue_Pair(metricName, metrics[indexMetric].Value));
+                    lookupServiceReporting->second.emplace(metricName, metrics[indexMetric].Value);
                 }
 
                 ServiceGroupCommonEventSource::GetEvents().Info_1_ServiceGroupCommon(
@@ -171,34 +171,34 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             }
         }
     }
-    FABRIC_LOAD_METRIC* updatedMetrics = new (std::nothrow) FABRIC_LOAD_METRIC[metricCount];
+    std::unique_ptr<FABRIC_LOAD_METRIC[]> updatedMetrics(new (std::nothrow) FABRIC_LOAD_METRIC[metricCount]);
     if (NULL == updatedMetrics)
     {
        return E_OUTOFMEMORY;
     }
-    for (ULONG indexMetric = 0; indexMetric < metricCount; indexMetric++)
+    for (std::uint32_t indexMetric = 0; indexMetric < metricCount; indexMetric++)
     {
         updatedMetrics[indexMetric].Name = metrics[indexMetric].Name;
         updatedMetrics[indexMetric].Value = 0;
         updatedMetrics[indexMetric].Reserved = NULL;
         
-        for (std::map<Common::Guid, std::map<std::wstring, ULONG>>::iterator iterate = loadReporting_.begin(); loadReporting_.end() != iterate; iterate++)
+        for (auto const & service : loadReporting_)
         {
             try
             {
                 std::wstring metricName(updatedMetrics[indexMetric].Name);
-                if (iterate->second.end() != iterate->second.find(metricName))
+                auto const metric = service.second.find(metricName);
+                if (metric != service.second.end())
                 {
-                    if (updatedMetrics[indexMetric].Value > ~iterate->second[metricName])
+                    if (metric->second > UINT32_MAX - updatedMetrics[indexMetric].Value)
                     {
                         ServiceGroupCommonEventSource::GetEvents().Error_3_ServiceGroupCommon(
                             partitionIdString_,
                             reinterpret_cast<std::uintptr_t>(this)
                             );
-                        hr = E_INVALIDARG;
-                        break;
+                        return E_INVALIDARG;
                     }
-                    updatedMetrics[indexMetric].Value += iterate->second[metricName];
+                    updatedMetrics[indexMetric].Value += metric->second;
                 }
             }
             catch (std::bad_alloc const &) { hr = E_OUTOFMEMORY; }
@@ -210,7 +210,6 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
                     reinterpret_cast<std::uintptr_t>(this)
                     );
         
-                delete[] updatedMetrics;
                 return hr;
             }
         }
@@ -222,6 +221,6 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             updatedMetrics[indexMetric].Value
             );
     }
-    *computedMetrics = updatedMetrics;
+    *computedMetrics = updatedMetrics.release();
     return hr;
 }

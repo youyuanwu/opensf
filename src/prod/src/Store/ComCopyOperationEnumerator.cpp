@@ -17,6 +17,7 @@ import opensf.fabricruntime;
 #include "ReplicaActivityTraceComponent.h"
 #include "CounterTypes.h"
 #include "CopyTypes.h"
+#include "OperationBuffers.h"
 #include "CopyContextData.h"
 #include "ComReplicatedOperationData.h"
 #include "FileStreamFullCopyContext.h"
@@ -552,14 +553,12 @@ namespace Store
         if (bufferCount > 0)
         {
             vector<Serialization::FabricIOBuffer> buffers;
-            ULONG totalSize = 0;
-            for (ULONG i = 0; i < bufferCount; i++)
+            std::uint32_t totalSize;
+            error = CollectOperationBuffers(replicaBuffers, bufferCount, buffers, totalSize);
+            if (error.IsSuccess())
             {
-                totalSize += replicaBuffers[i].BufferSize;
-                buffers.push_back(Serialization::FabricIOBuffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
+                error = KtlFabricSerializer::Deserialize(copyContext, totalSize, buffers);
             }
-
-            error = KtlFabricSerializer::Deserialize(copyContext, totalSize, buffers);
 
             if (!error.IsSuccess())
             {

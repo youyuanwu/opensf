@@ -3974,7 +3974,7 @@ HRESULT CStatefulServiceGroup::CompleteAtomicGroupReplicationOperation(
     /* [in] */ const Common::Guid& serviceGroupUnitParticipantPartition,
     /* [in] */ FABRIC_OPERATION_TYPE operationType,
     /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    /* [in] */ LONGLONG sequenceNumber,
+    /* [in] */ std::int64_t sequenceNumber,
     /* [in] */ CStatefulServiceUnit* statefulServiceUnit,
     /* [in] */ IFabricOperation* operation
     )
@@ -4712,7 +4712,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupOperation(
             partitionIdString_,
             reinterpret_cast<std::uintptr_t>(this),
             replicaId_,
-            (LONG)operationType,
+            static_cast<std::int32_t>(operationType),
             operationAtomicGroupId,
             innerStatefulServiceUnits_[participant]->get_ServiceName()
             );
@@ -4871,7 +4871,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupOperation(
             partitionIdString_,
             reinterpret_cast<std::uintptr_t>(this),
             replicaId_,
-            (LONG)operationType,
+            static_cast<std::int32_t>(operationType),
             operationAtomicGroupId,
             innerStatefulServiceUnits_[participant]->get_ServiceName(),
             *operationSequenceNumber
@@ -4892,7 +4892,7 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupOperation(
             partitionIdString_,
             reinterpret_cast<std::uintptr_t>(this),
             replicaId_,
-            (LONG)operationType,
+            static_cast<std::int32_t>(operationType),
             operationAtomicGroupId,
             innerStatefulServiceUnits_[participant]->get_ServiceName(),
             hr
@@ -5544,7 +5544,7 @@ HRESULT CStatefulServiceGroup::RefreshAtomicGroup(
                     reinterpret_cast<std::uintptr_t>(this),
                     replicaId_,
                     participantName,
-                    (LONG)operationType,
+                    static_cast<std::int32_t>(operationType),
                     atomicGroupId
                     );
 
@@ -5636,7 +5636,7 @@ HRESULT CStatefulServiceGroup::RefreshAtomicGroup(
                                 reinterpret_cast<std::uintptr_t>(this),
                                 replicaId_,
                                 participantName,
-                                (LONG)operationType,
+                                static_cast<std::int32_t>(operationType),
                                 atomicGroupId
                                 );
                         }
@@ -5674,7 +5674,7 @@ HRESULT CStatefulServiceGroup::RefreshAtomicGroup(
                         reinterpret_cast<std::uintptr_t>(this),
                         replicaId_,
                         participantName,
-                        (LONG)operationType,
+                        static_cast<std::int32_t>(operationType),
                         atomicGroupId
                         );
                     
@@ -5690,7 +5690,7 @@ HRESULT CStatefulServiceGroup::RefreshAtomicGroup(
                         reinterpret_cast<std::uintptr_t>(this),
                         replicaId_,
                         participantName,
-                        (LONG)operationType,
+                        static_cast<std::int32_t>(operationType),
                         atomicGroupId,
                         iterateAtomicGroup->second.replicating
                         );
@@ -6126,7 +6126,7 @@ HRESULT CStatefulServiceGroup::RemoveAtomicGroupOnCommitRollback(/* [in] */ FABR
     return RemoveAtomicGroup(atomicGroupId, REPLICATED);
 }
 
-void CStatefulServiceGroup::UpdateLastCommittedLSN(/* [in] */ LONGLONG lsn)
+void CStatefulServiceGroup::UpdateLastCommittedLSN(/* [in] */ std::int64_t lsn)
 {
     if (lastCommittedLSN_ < lsn)
     {
@@ -6157,7 +6157,7 @@ void CStatefulServiceGroup::UpdateLastCommittedLSN(/* [in] */ LONGLONG lsn)
 void CStatefulServiceGroup::SetAtomicGroupSequenceNumber(
     /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
     /* [in] */ const Common::Guid& participant,
-    /* [in] */ LONGLONG sequenceNumber
+    /* [in] */ std::int64_t sequenceNumber
     )
 {
     AtomicGroup_AtomicState_Iterator iterateAtomicGroup = atomicGroups_.find(atomicGroupId);
@@ -6245,7 +6245,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportFault(/* [in] */ FABRIC_PARTITION_ID p
                     this->partitionIdString_,
                     reinterpret_cast<std::uintptr_t>(this),
                     replicaId_,
-                    (ULONG)faultType
+                    static_cast<std::uint32_t>(faultType)
                     );
 
                 if (FABRIC_FAULT_TYPE_PERMANENT == faultType)
@@ -7291,7 +7291,7 @@ STDMETHODIMP CStatefulCompositeUndoProgressOperation::Begin(void)
     HRESULT hr = E_FAIL;
     FABRIC_SEQUENCE_NUMBER innerSequenceNumber = INT64_MIN;
     FABRIC_SEQUENCE_NUMBER minSequenceNumber = INT64_MAX;
-    ULONG atLeastTwoChanges = 0;
+    std::size_t atLeastTwoChanges = 0;
 
     for (std::vector<CStatefulServiceUnit*>::iterator iterate = statefulServiceUnits_.begin(); statefulServiceUnits_.end() != iterate; iterate++)
     {

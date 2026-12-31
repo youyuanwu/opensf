@@ -20,6 +20,7 @@ import opensf.fabricruntime;
 #include "Common/TracePointer.h"
 #include "../../test/TestHooks/FaultInjector.h"
 #include "CopyTypes.h"
+#include "OperationBuffers.h"
 #include "CounterTypes.h"
 #include "AtomicOperation.h"
 #include "ReplicaActivityId.h"
@@ -662,7 +663,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::GetOperationBuffers(
         ComPointer<IFabricOperation> const & operationCPtr,
         /* [out] */ vector<Serialization::FabricIOBuffer> & buffers,
-        /* [out] */ ULONG & totalSize,
+        /* [out] */ std::uint32_t & totalSize,
         /* [out] */ wstring & errorMessage)
     {
         buffers.clear();
@@ -688,13 +689,12 @@ namespace Store
             return error;
         }
                 
-        for (ULONG i = 0; i < bufferCount; i++)
+        auto error = CollectOperationBuffers(replicaBuffers, bufferCount, buffers, totalSize);
+        if (!error.IsSuccess())
         {
-            totalSize += replicaBuffers[i].BufferSize;
-            buffers.push_back(Serialization::FabricIOBuffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
+            errorMessage = wformatString("Invalid operation buffers: count={0} error={1}", bufferCount, error);
         }
-
-        return ErrorCodeValue::Success;
+        return error;
     }
 
     ErrorCode ReplicatedStore::SecondaryPump::ProcessCopyOperation(
@@ -710,7 +710,7 @@ namespace Store
         errorMessage.clear();
 
         vector<Serialization::FabricIOBuffer> buffers;
-        ULONG totalSize;
+        std::uint32_t totalSize;
 
         auto error = this->GetOperationBuffers(operationCPtr, buffers, totalSize, errorMessage);
 
@@ -894,7 +894,7 @@ namespace Store
         errorMessage.clear();
 
         vector<Serialization::FabricIOBuffer> buffers;
-        ULONG totalSize;
+        std::uint32_t totalSize;
 
         auto error = this->GetOperationBuffers(operationCPtr, buffers, totalSize, errorMessage);
 

@@ -10,6 +10,8 @@ import opensf.common.json;
 #include "resources/Resources.h"
 #include "ServiceGroup.Runtime.h"
 #include "ServiceGroup.InternalPublic.h"
+#include "ServiceGroup.OperationExtendedBuffer.h"
+#include "ServiceGroup.StatelessService.h"
 #include "Common/FabricSerializer.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
@@ -1039,6 +1041,42 @@ namespace ServiceGroupTests
     static const boost::ut::suite<"ServiceGroupFactoryTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "ServiceGroupFactoryTestSuite/MetadataRequiresOneMoreBuffer"_test = []
+        {
+            struct FullOperation : COutgoingOperationDataExtendedBuffer
+            {
+                HRESULT STDMETHODCALLTYPE GetData(ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers) override
+                {
+                    *count = UINT32_MAX;
+                    *buffers = nullptr;
+                    return S_OK;
+                }
+            };
+
+            auto inner = make_com<FullOperation>();
+            auto outer = make_com<COutgoingOperationDataExtendedBuffer>();
+            auto hr = outer->FinalConstruct(FABRIC_OPERATION_TYPE_NORMAL, 0, inner.GetRawPointer(), Guid::Empty(), false);
+            expect(hr == opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
+        };
+        "ServiceGroupFactoryTestSuite/LoadMetricSumDoesNotWrap"_test = []
+        {
+            struct Group : CStatelessServiceGroup
+            {
+                Group() : CStatelessServiceGroup(1) {}
+                using CBaseServiceGroup::UpdateLoadMetrics;
+            };
+
+            auto group = make_com<Group>();
+            FABRIC_LOAD_METRIC metric{L"load", UINT32_MAX, nullptr};
+            FABRIC_LOAD_METRIC * result = nullptr;
+            expect(group->UpdateLoadMetrics(Guid::Empty().AsGUID(), 1, &metric, &result) == S_OK) << fatal;
+            expect(result[0].Value == UINT32_MAX);
+            delete[] result;
+            result = nullptr;
+            metric.Value = 1;
+            expect(group->UpdateLoadMetrics(Guid::NewGuid().AsGUID(), 1, &metric, &result) == E_INVALIDARG);
+            expect(result == nullptr);
+        };
         "ServiceGroupFactoryTestSuite/CreateStatelessFactory"_test = [] { Cases().CreateStatelessFactory(); };
         "ServiceGroupFactoryTestSuite/CreateStatefulFactory"_test = [] { Cases().CreateStatefulFactory(); };
         "ServiceGroupFactoryTestSuite/CreateMixedStatefulFactory"_test = [] { Cases().CreateMixedStatefulFactory(); };

@@ -513,6 +513,23 @@ namespace ReplicationUnitTest
         // Invalid segment ranges must fail synchronously, before allocation or callback delivery.
         BYTE byteValue = 0;
         constexpr auto maxSize = (std::numeric_limits<ULONG>::max)();
+        ComPointer<IFabricOperationData> managed;
+        ULONG oversized[] = {maxSize, 1};
+        expect(comReplicator->CreateOperationData(oversized, 2, managed.InitializationAddress()) == E_INVALIDARG) << fatal;
+        expect(managed.GetRawPointer() == nullptr) << fatal;
+        expect(comReplicator->CreateOperationData(nullptr, 1, managed.InitializationAddress()) == E_POINTER) << fatal;
+        expect(comReplicator->CreateOperationData(nullptr, 0, managed.InitializationAddress()) == S_OK) << fatal;
+        ULONG count = 1;
+        FABRIC_OPERATION_DATA_BUFFER const * data = nullptr;
+        expect(managed->GetData(&count, &data) == S_OK && count == 0 && data == nullptr) << fatal;
+
+        managed.Release();
+        ULONG sizes[] = {3, 0, 2};
+        expect(comReplicator->CreateOperationData(sizes, 3, managed.InitializationAddress()) == S_OK) << fatal;
+        expect(managed->GetData(&count, &data) == S_OK && count == 3 && data != nullptr) << fatal;
+        expect(data[0].BufferSize == 3 && data[1].BufferSize == 0 && data[2].BufferSize == 2) << fatal;
+        expect(data[2].Buffer == data[0].Buffer + 3) << fatal;
+
         FABRIC_OPERATION_DATA_BUFFER_EX1 segments[]{{0, maxSize, &byteValue}, {0, 1, &byteValue}};
         expect(comReplicator->BeginReplicate2(2, segments, callback.GetRawPointer(),
             &sequenceNumber, context.InitializationAddress()) == E_INVALIDARG) << fatal;
@@ -1350,6 +1367,53 @@ namespace ReplicationUnitTest
     static const boost::ut::suite<"TestPublicApiSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "TestPublicApiSuite/OperationSizeDoesNotWrap"_test = []
+        {
+            struct LargeOperation : ComTestOperation
+            {
+                BYTE byte{};
+                FABRIC_OPERATION_DATA_BUFFER segments[2]{{UINT32_MAX, &byte}, {1, &byte}};
+
+                HRESULT STDMETHODCALLTYPE GetData(ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers) override
+                {
+                    *count = 2;
+                    *buffers = segments;
+                    return S_OK;
+                }
+            };
+
+            auto operation = make_com<LargeOperation, IFabricOperationData>();
+            std::wstring error;
+            expect(ValidateOperation(operation, UINT32_MAX, error) == FABRIC_E_REPLICATION_OPERATION_TOO_LARGE);
+            expect(ValidateOperation(operation, std::int64_t{UINT32_MAX} + 1, error) == S_OK);
+        };
+
+        "TestPublicApiSuite/BatchSizeAndLastSequenceNumberDoNotWrap"_test = []
+        {
+            struct Batch : IFabricBatchOperationData, Common::ComUnknownBase
+            {
+                COM_INTERFACE_LIST1(Batch, __uuidof(IFabricBatchOperationData), IFabricBatchOperationData)
+            public:
+                BYTE byte{};
+                FABRIC_OPERATION_DATA_BUFFER segment{0x80000000u, &byte};
+                FABRIC_SEQUENCE_NUMBER STDMETHODCALLTYPE get_FirstSequenceNumber() override { return INT64_MAX - 1; }
+                FABRIC_SEQUENCE_NUMBER STDMETHODCALLTYPE get_LastSequenceNumber() override { return INT64_MAX; }
+
+                HRESULT STDMETHODCALLTYPE GetData(FABRIC_SEQUENCE_NUMBER lsn, ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers) override
+                {
+                    if (lsn < get_FirstSequenceNumber()) return E_INVALIDARG;
+                    *count = 1;
+                    *buffers = &segment;
+                    return S_OK;
+                }
+            };
+
+            auto batch = make_com<Batch, IFabricBatchOperationData>();
+            std::wstring error;
+            expect(ValidateBatchOperation(batch, UINT32_MAX, error) == FABRIC_E_REPLICATION_OPERATION_TOO_LARGE);
+            expect(ValidateBatchOperation(batch, std::int64_t{UINT32_MAX} + 1, error) == S_OK);
+        };
+
         "TestPublicApiSuite/TestStateReplicator1"_test = [] { Cases().TestStateReplicator1(); };
         "TestPublicApiSuite/TestStateReplicator2"_test = [] { Cases().TestStateReplicator2(); };
         "TestPublicApiSuite/TestDataLoss1"_test = [] { Cases().TestDataLoss1(); };

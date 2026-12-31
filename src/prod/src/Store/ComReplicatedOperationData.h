@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include "serialization/inc/Serialization.h"
 
 namespace Store
@@ -24,11 +26,11 @@ namespace Store
         __declspec(property(get=get_IsEmpty)) bool IsEmpty;
         bool get_IsEmpty() { return totalSize_ == 0; }
 
-        __declspec(property(get=get_OperationDataSize)) ULONG OperationDataSize;
-        ULONG get_OperationDataSize() { return totalSize_; }
+        __declspec(property(get=get_OperationDataSize)) std::uint32_t OperationDataSize;
+        std::uint32_t get_OperationDataSize() { return totalSize_; }
 
-        __declspec(property(get=get_BufferCount)) size_t BufferCount;
-        size_t get_BufferCount() { return buffers_.size(); }
+        __declspec(property(get=get_BufferCount)) std::size_t BufferCount;
+        std::size_t get_BufferCount() { return buffers_.size(); }
 
         HRESULT STDMETHODCALLTYPE GetData(/* [out] */ ULONG * count, /* [out] */ FABRIC_OPERATION_DATA_BUFFER const ** buffers);
     private:
@@ -37,7 +39,7 @@ namespace Store
         // We should keep the serialized stream pointer alive, until the operation is released by the replicator 
         Serialization::IFabricSerializableStreamUPtr streamUPtr_;
         Common::ErrorCode initialized_;
-        ULONG totalSize_;
+        std::uint32_t totalSize_;
         std::vector<FABRIC_OPERATION_DATA_BUFFER> buffers_;
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <list>
 #include <map>
 #include <string>
@@ -187,7 +189,7 @@ namespace ServiceGroup
         STDMETHOD(Compose)(/* [in] */ CBaseAsyncOperation* operation);
     
     protected:
-        std::atomic<LONGLONG> count_;
+        std::atomic<std::int64_t> count_;
         std::list<CBaseAsyncOperation*> asyncOperations_;
     };
     

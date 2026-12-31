@@ -1,4 +1,5 @@
 #include "Store/KeyValueReplicaTypes.h"
+#include "Store/OperationBuffers.h"
 
 import boost.ut;
 
@@ -8,6 +9,25 @@ namespace
 
     const suite<"NativeStoreSettings"> tests = []
     {
+        "NativeStoreSettings/OperationBufferSizeLimits"_test = []
+        {
+            std::uint8_t byte = 0;
+            FABRIC_OPERATION_DATA_BUFFER segments[]{{UINT32_MAX - 1, &byte}, {0, nullptr}, {1, &byte}};
+            std::vector<Serialization::FabricIOBuffer> buffers;
+            std::uint32_t size = 0;
+            expect(Store::CollectOperationBuffers(segments, 3, buffers, size).IsSuccess()) << fatal;
+            expect(size == UINT32_MAX && buffers.size() == 3) << fatal;
+            expect(buffers[0].buffer == &byte && buffers[1].length == 0 && buffers[2].length == 1);
+
+            segments[2].BufferSize = 2;
+            auto error = Store::CollectOperationBuffers(segments, 3, buffers, size);
+            expect(error.IsWin32Error(opensf::win32::ArithmeticOverflow));
+            expect(size == 0 && buffers.empty());
+            expect(Store::CollectOperationBuffers(nullptr, 1, buffers, size).IsError(Common::ErrorCodeValue::ArgumentNull));
+            segments[0].Buffer = nullptr;
+            expect(Store::CollectOperationBuffers(segments, 1, buffers, size).IsError(Common::ErrorCodeValue::ArgumentNull));
+        };
+
         "NativeStoreSettings/SharedLogRoundTrip"_test = []
         {
             KTLLOGGER_SHARED_LOG_SETTINGS log{};

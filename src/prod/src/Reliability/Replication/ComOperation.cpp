@@ -43,7 +43,7 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE ComOperation::get_Metadata(v
     return &metadata_;
 }
             
-ULONGLONG ComOperation::get_DataSize()
+std::uint64_t ComOperation::get_DataSize()
 {
     if (dataSize_ == 0)
     {
@@ -102,17 +102,17 @@ TimeSpan ComOperation::Cleanup()
     return timeSpan;
 }
 
-ULONGLONG ComOperation::GetDataSize()
+std::uint64_t ComOperation::GetDataSize()
 {
-    ULONGLONG totalSize = 0;
+    std::uint64_t totalSize = 0;
     ULONG count = 0;
     FABRIC_OPERATION_DATA_BUFFER const * buffers = NULL;
 
     if (SUCCEEDED(GetData(&count, &buffers)) && NULL != buffers)
     {
-        for (ULONG i = 0; i< count; i++)
+        for (auto const & buffer : std::span(buffers, count))
         {
-            totalSize += buffers[i].BufferSize;
+            totalSize += buffer.BufferSize;
         }
     }
 

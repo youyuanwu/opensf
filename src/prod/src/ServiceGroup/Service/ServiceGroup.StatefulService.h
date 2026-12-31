@@ -62,11 +62,11 @@ namespace ServiceGroup
         //
         // Replicated operations that are still in flight for this participant.
         //
-        LONG replicating;
+        std::int32_t replicating;
         //
         // Replicated operations that have been acked for this participant.
         //
-        LONG replicated;
+        std::int32_t replicated;
         //
         // Replication LSN that created this participant.
         //
@@ -104,11 +104,11 @@ namespace ServiceGroup
         //
         // Replicated operations that are still in flight across all participants.
         //
-        LONG replicating;
+        std::int32_t replicating;
         //
         // Replicated operations that have beena acked across all participants.
         //
-        LONG replicated;
+        std::int32_t replicated;
         //
         // Participant that terminates the atomic group by calling commit or rollback.
         //
@@ -435,7 +435,7 @@ namespace ServiceGroup
             /* [in] */ const Common::Guid& serviceGroupUnitParticipantPartition,
             /* [in] */ FABRIC_OPERATION_TYPE operationType,
             /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            /* [in] */ LONGLONG sequenceNumber,
+            /* [in] */ std::int64_t sequenceNumber,
             /* [in] */ CStatefulServiceUnit* statefulServiceUnit,
             /* [in] */ IFabricOperation* operation
             );
@@ -496,11 +496,11 @@ namespace ServiceGroup
             );
         HRESULT RemoveAtomicGroup(/* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId, /* [in] */ OperationStatus operationStatus);
         HRESULT RemoveAtomicGroupOnCommitRollback(/* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId);
-        void UpdateLastCommittedLSN(/* [in] */ LONGLONG lsn);
+        void UpdateLastCommittedLSN(/* [in] */ std::int64_t lsn);
         void SetAtomicGroupSequenceNumber(
             /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
             /* [in] */ const Common::Guid& participant,
-            /* [in] */ LONGLONG sequenceNumber
+            /* [in] */ std::int64_t sequenceNumber
             );
         void SetAtomicGroupsReplicationDone(void);
         void DrainAtomicGroupsReplication(void);
@@ -588,7 +588,7 @@ namespace ServiceGroup
         //
         // Atomic set id sequence.
         //
-        std::atomic<LONGLONG> sequenceAtomicGroupId_;
+        std::atomic<std::int64_t> sequenceAtomicGroupId_;
         //
         // Atomic set volatile state.
         //
@@ -597,7 +597,7 @@ namespace ServiceGroup
         // LSN that was last committed during an atomic group. It is used to avoid phantoms
         // during copy operations that race with replication operations.
         //
-        LONGLONG lastCommittedLSN_;
+        std::int64_t lastCommittedLSN_;
         //
         // The current epoch of this replica. Copied duing replica build.
         //
@@ -605,7 +605,7 @@ namespace ServiceGroup
         //
         // Sequnce number received in update epoch calls.
         //
-        LONGLONG previousEpochLsn_;
+        std::int64_t previousEpochLsn_;
         //
         // TRUE after the atomic group copy state has been seen by a replica being built.
         //

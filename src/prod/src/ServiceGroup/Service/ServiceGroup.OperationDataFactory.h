@@ -38,7 +38,7 @@ namespace ServiceGroup
 
                 if (NULL != replicaBuffers_)
                 {
-                     for (ULONG index = 0; index < count_; index++)
+                     for (std::uint32_t index = 0; index < count_; index++)
                      {
                          delete[] replicaBuffers_[index].Buffer;
                      }
@@ -77,7 +77,7 @@ namespace ServiceGroup
             // Initialization.
             //
             STDMETHOD(FinalConstruct)(
-                /* [in] */ ULONG segmentSizesCount,
+                /* [in] */ std::uint32_t segmentSizesCount,
                 /* [in][size_is(segmentSizesCount)] */ ULONG * segmentSizes)
             {
                 ASSERT_IF(0 == segmentSizesCount, "Unexpected length");
@@ -90,13 +90,13 @@ namespace ServiceGroup
                     ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<std::uintptr_t>(this));
                     return E_OUTOFMEMORY;
                 }
-                for (ULONG index = 0; index < segmentSizesCount; index++)
+                for (std::uint32_t index = 0; index < segmentSizesCount; index++)
                 {
                     replicaBuffers_[index].BufferSize = 0;
                     replicaBuffers_[index].Buffer = NULL;
                 }
                 HRESULT hr = S_OK;
-                for (ULONG index = 0; index < segmentSizesCount; index++)
+                for (std::uint32_t index = 0; index < segmentSizesCount; index++)
                 {
                     replicaBuffers_[index].Buffer = new (std::nothrow) BYTE[segmentSizes[index]];
                     if (NULL == replicaBuffers_[index].Buffer)
@@ -111,7 +111,7 @@ namespace ServiceGroup
                 if (FAILED(hr))
                 {
 
-                    for (ULONG index = 0; index < segmentSizesCount; index++)
+                    for (std::uint32_t index = 0; index < segmentSizesCount; index++)
                     {
                         if (0 != replicaBuffers_[index].BufferSize)
                         {
@@ -135,7 +135,7 @@ namespace ServiceGroup
             //
             // This does a mem cpy and stores the buffers
             STDMETHOD(FinalConstruct)(
-                ULONG bufferCount,
+                std::uint32_t bufferCount,
                 FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers)
             {
                 ASSERT_IF(0 == bufferCount, "Unexpected buffer Count");
@@ -148,13 +148,13 @@ namespace ServiceGroup
                     ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<std::uintptr_t>(this));
                     return E_OUTOFMEMORY;
                 }
-                for (ULONG index = 0; index < bufferCount; index++)
+                for (std::uint32_t index = 0; index < bufferCount; index++)
                 {
                     replicaBuffers_[index].BufferSize = 0;
                     replicaBuffers_[index].Buffer = NULL;
                 }
                 HRESULT hr = S_OK;
-                for (ULONG index = 0; index < bufferCount; index++)
+                for (std::uint32_t index = 0; index < bufferCount; index++)
                 {
                     replicaBuffers_[index].Buffer = new (std::nothrow) BYTE[buffers[index].Count];
                     if (NULL == replicaBuffers_[index].Buffer)
@@ -171,7 +171,7 @@ namespace ServiceGroup
                 }
                 if (FAILED(hr))
                 {
-                    for (ULONG index = 0; index < bufferCount; index++)
+                    for (std::uint32_t index = 0; index < bufferCount; index++)
                     {
                         if (0 != replicaBuffers_[index].BufferSize)
                         {
@@ -192,6 +192,6 @@ namespace ServiceGroup
         
         private:
             FABRIC_OPERATION_DATA_BUFFER* replicaBuffers_;
-            ULONG count_;
+            std::uint32_t count_;
     };
 }

@@ -6,7 +6,9 @@
 #include "ServiceGroup.OperationExtendedBuffer.h"
 #include "ServiceGroup.Constants.h"
 #include "Common/FabricSerializer.h"
+#include <cstdint>
 #include <cstring>
+#include <utility>
 
 using namespace ServiceGroup;
 
@@ -88,11 +90,18 @@ STDMETHODIMP COutgoingOperationDataExtendedBuffer::FinalConstruct(
 
     if (NULL != operationData)
     {
-        hr = operationData->GetData(&bufferCount_, &replicaBuffers);
+        ULONG count = 0;
+        hr = operationData->GetData(&count, &replicaBuffers);
         if (FAILED(hr))
         {
             return hr;
         }
+        if (count == UINT32_MAX)
+        {
+            return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+        }
+        if (count && !replicaBuffers) return E_POINTER;
+        bufferCount_ = count;
         operationData->AddRef();
         innerOperationData_ = operationData;
     }
@@ -163,8 +172,12 @@ HRESULT COutgoingOperationDataExtendedBuffer::SerializeExtendedOperationDataBuff
             return error.ToHResult();
         }
 
+        if (!std::in_range<ULONG>(extendedOperationDataBuffer_.size()))
+        {
+            return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+        }
         replicaBuffers_[0].Buffer = extendedOperationDataBuffer_.data();
-        replicaBuffers_[0].BufferSize = (ULONG)extendedOperationDataBuffer_.size();
+        replicaBuffers_[0].BufferSize = static_cast<ULONG>(extendedOperationDataBuffer_.size());
     }
     catch (std::bad_alloc const &)
     {

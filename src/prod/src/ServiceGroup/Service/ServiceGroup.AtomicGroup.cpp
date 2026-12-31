@@ -248,12 +248,12 @@ STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
         FABRIC_OPERATION_TYPE_COMMIT_ATOMIC_GROUP == atomicOperationType || FABRIC_OPERATION_TYPE_ROLLBACK_ATOMIC_GROUP == atomicOperationType, 
         "Unexpected operation type");
 
-    if (!std::in_range<LONG>(count))
+    if (!std::in_range<std::int32_t>(count))
     {
         return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
     }
 
-    count_ = static_cast<LONG>(count);
+    count_ = static_cast<std::int32_t>(count);
     const FABRIC_OPERATION_METADATA* operationMetadata = operation->get_Metadata();
     ASSERT_IF(NULL == operationMetadata, "Unexpected operation metadata");
 

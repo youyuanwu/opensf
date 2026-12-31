@@ -5,6 +5,7 @@
 
 #include "Common/ComBaseImports.h"
 #include "FabricClientTypes.h"
+#include <cstdint>
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/FileWriter.h"
@@ -61,8 +62,31 @@ namespace ClientTest
     struct Cases : FabricClientImplTest
     {
         void FabricClientSettingsTest();
+        void SettingsSnapshotBounds();
         void FabricImageStoreClientTest();
     };
+
+    void Cases::SettingsSnapshotBounds()
+    {
+        auto & config = ClientConfig::GetConfig();
+        config.ServiceChangePollInterval = TimeSpan::MaxValue;
+        config.ConnectionInitializationTimeout = TimeSpan::FromMilliseconds(2500);
+        config.HealthOperationTimeout = TimeSpan::FromSeconds(4294967296.0);
+        config.HealthReportSendInterval = TimeSpan::FromSeconds(-1);
+        config.HealthReportRetrySendInterval = TimeSpan::FromSeconds(UINT32_MAX);
+
+        FabricClientInternalSettings settings(L"snapshot");
+        auto snapshot = settings.GetSettings();
+        expect(snapshot.ServiceChangePollIntervalInSeconds == UINT32_MAX);
+        expect(snapshot.ConnectionInitializationTimeoutInSeconds == 2u);
+        expect(snapshot.HealthOperationTimeoutInSeconds == UINT32_MAX);
+        expect(snapshot.HealthReportSendIntervalInSeconds == 0u);
+        expect(snapshot.HealthReportRetrySendIntervalInSeconds == UINT32_MAX);
+
+        snapshot.SetAuthTokenBufferSize(UINT32_MAX);
+        FabricClientInternalSettings restored(L"restored", move(snapshot));
+        expect(restored.GetSettings().AuthTokenBufferSize == UINT32_MAX);
+    }
 
     void Cases::FabricClientSettingsTest()
     {
@@ -71,14 +95,14 @@ namespace ClientTest
         // Set initial config values (for easier validation)
         auto connectionInitializationTimeout = TimeSpan::FromSeconds(5);
         auto serviceChangePollInterval = TimeSpan::FromSeconds(10);
-        ULONG partitionLocationCacheLimit = 133u;
+        std::uint32_t partitionLocationCacheLimit = 133u;
         auto healthOperationTimeout = TimeSpan::FromSeconds(40);
         auto healthReportSendInterval = TimeSpan::FromSeconds(50);
         
-        ULONG keepAliveIntervalInSeconds = ClientConfig::GetConfig().KeepAliveIntervalInSeconds;
+        std::uint32_t keepAliveIntervalInSeconds = ClientConfig::GetConfig().KeepAliveIntervalInSeconds;
 
         // There is no config for ConnectionIdleTimeoutInSeconds
-        ULONG connectionIdleTimeoutInSeconds = 42;
+        std::uint32_t connectionIdleTimeoutInSeconds = 42;
         
         ClientConfig::GetConfig().ConnectionInitializationTimeout = connectionInitializationTimeout;
         ClientConfig::GetConfig().ServiceChangePollInterval = serviceChangePollInterval;
@@ -118,12 +142,12 @@ namespace ClientTest
         expect(healthReportSendInterval == crtSettings->HealthReportSendInterval) << fatal;
         
         // Change settings through new method
-        ULONG connectionInitializationTimeoutInSeconds = 22u;
-        ULONG serviceChangePollIntervalInSeconds = 123u;
+        std::uint32_t connectionInitializationTimeoutInSeconds = 22u;
+        std::uint32_t serviceChangePollIntervalInSeconds = 123u;
         partitionLocationCacheLimit = 150u;
         keepAliveIntervalInSeconds = 77u;
-        ULONG healthOperationTimeoutInSeconds = 44u;
-        ULONG healthReportSendIntervalInSeconds = 55u;
+        std::uint32_t healthOperationTimeoutInSeconds = 44u;
+        std::uint32_t healthReportSendIntervalInSeconds = 55u;
 
         {
             FabricClientSettings newSettings(
@@ -338,6 +362,7 @@ namespace ClientTest
     {
         using boost::ut::operator""_test;
         "FabricClientImplTestSuite/FabricClientSettingsTest"_test = [] { Cases().FabricClientSettingsTest(); };
+        "FabricClientImplTestSuite/SettingsSnapshotBounds"_test = [] { Cases().SettingsSnapshotBounds(); };
         "FabricClientImplTestSuite/FabricImageStoreClientTest"_test = [] { Cases().FabricImageStoreClientTest(); };
     };
     }

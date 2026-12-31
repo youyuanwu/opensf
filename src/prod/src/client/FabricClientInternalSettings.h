@@ -68,8 +68,8 @@ namespace Client
         __declspec(property(get=get_NotificationCacheUpdateTimeout)) Common::TimeSpan const NotificationCacheUpdateTimeout;
         Common::TimeSpan const get_NotificationCacheUpdateTimeout() const;
 
-        __declspec(property(get=get_AuthTokenBufferSize)) size_t AuthTokenBufferSize;
-        size_t const get_AuthTokenBufferSize() const;
+        __declspec(property(get=get_AuthTokenBufferSize)) std::uint32_t AuthTokenBufferSize;
+        std::uint32_t get_AuthTokenBufferSize() const;
 
         __declspec(property(get=get_IsStale)) bool IsStale;
         bool get_IsStale() const { return isStale_.load(); }

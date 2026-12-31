@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "Common/Guid.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
@@ -166,7 +168,7 @@ namespace ServiceGroup
     protected:
         IFabricOperation* innerOperation_;
         FABRIC_OPERATION_METADATA operationMetadata_;
-        std::atomic<LONG> count_;
+        std::atomic<std::int32_t> count_;
         FABRIC_OPERATION_DATA_BUFFER dataBuffer_;
         bool isCommit_;
     };

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <utility>
@@ -49,7 +50,7 @@ namespace ServiceGroup
         //
         HRESULT UpdateLoadMetrics(
             /* [in] */ FABRIC_PARTITION_ID partitionId,
-            /* [in] */ ULONG metricCount,
+            /* [in] */ std::uint32_t metricCount,
             /* [in] */ const FABRIC_LOAD_METRIC* metrics,
             /* [out] */ FABRIC_LOAD_METRIC** computedMetrics);
 
@@ -73,13 +74,12 @@ namespace ServiceGroup
         //
         // Map of service units to map of metrics.
         //
-        std::map<Common::Guid, std::map<std::wstring, ULONG>> loadReporting_;
+        using LoadMetrics = std::map<std::wstring, std::uint32_t>;
+        std::map<Common::Guid, LoadMetrics> loadReporting_;
         //
         // Common typedefs.
         //
         typedef std::pair<std::map<std::wstring, Common::Guid>::iterator, bool> ServiceInstanceName_ServiceId_Insert;
         typedef std::pair<std::wstring, Common::Guid> ServiceInstanceName_ServiceId_Pair;
-        typedef std::pair<Common::Guid, std::map<std::wstring, ULONG>> Service_Metric_Pair;
-        typedef std::pair<std::wstring, ULONG> MetricName_MetricValue_Pair;
     };
 }

@@ -41,12 +41,12 @@ namespace CopyDispatchState
         Dispatched
     };
 
-    LONG ToAtomic(Enum value)
+    std::int32_t ToAtomic(Enum value)
     {
-        return static_cast<LONG>(value);
+        return static_cast<std::int32_t>(value);
     }
 
-    Enum ToEnum(LONG value)
+    Enum ToEnum(std::int32_t value)
     {
         return static_cast<Enum>(value);
     }

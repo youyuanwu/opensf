@@ -33,10 +33,12 @@ namespace Store
 
         if (streamUPtr_)
         {
+            Common::Win32ULong size = 0;
             error = KtlFabricSerializer::GetOperationBuffersFromSerializableStream(
                 streamUPtr_,
                 buffers_,
-                totalSize_);
+                size);
+            totalSize_ = size;
         }
 
         // We consider streamUPtr_ = NULL as success to represent an empty operation
@@ -52,6 +54,11 @@ namespace Store
 
         if (initialized_.IsSuccess())
         {
+            if (!std::in_range<ULONG>(buffers_.size()))
+            {
+                return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
+            }
+
             *count = static_cast<ULONG>(buffers_.size());
             *buffers = buffers_.data();
         }

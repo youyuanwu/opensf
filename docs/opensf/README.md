@@ -2814,7 +2814,11 @@ KTL headers. Keep file listing flags byte-sized and the file transfer
 sentinel at `UINT32_MAX` even though sequence numbers are 64-bit.
 
 The client owns [`opensf.client.config`](../../opensf/modules/client/config.cppm)
-for client settings and constants. Fault, chaos and orchestration results
+for client settings and constants. `FabricClientInternalSettings::GetSettings`
+returns a snapshot without an error channel. It truncates fractional seconds
+and clamps the result to `0` through `UINT32_MAX` without changing the live
+timeouts. The auth-token buffer size stays `std::uint32_t` throughout.
+Fault, chaos and orchestration results
 import their ServiceModel modules directly.
 
 Use `client/ConnectionTypes.h` for connection settings and transport types,
@@ -3091,6 +3095,9 @@ The runtime module needs neither FabricClient nor KTL.
 
 `ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
 sources and direct counter headers for performance registrations.
+Use `std::uint32_t` for internal load values and reject sums that exceed
+`UINT32_MAX`. An outgoing operation needs one extra buffer for group
+metadata, so check the count before adding that buffer.
 `ServiceGroup.Test` runs both inherited suites: factory
 registration, stateful and stateless member creation, and replicator settings.
 The standalone test supplies a loopback node context to check the address
@@ -3406,6 +3413,14 @@ headers and limits internal contracts to the adapters and fixtures that
 need them.
 `NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
 messages without either runtime header or the operations module.
+
+`CreateOperationData` accepts empty segments but rejects a combined size
+above `UINT32_MAX` before allocation. Replication and Store check the buffer
+count before returning it through the SDK's `ULONG*` in `GetData`.
+Validate incoming replication operations and batches against the full
+64-bit `MaxReplicationMessageSize`. Store's copy context and secondary pump
+use `CollectOperationBuffers` to check that the total fits the serializer's
+32-bit size before borrowing any buffers.
 
 `Replication.Test` scans all 18 sources without a PCH. Use
 `TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,

@@ -66,8 +66,8 @@ namespace Store
         __declspec(property(get=get_OperationLSN)) ::FABRIC_SEQUENCE_NUMBER InnerOperationLSN;
         ::FABRIC_SEQUENCE_NUMBER get_OperationLSN() const { return operationLSN_; }
 
-        __declspec(property(get=get_OperationDataSize)) ULONG OperationDataSize;
-        ULONG get_OperationDataSize() const { return replicationOperation_->OperationDataSize; }
+        __declspec(property(get=get_OperationDataSize)) std::uint32_t OperationDataSize;
+        std::uint32_t get_OperationDataSize() const { return replicationOperation_->OperationDataSize; }
 
         static ErrorCode End(AsyncOperationSPtr const & operation);
 
@@ -237,7 +237,7 @@ namespace Store
             pendingCommitWaiterCount_.store(2);
         }
 
-        LONG DecrementPendingCommitWaiterCount()
+        std::int32_t DecrementPendingCommitWaiterCount()
         {
             return --pendingCommitWaiterCount_;
         }
@@ -978,8 +978,8 @@ namespace Store
 
     bool ReplicatedStore::TransactionReplicator::IsThrottleNeededInternalCallerHoldsLock()
     {
-        ULONGLONG operationCount = thLastUpdatedReplicationQueueOperationCount_ + thPendingReplicationQueueOperationCount_;
-        ULONGLONG queueSizeBytes = thLastUpdatedReplicationQueueSizeBytes_ + thPendingReplicationQueueSizeBytes_;
+        auto const operationCount = thLastUpdatedReplicationQueueOperationCount_ + thPendingReplicationQueueOperationCount_;
+        auto const queueSizeBytes = thLastUpdatedReplicationQueueSizeBytes_ + thPendingReplicationQueueSizeBytes_;
 
         auto const & settings = replicatedStore_.Settings;
 

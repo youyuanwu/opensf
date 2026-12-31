@@ -80,11 +80,11 @@ ComFromBytesOperation::~ComFromBytesOperation()
 
 void ComFromBytesOperation::InitData()
 {
-    size_t size = data_.size();
+    auto const size = data_.size();
 
     if (this->segmentSizes_.size() != 0)
     {
-        size_t totalSegmentSize = 0;
+        std::size_t totalSegmentSize = 0;
         for (std::uint32_t segmentSize : this->segmentSizes_)
         {
             totalSegmentSize += segmentSize;
@@ -110,7 +110,7 @@ void ComFromBytesOperation::InitData()
 void ComFromBytesOperation::InitBuffer(
     std::vector<Common::const_buffer> const & buffers)
 {
-    size_t size = 0;
+    std::size_t size = 0;
     for (auto buffer : buffers)
     {
         size += buffer.size();
@@ -270,7 +270,12 @@ HRESULT ComFromBytesOperation::GetData(
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    *count = static_cast<ULONG>(this->segments_.size());
+    if (!std::in_range<ULONG>(segments_.size()))
+    {
+        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
+    }
+
+    *count = static_cast<ULONG>(segments_.size());
     *buffers = this->segments_.data();
 
     return ComUtility::OnPublicApiReturn(S_OK);

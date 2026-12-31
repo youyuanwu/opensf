@@ -742,10 +742,10 @@ ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryR
     }
 
     wstring nodeStatusFilterString;
-    DWORD nodeStatusFilter = (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT;
+    std::uint32_t nodeStatusFilter = static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT);
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::NodeStatusFilter, nodeStatusFilterString))
     {
-        if (!StringUtility::TryFromWString<DWORD>(nodeStatusFilterString, nodeStatusFilter))
+        if (!StringUtility::TryFromWString(nodeStatusFilterString, nodeStatusFilter))
         {
             return ErrorCodeValue::InvalidArgument;
         }
@@ -1344,10 +1344,10 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
     }
 
     wstring replicaStatusFilterString;
-    DWORD replicaStatusFilter = (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT;
+    std::uint32_t replicaStatusFilter = static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT);
     if (queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaStatusFilter, replicaStatusFilterString))
     {
-        if (!StringUtility::TryFromWString<DWORD>(replicaStatusFilterString, replicaStatusFilter))
+        if (!StringUtility::TryFromWString(replicaStatusFilterString, replicaStatusFilter))
         {
             return ErrorCodeValue::InvalidArgument;
         }
@@ -1786,13 +1786,13 @@ ErrorCode FMQueryHelper::ProcessNIMQuery(Query::QueryNames::Enum queryname, Quer
     return fm_.NIS.ProcessNIMQuery(queryname, queryArgs, queryResult, activityId);
 }
 
-bool FMQueryHelper::IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, DWORD replicaStatusFilter)
+bool FMQueryHelper::IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, std::uint32_t replicaStatusFilter)
 {
-    if (replicaStatusFilter == (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)
+    if (replicaStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT))
     {
         return (replicaStatus != FABRIC_QUERY_SERVICE_REPLICA_STATUS_DROPPED);
     }
-    if (replicaStatusFilter == (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_ALL)
+    if (replicaStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_ALL))
     {
         return true;
     }
@@ -1816,13 +1816,13 @@ bool FMQueryHelper::IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, D
     }
 }
 
-bool FMQueryHelper::IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, DWORD nodeStatusFilter)
+bool FMQueryHelper::IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, std::uint32_t nodeStatusFilter)
 {
-    if (nodeStatusFilter == (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT)
+    if (nodeStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT))
     {
         return (nodeStatus != FABRIC_QUERY_NODE_STATUS_UNKNOWN && nodeStatus != FABRIC_QUERY_NODE_STATUS_REMOVED);
     }
-    if (nodeStatusFilter == (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_ALL)
+    if (nodeStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_ALL))
     {
         return true;
     }

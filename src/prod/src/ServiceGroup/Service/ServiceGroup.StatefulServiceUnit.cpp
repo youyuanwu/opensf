@@ -1318,14 +1318,17 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate2(
     /* [out, retval] */ IFabricAsyncOperationContext ** context)
 {
     if (bufferCount && !buffers) return Common::ComUtility::OnPublicApiReturn(E_POINTER);
-    for (ULONG count = 0; count < bufferCount; count++)
+    std::uint32_t totalSize = 0;
+    for (auto const & buffer : std::span(buffers, bufferCount))
     {
-        if (buffers[count].Buffer == NULL || buffers[count].Count == 0)
+        if (buffer.Buffer == nullptr || buffer.Count == 0)
         {
             return Common::ComUtility::OnPublicApiReturn(E_POINTER);
         }
-        if (buffers[count].Offset > (std::numeric_limits<ULONG>::max)() - buffers[count].Count)
+        auto const remaining = UINT32_MAX - buffer.Count;
+        if (buffer.Offset > remaining || totalSize > remaining)
             return Common::ComUtility::OnPublicApiReturn(E_INVALIDARG);
+        totalSize += buffer.Count;
     }
 
     Common::ComPointer<IFabricOperationData> operationData;
@@ -2227,6 +2230,12 @@ STDMETHODIMP CStatefulServiceUnit::CreateOperationData(
 {
     ASSERT_IF(segmentSizesCount == 0, "Unexpected segmentSizesCount");
     ASSERT_IF(NULL == segmentSizes, "Unexpected segmentSizes");
+    std::uint32_t totalSize = 0;
+    for (auto size : std::span(segmentSizes, segmentSizesCount))
+    {
+        if (size > UINT32_MAX - totalSize) return E_INVALIDARG;
+        totalSize += size;
+    }
     
     COperationDataFactory* operationDataFactory = new (std::nothrow) COperationDataFactory();
     if (NULL == operationDataFactory)
