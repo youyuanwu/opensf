@@ -117,44 +117,26 @@ class KBlockFileStandard : public KBlockFile {
                 KBlockFile::SPtr* _File;
         };
 
-        class SetFileSizeContext : public KAsyncContextBase, public KThreadPool::WorkItem {
+        // Metadata calls can block. Keep them off the Asio and dedicated KTL workers.
+        template<class Base>
+        class MetadataContext : public Base, public KThreadPool::WorkItem {
+            void OnStart() final
+            {
+                this->GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
+            }
 
+            void OnReuse() override { _File.Reset(); }
+            friend class KBlockFileStandard;
+
+        protected:
+            KBlockFileStandard::SPtr _File;
+        };
+
+        class SetFileSizeContext final : public MetadataContext<KAsyncContextBase> {
             K_FORCE_SHARED(SetFileSizeContext);
-
-            SetFileSizeContext(
-                /* [in][out] */ KBlockFileStandard& File,
-                /* [in] */ std::uint64_t FileSize
-                );
-
-            private:
-
-                void
-                Zero(
-                    );
-
-                void
-                Cleanup(
-                    );
-
-                ktl::StatusCode
-                Initialize(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ std::uint64_t FileSize
-                    );
-
-                void
-                OnStart(
-                    );
-
-                void
-                Execute(
-                    );
-
-                friend KBlockFileStandard;
-
-                KBlockFileStandard::SPtr _File;
-                std::uint64_t _FileSize;
-
+            friend class KBlockFileStandard;
+            void Execute() override;
+            std::uint64_t _FileSize = 0;
         };
 
         class SetSystemIoPriorityHintStandard : public SetSystemIoPriorityHintContext, public KThreadPool::WorkItem {
@@ -194,43 +176,12 @@ class KBlockFileStandard : public KBlockFile {
             SystemIoPriorityHint _IoPriorityHint;
         };
         
-        class EndOfFileStandard : public EndOfFileContext, public KThreadPool::WorkItem {
-
+        class EndOfFileStandard final : public MetadataContext<EndOfFileContext> {
             K_FORCE_SHARED(EndOfFileStandard);
-
-            EndOfFileStandard(
-                /* [in][out] */ KBlockFileStandard& File
-                );
-
-        private:
-
-            void
-                Zero(
-                );
-
-            void
-                Cleanup(
-                );
-
-            ktl::StatusCode
-                Initialize(
-                /* [in][out] */ KBlockFileStandard& File
-                );
-
-            void
-                OnStart(
-                );
-
-            void
-                Execute(
-                );
-
-            friend KBlockFileStandard;
-
-            KBlockFileStandard::SPtr _File;
-            enum { SetEndOfFileOperation, GetEndOfFileOperation } _Operation;
-            std::int64_t _SetEndOfFile;
-            std::int64_t* _GetEndOfFile;
+            friend class KBlockFileStandard;
+            void Execute() override;
+            std::int64_t _Size = 0;
+            std::int64_t* _Result = nullptr;
         };
 
         class TransferStandard final : public TransferContext {
@@ -273,108 +224,21 @@ class KBlockFileStandard : public KBlockFile {
             KBlockFileStandard::SPtr _File;
         };
 
-        class TrimStandard : public TrimContext, public KThreadPool::WorkItem {
-
+        class TrimStandard final : public MetadataContext<TrimContext> {
             K_FORCE_SHARED(TrimStandard);
-
-            TrimStandard(
-                /* [in] */ KBlockFileStandard& File
-                );
-
-            public:
-
-                void
-                InitializeForTrim(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ std::uint64_t TrimFrom,
-                    /* [in] */ std::uint64_t TrimToPlusOne
-                    );
-
-            private:
-
-                void
-                Zero(
-                    );
-
-                void
-                Cleanup(
-                    );
-
-                ktl::StatusCode
-                Initialize(
-                    /* [in] */ KBlockFileStandard& File
-                    );
-
-                void
-                OnStart(
-                    );
-
-                void
-                OnReuse(
-                    );
-
-                void
-                Execute(
-                    );
-
-                friend class KBlockFileStandard;
-
-                KBlockFileStandard::SPtr _File;
-                std::uint64_t _TrimFrom;
-                std::uint64_t _TrimToPlusOne;
+            friend class KBlockFileStandard;
+            void Execute() override;
+            std::uint64_t _TrimFrom = 0;
+            std::uint64_t _TrimToPlusOne = 0;
         };
 
-        class QueryAllocationsStandard : public QueryAllocationsContext, public KThreadPool::WorkItem {
-
+        class QueryAllocationsStandard final : public MetadataContext<QueryAllocationsContext> {
             K_FORCE_SHARED(QueryAllocationsStandard);
-
-            QueryAllocationsStandard(
-                /* [in] */ KBlockFileStandard& File
-                );
-
-            public:
-
-                void
-                InitializeForQueryAllocations(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ std::uint64_t QueryFrom,
-                    /* [in] */ std::uint64_t Length,
-                    /* [in][out] */ std::vector<AllocatedRange>& Results
-                    );
-
-            private:
-
-                void
-                Zero(
-                    );
-
-                void
-                Cleanup(
-                    );
-
-                ktl::StatusCode
-                Initialize(
-                    /* [in] */ KBlockFileStandard& File
-                    );
-
-                void
-                OnStart(
-                    );
-
-                void
-                OnReuse(
-                    );
-
-                void
-                Execute(
-                    );
-
-                friend class KBlockFileStandard;
-
-                KBlockFileStandard::SPtr _File;
-                std::uint64_t _QueryFrom;
-                std::uint64_t _Length;
-                std::vector<AllocatedRange>* _Results;
+            friend class KBlockFileStandard;
+            void Execute() override;
+            std::uint64_t _QueryFrom = 0;
+            std::uint64_t _Length = 0;
+            std::vector<AllocatedRange>* _Results = nullptr;
         };
 
         const wchar_t*
@@ -724,7 +588,9 @@ class KBlockFileStandard : public KBlockFile {
         };
 
         template<class Context, class Base>
-        ktl::StatusCode PrepareContext(Base* reuse, bool requiresWrite, KSharedPtr<Context>& context);
+        ktl::StatusCode AllocateContext(KSharedPtr<Base>& result, std::uint32_t tag);
+        template<class Context, class Base = Context>
+        ktl::StatusCode PrepareContext(KSharedPtr<Context>& context, bool requiresWrite, Base* reuse = nullptr);
         ktl::StatusCode PrepareTransfer(const TransferRequest& request, TransferContext* reuse,
                                         TransferStandard::SPtr& context);
         ktl::StatusCode StartTransfer(const TransferRequest& request, KAsyncContextBase::CompletionCallback completion,
@@ -1227,102 +1093,53 @@ Return Value:
 
 
 
-ktl::StatusCode
-KBlockFileStandard::SetFileSize(
-    /* [in] */ std::uint64_t FileSize,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will trigger an asynchronous set file size action on the file.
-
-Arguments:
-
-    FileSize    - Supplies the file size.
-
-    Completion  - Supplies the completion.
-
-    ParentAsync - Supplies the parent async.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+template<class Context, class Base>
+ktl::StatusCode KBlockFileStandard::AllocateContext(KSharedPtr<Base>& result, std::uint32_t tag)
 {
-    KBlockFileStandard::SetFileSizeContext* context;
-    ktl::StatusCode status;
+    auto context = _new(tag, GetThisAllocator()) Context;
+    if (!context) { return ktl::status::insufficient_resources; }
+    result = context;
+    return ktl::status::success;
+}
 
-    if (_IsReadOnlyFile)
+template<class Context, class Base>
+ktl::StatusCode KBlockFileStandard::PrepareContext(KSharedPtr<Context>& context, bool requiresWrite, Base* reuse)
+{
+    if (_IsReadOnlyFile && requiresWrite) { return ktl::status::access_denied; }
+    if (reuse)
     {
-        return ktl::status::access_denied;
+        context = static_cast<Context*>(reuse);
+        if (context->Status() != K_STATUS_NOT_STARTED) { context->Reuse(); }
     }
-        
-    context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::SetFileSizeContext(*this, FileSize);
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
+    else
+    {
+        auto status = AllocateContext<Context>(context, KTL_TAG_FILE);
+        if (!ktl::status::succeeded(status)) { return status; }
     }
+    context->_File = this;
+    return ktl::status::success;
+}
 
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(context);
-        return status;
-    }
-
-    context->Start(ParentAsync, Completion);
-
+ktl::StatusCode KBlockFileStandard::SetFileSize(std::uint64_t size,
+    KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent)
+{
+    SetFileSizeContext::SPtr context;
+    auto status = PrepareContext(context, true);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->_FileSize = size;
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::SetFileSizeAsync(
-    /* [in] */ std::uint64_t FileSize,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync)
+Awaitable<ktl::StatusCode> KBlockFileStandard::SetFileSizeAsync(std::uint64_t size, KAsyncContextBase* parent)
 {
-    KBlockFileStandard::SetFileSizeContext::SPtr context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        co_return ktl::status::access_denied;
-    }   
-    
-    context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::SetFileSizeContext(*this, FileSize);
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    SetFileSizeContext::SPtr context;
+    auto status = PrepareContext(context, true);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    context->_FileSize = size;
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 #endif
 
@@ -1432,339 +1249,70 @@ NTSTATUS
 
 
 
-ktl::StatusCode
-KBlockFileStandard::AllocateEndOfFileContext(
-    /* [out] */ EndOfFileContext::SPtr& Async,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine allocates a new EndOfFile context used for setting and
-    getting the end of file value.
-
-Arguments:
-
-    Async           - Returns the newly allocated QueryAllocations context.
-
-    AllocationTag   - Supplies the allocation tag.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::AllocateEndOfFileContext(EndOfFileContext::SPtr& async, std::uint32_t tag)
 {
-    EndOfFileStandard* endOfFile;
-    ktl::StatusCode status;
-
-    endOfFile = _new(AllocationTag, GetThisAllocator()) EndOfFileStandard(*this);
-
-    if (! endOfFile) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = endOfFile->Status();
-
-    if (! ktl::status::succeeded(status)) {
-        _delete(endOfFile);
-        return status;
-    }
-
-    Async = endOfFile;
-
-    return ktl::status::success;
+    return AllocateContext<EndOfFileStandard>(async, tag);
 }
 
-ktl::StatusCode
-KBlockFileStandard::SetEndOfFile(
-    /* [in] */ std::int64_t EndOfFile,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ EndOfFileContext* Async
-)
-/*++
-
-Routine Description:
-
-    This routine will set the end of file metadata.
-
-Arguments:
-
-    EndOfFile   - Supplies the new end of file value
-
-    Completion  - Supplies the completion.
-
-    ParentAsync - Supplies the parent async.
-
-Return Value:
-
-NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::SetEndOfFile(std::int64_t size, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, EndOfFileContext* reuse)
 {
-    KBlockFileStandard::EndOfFileStandard* context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        return ktl::status::access_denied;
-    }
-        
-    if (Async) {
-        context = (EndOfFileStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::EndOfFileStandard(*this);
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(context);
-        return status;
-    }
-
-    context->_SetEndOfFile = EndOfFile;
-    context->_GetEndOfFile = NULL;
-    context->_Operation = KBlockFileStandard::EndOfFileStandard::SetEndOfFileOperation;
-    context->Start(ParentAsync, Completion);
-
+    EndOfFileStandard::SPtr context;
+    auto status = PrepareContext(context, true, reuse);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->_Size = size;
+    context->_Result = nullptr;
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::SetEndOfFileAsync(
-    /* [in] */ std::int64_t EndOfFile,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ EndOfFileContext* Async
-)
+Awaitable<ktl::StatusCode> KBlockFileStandard::SetEndOfFileAsync(std::int64_t size,
+    KAsyncContextBase* parent, EndOfFileContext* reuse)
 {
-    KBlockFileStandard::EndOfFileStandard::SPtr context;
-    ktl::StatusCode status;
-
-    if (_IsReadOnlyFile)
-    {
-        co_return ktl::status::access_denied;
-    }
-        
-    if (Async) {
-        context = (EndOfFileStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::EndOfFileStandard(*this);
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    context->_SetEndOfFile = EndOfFile;
-    context->_GetEndOfFile = NULL;
-    context->_Operation = KBlockFileStandard::EndOfFileStandard::SetEndOfFileOperation;
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return{ status };
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    EndOfFileStandard::SPtr context;
+    auto status = PrepareContext(context, true, reuse);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    context->_Size = size;
+    context->_Result = nullptr;
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 #endif
 
-ktl::StatusCode
-KBlockFileStandard::GetEndOfFile(
-    /* [in] */ std::int64_t& EndOfFile,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ EndOfFileContext* Async
-)
-/*++
-
-Routine Description:
-
-    This routine will get the end of file metadata.
-
-Arguments:
-
-    EndOfFile   - Returns the current end of file value
-
-    Completion  - Supplies the completion.
-
-    ParentAsync - Supplies the parent async.
-
-Return Value:
-
-NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::GetEndOfFile(std::int64_t& size, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, EndOfFileContext* reuse)
 {
-    KBlockFileStandard::EndOfFileStandard::SPtr context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (EndOfFileStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::EndOfFileStandard(*this);
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        return status;
-    }
-
-    context->_SetEndOfFile = 0;
-    context->_GetEndOfFile = &EndOfFile;
-    context->_Operation = KBlockFileStandard::EndOfFileStandard::GetEndOfFileOperation;
-    context->Start(ParentAsync, Completion);
-
+    EndOfFileStandard::SPtr context;
+    auto status = PrepareContext(context, false, reuse);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->_Result = &size;
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::GetEndOfFileAsync(
-    /* [in] */ std::int64_t& EndOfFile,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ EndOfFileContext* Async
-)
-/*++
-
-Routine Description:
-
-This routine will get the end of file metadata.
-
-Arguments:
-
-EndOfFile   - Returns the current end of file value
-
-ParentAsync - Supplies the parent async.
-
-Return Value:
-
-NTSTATUS
-
---*/
-
+Awaitable<ktl::StatusCode> KBlockFileStandard::GetEndOfFileAsync(std::int64_t& size,
+    KAsyncContextBase* parent, EndOfFileContext* reuse)
 {
-    KBlockFileStandard::EndOfFileStandard::SPtr context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (EndOfFileStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::EndOfFileStandard(*this);
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    context->_SetEndOfFile = 0;
-    context->_GetEndOfFile = &EndOfFile;
-    context->_Operation = KBlockFileStandard::EndOfFileStandard::GetEndOfFileOperation;
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    EndOfFileStandard::SPtr context;
+    auto status = PrepareContext(context, false, reuse);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    context->_Result = &size;
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 #endif
 
 ktl::StatusCode KBlockFileStandard::AllocateTransfer(TransferContext::SPtr& async, std::uint32_t allocationTag)
 {
-    auto transfer = _new(allocationTag, GetThisAllocator()) TransferStandard;
-    if (!transfer) { return ktl::status::insufficient_resources; }
-    async = transfer;
-    return ktl::status::success;
-}
-
-template<class Context, class Base>
-ktl::StatusCode KBlockFileStandard::PrepareContext(Base* reuse, bool requiresWrite, KSharedPtr<Context>& context)
-{
-    if (_IsReadOnlyFile && requiresWrite) { return ktl::status::access_denied; }
-    if (reuse)
-    {
-        context = static_cast<Context*>(reuse);
-        if (context->Status() != K_STATUS_NOT_STARTED) { context->Reuse(); }
-    }
-    else
-    {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) Context;
-        if (!context) { return ktl::status::insufficient_resources; }
-    }
-
-    context->_File = this;
-    return ktl::status::success;
+    return AllocateContext<TransferStandard>(async, allocationTag);
 }
 
 ktl::StatusCode KBlockFileStandard::PrepareTransfer(const TransferRequest& request, TransferContext* reuse,
                                                     TransferStandard::SPtr& context)
 {
-    auto status = PrepareContext(reuse, request.Type == eWrite || request.CopyTarget, context);
+    auto status = PrepareContext(context, request.Type == eWrite || request.CopyTarget, reuse);
     if (!ktl::status::succeeded(status)) { return status; }
 
     context->_Priority = request.Priority;
@@ -1876,17 +1424,14 @@ ktl::StatusCode KBlockFileStandard::Copy(IoPriority priority, SystemIoPriorityHi
 
 ktl::StatusCode KBlockFileStandard::AllocateFlush(FlushContext::SPtr& async, std::uint32_t allocationTag)
 {
-    auto flush = _new(allocationTag, GetThisAllocator()) FlushStandard;
-    if (!flush) { return ktl::status::insufficient_resources; }
-    async = flush;
-    return ktl::status::success;
+    return AllocateContext<FlushStandard>(async, allocationTag);
 }
 
 ktl::StatusCode KBlockFileStandard::Flush(KAsyncContextBase::CompletionCallback completion,
     KAsyncContextBase* parent, FlushContext* reuse)
 {
     FlushStandard::SPtr context;
-    auto status = PrepareContext(reuse, true, context);
+    auto status = PrepareContext(context, true, reuse);
     if (!ktl::status::succeeded(status)) { return status; }
     context->Start(parent, completion);
     return ktl::status::pending;
@@ -1896,7 +1441,7 @@ ktl::StatusCode KBlockFileStandard::Flush(KAsyncContextBase::CompletionCallback 
 ktl::Awaitable<ktl::StatusCode> KBlockFileStandard::FlushAsync(KAsyncContextBase* parent, FlushContext* reuse)
 {
     FlushStandard::SPtr context;
-    auto status = PrepareContext(reuse, true, context);
+    auto status = PrepareContext(context, true, reuse);
     if (!ktl::status::succeeded(status)) { co_return status; }
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
@@ -1904,371 +1449,74 @@ ktl::Awaitable<ktl::StatusCode> KBlockFileStandard::FlushAsync(KAsyncContextBase
 #endif
 
 
-ktl::StatusCode
-KBlockFileStandard::AllocateTrim(
-    /* [out] */ TrimContext::SPtr& Async,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine allocates a new Trim context.
-
-Arguments:
-
-    Async           - Returns the newly allocated Trim context.
-
-    AllocationTag   - Supplies the allocation tag.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::AllocateTrim(TrimContext::SPtr& async, std::uint32_t tag)
 {
-    if (! _IsSparseFile)
-    {
-        return ktl::status::not_supported;
-    }
-
-    TrimStandard* trim;
-    ktl::StatusCode status;
-
-    trim = _new(AllocationTag, GetThisAllocator()) TrimStandard(*this);
-
-    if (!trim) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = trim->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(trim);
-        return status;
-    }
-
-    Async = trim;
-
-    return ktl::status::success;
+    if (!_IsSparseFile) { return ktl::status::not_supported; }
+    return AllocateContext<TrimStandard>(async, tag);
 }
 
-ktl::StatusCode
-KBlockFileStandard::Trim(
-    /* [in] */ std::uint64_t TrimFrom,
-    /* [in] */ std::uint64_t TrimToPlusOne,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TrimContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start an asynchronous Trim operation.
-
-Arguments:
-
-    Completion  - Supplies the completion to be called once the Trim is complete.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this Trim request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Trim(std::uint64_t from, std::uint64_t end,
+    KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent, TrimContext* reuse)
 {
-    if (! _IsSparseFile)
-    {
-        return ktl::status::not_supported;
-    }
-
-    if (_IsReadOnlyFile)
-    {
-        return(ktl::status::access_denied);
-    }
-
+    if (!_IsSparseFile) { return ktl::status::not_supported; }
     TrimStandard::SPtr context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (TrimStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TrimStandard(*this);
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        return status;
-    }
-
-    context->InitializeForTrim(*this, TrimFrom, TrimToPlusOne);
-
-    context->Start(ParentAsync, Completion);
-
+    auto status = PrepareContext(context, true, reuse);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->_TrimFrom = from;
+    context->_TrimToPlusOne = end;
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::TrimAsync(
-    /* [in] */ std::uint64_t TrimFrom,
-    /* [in] */ std::uint64_t TrimToPlusOne,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ TrimContext* Async
-    )
+Awaitable<ktl::StatusCode> KBlockFileStandard::TrimAsync(std::uint64_t from, std::uint64_t end,
+    KAsyncContextBase* parent, TrimContext* reuse)
 {
-    if (!_IsSparseFile)
-    {
-        co_return ktl::status::not_supported;
-    }
-
-    if (_IsReadOnlyFile)
-    {
-        co_return ktl::status::access_denied;
-    }
-                
+    if (!_IsSparseFile) { co_return ktl::status::not_supported; }
     TrimStandard::SPtr context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (TrimStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) TrimStandard(*this);
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    context->InitializeForTrim(*this, TrimFrom, TrimToPlusOne);
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    auto status = PrepareContext(context, true, reuse);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    context->_TrimFrom = from;
+    context->_TrimToPlusOne = end;
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
-
 #endif
 
-ktl::StatusCode
-KBlockFileStandard::AllocateQueryAllocations(
-    /* [out] */ QueryAllocationsContext::SPtr& Async,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine allocates a new QueryAllocations context.
-
-Arguments:
-
-    Async           - Returns the newly allocated QueryAllocations context.
-
-    AllocationTag   - Supplies the allocation tag.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::AllocateQueryAllocations(QueryAllocationsContext::SPtr& async, std::uint32_t tag)
 {
-    if (! _IsSparseFile)
-    {
-        return ktl::status::not_supported;
-    }
-
-    QueryAllocationsStandard* queryAllocations;
-    ktl::StatusCode status;
-
-    queryAllocations = _new(AllocationTag, GetThisAllocator()) QueryAllocationsStandard(*this);
-
-    if (!queryAllocations) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = queryAllocations->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(queryAllocations);
-        return status;
-    }
-
-    Async = queryAllocations;
-
-    return ktl::status::success;
+    if (!_IsSparseFile) { return ktl::status::not_supported; }
+    return AllocateContext<QueryAllocationsStandard>(async, tag);
 }
 
-ktl::StatusCode
-KBlockFileStandard::QueryAllocations(
-    /* [in] */ std::uint64_t QueryFrom,
-    /* [in] */ std::uint64_t Length,
-    /* [in][out] */ std::vector<AllocatedRange>& Results,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ QueryAllocationsContext* Async
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will start an asynchronous QueryAllocations operation.
-
-Arguments:
-
-    Completion  - Supplies the completion to be called once the QueryAllocations is complete.
-
-    ParentAsync - Supplies, optionally, the parent async to use to synchronize the completion.
-
-    Async       - Supplies, optionally, a previously allocated async to use for this QueryAllocations request.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::QueryAllocations(std::uint64_t from, std::uint64_t length,
+    std::vector<AllocatedRange>& results, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, QueryAllocationsContext* reuse)
 {
-    if (! _IsSparseFile)
-    {
-        return ktl::status::not_supported;
-    }
-
-    QueryAllocationsStandard* context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (QueryAllocationsStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) QueryAllocationsStandard(*this);
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        if (context != Async) {
-            _delete(context);
-        }
-        return status;
-    }
-
-    context->InitializeForQueryAllocations(*this, QueryFrom, Length, Results);
-
-    context->Start(ParentAsync, Completion);
-
+    if (!_IsSparseFile) { return ktl::status::not_supported; }
+    QueryAllocationsStandard::SPtr context;
+    auto status = PrepareContext(context, false, reuse);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->_QueryFrom = from;
+    context->_Length = length;
+    context->_Results = &results;
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<ktl::StatusCode>
-KBlockFileStandard::QueryAllocationsAsync(
-    /* [in] */ std::uint64_t QueryFrom,
-    /* [in] */ std::uint64_t Length,
-    /* [in][out] */ std::vector<AllocatedRange>& Results,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-    /* [in][optional] */ QueryAllocationsContext* Async = NULL
-    )
+Awaitable<ktl::StatusCode> KBlockFileStandard::QueryAllocationsAsync(std::uint64_t from, std::uint64_t length,
+    std::vector<AllocatedRange>& results, KAsyncContextBase* parent, QueryAllocationsContext* reuse)
 {
-    if (!_IsSparseFile)
-    {
-        co_return ktl::status::not_supported;
-    }
-
+    if (!_IsSparseFile) { co_return ktl::status::not_supported; }
     QueryAllocationsStandard::SPtr context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (QueryAllocationsStandard*)Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    }
-    else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) QueryAllocationsStandard(*this);
-    }
-
-    if (!context) {
-        co_return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        co_return status;
-    }
-
-    context->InitializeForQueryAllocations(*this, QueryFrom, Length, Results);
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        GetThisAllocator(),
-        GetThisAllocationTag(),
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
+    auto status = PrepareContext(context, false, reuse);
+    if (!ktl::status::succeeded(status)) { co_return status; }
+    context->_QueryFrom = from;
+    context->_Length = length;
+    context->_Results = &results;
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 #endif
 
@@ -2714,55 +1962,8 @@ KBlockFileStandard::CreateContext::Execute(
     Complete(status);
 }
 
-KBlockFileStandard::SetFileSizeContext::~SetFileSizeContext(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::SetFileSizeContext::SetFileSizeContext(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ std::uint64_t FileSize
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(File, FileSize));
-}
-
-void
-KBlockFileStandard::SetFileSizeContext::Zero(
-    )
-{
-    _FileSize = 0;
-}
-
-void
-KBlockFileStandard::SetFileSizeContext::Cleanup(
-    )
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::SetFileSizeContext::Initialize(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ std::uint64_t FileSize
-    )
-{
-    _File = &File;
-    _FileSize = FileSize;
-    return ktl::status::success;
-}
-
-void
-KBlockFileStandard::SetFileSizeContext::OnStart(
-    )
-{
-    //
-    // Get off of the no-block worker thread pool.
-    //
-
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-}
+KBlockFileStandard::SetFileSizeContext::SetFileSizeContext() = default;
+KBlockFileStandard::SetFileSizeContext::~SetFileSizeContext() = default;
 
 void
 KBlockFileStandard::SetFileSizeContext::Execute()
@@ -2826,60 +2027,13 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::Execute()
 }
 
 
-KBlockFileStandard::EndOfFileStandard::~EndOfFileStandard(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::EndOfFileStandard::EndOfFileStandard(
-    /* [in][out] */ KBlockFileStandard& File
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(File));
-}
-
-void
-KBlockFileStandard::EndOfFileStandard::Zero(
-)
-{
-    _SetEndOfFile = 0;
-    _GetEndOfFile = NULL;
-}
-
-void
-KBlockFileStandard::EndOfFileStandard::Cleanup(
-)
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::EndOfFileStandard::Initialize(
-    /* [in][out] */ KBlockFileStandard& File
-)
-{
-    _File = &File;
-    return ktl::status::success;
-}
-
-void
-KBlockFileStandard::EndOfFileStandard::OnStart(
-)
-{
-    //
-    // Always pass off of the no-block worker thread pool.
-    //
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-}
+KBlockFileStandard::EndOfFileStandard::EndOfFileStandard() = default;
+KBlockFileStandard::EndOfFileStandard::~EndOfFileStandard() = default;
 
 void
 KBlockFileStandard::EndOfFileStandard::Execute()
 {
-    auto status = _Operation == GetEndOfFileOperation
-        ? _File->_Backend.GetEndOfFile(*_GetEndOfFile)
-        : _File->_Backend.SetEndOfFile(_SetEndOfFile);
-    Complete(status);
+    Complete(_Result ? _File->_Backend.GetEndOfFile(*_Result) : _File->_Backend.SetEndOfFile(_Size));
 }
 
 
@@ -2976,89 +2130,8 @@ KBlockFileStandard::FlushStandard::OnFlushComplete(void* context, ktl::StatusCod
 }
 
 
-KBlockFileStandard::TrimStandard::~TrimStandard(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::TrimStandard::TrimStandard(
-    /* [in] */ KBlockFileStandard& File
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(File));
-}
-
-void
-KBlockFileStandard::TrimStandard::InitializeForTrim(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ std::uint64_t TrimFrom,
-    /* [in] */ std::uint64_t TrimToPlusOne
-    )
-{
-    _File = &File;
-    _TrimFrom = TrimFrom;
-    _TrimToPlusOne = TrimToPlusOne;
-}
-
-void
-KBlockFileStandard::TrimStandard::Zero(
-    )
-{
-}
-
-void
-KBlockFileStandard::TrimStandard::Cleanup(
-    )
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::TrimStandard::Initialize(
-    /* [in] */ KBlockFileStandard&
-    )
-{
-    ktl::StatusCode status = ktl::status::success;
-
-    return status;
-}
-
-void
-KBlockFileStandard::TrimStandard::OnStart(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine starts off a Trim.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-
-    //
-    // The Trim is officially started.  Since this is a blocking operation, we need to queue this to a system worker thread.
-    //
-
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-}
-
-void
-KBlockFileStandard::TrimStandard::OnReuse(
-    )
-{
-    _File = NULL;
-}
+KBlockFileStandard::TrimStandard::TrimStandard() = default;
+KBlockFileStandard::TrimStandard::~TrimStandard() = default;
 
 void
 KBlockFileStandard::TrimStandard::Execute()
@@ -3067,91 +2140,8 @@ KBlockFileStandard::TrimStandard::Execute()
 }
 
 
-KBlockFileStandard::QueryAllocationsStandard::~QueryAllocationsStandard(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::QueryAllocationsStandard::QueryAllocationsStandard(
-    /* [in] */ KBlockFileStandard& File
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(File));
-}
-
-void
-KBlockFileStandard::QueryAllocationsStandard::InitializeForQueryAllocations(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ std::uint64_t QueryFrom,
-    /* [in] */ std::uint64_t Length,
-    /* [in][out] */ std::vector<AllocatedRange>& Results
-    )
-{
-    _File = &File;
-    _QueryFrom = QueryFrom;
-    _Length = Length;
-    _Results = &Results;
-}
-
-void
-KBlockFileStandard::QueryAllocationsStandard::Zero(
-    )
-{
-}
-
-void
-KBlockFileStandard::QueryAllocationsStandard::Cleanup(
-    )
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::QueryAllocationsStandard::Initialize(
-    /* [in] */ KBlockFileStandard&
-    )
-{
-    ktl::StatusCode status = ktl::status::success;
-
-    return status;
-}
-
-void
-KBlockFileStandard::QueryAllocationsStandard::OnStart(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine starts off a QueryAllocations.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-
-    //
-    // The QueryAllocations is officially started.  Since this is a blocking operation, we need to queue this to a system worker thread.
-    //
-
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-}
-
-void
-KBlockFileStandard::QueryAllocationsStandard::OnReuse(
-    )
-{
-    _File = NULL;
-}
+KBlockFileStandard::QueryAllocationsStandard::QueryAllocationsStandard() = default;
+KBlockFileStandard::QueryAllocationsStandard::~QueryAllocationsStandard() = default;
 
 void
 KBlockFileStandard::QueryAllocationsStandard::Execute()

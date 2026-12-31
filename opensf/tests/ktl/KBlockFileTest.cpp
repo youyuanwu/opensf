@@ -220,6 +220,35 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(flushed.WaitForCompletion(5000) == STATUS_SUCCESS);
 }
 
+static void CheckEndOfFileReuse(KAllocator& allocator, const fs::path& directory)
+{
+    File::SPtr first, second;
+    KInvariant(SyncAwait(File::CreateAsync(Utf8To16((directory / "eof-first").native()), false,
+        File::eCreateNew, first, nullptr, allocator)) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(File::CreateAsync(Utf8To16((directory / "eof-second").native()), false,
+        File::eCreateNew, second, nullptr, allocator)) == STATUS_SUCCESS);
+    KSynchronizer done;
+    KInvariant(first->SetFileSize(block, done) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS && first->QueryFileSize() == block);
+
+    File::EndOfFileContext::SPtr context;
+    KInvariant(first->AllocateEndOfFileContext(context) == STATUS_SUCCESS);
+    std::int64_t original = -1;
+    KInvariant(first->GetEndOfFile(original, done, nullptr, context.RawPtr()) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS && original == block);
+
+    // The receiver of each call, not the allocator of the context, selects the file.
+    KInvariant(SyncAwait(second->SetEndOfFileAsync(17, nullptr, context.RawPtr())) == STATUS_SUCCESS);
+    std::int64_t current = -1;
+    KInvariant(SyncAwait(second->GetEndOfFileAsync(current, nullptr, context.RawPtr())) == STATUS_SUCCESS);
+    KInvariant(current == 17 && original == block);
+    KInvariant(SyncAwait(first->GetEndOfFileAsync(current, nullptr, context.RawPtr())) == STATUS_SUCCESS);
+    KInvariant(current == block);
+    KInvariant(second->SetEndOfFile(23, done, nullptr, context.RawPtr()) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+    KInvariant(fs::file_size(directory / "eof-first") == block && fs::file_size(directory / "eof-second") == 23);
+}
+
 static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory)
 {
     auto name = Utf8To16((directory / "fragmented").native());
@@ -239,19 +268,31 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     KInvariant(read(size - block) == STATUS_SUCCESS);
     auto bytes = static_cast<std::byte*>(data);
     KInvariant(std::all_of(bytes, bytes + block, [](auto b) { return b == std::byte{}; }));
+    File::TrimContext::SPtr trim;
+    File::QueryAllocationsContext::SPtr query;
+    KInvariant(file->AllocateTrim(trim) == STATUS_NOT_SUPPORTED);
+    KInvariant(file->AllocateQueryAllocations(query) == STATUS_NOT_SUPPORTED);
     void* original;
     file->QueryFileHandle(original);
     KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
     void* current;
     file->QueryFileHandle(current);
     KInvariant(original && current == original);
+    KInvariant(file->AllocateTrim(trim) == STATUS_SUCCESS);
+    KInvariant(file->AllocateQueryAllocations(query) == STATUS_SUCCESS);
+    KSynchronizer done;
+    KInvariant(file->Trim(block, block, done, nullptr, trim.RawPtr()) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_INVALID_PARAMETER);
     for (std::uint32_t offset = block; offset < size; offset += 2 * block)
     {
-        KInvariant(SyncAwait(file->TrimAsync(offset, offset + block)) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(file->TrimAsync(offset, offset + block, nullptr, trim.RawPtr())) == STATUS_SUCCESS);
     }
+    std::vector<File::AllocatedRange> prefix;
+    KInvariant(file->QueryAllocations(0, block, prefix, done, nullptr, query.RawPtr()) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS && prefix.size() == 1);
     std::vector<File::AllocatedRange> ranges;
-    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, size, ranges)) == STATUS_SUCCESS);
-    KInvariant(ranges.size() == count);
+    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, size, ranges, nullptr, query.RawPtr())) == STATUS_SUCCESS);
+    KInvariant(ranges.size() == count && prefix.size() == 1);
     for (std::uint32_t i = 0; i < count; ++i)
     {
         KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
@@ -337,6 +378,7 @@ int main()
     CheckConcurrentFileTransfers(allocator, directory);
     CheckSplitTransfer(allocator, directory);
     CheckOpenAndResize(allocator, directory);
+    CheckEndOfFileReuse(allocator, directory);
     CheckFragmentedFile(allocator, directory);
     CheckSparseTransfers(allocator, directory);
     KtlSystem::Shutdown();

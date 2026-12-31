@@ -1947,9 +1947,11 @@ unread span of a contiguous buffer or `KIoBuffer`. Adjacent requests of the
 same type share a packet of up to 1 MiB; copies also require contiguous
 destinations. `NoScatterGather` limits each packet to one span. Empty
 transfers complete with `STATUS_INVALID_PARAMETER` before queueing.
-Callback and coroutine transfers and flushes share the same context setup.
-Read-only files reject writes, copies and flushes before reusing a caller's
-context. Coroutines keep the KTL start awaiter in their frame.
+Callback and coroutine operations bind reusable contexts to the file at
+submission, not at allocation. Read-only files reject writes, copies,
+flushes and metadata changes before reusing a caller's context. Coroutines
+keep the KTL start awaiter in their frame. Resize, EOF, trim and allocation
+queries run on KTL's system pool because these filesystem calls can block.
 
 The process-lifetime `async_file_service`
 uses a separate Asio file object per transfer so same-direction requests
