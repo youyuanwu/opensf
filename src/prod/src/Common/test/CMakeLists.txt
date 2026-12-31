@@ -85,6 +85,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(Common.Test PRIVATE opensf::common_com_module opensf::os_module)
     # backtrace_symbols needs the test frame, not the private UTF-16 runtime.
     target_link_options(Common.Test PRIVATE "LINKER:--export-dynamic-symbol=*StackTraceTests*")
+    target_link_options(Common.Test PRIVATE "LINKER:--wrap=waitpid")
     configure_sf_test_file(SupportedUris.txt SupportedUris.txt COPYONLY)
     configure_sf_test_file(UnsupportedUris.txt UnsupportedUris.txt COPYONLY)
     set_tests_properties(Common.Test PROPERTIES TIMEOUT 720)
