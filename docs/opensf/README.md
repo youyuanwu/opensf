@@ -1708,8 +1708,8 @@ macros. Document non-obvious buffer sizes in bytes or elements. Use `bool` for n
 flags and completion outputs. `WaitForCompletion` sets its optional `bool*`
 to true when the operation completes, even if the operation itself returns
 `STATUS_IO_TIMEOUT`. Keep `std::uint8_t` for bytes, packed fields and
-byte-based callback or wire contracts. `KGuid.cpp` still provides
-the weak `IID_IUnknown` symbol.
+byte-based callback or wire contracts. [IUnknown.Linux.cpp](../../src/prod/ktl/src/src/IUnknown.Linux.cpp)
+provides the weak `IID_IUnknown` symbol on Linux.
 `KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
 symbol without relying on the SDK's Unicode macro.
 Use standard fixed-width limits instead of adding Windows limit macros.
@@ -1795,7 +1795,11 @@ and `std::binary_semaphore` for single-permit handoffs.
 Paged and nonpaged allocators share the same C++ implementation but track
 their allocations separately. Each KTL system owns its bootstrap allocator;
 `KAllocatorSupport` retains the tag, size and owning allocator for `_new`.
-Raw I/O allocations are page-aligned and zero-filled.
+Raw I/O allocations use `opensf.os.system` for zero-filled, page-aligned
+storage and page protection. The POSIX allocator reserves the entire last
+page so `mprotect` cannot affect another allocation. Windows uses
+`VirtualAlloc` and `VirtualProtect`. Only owning `KIoBufferElement` instances
+can change access, and they restore write access before releasing the pages.
 
 Use standard containers directly for new code. `KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary
@@ -1866,7 +1870,9 @@ writes the explicit `KVariantType` tag, not the `std::variant` index.
 Callbacks bind typed member functions without casting their representation.
 Deferred jumps own their queued arguments, not the callback target.
 
-Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
+`KGuid::CreateNew` uses the pinned `stduuid` generator and copies the
+16 UUID bytes without swapping fields, matching the former `uuid_generate`
+layout. Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
 It converts numeric fields with `std::from_chars` and `std::to_chars`, not
 the raw byte order of a UUID. Common parses dashed GUIDs and also emits
 compact text. KTL requires braces, writes lowercase UTF-16 and accepts
@@ -2970,7 +2976,8 @@ package and backports the [standalone error-code fix](https://github.com/NVIDIA/
 The `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-UUID, OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
+KTL uses the header-only `stduuid` port. Common still uses system
+libuuid. OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
 system packages listed above. The manifest builds libzip without its optional
 compression and encryption backends. Empty overlays for
 [OpenSSL](../../opensf/vcpkg/ports/openssl) and [zlib](../../opensf/vcpkg/linux-ports/zlib)

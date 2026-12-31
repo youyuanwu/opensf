@@ -2,6 +2,7 @@ module;
 
 #include <netdb.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -55,6 +56,39 @@ namespace opensf::os
     }
 
     std::size_t page_size() noexcept { return ::getpagesize(); }
+
+    void * allocate_pages(std::size_t bytes) noexcept
+    {
+        auto page = page_size();
+        // mprotect rounds up: the last page must not contain another allocation.
+        if (bytes > std::numeric_limits<std::size_t>::max() - (page - 1)) return nullptr;
+        auto size = bytes ? (bytes + page - 1) / page * page : page;
+        auto address = ::operator new(size, static_cast<std::align_val_t>(page), std::nothrow);
+        if (address) std::memset(address, 0, bytes);
+        return address;
+    }
+
+    void free_pages(void * address) noexcept
+    {
+        ::operator delete(address, static_cast<std::align_val_t>(page_size()));
+    }
+
+    std::error_code protect_pages(void * address, std::size_t bytes, page_access access) noexcept
+    {
+        int flags;
+        switch (access)
+        {
+        case page_access::none: flags = PROT_NONE; break;
+        case page_access::read: flags = PROT_READ; break;
+        case page_access::read_write: flags = PROT_READ | PROT_WRITE; break;
+        case page_access::execute: flags = PROT_EXEC; break;
+        case page_access::execute_read: flags = PROT_EXEC | PROT_READ; break;
+        case page_access::execute_read_write: flags = PROT_EXEC | PROT_READ | PROT_WRITE; break;
+        default: return std::make_error_code(std::errc::invalid_argument);
+        }
+        if (bytes && ::mprotect(address, bytes, flags) != 0) return errno_code();
+        return {};
+    }
 
     std::expected<std::uint64_t, std::error_code> physical_memory()
     {

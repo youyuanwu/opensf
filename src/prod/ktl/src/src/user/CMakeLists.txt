@@ -99,6 +99,10 @@ include_directories("../kxm/common/")
 include_directories("../kxm/user/inc")
 
 ################################### KTL CORE ##################################
+find_package(stduuid CONFIG REQUIRED)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    list(APPEND CORE_SOURCES ../IUnknown.Linux.cpp)
+endif()
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
     # Keep the broker's 16-byte atomic operations lock-free.
     set_source_files_properties(../KPointer.cpp PROPERTIES COMPILE_OPTIONS "-mcx16")
@@ -111,7 +115,7 @@ target_link_libraries(opensf_utf16 PUBLIC SfWideString PkgConfig::ICU_UC)
 add_library(objects_ktlnative OBJECT ../KtlTrackedMutex.cpp ../KtlUtf.cpp)
 target_link_libraries(objects_ktlnative PRIVATE opensf::utf16 Threads::Threads)
 add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
-target_link_libraries(objects_ktlcore PRIVATE PkgConfig::ICU_UC)
+target_link_libraries(objects_ktlcore PRIVATE PkgConfig::ICU_UC stduuid opensf::os_module)
 target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
 add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlnative> $<TARGET_OBJECTS:objects_ktlcore>)
 
@@ -139,9 +143,9 @@ set_target_properties(opensf_utf16 SfWideString objects_ktlnative objects_ktlcor
 set_target_properties(SfWideString PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
 target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
 foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
-    target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
+    target_link_libraries(${target} PRIVATE Threads::Threads)
 endforeach()
-target_link_libraries(${lib_ktlcore} PRIVATE opensf::utf16)
+target_link_libraries(${lib_ktlcore} PRIVATE opensf::utf16 opensf::os_module)
 target_link_libraries(${lib_ktlfull} PRIVATE opensf::utf16)
 target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService rt ${lib_KtlLttng})
 set_target_properties(${lib_ktlfull} PROPERTIES

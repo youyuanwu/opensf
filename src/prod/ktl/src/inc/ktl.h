@@ -25,10 +25,6 @@
 #pragma warning(disable:4481)   // C4481: nonstandard extension used: override specifier 'override'
 #pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
 
-#include <unistd.h>
-// At this point NULL is defined to be __null, but this gets set to nothing by our PAL headers (__null is used by SAL)
-// Let's define it to 0, which is "normal" for C++
-#define NULL 0
 #include <cstddef>
 #include <string>
 #include <type_traits>

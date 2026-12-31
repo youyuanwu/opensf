@@ -9,6 +9,11 @@ export namespace opensf::os
     std::expected<std::filesystem::path, std::error_code> module_path();
     std::expected<std::uint64_t, std::error_code> physical_memory();
     std::size_t page_size() noexcept;
+    enum class page_access { none, read, read_write, execute, execute_read, execute_read_write };
+    // Zero-filled, independently protectable pages. Release only with free_pages.
+    void * allocate_pages(std::size_t bytes) noexcept;
+    void free_pages(void * address) noexcept;
+    std::error_code protect_pages(void * address, std::size_t bytes, page_access access) noexcept;
     std::expected<std::chrono::milliseconds, std::error_code> uptime();
     std::int64_t timestamp() noexcept;
     std::int64_t timestamp_frequency() noexcept;

@@ -222,6 +222,24 @@ int main(int argc, char ** argv)
         expect(inner == EINTR && restored);
     };
 
+    "PageProtectionPreservesDataAcrossPartialPages"_test = []
+    {
+        auto page = os::page_size();
+        auto size = page + 1;
+        auto bytes = static_cast<std::byte *>(os::allocate_pages(size));
+        expect(bytes != nullptr) << fatal;
+        expect(reinterpret_cast<std::uintptr_t>(bytes) % page == 0u);
+        expect(bytes[0] == std::byte{} && bytes[page] == std::byte{});
+        bytes[page] = std::byte{42};
+        expect(!os::protect_pages(bytes + page, 1, os::page_access::none)) << fatal;
+        bytes[0] = std::byte{7};
+        expect(!os::protect_pages(bytes, size, os::page_access::read)) << fatal;
+        expect(bytes[0] == std::byte{7} && bytes[page] == std::byte{42});
+        expect(!os::protect_pages(bytes, size, os::page_access::read_write)) << fatal;
+        bytes[page] = std::byte{};
+        os::free_pages(bytes);
+    };
+
     "SecureEraseClearsOnlyTheRequestedBytes"_test = []
     {
         std::array<char16_t, 5> text{u'a', u'b', u'\0', u'\uffff', u'z'};

@@ -11,7 +11,7 @@ if (BUILD_SF_NATIVE)
         set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
     endforeach()
     # Compare native behavior with SDK types, HRESULTs and KXM sentinels.
-    target_link_libraries(KCoreTest PRIVATE opensf::win32_scalars_module)
+    target_link_libraries(KCoreTest PRIVATE opensf::win32_scalars_module opensf::os_module)
     target_link_libraries(KTextTest PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
     target_link_libraries(KCompletionQueueTest PRIVATE opensf::win32_records_module opensf::win32_errors_module)
 

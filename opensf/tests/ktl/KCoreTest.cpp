@@ -1,7 +1,6 @@
 #include <cstdint>
 #include <cstring>
 #include <type_traits>
-#include <unistd.h>
 #include <KtlAbi.h>
 #ifdef __IID_DEFINED__
 #error Native KTL ABI must not import the SDK
@@ -24,6 +23,7 @@ extern "C" const IID IID_IUnknown;
 #include <kPriorityQueue.h>
 
 import std;
+import opensf.os.system;
 
 #if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
 #error Native KTL must not export status macros
@@ -160,6 +160,13 @@ static void CheckCallbacks(KAllocator& allocator)
 
 static void CheckGuidStrings(KAllocator& allocator)
 {
+    KGuid first, second;
+    first.CreateNew();
+    second.CreateNew();
+    KInvariant(first != second);
+    auto raw = std::bit_cast<std::array<std::uint8_t, 16>>(static_cast<opensf::guid const&>(first));
+    KInvariant((raw[6] & 0xf0) == 0x40 && (raw[8] & 0xc0) == 0x80);
+
     constexpr opensf::guid unknown{0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
     KInvariant(IID_IUnknown == unknown);
     KGuid copy(IID_IUnknown);
@@ -550,13 +557,17 @@ static void CheckAllocators(KtlSystem& system)
     auto pagesBefore = pages.GetAllocsRemaining();
     KIoBufferElement::SPtr element;
     void* buffer = nullptr;
-    auto size = ::sysconf(_SC_PAGESIZE);
+    auto size = opensf::os::page_size();
     KInvariant(size > 0);
     KInvariant(ktl::status::succeeded(KIoBufferElement::CreateNew(size, element, buffer, nonPaged)));
     KInvariant(reinterpret_cast<std::uintptr_t>(buffer) % size == 0);
     auto bytes = static_cast<std::byte*>(buffer);
     KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == std::byte{}; }));
     KInvariant(element->SetPageAccess(0) == STATUS_INVALID_PARAMETER);
+    KIoBufferElement::SPtr reference;
+    KInvariant(ktl::status::succeeded(KIoBufferElement::CreateReference(*element, 0, size, reference, nonPaged)));
+    KInvariant(reference->SetPageAccess(KIoBufferElement::PageAccess::ReadOnly) == STATUS_INVALID_PARAMETER);
+    reference.Reset();
     KInvariant(ktl::status::succeeded(element->SetPageAccess(KIoBufferElement::PageAccess::NoAccess)));
     KInvariant(ktl::status::succeeded(element->SetPageAccess(KIoBufferElement::PageAccess::ReadWrite)));
     bytes[0] = std::byte{42};

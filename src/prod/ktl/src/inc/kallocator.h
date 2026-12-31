@@ -209,12 +209,12 @@ template<typename T>
 T*
 _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Dim0Limit)
 {
-    std::uint32_t bytes;
-    if (__builtin_mul_overflow(sizeof(T), Dim0Limit, &bytes))
+    if (Dim0Limit > UINT32_MAX / sizeof(T))
     {
         KInvariant(false);
         return nullptr;
     }
+    auto bytes = static_cast<std::uint32_t>(sizeof(T) * Dim0Limit);
     auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
     if (!result)
     {
@@ -236,26 +236,24 @@ template<typename T>
 T*
 _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Dim0Limit, /* [in] */ std::uint32_t Dim1Limit)
 {
-    std::uint32_t count;
-    if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
+    if (Dim1Limit && Dim0Limit > UINT32_MAX / Dim1Limit)
     {
         KInvariant(false);
         return nullptr;
     }
-    return _newArray<T>(Tag, Allocator, count);
+    return _newArray<T>(Tag, Allocator, Dim0Limit * Dim1Limit);
 }
 
 template<typename T>
 T*
 _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Dim0Limit, /* [in] */ std::uint32_t Dim1Limit, /* [in] */ std::uint32_t Dim2Limit)
 {
-    std::uint32_t count;
-    if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
+    if (Dim1Limit && Dim0Limit > UINT32_MAX / Dim1Limit)
     {
         KInvariant(false);
         return nullptr;
     }
-    return _newArray<T>(Tag, Allocator, count, Dim2Limit);
+    return _newArray<T>(Tag, Allocator, Dim0Limit * Dim1Limit, Dim2Limit);
 }
 
 //* Deallocate an array of objects allocated via _newArray()

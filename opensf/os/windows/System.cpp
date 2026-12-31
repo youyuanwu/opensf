@@ -50,6 +50,34 @@ namespace opensf::os
         return info.dwPageSize;
     }
 
+    void * allocate_pages(std::size_t bytes) noexcept
+    {
+        return ::VirtualAlloc(nullptr, bytes ? bytes : 1, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    }
+
+    void free_pages(void * address) noexcept
+    {
+        if (address && !::VirtualFree(address, 0, MEM_RELEASE)) std::terminate();
+    }
+
+    std::error_code protect_pages(void * address, std::size_t bytes, page_access access) noexcept
+    {
+        DWORD flags;
+        switch (access)
+        {
+        case page_access::none: flags = PAGE_NOACCESS; break;
+        case page_access::read: flags = PAGE_READONLY; break;
+        case page_access::read_write: flags = PAGE_READWRITE; break;
+        case page_access::execute: flags = PAGE_EXECUTE; break;
+        case page_access::execute_read: flags = PAGE_EXECUTE_READ; break;
+        case page_access::execute_read_write: flags = PAGE_EXECUTE_READWRITE; break;
+        default: return std::make_error_code(std::errc::invalid_argument);
+        }
+        DWORD previous;
+        if (bytes && !::VirtualProtect(address, bytes, flags, &previous)) return windows::last_error();
+        return {};
+    }
+
     std::expected<std::uint64_t, std::error_code> physical_memory()
     {
         MEMORYSTATUSEX info{sizeof(info)};

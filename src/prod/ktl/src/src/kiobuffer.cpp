@@ -23,14 +23,12 @@ Revision History:
 --*/
 
 #include <cstring>
-#include <sys/mman.h>
 #include <ktl.h>
 
 #include <ktrace.h>
 
-#include <ktrace.h>
-
 import std;
+import opensf.os.system;
 
 class KIoBufferStandard : public KIoBuffer {
 
@@ -379,18 +377,19 @@ KIoBufferElement::SetPageAccess(
         return(ktl::status::invalid_parameter);
     }
 
-    int protection;
+    using opensf::os::page_access;
+    page_access protection;
     switch (ProtectFlag)
     {
-        case PageAccess::NoAccess:         protection = PROT_NONE; break;
-        case PageAccess::ReadOnly:         protection = PROT_READ; break;
-        case PageAccess::ReadWrite:        protection = PROT_READ | PROT_WRITE; break;
-        case PageAccess::Execute:          protection = PROT_EXEC; break;
-        case PageAccess::ExecuteRead:      protection = PROT_EXEC | PROT_READ; break;
-        case PageAccess::ExecuteReadWrite: protection = PROT_EXEC | PROT_READ | PROT_WRITE; break;
+        case PageAccess::NoAccess:         protection = page_access::none; break;
+        case PageAccess::ReadOnly:         protection = page_access::read; break;
+        case PageAccess::ReadWrite:        protection = page_access::read_write; break;
+        case PageAccess::Execute:          protection = page_access::execute; break;
+        case PageAccess::ExecuteRead:      protection = page_access::execute_read; break;
+        case PageAccess::ExecuteReadWrite: protection = page_access::execute_read_write; break;
         default: return ktl::status::invalid_parameter;
     }
-    if (::mprotect(_Buffer, _Size, protection) != 0)
+    if (opensf::os::protect_pages(_Buffer, _Size, protection))
     {
         return(ktl::status::unsuccessful);
     }
